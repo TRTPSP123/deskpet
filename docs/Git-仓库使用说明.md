@@ -2,9 +2,9 @@
 
 ## 仓库
 
-- 远端：`https://github.com/TRTPSP123/deskpet`（私有）
+- 远端：`https://github.com/TRTPSP123/deskpet`（**公开**，MIT 许可）
 - 分支：`main`
-- 首次提交：`096adec`，731 个文件，约 34.8MB（只含源码/文档/打包脚本，不含构建产物与真实配置）
+- 提交：`096adec` 初始化（731 个文件 / 约 34.8MB）→ `91e2822` 补本文档 → `17b3460` 加 LICENSE → `ea8224b` README 补下载入口
 
 ## 本机工具链（不装 C 盘、不改系统 PATH）
 
@@ -34,13 +34,23 @@ GitHub 账号侧已添加公钥 `deskpet-F盘构建机-2`（SHA256:`zgQRLnBqBoyu
 | `game-room/` `node_modules/` | 开发沙盒 |
 | `.playwright-cli/` `备份/` `_*.py` | 临时产物 |
 
-## 安装包发行
+## 安装包发行（已完成）
 
-- 安装包 `DeskPet-Setup-2.1.21.exe`（159,965,688 字节）超过 GitHub 单文件 100MB 限制，只能作为 Release 附件，不能进仓库。
-- 发布路径：Releases → 新建 `v2.1.21` → 附上 exe → 附上 `docs/小桌使用说明书.html`。
-- 私有仓库的 Release 下载同样需要登录账号；如果要给外部用户下载，需要把仓库转公开（或只公开 Release 所在仓库）。
+- Release：`https://github.com/TRTPSP123/deskpet/releases/tag/v2.1.21`，已标为 Latest。
+- 附件：
+  - `DeskPet-Setup-2.1.21.exe`（159,965,688 字节，GitHub 侧 `digest=sha256:c604bd80…e45df9` 与本机一致）
+  - `DeskPet-Manual-2.1.21.html`（49,130 字节说明书）
+- 匿名 HEAD 下载地址返回 200、Content-Length 159,965,688，公开可下。
+- 上传方式：临时创建 classic token（repo scope）走 REST `uploads.github.com`，传完**已删除**令牌，账号里不留凭据。
+
+## 发布新版流程
+
+1. 改 `app/version.py` 与 `packaging/installer.iss` 的版本号 → 打包 → 安装验证。
+2. `git add -A && git commit && git push`。
+3. 新建 Release（tag 与版本号一致），把 exe 与说明书拖进附件（单文件 >100MB 不能进仓库）。
+4. 没有网页上传条件时：建一次性 classic token → `curl -X POST -H "Authorization: Bearer $TOKEN" --data-binary "@exe" "https://uploads.github.com/repos/TRTPSP123/deskpet/releases/{id}/assets?name=xxx.exe"` → 用完立刻删 token。
 
 ## 待办
 
-- [ ] Release `v2.1.21` 附件上传（安装包 + 说明书）
-- [ ] 决定仓库可见性：私有 / 公开
+- [x] Release `v2.1.21` 附件上传（安装包 + 说明书）
+- [x] 仓库可见性：已公开
