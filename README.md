@@ -4,6 +4,13 @@ Windows 桌面宠物 + 本地记忆体。角色住在桌面上，能聊天、会
 
 当前版本：**2.1.21**（源码 `app/version.py` 为版本号单一真相源，与 `packaging/installer.iss` 同步改）
 
+## 下载安装
+
+- 安装包：[DeskPet-Setup-2.1.21.exe](https://github.com/TRTPSP123/deskpet/releases/download/v2.1.21/DeskPet-Setup-2.1.21.exe)（Windows 10/11 x64，约 153MB）
+- 说明书：[DeskPet-Manual-2.1.21.html](https://github.com/TRTPSP123/deskpet/releases/download/v2.1.21/DeskPet-Manual-2.1.21.html)
+- 全部版本：[Releases](https://github.com/TRTPSP123/deskpet/releases)
+- 安装包 SHA256：`C604BD8005D55A3F1C4402B8A261C59031226583E3D1BE7A7976068140E45DF9`
+
 ## 它是什么
 
 - **桌宠窗口**：透明无边框常驻桌面，会走会跳会打盹，点脚部/头部/身体触发不同动作与对话。
