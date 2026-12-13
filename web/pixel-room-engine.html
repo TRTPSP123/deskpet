@@ -1,0 +1,1052 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>它的家</title>
+<style>
+  :root{
+    --ink:#3a3450; --dim:#7c7596; --line:rgba(60,50,90,.12);
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;height:100%;background:#f6f4fb;color:var(--ink);
+    font-family:"PingFang SC","Microsoft YaHei",system-ui,sans-serif}
+  #wrap{position:relative;height:100%;overflow:hidden}
+  canvas{display:block;width:100%;height:100%;cursor:grab}
+  canvas.drag{cursor:grabbing}
+  #bar{position:absolute;left:0;right:0;bottom:0;padding:10px 16px;
+    display:flex;gap:12px;align-items:center;background:linear-gradient(180deg,rgba(246,244,251,0),rgba(246,244,251,.92) 40%);
+    font-size:12.5px;color:var(--dim);pointer-events:none}
+  #bar b{color:var(--ink);font-weight:600}
+  #bubble{position:absolute;transform:translate(-50%,-100%);max-width:260px;
+    background:#fff;border:1px solid var(--line);border-radius:12px;padding:8px 12px;
+    font-size:13px;line-height:1.5;color:var(--ink);box-shadow:0 8px 24px rgba(50,40,80,.12);
+    opacity:0;transition:opacity .18s;pointer-events:none;white-space:pre-wrap}
+  #bubble.on{opacity:1}
+  #hint{position:absolute;left:16px;top:14px;font-size:12px;color:var(--dim);
+    background:rgba(255,255,255,.72);border:1px solid var(--line);border-radius:10px;
+    padding:6px 10px}
+  #to3d{position:absolute;right:16px;top:14px;z-index:2;font-size:12px;color:#7a5a40;
+    text-decoration:none;background:rgba(255,255,255,.86);border:1px solid var(--line);
+    border-radius:10px;padding:6px 10px;box-shadow:0 2px 8px rgba(50,40,80,.06)}
+  #to3d:hover{background:#fff}
+  #btnStudio{
+    position:absolute;left:16px;bottom:46px;z-index:3;font-family:inherit;font-size:12px;
+    color:#5a4a6a;cursor:pointer;background:rgba(255,255,255,.92);border:1px solid var(--line);
+    border-radius:10px;padding:8px 12px;box-shadow:0 2px 8px rgba(50,40,80,.08)
+  }
+  #btnStudio:hover{background:#fff}
+  #studio{
+    position:absolute;right:14px;top:56px;bottom:44px;width:258px;z-index:4;
+    overflow:auto;padding:14px 14px 16px;border-radius:14px;
+    background:rgba(255,255,255,.94);border:1px solid var(--line);
+    box-shadow:0 16px 40px rgba(50,40,80,.16);display:none;
+    font-size:12px;color:#4a4262
+  }
+  #studio.on{display:block}
+  #studio h2{margin:0 0 2px;font-size:15px;color:#332d48;letter-spacing:.5px}
+  #studio .sub{margin:0 0 12px;color:#8a829f;font-size:11px;line-height:1.5}
+  #studio section{margin:0 0 14px;padding:0 0 12px;border-bottom:1px solid rgba(90,70,120,.1)}
+  #studio section:last-of-type{border-bottom:0}
+  #studio .lab{display:flex;justify-content:space-between;align-items:center;margin-bottom:7px;color:#6c6383}
+  #studio .lab b{font-weight:600;color:#3f3658}
+  #studio .row{display:flex;flex-wrap:wrap;gap:6px}
+  #studio button{
+    font-family:inherit;font-size:11.5px;color:#5a4f72;cursor:pointer;
+    background:#f7f4fb;border:1px solid #ddd3ea;border-radius:7px;padding:6px 9px
+  }
+  #studio button:hover{border-color:#b9a6d6}
+  #studio button.on{background:#4f3f68;color:#fff;border-color:#4f3f68}
+  #studio .sw{width:26px;height:26px;padding:0;border-radius:50%}
+  #studio .sw.on{box-shadow:0 0 0 2px #fff,0 0 0 4px #6d5a88}
+  #studio .note{font-size:10.5px;color:#948ba8;line-height:1.5;margin-top:6px}
+  #studio .reset{width:100%;margin-top:2px;background:#fff4e8;border-color:#e8c9a6;color:#7a5a40}
+</style>
+</head>
+<body>
+<div id="wrap">
+  <canvas id="cv"></canvas>
+  <div id="hint">拖动 = 看别处 · 滚轮 = 放大缩小 · 点地板 = 让它走过去 · 点家具 = 让它过去做事</div>
+  <a id="to3d" href="/3d/home-3d.html">3D 家 →</a>
+  <button id="btnStudio">装饰骨架</button>
+  <div id="studio">
+    <h2>房间骨架 · 槽位验证</h2>
+    <p class="sub">墙、地板、家具皮肤、装饰都拆成独立层；时间和窗外天气自动跟随电脑与常住地，不再手动调。</p>
+
+    <section>
+      <div class="lab"><b>墙面颜色</b><span>tint</span></div>
+      <div class="row" id="wallSwatches"></div>
+      <div class="lab" style="margin-top:9px"><b>墙面纹理</b><span>wallpaper</span></div>
+      <div class="row" id="wallPaper"></div>
+    </section>
+
+    <section>
+      <div class="lab"><b>地板颜色</b><span>tint</span></div>
+      <div class="row" id="floorSwatches"></div>
+    </section>
+
+    <section>
+      <div class="lab"><b>床的皮肤</b><span>slot: bed</span></div>
+      <div class="row" id="bedSkins"></div>
+      <div class="lab" style="margin-top:9px"><b>沙发的皮肤</b><span>slot: sofa</span></div>
+      <div class="row" id="sofaSkins"></div>
+      <div class="note">同一锚点/占地，只换颜色和材质；换尺寸才需要新槽位变体。</div>
+    </section>
+
+    <section>
+      <div class="lab"><b>角色</b><span>shared rig</span></div>
+      <div class="row" id="genderRow"></div>
+      <div class="note">男女共用一套动作骨架；衣服以后做独立图层，不再重生成整段视频。</div>
+    </section>
+
+    <section>
+      <div class="lab"><b>装饰槽</b><span>decor</span></div>
+      <div class="row" id="decorRow"></div>
+    </section>
+
+    <button class="reset" id="resetStudio">恢复默认</button>
+  </div>
+  <div id="bar"><span>它在家</span><span id="doing">站着，看着窗外。</span></div>
+  <div id="bubble"></div>
+</div>
+<script>
+/* 缩略嵌入模式（?embed=1）：给右侧栏当"家的小窗"用——藏掉操作提示和底栏，
+   只留房间画面，且只读（外层 iframe 已 pointer-events:none）。 */
+(function () {
+  if (location.search.indexOf('embed=1') < 0) return;
+  var s = document.createElement('style');
+  s.textContent = '#hint,#bar,#to3d{display:none!important} #wrap{width:100%;height:100%}';
+  document.head.appendChild(s);
+})();
+
+/* 第 15 批：房间改成一张 640×360 的等距底图 + 两扇贴墙窗 + 四方向走路帧。
+   坐标系全部用"底图像素"，相机只做平移缩放 —— 家具落点直接用美术给的公式，
+   不再自己推算网格，错位问题从根上没了。
+
+   美术给的对齐数据（写死在这里，改底图时一起改）：
+     格心 cx = 280 + (i-j)*16 ；cy = 128 + (i+j)*8
+     格 (0,0) 格心 (280,128)；i 0..15、j 0..10，共 16×11 格
+     家具：底边中点压在格子前沿顶点 (cx, cy+8)，即 x=cx-宽/2, y=cy+8-高
+*/
+(function () {
+  var cv = document.getElementById('cv'), ctx = cv.getContext('2d');
+  var bubble = document.getElementById('bubble'), doing = document.getElementById('doing');
+
+  var BASE_W = 640, BASE_H = 360;
+  var OX = 280, OY = 128, HX = 16, HY = 8;      // 格心公式
+  var COLS = 16, ROWS = 11;
+
+  var EMBED = location.search.indexOf('embed=1') >= 0;
+  var cam = { x: 0, y: 0, z: 1.7 };
+  var W = 0, H = 0, DPR = 1;
+
+  function resize() {
+    DPR = Math.min(2, window.devicePixelRatio || 1);
+    W = cv.clientWidth; H = cv.clientHeight;
+    cv.width = Math.round(W * DPR); cv.height = Math.round(H * DPR);
+    ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
+    // 缩略嵌入：把整个房间等比缩小、完整放进小窗（不是放大裁切）
+    if (EMBED && W && H) {
+      cam.z = Math.min(W / BASE_W, H / BASE_H) * 0.96;
+      cam.x = 0; cam.y = 0;
+    }
+  }
+  window.addEventListener('resize', resize);
+
+  // 底图像素 → 屏幕
+  function S(bx, by) { return [bx * cam.z + cam.x + (W - BASE_W * cam.z) / 2,
+                               by * cam.z + cam.y + (H - BASE_H * cam.z) / 2]; }
+  // 屏幕 → 底图像素
+  function S2B(sx, sy) { return [(sx - cam.x - (W - BASE_W * cam.z) / 2) / cam.z,
+                                 (sy - cam.y - (H - BASE_H * cam.z) / 2) / cam.z]; }
+
+  function cellPx(i, j) { return [OX + (i - j) * HX, OY + (i + j) * HY]; }
+  function pxCell(x, y) {
+    var a = (x - OX) / HX, b = (y - OY) / HY;
+    return [(a + b) / 2, (b - a) / 2];
+  }
+  function inRoom(i, j) { return i >= 0.4 && i <= COLS - 0.4 && j >= 0.4 && j <= ROWS - 0.4; }
+
+  // ── 素材 ────────────────────────────────────────────────
+  var D = '/img/home/';
+  var IMG = {};
+  ['left', 'right'].forEach(function (side) {
+    ['dawn', 'day', 'dusk', 'night', 'deep'].forEach(function (v) {
+      load('win-' + side + '-' + v, 'windows/window-' + side + '-' + v + '.png');
+    });
+  });
+  function load(key, src) { var im = new Image(); im.src = D + src; IMG[key] = im; return im; }
+  load('base', 'room-base.png');
+  load('winL', 'window-left.png');
+  load('winR', 'window-right.png');
+  ['bed','bookshelf','chair','coffee-table','desk-pc','lamp','monitor','nightstand',
+   'plant','round-table','rug','sofa','sofa-back','tv-cabinet','tv','blanket'].forEach(function (n) { load(n, n + '.png'); });
+  for (var i = 1; i <= 2; i++) load('idle' + i, 'pet/idle/' + i + '.png');
+  for (var w = 1; w <= 4; w++) { load('wave' + w, 'pet/wave/' + w + '.png'); }
+  for (var l = 1; l <= 4; l++) { load('wl' + l, 'pet/walk-l/' + l + '.png'); }
+  for (var r = 1; r <= 4; r++) { load('wr' + r, 'pet/walk-r/' + r + '.png'); }
+  for (var st = 1; st <= 2; st++) { load('sit' + st, 'pet/sit/' + st + '.png'); }
+  for (var li = 1; li <= 2; li++) { load('lie' + li, 'pet/lie/' + li + '.png'); }
+  function ready(k) { var im = IMG[k]; return im && im.complete && im.naturalWidth > 0; }
+
+  // ── 骨架设置：墙面/地板/家具皮肤/角色/时间/天气/装饰 ─────────
+  var STUDIO = {
+    wall: '#efe3d2', floor: '#e2b98b', paper: 'none',
+    bed: 'warm', sofa: 'cream', gender: 'male',
+    time: 'auto', weather: 'auto', art: true, plant: true
+  };
+  try {
+    var saved = JSON.parse(localStorage.getItem('deskpet.room.studio') || '{}');
+    Object.keys(STUDIO).forEach(function (k) { if (saved[k] !== undefined) STUDIO[k] = saved[k]; });
+  } catch (e) { /* ignore bad storage */ }
+  // 时间/天气不再暴露为手动选项：一律跟随电脑时间 + 常住地天气
+  STUDIO.time = 'auto';
+  STUDIO.weather = 'auto';
+  function saveStudio() {
+    try { localStorage.setItem('deskpet.room.studio', JSON.stringify(STUDIO)); } catch (e) {}
+  }
+
+  // 女性小人：默认用 pet/，如果设置里是女生且 pet-f/ 有图，就整组换掉
+  (function tryFemaleFrames() {
+    function swap(prefix) {
+      var jobs = [];
+      for (var i = 1; i <= 2; i++) jobs.push(['idle' + i, prefix + 'idle/' + i + '.png']);
+      for (var w = 1; w <= 4; w++) jobs.push(['wave' + w, prefix + 'wave/' + w + '.png']);
+      for (var l = 1; l <= 4; l++) jobs.push(['wl' + l, prefix + 'walk-l/' + l + '.png']);
+      for (var r = 1; r <= 4; r++) jobs.push(['wr' + r, prefix + 'walk-r/' + r + '.png']);
+      for (var st = 1; st <= 2; st++) jobs.push(['sit' + st, prefix + 'sit/' + st + '.png']);
+      for (var li = 1; li <= 2; li++) jobs.push(['lie' + li, prefix + 'lie/' + li + '.png']);
+      jobs.forEach(function (job) {
+        var im = new Image();
+        im.onload = function () { IMG[job[0]] = im; };
+        im.src = D + job[1];
+      });
+    }
+    if (STUDIO.gender === 'female') { swap('pet-f2/'); return; }
+    fetch('/api/settings', { cache: 'no-store' }).then(function (r) { return r.json(); }).then(function (cfg) {
+      var v = (cfg && cfg.values) || cfg || {};
+      var g = v['pet.gender'] || (v.pet && v.pet.gender);
+      if (g === 'female' && STUDIO.gender !== 'female') swap('pet-f2/');
+    }).catch(function () { /* 读不到设置就按男版走，不算错 */ });
+  })();
+
+  // ── 家具：位置用格子，尺寸用美术设定尺寸（P0 重排，见 设计\家园重构-设计方案-v1.md）
+  //  face: down=贴上墙面朝下 / right=贴左墙面朝右 / up=独立件面朝上
+  //  childOf: 挂在宿主家具上（台灯在柜面、电视在柜面）
+  var props = [
+    // 睡眠区（左墙）
+    { id:'bed',          i:4.219, j:5.531, w:144, h:96,  face:'down',  name:'床',     act:'lie',   line:'它躺下，把被子往上拉了拉。' },
+    // 工作区（右墙）
+    { id:'desk-pc',      i:8.562, j:1.562, w:96, h:64,  face:'down', name:'电脑桌', act:'write', line:'它在电脑前敲了几下，又停下来想。' },
+    { id:'chair',        i:7.550, j:2.550, w:64, h:64,  face:'right', name:'椅子',   act:'sit',   line:'它坐下，把腿盘起来。' },
+    // 会客区（电视在右墙，沙发面朝它）
+    { id:'tv-cabinet',   i:12.875, j:2.375, w:72,  h:36,  face:'down',  name:'电视柜', act:'daze',  line:'它把电视开着，其实没在看。' },
+    { id:'tv',           w:36,  h:36,  face:'down',  name:'电视', act:'daze', childOf:'tv-cabinet', line:'屏幕里的人还在说话。' },
+    { id:'sofa',         i:9.562, j:7.562, w:120, h:60,  face:'up',    img:'sofa-back', name:'沙发',   act:'phone', line:'它窝进沙发里划手机，笑了一下。' },
+    { id:'coffee-table', i:14.125, j:9.000, w:64,  h:48,  face:'down',  name:'茶几',   act:'daze',  line:'它趴在茶几边上发呆。' },
+    { id:'rug',          i:9.781, j:6.969, w:132, h:66,  face:'down',  name:'地毯',   act:'daze',  line:'它在毯子上坐下，手指顺着花纹划。' },
+    // 角落
+    { id:'plant',        i:14.063, j:6.438, w:36,  h:48,  face:'down',  name:'绿植',   act:'daze',  line:'它给叶子喷了点水。' }
+  ];
+  props.forEach(function (p) {
+    if (p.childOf) return;
+    var c = cellPx(p.i, p.j);
+    p.foot = [c[0], c[1] + HY];
+    p.flat = (p.id === 'rug');
+  });
+  function propBox(p) {
+    var w = p.w || 64, h = p.h || 64;
+    return { x: p.foot[0] - w / 2, y: p.foot[1] - h, w: w, h: h };
+  }
+  // 子物体挂在宿主家具顶面（台灯在柜面、电视在柜面）
+  function layoutChildren() {
+    props.forEach(function (p) {
+      if (!p.childOf) return;
+      var host = props.filter(function (q) { return q.id === p.childOf; })[0];
+      if (!host || !host.foot) return;
+      var hb = propBox(host);
+      p.foot = [hb.x + hb.w / 2, hb.y + 8];
+      p.flat = false;
+    });
+  }
+  // 命中判定：地毯最底层，子物体优先于宿主
+  function hitProp(bx, by) {
+    var list = props.slice().sort(function (a, b) {
+      if (a.flat !== b.flat) return a.flat ? 1 : -1;
+      if (!!a.childOf !== !!b.childOf) return a.childOf ? -1 : 1;
+      return 0;
+    });
+    for (var k = 0; k < list.length; k++) {
+      var p = list[k], b = propBox(p);
+      if (p.id === 'plant' && !STUDIO.plant) continue;
+      if (bx >= b.x && bx <= b.x + b.w && by >= b.y && by <= b.y + b.h) return p;
+    }
+    return null;
+  }
+  // 每类家具"站哪、怎么坐"（P0：按类型给锚点，不再统一 +6px）
+  var STAND = {
+    bed:           { dy: 8 },
+    'desk-pc':     { dy: 26, dx: 10, face: 'r' },   // 站在桌前落地，不压桌面
+    bookshelf:     { dy: 16, face: 'r' },
+    'tv-cabinet':  { dy: 12 },
+    'coffee-table':{ dy: 12 },
+    'round-table': { dy: 10 },
+    plant:         { dx: 24, dy: 8 },
+    sofa:          { sit: 30, face: 'u' },
+    chair:         { sit: 38, face: 'r' }
+  };
+
+  // ── 小人：位置也用底图像素（脚底那一点）─────────────────
+  layoutChildren();
+
+  var pet = {
+    x: 0, y: 0,                 // 脚底
+    path: [],                   // [{x,y}] 底图像素
+    speed: 78,                  // px/秒
+    facing: 'r',
+    act: 'idle',                // idle | move | wave
+    pose: 'stand',              // stand | sit | lie
+    seat: null,                 // 坐/躺时所依附的家具（含 box 快照）
+    t0: 0, actUntil: 0
+  };
+  function petStand(i, j) { var c = cellPx(i, j); pet.x = c[0]; pet.y = c[1] + HY; }
+  petStand(6.2, 4.6);
+
+  var act = {};                 // 当前动作帧池
+  function frameOf(kind, t) {
+    if (kind === 'wave') {
+      var n = 4, ms = 170;
+      var idx = (Math.floor((t - pet.t0) / ms) % n) + 1;
+      return 'wave' + idx;
+    }
+    if (kind === 'sit' || kind === 'lie') {
+      return kind + ((Math.floor(t / 700) % 2) + 1);
+    }
+    if (kind === 'move') {
+      var f = (Math.floor(t / 135) % 4) + 1;
+      return (pet.facing === 'l' ? 'wl' : 'wr') + f;
+    }
+    return (Math.floor(t / 900) % 2) ? 'idle2' : 'idle1';
+  }
+
+  // ── 交互：拖动 / 缩放 / 点击 ────────────────────────────
+  var drag = null;
+  cv.addEventListener('pointerdown', function (e) {
+    drag = { x: e.clientX, y: e.clientY, cx: cam.x, cy: cam.y, moved: 0 };
+    cv.classList.add('drag');
+  });
+  window.addEventListener('pointermove', function (e) {
+    if (!drag) return;
+    var dx = e.clientX - drag.x, dy = e.clientY - drag.y;
+    drag.moved = Math.max(drag.moved, Math.hypot(dx, dy));
+    cam.x = drag.cx + dx; cam.y = drag.cy + dy;
+  });
+  window.addEventListener('pointerup', function (e) {
+    if (!drag) return;
+    var moved = drag.moved; drag = null; cv.classList.remove('drag');
+    if (moved > 6) return;
+    var r = cv.getBoundingClientRect();
+    var b = S2B(e.clientX - r.left, e.clientY - r.top);
+    var p = hitProp(b[0], b[1]);
+    if (p) { goProp(p); return; }
+    var c = pxCell(b[0], b[1]);
+    if (inRoom(c[0], c[1])) { walkTo(cellPx(c[0], c[1])[0], cellPx(c[0], c[1])[1] + HY, null); doing.textContent = '走过去看看。'; }
+  });
+  cv.addEventListener('wheel', function (e) {
+    e.preventDefault();
+    var k = e.deltaY < 0 ? 1.1 : 1 / 1.1;
+    cam.z = Math.min(3.2, Math.max(0.9, cam.z * k));
+  }, { passive: false });
+
+  function walkTo(tx, ty, after) {
+    pet.pose = 'stand'; pet.seat = null;
+    pet.pending = after || null;
+    pet.path = [{ x: tx, y: ty }];
+    pet.act = 'move';
+  }
+  function goProp(p) {
+    var host = p.childOf ? (props.filter(function (q) { return q.id === p.childOf; })[0] || p) : p;
+    var box = propBox(host);
+    var rule = STAND[host.id] || {};
+    var standX = box.x + box.w / 2 + (rule.dx || 0);
+    var standY = box.y + box.h + (rule.dy === undefined ? 4 : rule.dy);
+    if (standY > ROWS * 32 - 18) standY = ROWS * 32 - 18;
+    walkTo(standX, standY, function () {
+      pet.act = 'idle';
+      pet.t0 = performance.now(); pet.actUntil = performance.now() + 1800;
+      var bb = propBox(host);
+      if (host.act === 'lie') {
+        pet.pose = 'lie'; pet.seat = bb;
+        pet.x = bb.x + bb.w / 2; pet.y = bb.y + bb.h;
+        pet.facing = 'l';
+      } else if (rule.sit !== undefined) {
+        pet.pose = 'sit';
+        pet.seat = { x: bb.x, y: bb.y, w: bb.w, h: bb.h, seatTop: bb.y + rule.sit };
+        pet.x = bb.x + bb.w / 2; pet.y = bb.y + bb.h;
+        pet.facing = rule.face === 'r' ? 'r' : 'l';
+      } else {
+        pet.pose = 'stand'; pet.seat = null;
+        pet.facing = rule.face || 'r';
+      }
+      doing.textContent = p.line;
+      speak(p.line);
+    });
+  }
+
+  function speak(text, ms) {
+    bubble.textContent = text;
+    var c = S(pet.x, pet.y - 96 * cam.z);
+    bubble.style.left = c[0] + 'px'; bubble.style.top = (c[1] - 6) + 'px';
+    bubble.classList.add('on');
+    clearTimeout(speak._t);
+    speak._t = setTimeout(function () { bubble.classList.remove('on'); }, ms || 2800);
+  }
+
+  // ── 骨架层：墙面 / 地板 / 墙纸 / 挂画 ─────────────────────
+  function polyPath(pts) {
+    ctx.beginPath();
+    for (var i = 0; i < pts.length; i += 2) {
+      var p = S(pts[i], pts[i + 1]);
+      if (i === 0) ctx.moveTo(p[0], p[1]); else ctx.lineTo(p[0], p[1]);
+    }
+    ctx.closePath();
+  }
+  function wallPolys() {
+    return [
+      [104, 40, 280, 0, 280, 120, 104, 160],
+      [280, 0, 536, 40, 536, 160, 280, 120]
+    ];
+  }
+  function drawStudioSurfaces() {
+    var wall = STUDIO.wall, floor = STUDIO.floor;
+    var wps = wallPolys();
+    ctx.save();
+    // 墙面底色 tint
+    ctx.globalAlpha = .34;
+    ctx.fillStyle = wall;
+    wps.forEach(function (pts) { polyPath(pts); ctx.fill(); });
+    // 地板底色 tint
+    ctx.globalAlpha = .28;
+    ctx.fillStyle = floor;
+    polyPath([104, 160, 280, 120, 536, 160, 360, 360]);
+    ctx.fill();
+    ctx.restore();
+
+    // 墙纸纹理：只裁在墙面上
+    if (STUDIO.paper !== 'none') {
+      ctx.save();
+      ctx.globalAlpha = .36;
+      ctx.strokeStyle = '#7f6a55';
+      ctx.lineWidth = Math.max(1, 1.2 * cam.z);
+      wps.forEach(function (pts) { polyPath(pts); ctx.clip(); });
+      if (STUDIO.paper === 'stripes') {
+        for (var x = -360; x < W + 360; x += 26 * cam.z) {
+          ctx.beginPath();
+          ctx.moveTo(x, 0); ctx.lineTo(x + 260 * cam.z, H);
+          ctx.stroke();
+        }
+      } else {
+        for (var yy = 0; yy < H; yy += 22 * cam.z) {
+          ctx.beginPath(); ctx.moveTo(0, yy); ctx.lineTo(W, yy); ctx.stroke();
+        }
+        for (var xx = 0; xx < W; xx += 30 * cam.z) {
+          ctx.beginPath(); ctx.moveTo(xx, 0); ctx.lineTo(xx, H); ctx.stroke();
+        }
+      }
+      ctx.restore();
+    }
+  }
+
+  function drawStudioArt() {
+    if (!STUDIO.art) return;
+    // 挂在右墙上的小画框（占一个墙面装饰槽）
+    var p = S(404, 58), w = 44 * cam.z, h = 34 * cam.z;
+    ctx.save();
+    ctx.translate(p[0], p[1]);
+    ctx.fillStyle = '#6b4b36';
+    ctx.fillRect(0, 0, w, h);
+    ctx.fillStyle = '#d8c39d';
+    ctx.fillRect(2 * cam.z, 2 * cam.z, w - 4 * cam.z, h - 4 * cam.z);
+    ctx.fillStyle = '#8fa6a1';
+    ctx.fillRect(5 * cam.z, 5 * cam.z, w - 10 * cam.z, h * .56);
+    ctx.fillStyle = '#5f7b6a';
+    ctx.fillRect(5 * cam.z, 5 * cam.z + h * .5, w - 10 * cam.z, h * .28);
+    ctx.fillStyle = '#c2a06e';
+    ctx.fillRect(w * .45, 5 * cam.z + h * .35, 3 * cam.z, h * .3);
+    ctx.strokeStyle = 'rgba(255,255,255,.55)';
+    ctx.lineWidth = 1;
+    ctx.strokeRect(1 * cam.z, 1 * cam.z, w - 2 * cam.z, h - 2 * cam.z);
+    ctx.restore();
+  }
+
+  function drawStudioWeather(now) {
+    if (STUDIO.weather === 'auto') return;
+    var keys = ['winL', 'winR'];
+    ctx.save();
+    keys.forEach(function (k, idx) {
+      var w = PASTED[k]; if (!w) return;
+      var p = S(w.bx + 7, w.by + 8), ww = (w.w - 14) * cam.z, hh = (w.h - 16) * cam.z;
+      ctx.save();
+      ctx.beginPath(); ctx.rect(p[0], p[1], ww, hh); ctx.clip();
+      if (STUDIO.weather === 'rain') {
+        ctx.strokeStyle = 'rgba(210,225,240,.5)';
+        ctx.lineWidth = 1.2;
+        for (var i = 0; i < 24; i++) {
+          var rx = p[0] + ((i * 37 + now * .018) % ww);
+          var ry = p[1] + ((i * 53 + now * .09) % hh);
+          ctx.beginPath(); ctx.moveTo(rx, ry); ctx.lineTo(rx - 4, ry + 14); ctx.stroke();
+        }
+      } else if (STUDIO.weather === 'snow') {
+        ctx.fillStyle = 'rgba(250,250,255,.78)';
+        for (var j = 0; j < 30; j++) {
+          var sx = p[0] + ((j * 41 + now * .012) % ww);
+          var sy = p[1] + ((j * 29 + now * .035) % hh);
+          ctx.fillRect(sx, sy, 2, 2);
+        }
+      }
+      ctx.restore();
+    });
+    ctx.restore();
+  }
+
+  // ── 环境：真实时间 + 天气 ───────────────────────────────
+  var ENV = { weather: null, at: 0, lampManual: null };
+  function loadWeather() {
+    if (Date.now() - ENV.at < 10 * 60 * 1000) return;
+    ENV.at = Date.now();
+    fetch('/api/weather', { cache: 'no-store' }).then(function (r) { return r.json(); })
+      .then(function (d) {
+        var c = d && d.data && (d.data.code !== undefined ? d.data.code : d.data.weather_code);
+        ENV.weather = { code: c === undefined ? null : Number(c), line: d.line || '', city: d.city || '' };
+      }).catch(function () {});
+  }
+  loadWeather();
+
+  // 预览用：?hour=14 固定到某个钟点（不传就是真实时间）
+  function curHour() {
+    if (STUDIO.time === 'day') return 10;
+    if (STUDIO.time === 'dusk') return 18;
+    if (STUDIO.time === 'night') return 22;
+    var m = /[?&]hour=(\d+)/.exec(location.search);
+    return m ? Number(m[1]) : new Date().getHours();
+  }
+
+  function timePalette(h) {
+    if (h >= 5 && h < 8)  return { name: '清晨', tint: '#ffb680', a: 0.18, lightsOn: false };
+    if (h >= 8 && h < 17) return { name: '白天', tint: '#ffffff', a: 0.0,  lightsOn: false };
+    if (h >= 17 && h < 19) return { name: '黄昏', tint: '#ff8f5a', a: 0.22, lightsOn: true };
+    if (h >= 19 && h < 23) return { name: '夜里', tint: '#2a2350', a: 0.30, lightsOn: true };
+    return { name: '深夜', tint: '#161a3a', a: 0.42, lightsOn: true };
+  }
+  function lampOn(h) {
+    if (ENV.lampManual !== null) return ENV.lampManual;
+    return h >= 17 || h < 7;
+  }
+
+  // 白天：窗光落在离窗最近的那块地板上（梯形 + 柔边）
+  function drawWindowLight(h, pal) {
+    var strength = ({ '清晨': 0.22, '白天': 0.42, '黄昏': 0.32, '夜里': 0.0, '深夜': 0.0 }[pal.name]) || 0;
+    if (strength <= 0) return;
+    var warm = (pal.name === '白天') ? '255,246,214' : '255,206,150';
+    ['winL', 'winR'].forEach(function (k) {
+      var w = PASTED[k]; if (!w) return;
+      var cx = w.bx + w.w / 2, fy = w.by + w.h - 4;
+      var top = S(cx, fy);
+      var wpx = w.w * 1.35 * cam.z, hpx = w.h * 1.15 * cam.z;
+      var skew = 26 * cam.z;                       // 往右下斜一点，像斜射进来的光
+      var g = ctx.createLinearGradient(top[0], top[1], top[0] + skew, top[1] + hpx);
+      g.addColorStop(0, 'rgba(' + warm + ',' + (strength).toFixed(3) + ')');
+      g.addColorStop(1, 'rgba(' + warm + ',0)');
+      ctx.save();
+      ctx.beginPath();
+      ctx.moveTo(top[0] - wpx * 0.34, top[1]);
+      ctx.lineTo(top[0] + wpx * 0.34, top[1]);
+      ctx.lineTo(top[0] + wpx * 0.5 + skew, top[1] + hpx);
+      ctx.lineTo(top[0] - wpx * 0.5 + skew, top[1] + hpx);
+      ctx.closePath();
+      ctx.fillStyle = g; ctx.fill();
+      ctx.restore();
+    });
+  }
+
+  function drawAmbient() {
+    var h = curHour(), pal = timePalette(h);
+    if (pal.a > 0) {
+      ctx.save(); ctx.globalAlpha = pal.a;
+      ctx.fillStyle = pal.tint; ctx.fillRect(0, 0, W, H); ctx.restore();
+    }
+    if (!lampOn(h)) return;
+    var lamp = null;
+    for (var k = 0; k < props.length; k++) if (props[k].name === '台灯') lamp = props[k];
+    if (!lamp) return;
+    var c = S(lamp.foot[0], lamp.foot[1] - 30);
+    var r = 130 * cam.z;
+    var g = ctx.createRadialGradient(c[0], c[1], 4, c[0], c[1], r);
+    g.addColorStop(0, 'rgba(255,214,140,.30)');
+    g.addColorStop(1, 'rgba(255,214,140,0)');
+    ctx.save(); ctx.fillStyle = g; ctx.beginPath(); ctx.arc(c[0], c[1], r, 0, 7); ctx.fill(); ctx.restore();
+  }
+
+  // 墙上的日历牌：月份淡化、5×7 日期格、今天朱红圈、底部一行时间和星期
+  var PASTED = {};              // 窗图实际落在底图上的框，天空/光都按它算
+  function drawClock() {
+    var d = new Date();
+    var m = new Date(location.search.indexOf('month=') >= 0 ? 2026 : d.getFullYear(),
+                     d.getMonth(), 1);
+    var mm = /[?&]month=(\d+)/.exec(location.search);
+    if (mm) m = new Date(2026, Number(mm[1]) - 1, 1);
+    var month = m.getMonth() + 1, year = m.getFullYear();
+    var days = new Date(year, month, 0).getDate();
+    var firstWk = new Date(year, month - 1, 1).getDay();     // 0=周日
+
+    var cw = 96 * cam.z, ch = 76 * cam.z;
+    var cx = 470, cy = 86;
+    var o = S(cx - cw / 2, cy);                              // 左上角
+    ctx.save();
+
+    // 木框 + 纸面
+    ctx.fillStyle = 'rgba(122,86,56,.92)';
+    if (ctx.roundRect) { ctx.beginPath(); ctx.roundRect(o[0] - 3 * cam.z, o[1] - 3 * cam.z, cw + 6 * cam.z, ch + 6 * cam.z, 3 * cam.z); ctx.fill(); }
+    else ctx.fillRect(o[0] - 3 * cam.z, o[1] - 3 * cam.z, cw + 6 * cam.z, ch + 6 * cam.z);
+    ctx.fillStyle = 'rgba(252,246,232,.97)';
+    ctx.fillRect(o[0], o[1], cw, ch);
+
+    // 顶部小挂钩
+    ctx.strokeStyle = 'rgba(90,66,44,.75)'; ctx.lineWidth = 1.4 * cam.z;
+    ctx.beginPath(); ctx.moveTo(o[0] + cw / 2, o[1] - 3 * cam.z); ctx.lineTo(o[0] + cw / 2, o[1] - 9 * cam.z); ctx.stroke();
+
+    // 月份：淡、小，不抢眼（位置本身就说明是几月）
+    ctx.textAlign = 'left'; ctx.textBaseline = 'middle';
+    ctx.fillStyle = 'rgba(160,140,118,.62)';
+    ctx.font = Math.round(7.5 * cam.z) + 'px "PingFang SC","Microsoft YaHei",sans-serif';
+    ctx.fillText(month + ' 月', o[0] + 5 * cam.z, o[1] + 8 * cam.z);
+
+    // 星期首字母（用一/二/…/日，最小字号）
+    var wk = ['日', '一', '二', '三', '四', '五', '六'];
+    var gx = o[0] + 5 * cam.z, gy = o[1] + 16 * cam.z;
+    var cwid = (cw - 10 * cam.z) / 7, chgt = 7.2 * cam.z;
+    ctx.textAlign = 'center';
+    ctx.font = Math.round(5.4 * cam.z) + 'px "PingFang SC","Microsoft YaHei",sans-serif';
+    ctx.fillStyle = 'rgba(170,150,128,.55)';
+    for (var w = 0; w < 7; w++) ctx.fillText(wk[w], gx + cwid * (w + 0.5), gy);
+
+    // 日期格
+    ctx.font = Math.round(5.8 * cam.z) + 'px "PingFang SC","Microsoft YaHei",sans-serif';
+    var today = d.getDate(), isThisMonth = (d.getFullYear() === year && d.getMonth() + 1 === month);
+    for (var day = 1; day <= days; day++) {
+      var idx = firstWk + day - 1;
+      var col = idx % 7, row = Math.floor(idx / 7);
+      if (row > 4) continue;                                  // 只画 5 行，溢出不画（22 号在第四行）
+      var tx = gx + cwid * (col + 0.5), ty = gy + 7 * cam.z + row * chgt;
+      var isToday = isThisMonth && day === today;
+      if (isToday) {
+        ctx.beginPath();
+        ctx.arc(tx, ty, 4.4 * cam.z, 0, 7);
+        ctx.fillStyle = 'rgba(178,58,46,.88)'; ctx.fill();
+      }
+      ctx.fillStyle = isToday ? 'rgba(255,250,240,.98)' : 'rgba(96,80,66,.86)';
+      ctx.fillText(day, tx, ty);
+    }
+
+    // 底部：时间和星期（小字，不再单独挂一块牌子）
+    var hh = ('0' + d.getHours()).slice(-2), mi = ('0' + d.getMinutes()).slice(-2);
+    ctx.textAlign = 'left';
+    ctx.font = Math.round(6.5 * cam.z) + 'px "PingFang SC","Microsoft YaHei",sans-serif';
+    ctx.fillStyle = 'rgba(150,126,104,.75)';
+    ctx.fillText(hh + ':' + mi + '  周' + wk[d.getDay()], o[0] + 5 * cam.z, o[1] + ch - 6 * cam.z);
+
+    ctx.restore();
+  }
+
+  // 窗外：白天太阳、夜里月亮星星、雨雪云
+  function weatherKind() {
+    var c = ENV.weather && ENV.weather.code;
+    if (c === null || c === undefined) return 'clear';
+    if (c >= 95) return 'storm';
+    if ((c >= 51 && c <= 67) || (c >= 80 && c <= 82)) return 'rain';
+    if ((c >= 71 && c <= 77) || c === 85 || c === 86) return 'snow';
+    if (c === 45 || c === 48) return 'fog';
+    if (c >= 1 && c <= 3) return 'cloud';
+    return 'clear';
+  }
+  function skyPaint(h) {
+    if (h >= 5 && h < 8)   return { top: '#f7c9a0', bot: '#ffe6c6', sun: true };
+    if (h >= 8 && h < 17)  return { top: '#a9d4f2', bot: '#e6f3ff', sun: true };
+    if (h >= 17 && h < 19) return { top: '#f39a6a', bot: '#ffd7ae', sun: true };
+    if (h >= 19 && h < 21) return { top: '#3a3a6e', bot: '#6a5a8c', sun: false };
+    return { top: '#141b3c', bot: '#2a3059', sun: false };
+  }
+  function drawWindows(now) {
+    var kind = weatherKind();
+    if (kind !== 'rain' && kind !== 'storm' && kind !== 'snow') return;
+    ['winL', 'winR'].forEach(function (key) {
+      var P = PASTED[key]; if (!P) return;
+      var a = S(P.bx + 12, P.by + 8), b = S(P.bx + 84, P.by + 82);
+      ctx.save();
+      ctx.beginPath(); ctx.rect(a[0], a[1], b[0] - a[0], b[1] - a[1]); ctx.clip();
+      if (kind === 'snow') {
+        ctx.fillStyle = 'rgba(255,255,255,.9)';
+        for (var j = 0; j < 10; j++) {
+          var sx = a[0] + ((j * 23 + (now / 44) % 23) % (b[0] - a[0]));
+          var sy = a[1] + ((j * 13 + (now / 64) % 13) % (b[1] - a[1]));
+          ctx.beginPath(); ctx.arc(sx, sy, 1.2, 0, 6.3); ctx.fill();
+        }
+      } else {
+        ctx.strokeStyle = 'rgba(190,215,240,.75)'; ctx.lineWidth = 1;
+        for (var i = 0; i < 9; i++) {
+          var rx = a[0] + ((i * 19 + (now / 24) % 19) % (b[0] - a[0]));
+          ctx.beginPath(); ctx.moveTo(rx, a[1] + 4); ctx.lineTo(rx - 3, b[1] - 4); ctx.stroke();
+        }
+      }
+      ctx.restore();
+    });
+  }
+
+  function drawLight() {
+    var h = curHour();
+    var warm = h >= 7 && h < 17, cool = h >= 19 || h < 6;
+    if (!warm && !cool) return;
+    var col = warm ? '255,226,150' : '150,175,235';
+    var alpha = warm ? 0.22 : 0.14;
+    [['winL', 1], ['winR', -1]].forEach(function (pair) {
+      var P = PASTED[pair[0]]; if (!P) return;
+      var p1 = S(P.bx + 14, P.by + 78), p2 = S(P.bx + 82, P.by + 78);
+      var dx = pair[1] * 44 * cam.z, dy = 92 * cam.z;
+      var q1 = [p2[0] + dx * 0.55, p2[1] + dy], q2 = [p1[0] + dx, p1[1] + dy];
+      var g = ctx.createLinearGradient(p1[0], p1[1], q2[0], q2[1]);
+      g.addColorStop(0, 'rgba(' + col + ',' + alpha.toFixed(2) + ')');
+      g.addColorStop(1, 'rgba(' + col + ',0)');
+      ctx.save(); ctx.fillStyle = g;
+      ctx.beginPath(); ctx.moveTo(p1[0], p1[1]); ctx.lineTo(p2[0], p2[1]);
+      ctx.lineTo(q1[0], q1[1]); ctx.lineTo(q2[0], q2[1]); ctx.closePath(); ctx.fill();
+      ctx.restore();
+    });
+  }
+
+  // ── 主循环 ─────────────────────────────────────────────
+  var last = performance.now();
+  function loop(now) {
+    var dt = Math.min(0.05, (now - last) / 1000); last = now;
+
+    if (pet.path.length) {
+      var tgt = pet.path[0];
+      var dx = tgt.x - pet.x, dy = tgt.y - pet.y, d = Math.hypot(dx, dy);
+      if (d < 1.2) {
+        pet.x = tgt.x; pet.y = tgt.y; pet.path.shift();
+        if (!pet.path.length) {
+          pet.act = 'idle';
+          if (pet.pending) { var f = pet.pending; pet.pending = null; f(); }
+        }
+      } else {
+        var v = pet.speed * dt;
+        pet.x += dx / d * Math.min(v, d); pet.y += dy / d * Math.min(v, d);
+        pet.facing = (dx - 0) >= 0 ? 'r' : 'l';
+      }
+    }
+    if (pet.act === 'wave' && now > pet.actUntil) pet.act = 'idle';
+
+    ctx.clearRect(0, 0, W, H);
+    ctx.fillStyle = '#f6f4fb'; ctx.fillRect(0, 0, W, H);
+
+    // 底图（含地板+两面墙）
+    if (ready('base')) {
+      var b0 = S(0, 0);
+      ctx.drawImage(IMG.base, b0[0], b0[1], BASE_W * cam.z, BASE_H * cam.z);
+    } else {
+      ctx.fillStyle = '#e8dcc8';
+      var a = S(280, 120), b = S(536, 248), c = S(360, 336), e = S(104, 208);
+      ctx.beginPath(); ctx.moveTo(a[0], a[1]); ctx.lineTo(b[0], b[1]); ctx.lineTo(c[0], c[1]); ctx.lineTo(e[0], e[1]);
+      ctx.closePath(); ctx.fill();
+    }
+    drawStudioSurfaces();
+
+    // 两扇窗（玻璃框左下角在图片 (8,82)）
+    function skyVariant() {
+      var h = curHour();
+      if (h >= 5 && h < 8) return 'dawn';
+      if (h >= 8 && h < 17) return 'day';
+      if (h >= 17 && h < 19) return 'dusk';
+      if (h >= 19 && h < 21) return 'night';
+      return 'deep';
+    }
+    function pasteWindow(key, gx, gy) {
+      if (!ready(key)) return;
+      var side = key === 'winL' ? 'left' : 'right';
+      var vk = 'win-' + side + '-' + skyVariant();
+      var im = IMG[vk] || IMG[key];
+      var p = S(gx - 8, gy - 82);
+      ctx.drawImage(im, p[0], p[1], im.naturalWidth * cam.z, im.naturalHeight * cam.z);
+      PASTED[key] = { bx: gx - 8, by: gy - 82, w: im.naturalWidth, h: im.naturalHeight };
+    }
+    pasteWindow('winL', 158, 150);
+    pasteWindow('winR', 318, 142);
+    drawWindows(now);
+    drawStudioWeather(now);
+    drawWindowLight(curHour(), timePalette(curHour()));
+
+    drawClock();
+    drawLight();
+    drawStudioArt();
+
+    // 家具 + 小人：按底边排序（地毯先铺）
+    props.filter(function (p) { return p.flat && !(p.id === 'plant' && !STUDIO.plant); }).forEach(function (p) {
+      var im = IMG[p.id]; if (!ready(p.id)) return;
+      var b = propBox(p), s0 = S(b.x, b.y);
+      ctx.drawImage(im, s0[0], s0[1], b.w * cam.z, b.h * cam.z);
+    });
+
+    // 被子：只盖下半身，盖在人与床之上
+    function drawBlanket(box, im) {
+      // 以“躺姿图”本身为基准：人画在 box 左上角，宽高就是图片尺寸
+      var w0 = (im && im.naturalWidth) || 128, h0 = (im && im.naturalHeight) || 96;
+      var bx = box.x + w0 * 0.08, bw = w0 * 0.58;
+      var by = box.y + h0 * 0.42, bh = h0 * 0.52;
+      var s0 = S(bx, by), w = bw * cam.z, h = bh * cam.z;
+      ctx.save();
+      if (ready('blanket')) {                   // 正式被子贴图：直接按躺姿图的比例铺
+        ctx.drawImage(IMG['blanket'], s0[0], s0[1], w, h);
+        ctx.restore();
+        return;
+      }
+      // 被子主体（米白 + 一点点暖）
+      var g = ctx.createLinearGradient(s0[0], s0[1], s0[0], s0[1] + h);
+      g.addColorStop(0, 'rgba(252,247,236,.97)');
+      g.addColorStop(1, 'rgba(236,226,208,.98)');
+      ctx.fillStyle = g;
+      ctx.beginPath();
+      if (ctx.roundRect) ctx.roundRect(s0[0], s0[1], w, h, 6 * cam.z);
+      else ctx.rect(s0[0], s0[1], w, h);
+      ctx.fill();
+      // 上沿翻边：一道略深的弧，像被子掖出来的边
+      ctx.beginPath();
+      ctx.moveTo(s0[0] + w * 0.02, s0[1] + h * 0.06);
+      ctx.quadraticCurveTo(s0[0] + w * 0.5, s0[1] + h * 0.16, s0[0] + w * 0.98, s0[1] + h * 0.06);
+      ctx.strokeStyle = 'rgba(206,190,166,.85)';
+      ctx.lineWidth = Math.max(1, 1.6 * cam.z);
+      ctx.stroke();
+      // 两道浅条纹，别太花
+      ctx.strokeStyle = 'rgba(214,200,178,.55)';
+      ctx.lineWidth = Math.max(1, 1.2 * cam.z);
+      for (var k = 1; k <= 2; k++) {
+        var yy = s0[1] + h * (0.34 + k * 0.18);
+        ctx.beginPath();
+        ctx.moveTo(s0[0] + w * 0.10, yy);
+        ctx.lineTo(s0[0] + w * 0.90, yy);
+        ctx.stroke();
+      }
+      ctx.restore();
+    }
+
+    var SKIN = {
+      bed:  { warm: null, cool: '#a9bfd0', rose: '#d6a89f' },
+      sofa: { cream: null, sage: '#a9bcab', blue: '#a9b6cd' }
+    };
+    var skinCache = {};
+    function skinImage(id, key, im) {
+      var color = SKIN[id] && SKIN[id][STUDIO[id]];
+      if (!color) return im;
+      var ck = id + ':' + STUDIO[id] + ':' + key;
+      if (skinCache[ck]) return skinCache[ck];
+      var c = document.createElement('canvas');
+      c.width = im.naturalWidth; c.height = im.naturalHeight;
+      var g = c.getContext('2d');
+      g.drawImage(im, 0, 0);
+      g.globalCompositeOperation = 'multiply';
+      g.globalAlpha = .42;
+      g.fillStyle = color;
+      g.fillRect(0, 0, c.width, c.height);
+      g.globalAlpha = 1;
+      g.globalCompositeOperation = 'source-over';
+      skinCache[ck] = c;
+      return c;
+    }
+
+    function drawPropAt(p) {
+      var b = propBox(p), s0 = S(b.x, b.y);
+      var w = b.w * cam.z, h = b.h * cam.z;
+      // 接触阴影：脚底中心画一枚 2:1 扁椭圆，家具才"踩"在地上而不是飘着
+      if (p.shadow !== false) {
+        var sp = S(b.x + b.w / 2, b.y + b.h);
+        var scx = sp[0], scy = sp[1];
+        ctx.save();
+        ctx.fillStyle = 'rgba(70,48,30,0.14)';
+        ctx.beginPath();
+        ctx.ellipse(scx, scy - 1 * cam.z, (b.w * 0.44) * cam.z, (b.w * 0.16) * cam.z, 0, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+      }
+      var key = p.img || p.id;                  // img 可以和 id 不同（沙发换背面视角）
+      if (!ready(key)) {                        // 还没出图：画个占位块，方便先对布局
+        ctx.save();
+        ctx.fillStyle = 'rgba(150,140,190,.45)';
+        ctx.fillRect(s0[0], s0[1], w, h);
+        ctx.strokeStyle = 'rgba(255,255,255,.5)'; ctx.strokeRect(s0[0], s0[1], w, h);
+        ctx.fillStyle = '#fff'; ctx.font = (12 * cam.z) + 'px system-ui';
+        ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+        ctx.fillText(p.name, s0[0] + w / 2, s0[1] + h / 2);
+        ctx.restore();
+        return;
+      }
+      var im = IMG[key];
+      im = skinImage(p.id, key, im);
+      // dw/dh = 实际绘制尺寸（默认跟碰撞盒一致）。素材比碰撞盒高时用它，
+      // 就能"脚踩在盒子里、身体向上立起来"，而不是被压扁。
+      var dw = (p.dw || b.w), dh = (p.dh || b.h);
+      var dx = b.x + (b.w - dw) / 2, dy = b.y + b.h - dh;
+      var d0 = S(dx, dy), dW = dw * cam.z, dH = dh * cam.z;
+      if (p.face === 'right') {                 // 贴左墙的家具：镜像成"面朝右"
+        ctx.save();
+        ctx.translate(d0[0] + dW, d0[1]);
+        ctx.scale(-1, 1);
+        ctx.drawImage(im, 0, 0, dW, dH);
+        ctx.restore();
+        return;
+      }
+      ctx.drawImage(im, d0[0], d0[1], dW, dH);
+    }
+
+    var list = props.filter(function (p) { return !p.flat && !(p.id === 'plant' && !STUDIO.plant); }).map(function (p) {
+      var b = propBox(p);
+      var host = p.childOf ? (props.filter(function (q) { return q.id === p.childOf; })[0]) : null;
+      var y = host ? (propBox(host).y + (host.h || 64) + 0.5) : (b.y + b.h);
+      return { y: y, fn: function () { drawPropAt(p); } };
+    });
+    list.push({ y: pet.y, fn: function () {
+      if (pet.pose === 'lie' && pet.seat) {
+        var f = frameOf('lie', now);
+        if (ready(f)) {
+          var li = IMG[f], lb = pet.seat;
+          var ls = S(lb.x, lb.y);
+          ctx.drawImage(li, ls[0], ls[1], li.naturalWidth * cam.z, li.naturalHeight * cam.z);
+          // 床本身已经画了被子/床单，再叠 blanket 会变成两层布；先关掉，等床改成"平床面"再开
+          // drawBlanket(lb, li);
+          return;
+        }
+      }
+      if (pet.pose === 'sit' && pet.seat) {
+        var sf = frameOf('sit', now);
+        if (ready(sf)) {
+          var si = IMG[sf], seat = pet.seat;
+          var left = seat.x + seat.w / 2 - si.naturalWidth / 2;
+          var top = seat.seatTop - 71;          // 座面线 y=71
+          var ss = S(left, top);
+          ctx.drawImage(si, ss[0], ss[1], si.naturalWidth * cam.z, si.naturalHeight * cam.z);
+          return;
+        }
+      }
+      var key = pet.act === 'move' ? frameOf('move', now) : (pet.act === 'wave' ? frameOf('wave', now) : frameOf('idle', now));
+      if (!ready(key)) return;
+      var im = IMG[key];
+      var s = S(pet.x - im.naturalWidth / 2, pet.y - im.naturalHeight);
+      ctx.drawImage(im, s[0], s[1], im.naturalWidth * cam.z, im.naturalHeight * cam.z);
+    } });
+    list.sort(function (a, b) { return a.y - b.y; });
+    list.forEach(function (x) { x.fn(); });
+
+    drawAmbient();
+    requestAnimationFrame(loop);
+  }
+
+  // ── 装饰面板：把骨架的“可换层”暴露出来 ───────────────────
+  (function initStudio() {
+    var panel = document.getElementById('studio');
+    var btn = document.getElementById('btnStudio');
+    if (!panel || !btn) return;
+    btn.addEventListener('click', function () { panel.classList.toggle('on'); });
+
+    function el(tag, cls, text) {
+      var e = document.createElement(tag);
+      if (cls) e.className = cls;
+      if (text !== undefined) e.textContent = text;
+      return e;
+    }
+    function group(host, items, key, swatch) {
+      items.forEach(function (it) {
+        var b = el('button', swatch ? 'sw' : '', swatch ? '' : it[1]);
+        b.dataset.k = key; b.dataset.v = it[0];
+        if (swatch) { b.style.background = it[0]; b.title = it[1]; }
+        b.addEventListener('click', function () {
+          STUDIO[key] = it[0];
+          saveStudio();
+          sync();
+          if (key === 'gender') location.reload();
+        });
+        host.appendChild(b);
+      });
+    }
+    function toggle(host, key, label) {
+      var b = el('button', '', label);
+      b.dataset.k = key; b.dataset.v = 'toggle';
+      b.addEventListener('click', function () {
+        STUDIO[key] = !STUDIO[key];
+        saveStudio();
+        sync();
+      });
+      host.appendChild(b);
+    }
+    group(document.getElementById('wallSwatches'), [
+      ['#efe3d2', '原麻'], ['#e8ded3', '冷灰'], ['#dbe5dc', '雾绿'], ['#f0d9cf', '浅陶']
+    ], 'wall', true);
+    group(document.getElementById('wallPaper'), [
+      ['none', '无'], ['stripes', '斜纹'], ['grid', '方格']
+    ], 'paper', false);
+    group(document.getElementById('floorSwatches'), [
+      ['#e2b98b', '暖木'], ['#d9b49a', '浅橡'], ['#c9a982', '焦糖'], ['#cbb79a', '灰木']
+    ], 'floor', true);
+    group(document.getElementById('bedSkins'), [
+      ['warm', '原木'], ['cool', '雾蓝'], ['rose', '豆沙']
+    ], 'bed', false);
+    group(document.getElementById('sofaSkins'), [
+      ['cream', '米白'], ['sage', '鼠尾草'], ['blue', '灰蓝']
+    ], 'sofa', false);
+    group(document.getElementById('genderRow'), [
+      ['male', '男'], ['female', '女']
+    ], 'gender', false);
+    toggle(document.getElementById('decorRow'), 'art', '挂画');
+    toggle(document.getElementById('decorRow'), 'plant', '绿植');
+
+    // 同步按钮状态
+    function sync() {
+      panel.querySelectorAll('button[data-k]').forEach(function (b) {
+        var k = b.dataset.k, v = b.dataset.v;
+        var on = (v === 'toggle') ? !!STUDIO[k] : String(STUDIO[k]) === v;
+        b.classList.toggle('on', on);
+      });
+    }
+    sync();
+
+    var reset = document.getElementById('resetStudio');
+    if (reset) reset.addEventListener('click', function () {
+      try { localStorage.removeItem('deskpet.room.studio'); } catch (e) {}
+      location.reload();
+    });
+    window.__roomStudio = STUDIO;
+  })();
+
+  // 测试/自动化
+  window.__home = {
+    goTo: function (i, j) { var c = cellPx(i, j); walkTo(c[0], c[1] + HY, null); },
+    goProp: function (id) { var p = props.filter(function (q) { return q.id === id; })[0]; if (p) goProp(p); },
+    wave: function () { pet.act = 'wave'; pet.t0 = performance.now(); pet.actUntil = performance.now() + 1600; },
+    get state() { return { x: pet.x, y: pet.y, act: pet.act, pose: pet.pose, facing: pet.facing,
+                           cam: { x: cam.x, y: cam.y, z: cam.z }, path: pet.path.length }; },
+    get env() {
+      var h = curHour();
+      return { hour: h, palette: timePalette(h).name, lamp: lampOn(h), weather: ENV.weather };
+    },
+    toggleLamp: function () { ENV.lampManual = !lampOn(new Date().getHours()); },
+    setSpeed: function (v) { pet.speed = Math.max(5, Number(v) || 78); },
+    get frame() {
+      var now = performance.now();
+      return pet.act === 'move' ? frameOf('move', now)
+           : (pet.act === 'wave' ? frameOf('wave', now) : frameOf('idle', now));
+    }
+  };
+
+  resize();
+  requestAnimationFrame(loop);
+})();
+</script>
+  <script src="/heartbeat.js?v=20261125hb" defer></script>
+</body>
+</html>

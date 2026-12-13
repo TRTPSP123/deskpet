@@ -1,0 +1,1132 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <link rel="icon" href="/icons/deskpet-64.png">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>小桌 · 记忆星系</title>
+<style>
+:root{
+  --mono:"JetBrains Mono","SFMono-Regular",ui-monospace,Consolas,monospace;
+  --ink:#e8f1ff; --dim:rgba(190,210,240,.55); --line:rgba(140,180,255,.16);
+  --bg:#03040a;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;background:var(--bg);overflow:hidden;
+  font-family:"PingFang SC","Microsoft YaHei",system-ui,sans-serif;color:var(--ink)}
+canvas{position:fixed;inset:0;width:100%;height:100%;display:block;cursor:grab}
+canvas.dragging{cursor:grabbing}
+
+.panel{position:fixed;z-index:3;background:linear-gradient(160deg,rgba(16,22,40,.86),rgba(8,11,22,.92));
+  border:1px solid var(--line);border-radius:14px;backdrop-filter:blur(18px) saturate(1.2);
+  box-shadow:0 18px 50px -20px rgba(0,0,0,.9), inset 0 1px 0 rgba(255,255,255,.05)}
+.micro{font-family:var(--mono);font-size:9px;letter-spacing:.16em;color:rgba(160,190,240,.5);text-transform:uppercase}
+
+#title{left:24px;top:22px;width:300px;padding:16px 18px 14px}
+#title h1{margin:6px 0 8px;font-size:19px;letter-spacing:.02em;font-weight:600;
+  color:#eaf4ff;text-shadow:0 0 18px rgba(120,200,255,.35),0 0 40px rgba(255,200,120,.12)}
+#title p{margin:0;font-size:11.5px;line-height:1.75;color:var(--dim)}
+#title .k{color:#9ad6ff}
+#title .stats{margin-top:11px;padding-top:10px;border-top:1px solid var(--line);
+  display:flex;gap:14px;font-family:var(--mono);font-size:10px;color:var(--dim)}
+#title .stats b{color:#fff;font-weight:600}
+
+#diaryBtn{margin-top:9px;width:100%;padding:7px 0;border-radius:8px;cursor:pointer;
+  border:1px solid rgba(150,200,255,.28);background:rgba(110,170,255,.10);
+  color:#cfe6ff;font-size:11.5px;letter-spacing:.04em;font-family:inherit;transition:.18s}
+#diaryBtn:hover{background:rgba(110,170,255,.20);border-color:rgba(150,200,255,.5)}
+#diaryCard{backdrop-filter:none;right:24px;top:20px;width:344px;max-height:calc(100vh - 200px);display:flex;flex-direction:column}
+#diaryCard .bd{overflow:auto}
+#diaryCard .ln{margin:15px 0 0}
+#diaryCard .lk{font-size:10px;letter-spacing:.16em;color:rgba(150,190,230,.55);margin-bottom:3px}
+#diaryCard .lt{font-size:12.5px;line-height:1.85;color:#e6f0ff}
+#diaryCard .evs{margin-top:6px;border-top:1px solid rgba(120,170,230,.14);padding-top:8px}
+#diaryCard .ev{font-size:11px;color:rgba(178,203,232,.82);line-height:1.75;padding:2px 0}
+#diaryCard .dfoot{padding:8px 16px 12px;text-align:right}
+#diaryCard .dfoot button{padding:5px 12px;border-radius:7px;cursor:pointer;font-size:11px;
+  border:1px solid rgba(150,200,255,.25);background:transparent;color:#9bb6d8;font-family:inherit}
+#legend{left:24px;top:232px;width:232px;transition:top .18s ease;padding:12px 14px;max-height:calc(100vh - 372px);overflow:auto}
+#legend .row{display:flex;align-items:center;gap:8px;padding:4px 0;font-size:11.5px;cursor:pointer;
+  border-radius:6px;transition:.15s;color:rgba(214,228,248,.86)}
+#legend .row:hover{background:rgba(120,180,255,.07);color:#fff}
+#legend .row.off{opacity:.28}
+#legend .dot{width:7px;height:7px;border-radius:50%;flex:0 0 auto;box-shadow:0 0 8px currentColor}
+#legend .bar{flex:1;height:4px;border-radius:2px;background:rgba(140,180,255,.12);overflow:hidden}
+#legend .bar i{display:block;height:100%;border-radius:2px;background:currentColor;opacity:.8}
+#legend .n{font-family:var(--mono);font-size:9.5px;color:var(--dim);min-width:16px;text-align:right}
+
+#detail{right:24px;top:22px;width:340px;padding:0;max-height:calc(100vh - 200px);overflow:hidden auto;
+  opacity:0;transform:translateX(12px);transition:.18s;pointer-events:none}
+#detail.on{opacity:1;transform:none;pointer-events:auto}
+#detail .hd{padding:15px 17px 12px;border-bottom:1px solid var(--line)}
+#detail h2{margin:0 0 7px;font-size:15px;line-height:1.45;font-weight:600}
+#detail .tags{display:flex;gap:6px;flex-wrap:wrap}
+#detail .chip{font-family:var(--mono);font-size:9.5px;letter-spacing:.06em;padding:3px 7px;border-radius:5px;
+  border:1px solid var(--line);color:var(--dim)}
+#detail .bd{padding:13px 17px 15px;font-size:12px;line-height:1.8;color:rgba(226,236,252,.92)}
+#detail .kv{display:flex;justify-content:space-between;gap:10px;padding:4px 0;color:var(--dim);font-size:11.5px}
+#detail .kv b{color:#fff;font-weight:500;font-family:var(--mono);font-size:11px}
+#detail .quote{margin:4px 0 10px;padding:10px 12px;border-left:2px solid rgba(255,210,140,.5);
+  background:rgba(255,210,140,.05);border-radius:0 8px 8px 0;font-size:12px;color:rgba(240,232,215,.95)}
+#detail .hint{margin-top:10px;font-size:10.5px;color:rgba(160,190,240,.45);line-height:1.7}
+
+
+  /* 超宽屏（≥1800px）把内容束到 1600 里居中，不然事件点会横着铺到两个屏幕角（#59） */
+  @media (min-width: 1800px){
+    #legend{ left: calc(50vw - 800px + 24px); }
+    #fire{ right: calc(50vw - 800px + 24px); }
+    #top3{ right: calc(50vw - 800px + 24px); }
+    #title{ left: calc(50vw - 800px + 24px); }
+    #dock{ width: 760px; }
+    #panel{ right: calc(50vw - 800px + 24px); }
+    /* wide-cap */
+  }
+#dock{left:50%;transform:translateX(-50%);bottom:26px;width:min(760px,calc(100vw - 420px));padding:12px 16px 10px}
+#dock .top{display:flex;align-items:center;gap:12px}
+#play{width:30px;height:30px;border-radius:50%;border:1px solid var(--line);background:rgba(120,180,255,.08);
+  color:#cfe6ff;cursor:pointer;font-size:11px;flex:0 0 auto;display:grid;place-items:center;transition:.15s}
+#play:hover{background:rgba(120,180,255,.2);color:#fff}
+#axis{position:relative;flex:1;height:26px;cursor:pointer}
+#axis .rail{position:absolute;left:0;right:0;top:12px;height:1px;background:rgba(140,180,255,.2)}
+#axis .glow{position:absolute;left:0;top:12px;height:1px;background:linear-gradient(90deg,#63e6ff,#ffd479);box-shadow:0 0 10px rgba(120,210,255,.6)}
+#axis .knob{position:absolute;top:5px;width:13px;height:13px;margin-left:-6.5px;border-radius:50%;
+  background:#fff;box-shadow:0 0 12px rgba(150,220,255,.9),0 0 2px #fff}
+#axis .tick{position:absolute;top:20px;font-family:var(--mono);font-size:9px;color:rgba(160,190,240,.42);
+  transform:translateX(-50%);white-space:nowrap}
+#dock .bot{display:flex;gap:16px;margin-top:9px;padding-top:9px;border-top:1px solid var(--line);
+  font-family:var(--mono);font-size:10px;color:var(--dim);flex-wrap:wrap}
+#zoomTag{left:24px;bottom:30px;font-family:var(--mono);font-size:9.5px;color:rgba(160,190,240,.45);position:fixed;z-index:3}
+#zoomTag b{color:#ffd79a}
+#zoomBtns{position:fixed;left:24px;bottom:52px;z-index:4;display:flex;gap:6px}
+#zoomBtns button{width:26px;height:26px;border-radius:7px;border:1px solid var(--line);
+  background:rgba(16,22,40,.8);color:#cfe6ff;font-size:14px;line-height:1;cursor:pointer}
+#zoomBtns button:hover{background:rgba(120,180,255,.18);color:#fff}
+#modes{position:fixed;left:50%;top:22px;transform:translateX(-50%);z-index:4;display:flex;gap:2px;
+  padding:3px;border-radius:10px;border:1px solid var(--line);background:rgba(10,14,26,.8);backdrop-filter:blur(10px)}
+#modes button{border:0;background:transparent;color:rgba(200,220,250,.62);font-size:11px;padding:5px 12px;
+  border-radius:7px;cursor:pointer;font-family:inherit}
+#modes button.on{background:rgba(120,180,255,.16);color:#fff}
+.gaps{margin-top:8px;padding-top:7px;border-top:1px solid rgba(120,170,230,.14);
+  font-size:10px;line-height:1.5;color:rgba(170,196,228,.60);white-space:nowrap;
+  overflow:hidden;text-overflow:ellipsis;cursor:pointer}
+.gaps b{color:#9fd8ff;font-weight:600}
+.gapbtn{margin-left:8px;padding:2px 7px;border-radius:6px;cursor:pointer;font:inherit;
+  font-size:10px;color:#9fd8ff;background:rgba(120,180,255,.10);border:1px solid rgba(120,180,255,.30)}
+.gapbtn:hover{background:rgba(120,180,255,.20)}
+.gapbtn:disabled{opacity:.55;cursor:default}
+#empty{position:fixed;inset:0;display:none;place-items:center;z-index:5;text-align:center;color:var(--dim);
+  font-size:13px;line-height:2}
+#empty.on{display:grid}
+/* 空态引导卡：第一次打开还没有星光时，告诉人下一步做什么 */
+.ecard{width:min(430px,86vw);padding:26px 26px 22px;border-radius:18px;text-align:left;
+  background:rgba(18,24,40,.86);border:1px solid rgba(120,170,230,.22);
+  box-shadow:0 18px 50px rgba(0,0,0,.45)}
+.ecard .etitle{font-size:16px;color:#e8f0ff;letter-spacing:.5px;margin-bottom:6px}
+.ecard .esub{font-size:12.5px;line-height:1.9;color:var(--dim)}
+.ecard ol{margin:14px 0 4px;padding-left:20px;font-size:12.5px;line-height:2.1;color:#cfd9ea}
+.ecard li b{color:#9fd8ff;font-weight:600}
+.ecard .ebtns{display:flex;gap:10px;margin-top:16px;flex-wrap:wrap}
+.ecard .ebtn{padding:8px 16px;border-radius:10px;font-size:12.5px;cursor:pointer;
+  background:rgba(120,180,255,.14);color:#cfe6ff;border:1px solid rgba(120,180,255,.32)}
+.ecard .ebtn:hover{background:rgba(120,180,255,.24)}
+.ecard .ebtn.primary{background:linear-gradient(135deg,#6c5ce7,#8e7bff);border-color:transparent;color:#fff}
+.ecard .emeta{margin-top:12px;font-size:11.5px;color:#8695ad}
+
+  /* ===== 手机适配（2026-11-20 追加） ===== */
+  @media (max-width: 700px) {
+    /* 标题卡：贴顶占满，内容压到两行 */
+    #title { left: 10px; right: 10px; width: auto; top: 8px; padding: 12px 14px 10px; }
+    #title h1 { font-size: 16px; margin: 2px 0 5px; }
+    #title p { font-size: 11px; line-height: 1.55; }
+    #title .stats { margin-top: 8px; padding-top: 7px; }
+    /* 图例：手机上先收起（点右下角按钮再看） */
+    #legend { display: none; }
+    #legend.show { display: block; left: 10px; right: 10px; width: auto; top: 96px;
+      max-height: 46vh; z-index: 6; }
+    /* 三个视图按钮挪到底部工具条上方 */
+    #modes { top: auto; bottom: 92px; left: 50%; transform: translateX(-50%); }
+    /* 详情卡 / 画像面板 / 日记卡：统一变底部抽屉 */
+    #detail, #diaryCard, #profile {
+      left: 8px; right: 8px; width: auto; top: auto; bottom: 8px;
+      max-height: 54vh; border-radius: 16px;
+    }
+    #detail.on, #diaryCard.on, #profile.on { display: flex; }
+    /* 底部时间轴压扁一些 */
+    #dock { left: 8px; right: 8px; width: auto; bottom: 8px; padding: 10px 12px; transform: none !important; }
+    #dock .hint, #hint { display: none; }
+    #scaleTag { bottom: auto; top: 8px; left: 10px; }
+  }
+
+  /* 面板默认必须能藏住：这些面板自己有 display:flex，会把 [hidden] 压掉 */
+  #detail[hidden], #diaryCard[hidden], #profile[hidden] { display: none !important; }
+  /* 左上两块面板可收起：收起后只剩一行，别挡星空 */
+  .foldhdr { display: flex; align-items: center; gap: 8px; cursor: pointer; user-select: none; }
+  .foldhdr .t { display: none; font-weight: 600; font-size: 13px; }
+  .foldhdr .chev { margin-left: auto; font-size: 11px; color: #8b83a8; transition: transform .18s; }
+  .panel.mini .foldhdr .t { display: inline; }
+  .panel.mini .body { display: none; }
+  .panel.mini .foldhdr .chev { transform: rotate(-90deg); }
+  .panel.mini { width: auto !important; max-width: 240px; padding: 8px 12px; }
+
+</style>
+</head>
+<body>
+<canvas id="cv"></canvas>
+
+<div id="title" class="panel">
+  <div class="foldhdr" data-fold="title"><span class="micro">MEM · GALAXY</span><span class="t">小桌的记忆星系</span><span class="chev">▾</span></div>
+  <div class="body">
+  <h1>小桌的记忆星系</h1>
+  <p>里面那圈，是<span class="k">它对你的了解</span>；外面那些星，是<span class="k">你们之间发生过的事</span>。<br>
+     越亮的事，它记得越重；越靠外，越新。</p>
+  <div class="stats">
+    <span><b id="sEvLbl">事件</b> <b id="sEv">0</b></span>
+    <span>画像 <b id="sPf">0</b></span>
+    <span>跨度 <b id="sSpan">—</b></span>
+  </div>
+  <div id="gapsLine" class="gaps" hidden></div>
+  <button id="diaryBtn" title="它今天记的这一笔">今天这一记</button>
+  </div>
+</div>
+
+<div id="legend" class="panel">
+  <div class="foldhdr" data-fold="legend"><span class="micro">标签</span><span class="t">按类看</span><span class="chev">▾</span></div>
+  <div class="body"><div class="micro" style="margin-bottom:8px">标签（点一下只看这一类）</div><div id="legendBody"></div></div>
+</div>
+
+<div id="detail" class="panel">
+  <div class="hd"><h2 id="dTitle">—</h2><div class="tags" id="dTags"></div></div>
+  <div class="bd" id="dBody"></div>
+</div>
+
+<div id="diaryCard" class="panel" hidden>
+  <div class="hd"><h2 id="diaryDate">—</h2><div class="tags"><span class="tag" id="diaryTurns">—</span></div></div>
+  <div class="bd" id="diaryBody"></div>
+  <div class="dfoot"><button id="diaryOpen">翻开本子 ▸</button><button id="diaryClose">收起</button></div>
+</div>
+
+<div id="modes">
+  <button data-mode="both" class="on">两层</button>
+  <button data-mode="profile">只看画像</button>
+  <button data-mode="events">只看事件</button>
+</div>
+
+<div id="zoomBtns"><button id="zOut" title="聚拢">−</button><button id="zIn" title="散开">+</button></div>
+<div id="zoomTag">SCALE <b id="zoomVal">1.00</b></div>
+
+<div id="dock" class="panel">
+  <div class="top">
+    <button id="play">▶</button>
+    <div id="axis"><div class="rail"></div><div class="glow" id="glow"></div><div class="knob" id="knob"></div></div>
+  </div>
+  <div class="bot">
+    <span>滚轮 = 聚 / 散</span><span>拖动 = 转</span><span>悬停 = 看细节</span>
+    <span id="hintRight" style="margin-left:auto">这是它真实攒下来的</span>
+  </div>
+</div>
+
+<div id="empty">
+  <div class="ecard">
+    <div class="etitle" id="eTitle">这里还没有星光</div>
+    <div class="esub" id="eSub">星图用的是它真记得的事。现在还很空，聊过几件之后就会亮起来。</div>
+    <ol id="eSteps">
+      <li>去 <b>对话</b> 页跟它聊两句日常——今天吃了什么、最近在忙什么</li>
+      <li>聊到具体的事（谁、哪天、怎么样了），它会记成一件</li>
+      <li>攒到 <b>3 件</b> 以上，这张图就能连成星座</li>
+    </ol>
+    <div class="ebtns">
+      <button class="ebtn primary" id="eGo">去聊两句</button>
+      <button class="ebtn" id="eAgain">重新读一次</button>
+      <button class="ebtn" id="eClose">先不看了</button>
+    </div>
+    <div class="emeta" id="eMeta"></div>
+  </div>
+</div>
+
+<script>
+(() => {
+'use strict';
+const cv = document.getElementById('cv');
+const ctx = cv.getContext('2d');
+let W = 0, H = 0, DPR = 1, CX = 0, CY = 0;
+
+const TAG_ORDER = ['工作','家庭','身体','情绪','感情','读书','影视','购物','出行','住处','学习','钱'];
+const TAG_COLOR = {
+  '工作':'#63e6ff','家庭':'#ff8fb1','身体':'#7bffc4','情绪':'#c4a6ff','感情':'#ff7d9c','读书':'#ffd479',
+  '影视':'#8ab4ff','购物':'#ffb37b','出行':'#7ff0e0','住处':'#a8ff8a','学习':'#9fa8ff','钱':'#ffe07b'
+};
+const CAT_ORDER = ['身份背景','关系网络','经历故事','心理偏好','现状目标','互动偏好'];
+/* 真数据里 category 是 A2/B1/C1 这样的编号：按首字母归到六组 */
+const CAT_LETTER = { A:'身份背景', B:'关系网络', C:'经历故事', D:'心理偏好', E:'现状目标', F:'互动偏好' };
+const catOf = c => CAT_ORDER.includes(c) ? c : (CAT_LETTER[(c || 'A')[0].toUpperCase()] || '身份背景');
+const CAT_COLOR = {'身份背景':'#63e6ff','关系网络':'#ff8fb1','经历故事':'#7bffc4','心理偏好':'#c4a6ff','现状目标':'#ffd479','互动偏好':'#8ab4ff'};
+
+let EVENTS = [], PROFILE = [], TAGS = [], tMin = 0, tMax = 1;
+let mode = 'both', ZOOM = 1.0, reveal = 1;
+let CAM = { yaw: -0.32, pitch: 0.22, dist: 1150, fov: 1080 };
+
+const norm = ts => (tMax - tMin) < 1e5 ? 1 : Math.max(0, Math.min(1, (ts - tMin) / (tMax - tMin)));
+function hue(hex, a) {
+  const r = parseInt(hex.slice(1,3),16), g = parseInt(hex.slice(3,5),16), b = parseInt(hex.slice(5,7),16);
+  return `rgba(${r},${g},${b},${a})`;
+}
+function hash(n) { const v = Math.sin(n * 12.9898) * 43758.5453; return v - Math.floor(v); }
+
+function rot(p) {
+  const cy = Math.cos(CAM.yaw), sy = Math.sin(CAM.yaw);
+  const cp = Math.cos(CAM.pitch), sp = Math.sin(CAM.pitch);
+  let x = p.x * cy - p.z * sy;
+  let z = p.x * sy + p.z * cy;
+  let y = p.y * cp - z * sp;
+  z = p.y * sp + z * cp;
+  return { x, y, z };
+}
+function proj(p) {
+  const r = rot(p);
+  const z = r.z + CAM.dist;
+  const s = CAM.fov / Math.max(140, z) * ZOOM;
+  return { x: CX + r.x * s, y: CY + r.y * s, s, z: r.z, depth: (z - 800) / 900 };
+}
+function collapseAmt() { return Math.max(0, Math.min(1, (1.02 - ZOOM) / 0.46)); }
+
+function resize() {
+  DPR = Math.min(2, window.devicePixelRatio || 1);
+  W = cv.clientWidth; H = cv.clientHeight;
+  cv.width = Math.round(W * DPR); cv.height = Math.round(H * DPR);
+  ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
+}
+
+let PERF = false;        // 事件多的时候走简画
+let TAG_IDX = {};        // 每个标签的索引表，build 时算一次
+window.__galaxyPerf = { buildMs: 0, frames: [], avg: 0 };
+
+function build() {
+  const _t0 = performance.now();
+  CX = W * 0.5; CY = H * 0.5;
+  const M = Math.min(W, H);
+  const R0 = M * 0.135, R1 = M * 0.42, DZ = M * 0.18;
+  const perTag = {};
+  EVENTS.forEach(e => { perTag[e.tag] = (perTag[e.tag] || 0) + 1; });
+  PERF = EVENTS.length >= 400;
+  TAG_IDX = {};
+  EVENTS.forEach((e, i) => {
+    const t = e.tag || '未分类';
+    (TAG_IDX[t] || (TAG_IDX[t] = [])).push(i);
+  });
+  const seen = {};
+  EVENTS.forEach((e, i) => {
+    const ti = Math.max(0, TAG_ORDER.indexOf(e.tag));
+    const base = (ti / 12) * Math.PI * 2 - Math.PI / 2;
+    const n = perTag[e.tag] || 1;
+    const k = (seen[e.tag] = (seen[e.tag] || 0)); seen[e.tag] = k + 1;
+    const spread = n === 1 ? 0 : (k - (n - 1) / 2) * Math.min(0.30, 1.5 / n);
+    const t = norm(e.when);
+    const rr = R0 + Math.pow(t, 0.82) * (R1 - R0) + (hash(i) - 0.5) * M * 0.03;
+    const a = base + spread + (hash(i + 3) - 0.5) * 0.09;
+    e.x = Math.cos(a) * rr; e.y = Math.sin(a) * rr;
+    e.z = (t - 0.5) * DZ + (hash(i + 7) - 0.5) * M * 0.05;
+    e.ang = a; e.t = t; e.ti = ti;
+    e.big = 0.55 + hash(i + 11) * 1.05;
+    e.size = 1.7 + Math.pow(Math.max(0.05, e.sal || .5), 1.45) * 11;
+  });
+  const byCat = {};
+  PROFILE.forEach(f => { (byCat[f.cat] = byCat[f.cat] || []).push(f); });
+  CAT_ORDER.forEach((cat, ci) => {
+    const list = byCat[cat] || [];
+    list.forEach((f, fi) => {
+      const a = -Math.PI / 2 + (ci + (fi + 0.5) / Math.max(1, list.length)) / 6 * Math.PI * 2;
+      const r = M * 0.082;
+      f.x = Math.cos(a) * r; f.y = Math.sin(a) * r * 0.92;
+      f.z = Math.sin(ci * 1.7 + fi) * 16;
+      f.ang = a; f.ci = ci; f.color = CAT_COLOR[cat] || '#8ab4ff';
+    });
+  });
+  window.__galaxyPerf.buildMs = Math.round(performance.now() - _t0);
+}
+function star(i) {
+  const e = EVENTS[i], c = collapseAmt(), k = 1 - c * 0.82;
+  const P = proj({ x: e.x * k, y: e.y * k, z: e.z * (1 - c * 0.7) });
+  return { i, P, r: e.size * (e.big || 1) * P.s * (1 + c * 0.30) };
+}
+function facet(i) {
+  const f = PROFILE[i], c = collapseAmt(), k = 1 - c * 0.80;
+  /* 只看画像时把环放大：既不压在中心的火上，也让 15 个字段看得清 */
+  const grow = mode === 'profile' ? 2.4 : 1;
+  const P = proj({ x: f.x * k * grow, y: f.y * k * grow, z: f.z * (1 - c * 0.6) });
+  return { i, P, r: (1.5 + (f.level || 1) * 1.5) * P.s * (mode === 'profile' ? 1.6 : 1) };
+}
+
+const GRAIN = (() => {
+  const c = document.createElement('canvas'); c.width = c.height = 160;
+  const g = c.getContext('2d'); const d = g.createImageData(160, 160);
+  for (let i = 0; i < d.data.length; i += 4) {
+    const v = Math.random() * 255; d.data[i] = d.data[i+1] = d.data[i+2] = v; d.data[i+3] = 9;
+  }
+  g.putImageData(d, 0, 0); return c;
+})();
+const DUST = Array.from({ length: 220 }, () => ({
+  x: Math.random(), y: Math.random(), z: 0.3 + Math.random() * 0.7, r: 0.3 + Math.random() * 1.1
+}));
+
+let mouse = { x: 0, y: 0 }, hover = null, pick = null;
+let dragging = false, moved = false, last = { x: 0, y: 0 };
+let raf = 0, tPrev = performance.now();
+
+  
+function drawFire(dt, c, gain = 1) {
+  const M = Math.min(W, H);
+  const blobs = [
+    { dx: 0,    dy: 0,    r: .150, hue: [255,238,205], a: .60 },
+    { dx: -.55, dy: .18,  r: .095, hue: [255,170, 95], a: .40 },
+    { dx: .52,  dy: -.22, r: .082, hue: [255,205,140], a: .36 },
+    { dx: .18,  dy: .42,  r: .070, hue: [255,130,105], a: .28 },
+    { dx: -.22, dy: -.46, r: .060, hue: [186,150,255], a: .22 }
+  ];
+  ctx.save(); ctx.globalCompositeOperation = 'lighter';
+  blobs.forEach((b, k) => {
+    const breathe = 1 + .08 * Math.sin(dt * (.55 + k * .13) + k * 2.1);
+    const R = M * b.r * (0.55 + c * 0.75) * breathe;
+    const ox = CX + b.dx * M * 0.10 + Math.sin(dt * .3 + k) * 4;
+    const oy = CY + b.dy * M * 0.10 + Math.cos(dt * .26 + k * 1.7) * 4;
+    const al = b.a * (0.34 + c * 0.66);
+    const g = ctx.createRadialGradient(ox, oy, 0, ox, oy, R);
+    g.addColorStop(0, `rgba(${b.hue[0]},${b.hue[1]},${b.hue[2]},${al})`);
+    g.addColorStop(.34, `rgba(${b.hue[0]},${b.hue[1]},${b.hue[2]},${al * .32})`);
+    g.addColorStop(.66, `rgba(${b.hue[0]},${b.hue[1]},${b.hue[2]},${al * .08})`);
+    g.addColorStop(1, `rgba(${b.hue[0]},${b.hue[1]},${b.hue[2]},0)`);
+    ctx.fillStyle = g; ctx.beginPath(); ctx.arc(ox, oy, R, 0, 6.283); ctx.fill();
+  });
+  ctx.restore();
+}
+
+function draw(now) {
+  const dt = (now - tPrev) / 1000; tPrev = now;
+  const c = collapseAmt();
+  ctx.clearRect(0, 0, W, H);
+  const bg = ctx.createRadialGradient(CX, CY, 0, CX, CY, Math.max(W, H) * .8);
+  bg.addColorStop(0, 'rgba(12,18,38,.92)');
+  bg.addColorStop(.45, 'rgba(6,9,22,.96)');
+  bg.addColorStop(1, 'rgba(2,3,8,1)');
+  ctx.fillStyle = bg; ctx.fillRect(0, 0, W, H);
+
+  DUST.forEach((d, i) => {
+    const px = d.x * W + Math.sin(dt * .05 + i) * 3 + mouse.x * d.z * 8;
+    const py = d.y * H + Math.cos(dt * .04 + i) * 3 + mouse.y * d.z * 8;
+    ctx.fillStyle = `rgba(190,215,255,${.10 + .18 * d.z})`;
+    ctx.beginPath(); ctx.arc(px, py, d.r * d.z, 0, 6.283); ctx.fill();
+  });
+
+  drawFire(dt, c, mode === 'profile' ? .45 : 1);
+
+  /* 光纤：同一标签的相邻事件连起来 */
+  if (mode !== 'profile' && EVENTS.length > 1) {
+    ctx.save(); ctx.globalCompositeOperation = 'lighter'; ctx.lineCap = 'round';
+    TAG_ORDER.forEach(tag => {
+      const idx = TAG_IDX[tag] || [];
+      for (let k = 0; k < idx.length - 1; k++) {
+        const A = star(idx[k]), B = star(idx[k + 1]);
+        if (A.P.s < .05 || B.P.s < .05) continue;
+        const col = TAG_COLOR[tag] || '#8ab4ff';
+        const dim = (pick !== null && pick !== idx[k] && pick !== idx[k + 1]) ? .4 : 1;
+        const gg = ctx.createLinearGradient(A.P.x, A.P.y, B.P.x, B.P.y);
+        gg.addColorStop(0, hue(col, .08 * dim));
+        gg.addColorStop(.5, hue(col, .28 * dim));
+        gg.addColorStop(1, hue(col, .08 * dim));
+        ctx.strokeStyle = gg; ctx.lineWidth = Math.max(.55, 1.15 * A.P.s);
+        ctx.beginPath(); ctx.moveTo(A.P.x, A.P.y);
+        const mx = (A.P.x + B.P.x) / 2, my = (A.P.y + B.P.y) / 2;
+        ctx.quadraticCurveTo(mx, my - 10, B.P.x, B.P.y);
+        ctx.stroke();
+      }
+    });
+    ctx.restore();
+  }
+
+  if (mode !== 'events') {
+    PROFILE.forEach((f, i) => {
+      const F = facet(i);
+      const isH = hover && hover.type === 'pf' && hover.i === i;
+      const a = (.35 + (f.conf || .5) * .55) * (isH ? 1 : .78);
+      const g = ctx.createRadialGradient(F.P.x, F.P.y, 0, F.P.x, F.P.y, F.r * (isH ? 9 : 5));
+      g.addColorStop(0, hue(f.color, .5 * a)); g.addColorStop(1, hue(f.color, 0));
+      ctx.fillStyle = g; ctx.beginPath(); ctx.arc(F.P.x, F.P.y, F.r * (isH ? 9 : 5), 0, 6.283); ctx.fill();
+      ctx.fillStyle = hue(f.color, .95 * a);
+      ctx.beginPath(); ctx.arc(F.P.x, F.P.y, Math.max(1.2, F.r * .8), 0, 6.283); ctx.fill();
+      /* 只在"只看画像"时写字：字段名 + 值，字不多，一眼能扫完 */
+      if (mode === 'profile') {
+        const dx = Math.cos(f.ang || 0), dy = Math.sin(f.ang || 0);
+        ctx.globalAlpha = isH ? 1 : .8;
+        ctx.textAlign = dx >= 0 ? 'left' : 'right';
+        ctx.textBaseline = 'middle';
+        ctx.fillStyle = isH ? '#fff' : 'rgba(226,238,255,.92)';
+        ctx.font = (isH ? 12 : 11) + 'px "PingFang SC","Microsoft YaHei",sans-serif';
+        const tx = F.P.x + dx * (F.r * 5 + 6), ty = F.P.y + dy * (F.r * 5 + 6);
+        ctx.fillText((f.facet || '') + '：' + String(f.value || '').slice(0, 12), tx, ty);
+        ctx.globalAlpha = 1;
+      }
+    });
+  }
+
+  if (mode !== 'profile') {
+    EVENTS.forEach((e, i) => {
+      if (e.t > reveal) return;
+      const S = star(i), col = TAG_COLOR[e.tag] || '#8ab4ff';
+      const cold = e.zone === 'cold';
+      const isH = (pick === i) || (hover && hover.type === 'ev' && hover.i === i);
+      const dim = (pick !== null && pick !== i) ? .45 : 1;
+      const a = Math.max(.05, Math.min(1, 1.25 - S.P.depth * .45)) * dim * (cold ? .55 : 1) * (e.dimmed ? .18 : 1);
+      const pulse = .85 + .15 * Math.sin(dt * 1.8 + i);
+      if (PERF && !isH) {
+        // 简画：一条实心点 + 一层软边，不建渐变（1000 条时每帧能省掉两千个渐变对象）
+        ctx.fillStyle = hue(col, .22 * a);
+        ctx.beginPath(); ctx.arc(S.P.x, S.P.y, S.r * 1.55, 0, 6.283); ctx.fill();
+        ctx.fillStyle = hue(col, .92 * a);
+        ctx.beginPath(); ctx.arc(S.P.x, S.P.y, Math.max(1, S.r * .62), 0, 6.283); ctx.fill();
+        return;
+      }
+      const h1 = S.r * (isH ? 8 : 5);
+      const g = ctx.createRadialGradient(S.P.x, S.P.y, 0, S.P.x, S.P.y, h1);
+      g.addColorStop(0, hue(col, .55 * a * pulse));
+      g.addColorStop(.34, hue(col, .15 * a));
+      g.addColorStop(1, hue(col, 0));
+      ctx.fillStyle = g; ctx.beginPath(); ctx.arc(S.P.x, S.P.y, h1, 0, 6.283); ctx.fill();
+
+      const rg = ctx.createRadialGradient(S.P.x - S.r * .3, S.P.y - S.r * .34, 0, S.P.x, S.P.y, S.r * .8);
+      rg.addColorStop(0, `rgba(255,255,255,${.96 * a})`);
+      rg.addColorStop(.5, hue(col, .92 * a));
+      rg.addColorStop(1, hue(col, .42 * a));
+      ctx.fillStyle = rg; ctx.beginPath(); ctx.arc(S.P.x, S.P.y, S.r * .74, 0, 6.283); ctx.fill();
+      ctx.strokeStyle = `rgba(255,255,255,${.38 * a})`;
+      ctx.lineWidth = Math.max(.5, S.r * .05);
+      /* 真事件：外面加一圈细光环 —— 一眼分得出"它真的记住的事" */
+      if (e.real) {
+        ctx.save(); ctx.globalAlpha = Math.max(.12, .8 * a);
+        ctx.strokeStyle = hue(col, .62); ctx.lineWidth = 1;
+        ctx.beginPath();
+        ctx.arc(S.P.x, S.P.y, S.r + 6 + Math.sin(dt * 1.5 + i) * 1.4, 0, 6.283);
+        ctx.stroke();
+        ctx.globalAlpha = Math.max(.05, .22 * a); ctx.lineWidth = 3;
+        ctx.beginPath(); ctx.arc(S.P.x, S.P.y, S.r + 11, 0, 6.283); ctx.stroke();
+        ctx.restore();
+      }
+      ctx.beginPath(); ctx.arc(S.P.x, S.P.y, S.r * .70, 0, 6.283); ctx.stroke();
+
+      if (e.pending) {
+        ctx.strokeStyle = hue(col, .5 * a); ctx.lineWidth = 1;
+        ctx.setLineDash([2, 4]);
+        ctx.beginPath(); ctx.arc(S.P.x, S.P.y, S.r * 1.75, 0, 6.283); ctx.stroke();
+        ctx.setLineDash([]);
+      }
+      if (isH) {
+        ctx.strokeStyle = 'rgba(255,255,255,.65)'; ctx.lineWidth = 1;
+        ctx.beginPath(); ctx.arc(S.P.x, S.P.y, S.r * 2.5, 0, 6.283); ctx.stroke();
+      }
+    });
+  }
+
+  /* bloom */
+  ctx.save(); ctx.globalCompositeOperation = 'lighter';
+  ctx.globalAlpha = PERF ? .22 : .34;
+  ctx.filter = PERF ? 'blur(8px)' : 'blur(12px)'; ctx.drawImage(cv, 0, 0, W, H);
+  ctx.restore();
+
+  const vg = ctx.createRadialGradient(W * .5, H * .47, Math.min(W, H) * .46, W * .5, H * .47, Math.max(W, H) * .92);
+  vg.addColorStop(0, 'rgba(0,0,0,0)'); vg.addColorStop(.62, 'rgba(2,4,12,.10)'); vg.addColorStop(1, 'rgba(0,2,8,.66)');
+  ctx.fillStyle = vg; ctx.fillRect(0, 0, W, H);
+  if (!PERF) {
+    ctx.save(); ctx.globalCompositeOperation = 'overlay'; ctx.globalAlpha = .5;
+    const pat = ctx.createPattern(GRAIN, 'repeat');
+    if (pat) { ctx.fillStyle = pat; ctx.translate(-(dt * 11) % 160, -(dt * 7) % 160); ctx.fillRect(0, 0, W + 160, H + 160); }
+    ctx.restore();
+  }
+
+  (function () {
+    const pf = window.__galaxyPerf;
+    if (pf.frames.length < 60) {
+      pf.frames.push(Math.round((performance.now() - now) * 10) / 10);
+      if (pf.frames.length === 60) {
+        pf.avg = Math.round(pf.frames.reduce((a, b) => a + b, 0) / 60 * 10) / 10;
+      }
+    }
+  })();
+  raf = requestAnimationFrame(draw);
+}
+
+function hit(px, py) {
+  let best = null, bd = 30 * 30;
+  if (mode !== 'events') {
+    PROFILE.forEach((f, i) => {
+      const F = facet(i);
+      const d = (F.P.x - px) ** 2 + (F.P.y - py) ** 2;
+      if (d < bd) { bd = d; best = { type: 'pf', i }; }
+    });
+  }
+  if (mode !== 'profile') {
+    EVENTS.forEach((e, i) => {
+      if (e.t > reveal) return;
+      const S = star(i);
+      const d = (S.P.x - px) ** 2 + (S.P.y - py) ** 2;
+      if (d < Math.max(14, S.r * 1.9) ** 2 && d < bd) { bd = d; best = { type: 'ev', i }; }
+    });
+  }
+  return best;
+}
+
+const fmt = ts => {
+  if (!ts) return '—';
+  const d = new Date(ts);
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+};
+
+function showGaps(gs) {
+  const d = document.getElementById('detail');
+  document.getElementById('dTitle').textContent = '它还没问过的 ' + gs.length + ' 件事';
+  document.getElementById('dTags').innerHTML = '<span class="chip">画像的空缺</span>' +
+    '<span class="chip">下次可以往这儿聊</span>';
+  document.getElementById('dBody').innerHTML =
+    gs.map((g, i) => `<div class="kv"><span>${g.cat} · ${g.facet}</span>` +
+      `<b>${g.hint}</b><button class="gapbtn" data-i="${i}" title="下次主动时优先聊这个">让它问</button></div>`
+    ).join('') +
+    '<div class="hint">这些不是"它想知道答案"，是"它还没找到机会开口"。' +
+    '你真不想说，它也就一直空着——空着也不影响它记得你别的。</div>';
+  d.classList.add('on');
+  document.getElementById('legend').classList.add('fade');
+  d.querySelectorAll('.gapbtn').forEach(btn => {
+    btn.onclick = async ev => {
+      ev.stopPropagation();
+      const g = gs[+btn.dataset.i];
+      btn.disabled = true;
+      try {
+        const r = await fetch('/api/memory/gap/focus', {
+          method: 'POST', headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ cat: g.cat, facet: g.facet })
+        });
+        const j = await r.json();
+        btn.textContent = j.ok ? '已记下 ✓' : '没成';
+      } catch (e) { btn.textContent = '没连上'; }
+    };
+  });
+}
+
+function showEvent(i, pin) {
+  const e = EVENTS[i];
+  const col = TAG_COLOR[e.tag] || '#8ab4ff';
+  document.getElementById('dTitle').textContent = e.what || '（这件事没留下描述）';
+  document.getElementById('dTags').innerHTML =
+    `<span class="chip" style="color:${col};border-color:${hue(col, .45)}">${e.tag || '未分类'}</span>` +
+    `<span class="chip">${fmt(e.when)}</span>` +
+    `<span class="chip">${e.pending ? '还没完' : '已完结'}</span>` +
+    (e.zone === 'cold' ? '<span class="chip">冷区 · 不主动提</span>' : '');
+  document.getElementById('dBody').innerHTML = `
+    <div class="kv"><span>它记得有多重</span><b>${(e.sal || 0).toFixed(2)}</b></div>
+    <div class="kv"><span>这条有多确定</span><b>${(e.conf || 0).toFixed(2)}</b></div>
+    <div class="kv"><span>来自哪段对话</span><b>${(e.session || '').slice(0, 8) || '—'}</b></div>
+    <div class="kv"><span>哪来的</span><b>${e.imported ? '从别处搬来的'
+      : String(e.sources || '').indexOf('msg:') === 0 ? '记在你说的那句话上'
+      : String(e.sources || '').indexOf('csv') === 0 ? '从 CSV 导入'
+      : '聊天里记下的'}</b></div>
+    <div class="hint">${e.pending
+      ? '这件事还悬着——下次它会想问你后来怎么样了。'
+      : '这件事已经放好了；热区的事它常想起来，冷区的不主动提。'}</div>
+    <div class="kv"><span>按时间排开看</span><b><a href="/timeline.html${e.tag ? ('?tag=' + encodeURIComponent(e.tag)) : ''}" target="_blank" style="color:#9db8ff">去事件树 →</a></b></div>`;
+  document.getElementById('detail').classList.add('on');
+  if (pin) pick = i;
+
+  /* 「看原话」：真事件才有的那条 msg:<id>，用 DOM 追加，不碰上面的模板串 */
+  if (e.real && (e.sources || '').startsWith('msg:')) {
+    const mid = e.sources.slice(4);
+    const body = document.getElementById('dBody');
+    const row = document.createElement('div');
+    row.className = 'kv';
+    row.innerHTML = '<span>原话</span><b><button class="gapbtn">看原话</button></b>';
+    const box = document.createElement('div');
+    box.className = 'hint';
+    box.style.display = 'none';
+    body.appendChild(row);
+    body.appendChild(box);
+    const btn = row.querySelector('button');
+    btn.onclick = async ev2 => {
+      ev2.stopPropagation();
+      if (box.dataset.loaded) {
+        box.style.display = box.style.display === 'block' ? 'none' : 'block';
+        btn.textContent = box.style.display === 'block' ? '关掉' : '看原话';
+        return;
+      }
+      btn.textContent = '…';
+      try {
+        const res = await fetch('/api/memory/message/' + encodeURIComponent(mid));
+        const m = await res.json();
+        box.textContent = (m.role === 'user' ? '你：' : '我：') + (m.content || '');
+        box.dataset.loaded = '1';
+        box.style.display = 'block';
+        btn.textContent = '关掉';
+      } catch (err) {
+        box.textContent = '这条原话没取到（可能已经删了）';
+        box.style.display = 'block';
+        btn.textContent = '关掉';
+      }
+    };
+  }
+}
+
+function showProfile(i, pin) {
+  const f = PROFILE[i];
+  document.getElementById('dTitle').textContent = `${f.cat} · ${f.facet}`;
+  document.getElementById('dTags').innerHTML =
+    `<span class="chip" style="color:${f.color};border-color:${hue(f.color, .45)}">${f.cat}</span>` +
+    `<span class="chip">L${f.level} ${['', '知道有', '知道事实', '知道细节'][f.level] || ''}</span>` +
+    `<span class="chip">${Math.round((f.conf || 0) * 100)}% 确定</span>`;
+  document.getElementById('dBody').innerHTML = `
+    <div class="quote">${f.value || '（还没填）'}</div>
+    <div class="kv"><span>它怎么知道的</span><b>${f.seq ? '第 ' + f.seq + ' 条对话' : '推断'}</b></div>
+    <div class="kv"><span>这条不对</span><b><button class="fixbtn" data-pid="${f.pid == null ? '' : f.pid}"
+      style="border:1px solid rgba(160,42,38,.35);background:rgba(160,42,38,.06);color:#a02a26;
+             border-radius:6px;padding:3px 10px;font-size:12px;cursor:pointer">不是我</button></b></div>
+    <div class="hint">画像是慢的：它只在你说清一件事之后，才往外挪一格。点「不是我」只是把它标成"不对"，
+      数据还在，说错了能改回来。</div>`;
+  document.getElementById('detail').classList.add('on');
+  if (pin) pick = 'p' + i;
+  const fb = document.querySelector('#dBody .fixbtn');
+  if (fb) fb.onclick = async ev => {
+    ev.stopPropagation();
+    if (fb.dataset.pid === '') return;
+    fb.disabled = true;
+    try {
+      const r = await fetch('/api/memory/profile/fix', {
+        method: 'POST', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ pid: Number(fb.dataset.pid), action: 'wrong' })
+      });
+      const d = await r.json();
+      if (!r.ok) throw new Error(d.detail || ('HTTP ' + r.status));
+      const vid = d.vid || '';
+      PROFILE.splice(i, 1);
+      document.getElementById('sPf').textContent = PROFILE.length;
+      build();
+      // 说错了能反悔：标完这一下别急着关卡片，给一个「撤销」
+      fb.disabled = false;
+      fb.textContent = vid ? '已标成不对 · 撤销' : '已标成不对';
+      fb.onclick = async ev2 => {
+        ev2.stopPropagation();
+        if (!vid) return;
+        fb.disabled = true;
+        try {
+          const r2 = await fetch('/api/memory/versions/rollback', {
+            method: 'POST', headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ vid })
+          });
+          if (!r2.ok) throw new Error('HTTP ' + r2.status);
+          fb.textContent = '已撤回，正在刷新…';
+          setTimeout(() => location.reload(), 600);
+        } catch (e) {
+          fb.disabled = false;
+          fb.textContent = '撤销失败，再试一次';
+          console.warn('versions/rollback', e);
+        }
+      };
+    } catch (err) {
+      fb.disabled = false;
+      fb.textContent = '没标上，再试一次';
+      console.warn('profile/fix', err);
+    }
+  };
+}
+function hideDetail() { document.getElementById('detail').classList.remove('on'); }
+
+function setZoom(z) {
+  ZOOM = Math.max(.52, Math.min(1.35, z));
+  document.getElementById('zoomVal').textContent = ZOOM.toFixed(2);
+  try { localStorage.setItem('galaxy.zoom', String(ZOOM)); } catch (e) {}
+}
+document.getElementById('zIn').onclick = () => setZoom(ZOOM * 1.12);
+document.getElementById('zOut').onclick = () => setZoom(ZOOM / 1.12);
+window.addEventListener('wheel', e => {
+  if (e.target.closest('.panel') || e.target.closest('#modes')) return;
+  e.preventDefault();
+  setZoom(ZOOM * (e.deltaY < 0 ? 1.08 : .93));
+}, { passive: false });
+
+cv.addEventListener('pointerdown', e => {
+  dragging = true; moved = false; last = { x: e.clientX, y: e.clientY };
+  cv.classList.add('dragging');
+  try { cv.setPointerCapture(e.pointerId); } catch (_) {}
+});
+cv.addEventListener('pointermove', e => {
+  mouse.x = (e.clientX / W - .5) * 2; mouse.y = (e.clientY / H - .5) * 2;
+  if (e.target && e.target.closest && e.target.closest('#detail')) return;
+  if (dragging) {
+    const dx = e.clientX - last.x, dy = e.clientY - last.y;
+    if (Math.abs(dx) + Math.abs(dy) > 2) moved = true;
+    CAM.yaw += dx * 0.006;
+    CAM.pitch = Math.max(-.85, Math.min(.85, CAM.pitch + dy * 0.004));
+    last = { x: e.clientX, y: e.clientY };
+    return;
+  }
+  const r = cv.getBoundingClientRect();
+  hover = hit(e.clientX - r.left, e.clientY - r.top);
+  if (hover && hover.type === 'ev' && pick === null) showEvent(hover.i, false);
+  else if (hover && hover.type === 'pf' && pick === null) showProfile(hover.i, false);
+  else if (!hover && pick === null) hideDetail();
+});
+window.addEventListener('pointerup', e => {
+  const wasDrag = moved; dragging = false; cv.classList.remove('dragging');
+  if (e.target && e.target.closest && e.target.closest('#detail')) return;
+  if (wasDrag) return;
+  const r = cv.getBoundingClientRect();
+  const h = hit(e.clientX - r.left, e.clientY - r.top);
+  if (h && h.type === 'ev') showEvent(h.i, true);
+  else if (h && h.type === 'pf') showProfile(h.i, true);
+  else { pick = null; hideDetail(); }
+});
+
+const axis = document.getElementById('axis'), knob = document.getElementById('knob'), glow = document.getElementById('glow');
+function setReveal(v) {
+  reveal = Math.max(.02, Math.min(1, v));
+  knob.style.left = (reveal * 100) + '%';
+  glow.style.width = (reveal * 100) + '%';
+  // 记住把手：切视图/缩放/下次打开都别跳回 100%
+  try { localStorage.setItem('galaxy.reveal', String(reveal)); } catch (e) {}
+}
+let seekDown = false;
+axis.addEventListener('pointerdown', e => { seekDown = true; if (e.offsetX) setReveal(e.offsetX / axis.clientWidth); });
+axis.addEventListener('pointermove', e => { if (seekDown && e.offsetX) setReveal(e.offsetX / axis.clientWidth); });
+window.addEventListener('pointerup', () => { seekDown = false; });
+document.getElementById('play').onclick = () => {
+  const t = performance.now();
+  (function run() { setReveal(.02 + (performance.now() - t) / 3200); if (reveal < 1) requestAnimationFrame(run); })();
+};
+
+document.querySelectorAll('#modes button').forEach(b => {
+  b.onclick = () => {
+    document.querySelectorAll('#modes button').forEach(x => x.classList.remove('on'));
+    b.classList.add('on'); mode = b.dataset.mode; pick = null; hideDetail();
+  };
+});
+
+function legend() {
+  const body = document.getElementById('legendBody');
+  body.innerHTML = '';
+  const counts = TAG_ORDER.map(t => EVENTS.filter(e => e.tag === t).length);
+  const max = Math.max(1, ...counts);
+  TAG_ORDER.forEach(tag => {
+    const n = EVENTS.filter(e => e.tag === tag).length;
+    if (!n) return;
+    const row = document.createElement('div');
+    row.className = 'row'; row.dataset.tag = tag;
+    row.innerHTML = `<i class="dot" style="background:${TAG_COLOR[tag]};color:${TAG_COLOR[tag]}"></i>` +
+      `<span>${tag}</span><span class="bar"><i style="width:${n / max * 100}%"></i></span><span class="n">${n}</span>`;
+    row.onclick = () => {
+      row.classList.toggle('off');
+      const off = new Set([...body.querySelectorAll('.row.off')].map(r => r.dataset.tag));
+      EVENTS.forEach(e => { e.dimmed = off.has(e.tag); });
+    };
+    body.appendChild(row);
+  });
+  if (!body.children.length) body.innerHTML = '<div style="font-size:11px;color:var(--dim)">还没有分类过的事</div>';
+}
+
+function months() {
+  const axisEl = document.getElementById('axis');
+  axisEl.querySelectorAll('.tick').forEach(t => t.remove());
+  if (!tMin || !tMax) return;
+  const a = new Date(tMin), b = new Date(tMax);
+  const n = (b.getFullYear() - a.getFullYear()) * 12 + (b.getMonth() - a.getMonth()) + 1;
+  const step = Math.max(1, Math.ceil(n / 6));
+  for (let m = 0; m < n; m += step) {
+    const d = new Date(a.getFullYear(), a.getMonth() + m, 1);
+    const el = document.createElement('div');
+    el.className = 'tick';
+    el.style.left = (n === 1 ? 0 : m / (n - 1) * 100) + '%';
+    el.textContent = `${d.getMonth() + 1}月`;
+    axisEl.appendChild(el);
+  }
+  document.getElementById('sSpan').textContent = (n >= 12 ? (n / 12).toFixed(1) + ' 年' : n + ' 个月');
+
+
+
+}
+
+/* 空态引导（三种情况：真的一件都没有 / 只有零星几件 / 读失败） */
+function showEmpty(kind, data, msg) {
+  const box = document.getElementById('empty');
+  const t = document.getElementById('eTitle');
+  const sub = document.getElementById('eSub');
+  const steps = document.getElementById('eSteps');
+  const meta = document.getElementById('eMeta');
+  if (kind === 'error') {
+    t.textContent = '这次没读到记忆';
+    sub.textContent = '不是你没聊过，是这一下读取失败了。点下面重试；还不行就去看体检页。';
+    steps.hidden = true;
+    meta.textContent = msg ? ('错误：' + msg) : '';
+  } else {
+    t.textContent = '这里还没有星光';
+    sub.textContent = '星图用的是它真记得的事。现在还很空，聊过几件之后就会亮起来。';
+    steps.hidden = false;
+    const pf = (data && data.profile || []).length;
+    meta.textContent = pf
+      ? ('它已经记住你 ' + pf + ' 条画像，但还没攒下「事」。')
+      : '它现在连画像也还没有——从最普通的日常聊起就行。';
+  }
+  document.getElementById('eGo').onclick = () => { location.href = '/'; };
+  document.getElementById('eAgain').onclick = () => { box.classList.remove('on'); load(); };
+  document.getElementById('eClose').onclick = () => { box.classList.remove('on'); };
+  box.classList.add('on');
+}
+
+async function load() {
+  try {
+    const r = await fetch('/api/memory/galaxy', { cache: 'no-store' });
+    if (!r.ok) throw new Error('HTTP ' + r.status);
+    let data = await r.json();
+    // 压测用：?fake=1000 造 N 条假事件，只看渲染性能
+    const fakeN = parseInt(new URLSearchParams(location.search).get('fake') || '0', 10);
+    if (fakeN > 0) {
+      const TAGS = ['工作', '家庭', '身体', '情绪', '感情', '读书', '影视', '购物', '出行', '住处', '学习', '钱'];
+      const now = Date.now();
+      data = {
+        events: Array.from({ length: fakeN }, (_, i) => ({
+          id: 'fake-' + i, what: '压测事件 ' + i, tag: TAGS[i % TAGS.length],
+          when: now - (i * 3600 * 1000), salience: .5 + ((i * 37) % 50) / 100,
+          zone: i % 5 === 0 ? 'cold' : 'hot', pending: i % 7 === 0, confidence: .8
+        })),
+        real: [], profile: data.profile || [], tags: [], gaps: [], source: 'episodes'
+      };
+    }
+    // 调试用：?empty=1 直接把数据清空，方便看空态长什么样
+    if (new URLSearchParams(location.search).get('empty') === '1') {
+      data = { events: [], real: [], profile: [], tags: [], gaps: [], source: 'episodes' };
+    }
+    const raw = data.events || [];
+    const pack = (e, isReal) => ({
+      id: e.id, what: e.what, tag: e.tag || '未分类', when: e.when || 0,
+      sal: e.salience, zone: e.zone, pending: e.pending, conf: e.confidence,
+      session: e.session, sources: e.sources || '', real: !!isReal
+    });
+    const reals = (data.real || []).map(e => pack(e, true));
+    const seen = new Set(reals.map(e => e.id));
+    const seenTxt = new Set(reals.map(e => (e.what || '').slice(0, 12)));
+    const msgs = raw
+      .filter(e => !seen.has(e.id) && !seenTxt.has((e.what || '').slice(0, 12)))
+      .map(e => pack(e, false));
+    EVENTS = reals.concat(msgs).sort((a, b) => (a.when || 0) - (b.when || 0));
+    if (EVENTS.length) {
+      const ts = EVENTS.map(e => e.when).filter(Boolean);
+      if (ts.length) { tMin = Math.min(...ts); tMax = Math.max(...ts) + 1000; }
+    }
+    PROFILE = (data.profile || []).map(p => ({
+      pid: p.pid,
+      cat: catOf(p.category),
+      facet: p.facet, value: p.value, level: p.level || 1, conf: p.confidence, seq: p.seq
+    }));
+    TAGS = data.tags || [];
+    document.getElementById('sEv').textContent = EVENTS.length;
+    // 数据是从「对话」现算的时候，就别写「事件」——不装成抽取的成果
+    const lbl = document.getElementById('sEvLbl');
+    if (lbl) lbl.textContent = data.source === 'episodes' ? '事件' : '对话';
+
+    /* 视图按钮第三个也跟着改：数据还是"对话"的时候，不写"只看事件" */
+    try {
+      const b3 = document.querySelectorAll('#modes button')[2];
+      if (b3) b3.textContent = data.source === 'episodes' ? '只看事件' : '只看对话';
+      const b1 = document.querySelectorAll('#modes button')[0];
+      if (b1) b1.textContent = '两层';
+    } catch (e) {}
+
+  /* 它还没问过的：给一句人话，别做成一串字段名 */
+  const gl = document.getElementById('gapsLine');
+  if (gl) {
+    const gs = (data.gaps || []);
+    if (gs.length) {
+      const names = gs.slice(0, 3).map(g => g.facet);
+      gl.hidden = false;
+      gl.innerHTML = '还空着 <b>' + gs.length + '</b> 项没问到：' + names.join('、') +
+        (gs.length > 3 ? '…' : '');
+      gl.title = gs.map(g => g.cat + ' ' + g.facet + '：' + g.hint).join('\n');
+      gl.onclick = () => showGaps(gs);
+    } else { gl.hidden = true; }
+  }
+    document.getElementById('sPf').textContent = PROFILE.length;
+    if (!EVENTS.length) showEmpty('none', data);
+    else document.getElementById('empty').classList.remove('on');
+    legend(); months();
+    // 上次看的时间点/缩放，这次接着看
+    try {
+      const rv = parseFloat(localStorage.getItem('galaxy.reveal'));
+      if (isFinite(rv)) setReveal(rv);
+      const zm = parseFloat(localStorage.getItem('galaxy.zoom'));
+      if (isFinite(zm)) setZoom(zm);
+    } catch (e) {}
+    build();
+  } catch (err) {
+    document.getElementById('hintRight').textContent = '读不到记忆：' + err.message;
+    showEmpty('error', null, err.message);
+  }
+}
+
+/* ── 今天这一记 ── */
+const dCard = document.getElementById('diaryCard');
+const dBtn = document.getElementById('diaryBtn');
+function closeDiary() { dCard.hidden = true; }
+async function openDiary() {
+  dBtn.disabled = true;
+  const old = dBtn.textContent;
+  dBtn.textContent = '翻本子…';
+  try {
+    const q = new URLSearchParams(location.search).get('d') || '';
+    const r = await fetch('/api/memory/diary' + (q ? ('?date=' + encodeURIComponent(q)) : ''),
+                          { cache: 'no-store' });
+    const d = await r.json();
+    const body = document.getElementById('diaryBody');
+    while (body.firstChild) body.removeChild(body.firstChild);
+    document.getElementById('diaryDate').textContent = d.date || '今天';
+    document.getElementById('diaryTurns').textContent =
+      d.turns ? ('聊了 ' + d.turns + ' 句') : '没有对话';
+
+    const lines = d.lines || [];
+    if (d.empty || !lines.length) {
+      const p0 = document.createElement('div');
+      p0.className = 'lt';
+      p0.style.opacity = '.7';
+      p0.textContent = '这一天它没攒下什么事。没有就不硬写——空白也是真的。';
+      body.appendChild(p0);
+    } else {
+      lines.forEach(function (ln) {
+        const box = document.createElement('div');
+        box.className = 'ln';
+        const k = document.createElement('div');
+        k.className = 'lk';
+        k.textContent = ln.k;
+        const t = document.createElement('div');
+        t.className = 'lt';
+        t.textContent = ln.t;
+        box.appendChild(k); box.appendChild(t); body.appendChild(box);
+      });
+      const evs = d.events || [];
+      if (evs.length) {
+        const wrap = document.createElement('div');
+        wrap.className = 'evs';
+        evs.forEach(function (ev) {
+          const e = document.createElement('div');
+          e.className = 'ev';
+          e.textContent = '· ' + (ev.at ? ev.at + ' ' : '') + '[' + (ev.tag || '未归类') + '] ' + ev.what;
+          wrap.appendChild(e);
+        });
+        body.appendChild(wrap);
+      }
+    }
+    dCard.hidden = false;
+    try { hideDetail(); } catch (e) {}
+  } catch (err) {
+    document.getElementById('diaryDate').textContent = '翻不到本子';
+    const body = document.getElementById('diaryBody');
+    while (body.firstChild) body.removeChild(body.firstChild);
+    const p0 = document.createElement('div');
+    p0.className = 'lt';
+    p0.textContent = '接口没通：' + err.message;
+    body.appendChild(p0);
+    dCard.hidden = false;
+  }
+  dBtn.textContent = old || '今天这一记';
+  dBtn.disabled = false;
+}
+dBtn.addEventListener('click', openDiary);
+document.getElementById('diaryClose').addEventListener('click', closeDiary);
+
+window.addEventListener('resize', () => { resize(); build(); });
+resize(); load();
+// 先读上次看的时间点，再决定把手放哪（别先 setReveal(1) 把自己写的记忆覆盖掉）
+(function restoreView() {
+  try {
+    const rv = parseFloat(localStorage.getItem('galaxy.reveal'));
+    setReveal(isFinite(rv) ? rv : 1);
+    const zm = parseFloat(localStorage.getItem('galaxy.zoom'));
+    if (isFinite(zm)) setZoom(zm);
+  } catch (e) { setReveal(1); }
+})();
+raf = requestAnimationFrame(draw);
+})();
+</script>
+  <script>
+  /* 手机：图例开关 */
+  (function(){ 
+    if (!matchMedia('(max-width:700px)').matches) return;
+    var b = document.createElement('button');
+    b.id = 'legendToggle'; b.textContent = '标签';
+    b.style.cssText = 'position:fixed;right:12px;bottom:132px;z-index:7;padding:7px 12px;border-radius:999px;' +
+      'border:1px solid rgba(120,180,255,.35);background:rgba(10,20,36,.85);color:#9ad6ff;font-size:12px';
+    b.onclick = function(){
+      var l = document.getElementById('legend');
+      l.classList.toggle('show');
+      b.style.background = l.classList.contains('show') ? 'rgba(60,130,220,.55)' : 'rgba(10,20,36,.85)';
+    };
+    document.body.appendChild(b);
+  })();
+</script>
+  <script>
+  /* 让左侧图例永远贴在标题卡下面（桌面）；手机上图例是浮层，不参与 */
+  (function () {
+    var t = document.getElementById('title'), l = document.getElementById('legend');
+    if (!t || !l) return;
+    function layout() {
+      if (matchMedia('(max-width: 700px)').matches) { l.style.top = ''; return; }
+      var r = t.getBoundingClientRect();
+      l.style.top = Math.round(r.bottom + 12) + 'px';
+      l.style.maxHeight = Math.max(120, window.innerHeight - r.bottom - 130) + 'px';
+    }
+    window.addEventListener('resize', layout);
+    setTimeout(layout, 60);
+    setTimeout(layout, 400);
+    document.getElementById('diaryBtn').addEventListener('click', function () { setTimeout(layout, 300); });
+    document.getElementById('diaryClose').addEventListener('click', function () { setTimeout(layout, 300); });
+  })();
+</script>
+
+<script>
+function openDiaryPage(){
+  var el = document.getElementById('diaryDate');
+  var t = el ? (el.textContent || '') : '';
+  var m = t.match(/(\d{4})-(\d{2})-(\d{2})/);
+  var q = m ? ('?d=' + m[1] + '-' + m[2] + '-' + m[3]) : '';
+  window.open('/diary.html' + q, 'deskpet-diary', 'width=900,height=940');
+}
+document.addEventListener('click', function(e){
+  var b = e.target && e.target.closest ? e.target.closest('#diaryOpen') : null;
+  if (b) { e.preventDefault(); openDiaryPage(); }
+});
+
+  // 面板收起/展开（记在 localStorage，下次进来保持）
+  (function () {
+    var KEY = 'galaxy.fold.';
+    var relayout = function () {
+      var t = document.getElementById('title');
+      var l = document.getElementById('legend');
+      if (!t || !l) return;
+      l.style.top = Math.round(t.getBoundingClientRect().bottom + 10) + 'px';
+    };
+    var sync = function (name, on) {
+      var el = document.getElementById(name);
+      if (!el) return;
+      el.classList.toggle('mini', on);
+      var c = el.querySelector('.chev');
+      if (c) c.textContent = on ? '▸' : '▾';
+      relayout();
+    };
+    document.querySelectorAll('.foldhdr').forEach(function (h) {
+      var name = h.dataset.fold;
+      var saved = null;
+      try { saved = localStorage.getItem(KEY + name); } catch (e) {}
+      // 默认：第一次进来收起（别挡视野），之后按你上次的选择
+      sync(name, saved === null ? true : saved === '1');
+      h.addEventListener('click', function () {
+        var el = document.getElementById(name);
+        var on = !el.classList.contains('mini');
+        sync(name, on);
+        try { localStorage.setItem(KEY + name, on ? '1' : '0'); } catch (e) {}
+      });
+    });
+    window.addEventListener('resize', relayout);
+    relayout();
+  })();
+</script>
+  <script src="/heartbeat.js?v=20261125hb" defer></script>
+</body>
+</html>

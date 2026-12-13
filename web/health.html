@@ -1,0 +1,186 @@
+<!doctype html>
+<html lang="zh">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>小桌 · 体检</title>
+<style>
+  :root{ --bg:#f6f4fb; --card:#fff; --line:#e7e3f0; --ink:#1f1b2e; --muted:#8b87a0; --ok:#16a34a; --warn:#d97706; --bad:#dc2626; }
+  @media (prefers-color-scheme: dark){
+    :root{ --bg:#12101a; --card:#1b1826; --line:#2a2538; --ink:#e9e5f2; --muted:#9a94ac; }
+  }
+  body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.7 system-ui,"Microsoft YaHei",sans-serif}
+  main{max-width:760px;margin:0 auto;padding:24px 18px 60px}
+  h1{font-size:19px;margin:0 0 4px}
+  .sub{color:var(--muted);font-size:12.5px;margin-bottom:18px}
+  .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:12px;margin-bottom:18px}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 14px}
+  .k{color:var(--muted);font-size:12px}
+  .v{font-size:20px;font-weight:700;letter-spacing:.01em}
+  .v.small{font-size:14px;font-weight:600}
+  .ok{color:var(--ok)} .warn{color:var(--warn)} .bad{color:var(--bad)}
+  .row{display:flex;justify-content:space-between;gap:10px;padding:9px 0;border-top:1px dashed var(--line)}
+  .row:first-of-type{border-top:0}
+  .muted{color:var(--muted)}
+  code{background:rgba(124,58,237,.09);padding:1px 5px;border-radius:5px;font-size:12.5px}
+  .fold{margin-top:18px}
+  details{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 14px}
+  summary{cursor:pointer;color:var(--muted);font-size:13px}
+  pre{white-space:pre-wrap;word-break:break-all;font-size:12px;color:var(--muted);margin:8px 0 0}
+</style>
+</head>
+<body>
+<main>
+  <h1>小桌·体检</h1>
+  <div class="sub">给排障用的一页：版本、后台循环、数据体量。全部只读，刷新即重取。</div>
+  <div class="sub" id="upNote" hidden style="color:#7c3aed"></div>
+
+  <div class="grid" id="top"></div>
+  <p><a id="logBtn" href="/api/support/log" target="_blank" download="app.log"
+        style="font-size:13px;color:#7c3aed">下载日志（最近 200KB）</a></p>
+  <div class="card" id="rows"></div>
+
+  <div class="card" id="chkCard" style="margin-top:14px">
+    <div class="k" style="margin-bottom:6px">记忆体检</div>
+    <div id="chkBody" class="muted">正在看…</div>
+  </div>
+
+  <div class="fold">
+    <details>
+      <summary>原始数据（给工程师看）</summary>
+      <pre id="raw">读取中…</pre>
+    </details>
+  </div>
+</main>
+
+<script>
+const $ = s => document.querySelector(s);
+const pick = (o, path, dflt = "—") => path.split(".").reduce((a, k) => (a && a[k] !== undefined ? a[k] : undefined), o) ?? dflt;
+
+function card(k, v, cls = "") {
+  return `<div class="card"><div class="k">${k}</div><div class="v ${cls}">${v}</div></div>`;
+}
+
+// #84 内存：当前 / 峰值 / 采了多少次（72h 曲线看 mem.log，不在这里堆）
+function memText(h) {
+  const m = (h && h.mem) || {};
+  if (!m.mb) return "还没采到";
+  const peak = m.peak ? `，峰值 ${m.peak}MB` : "";
+  const n = m.samples ? `，已采 ${m.samples} 次` : "";
+  return `${m.mb}MB${peak}${n}`;
+}
+
+// #83 把 startup 报成一句话：最近一次多少毫秒，历史上在什么区间
+function coldStartText(h) {
+  const s = (h && h.startup) || {};
+  const ms = s.ms || 0;
+  if (!ms) return "还没记到（这次是热更后第一次？下次启动就有）";
+  const hist = (s.history || []).map(x => x.ms).filter(x => x > 0);
+  let tail = "";
+  if (hist.length >= 2) {
+    const lo = Math.min(...hist), hi = Math.max(...hist);
+    tail = `（最近 ${hist.length} 次 ${lo}–${hi}ms）`;
+  }
+  return `${ms}ms${tail}`;
+}
+
+// #50 一句话说清今天的主动：几条、几类、多少条没被接
+function proactiveText(x) {
+  if (!x || typeof x.total !== "number") return "还没统计到";
+  const by = (x.by_type || []).filter(t => t && t.n).slice(0, 3)
+    .map(t => `${t.tag} ${t.n}`).join(" · ");
+  const ignored = x.ignored ? `，没被接 ${x.ignored}` : "";
+  return `${x.total} 条${ignored}${by ? "（" + by + "）" : ""}`;
+}
+
+async function load() {
+  let h = {}, d = {};
+  try { h = await (await fetch("/api/health", { cache: "no-store" })).json(); } catch (e) { h = { error: e.message }; }
+  try { d = await (await fetch("/api/stats/data", { cache: "no-store" })).json(); } catch (e) { d = {}; }
+  let pa = {};
+  try { pa = await (await fetch("/api/proactive/stats", { cache: "no-store" })).json(); } catch (e) { pa = {}; }
+  // 2026-12-07：把"能不能用"三件事也摆上来——模型 Key、语音、通道。
+  // 之前体检只报数据库和循环，用户"发不出语音"时在这一页看不到任何线索。
+  let mp = {}, vp = {}, cp = {};
+  try { mp = await (await fetch("/api/onboarding/models", { cache: "no-store" })).json(); } catch (e) { mp = {}; }
+  try { vp = await (await fetch("/api/voice/status", { cache: "no-store" })).json(); } catch (e) { vp = {}; }
+  try { cp = await (await fetch("/api/channel/status", { cache: "no-store" })).json(); } catch (e) { cp = {}; }
+
+  const llmOn = (mp.providers || []).filter(p => p.ok);
+  const voiceOn = (vp.providers || []).filter(p => p.ok && p.id !== "system");
+  const chanMode = String(cp.mode || cp.value || "");
+  const chanOn = !!cp.connected;
+
+  const alive = pick(h, "proactive.alive", false);
+  const safety = pick(h, "safety", "?");
+  const llm = pick(h, "llm.available", null);
+  const llmText = llm === null ? "没探过" : (llm ? "通" : "不通");
+
+  $("#top").innerHTML = [
+    card("版本", `${pick(h, "version")} <span class="muted" style="font-size:12px">${pick(h, "build")}</span>`),
+    card("数据库", pick(h, "db") === "ok" ? "正常" : "异常", pick(h, "db") === "ok" ? "ok" : "bad"),
+    card("主动循环", alive ? "在跑" : "停了", alive ? "ok" : "bad"),
+    card("安全通道", safety === "ok" ? "正常" : "降级", safety === "ok" ? "ok" : "warn"),
+    card("大模型", llmText, llm ? "ok" : (llm === false ? "warn" : "")),
+    card("模型 Key", llmOn.length ? (llmOn[0].label || llmOn[0].id) : "没接通", llmOn.length ? "ok" : "bad"),
+    card("语音", voiceOn.length ? (voiceOn[0].label || voiceOn[0].id) : "只有系统音", voiceOn.length ? "ok" : "warn"),
+    card("聊天通道", (!chanMode || chanMode === "off") ? "没开" : (chanOn ? "已连接" : "断了"),
+         (!chanMode || chanMode === "off") ? "warn" : (chanOn ? "ok" : "bad")),
+    card("消息", pick(d, "counts.messages"), ""),
+  ].join("");
+
+  const c = d.counts || {};
+  const rows = [
+    ["数据库文件", `${d.db_mb ?? "—"} MB`],
+    ["消息", `${c.messages ?? "—"} 条（用户 ${c.user ?? "—"} / 桌宠 ${c.assistant ?? "—"}）`],
+    ["会话", c.sessions ?? "—"],
+    ["事件", `active ${c.episodes_active ?? "—"} 条`],
+    ["画像", `${c.profile ?? "—"} 条 · 日记 ${c.diaries ?? "—"} 篇`],
+    ["备份", `${d.backups ?? "—"} 份 / ${d.backup_mb ?? "—"} MB`],
+    ["磁盘剩余", `${d.disk_free_gb ?? "—"} GB`],
+    ["隧道", pick(h, "tunnel")],
+    ["模型", `${pick(h, "llm.provider")} · ${pick(h, "llm.model")}`],
+    ["模型厂家", llmOn.length ? llmOn.map(p => p.label || p.id).join(" · ") : "一家都没接通（设置 → 聊天体验）"],
+    ["语音厂家", (voiceOn.length ? voiceOn.map(p => p.label || p.id).join(" · ") : "没配，只有系统音") +
+      (vp.active ? `　当前用 ${vp.active}` : "")],
+    ["聊天通道", (chanMode && chanMode !== "off")
+      ? `${chanMode} · ${cp.detail || (chanOn ? "已连接" : "未连接")}`
+      : "没开（设置 → 聊天通道）"],
+    ["今日花费", `${pick(h, "billing.cost", "—")}`],
+    // #13：夜里维护做了什么。没跑过就说没跑过，别显示 0 条让人误解成"跑了但没事可做"
+    ["上次夜间维护", pick(h, "maintenance") || "还没跑过"],
+    // #83 冷启动：最近一次 + 之前几次的区间，装完新版看一眼就知道有没有变慢
+    ["冷启动", coldStartText(h)],
+    ["内存", memText(h)],
+    // #50 主动消息：今天 / 本周各多少条、其中多少条像没被理（10 分钟内没有回话）
+    ["主动 · 今天", proactiveText(pa.today)],
+    ["主动 · 本周", proactiveText(pa.week)],
+  ];
+  $("#rows").innerHTML = rows.map(([k, v]) =>
+    `<div class="row"><span class="muted">${k}</span><span>${v}</span></div>`).join("");
+  // 升级后第一次启动，说一句它自己知道的事（#91）
+  var up = pick(h, "upgraded_from", "");
+  var upEl = document.getElementById("upNote");
+  if (up && upEl) { upEl.textContent = "这次是从 " + up + " 升上来的"; upEl.hidden = false; }
+  $("#raw").textContent = JSON.stringify({ health: h, data: d }, null, 2);
+
+  // 记忆体检（#24）：只读统计 + 可疑项；读不到就说读不到，不显示 0
+  try {
+    const ck = await (await fetch("/api/memory/checkup", { cache: "no-store" })).json();
+    const names = { near_duplicate: "像重复的事", bad_item: "内容空/分值怪",
+                    hot_stale: "很久没碰的热区", cold_high_salience: "冷区但很重",
+                    profile_conflict: "画像打架" };
+    const parts = Object.keys(names).map(k => names[k] + " " + ((ck.counts || {})[k] || 0));
+    $("#chkBody").textContent = (ck.ok ? "没有明显问题 · " : "有可疑项 · ") + parts.join(" · ");
+    $("#chkBody").className = ck.ok ? "ok" : "warn";
+  } catch (e) {
+    $("#chkBody").textContent = "读不到体检结果：" + e;
+  }
+}
+
+load();
+setInterval(load, 10000);
+</script>
+  <script src="/heartbeat.js?v=20261125hb" defer></script>
+</body>
+</html>

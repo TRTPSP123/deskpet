@@ -1,0 +1,108 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>小桌 · 扫码打开（大图）</title>
+<style>
+  :root { color-scheme: dark; }
+  html, body { height: 100%; margin: 0; background: #05070f; color: #dbe9ff;
+    font-family: "PingFang SC", "Microsoft YaHei", system-ui, sans-serif; }
+  .wrap { min-height: 100%; display: flex; flex-direction: column; align-items: center;
+    justify-content: center; gap: 14px; padding: 24px 16px; box-sizing: border-box; }
+  .title { font-size: 15px; letter-spacing: .06em; color: #8fb6e6; }
+  .qrbox { background: #fff; padding: 16px; border-radius: 20px; box-shadow: 0 24px 70px rgba(0,0,0,.6); }
+  .qrbox img { display: block; width: min(78vmin, 640px); height: min(78vmin, 640px); }
+  .addr { font: 13px/1.5 ui-monospace, Consolas, monospace; color: #9ad6ff;
+    word-break: break-all; text-align: center; max-width: 90vw; }
+  .row { display: flex; gap: 10px; flex-wrap: wrap; justify-content: center; }
+  .btn { padding: 9px 16px; border-radius: 10px; border: 1px solid rgba(120,180,255,.3);
+    background: rgba(120,180,255,.10); color: #cfe2ff; font-size: 13px; cursor: pointer; }
+  .btn.primary { background: linear-gradient(180deg, #2b6ff2, #1f55c8); border-color: transparent; color: #fff; }
+  .hint { font-size: 12px; color: #7d93b2; text-align: center; max-width: 640px; line-height: 1.7; }
+  .tabs { display: flex; gap: 8px; }
+  .tab { padding: 6px 14px; border-radius: 999px; font-size: 12px; cursor: pointer;
+    border: 1px solid rgba(120,180,255,.22); color: #9ad6ff; background: transparent; }
+  .tab.on { background: rgba(120,180,255,.18); border-color: rgba(120,180,255,.5); color: #fff; }
+</style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="title">手机扫码打开小桌</div>
+    <div class="tabs" id="tabs" hidden>
+      <button class="tab on" data-k="lan">局域网</button>
+      <button class="tab" data-k="tunnel">隧道</button>
+    </div>
+    <div class="qrbox"><img id="qr" alt="二维码"></div>
+    <div class="addr" id="addr">读取中…</div>
+    <div class="row">
+      <button class="btn primary" id="copy">复制地址</button>
+      <button class="btn" id="refresh">换最新的码</button>
+    <button class="btn" id="qrBack" title="回到聊天">返回</button>
+    </div>
+    <div class="hint" id="hint">同一个 WiFi 下直接扫；出门用隧道（cpolar 免费版地址会变，页面会自动换新的）。</div>
+  </div>
+
+<script>
+(function () {
+  var state = { lan: "", tunnel: "", kind: "lan" };
+  var $ = function (id) { return document.getElementById(id); };
+
+  function qrUrl(u, size) {
+    // t= 是破缓存用的：同一个地址重开本页/点"换最新的码"时，浏览器会拿旧图
+    return "/api/pair/qr?u=" + encodeURIComponent(u) + "&s=" + Math.min(600, size || 600)
+         + "&t=" + Date.now();
+  }
+
+  function paint() {
+    var u = state[state.kind] || state.lan || state.tunnel || "";
+    if (!u) {
+      $("addr").textContent = "没检测到可用地址";
+      $("qr").style.visibility = "hidden";
+      return;
+    }
+    $("qr").style.visibility = "visible";
+    $("qr").src = qrUrl(u);
+    $("addr").textContent = u;
+    var t = $("tabs");
+    t.hidden = !(state.lan && state.tunnel);
+  }
+
+  function load(pick) {
+    fetch("/api/net/addresses").then(function (r) { return r.json(); }).then(function (d) {
+      state.lan = (d.lan && d.lan[0]) || "";
+      state.tunnel = d.tunnel || "";
+      if (pick) { state.kind = pick; }
+      else if (state.kind === "lan" && !state.lan) { state.kind = "tunnel"; }
+      else if (state.kind === "tunnel" && !state.tunnel) { state.kind = "lan"; }
+      paint();
+    }).catch(function () {
+      var q = new URLSearchParams(location.search).get("u");
+      if (q) { state.lan = q; state.kind = "lan"; paint(); }
+      else { $("addr").textContent = "读取失败"; }
+    });
+  }
+
+  $("tabs").addEventListener("click", function (e) {
+    var b = e.target.closest(".tab"); if (!b) return;
+    [].forEach.call(this.querySelectorAll(".tab"), function (x) { x.classList.toggle("on", x === b); });
+    state.kind = b.dataset.k; paint();
+  });
+
+  $("copy").onclick = function () {
+    var txt = $("addr").textContent;
+    if (navigator.clipboard) { navigator.clipboard.writeText(txt); }
+    this.textContent = "已复制"; var self = this;
+    setTimeout(function () { self.textContent = "复制地址"; }, 1200);
+  };
+  $("refresh").onclick = function () { load(state.kind); };
+  $("qrBack").onclick = function () { location.href = "/"; };
+
+  var q = new URLSearchParams(location.search).get("u");
+  if (q) { state.lan = q; load("lan"); } else { load(); }
+  // 不自动轮询：打开时取一次，地址变了点"换最新的码"或重开本页即可
+})();
+</script>
+  <script src="/heartbeat.js?v=20261125hb" defer></script>
+</body>
+</html>

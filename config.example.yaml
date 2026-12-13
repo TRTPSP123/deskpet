@@ -1,0 +1,58 @@
+# 配置示例：复制为 config.yaml 后填入自己的 Key
+# copy config.example.yaml config.yaml
+# AI 对话桌宠 V2 本地服务配置
+# 说明：数据目录独立于安装目录，卸载/换壳不碰数据。
+
+server:
+  # 默认只听本机。要手机/局域网访问，改成 0.0.0.0（并在设置里开访问令牌）
+  host: 127.0.0.1
+  port: 8600
+
+data:
+  dir: data
+  db: data/deskpet.db
+
+# 大模型：OpenAI 兼容协议。providers 是各家端点与 key，active 是当前用哪个
+llm:
+  provider: openai          # mock（无 key 时本地兜底）或 openai
+  active: "ark:doubao-seed-character-260628"
+  providers:
+    ark:
+      base_url: "https://ark.cn-beijing.volces.com/api/v3"
+      api_key: "请填写你的Key"
+    deepseek:
+      base_url: "https://api.deepseek.com/v1"
+      api_key: "请填写你的Key"
+  # 兼容旧字段：没有 active 时用这三个
+  base_url: "https://ark.cn-beijing.volces.com/api/v3"
+  api_key: "请填写你的Key"
+  model: "doubao-seed-character-260628"
+  timeout: 60
+  thinking_budget: 300   # 豆包思考预算：0=不传；建议 200~400
+
+# 语音（第 5 周）：豆包语音 TTS / ASR（火山引擎 openspeech 接口）
+voice:
+  provider: doubao
+  api_key: "请填写你的Key"
+  tts_url: "https://openspeech.bytedance.com/api/v3/tts/unidirectional"
+  tts_resource_id: "seed-tts-2.0"
+  voice_type: "ICL_uranus_zh_female_huoponvhai_tob"   # 音色ID（speaker）：Vivi 2.0 元气女声，可换音色库其他ID
+  asr_url: "wss://openspeech.bytedance.com/api/v3/sauc/bigmodel_nostream"
+  asr_resource_id: "volc.seedasr.sauc.duration"
+
+context:
+  budget_tokens: 2000       # 固定上下文预算：召回/摘要片段硬上限
+  recent_turns: 12          # 最近 N 轮对话注入
+
+persona:
+  default: app/persona/default.md
+
+watch:
+  enabled: true
+  interval_minutes: 60   # 长稳监测采样间隔（CMP-08 用）
+  csv: data/memwatch.csv
+
+weather:
+  enabled: true           # 紧急总闸（true 时由设置页的「启用天气」开关决定；改 false 可一刀切全关）
+  city: ""                # 兜底城市：设置页填了就用设置页的；都没填则不查天气
+  cache_minutes: 30

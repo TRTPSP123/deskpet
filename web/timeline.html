@@ -1,0 +1,736 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<link rel="icon" type="image/png" sizes="16x16" href="/icons/deskpet-16.png">
+<link rel="icon" type="image/png" sizes="32x32" href="/icons/deskpet-32.png">
+<link rel="icon" type="image/png" sizes="64x64" href="/icons/deskpet-64.png">
+<link rel="icon" type="image/png" sizes="192x192" href="/icons/icon-192.png">
+<link rel="apple-touch-icon" href="/icons/icon-192.png">
+<link rel="shortcut icon" href="/favicon.ico">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>小桌 · 事件树</title>
+<style>
+  /* ── 2026-11-30 浅纸皮肤：与日记、星图同一套纸色 ── */
+  :root{
+    --bg:#f4f1ea; --panel:rgba(255,253,247,.90); --line:rgba(58,53,44,.12);
+    --tx:#3a352c; --dim:#948a7a; --faint:#b3aa99; --gold:#5c7168;
+    --hand:"WenKai","LXGW WenKai","PingFang SC","Microsoft YaHei",system-ui,sans-serif;
+  }
+  @font-face{font-family:"WenKai";src:url("/fonts/wenkai.woff2") format("woff2");font-display:swap}
+  *{box-sizing:border-box}
+  html,body{height:100%}
+  body{margin:0;
+    background:radial-gradient(1200px 760px at 50% -6%, #fcfaf5 0%, #f4f1ea 52%, #e3ded4 100%);
+    color:var(--tx);font:14px/1.7 "PingFang SC","Microsoft YaHei",system-ui,sans-serif;overflow-x:hidden}
+
+  header{position:sticky;top:0;z-index:5;padding:18px max(26px, calc((100% - 780px)/2)) 12px;backdrop-filter:blur(10px);
+    background:linear-gradient(180deg, rgba(252,250,245,.96), rgba(252,250,245,.64));
+    border-bottom:1px solid rgba(58,53,44,.06)}
+  h1{margin:0;font-size:20px;letter-spacing:.06em;font-weight:400;font-family:var(--hand);color:#332f28}
+  .sub{margin-top:5px;font-size:12px;color:var(--dim);line-height:1.75}
+  .stat{margin-top:10px;display:flex;gap:18px;font-size:12px;color:var(--dim);flex-wrap:wrap}
+  .stat b{color:#4a463c;font-weight:600}
+
+  /* 视图切换（时间线 / 按周 / 按月）——2026-11-21 */
+  .views{display:flex;gap:6px;margin:11px 0 10px}
+  .views .vw{padding:5px 12px;border-radius:999px;font-size:12px;color:#8a8272;cursor:pointer;
+    border:1px solid rgba(58,53,44,.13);background:rgba(255,253,247,.62);user-select:none}
+  .views .vw.on{color:#fbf8f0;background:#5c7168;border-color:transparent;font-weight:500}
+  .wsum{font-size:12.5px;color:#8a8272;margin:2px 0 12px}
+  .wk{padding:13px 15px;margin:0 0 10px;border-radius:10px;background:rgba(255,253,247,.90);
+    border:1px solid rgba(58,53,44,.10);box-shadow:0 1px 2px rgba(58,53,44,.04)}
+  .wk .wh{display:flex;align-items:baseline;justify-content:space-between;gap:10px;margin-bottom:8px}
+  .wk .wd{font-size:13px;color:#403b31;letter-spacing:.03em;font-family:var(--hand)}
+  .wk .wc{font-size:12px;color:#948a7a}
+  .wk .wbar{height:4px;border-radius:2px;background:rgba(58,53,44,.10);overflow:hidden;margin-bottom:9px}
+  .wk .wbar i{display:block;height:100%;background:linear-gradient(90deg,#a9b8b0,#5c7168);border-radius:2px}
+  .wk .wtags{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:8px}
+  .wk .wtag{font-size:11px;padding:2px 8px;border-radius:999px;color:#fdfbf6;font-weight:500}
+  .wk .wev{font-size:13px;color:#6d6557;line-height:1.85;font-family:var(--hand)}
+  .wk .wev em{font-style:normal;color:#a49a89;margin-right:6px}
+
+  .tabs{display:flex;gap:8px;margin-top:12px;flex-wrap:wrap}
+  .tab{padding:4px 11px;border:1px solid rgba(58,53,44,.14);border-radius:999px;font-size:12px;
+    color:#948a7a;cursor:pointer;background:rgba(255,253,247,.55)}
+  .tab.on{color:#fbf8f0;background:#5c7168;border-color:transparent}
+
+  main{max-width:780px;margin:0 auto;padding:8px 26px 90px}
+
+  .month{margin:26px 0 8px;font:12px/1 var(--hand);letter-spacing:.18em;color:#b0a696}
+  .day{margin:0 0 14px;padding-left:70px;position:relative}
+  .day .d{position:absolute;left:0;top:2px;font-size:12.5px;color:#9a9181;font-family:var(--hand)}
+  .item{position:relative;padding:10px 13px;margin:6px 0;background:rgba(255,253,247,.86);
+    border:1px solid rgba(58,53,44,.10);border-radius:9px;cursor:pointer;transition:transform .18s ease, box-shadow .18s ease, border-color .18s ease;
+    box-shadow:0 1px 1px rgba(58,53,44,.03)}
+  .item::after{content:'';position:absolute;left:9px;right:9px;bottom:-5px;height:10px;border-radius:8px;background:var(--c,#5c7168);filter:blur(10px);opacity:0;transition:opacity .22s ease;pointer-events:none;z-index:-1}
+  .item:hover{border-color:rgba(92,113,104,.45);box-shadow:0 9px 22px rgba(58,53,44,.12), 0 2px 4px rgba(58,53,44,.06);transform:translateY(-2px)}
+  .item:hover::after{opacity:.16}
+  .item:active{transform:translateY(0) scale(.997);box-shadow:0 3px 8px rgba(58,53,44,.09);transition-duration:.08s}
+  .item:active::after{opacity:.26}
+  .item .dot{position:absolute;left:-8px;top:15px;width:7px;height:7px;border-radius:50%;
+    background:var(--c,#5c7168)}
+  .item .tag{font-size:11px;color:var(--c,#5c7168);letter-spacing:.06em}
+  .item .what{margin-top:3px;font-family:var(--hand);font-size:15px;line-height:1.8;color:#3a352c}
+  .item .meta{margin-top:6px;font-size:11px;color:#9a9181;display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+  .bar{display:inline-block;width:44px;height:3px;border-radius:2px;background:rgba(58,53,44,.12);
+    position:relative;top:-1px}
+  .bar i{position:absolute;left:0;top:0;bottom:0;border-radius:2px;background:var(--c,#5c7168)}
+  .badge{font-size:10px;padding:1px 6px;border-radius:6px;border:1px solid rgba(58,53,44,.14);
+    color:#8f8574;background:rgba(255,253,247,.6)}
+  .empty{padding:60px 0;text-align:center;color:#a49a89;font-size:13px}
+
+  .rel{margin-top:10px;border-top:1px dashed rgba(58,53,44,.16);padding-top:8px}
+  .rel .rh{font-size:12px;color:#8f8574;margin-bottom:6px}
+  .rel .ri{display:block;width:100%;text-align:left;background:rgba(255,253,247,.78);
+    border:1px solid rgba(58,53,44,.11);color:#3a352c;border-radius:8px;padding:7px 9px;margin-bottom:6px;
+    font:inherit;font-size:13.5px;font-family:var(--hand);cursor:pointer}
+  .rel .ri:hover{background:#fffdf7;border-color:rgba(92,113,104,.4)}
+  .rel .rm{color:#a49a89;font-size:12px;margin-left:6px}
+
+  /* 删除权（2026-12-06）：忘掉一件事 */
+  .dforget{margin-top:12px;border-top:1px dashed rgba(58,53,44,.16);padding-top:10px}
+  .dforget .fbtn{border:1px solid rgba(160,42,38,.28);background:rgba(160,42,38,.04);color:#8a2b26;
+    border-radius:8px;padding:6px 12px;font:12.5px/1 var(--sans);cursor:pointer;font-family:inherit}
+  .dforget .fbtn:hover{background:rgba(160,42,38,.09)}
+  .dforget .fbtn:disabled{opacity:.6;cursor:default}
+  .dforget .fbox{margin-top:8px;font-size:12.5px;color:#6f6656;display:none}
+  .dforget .fbox.on{display:block}
+  .dforget .fq{max-height:180px;overflow:auto;margin:6px 0 8px;
+    background:rgba(240,236,226,.6);border-radius:7px;padding:8px 10px}
+  .dforget .fq p{margin:0 0 5px;font-size:12.5px;color:#4e483d;line-height:1.7;
+    font-family:var(--hand);white-space:pre-wrap;word-break:break-word}
+  .dforget .fq p:last-child{margin-bottom:0}
+  .dforget .fq .who{color:#a49a89;font-family:var(--sans);font-size:11px;margin-right:5px}
+  .dforget .fmiss{color:#a8726a;margin:0 0 8px}
+  .dforget .fbtns{display:flex;gap:8px}
+  .dforget .fbtns button{border-radius:7px;padding:5px 12px;font:12px/1 var(--sans);cursor:pointer}
+  .dforget .fx{border:1px solid rgba(58,53,44,.16);background:#fff;color:#6f6656}
+  .dforget .fy{border:0;background:#a02a26;color:#fff}
+  .dforget .fy:disabled{opacity:.65}
+
+  #detail{position:fixed;right:20px;top:18px;width:min(360px,92vw);max-height:86vh;overflow:auto;
+    padding:16px 18px;background:#fffdf8;border:1px solid rgba(58,53,44,.12);border-radius:12px;
+    box-shadow:0 18px 46px rgba(58,53,44,.16);display:none;z-index:20}
+  #detail.on{display:block}
+  #detail h3{margin:0 0 6px;font-size:16px;font-weight:500;font-family:var(--hand);color:#332f28}
+  #detail .quote{margin:10px 0;padding:10px 12px;background:rgba(240,236,226,.72);
+    border-left:2px solid #5c7168;border-radius:6px;font-size:13.5px;color:#4e483d;
+    white-space:pre-wrap;font-family:var(--hand);line-height:1.9}
+  #detail .row{display:flex;justify-content:space-between;font-size:12px;color:#948a7a;padding:3px 0}
+  #detail .row b{color:#3f3a31;font-weight:500}
+  #detail .close{position:absolute;right:12px;top:10px;border:0;background:transparent;
+    color:#a49a89;font-size:18px;cursor:pointer}
+
+  @media (max-width: 700px){
+    header{padding:14px 14px 10px}
+    h1{font-size:18px}
+    .sub{font-size:11.5px}
+    .stat{gap:12px;font-size:11.5px}
+    .tabs{margin:10px -14px 0;padding:0 14px 2px;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}
+    .tabs::-webkit-scrollbar{height:0}
+    .tab{flex:0 0 auto}
+    main{padding:6px 14px 120px;max-width:none}
+    .month{margin:20px 0 6px}
+    .day{padding-left:0}
+    .day .d{position:static;display:block;margin:10px 0 2px;font-size:12px}
+    #list .items{padding-left:0}
+    .item{padding:10px 12px;border-radius:10px}
+    .item .dot{display:none}
+    .item .what{font-size:14.5px}
+    #detail{left:10px;right:10px;top:auto;bottom:10px;width:auto;max-height:62vh;
+      border-radius:14px 14px 10px 10px}
+  }
+
+  .qrow{display:block;width:100%;clear:both;margin:10px 0 4px}
+  #q{
+    display:block;margin:0;width:min(420px,92vw);box-sizing:border-box;
+    padding:9px 12px;border-radius:9px;font-size:13.5px;
+    background:#fffdf8;color:#3a352c;font-family:var(--hand);
+    border:1px solid rgba(58,53,44,.14);outline:none;
+  }
+  #q::placeholder{color:#b3aa99}
+  #q:focus{border-color:rgba(92,113,104,.55);background:#fffefa}
+
+  /* 三级目录：年 / 月 / 日 */
+  #list .tbyr{margin:10px 0;}
+  #list .tbmon{margin:6px 0 8px;}
+  #list .tbday{margin:2px 0;}
+  #list .yh, #list .mh, #list .dh{cursor:pointer;user-select:none;display:flex;align-items:center;gap:8px;border-radius:7px;transition:background .14s}
+  #list .yh:hover, #list .mh:hover, #list .dh:hover{background:rgba(92,113,104,.055)}
+  #list .yh{font-size:15px;font-weight:400;color:#332f28;margin:16px 0 6px;font-family:var(--hand)}
+  #list .mh{font-size:13px;color:#6d6557;margin:10px 0 4px;padding-left:12px;font-family:var(--hand)}
+  #list .dh{margin:1px 0;padding:5px 0 5px 30px;color:#5d5647;font-size:13px;font-family:var(--hand)}
+  #list .cnt{color:#a49a89;font-size:11.5px;font-weight:400;font-family:system-ui,sans-serif}
+  #list .chev{font-size:0;width:0;height:0;border-left:5px solid #b3aa99;border-top:4px solid transparent;border-bottom:4px solid transparent;transition:transform .16s;transform:rotate(90deg);}
+  #list .folded > .yh > .chev, #list .folded > .mh > .chev, #list .folded > .dh > .chev{transform:rotate(0deg);}
+  #list .items{overflow:visible;padding-left:30px;}
+  #list .more{margin:6px 0 2px 30px;padding:5px 12px;display:inline-block;cursor:pointer;
+    font-size:11.5px;color:#4a675f;background:rgba(92,113,104,.10);
+    border:1px solid rgba(92,113,104,.24);border-radius:999px}
+  #list .more:hover{background:rgba(92,113,104,.18)}
+  #list .tbyr.folded > .tbmon{display:none;}
+  #list .tbmon.folded > .tbday{display:none;}
+  #list .tbday.folded > .items{display:none;}
+  @media (max-width:700px){#list .items{padding-left:0}}
+
+</style>
+<script src="/font-runtime.js?v=20261202f4" data-font-page="other"></script>
+</head>
+<body>
+<header>
+  <h1>它记得的事</h1>
+  <div class="sub">按时间排开，也能按周看。点一条看当时那句话；`它记得越重`的排在前面，冷区的会淡下去。</div>
+  <div class="stat">
+    <span><b id="sEv">0</b> 件事</span>
+    <span><b id="sTags">0</b> 个标签</span>
+    <span><b id="sSpan">—</b> 跨度</span>
+  </div>
+  <div class="views" id="views"><span class="vw on" data-v="flow">时间线</span><span class="vw" data-v="week">按周</span><span class="vw" data-v="month">按月</span></div>
+  <div class="tabs" id="tabs"><span class="tab on" data-tag="">全部</span></div>
+  <div class="qrow"><input id="q" type="search" placeholder="搜一件它记得的事…" autocomplete="off"></div>
+</header>
+
+<main id="list"><div class="empty">正在读…</div></main>
+
+<div id="detail">
+  <button class="close" id="dClose">×</button>
+  <h3 id="dTitle"></h3>
+  <div class="quote" id="dQuote"></div>
+  <div class="row"><span>标签</span><b id="dTag"></b></div>
+  <div class="row"><span>时间</span><b id="dAt"></b></div>
+  <div class="row"><span>记得多重</span><b id="dSal"></b></div>
+  <div class="row"><span>状态</span><b id="dState"></b></div>
+  <div class="row"><span>哪来的</span><b id="dSrc">—</b></div>
+  <!-- 删除权（2026-12-06）：放在推荐前面，不然"可能是同一件事"一多，按钮就被挤到底部 -->
+  <div class="dforget">
+    <button class="fbtn" id="fBtn" type="button">让它忘掉这件事</button>
+    <div class="fbox" id="fBox"></div>
+  </div>
+        <div id="dRel" class="rel"></div>
+</div>
+
+<script>
+const TAG_COLOR = {
+  "工作":"#4c6a72","家庭":"#9a6472","身体":"#5e7a62","情绪":"#6e6285","感情":"#96586a",
+  "读书":"#8a7045","影视":"#57688c","购物":"#8c6a4c","出行":"#3f7a72","住处":"#63784f",
+  "学习":"#5d6480","钱":"#8a7538"
+};
+let ALL = [], CUR = "", DATA = null, VIEW = "flow";
+
+function esc(s){ return String(s == null ? "" : s).replace(/[&<>"]/g, m => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[m])); }
+function colorOf(t){ return TAG_COLOR[t] || "#8aa0bd"; }
+function tOf(e){ return e.when || e.time || e.at || 0; }
+function dayOf(ms){
+  const d = new Date(ms);
+  return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0");
+}
+function hhmm(ms){
+  const d = new Date(ms);
+  return String(d.getHours()).padStart(2, "0") + ":" + String(d.getMinutes()).padStart(2, "0");
+}
+
+function weekStart(ms){
+  const d = new Date(ms); d.setHours(0,0,0,0);
+  const off = (d.getDay() + 6) % 7;        // 周一为一周之始
+  d.setDate(d.getDate() - off);
+  return d.getTime();
+}
+function mmdd(ms){
+  const d = new Date(ms);
+  return String(d.getMonth()+1).padStart(2,"0") + "-" + String(d.getDate()).padStart(2,"0");
+}
+
+/* 按周：每周一行——几件、哪些标签、最重的两条。
+   口径：只统计有时间的；标签按条数取前 4；事件按 salience 取前 2。 */
+function renderWeek(items){
+  const list = document.getElementById("list");
+  const buckets = new Map();
+  items.forEach(e => {
+    const t = tOf(e); if (!t) return;
+    const k = weekStart(t);
+    if (!buckets.has(k)) buckets.set(k, []);
+    buckets.get(k).push(e);
+  });
+  const keys = [...buckets.keys()].sort((a, b) => b - a);
+  if (!keys.length) { list.innerHTML = '<div class="empty">这一类还没有事。</div>'; return; }
+  const max = Math.max(...keys.map(k => buckets.get(k).length));
+  const withData = keys.length;
+  const total = items.filter(e => tOf(e)).length;
+  // 措辞按件数分支：96 件还说"时间还短"就是话和数字打架（2026-11-21 核对）
+  let html = '<div class="wsum">这段时间里有 ' + withData + ' 周记着事，共 ' + total + ' 件。' +
+             (total < 30 ? "还不算多，等日子攒起来这页才更有看头。"
+                         : "按周排开，能看出哪些日子过得密、哪些过得淡。") + '</div>';
+  keys.forEach(k => {
+    const arr = buckets.get(k).slice().sort((a, b) => (b.salience||0) - (a.salience||0));
+    const cnt = arr.length;
+    const tagCount = {};
+    arr.forEach(e => { const t = e.tag || "未分类"; tagCount[t] = (tagCount[t]||0) + 1; });
+    const tags = Object.keys(tagCount).sort((a,b)=>tagCount[b]-tagCount[a]).slice(0,4);
+    const range = mmdd(k) + " – " + mmdd(k + 6*86400000);
+    html += '<div class="wk">' +
+      '<div class="wh"><span class="wd">' + range + '</span><span class="wc">' + cnt + ' 件</span></div>' +
+      '<div class="wbar"><i style="width:' + Math.max(6, Math.round(cnt / max * 100)) + '%"></i></div>' +
+      '<div class="wtags">' + tags.map(t => '<span class="wtag" style="background:' + colorOf(t) + '">' + esc(t) + " " + tagCount[t] + '</span>').join("") + '</div>' +
+      '<div class="wev">' + arr.slice(0,2).map(e => '<em>' + (tOf(e) ? mmdd(tOf(e)) : "") + '</em>' + esc((e.what||"").slice(0,34))).join("<br>") + '</div>' +
+      '</div>';
+  });
+  list.innerHTML = html;
+}
+
+/* 按月：每月一行。比按周粗，用来看"哪个月过得重"。
+   口径同按周：只统计有时间的；标签取前 4；事件取 salience 前 2。 */
+function monthStart(ms){
+  const d = new Date(ms);
+  return new Date(d.getFullYear(), d.getMonth(), 1).getTime();
+}
+function renderMonth(items){
+  const list = document.getElementById("list");
+  const buckets = new Map();
+  items.forEach(e => {
+    const t = tOf(e); if (!t) return;
+    const k = monthStart(t);
+    if (!buckets.has(k)) buckets.set(k, []);
+    buckets.get(k).push(e);
+  });
+  const keys = [...buckets.keys()].sort((a, b) => b - a);
+  if (!keys.length) { list.innerHTML = '<div class="empty">这一类还没有事。</div>'; return; }
+  const max = Math.max(...keys.map(k => buckets.get(k).length));
+  const total = items.filter(e => tOf(e)).length;
+  let html = '<div class="wsum">这段时间里有 ' + keys.length + ' 个月记着事，共 ' + total + ' 件。' +
+             (total < 30 ? "还不算多，等日子攒起来这页才更有看头。"
+                         : "按月排开，能看出哪个月沉、哪个月轻。") + '</div>';
+  keys.forEach(k => {
+    const arr = buckets.get(k).slice().sort((a, b) => (b.salience||0) - (a.salience||0));
+    const cnt = arr.length;
+    const tagCount = {};
+    arr.forEach(e => { const t = e.tag || "未分类"; tagCount[t] = (tagCount[t]||0) + 1; });
+    const tags = Object.keys(tagCount).sort((a,b)=>tagCount[b]-tagCount[a]).slice(0,4);
+    const d = new Date(k);
+    const label = d.getFullYear() + " 年 " + (d.getMonth() + 1) + " 月";
+    html += '<div class="wk">' +
+      '<div class="wh"><span class="wd">' + label + '</span><span class="wc">' + cnt + ' 件</span></div>' +
+      '<div class="wbar"><i style="width:' + Math.max(6, Math.round(cnt / max * 100)) + '%"></i></div>' +
+      '<div class="wtags">' + tags.map(t => '<span class="wtag" style="background:' + colorOf(t) + '">' + esc(t) + " " + tagCount[t] + '</span>').join("") + '</div>' +
+      '<div class="wev">' + arr.slice(0,2).map(e => '<em>' + (tOf(e) ? mmdd(tOf(e)) : "") + '</em>' + esc((e.what||"").slice(0,34))).join("<br>") + '</div>' +
+      '</div>';
+  });
+  list.innerHTML = html;
+}
+
+/* 按月：每月一行。比按周粗，用来看"哪个月过得重"。
+   口径同按周：只统计有时间的；标签取前 4；事件取 salience 前 2。 */
+function monthStart(ms){
+  const d = new Date(ms);
+  return new Date(d.getFullYear(), d.getMonth(), 1).getTime();
+}
+function renderMonth(items){
+  const list = document.getElementById("list");
+  const buckets = new Map();
+  items.forEach(e => {
+    const t = tOf(e); if (!t) return;
+    const k = monthStart(t);
+    if (!buckets.has(k)) buckets.set(k, []);
+    buckets.get(k).push(e);
+  });
+  const keys = [...buckets.keys()].sort((a, b) => b - a);
+  if (!keys.length) { list.innerHTML = '<div class="empty">这一类还没有事。</div>'; return; }
+  const max = Math.max(...keys.map(k => buckets.get(k).length));
+  const total = items.filter(e => tOf(e)).length;
+  let html = '<div class="wsum">这段时间里有 ' + keys.length + ' 个月记着事，共 ' + total + ' 件。' +
+             (total < 30 ? "还不算多，等日子攒起来这页才更有看头。"
+                         : "按月排开，能看出哪个月沉、哪个月轻。") + '</div>';
+  keys.forEach(k => {
+    const arr = buckets.get(k).slice().sort((a, b) => (b.salience||0) - (a.salience||0));
+    const cnt = arr.length;
+    const tagCount = {};
+    arr.forEach(e => { const t = e.tag || "未分类"; tagCount[t] = (tagCount[t]||0) + 1; });
+    const tags = Object.keys(tagCount).sort((a,b)=>tagCount[b]-tagCount[a]).slice(0,4);
+    const d = new Date(k);
+    const label = d.getFullYear() + " 年 " + (d.getMonth() + 1) + " 月";
+    html += '<div class="wk">' +
+      '<div class="wh"><span class="wd">' + label + '</span><span class="wc">' + cnt + ' 件</span></div>' +
+      '<div class="wbar"><i style="width:' + Math.max(6, Math.round(cnt / max * 100)) + '%"></i></div>' +
+      '<div class="wtags">' + tags.map(t => '<span class="wtag" style="background:' + colorOf(t) + '">' + esc(t) + " " + tagCount[t] + '</span>').join("") + '</div>' +
+      '<div class="wev">' + arr.slice(0,2).map(e => '<em>' + (tOf(e) ? mmdd(tOf(e)) : "") + '</em>' + esc((e.what||"").slice(0,34))).join("<br>") + '</div>' +
+      '</div>';
+  });
+  list.innerHTML = html;
+}
+
+/* #64 分块渲染：每天先画多少条 */
+const CHUNK = Math.max(1, parseInt(new URLSearchParams(location.search).get('chunk') || '80', 10) || 80);
+let MOREMAP = new Map();
+let ITEM_HTML = null;   // render() 里定义，展开更多时复用
+
+function render(){
+  const list = document.getElementById("list");
+  MOREMAP = new Map();
+  const qEl = document.getElementById("q");
+  const Q = ((qEl && qEl.value) || "").trim().toLowerCase();
+  const items = ALL.filter(e =>{
+      if (CUR && e.tag !== CUR) return false;
+      if (!Q) return true;
+      return (((e.what || "") + " " + (e.tag || "")).toLowerCase().indexOf(Q) >= 0);
+    })
+    .sort((a, b) => tOf(b) - tOf(a));
+  if (!items.length) {
+    list.innerHTML = Q
+      ? '<div class="empty">没搜到「' + esc(Q) + '」相关的事。换个词试试？</div>'
+      : '<div class="empty">这一类还没有事。</div>';
+    return;
+  }
+  if (VIEW === "week") { renderWeek(items); return; }
+  if (VIEW === "month") { renderMonth(items); return; }
+
+  function itemHtml(e){
+    const c = colorOf(e.tag);
+    return '<div class="item" data-id="' + esc(e.id) + '" style="--c:' + c + '">' +
+      '<span class="dot"></span>' +
+      '<div class="tag">' + esc(e.tag || "未分类") + '</div>' +
+      '<div class="what">' + esc(e.what || "") + '</div>' +
+      '<div class="meta">' +
+        '<span>' + (tOf(e) ? hhmm(tOf(e)) : "—") + '</span>' +
+        '<span class="bar"><i style="width:' + Math.round((e.salience || 0.5) * 100) + '%"></i></span>' +
+        '<span>' + ((e.salience || 0).toFixed(2)) + '</span>' +
+        (e.pending ? '<span class="badge">还没完</span>' : '') +
+        (e.zone === "cold" ? '<span class="badge">冷区</span>' : '') +
+        (e.real ? '<span class="badge">真事件</span>' : '') +
+        (e.imported ? '<span class="badge">搬来的</span>' : '') +
+      '</div></div>';
+  }
+
+  ITEM_HTML = itemHtml;   // 供「展开更多」复用
+
+  // 年 → 月 → 日（三级目录：头一行可点，事件藏在日子下面）
+  const OPEN_Q = !!Q;
+  const tree = [];
+  const yMap = Object.create(null);
+  items.forEach(e => {
+    const day = tOf(e) ? dayOf(tOf(e)) : "—";
+    const y = day === "—" ? "—" : day.slice(0, 4);
+    const m = day === "—" ? "—" : day.slice(0, 7);
+    let Y = yMap[y];
+    if (!Y) { Y = { y: y, ms: [], mm: Object.create(null) }; yMap[y] = Y; tree.push(Y); }
+    let M = Y.mm[m];
+    if (!M) { M = { m: m, ds: [], dm: Object.create(null) }; Y.mm[m] = M; Y.ms.push(M); }
+    let D = M.dm[day];
+    if (!D) { D = { d: day, es: [] }; M.dm[day] = D; M.ds.push(D); }
+    D.es.push(e);
+  });
+  let html = '';
+  tree.forEach((Y, yi) => {
+    const yOpen = OPEN_Q || yi === 0;
+    const yCount = Y.ms.reduce((a, M) => a + M.ds.reduce((b, D) => b + D.es.length, 0), 0);
+    html += '<div class="tbyr' + (yOpen ? '' : ' folded') + '">' +
+      '<div class="yh" data-fold><span class="chev">▾</span>' + esc(Y.y) + ' 年' +
+      '<span class="cnt">' + yCount + ' 件</span></div>';
+    Y.ms.forEach((M, mi) => {
+      const mOpen = OPEN_Q || (yi === 0 && mi === 0);
+      const mCount = M.ds.reduce((b, D) => b + D.es.length, 0);
+      html += '<div class="tbmon' + (mOpen ? '' : ' folded') + '">' +
+        '<div class="mh" data-fold><span class="chev">▾</span>' + esc(String(M.m).slice(5)) + ' 月' +
+        '<span class="cnt">' + mCount + ' 件</span></div>';
+      M.ds.forEach((D, di) => {
+        const dOpen = OPEN_Q || (yi === 0 && mi === 0 && di === 0);
+        html += '<div class="tbday' + (dOpen ? '' : ' folded') + '">' +
+          '<div class="dh" data-fold><span class="chev">▾</span>' +
+          '<span class="d">' + esc(String(D.d).length > 5 ? String(D.d).slice(5) : String(D.d)) + '</span>' +
+          '<span class="cnt">' + D.es.length + ' 件</span></div>' +
+          '<div class="items">';
+        // #64 按天分块：先画 80 条，余下的点「展开」再补，避免上千条一次进 DOM
+        D.es.slice(0, CHUNK).forEach(e => { html += itemHtml(e); });
+        if (D.es.length > CHUNK) {
+          var dk = Y.y + '|' + M.m + '|' + D.d;
+          MOREMAP.set(dk, D.es);
+          html += '<div class="more" data-more="' + esc(dk) + '" data-off="' + CHUNK + '">' +
+                  '还有 ' + (D.es.length - CHUNK) + ' 件，展开</div>';
+        }
+        html += '</div></div>';
+      });
+      html += '</div>';
+    });
+    html += '</div>';
+  });
+  list.innerHTML = html;
+}
+
+/* #64 展开更多：一次补 CHUNK 条，按钮挪到新位置，补完就删 */
+document.getElementById("list").addEventListener("click", function (ev) {
+  var btn = ev.target.closest ? ev.target.closest("[data-more]") : null;
+  if (!btn) return;
+  ev.stopPropagation();
+  var dk = btn.getAttribute("data-more");
+  var off = parseInt(btn.getAttribute("data-off") || "0", 10);
+  var arr = MOREMAP.get(dk) || [];
+  var itemsBox = btn.parentElement;
+  var frag = document.createDocumentFragment();
+  var next = arr.slice(off, off + CHUNK);
+  var tmp = document.createElement("div");
+  tmp.innerHTML = next.map(ITEM_HTML).join("");
+  while (tmp.firstChild) frag.appendChild(tmp.firstChild);
+  itemsBox.insertBefore(frag, btn);
+  var left = arr.length - (off + next.length);
+  if (left > 0) {
+    btn.setAttribute("data-off", off + next.length);
+    btn.textContent = "还有 " + left + " 件，展开";
+  } else {
+    btn.remove();
+  }
+}, true);
+
+function showDetail(e){
+  const d = document.getElementById("detail");
+  document.getElementById("dTitle").textContent = (e.what || "").slice(0, 40);
+  document.getElementById("dQuote").textContent = e.what || "（没有原文）";
+  document.getElementById("dTag").textContent = e.tag || "未分类";
+  document.getElementById("dAt").textContent = tOf(e) ? (dayOf(tOf(e)) + " " + hhmm(tOf(e))) : "—";
+  document.getElementById("dSal").textContent = (e.salience || 0).toFixed(2);
+  document.getElementById("dState").textContent = (e.pending ? "还没完" : "已完结") +
+    (e.imported ? " · 从旧底本搬来的" : "");
+  // #22 来源：一眼看出这条是"你说的""搬来的"还是"CSV 导的"
+  var src = String(e.sources || "");
+  var from = e.imported ? "从别处搬来的"
+    : src.indexOf("msg:") === 0 ? "记在你说的那句话上"
+    : src.indexOf("csv") === 0 ? "从 CSV 导入"
+    : src.indexOf("import") === 0 ? "从旧对话导入"
+    : "聊天里记下的";
+  document.getElementById("dSrc").textContent = from;
+  bindForget(e);
+  d.classList.add("on");
+  loadRelated(e);
+}
+
+/* ===== 删除权（2026-12-06）：让它忘掉这件事 =====
+   事件是"总结过的东西"，光看一句 what 不好判断该不该删，
+   所以点开先把它记着的那几句原话摊出来，看完再决定。
+   删的是：节点 + 原话 + 语音；不删的是：跟这件事无关的任何东西。 */
+function _hdrs() {
+  var h = {};
+  try {
+    var t = localStorage.getItem("deskpet_access_token") || "";
+    if (t) h["X-Access-Token"] = t;
+  } catch (e) { /* 隐私模式下拿不到就算了 */ }
+  return h;
+}
+
+async function _postJSON(url, body) {
+  var h = _hdrs();
+  h["Content-Type"] = "application/json";
+  var r = await fetch(url, { method: "POST", headers: h, body: JSON.stringify(body || {}) });
+  var d = {};
+  try { d = await r.json(); } catch (e) { d = {}; }
+  if (!r.ok) throw new Error(d.detail || ("HTTP " + r.status));
+  return d;
+}
+
+function bindForget(e) {
+  var btn = document.getElementById("fBtn");
+  var box = document.getElementById("fBox");
+  if (!btn || !box) return;
+  box.className = "fbox";
+  box.innerHTML = "";
+  btn.disabled = false;
+  btn.textContent = "让它忘掉这件事";
+
+  var kind = e.real ? "episode" : "message";
+  // episodes 的 id 是 rowid（数字），接口收的是字符串：这里统一转一下
+  var nodeId = String(e.id);
+
+  btn.onclick = function () {
+    btn.disabled = true;
+    btn.textContent = "正在看它记着哪几句…";
+    _postJSON("/api/memory/node/preview", { node_id: nodeId, kind: kind })
+      .then(function (d) {
+        btn.disabled = false;
+        btn.textContent = "让它忘掉这件事";
+        paint(d);
+      })
+      .catch(function (err) {
+        btn.disabled = false;
+        btn.textContent = "让它忘掉这件事";
+        box.className = "fbox on";
+        box.innerHTML = '<div class="fmiss">没能翻出原文：' + esc(err.message || err) + '</div>';
+      });
+  };
+
+  function paint(d) {
+    var items = d.items || [];
+    var html = "";
+    if (items.length) {
+      html += "<div>这件事记着下面 " + items.length + " 句原话" +
+        (d.has_audio ? "，带语音的一起删" : "") + "：</div>";
+      html += '<div class="fq">' + items.map(function (x) {
+        var who = x.role === "user" ? "你" : "我";
+        return '<p><span class="who">' + who + "</span>" +
+          esc(x.content || "（这句是语音）") +
+          (x.has_audio ? ' <span class="who">· 语音</span>' : "") + "</p>";
+      }).join("") + "</div>";
+    } else {
+      html += '<div class="fmiss">它已经找不到这件事对应的原话了，只剩这个节点本身。</div>';
+    }
+    if (d.missing) {
+      html += '<div class="fmiss">另外还有 ' + d.missing + " 句原话早就不在了，只是编号还挂着。</div>";
+    }
+    html += '<div class="fbtns"><button class="fx" type="button">算了</button>' +
+      '<button class="fy" type="button">' + (items.length ? "真的删掉" : "把节点删掉") + "</button></div>";
+    box.className = "fbox on";
+    box.innerHTML = html;
+
+    box.querySelector(".fx").onclick = function () {
+      box.className = "fbox";
+      box.innerHTML = "";
+    };
+    box.querySelector(".fy").onclick = function () {
+      var y = box.querySelector(".fy");
+      y.disabled = true;
+      y.textContent = "正在删…";
+      _postJSON("/api/memory/delete/node", { node_id: nodeId, kind: kind, hard: true })
+        .then(function (d) {
+          // 什么都没删成就别说删掉了：节点可能刚被别处清掉、或者编号对不上
+          if (!d.deleted && !d.node_deleted) {
+            y.disabled = false;
+            y.textContent = "再试一次";
+            var w0 = document.createElement("div");
+            w0.className = "fmiss";
+            w0.textContent = "没删掉：这个节点在库里已经找不到了。";
+            box.insertBefore(w0, box.firstChild);
+            return;
+          }
+          ALL = ALL.filter(function (x) { return x !== e; });
+          var dt = document.getElementById("dTitle");
+          if (dt) dt.textContent = "";
+          document.getElementById("detail").classList.remove("on");
+          render();
+        })
+        .catch(function (err) {
+          y.disabled = false;
+          y.textContent = "再试一次";
+          var w = document.createElement("div");
+          w.className = "fmiss";
+          w.textContent = "没删成：" + (err.message || err);
+          box.insertBefore(w, box.firstChild);
+        });
+    };
+  }
+}
+
+// #28 相关的事：本地算，只列真像的；点一条切到那条
+async function loadRelated(e){
+  const box = document.getElementById("dRel");
+  if (!box) return;
+  box.innerHTML = "";
+  const q = (e.what || "").slice(0, 120);
+  if (!q) return;
+  try {
+    const r = await fetch("/api/memory/episodes/related?q=" + encodeURIComponent(q) +
+      "&tag=" + encodeURIComponent(e.tag || "") + "&n=3");
+    const data = await r.json();
+    const items = data.items || [];
+    if (!items.length) return;
+    box.innerHTML = '<div class="rh">可能是同一件事</div>' + items.map((x, i) =>
+      '<button class="ri" data-i="' + i + '">' + esc(x.what || "") +
+      '<span class="rm">' + esc(x.tag || "未分类") + ' · ' + x.score + '</span></button>').join("");
+    box.querySelectorAll(".ri").forEach(btn => {
+      btn.onclick = () => {
+        const x = items[Number(btn.dataset.i)];
+        const hit = ALL.find(a => (a.what || "") === x.what);
+        if (hit) showDetail(hit);
+      };
+    });
+  } catch (err) { /* 推荐失败不影响看这条 */ }
+}
+
+async function load(){
+  try {
+    const r = await fetch("/api/memory/galaxy?limit=400");
+    DATA = await r.json();
+    const real = (DATA.real || []).map(x => Object.assign({}, x, {real: true}));
+    const seen = new Set(real.map(x => (x.what || "").slice(0, 12)));
+    const msgs = (DATA.events || []).filter(x => !seen.has((x.what || "").slice(0, 12)));
+    ALL = real.concat(msgs);
+
+    document.getElementById("sEv").textContent = ALL.length;
+    const tags = [...new Set(ALL.map(x => x.tag).filter(Boolean))];
+    document.getElementById("sTags").textContent = tags.length;
+    const ts = ALL.map(x => tOf(x)).filter(Boolean);
+    if (ts.length) {
+      const days = Math.max(1, Math.round((Math.max(...ts) - Math.min(...ts)) / 86400000));
+      document.getElementById("sSpan").textContent = days + " 天";
+    }
+
+    const tabs = document.getElementById("tabs");
+    tabs.innerHTML = '<span class="tab on" data-tag="">全部</span>';
+    tags.forEach(t => {
+      const s = document.createElement("span");
+      s.className = "tab"; s.dataset.tag = t; s.textContent = t;
+      s.style.setProperty("--c", colorOf(t));
+      tabs.appendChild(s);
+    });
+    // #32 从星图点过来会带 ?tag=主题：直接选中那一类，省一步
+    try {
+      const want = new URLSearchParams(location.search).get("tag") || "";
+      if (want) {
+        [...document.querySelectorAll("#tabs .tab")].forEach(x => x.classList.toggle("on", x.dataset.tag === want));
+        CUR = want;
+      }
+    } catch (e) { /* 忽略 */ }
+    render();
+    // 验收钩子：?open=1 自动打开最新一条的详情，用来看删除区（不影响正常使用）
+    try {
+      const op = new URLSearchParams(location.search).get("open");
+      if (op && ALL.length) setTimeout(function () { showDetail(ALL[0]); }, 260);
+    } catch (e) { /* 忽略 */ }
+  } catch (err) {
+    document.getElementById("list").innerHTML = '<div class="empty">读不到记忆：' + esc(err.message) + "</div>";
+  }
+}
+
+document.getElementById("views").addEventListener("click", ev => {
+  const v = ev.target.closest(".vw"); if (!v) return;
+  [...document.querySelectorAll("#views .vw")].forEach(x => x.classList.remove("on"));
+  v.classList.add("on"); VIEW = v.dataset.v || "flow"; render();
+});
+document.getElementById("tabs").addEventListener("click", ev => {
+  const t = ev.target.closest(".tab"); if (!t) return;
+  [...document.querySelectorAll("#tabs .tab")].forEach(x => x.classList.remove("on"));
+  t.classList.add("on"); CUR = t.dataset.tag || ""; render();
+});
+document.getElementById("list").addEventListener("click", ev => {
+  const it = ev.target.closest(".item"); if (!it) return;
+  // data-id 是字符串，API 里的 id 是数字：不转字符串会 === 失败，点开是空的
+  const e = ALL.find(x => String(x.id) === String(it.dataset.id)); if (e) showDetail(e);
+});
+(() => {
+  const q = document.getElementById("q");
+  if (!q) return;
+  let tm = 0;
+  q.addEventListener("input", () => { clearTimeout(tm); tm = setTimeout(render, 120); });
+  q.addEventListener("keydown", e => { if (e.key === "Escape") { q.value = ""; render(); } });
+})();
+
+document.getElementById("dClose").addEventListener("click", () =>
+  document.getElementById("detail").classList.remove("on"));
+
+load();
+
+// 点年/月/日的标题就地展开收起（只绑一次）
+(function () {
+  var host = document.getElementById("list");
+  if (!host || host.dataset.foldBound) return;
+  host.dataset.foldBound = "1";
+  host.addEventListener("click", function (ev) {
+    var h = ev.target.closest("[data-fold]");
+    if (!h) return;
+    // 标题自己就是 .yr/.month/.day（年的头是 .yh，包在 .yr 里）
+    var box = h.closest(".tbyr, .tbmon, .tbday");
+    if (!box) return;
+    box.classList.toggle("folded");
+  });
+})();
+</script>
+  <script src="/petid.js?v=20261202look" defer></script>
+  <script src="/sfx.js" defer></script>
+  <script src="/heartbeat.js?v=20261125hb" defer></script>
+</body>
+</html>

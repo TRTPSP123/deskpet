@@ -1,0 +1,147 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>小桌 · 记忆</title>
+<style>
+  :root { --bg:#f6f4fb; --ink:#221c33; --sub:#6b6580; --brand:#7b5cf0; --line:#e8e4f3; }
+  * { box-sizing:border-box; }
+  body { margin:0; background:var(--bg); color:var(--ink);
+         font:15px/1.75 -apple-system,"Segoe UI","Microsoft YaHei",sans-serif; }
+  .wrap { max-width:820px; margin:0 auto; padding:38px 26px 60px; }
+  h1 { font-size:22px; margin:0 0 4px; letter-spacing:.5px; }
+  .sub { color:var(--sub); font-size:13px; margin-bottom:8px; }
+  .tools { display:flex; gap:10px; flex-wrap:wrap; margin:16px 0 26px; }
+  .tools button { border:1px solid var(--line); background:#fff; color:var(--ink);
+                  border-radius:999px; padding:8px 15px; font-size:13px; cursor:pointer; }
+  .tools button:hover { border-color:var(--brand); color:var(--brand); }
+  h2 { font-size:15px; margin:30px 0 12px; letter-spacing:.3px; }
+  h2 span { color:var(--sub); font-weight:400; font-size:12px; margin-left:8px; }
+  .grp { background:#fff; border:1px solid var(--line); border-radius:16px; padding:6px 4px; }
+  .row { display:flex; align-items:baseline; gap:12px; padding:11px 16px; border-bottom:1px solid var(--line); }
+  .row:last-child { border-bottom:0; }
+  .row .k { color:var(--sub); font-size:12.5px; min-width:84px; }
+  .row .v { flex:1; }
+  .row .c { color:var(--sub); font-size:12px; }
+  .gap { display:flex; align-items:baseline; gap:10px; padding:9px 16px; border-bottom:1px solid var(--line); }
+  .gap:last-child { border-bottom:0; }
+  .gap .t { flex:1; }
+  .gap .h { color:var(--sub); font-size:12.5px; }
+  .empty { color:var(--sub); font-size:13px; padding:12px 16px; }
+  .ok { color:#1f9d55; }
+  .warn { color:#c0392b; }
+</style>
+<script src="/font-runtime.js?v=20261202f4" data-font-page="other"></script>
+</head>
+<body>
+<div class="wrap">
+  <h1>它记得的你</h1>
+  <div class="sub">这一页是「它对你的了解」和「它还没问到的事」，只说事实，不解释。</div>
+
+  <div class="tools">
+    <button data-go="galaxy">看记忆星图</button>
+    <button data-go="timeline">看事件树</button>
+    <button onclick="location.href='/health.html'">记忆体检</button>
+  </div>
+
+  <h2>它记得的你 <span id="pfCount"></span></h2>
+  <div class="grp" id="profile"><div class="empty">读不到画像。</div></div>
+
+  <h2>它还没问过的 <span id="gapCount"></span></h2>
+  <div class="grp" id="gaps"><div class="empty">没有空缺。</div></div>
+
+  <h2>它归并的线索 <span id="thCount">同一话题的事件会被压成一条线</span></h2>
+  <div class="grp" id="threads"><div class="empty">还没有归并出线索。</div></div>
+  <div class="sub" style="margin:8px 2px 0;font-size:12px">一条线最多 8 件；超过了会开「（2）」这样的续线。带「润色」的是夜里由模型改写过摘要的。</div>
+
+  <h2>体检 <span>只看结论，细节在体检页</span></h2>
+  <div class="grp" id="checkup"><div class="empty">读不到体检结果。</div></div>
+</div>
+<script>
+(function () {
+  document.querySelectorAll('.tools button[data-go]').forEach(function (b) {
+    b.onclick = function () {
+      try { parent.postMessage({ shellTab: b.dataset.go }, '*'); } catch (e) {}
+    };
+  });
+
+  function j(u) { return fetch(u, { cache: 'no-store' }).then(function (r) { return r.json(); }); }
+  function esc(s) {
+    return String(s).replace(/[&<>"]/g, function (c) {
+      return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c];
+    });
+  }
+  function day(ms) {
+    if (!ms) return '';
+    var d = new Date(ms);
+    return (d.getMonth() + 1) + '月' + d.getDate() + '日';
+  }
+
+  j('/api/memory/galaxy').then(function (g) {
+    var pf = g.profile || [];
+    var gaps = g.gaps || [];
+    document.getElementById('pfCount').textContent = pf.length + ' 条';
+    document.getElementById('gapCount').textContent = gaps.length + ' 个';
+
+    var pb = document.getElementById('profile');
+    if (!pf.length) { pb.innerHTML = '<div class="empty">还没有画像——它还没听你说清过一件事。</div>'; }
+    else {
+      pb.innerHTML = pf.map(function (p) {
+        var c = typeof p.confidence === 'number' ? Math.round(p.confidence * 100) + '%' : '';
+        return '<div class="row"><span class="k">' + esc(p.facet || p.category || '') + '</span>' +
+          '<span class="v">' + esc(p.value || '') + '</span>' +
+          '<span class="c">' + c + '</span></div>';
+      }).join('');
+    }
+
+    var gb = document.getElementById('gaps');
+    if (!gaps.length) { gb.innerHTML = '<div class="empty">没有空缺——该问的都问到了。</div>'; }
+    else {
+      gb.innerHTML = gaps.map(function (x) {
+        return '<div class="gap"><span class="k" style="color:#6b6580;font-size:12.5px;min-width:84px">' +
+          esc(x.facet || x.key || '') + '</span>' +
+          '<span class="t">' + esc(x.hint || x.title || '') + '</span>' +
+          '<span class="h">' + esc(x.cat || '') + '</span></div>';
+      }).join('');
+    }
+
+    var th = g.threads || [];
+    document.getElementById('thCount').textContent = th.length + ' 条 · ' +
+      (g.thread_folded || 0) + ' 件已归并';
+    var tb = document.getElementById('threads');
+    if (!th.length) {
+      tb.innerHTML = '<div class="empty">还没有归并出线索——同一话题至少要有 2 件事。</div>';
+    } else {
+      tb.innerHTML = th.map(function (t) {
+        var mode = t.mode === 'llm' ? '<span class="h" style="color:#7b5cf0">润色</span>' : '';
+        // 摘要里的「关于<线名>：」是给内部看的，页面上线名已单独展示，去掉更干净
+        var sum = String(t.summary || '').replace(/^关于[^：:]{1,14}[：:]/, '').trim();
+        return '<div class="row"><span class="k">' + esc(t.label || '未命名') + '</span>' +
+          '<span class="v">' + esc(sum || '（这条线还没有摘要）') + '</span>' +
+          '<span class="c">' + esc(t.size || 0) + ' 件 · ' + esc(day(t.last)) + ' ' + mode + '</span></div>';
+      }).join('');
+    }
+  }).catch(function (e) {
+    document.getElementById('profile').innerHTML = '<div class="empty">读不到画像：' + esc(e.message) + '</div>';
+  });
+
+  j('/api/memory/checkup').then(function (ck) {
+    var c = (ck && ck.counts) || {};
+    var box = document.getElementById('checkup');
+    var parts = [
+      ['像重复的事', c.near_duplicate || 0],
+      ['内容空/分值怪', c.bad_item || 0],
+      ['很久没碰的热区', c.hot_stale || 0],
+      ['冷区但很重', c.cold_high_salience || 0],
+      ['画像打架', c.profile_conflict || 0]
+    ];
+    var bad = parts.filter(function (p) { return p[1] > 0; });
+    box.innerHTML = '<div class="row"><span class="v ' + (bad.length ? 'warn' : 'ok') + '">' +
+      (bad.length ? bad.map(function (p) { return p[0] + ' ' + p[1]; }).join(' · ')
+                  : '没有明显问题') + '</span></div>';
+  }).catch(function () {});
+})();
+</script>
+  <script src="/heartbeat.js?v=20261125hb" defer></script>
+</body>
+</html>

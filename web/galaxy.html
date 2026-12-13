@@ -1,0 +1,2762 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<link rel="icon" type="image/png" sizes="16x16" href="/icons/deskpet-16.png">
+<link rel="icon" type="image/png" sizes="32x32" href="/icons/deskpet-32.png">
+<link rel="icon" type="image/png" sizes="64x64" href="/icons/deskpet-64.png">
+<link rel="icon" type="image/png" sizes="192x192" href="/icons/icon-192.png">
+<link rel="apple-touch-icon" href="/icons/icon-192.png">
+<link rel="shortcut icon" href="/favicon.ico">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>小桌 · 记忆星系</title>
+<style>
+:root{
+  --mono:"JetBrains Mono","SFMono-Regular",ui-monospace,Consolas,monospace;
+  --ink:#e8f1ff; --dim:rgba(190,210,240,.55); --line:rgba(140,180,255,.16);
+  --bg:#03040a;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;background:var(--bg);overflow:hidden;
+  font-family:"PingFang SC","Microsoft YaHei",system-ui,sans-serif;color:var(--ink)}
+canvas{position:fixed;inset:0;width:100%;height:100%;display:block;cursor:grab}
+canvas.dragging{cursor:grabbing}
+
+.panel{position:fixed;z-index:3;background:linear-gradient(160deg,rgba(16,22,40,.86),rgba(8,11,22,.92));
+  border:1px solid var(--line);border-radius:14px;backdrop-filter:blur(18px) saturate(1.2);
+  box-shadow:0 18px 50px -20px rgba(0,0,0,.9), inset 0 1px 0 rgba(255,255,255,.05)}
+.micro{font-family:var(--mono);font-size:9px;letter-spacing:.16em;color:rgba(160,190,240,.5);text-transform:uppercase}
+
+#title{left:24px;top:22px;width:300px;padding:16px 18px 14px}
+#title h1{margin:6px 0 8px;font-size:19px;letter-spacing:.02em;font-weight:600;
+  color:#eaf4ff;text-shadow:0 0 18px rgba(120,200,255,.35),0 0 40px rgba(255,200,120,.12)}
+#title p{margin:0;font-size:11.5px;line-height:1.75;color:var(--dim)}
+#title .k{color:#9ad6ff}
+#title .stats{margin-top:11px;padding-top:10px;border-top:1px solid var(--line);
+  display:flex;gap:14px;font-family:var(--mono);font-size:10px;color:var(--dim)}
+#title .stats b{color:#fff;font-weight:600}
+
+#diaryBtn{margin-top:9px;width:100%;padding:7px 0;border-radius:8px;cursor:pointer;
+  border:1px solid rgba(150,200,255,.28);background:rgba(110,170,255,.10);
+  color:#cfe6ff;font-size:11.5px;letter-spacing:.04em;font-family:inherit;transition:.18s}
+#diaryBtn:hover{background:rgba(110,170,255,.20);border-color:rgba(150,200,255,.5)}
+#diaryCard{backdrop-filter:none;right:24px;top:20px;width:344px;max-height:calc(100vh - 200px);display:flex;flex-direction:column}
+#diaryCard .bd{overflow:auto}
+#diaryCard .ln{margin:15px 0 0}
+#diaryCard .lk{font-size:10px;letter-spacing:.16em;color:rgba(150,190,230,.55);margin-bottom:3px}
+#diaryCard .lt{font-size:12.5px;line-height:1.85;color:#e6f0ff}
+#diaryCard .evs{margin-top:6px;border-top:1px solid rgba(120,170,230,.14);padding-top:8px}
+#diaryCard .ev{font-size:11px;color:rgba(178,203,232,.82);line-height:1.75;padding:2px 0}
+#diaryCard .dfoot{padding:8px 16px 12px;text-align:right}
+#diaryCard .dfoot button{padding:5px 12px;border-radius:7px;cursor:pointer;font-size:11px;
+  border:1px solid rgba(150,200,255,.25);background:transparent;color:#9bb6d8;font-family:inherit}
+#legend{left:24px;top:232px;width:232px;transition:top .18s ease;padding:12px 14px;max-height:calc(100vh - 372px);overflow:auto}
+#legend .row{display:flex;align-items:center;gap:8px;padding:4px 0;font-size:11.5px;cursor:pointer;
+  border-radius:6px;transition:.15s;color:rgba(214,228,248,.86)}
+#legend .row:hover{background:rgba(120,180,255,.07);color:#fff}
+#legend .row.off{opacity:.28}
+#legend .dot{width:7px;height:7px;border-radius:50%;flex:0 0 auto;box-shadow:0 0 8px currentColor}
+#legend .bar{flex:1;height:4px;border-radius:2px;background:rgba(140,180,255,.12);overflow:hidden}
+#legend .bar i{display:block;height:100%;border-radius:2px;background:currentColor;opacity:.8}
+#legend .n{font-family:var(--mono);font-size:9.5px;color:var(--dim);min-width:16px;text-align:right}
+
+#detail{right:24px;top:22px;width:340px;padding:0;max-height:calc(100vh - 200px);overflow:hidden auto;
+  opacity:0;transform:translateX(12px);transition:.18s;pointer-events:none}
+#detail.on{opacity:1;transform:none;pointer-events:auto}
+#detail .hd{padding:15px 17px 12px;border-bottom:1px solid var(--line)}
+#detail h2{margin:0 0 7px;font-size:15px;line-height:1.45;font-weight:600}
+#detail .tags{display:flex;gap:6px;flex-wrap:wrap}
+#detail .chip{font-family:var(--mono);font-size:9.5px;letter-spacing:.06em;padding:3px 7px;border-radius:5px;
+  border:1px solid var(--line);color:var(--dim)}
+#detail .bd{padding:13px 17px 15px;font-size:12px;line-height:1.8;color:rgba(226,236,252,.92)}
+#detail .kv{display:flex;justify-content:space-between;gap:10px;padding:4px 0;color:var(--dim);font-size:11.5px}
+#detail .kv b{color:#fff;font-weight:500;font-family:var(--mono);font-size:11px}
+#detail .quote{margin:4px 0 10px;padding:10px 12px;border-left:2px solid rgba(255,210,140,.5);
+  background:rgba(255,210,140,.05);border-radius:0 8px 8px 0;font-size:12px;color:rgba(240,232,215,.95)}
+#detail .hint{margin-top:10px;font-size:10.5px;color:rgba(160,190,240,.45);line-height:1.7}
+
+
+  /* 超宽屏（≥1800px）把内容束到 1600 里居中，不然事件点会横着铺到两个屏幕角（#59） */
+  @media (min-width: 1800px){
+    #legend{ left: calc(50vw - 800px + 24px); }
+    #fire{ right: calc(50vw - 800px + 24px); }
+    #top3{ right: calc(50vw - 800px + 24px); }
+    #title{ left: calc(50vw - 800px + 24px); }
+    #dock{ width: 760px; }
+    #panel{ right: calc(50vw - 800px + 24px); }
+    /* wide-cap */
+  }
+#dock{left:50%;transform:translateX(-50%);bottom:26px;width:min(760px,calc(100vw - 420px));padding:12px 16px 10px}
+#dock .top{display:flex;align-items:center;gap:12px}
+#play{width:30px;height:30px;border-radius:50%;border:1px solid var(--line);background:rgba(120,180,255,.08);
+  color:#cfe6ff;cursor:pointer;font-size:11px;flex:0 0 auto;display:grid;place-items:center;transition:.15s}
+#play:hover{background:rgba(120,180,255,.2);color:#fff}
+#axis{position:relative;flex:1;height:26px;cursor:pointer}
+#axis .rail{position:absolute;left:0;right:0;top:12px;height:1px;background:rgba(140,180,255,.2)}
+#axis .glow{position:absolute;left:0;top:12px;height:1px;background:linear-gradient(90deg,#63e6ff,#ffd479);box-shadow:0 0 10px rgba(120,210,255,.6)}
+#axis .knob{position:absolute;top:5px;width:13px;height:13px;margin-left:-6.5px;border-radius:50%;
+  background:#fff;box-shadow:0 0 12px rgba(150,220,255,.9),0 0 2px #fff}
+#axis .tick{position:absolute;top:20px;font-family:var(--mono);font-size:9px;color:rgba(160,190,240,.42);
+  transform:translateX(-50%);white-space:nowrap}
+#dock .bot{display:flex;gap:16px;margin-top:9px;padding-top:9px;border-top:1px solid var(--line);
+  font-family:var(--mono);font-size:10px;color:var(--dim);flex-wrap:wrap}
+#zoomTag{left:24px;bottom:30px;font-family:var(--mono);font-size:9.5px;color:rgba(160,190,240,.45);position:fixed;z-index:3}
+#zoomTag b{color:#ffd79a}
+#zoomBtns{position:fixed;left:24px;bottom:52px;z-index:4;display:flex;gap:6px}
+#zoomBtns button{width:26px;height:26px;border-radius:7px;border:1px solid var(--line);
+  background:rgba(16,22,40,.8);color:#cfe6ff;font-size:14px;line-height:1;cursor:pointer}
+#zoomBtns button:hover{background:rgba(120,180,255,.18);color:#fff}
+#modes{position:fixed;left:50%;top:22px;transform:translateX(-50%);z-index:4;display:flex;gap:2px;
+  padding:3px;border-radius:10px;border:1px solid var(--line);background:rgba(10,14,26,.8);backdrop-filter:blur(10px)}
+#modes button{border:0;background:transparent;color:rgba(200,220,250,.62);font-size:11px;padding:5px 12px;
+  border-radius:7px;cursor:pointer;font-family:inherit}
+#modes button.on{background:rgba(120,180,255,.16);color:#fff}
+.gaps{margin-top:8px;padding-top:7px;border-top:1px solid rgba(120,170,230,.14);
+  font-size:10px;line-height:1.5;color:rgba(170,196,228,.60);white-space:nowrap;
+  overflow:hidden;text-overflow:ellipsis;cursor:pointer}
+.gaps b{color:#9fd8ff;font-weight:600}
+.gapbtn{margin-left:8px;padding:2px 7px;border-radius:6px;cursor:pointer;font:inherit;
+  font-size:10px;color:#9fd8ff;background:rgba(120,180,255,.10);border:1px solid rgba(120,180,255,.30)}
+.gapbtn:hover{background:rgba(120,180,255,.20)}
+.gapbtn:disabled{opacity:.55;cursor:default}
+#empty{position:fixed;inset:0;display:none;place-items:center;z-index:5;text-align:center;color:var(--dim);
+  font-size:13px;line-height:2}
+#empty.on{display:grid}
+/* 空态引导卡：第一次打开还没有星光时，告诉人下一步做什么 */
+.ecard{width:min(430px,86vw);padding:26px 26px 22px;border-radius:18px;text-align:left;
+  background:rgba(18,24,40,.86);border:1px solid rgba(120,170,230,.22);
+  box-shadow:0 18px 50px rgba(0,0,0,.45)}
+.ecard .etitle{font-size:16px;color:#e8f0ff;letter-spacing:.5px;margin-bottom:6px}
+.ecard .esub{font-size:12.5px;line-height:1.9;color:var(--dim)}
+.ecard ol{margin:14px 0 4px;padding-left:20px;font-size:12.5px;line-height:2.1;color:#cfd9ea}
+.ecard li b{color:#9fd8ff;font-weight:600}
+.ecard .ebtns{display:flex;gap:10px;margin-top:16px;flex-wrap:wrap}
+.ecard .ebtn{padding:8px 16px;border-radius:10px;font-size:12.5px;cursor:pointer;
+  background:rgba(120,180,255,.14);color:#cfe6ff;border:1px solid rgba(120,180,255,.32)}
+.ecard .ebtn:hover{background:rgba(120,180,255,.24)}
+.ecard .ebtn.primary{background:linear-gradient(135deg,#6c5ce7,#8e7bff);border-color:transparent;color:#fff}
+.ecard .emeta{margin-top:12px;font-size:11.5px;color:#8695ad}
+
+  /* ===== 手机适配（2026-11-20 追加） ===== */
+  @media (max-width: 700px) {
+    /* 标题卡：贴顶占满，内容压到两行 */
+    #title { left: 10px; right: 10px; width: auto; top: 8px; padding: 12px 14px 10px; }
+    #title h1 { font-size: 16px; margin: 2px 0 5px; }
+    #title p { font-size: 11px; line-height: 1.55; }
+    #title .stats { margin-top: 8px; padding-top: 7px; }
+    /* 图例：手机上先收起（点右下角按钮再看） */
+    #legend { display: none; }
+    #legend.show { display: block; left: 10px; right: 10px; width: auto; top: 96px;
+      max-height: 46vh; z-index: 6; }
+    /* 三个视图按钮挪到底部工具条上方 */
+    #modes { top: auto; bottom: 92px; left: 50%; transform: translateX(-50%); }
+    /* 详情卡 / 画像面板 / 日记卡：统一变底部抽屉 */
+    #detail, #diaryCard, #profile {
+      left: 8px; right: 8px; width: auto; top: auto; bottom: 8px;
+      max-height: 54vh; border-radius: 16px;
+    }
+    #detail.on, #diaryCard.on, #profile.on { display: flex; }
+    /* 底部时间轴压扁一些 */
+    #dock { left: 8px; right: 8px; width: auto; bottom: 8px; padding: 10px 12px; transform: none !important; }
+    #dock .hint, #hint { display: none; }
+    #scaleTag { bottom: auto; top: 8px; left: 10px; }
+  }
+
+  /* 面板默认必须能藏住：这些面板自己有 display:flex，会把 [hidden] 压掉 */
+  #detail[hidden], #diaryCard[hidden], #profile[hidden] { display: none !important; }
+  /* 左上两块面板可收起：收起后只剩一行，别挡星空 */
+  .foldhdr { display: flex; align-items: center; gap: 8px; cursor: pointer; user-select: none; }
+  .foldhdr .t { display: none; font-weight: 600; font-size: 13px; }
+  .foldhdr .chev { margin-left: auto; font-size: 11px; color: #8b83a8; transition: transform .18s; }
+  .panel.mini .foldhdr .t { display: inline; }
+  .panel.mini .body { display: none; }
+  .panel.mini .foldhdr .chev { transform: rotate(-90deg); }
+  .panel.mini { width: auto !important; max-width: 240px; padding: 8px 12px; }
+
+  /* ── 2026-11-30 极简浅色皮肤：纸底 + 黑点 + 细线 ── */
+  html,body{background:#f5f2ea !important}
+  .panel{
+    background:rgba(255,253,247,.94) !important; border-color:rgba(50,48,42,.14) !important;
+    box-shadow:0 12px 30px -20px rgba(60,50,36,.45) !important; backdrop-filter:none !important;
+  }
+  #title h1{color:#23221e !important; text-shadow:none !important; letter-spacing:.06em; font-weight:600}
+  #title p{color:rgba(70,68,60,.72) !important}
+  #title .k{color:#6b6a62 !important}
+  #title .stats{color:rgba(70,68,60,.6) !important; border-top-color:rgba(50,48,42,.12) !important}
+  #title .stats b{color:#23221e !important}
+  .micro{color:rgba(120,114,104,.7) !important}
+  #diaryBtn{border-color:rgba(50,48,42,.18) !important; background:rgba(60,58,50,.05) !important; color:#3b3a33 !important}
+  #diaryBtn:hover{background:rgba(60,58,50,.10) !important}
+  #legend .row{color:rgba(55,53,46,.84) !important;border-radius:6px}
+  #legend .row:hover{background:rgba(60,58,50,.06) !important; color:#111 !important}
+  #legend .row.on{background:rgba(60,58,50,.10) !important;color:#111 !important;font-weight:600}
+  #legend .dot{box-shadow:none !important}
+  #legend .bar{background:rgba(60,58,50,.10) !important}
+  #legend .bar i{background:#5c5a51 !important; opacity:.55}
+  #legend .n{color:rgba(90,86,78,.7) !important}
+  /* 点标签后的清单：一类事按时间倒序，点一条看原话 */
+  #dBody .tl{display:flex;flex-direction:column;gap:2px;margin:2px 0 8px}
+  #dBody .tlrow{display:flex;gap:9px;align-items:baseline;text-align:left;border:0;background:none;
+    padding:7px 8px;border-radius:7px;cursor:pointer;font:inherit;color:#3a352c;transition:background .14s}
+  #dBody .tlrow:hover{background:rgba(92,113,104,.09)}
+  #dBody .tld{flex:0 0 auto;font-size:11px;color:#a49a89;font-variant-numeric:tabular-nums}
+  #dBody .tlw{font-size:13px;line-height:1.6;color:#403b31}
+  #dBody .tlw em{font-style:normal;color:#a49a89}
+  #detail .hd,#detail .bd,#diaryCard .bd{color:#33312a}
+  #detail .chip{color:rgba(90,86,78,.8) !important; border-color:rgba(50,48,42,.16) !important}
+  #detail .bd{color:rgba(45,43,36,.9) !important}
+  #detail .kv{color:rgba(90,86,78,.75) !important}
+  #detail .kv b{color:#23221e !important}
+  #detail .quote{background:rgba(200,180,120,.10) !important; border-left-color:rgba(150,130,80,.45) !important; color:#3a3730 !important}
+  #detail .hint{color:rgba(110,105,95,.65) !important}
+  #diaryCard .lk{color:rgba(110,105,95,.7) !important}
+  #diaryCard .lt{color:#33312a !important}
+  #diaryCard .ev{color:rgba(70,68,60,.85) !important}
+  #modes{background:rgba(255,253,247,.92) !important}
+  #modes button{color:rgba(55,53,46,.62) !important}
+  #modes button.on{background:rgba(60,58,50,.12) !important; color:#1b1a16 !important}
+  #dock .bot{color:rgba(90,86,78,.6) !important; border-top-color:rgba(50,48,42,.12) !important}
+  #axis .rail{background:rgba(50,48,42,.18) !important}
+  #axis .glow{background:rgba(50,48,42,.55) !important; box-shadow:none !important}
+  #axis .knob{background:#2b2a24 !important; box-shadow:none !important}
+  #axis .tick{color:rgba(70,68,60,.5) !important}
+  #play{background:rgba(60,58,50,.06) !important; color:#2b2a24 !important; border-color:rgba(50,48,42,.16) !important}
+  #play:hover{background:rgba(60,58,50,.14) !important; color:#111 !important}
+  #zoomBtns button{background:rgba(255,253,247,.92) !important; color:#2b2a24 !important}
+  #zoomBtns button:hover{background:#fff !important; color:#111 !important}
+  #zoomTag{color:rgba(70,68,60,.5) !important}
+  #zoomTag b{color:#2b2a24 !important}
+  .ecard{background:rgba(255,253,247,.97) !important; border-color:rgba(50,48,42,.16) !important; box-shadow:0 20px 50px rgba(60,50,36,.18) !important}
+  .ecard .etitle{color:#23221e !important}
+  .ecard .esub,.ecard ol{color:rgba(60,58,50,.8) !important}
+  .ecard li b{color:#6b6a62 !important}
+  .ecard .ebtn{background:rgba(60,58,50,.06) !important; color:#2b2a24 !important; border-color:rgba(50,48,42,.18) !important}
+  .ecard .ebtn.primary{background:#33322b !important; color:#fbf9f2 !important; border-color:transparent !important}
+  .gaps{color:rgba(90,86,78,.65) !important; border-top-color:rgba(50,48,42,.12) !important}
+  .gaps b{color:#2b2a24 !important}
+  .gapbtn{color:#2b2a24 !important; background:rgba(60,58,50,.06) !important; border-color:rgba(50,48,42,.18) !important}
+  @media (max-width:700px){
+    #axis .tick{display:none !important}
+    #zoomBtns,#zoomTag{display:none !important}
+  }
+  .panel.mini .foldhdr .t{color:#23221e !important}
+</style>
+<style id="deep-space-skin">
+/* ===== 2026-12-03 深空星系皮肤 ===== */
+html,body{background:radial-gradient(circle at 50% 40%,#0a1024 0%,#04060e 58%,#02030a 100%)!important;color:#e8f1ff!important}
+.panel{background:linear-gradient(160deg,rgba(14,20,38,.82),rgba(5,9,20,.90))!important;border-color:rgba(135,175,255,.20)!important;
+  box-shadow:0 18px 55px -24px rgba(0,0,0,.95),inset 0 1px 0 rgba(255,255,255,.055)!important;backdrop-filter:blur(18px) saturate(1.25)!important}
+#title h1{color:#eaf4ff!important;text-shadow:0 0 18px rgba(120,200,255,.45),0 0 48px rgba(255,190,110,.14)!important;letter-spacing:.045em}
+#title p{color:rgba(180,202,232,.74)!important}
+#title .k{color:#9ad6ff!important}
+#title .stats{color:rgba(170,196,232,.62)!important;border-top-color:rgba(135,175,255,.18)!important}
+#title .stats b{color:#fff!important}
+#diaryBtn{border-color:rgba(140,190,255,.28)!important;background:rgba(100,150,255,.08)!important;color:#cfe6ff!important}
+#diaryBtn:hover{background:rgba(100,150,255,.18)!important}
+.micro{color:rgba(145,180,230,.55)!important}
+.foldhdr .t,.panel.mini .foldhdr .t{color:#dcEBFF!important}
+#legend .row{color:rgba(205,224,248,.86)!important}
+#legend .row:hover{background:rgba(110,170,255,.10)!important;color:#fff!important}
+#legend .row.on{background:rgba(110,170,255,.16)!important;color:#fff!important}
+#legend .bar{background:rgba(120,170,255,.14)!important}
+#legend .bar i{background:currentColor!important;opacity:.8!important}
+#legend .n{color:rgba(170,196,232,.62)!important}
+#detail .hd,#detail .bd,#diaryCard .bd{color:#dbe9ff!important}
+#detail .hd{border-bottom-color:rgba(130,170,240,.16)!important}
+#detail .chip{color:rgba(185,208,238,.82)!important;border-color:rgba(130,175,255,.24)!important}
+#detail .bd{color:rgba(226,238,255,.92)!important}
+#detail .kv{color:rgba(170,195,230,.70)!important}
+#detail .kv b{color:#fff!important}
+#detail .quote{background:rgba(255,205,135,.075)!important;border-left-color:rgba(255,205,135,.48)!important;color:#f0e8d8!important}
+#detail .hint{color:rgba(160,190,235,.52)!important}
+#diaryCard .lk{color:rgba(150,185,230,.62)!important}
+#diaryCard .lt{color:#dbe9ff!important}
+#diaryCard .ev{color:rgba(190,210,238,.78)!important}
+#diaryCard .dfoot button{border-color:rgba(140,190,255,.25)!important;color:#bcd4f2!important;background:transparent!important}
+#modes{background:rgba(5,9,20,.86)!important;border-color:rgba(130,175,255,.20)!important}
+#modes button{color:rgba(195,215,245,.60)!important}
+#modes button.on{background:rgba(110,170,255,.18)!important;color:#fff!important}
+#dock .bot{color:rgba(170,195,230,.58)!important;border-top-color:rgba(130,175,255,.16)!important}
+#axis .rail{background:rgba(130,175,255,.22)!important}
+#axis .glow{background:linear-gradient(90deg,#63e6ff,#ffd479)!important;box-shadow:0 0 12px rgba(110,210,255,.55)!important}
+#axis .knob{background:#fff!important;box-shadow:0 0 12px rgba(150,220,255,.9),0 0 2px #fff!important}
+#axis .tick{color:rgba(160,190,240,.48)!important}
+#play{background:rgba(110,170,255,.10)!important;color:#d2e8ff!important;border-color:rgba(140,180,255,.24)!important}
+#play:hover{background:rgba(110,170,255,.22)!important;color:#fff!important}
+#zoomBtns button{background:rgba(9,14,28,.88)!important;color:#cfe6ff!important;border-color:rgba(130,175,255,.22)!important}
+#zoomBtns button:hover{background:rgba(110,170,255,.20)!important;color:#fff!important}
+#zoomTag{color:rgba(160,190,240,.46)!important}
+#zoomTag b{color:#ffd79a!important}
+.ecard{background:rgba(8,13,28,.92)!important;border-color:rgba(130,175,255,.22)!important;box-shadow:0 24px 70px rgba(0,0,0,.55)!important}
+.ecard .etitle{color:#eaf4ff!important}
+.ecard .esub,.ecard ol{color:rgba(195,214,240,.78)!important}
+.ecard li b{color:#9ad6ff!important}
+.ecard .ebtn{background:rgba(100,150,255,.10)!important;color:#cfe6ff!important;border-color:rgba(130,175,255,.26)!important}
+.ecard .ebtn.primary{background:linear-gradient(135deg,#5d5bd8,#8b6cff)!important;color:#fff!important;border-color:transparent!important}
+.ecard .emeta{color:rgba(160,185,220,.60)!important}
+.gaps{color:rgba(175,198,230,.68)!important;border-top-color:rgba(130,175,255,.16)!important}
+.gaps b{color:#9ad6ff!important}
+.gapbtn{color:#9ed8ff!important;background:rgba(100,160,255,.10)!important;border-color:rgba(120,180,255,.28)!important}
+.gapbtn:hover{background:rgba(100,160,255,.22)!important}
+#dBody .tlrow{color:#d7e7ff!important}
+#dBody .tlrow:hover{background:rgba(110,170,255,.10)!important}
+#dBody .tld{color:rgba(160,185,220,.62)!important}
+#dBody .tlw{color:#dbe9ff!important}
+#dBody .tlw em{color:rgba(160,185,220,.62)!important}
+#empty{color:rgba(180,204,235,.70)!important}
+</style>
+<style id="galaxy-theme">
+/* ===== 2026-12-04 记忆星图多版式：版式条 + 浅色皮肤 ===== */
+#styles{position:fixed;left:50%;top:62px;transform:translateX(-50%);z-index:4;display:flex;gap:2px;
+  padding:3px;border-radius:10px;border:1px solid rgba(135,175,255,.18);background:rgba(5,9,20,.78);
+  backdrop-filter:blur(10px)}
+#styles button{border:0;background:transparent;color:rgba(190,212,242,.62);font-size:10.5px;padding:4px 11px;
+  border-radius:7px;cursor:pointer;font-family:inherit;white-space:nowrap}
+#styles button.on{background:rgba(110,170,255,.18);color:#fff}
+#styles .lbl{font-family:var(--mono);font-size:9px;letter-spacing:.10em;color:rgba(160,190,240,.42);
+  padding:4px 8px 4px 9px;display:flex;align-items:center}
+
+/* 浅色：简洁 / 星海。用 body.g-light 压过上面的深空皮肤 */
+html.g-light,body.g-light{background:#f5f2ea!important;color:#24221d!important}
+body.g-light .panel{background:rgba(255,253,247,.94)!important;border-color:rgba(50,48,42,.14)!important;
+  box-shadow:0 12px 30px -20px rgba(60,50,36,.45)!important;backdrop-filter:none!important}
+body.g-light #title h1{color:#23221e!important;text-shadow:none!important;letter-spacing:.06em}
+body.g-light #title p{color:rgba(70,68,60,.72)!important}
+body.g-light #title .k{color:#6b6a62!important}
+body.g-light #title .stats{color:rgba(70,68,60,.6)!important;border-top-color:rgba(50,48,42,.12)!important}
+body.g-light #title .stats b{color:#23221e!important}
+body.g-light .micro{color:rgba(120,114,104,.7)!important}
+body.g-light #diaryBtn{border-color:rgba(50,48,42,.18)!important;background:rgba(60,58,50,.05)!important;color:#3b3a33!important}
+body.g-light #legend .row{color:rgba(55,53,46,.84)!important}
+body.g-light #legend .row:hover{background:rgba(60,58,50,.06)!important;color:#111!important}
+body.g-light #legend .row.on{background:rgba(60,58,50,.10)!important;color:#111!important}
+body.g-light #legend .bar{background:rgba(60,58,50,.10)!important}
+body.g-light #legend .bar i{background:#5c5a51!important;opacity:.55}
+body.g-light #legend .n{color:rgba(90,86,78,.7)!important}
+body.g-light #detail .hd,body.g-light #detail .bd,body.g-light #diaryCard .bd{color:#33312a!important}
+body.g-light #detail .chip{color:rgba(90,86,78,.8)!important;border-color:rgba(50,48,42,.16)!important}
+body.g-light #detail .bd{color:rgba(45,43,36,.9)!important}
+body.g-light #detail .kv{color:rgba(90,86,78,.75)!important}
+body.g-light #detail .kv b{color:#23221e!important}
+body.g-light #detail .quote{background:rgba(200,180,120,.10)!important;border-left-color:rgba(150,130,80,.45)!important;color:#3a3730!important}
+body.g-light #detail .hint{color:rgba(110,105,95,.65)!important}
+body.g-light #diaryCard .lk{color:rgba(110,105,95,.7)!important}
+body.g-light #diaryCard .lt{color:#33312a!important}
+body.g-light #diaryCard .ev{color:rgba(70,68,60,.85)!important}
+body.g-light #modes,body.g-light #styles{background:rgba(255,253,247,.92)!important;border-color:rgba(50,48,42,.14)!important}
+body.g-light #modes button,body.g-light #styles button{color:rgba(55,53,46,.62)!important}
+body.g-light #modes button.on,body.g-light #styles button.on{background:rgba(60,58,50,.12)!important;color:#1b1a16!important}
+body.g-light #styles .lbl{color:rgba(110,105,95,.60)!important}
+body.g-light #dock .bot{color:rgba(90,86,78,.6)!important;border-top-color:rgba(50,48,42,.12)!important}
+body.g-light #axis .rail{background:rgba(50,48,42,.18)!important}
+body.g-light #axis .glow{background:rgba(50,48,42,.55)!important;box-shadow:none!important}
+body.g-light #axis .knob{background:#2b2a24!important;box-shadow:none!important}
+body.g-light #axis .tick{color:rgba(70,68,60,.5)!important}
+body.g-light #play{background:rgba(60,58,50,.06)!important;color:#2b2a24!important;border-color:rgba(50,48,42,.16)!important}
+body.g-light #zoomBtns button{background:rgba(255,253,247,.92)!important;color:#2b2a24!important;border-color:rgba(50,48,42,.16)!important}
+body.g-light #zoomTag{color:rgba(70,68,60,.5)!important}body.g-light #zoomTag b{color:#2b2a24!important}
+body.g-light .ecard{background:rgba(255,253,247,.97)!important;border-color:rgba(50,48,42,.16)!important}
+body.g-light .ecard .etitle{color:#23221e!important}
+body.g-light .ecard .esub,body.g-light .ecard ol{color:rgba(60,58,50,.8)!important}
+body.g-light .ecard .ebtn{background:rgba(60,58,50,.06)!important;color:#2b2a24!important;border-color:rgba(50,48,42,.18)!important}
+body.g-light .ecard .ebtn.primary{background:#33322b!important;color:#fbf9f2!important;border-color:transparent!important}
+body.g-light .gaps{color:rgba(90,86,78,.65)!important;border-top-color:rgba(50,48,42,.12)!important}
+body.g-light .gaps b{color:#2b2a24!important}
+body.g-light .gapbtn{color:#2b2a24!important;background:rgba(60,58,50,.06)!important;border-color:rgba(50,48,42,.18)!important}
+body.g-light #dBody .tlrow{color:#3a352c!important}
+body.g-light #dBody .tlrow:hover{background:rgba(92,113,104,.09)!important}
+body.g-light #dBody .tld{color:#a49a89!important}
+body.g-light #dBody .tlw{color:#403b31!important}
+body.g-light #empty{color:rgba(90,86,78,.7)!important}
+/* 星海是深空全息星座，不再用浅色纸面 */
+body.g-nebula{background:radial-gradient(ellipse at 50% 38%,#182048 0%,#0a1028 42%,#03050d 100%)!important}
+@media (max-width:700px){
+  #styles{top:66px;bottom:auto;left:50%;transform:translateX(-50%);max-width:calc(100vw - 20px)}
+  #styles .lbl{display:none}
+  body.g-light #styles{background:rgba(255,253,247,.92)!important}
+}
+</style>
+<style id="settings-dropdown-skin">
+/* 左上角收成一条“标题 + 设置下拉”，所有版式/显示/标签都收进这里 */
+#title{width:320px;max-height:calc(100vh - 44px);padding:12px 16px 12px;overflow:hidden}
+#title .foldhdr .t{display:inline!important;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:210px}
+#title .body{max-height:calc(100vh - 116px);overflow:auto;padding-top:12px;margin-top:10px;
+  border-top:1px solid rgba(135,175,255,.16)}
+#title .sect{margin:0 0 14px}
+#title .sectLbl{display:flex;align-items:baseline;gap:8px;margin-bottom:6px;
+  font-family:var(--mono);font-size:9px;letter-spacing:.14em;color:rgba(145,180,230,.62)}
+#title .sectHint{font-family:inherit;font-size:9.5px;letter-spacing:0;color:rgba(160,190,235,.44)}
+#title #modes,#title #styles{position:static!important;left:auto!important;top:auto!important;bottom:auto!important;
+  right:auto!important;transform:none!important;z-index:auto!important;display:flex;flex-wrap:wrap;gap:3px;
+  padding:0!important;border:0!important;background:transparent!important;box-shadow:none!important;
+  backdrop-filter:none!important;max-width:none!important}
+#title #styles .lbl{display:none!important}
+#title #modes button,#title #styles button{font-size:10.5px;padding:4px 9px;border-radius:7px;
+  background:rgba(110,170,255,.07);border:1px solid rgba(135,175,255,.12);color:rgba(194,214,244,.72)}
+#title #modes button.on,#title #styles button.on{background:rgba(110,170,255,.20)!important;
+  border-color:rgba(135,190,255,.34)!important;color:#fff!important}
+#title #legendBody{display:flex;flex-direction:column;gap:1px;max-height:210px;overflow:auto;padding-right:2px}
+#title #legendBody .row{display:flex;align-items:center;gap:8px;padding:4px 4px;font-size:11.5px;cursor:pointer;
+  border-radius:6px;color:rgba(205,224,248,.82);transition:.15s}
+#title #legendBody .row:hover{background:rgba(110,170,255,.10);color:#fff}
+#title #legendBody .row.on{background:rgba(110,170,255,.16);color:#fff;font-weight:600}
+#title #legendBody .dot{width:7px;height:7px;border-radius:50%;flex:0 0 auto;box-shadow:0 0 8px currentColor}
+#title #legendBody .bar{flex:1;height:4px;border-radius:2px;background:rgba(120,170,255,.14);overflow:hidden}
+#title #legendBody .bar i{display:block;height:100%;border-radius:2px;background:currentColor;opacity:.8}
+#title #legendBody .n{font-family:var(--mono);font-size:9.5px;color:rgba(170,196,232,.62);min-width:16px;text-align:right}
+#title .setFoot{padding-top:11px;border-top:1px solid rgba(135,175,255,.14);margin-bottom:0}
+#title .stats{margin:0 0 2px;padding-top:0;border-top:0}
+#title #diaryBtn{margin-top:9px}
+body.g-light #title .body{border-top-color:rgba(50,48,42,.14)!important}
+body.g-light #title .foldhdr .t{color:#23221e!important}
+body.g-light #title .sectLbl{color:rgba(120,114,104,.7)!important}
+body.g-light #title .sectHint{color:rgba(120,114,104,.55)!important}
+body.g-light #title #modes,#title #styles{background:transparent!important}
+body.g-light #title #modes button,body.g-light #title #styles button{background:rgba(60,58,50,.05)!important;
+  border-color:rgba(50,48,42,.14)!important;color:rgba(55,53,46,.64)!important}
+body.g-light #title #modes button.on,body.g-light #title #styles button.on{background:rgba(60,58,50,.12)!important;
+  border-color:rgba(50,48,42,.22)!important;color:#1b1a16!important}
+body.g-light #title #legendBody .row{color:rgba(55,53,46,.84)!important}
+body.g-light #title #legendBody .row:hover{background:rgba(60,58,50,.06)!important;color:#111!important}
+body.g-light #title #legendBody .row.on{background:rgba(60,58,50,.10)!important;color:#111!important}
+body.g-light #title #legendBody .bar{background:rgba(60,58,50,.10)!important}
+body.g-light #title #legendBody .bar i{background:#5c5a51!important;opacity:.55}
+body.g-light #title #legendBody .n{color:rgba(90,86,78,.7)!important}
+body.g-light #title .setFoot{border-top-color:rgba(50,48,42,.12)!important}
+@media (max-width:700px){
+  #title{left:10px;right:10px;width:auto;max-height:calc(100vh - 86px)}
+  #title .body{max-height:calc(100vh - 154px)}
+  #title #legendBody{max-height:30vh}
+  /* 底部抽屉必须是竖排，否则标题和正文会左右挤成一条 */
+  #detail.on,#diaryCard.on,#profile.on{flex-direction:column;align-items:stretch}
+  #detail .hd,#detail .bd,#diaryCard .hd,#diaryCard .bd,#profile .hd,#profile .bd{width:100%}
+}
+</style>
+<script src="/font-runtime.js?v=20261202f4" data-font-page="other"></script>
+</head>
+<body>
+<canvas id="cv"></canvas>
+
+<div id="title" class="panel mini">
+  <div class="foldhdr" data-fold="title">
+    <span class="micro">MEM · GALAXY</span>
+    <span class="t"><span data-petname>小桌</span>的记忆星系</span>
+    <span class="chev">▸</span>
+  </div>
+  <div class="body" id="settingsBody">
+    <div class="sect">
+      <div class="sectLbl">显示</div>
+      <div id="modes">
+        <button data-mode="both" class="on">星系</button>
+        <button data-mode="profile">只看画像</button>
+      </div>
+    </div>
+    <div class="sect">
+      <div class="sectLbl">版式</div>
+      <div id="styles" title="换一种看法，记忆还是那一份"></div>
+    </div>
+    <div class="sect">
+      <div class="sectLbl">标签 <span class="sectHint">点一个看这一类</span></div>
+      <div id="legendBody"></div>
+    </div>
+    <div class="sect setFoot">
+      <div class="stats">
+        <span><b id="sEvLbl">事件</b> <b id="sEv">0</b></span>
+        <span>画像 <b id="sPf">0</b></span>
+        <span>跨度 <b id="sSpan">—</b></span>
+      </div>
+      <div id="gapsLine" class="gaps" hidden></div>
+      <button id="diaryBtn" title="它今天记的这一笔">今天这一记</button>
+    </div>
+  </div>
+</div>
+
+<!-- 旧标签面板的挂载点保留给数据脚本，实际标签列表在左上设置下拉里 -->
+<div id="legend" hidden></div>
+
+<div id="detail" class="panel">
+  <div class="hd"><h2 id="dTitle">—</h2><div class="tags" id="dTags"></div></div>
+  <div class="bd" id="dBody"></div>
+</div>
+
+<div id="diaryCard" class="panel" hidden>
+  <div class="hd"><h2 id="diaryDate">—</h2><div class="tags"><span class="tag" id="diaryTurns">—</span></div></div>
+  <div class="bd" id="diaryBody"></div>
+  <div class="dfoot"><button id="diaryOpen">翻开本子 ▸</button><button id="diaryClose">收起</button></div>
+</div>
+
+<div id="zoomBtns"><button id="zOut" title="聚拢">−</button><button id="zIn" title="散开">+</button></div>
+<div id="zoomTag">SCALE <b id="zoomVal">1.00</b></div>
+
+<div id="dock" class="panel">
+  <div class="top">
+    <button id="play">▶</button>
+    <div id="axis"><div class="rail"></div><div class="glow" id="glow"></div><div class="knob" id="knob"></div></div>
+  </div>
+  <div class="bot">
+    <span>滚轮 = 聚 / 散</span><span>拖动 = 转</span><span>悬停 = 看细节</span>
+    <span id="hintRight" style="margin-left:auto">每一颗都是它真记得的</span>
+  </div>
+</div>
+
+<div id="empty">
+  <div class="ecard">
+    <div class="etitle" id="eTitle">这里还没有星光</div>
+    <div class="esub" id="eSub">星图用的是它真记得的事。现在还很空，聊过几件之后就会亮起来。</div>
+    <ol id="eSteps">
+      <li>去 <b>对话</b> 页跟它聊两句日常——今天吃了什么、最近在忙什么</li>
+      <li>聊到具体的事（谁、哪天、怎么样了），它会记成一件</li>
+      <li>攒到 <b>3 件</b> 以上，这张图就能连成星座</li>
+    </ol>
+    <div class="ebtns">
+      <button class="ebtn primary" id="eGo">去聊两句</button>
+      <button class="ebtn" id="eAgain">重新读一次</button>
+      <button class="ebtn" id="eClose">先不看了</button>
+    </div>
+    <div class="emeta" id="eMeta"></div>
+  </div>
+</div>
+
+<script src="/galaxy-modules/loader.js"></script>
+<script>
+(() => {
+'use strict';
+const cv = document.getElementById('cv');
+const ctx = cv.getContext('2d');
+let W = 0, H = 0, DPR = 1, CX = 0, CY = 0;
+
+const TAG_ORDER = ['工作','家庭','身体','情绪','感情','读书','影视','购物','出行','住处','学习','钱'];
+const TAG_COLOR = {
+  '工作':'#4c6a72','家庭':'#9a6472','身体':'#5e7a62','情绪':'#6e6285','感情':'#96586a','读书':'#8a7045',
+  '影视':'#57688c','购物':'#8c6a4c','出行':'#3f7a72','住处':'#63784f','学习':'#5d6480','钱':'#8a7538'
+};
+const CAT_ORDER = ['身份背景','关系网络','经历故事','心理偏好','现状目标','互动偏好'];
+/* 真数据里 category 是 A2/B1/C1 这样的编号：按首字母归到六组 */
+const CAT_LETTER = { A:'身份背景', B:'关系网络', C:'经历故事', D:'心理偏好', E:'现状目标', F:'互动偏好' };
+const catOf = c => CAT_ORDER.includes(c) ? c : (CAT_LETTER[(c || 'A')[0].toUpperCase()] || '身份背景');
+const CAT_COLOR = {'身份背景':'#63e6ff','关系网络':'#ff8fb1','经历故事':'#7bffc4','心理偏好':'#c4a6ff','现状目标':'#ffd479','互动偏好':'#8ab4ff'};
+
+let EVENTS = [], PROFILE = [], TAGS = [], tMin = 0, tMax = 1;
+let mode = 'both', ZOOM = 1.0, reveal = 1;
+let STYLE = 'arm';
+// 版式全部来自外挂模块；下面四套只在一个模块都没加载成功时兜底，正常不出现按钮
+const BUILTIN_STYLES = ['clean','nebula','orbit','arm'];
+let STYLE_LIST = [];
+let DEFAULT_STYLE = 'arm';
+const CUSTOM_MODULES = new Map();
+let CUSTOM = null;
+let CUSTOM_POINTS = [];
+let CUSTOM_CORE = null;
+let CAM = { yaw: -0.62, pitch: 0.46, dist: 1150, fov: 1080 };
+const ARM_BASE = [0.12, 3.28], ARM_TURNS = 0.82, ARM_COUNT = 2;
+let SPIN = 0, CLOCK = 0, TURN = 0, FRAME_DT = 0;
+const GAL = { r0: 0, r1: 0, turns: ARM_TURNS, arms: [], dust: [], ambient: [], knots: [] };
+let TAG_ARM = {};
+let HIT_EXTRA = 0;   // 非旋臂版式的命中半径（屏幕 px）
+let BG = document.createElement('canvas');
+let BGX = BG.getContext('2d');
+let BG_STARS = [];
+const SPRITES = {};
+
+/* ── 三种“星海化”版式的数据层 ─────────────────────────────
+   clean  = 3D 球面脑域：事件在球表面，中心一颗核，神经元脉冲
+   nebula = 3D 星座：每个标签一组真实星座骨架，星点带纵深
+   orbit  = 太阳系：红/蓝/绿三条轨道 + 轨道链路 + 数据传输脉冲
+*/
+const CLEAN = { R: 0, links: [], dust: [] };
+const NEB = { groups: [], spin: 0 };
+const ORB = { links: [] };
+
+/* 星座骨架：归一化坐标 + 连线。不是装饰骨架——每个顶点会落真实事件。 */
+const CONST_SHAPES = {
+  lone:   { pts: [[0,0,0]], links: [] },
+  line:   { pts: [[-.75,0,.05],[.75,0,-.05]], links: [[0,1]] },
+  tri:    { pts: [[0,-.72,.08],[-.68,.42,-.04],[.68,.42,.04]], links: [[0,1],[1,2],[2,0]] },
+  crux:   { pts: [[0,-.85,.06],[0,.85,-.06],[-.72,0,.03],[.72,0,-.02]], links: [[0,1],[2,3]] },
+  cas:    { pts: [[-.95,.22,.08],[-.48,-.30,-.05],[0,.28,.06],[.48,-.30,-.04],[.95,.22,.08]], links: [[0,1],[1,2],[2,3],[3,4]] },
+  cyg:    { pts: [[0,-.92,.08],[-.12,-.18,-.05],[0,.82,.04],[.72,.10,-.03],[-.72,.10,.03],[.34,.54,.06]], links: [[0,1],[1,2],[1,3],[3,5],[5,2],[1,4]] },
+  dipper: { pts: [[-.95,-.18,.08],[-.63,-.34,-.05],[-.32,-.08,.07],[-.02,-.26,-.06],[.30,-.58,.08],[.62,-.46,-.06],[.94,-.66,.06]], links: [[0,1],[1,2],[2,3],[3,4],[4,5],[5,6]] },
+  orion:  { pts: [[-.90,-.16,.06],[-.52,.30,-.05],[-.22,.06,.08],[.12,.38,-.06],[.48,-.06,.05],[.86,-.28,-.05],[-.18,-.52,.07],[.42,-.58,-.06]], links: [[0,1],[1,2],[2,3],[3,4],[4,5],[2,6],[3,7],[6,7]] },
+  scorp:  { pts: [[-.86,.30,.06],[-.58,.02,-.04],[-.28,.26,.08],[.02,.08,-.05],[.30,.30,.07],[.56,.05,-.05],[.82,.28,.06]], links: [[0,1],[1,2],[2,3],[3,4],[4,5],[5,6]] },
+  cancer: { pts: [[-.92,.18,.06],[-.56,-.10,-.05],[-.18,.05,.08],[.18,-.18,-.05],[.56,.08,.06],[.92,-.06,-.04],[.36,-.42,.04],[-.28,-.38,-.03]], links: [[0,1],[1,2],[2,3],[3,4],[4,5],[2,6],[6,7],[7,0]] },
+  libra:  { pts: [[-.88,.08,.05],[-.32,-.34,-.04],[.32,-.34,.05],[.88,.08,-.03],[0,.16,.06],[0,.68,.03]], links: [[0,1],[1,2],[2,3],[1,4],[4,2],[4,5]] },
+  ursaMinor: { pts: [[-.82,.27,.06],[-.55,.02,-.05],[-.20,.11,.07],[.10,.35,-.04],[.54,.46,.06],[.82,.16,-.04],[.47,-.20,.05],[.10,-.56,.06]], links: [[0,1],[1,2],[2,3],[3,4],[4,5],[5,6],[6,7]] }
+};
+Object.assign(CONST_SHAPES, {
+  aries: { pts: [[-.74,.14,.05],[-.30,-.02,-.04],[.06,-.18,.05],[.44,-.10,-.04],[.80,.14,.05]], links: [[0,1],[1,2],[2,3],[3,4]] },
+  taurus: { pts: [[-.82,.40,.05],[-.56,-.02,-.04],[-.30,.12,.05],[-.08,-.26,-.04],[.20,.32,.05],[.56,.58,-.04],[.64,.06,.05],[.88,.38,-.04]], links: [[0,1],[1,2],[2,3],[1,3],[2,4],[4,5],[4,6],[6,7]] },
+  gemini: { pts: [[-.62,.56,.05],[-.46,.20,-.04],[-.30,-.16,.05],[-.20,-.56,-.04],[.16,.50,.05],[.32,.14,-.04],[.44,-.22,.05],[.54,-.56,-.04]], links: [[0,1],[1,2],[2,3],[4,5],[5,6],[6,7],[1,5],[2,6]] },
+  cancer: { pts: [[-.80,.16,.04],[-.42,-.04,-.04],[-.10,.22,.05],[.26,.04,-.04],[.62,.30,.05],[.78,-.12,-.04],[.10,-.44,.04]], links: [[0,1],[1,2],[2,3],[3,4],[4,5],[1,6]] },
+  leo: { pts: [[-.86,-.04,.04],[-.56,.32,-.04],[-.24,.44,.05],[.02,.24,-.04],[.16,-.04,.05],[.36,-.36,-.04],[.76,-.44,.05],[.86,-.10,-.04]], links: [[0,1],[1,2],[2,3],[3,4],[4,5],[5,6],[6,7],[7,4]] },
+  virgo: { pts: [[-.80,.38,.04],[-.54,.06,-.04],[-.24,-.10,.05],[.06,-.36,-.04],[.44,-.56,.05],[.56,-.14,-.04],[.30,.26,.05],[-.10,.46,-.04]], links: [[0,1],[1,2],[2,3],[3,4],[4,5],[5,2],[2,6],[6,7]] },
+  libra: { pts: [[-.76,.32,.04],[-.30,.06,-.04],[.06,.22,.05],[.46,-.06,-.04],[.82,.20,.04],[.06,-.46,.05],[-.36,-.36,-.04]], links: [[0,1],[1,2],[2,3],[3,4],[2,5],[5,6]] },
+  scorpio: { pts: [[-.86,.36,.05],[-.62,.10,-.04],[-.42,-.22,.05],[-.14,-.04,-.04],[.12,.22,.05],[.36,-.04,-.04],[.60,-.36,.05],[.82,-.20,-.04],[.70,.14,.04]], links: [[0,1],[1,2],[2,3],[3,4],[4,5],[5,6],[6,7],[7,8]] },
+  sagittarius: { pts: [[-.72,.06,.04],[-.44,.42,-.04],[-.04,.30,.05],[.26,.04,-.04],[.62,-.06,.05],[.20,-.36,-.04],[-.26,-.26,.05],[-.56,-.32,-.04]], links: [[0,1],[1,2],[2,3],[3,4],[4,5],[5,6],[6,0],[6,7],[7,0]] },
+  capricorn: { pts: [[-.80,.22,.04],[-.50,-.14,-.04],[-.10,-.30,.05],[.30,-.14,-.04],[.66,.16,.05],[.86,.46,-.04],[.20,.26,.05]], links: [[0,1],[1,2],[2,3],[3,4],[4,5],[5,6],[6,3]] },
+  aquarius: { pts: [[-.80,.36,.04],[-.44,.20,-.04],[-.24,-.06,.05],[-.56,-.26,-.04],[.06,.46,.05],[.36,.16,-.04],[.70,-.06,.05],[.86,-.40,-.04],[.40,-.42,.04]], links: [[0,1],[1,2],[2,3],[3,1],[1,4],[4,5],[5,6],[6,7],[7,8]] },
+  pisces: { pts: [[-.86,.06,.04],[-.56,.32,-.04],[-.20,.10,.05],[.20,.00,-.04],[.56,.26,.05],[.86,.06,-.04],[.56,-.24,.05],[.20,-.10,-.04],[-.16,-.30,.05],[-.50,-.20,-.04]], links: [[0,1],[1,2],[2,3],[3,4],[4,5],[5,6],[6,7],[7,8],[8,9],[9,0]] }
+});
+const SHAPE_FOR_COUNT = [['lone',1],['line',2],['tri',3],['crux',4],['cas',5],['cyg',6],['scorp',7],['dipper',7],['orion',8]];
+function shapeForCount(n) {
+  if (n <= 1) return CONST_SHAPES.lone;
+  let pick = CONST_SHAPES.tri;
+  SHAPE_FOR_COUNT.forEach(function (s) { if (n >= s[1]) pick = CONST_SHAPES[s[0]]; });
+  return pick;
+}
+/* 每种颜色/标签对应一座现成星座；事件沿星座的线分布，而不是挤成一团。 */
+const NEB_TAG_META = {
+  '家庭': { shape: 'cancer', name: '巨蟹座' },
+  '工作': { shape: 'capricorn', name: '摩羯座' },
+  '身体': { shape: 'virgo', name: '处女座' },
+  '情绪': { shape: 'pisces', name: '双鱼座' },
+  '感情': { shape: 'libra', name: '天秤座' },
+  '读书': { shape: 'gemini', name: '双子座' },
+  '影视': { shape: 'leo', name: '狮子座' },
+  '购物': { shape: 'taurus', name: '金牛座' },
+  '出行': { shape: 'sagittarius', name: '射手座' },
+  '住处': { shape: 'aries', name: '白羊座' },
+  '学习': { shape: 'aquarius', name: '水瓶座' },
+  '钱': { shape: 'scorpio', name: '天蝎座' }
+};
+
+/* 简洁版：透明球体。不加大陆色块，事件本身像漂在球面上的“记忆大陆”。 */
+function drawCleanSphere(CEN, R) {
+  if (!R || R < 2) return;
+  ctx.save();
+  // 透明球：极淡的琉璃色，只让球体有体积，不遮住里外的星点
+  const glass = ctx.createRadialGradient(CEN.x - R * .32, CEN.y - R * .36, R * .05, CEN.x, CEN.y, R);
+  glass.addColorStop(0, 'rgba(255,255,250,.18)');
+  glass.addColorStop(.42, 'rgba(218,239,238,.11)');
+  glass.addColorStop(.80, 'rgba(160,208,211,.09)');
+  glass.addColorStop(1, 'rgba(102,156,164,.14)');
+  ctx.beginPath(); ctx.arc(CEN.x, CEN.y, R, 0, 6.283); ctx.fillStyle = glass; ctx.fill();
+  // 上缘反光，像玻璃球而不是实心球
+  const shine = ctx.createRadialGradient(CEN.x - R * .30, CEN.y - R * .34, 0, CEN.x - R * .30, CEN.y - R * .34, R * .62);
+  shine.addColorStop(0, 'rgba(255,255,252,.22)');
+  shine.addColorStop(.55, 'rgba(255,255,252,.045)');
+  shine.addColorStop(1, 'rgba(255,255,252,0)');
+  ctx.fillStyle = shine; ctx.beginPath(); ctx.arc(CEN.x, CEN.y, R, 0, 6.283); ctx.fill();
+  // 球体边缘：一圈很淡的青灰，保留纸面感
+  ctx.strokeStyle = 'rgba(48,70,74,.26)'; ctx.lineWidth = 1.1;
+  ctx.beginPath(); ctx.arc(CEN.x, CEN.y, R, 0, 6.283); ctx.stroke();
+  ctx.strokeStyle = 'rgba(240,252,250,.28)'; ctx.lineWidth = 2.6;
+  ctx.beginPath(); ctx.arc(CEN.x, CEN.y, Math.max(.5, R - 1.3), 0, 6.283); ctx.stroke();
+  // 极少的经纬弧：给 3D 旋转一个参照，不像地球仪那样密集
+  ctx.strokeStyle = 'rgba(48,70,74,.065)'; ctx.lineWidth = .7;
+  [-.46, 0, .46].forEach(function (lat) {
+    const yy = CEN.y + Math.sin(lat) * R, rr = Math.cos(lat) * R;
+    ctx.beginPath(); ctx.ellipse(CEN.x, yy, rr, rr * .18, 0, 0, 6.283); ctx.stroke();
+  });
+  for (let j = 0; j < 2; j++) {
+    const a = j * Math.PI / 2 + .22;
+    ctx.beginPath();
+    ctx.ellipse(CEN.x, CEN.y, Math.abs(Math.cos(a)) * R + 1, R, 0, 0, 6.283);
+    ctx.stroke();
+  }
+  ctx.restore();
+}
+
+const norm = ts => (tMax - tMin) < 1e5 ? 1 : Math.max(0, Math.min(1, (ts - tMin) / (tMax - tMin)));
+function hue(hex, a) {
+  const r = parseInt(hex.slice(1,3),16), g = parseInt(hex.slice(3,5),16), b = parseInt(hex.slice(5,7),16);
+  return `rgba(${r},${g},${b},${a})`;
+}
+function lightenColor(hex, amt) {
+  const rgb = hexRgb(hex);
+  const r = Math.round(rgb[0] + (255 - rgb[0]) * amt);
+  const g = Math.round(rgb[1] + (255 - rgb[1]) * amt);
+  const b = Math.round(rgb[2] + (255 - rgb[2]) * amt);
+  return `rgb(${r},${g},${b})`;
+}
+function hash(n) { const v = Math.sin(n * 12.9898) * 43758.5453; return v - Math.floor(v); }
+
+function rot(p) {
+  const cy = Math.cos(CAM.yaw), sy = Math.sin(CAM.yaw);
+  const cp = Math.cos(CAM.pitch), sp = Math.sin(CAM.pitch);
+  let x = p.x * cy - p.z * sy;
+  let z = p.x * sy + p.z * cy;
+  let y = p.y * cp - z * sp;
+  z = p.y * sp + z * cp;
+  return { x, y, z };
+}
+function proj(p) {
+  const r = rot(p);
+  const z = r.z + CAM.dist;
+  const s = CAM.fov / Math.max(140, z) * ZOOM;
+  return { x: CX + r.x * s, y: CY + r.y * s, s, z: r.z, depth: (z - 800) / 900 };
+}
+function vnorm(v) {
+  const l = Math.sqrt(v.x*v.x + v.y*v.y + v.z*v.z) || 1;
+  return { x: v.x/l, y: v.y/l, z: v.z/l };
+}
+function vcross(a, b) {
+  return { x: a.y*b.z - a.z*b.y, y: a.z*b.x - a.x*b.z, z: a.x*b.y - a.y*b.x };
+}
+/* 3D 球面：用于 clean。正交投影 + 轻微透视，纸张风格仍然成立。 */
+function sphereProject(p, k) {
+  const a = CAM.yaw + SPIN * .11;
+  const x0 = p.x, y0 = p.y, z0 = p.z;
+  let x = x0 * Math.cos(a) - z0 * Math.sin(a);
+  let z = x0 * Math.sin(a) + z0 * Math.cos(a);
+  const tilt = CAM.pitch * .72;
+  let y = y0 * Math.cos(tilt) - z * Math.sin(tilt);
+  z = y0 * Math.sin(tilt) + z * Math.cos(tilt);
+  const R = CLEAN.R * (k == null ? 1 : k) * ZOOM;
+  const persp = 1 + z * .10;
+  return { x: CX + x * R * persp, y: CY + y * R * persp, z: z, depth: (z + 1) / 2, s: persp };
+}
+/* 星海：星团中心锚在 3D 空间里，自身缓慢自转，所以看起来是“浮着的星座”。 */
+function nebulaLocal(c, p) {
+  const px = Array.isArray(p) || (p && p.length != null) ? p[0] : p.x;
+  const py = Array.isArray(p) || (p && p.length != null) ? p[1] : p.y;
+  const pz = Array.isArray(p) || (p && p.length != null) ? p[2] : p.z;
+  const a = NEB.spin * c.speed + c.phase;
+  let x = px * Math.cos(a) - pz * Math.sin(a);
+  let z = px * Math.sin(a) + pz * Math.cos(a);
+  const t = c.tilt;
+  let y = py * Math.cos(t) - z * Math.sin(t);
+  z = py * Math.sin(t) + z * Math.cos(t);
+  return { x: c.cx + x * c.scale, y: c.cy + y * c.scale, z: c.cz + z * c.scale };
+}
+function nebulaProject(c, p) { return proj(nebulaLocal(c, p)); }
+/* 轨道：椭圆上的弧线采样，用于把一串星连成“电话线”。 */
+function orbitPointAt(rx, ry, a) {
+  return orbitProject(Math.cos(a) * rx, Math.sin(a) * ry);
+}
+const ORB_BASE_YAW = -0.62, ORB_BASE_PITCH = 0.46;
+/* 轨道也用同一套拖拽相机：左右拖 = 星系转，上下拖 = 轨道面翻起来。 */
+function orbitProject(x, y) {
+  const yaw = CAM.yaw - ORB_BASE_YAW;
+  const tilt = CAM.pitch - ORB_BASE_PITCH;
+  const ct = Math.cos(tilt), st = Math.sin(tilt);
+  const yy = y * ct, zz = y * st;
+  const X = x * Math.cos(yaw) - yy * Math.sin(yaw);
+  const Y = x * Math.sin(yaw) + yy * Math.cos(yaw);
+  const depth = Math.max(0, Math.min(1, (zz / (Math.min(W, H) * .55) + 1) / 2));
+  return { x: CX + X * ZOOM, y: CY + Y * ZOOM, z: zz, depth: depth, s: ZOOM };
+}
+function orbitLinkPoint(link, u) {
+  if (link.same) {
+    const a = link.a + (link.delta) * u;
+    const o = orbitPointAt(link.rx, link.ry, a);
+    return { x: o.x, y: o.y };
+  }
+  return { x: link.ax + (link.bx - link.ax) * u, y: link.ay + (link.by - link.ay) * u };
+}
+function collapseAmt() { return Math.max(0, Math.min(1, (1.02 - ZOOM) / 0.46)); }
+function isLightStyle(s) {
+  const id = s || STYLE;
+  if (id === 'clean') return true;
+  const m = CUSTOM_MODULES.get(id);
+  return !!(m && m.theme === 'light');
+}
+
+/* 外挂星图渲染器：只拿只读数据和投影工具，不直接改核心状态。
+   返回的点用于命中/悬停；draw 里自己 save/restore，异常不会带崩主循环。 */
+function galaxyModuleApi() {
+  return {
+    schema: 'deskpet.galaxy-renderer/1',
+    version: '1.0',
+    ctx: ctx,
+    canvas: cv,
+    width: W, height: H, dpr: DPR,
+    cx: CX, cy: CY,
+    center: { x: CX, y: CY },
+    // 模块可写：把中心光球挪到自定义位置（如「光鲸」把核放进身体当心脏）。
+    // 每帧重置为 null，不写的模块核心照旧画正中。
+    coreAnchor: null,
+    time: CLOCK, dt: FRAME_DT, spin: SPIN, turn: TURN,
+    zoom: ZOOM, collapse: collapseAmt(), reveal: reveal, mode: mode, style: STYLE,
+    camera: { yaw: CAM.yaw, pitch: CAM.pitch, dist: CAM.dist, fov: CAM.fov },
+    events: EVENTS, profile: PROFILE, tags: TAGS,
+    tagOrder: TAG_ORDER, tagColor: TAG_COLOR, tagMeta: NEB_TAG_META,
+    proj: proj, sphereProject: sphereProject, orbitProject: orbitProject,
+    orbitPointAt: orbitPointAt,
+    hash: hash,
+    glow: drawGlow,
+    clamp: function (v, a, b) { return Math.max(a, Math.min(b, v)); }
+  };
+}
+
+function drawCustom() {
+  if (!CUSTOM) return;
+  const api = galaxyModuleApi();
+  let pts = [];
+  try {
+    pts = (typeof CUSTOM.layout === 'function' ? CUSTOM.layout(api) : []) || [];
+  } catch (e) {
+    console.warn('[galaxy-module] layout failed:', CUSTOM.id, e);
+    pts = [];
+  }
+  CUSTOM_POINTS = pts.filter(function (p) { return p && p.i != null; });
+  window.__galaxyPoints = CUSTOM_POINTS;
+  if (typeof CUSTOM.draw === 'function') {
+    try { CUSTOM.draw(api, CUSTOM_POINTS); }
+    catch (e) { console.warn('[galaxy-module] draw failed:', CUSTOM.id, e); }
+  }
+  // 模块在 layout/draw 里写 api.coreAnchor，就把中心光球挪过去（光鲸的心脏）。
+  CUSTOM_CORE = (api.coreAnchor && typeof api.coreAnchor.x === 'number' && typeof api.coreAnchor.y === 'number')
+    ? { x: api.coreAnchor.x, y: api.coreAnchor.y } : null;
+}
+function coreCenter(fallback) { return CUSTOM_CORE || fallback; }
+
+function resize() {
+  DPR = Math.min(2, window.devicePixelRatio || 1);
+  W = cv.clientWidth; H = cv.clientHeight;
+  cv.width = Math.round(W * DPR); cv.height = Math.round(H * DPR);
+  ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
+  makeBackdrop();
+}
+
+let PERF = false;        // 事件多的时候走简画
+let TAG_IDX = {};        // 每个标签的索引表，build 时算一次
+window.__galaxyPerf = { buildMs: 0, frames: [], avg: 0 };
+
+function makeBackdrop() {
+  if (!W || !H) return;
+  BG.width = Math.round(W * DPR); BG.height = Math.round(H * DPR);
+  BGX.setTransform(DPR, 0, 0, DPR, 0, 0);
+  BGX.globalCompositeOperation = 'source-over';
+  const light = isLightStyle(STYLE);
+  if (light) {
+    const paper = STYLE === 'nebula' ? '#f4f0f6' : '#f5f2ea';
+    BGX.fillStyle = paper; BGX.fillRect(0, 0, W, H);
+    const cx = W * .5, cy = H * .44;
+    const g0 = BGX.createRadialGradient(cx, cy, 0, cx, cy, Math.max(W, H) * .78);
+    if (STYLE === 'nebula') {
+      g0.addColorStop(0, 'rgba(255,252,244,.92)');
+      g0.addColorStop(.42, 'rgba(246,240,246,.78)');
+      g0.addColorStop(1, 'rgba(232,226,238,.9)');
+    } else {
+      g0.addColorStop(0, 'rgba(255,253,247,.96)');
+      g0.addColorStop(.62, 'rgba(245,242,234,.96)');
+      g0.addColorStop(1, 'rgba(239,235,226,.98)');
+    }
+    BGX.fillStyle = g0; BGX.fillRect(0, 0, W, H);
+    if (STYLE === 'nebula') {
+      const blobs = [
+        { x: .22, y: .28, r: .34, c: 'rgba(168,196,214,.20)' },
+        { x: .76, y: .30, r: .32, c: 'rgba(220,196,210,.18)' },
+        { x: .50, y: .70, r: .38, c: 'rgba(205,214,182,.16)' },
+        { x: .28, y: .74, r: .28, c: 'rgba(196,184,220,.15)' }
+      ];
+      BGX.globalCompositeOperation = 'source-over';
+      blobs.forEach(function (b) {
+        const gg = BGX.createRadialGradient(W * b.x, H * b.y, 0, W * b.x, H * b.y, Math.max(W, H) * b.r);
+        gg.addColorStop(0, b.c); gg.addColorStop(.55, b.c.replace(/[\d.]+\)$/, '.06)'));
+        gg.addColorStop(1, 'rgba(255,255,255,0)');
+        BGX.fillStyle = gg; BGX.fillRect(0, 0, W, H);
+      });
+    }
+    BGX.globalCompositeOperation = 'source-over';
+    BG_STARS = [];
+    return;
+  }
+  BGX.fillStyle = '#04060e'; BGX.fillRect(0, 0, W, H);
+  const cx = W * .5, cy = H * .43;
+  const base = BGX.createRadialGradient(cx, cy, 0, cx, cy, Math.max(W, H) * .78);
+  base.addColorStop(0, 'rgba(26,20,54,.74)');
+  base.addColorStop(.28, 'rgba(10,23,52,.58)');
+  base.addColorStop(.64, 'rgba(5,8,20,.94)');
+  base.addColorStop(1, '#03040a');
+  BGX.fillStyle = base; BGX.fillRect(0, 0, W, H);
+  // 几团很淡的星云，给星系一个“有深度”的底
+  const blobs = [
+    { x: .18, y: .22, r: .48, c: 'rgba(104,72,190,.18)', s: 'rgba(104,72,190,.05)' },
+    { x: .80, y: .26, r: .45, c: 'rgba(32,140,180,.13)', s: 'rgba(32,140,180,.04)' },
+    { x: .54, y: .58, r: .58, c: 'rgba(190,92,72,.10)', s: 'rgba(190,92,72,.03)' },
+    { x: .24, y: .74, r: .40, c: 'rgba(42,120,160,.08)', s: 'rgba(42,120,160,.025)' }
+  ];
+  BGX.globalCompositeOperation = 'lighter';
+  blobs.forEach(function (b) {
+    const g = BGX.createRadialGradient(W * b.x, H * b.y, 0, W * b.x, H * b.y, Math.max(W, H) * b.r);
+    g.addColorStop(0, b.c);
+    g.addColorStop(.45, b.s);
+    g.addColorStop(1, 'rgba(0,0,0,0)');
+    BGX.fillStyle = g;
+    BGX.fillRect(0, 0, W, H);
+  });
+  BGX.globalCompositeOperation = 'source-over';
+  BG_STARS = Array.from({ length: 260 }, function () {
+    return {
+      x: Math.random(), y: Math.random(), r: .35 + Math.random() * 1.25,
+      a: .16 + Math.random() * .55, ph: Math.random() * 6.283,
+      c: Math.random() < .18 ? '#ffe5b8' : (Math.random() < .22 ? '#9fd8ff' : '#d5e6ff')
+    };
+  });
+}
+
+function hexRgb(c) {
+  if (c[0] === '#') {
+    if (c.length === 4) c = '#' + c[1] + c[1] + c[2] + c[2] + c[3] + c[3];
+    return [parseInt(c.slice(1, 3), 16), parseInt(c.slice(3, 5), 16), parseInt(c.slice(5, 7), 16)];
+  }
+  return [120, 180, 255];
+}
+function glowSprite(color) {
+  if (SPRITES[color]) return SPRITES[color];
+  const rgb = hexRgb(color);
+  const c = document.createElement('canvas'); c.width = c.height = 128;
+  const g = c.getContext('2d');
+  const grad = g.createRadialGradient(64, 64, 0, 64, 64, 63);
+  grad.addColorStop(0, 'rgba(255,255,255,.98)');
+  grad.addColorStop(.16, 'rgba(' + rgb.join(',') + ',.85)');
+  grad.addColorStop(.42, 'rgba(' + rgb.join(',') + ',.18)');
+  grad.addColorStop(.72, 'rgba(' + rgb.join(',') + ',.035)');
+  grad.addColorStop(1, 'rgba(' + rgb.join(',') + ',0)');
+  g.fillStyle = grad; g.beginPath(); g.arc(64, 64, 63, 0, 6.283); g.fill();
+  SPRITES[color] = c;
+  return c;
+}
+function drawGlow(x, y, rad, color, alpha) {
+  if (rad < .5 || alpha <= .01) return;
+  ctx.globalAlpha = Math.max(0, Math.min(1, alpha));
+  ctx.drawImage(glowSprite(color), x - rad, y - rad, rad * 2, rad * 2);
+  ctx.globalAlpha = 1;
+}
+function starPoint(i) {
+  const e = EVENTS[i];
+  if (CUSTOM) return customPoint(i);
+  if (STYLE === 'clean') return cleanPoint(e, i);
+  if (STYLE === 'nebula') return nebulaPoint(e, i);
+  if (STYLE === 'orbit') return orbitPoint(e, i);
+  const c = collapseAmt(), k = 1 - c * .84;
+  const th = e.th + SPIN * (e.orb || 1);
+  const rr = e.r * k;
+  const P = proj({ x: Math.cos(th) * rr, y: e.z * k, z: Math.sin(th) * rr });
+  const sz = Math.max(1.2, (e.size || 2) * P.s);
+  return { i: i, P: P, r: sz };
+}
+/* 外挂渲染器把每个事件投到屏幕交给 core；命中、悬停、点选继续走原来的逻辑。 */
+function customPoint(i) {
+  const p = CUSTOM_POINTS.find(function (q) { return q && q.i === i; });
+  if (!p) return { i: i, P: { x: -9999, y: -9999, s: 1, depth: 0 }, r: 0 };
+  const xy = p.P || p;
+  return {
+    i: i,
+    P: { x: xy.x, y: xy.y, s: xy.s || 1, depth: xy.depth || 0 },
+    r: Math.max(.6, p.r || p.radius || 2)
+  };
+}
+
+function _screen(x, y, s) {
+  return { x: CX + x, y: CY + y, s: s || 1, z: 0, depth: 0 };
+}
+
+function cleanPoint(e, i) {
+  const c = collapseAmt(), k = 1 - c * .84;
+  const P = sphereProject(e.c3 || { x: 0, y: 0, z: 1 }, k);
+  return { i: i, P: P, r: Math.max(.7, (1.15 + (e.sal || .5) * 2.4) * (.55 + P.depth * .55)) };
+}
+
+function nebulaPoint(e, i) {
+  const c = collapseAmt(), k = 1 - c * .84;
+  const grp = NEB.groups[e.nci];
+  if (!grp) {
+    const P = _screen((e.nx || 0) * k * ZOOM, (e.ny || 0) * k * ZOOM, 1);
+    return { i: i, P: P, r: Math.max(.8, 1.0 + (e.sal || .5) * 2.5) };
+  }
+  const P = nebulaProject(grp, e.n3);
+  P.depth = (P.z + 240) / 480;
+  return { i: i, P: P, r: Math.max(.7, (1.0 + (e.sal || .5) * 2.2) * (.62 + Math.max(0, P.depth) * .44)) };
+}
+
+function orbitPoint(e, i) {
+  const c = collapseAmt(), k = 1 - c * .84;
+  const track = e.track == null ? 0 : e.track;
+  const th = (e.oa || 0) + SPIN * (.22 / (track + 1.1)) + TURN * .45;
+  const rx = [.20, .34, .48][track] * Math.min(W, H) * k;
+  const ry = rx * .52;
+  const P = orbitProject(Math.cos(th) * rx, Math.sin(th) * ry);
+  return { i: i, P: P, r: Math.max(1, (1.2 + (e.sal || .5) * 3.0) * (.62 + P.depth * .38)) };
+}
+
+function build() {
+  const _t0 = performance.now();
+  CX = W * .5; CY = H * .44;
+  const M = Math.min(W, H);
+  GAL.r0 = M * .035; GAL.r1 = M * .54; GAL.turns = ARM_TURNS;
+  PERF = EVENTS.length >= 400;
+  TAG_IDX = {};
+  EVENTS.forEach(function (e, i) {
+    const t = e.tag || '未分类';
+    (TAG_IDX[t] || (TAG_IDX[t] = [])).push(i);
+  });
+  // 把标签按“数量”分到 3 条旋臂，避免家庭/工作全挤在一条臂上
+  const counts = TAG_ORDER.map(function (tag) {
+    return { tag: tag, n: EVENTS.filter(function (e) { return e.tag === tag; }).length };
+  }).sort(function (a, b) { return b.n - a.n; });
+  const armLoad = [0, 0], armTags = [[], []];
+  TAG_ARM = {};
+  counts.forEach(function (c, idx) {
+    let arm;
+    if (idx < ARM_COUNT) arm = idx;
+    else arm = armLoad[0] <= armLoad[1] ? 0 : 1;
+    TAG_ARM[c.tag] = arm;
+    armLoad[arm] += c.n;
+    armTags[arm].push(c.tag);
+  });
+  EVENTS.forEach(function (e, i) {
+    const arm = TAG_ARM[e.tag] == null ? 0 : TAG_ARM[e.tag];
+    const base = ARM_BASE[arm];
+    const t = norm(e.when);
+    const rr = GAL.r0 + (GAL.r1 - GAL.r0) * Math.pow(t, .86) + (hash(i) - .5) * M * .050;
+    const spiral = GAL.turns * Math.PI * 2 * ((rr - GAL.r0) / (GAL.r1 - GAL.r0));
+    const th = base + spiral + (hash(i + 3) - .5) * .16;
+    e.r = rr; e.th = th; e.t = t; e.arm = arm;
+    e.z = (hash(i + 7) - .5) * M * (.030 + .020 * (1 - t));
+    e.orb = 1 + (hash(i + 5) - .5) * .08 * (1 - t);
+    e.phase = hash(i + 11) * 6.283;
+    e.size = 1.05 + Math.pow(Math.max(.05, e.sal || .5), 1.55) * 6.6;
+  });
+  GAL.arms = [0, 1].map(function (a) {
+    return { base: ARM_BASE[a], color: TAG_COLOR[armTags[a][0]] || '#8ab4ff' };
+  });
+  GAL.dust = [];
+  const perArm = PERF ? 260 : 760;
+  for (let a = 0; a < ARM_COUNT; a++) {
+    const base = ARM_BASE[a];
+    const palette = armTags[a].length ? armTags[a] : TAG_ORDER;
+    for (let j = 0; j < perArm; j++) {
+      const u = Math.random();
+      const r = GAL.r0 + (GAL.r1 - GAL.r0) * u;
+      const th = base + GAL.turns * Math.PI * 2 * u + (Math.random() - .5) * .34;
+      GAL.dust.push({
+        r: r, th: th, z: (Math.random() - .5) * M * .032,
+        size: .50 + Math.random() * 1.55, a: .12 + Math.random() * .26,
+        ph: Math.random() * 6.283,
+        color: TAG_COLOR[palette[Math.floor(Math.random() * palette.length)]] || '#8ab4ff'
+      });
+    }
+  }
+  GAL.knots = [];
+  for (let a = 0; a < ARM_COUNT; a++) {
+    const base = ARM_BASE[a];
+    const palette = armTags[a].length ? armTags[a] : TAG_ORDER;
+    for (let j = 0; j < 30; j++) {
+      const u = Math.pow(Math.random(), .72);
+      const r = GAL.r0 + (GAL.r1 - GAL.r0) * u;
+      GAL.knots.push({
+        r: r, th: base + GAL.turns * Math.PI * 2 * u + (Math.random() - .5) * .16,
+        z: (Math.random() - .5) * M * .026,
+        size: (6 + Math.random() * 17) * (1.05 - u * .35),
+        a: .10 + Math.random() * .20, ph: Math.random() * 6.283,
+        color: TAG_COLOR[palette[Math.floor(Math.random() * palette.length)]] || '#8ab4ff'
+      });
+    }
+  }
+  // 盘面上不属于具体事件的微星，让旋臂之间也有星海
+  GAL.ambient = [];
+  const ambientN = PERF ? 220 : 560;
+  for (let j = 0; j < ambientN; j++) {
+    const rr = GAL.r0 * .55 + (GAL.r1 - GAL.r0 * .55) * Math.pow(Math.random(), .65);
+    GAL.ambient.push({
+      r: rr, th: Math.random() * Math.PI * 2,
+      z: (Math.random() - .5) * M * .030,
+      size: .40 + Math.random() * 1.65, a: .035 + Math.random() * .12,
+      ph: Math.random() * 6.283,
+      color: Math.random() < .22 ? '#ffdca8' : (Math.random() < .28 ? '#9fd8ff' : '#cfe4ff')
+    });
+  }
+  const byCat = {};
+  PROFILE.forEach(function (f) { (byCat[f.cat] = byCat[f.cat] || []).push(f); });
+  const coreR = M * .075;
+  CAT_ORDER.forEach(function (cat, ci) {
+    const list = byCat[cat] || [];
+    list.forEach(function (f, fi) {
+      const u = (fi + .5) / Math.max(1, list.length);
+      const a = -Math.PI / 2 + (ci + u) / CAT_ORDER.length * Math.PI * 2;
+      f.th = a; f.r = coreR * (.70 + .30 * u);
+      f.z = (hash(ci * 17 + fi) - .5) * 8;
+      f.ang = a; f.color = CAT_COLOR[cat] || '#8ab4ff';
+    });
+  });
+  window.__galaxyPerf.buildMs = Math.round(performance.now() - _t0);
+  layoutStyles(M);
+}
+
+/* 非旋臂版式的坐标：同一批事件，换一种“看它的方式”。
+   简洁 = 3D 球面脑域；星海 = 3D 星座；轨道 = 太阳系轨道。 */
+function layoutStyles(M) {
+  const nTags = Math.max(1, TAG_ORDER.length);
+  const tagIdx = {};
+  TAG_ORDER.forEach(function (t, i) { tagIdx[t] = i; });
+  buildCleanLayout(M, nTags, tagIdx);
+  buildNebulaLayout(M, nTags, tagIdx);
+  buildOrbitLayout(M, nTags, tagIdx);
+  PROFILE.forEach(function (f, i) {
+    const cat = catOf(f.cat);
+    const ci = Math.max(0, CAT_ORDER.indexOf(cat));
+    f.ca = -Math.PI / 2 + (ci + .5) / CAT_ORDER.length * Math.PI * 2;
+    f.cr = M * (.055 + .020 * (i % 3));
+  });
+}
+
+/* clean：所有事件贴在球面；中心一个核；点与点之间是神经线。 */
+function buildCleanLayout(M, nTags, tagIdx) {
+  CLEAN.R = M * .305;
+  CLEAN.links = [];
+  CLEAN.dust = [];
+  const counts = {};
+  EVENTS.forEach(function (e) { counts[e.tag] = (counts[e.tag] || 0) + 1; });
+  EVENTS.forEach(function (e, i) {
+    const ti = tagIdx[e.tag] == null ? (hash(e.tag || '') % nTags) : tagIdx[e.tag];
+    // 把标签均匀铺在球面（斐波那契球），不是一个平面上的扇区
+    const lat = Math.asin(-1 + 2 * (ti + .5) / nTags);
+    const lon = ti * 2.399963229728653;
+    const v = vnorm({
+      x: Math.cos(lat) * Math.cos(lon),
+      y: Math.sin(lat),
+      z: Math.cos(lat) * Math.sin(lon)
+    });
+    const ref = Math.abs(v.y) > .92 ? { x: 1, y: 0, z: 0 } : { x: 0, y: 1, z: 0 };
+    const u = vnorm(vcross(ref, v));
+    const w = vcross(v, u);
+    const n = counts[e.tag] || 1;
+    const spread = .12 + .19 * Math.sqrt(Math.min(1, n / 24));
+    const a = (e.t || 0) * Math.PI * 2.05 + hash(i * 31 + 7) * .9;
+    const rr = spread * Math.sqrt(hash(i * 17 + 3));
+    e.c3 = vnorm({
+      x: v.x + u.x * Math.cos(a) * rr + w.x * Math.sin(a) * rr,
+      y: v.y + u.y * Math.cos(a) * rr + w.y * Math.sin(a) * rr,
+      z: v.z + u.z * Math.cos(a) * rr + w.z * Math.sin(a) * rr
+    });
+    e.ca = lon; e.cr = M * (.14 + .28 * (e.t || 0));
+    e.nci = ti;
+  });
+  // 同一标签的相邻事件 + 最近的跨标签事件，组成一张稀疏神经网
+  const groups = {};
+  EVENTS.forEach(function (e, i) { (groups[e.tag] = groups[e.tag] || []).push(i); });
+  const keys = {};
+  function addLink(a, b) {
+    if (a === b) return;
+    const key = Math.min(a, b) + ':' + Math.max(a, b);
+    if (keys[key]) return;
+    keys[key] = 1;
+    CLEAN.links.push({ a: a, b: b, phase: hash(a * 37 + b * 19) * 6.283 });
+  }
+  Object.keys(groups).forEach(function (tag) {
+    const arr = groups[tag].slice().sort(function (a, b) { return (EVENTS[a].t || 0) - (EVENTS[b].t || 0); });
+    for (let j = 1; j < arr.length; j++) addLink(arr[j - 1], arr[j]);
+  });
+  EVENTS.forEach(function (e, i) {
+    let best = -1, bd = 1e9;
+    EVENTS.forEach(function (o, j) {
+      if (i === j || o.tag === e.tag) return;
+      const d = Math.pow(e.c3.x - o.c3.x, 2) + Math.pow(e.c3.y - o.c3.y, 2) + Math.pow(e.c3.z - o.c3.z, 2);
+      if (d < bd) { bd = d; best = j; }
+    });
+    if (best >= 0 && bd < .26) addLink(i, best);
+  });
+  // 球面上的微尘：只做视觉密度，不是可点的记忆
+  for (let i = 0; i < 90; i++) {
+    const lat = Math.asin(-1 + 2 * (i + .5) / 90);
+    const lon = i * 2.399963229728653;
+    CLEAN.dust.push({ x: Math.cos(lat) * Math.cos(lon), y: Math.sin(lat), z: Math.cos(lat) * Math.sin(lon), a: .06 + hash(i + 5) * .13 });
+  }
+}
+
+/* 星海：每个标签是一组真实星座骨架，星点带真正的前后纵深。 */
+function buildNebulaLayout(M, nTags, tagIdx) {
+  NEB.groups = [];
+  // 十二个标签固定对应十二星座，凑成一整套黄道：没有事件的星座也画出来，淡淡地占着位
+  const order = TAG_ORDER.filter(function (tag) { return NEB_TAG_META[tag]; });
+  order.forEach(function (tag, ci) {
+    const group = EVENTS.filter(function (e) { return e.tag === tag; });
+    const meta = NEB_TAG_META[tag] || { shape: 'orion', name: '星座' };
+    const shape = CONST_SHAPES[meta.shape] || shapeForCount(group.length);
+    // 每座星座独立散在中心周围，谁也包不住谁
+    const anchorA = -Math.PI / 2 + ci / Math.max(1, order.length) * Math.PI * 2;
+    const ax = Math.cos(anchorA) * M * (.380 + (hash(ci * 9 + 1) - .5) * .04);
+    const ay = Math.sin(anchorA) * M * (.255 + (hash(ci * 9 + 2) - .5) * .035);
+    const az = (hash(ci * 9 + 3) - .5) * M * .20;
+    const g = {
+      tag: tag, name: meta.name, cx: ax, cy: ay, cz: az,
+      dim: group.length ? 1 : .30,
+      scale: M * (.058 + .020 * Math.min(1, group.length / 16)),
+      tilt: (hash(ci * 7 + 9) - .5) * .70,
+      phase: hash(ci * 17 + 1) * 6.283,
+      speed: .075 + hash(ci * 11 + 3) * .085,
+      pts: shape.pts, links: shape.links, color: TAG_COLOR[tag] || '#8ab4ff'
+    };
+    const sorted = group.slice().sort(function (a, b) { return (a.t || 0) - (b.t || 0); });
+    const edgeCount = Math.max(1, shape.links.length);
+    const perEdge = Math.ceil(group.length / edgeCount);
+    group.forEach(function (e) {
+      const k = sorted.indexOf(e);
+      let base;
+      if (shape.links.length && group.length > shape.pts.length) {
+        const edge = shape.links[k % edgeCount];
+        const A = shape.pts[edge[0]], B = shape.pts[edge[1]];
+        const u = (Math.floor(k / edgeCount) + 1) / (perEdge + 1);
+        base = [
+          A[0] + (B[0] - A[0]) * u,
+          A[1] + (B[1] - A[1]) * u,
+          A[2] + (B[2] - A[2]) * u
+        ];
+      } else {
+        base = shape.pts[k % shape.pts.length];
+      }
+      e.nci = ci;
+      e.n3 = {
+        x: base[0] + (hash(k * 23 + 7) - .5) * .10,
+        y: base[1] + (hash(k * 29 + 11) - .5) * .10,
+        z: base[2] + (hash(k * 31 + 13) - .5) * .12
+      };
+    });
+    NEB.groups.push(g);
+  });
+}
+
+/* 轨道：三圈同心轨道，但每一圈都做成星系的旋臂质感——厚星尘、亮团、薄雾，而不是细线。 */
+function buildOrbitLayout(M, nTags, tagIdx) {
+  ORB.links = [];
+  EVENTS.forEach(function (e, i) {
+    e.track = e.pending ? 1 : ((e.zone === 'cold' || e.zone === 'frozen') ? 2 : 0);
+  });
+  const byTrack = [[], [], []];
+  EVENTS.forEach(function (e, i) { byTrack[e.track].push(i); });
+  byTrack.forEach(function (arr, ti) {
+    arr.sort(function (a, b) { return (EVENTS[a].t || 0) - (EVENTS[b].t || 0); });
+    arr.forEach(function (idx, j) {
+      // 同一圈上按时间均匀排开，围成一整圈
+      EVENTS[idx].oa = -Math.PI / 2 + (j + .5) * (Math.PI * 2 / Math.max(1, arr.length));
+      EVENTS[idx].orArm = ti;
+    });
+    for (let j = 1; j < arr.length; j++) {
+      ORB.links.push({
+        a: arr[j - 1], b: arr[j], same: true, track: ti,
+        phase: hash(arr[j - 1] * 13 + arr[j] * 7) * 6.283
+      });
+    }
+  });
+  // 圈与圈之间拉几条“电话线”，让信息在三个圈层之间来回
+  for (let ti = 0; ti < 2; ti++) {
+    const A = byTrack[ti], B = byTrack[ti + 1];
+    for (let k = 0; k < 3 && A.length && B.length; k++) {
+      const ia = A[Math.floor((k + .2) * A.length / 3) % A.length];
+      const ib = B[Math.floor((k + .2) * B.length / 3) % B.length];
+      ORB.links.push({ a: ia, b: ib, same: false, track: ti, phase: hash(ia * 17 + ib * 19) * 6.283 });
+    }
+  }
+}
+
+const ORB_COLORS = ['#ff7a86', '#6fa8ff', '#77e8b0'];
+
+function star(i) { return starPoint(i); }
+
+function facet(i) {
+  const f = PROFILE[i], c = collapseAmt(), k = 1 - c * .80;
+  const grow = mode === 'profile' ? 2.7 : 1;
+  if (STYLE !== 'arm') {
+    const th = (f.ca || 0) + TURN * .35 + SPIN * (STYLE === 'orbit' ? .012 : .02);
+    const rr = (f.cr || 0) * k * grow * ZOOM;
+    return { i: i, P: _screen(Math.cos(th) * rr, Math.sin(th) * rr, 1), r: mode === 'profile' ? 4.4 : 2.6 };
+  }
+  const th = f.th + SPIN * .82;
+  const rr = f.r * k * grow;
+  const P = proj({ x: Math.cos(th) * rr, y: (f.z || 0) * k, z: Math.sin(th) * rr });
+  return { i: i, P: P, r: mode === 'profile' ? 4.4 : 2.6 };
+}
+
+const GRAIN = (() => {
+  const c = document.createElement('canvas'); c.width = c.height = 160;
+  const g = c.getContext('2d'); const d = g.createImageData(160, 160);
+  for (let i = 0; i < d.data.length; i += 4) {
+    const v = Math.random() * 255; d.data[i] = d.data[i+1] = d.data[i+2] = v; d.data[i+3] = 9;
+  }
+  g.putImageData(d, 0, 0); return c;
+})();
+const DUST = Array.from({ length: 220 }, () => ({
+  x: Math.random(), y: Math.random(), z: 0.3 + Math.random() * 0.7, r: 0.3 + Math.random() * 1.1
+}));
+
+let mouse = { x: 0, y: 0 }, hover = null, pick = null, activeTag = null;
+let dragging = false, moved = false, last = { x: 0, y: 0 };
+let raf = 0, tPrev = performance.now();
+
+  
+function drawFire(dt, c, gain = 1) {
+  const M = Math.min(W, H);
+  const blobs = [
+    { dx: 0,    dy: 0,    r: .150, hue: [255,238,205], a: .60 },
+    { dx: -.55, dy: .18,  r: .095, hue: [255,170, 95], a: .40 },
+    { dx: .52,  dy: -.22, r: .082, hue: [255,205,140], a: .36 },
+    { dx: .18,  dy: .42,  r: .070, hue: [255,130,105], a: .28 },
+    { dx: -.22, dy: -.46, r: .060, hue: [186,150,255], a: .22 }
+  ];
+  ctx.save(); ctx.globalCompositeOperation = 'lighter';
+  blobs.forEach((b, k) => {
+    const breathe = 1 + .08 * Math.sin(dt * (.55 + k * .13) + k * 2.1);
+    const R = M * b.r * (0.55 + c * 0.75) * breathe;
+    const ox = CX + b.dx * M * 0.10 + Math.sin(dt * .3 + k) * 4;
+    const oy = CY + b.dy * M * 0.10 + Math.cos(dt * .26 + k * 1.7) * 4;
+    const al = b.a * (0.34 + c * 0.66);
+    const g = ctx.createRadialGradient(ox, oy, 0, ox, oy, R);
+    g.addColorStop(0, `rgba(${b.hue[0]},${b.hue[1]},${b.hue[2]},${al})`);
+    g.addColorStop(.34, `rgba(${b.hue[0]},${b.hue[1]},${b.hue[2]},${al * .32})`);
+    g.addColorStop(.66, `rgba(${b.hue[0]},${b.hue[1]},${b.hue[2]},${al * .08})`);
+    g.addColorStop(1, `rgba(${b.hue[0]},${b.hue[1]},${b.hue[2]},0)`);
+    ctx.fillStyle = g; ctx.beginPath(); ctx.arc(ox, oy, R, 0, 6.283); ctx.fill();
+  });
+  ctx.restore();
+}
+
+function drawBgStars() {
+  ctx.save();
+  ctx.globalCompositeOperation = 'source-over';
+  for (let i = 0; i < BG_STARS.length; i++) {
+    const s = BG_STARS[i];
+    const a = s.a * (.55 + .45 * Math.sin(CLOCK * 1.35 + s.ph));
+    ctx.globalAlpha = Math.max(0, a);
+    ctx.fillStyle = s.c;
+    ctx.beginPath();
+    ctx.arc(s.x * W, s.y * H, s.r, 0, 6.283);
+    ctx.fill();
+  }
+  ctx.globalAlpha = 1;
+  ctx.restore();
+}
+
+function drawArms(c) {
+  if (!GAL.arms.length) return;
+  const k = 1 - c * .84;
+  const M = Math.min(W, H);
+  ctx.save();
+  ctx.globalCompositeOperation = 'lighter';
+  ctx.lineCap = 'round';
+  GAL.arms.forEach(function (A) {
+    ctx.beginPath();
+    for (let j = 0; j <= 90; j++) {
+      const u = j / 90;
+      const rr = (GAL.r0 + (GAL.r1 - GAL.r0) * u) * k;
+      const th = A.base + GAL.turns * Math.PI * 2 * u + SPIN;
+      const P = proj({ x: Math.cos(th) * rr, y: 0, z: Math.sin(th) * rr });
+      if (j) ctx.lineTo(P.x, P.y); else ctx.moveTo(P.x, P.y);
+    }
+    ctx.strokeStyle = hue(A.color, .065);
+    ctx.lineWidth = .9;
+    ctx.stroke();
+  });
+  ctx.restore();
+}
+
+function drawAmbient(c) {
+  if (!GAL.ambient.length) return;
+  const k = 1 - c * .84;
+  ctx.save();
+  ctx.globalCompositeOperation = 'lighter';
+  for (let i = 0; i < GAL.ambient.length; i++) {
+    const d = GAL.ambient[i];
+    const th = d.th + SPIN * .82;
+    const rr = d.r * k;
+    const P = proj({ x: Math.cos(th) * rr, y: d.z * k, z: Math.sin(th) * rr });
+    const a = d.a * (.55 + .45 * Math.sin(CLOCK * .65 + d.ph));
+    ctx.globalAlpha = Math.max(0, a);
+    ctx.fillStyle = d.color;
+    ctx.beginPath();
+    ctx.arc(P.x, P.y, Math.max(.35, d.size * P.s), 0, 6.283);
+    ctx.fill();
+  }
+  ctx.globalAlpha = 1;
+  ctx.restore();
+}
+
+function drawKnots(c) {
+  if (!GAL.knots.length) return;
+  const k = 1 - c * .84;
+  ctx.save();
+  ctx.globalCompositeOperation = 'lighter';
+  for (let i = 0; i < GAL.knots.length; i++) {
+    const d = GAL.knots[i];
+    const th = d.th + SPIN;
+    const rr = d.r * k;
+    const P = proj({ x: Math.cos(th) * rr, y: d.z * k, z: Math.sin(th) * rr });
+    const a = d.a * (.55 + .45 * Math.sin(CLOCK * .45 + d.ph));
+    drawGlow(P.x, P.y, Math.max(5, d.size * P.s), d.color, a);
+  }
+  ctx.restore();
+}
+
+function drawDust(c) {
+  if (!GAL.dust.length) return;
+  const k = 1 - c * .84;
+  ctx.save();
+  ctx.globalCompositeOperation = 'lighter';
+  for (let i = 0; i < GAL.dust.length; i++) {
+    const d = GAL.dust[i];
+    const th = d.th + SPIN;
+    const rr = d.r * k;
+    const P = proj({ x: Math.cos(th) * rr, y: d.z * k, z: Math.sin(th) * rr });
+    const a = d.a * (.60 + .40 * Math.sin(CLOCK * .85 + d.ph));
+    ctx.globalAlpha = Math.max(0, a);
+    ctx.fillStyle = d.color;
+    ctx.beginPath();
+    ctx.arc(P.x, P.y, Math.max(.35, d.size * P.s), 0, 6.283);
+    ctx.fill();
+  }
+  ctx.globalAlpha = 1;
+  ctx.restore();
+}
+
+function drawEvents() {
+  if (!EVENTS.length) return;
+  ctx.save();
+  ctx.globalCompositeOperation = 'lighter';
+  EVENTS.forEach(function (e, i) {
+    if (e.t > reveal) return;
+    const S = star(i);
+    if (S.P.s < .03) return;
+    const isCur = activeTag && e.tag === activeTag;
+    const other = activeTag && !isCur;
+    const isH = hover && hover.type === 'ev' && hover.i === i;
+    let a = (.20 + (e.sal || .5) * .78);
+    if (e.zone === 'cold') a *= .55;
+    if (other) a *= .07;
+    if (pick !== null && pick !== i) a *= .38;
+    if (isH) a = 1;
+    a += .06 * Math.sin(CLOCK * 1.9 + e.phase + e.r * .008);
+    a = Math.max(.025, Math.min(1, a));
+    const color = TAG_COLOR[e.tag] || '#8ab4ff';
+    drawGlow(S.P.x, S.P.y, Math.max(4, S.r * (isCur ? 3.8 : 2.7)), color, a * (isCur ? .92 : .70));
+    if (e.pending) {
+      ctx.globalAlpha = Math.min(.55, a + .1);
+      ctx.strokeStyle = hue(color, .55);
+      ctx.lineWidth = 1;
+      ctx.setLineDash([2, 3]);
+      ctx.beginPath();
+      ctx.arc(S.P.x, S.P.y, S.r + 3.2, 0, 6.283);
+      ctx.stroke();
+      ctx.setLineDash([]);
+    }
+  });
+  ctx.restore();
+
+  ctx.save();
+  ctx.globalCompositeOperation = 'source-over';
+  EVENTS.forEach(function (e, i) {
+    if (e.t > reveal) return;
+    const S = star(i);
+    if (S.P.s < .03) return;
+    const isCur = activeTag && e.tag === activeTag;
+    const other = activeTag && !isCur;
+    const isH = hover && hover.type === 'ev' && hover.i === i;
+    let a = (.42 + (e.sal || .5) * .58);
+    if (e.zone === 'cold') a *= .62;
+    if (other) a *= .10;
+    if (pick !== null && pick !== i) a *= .42;
+    if (isH) a = 1;
+    ctx.globalAlpha = Math.max(.06, Math.min(1, a));
+    ctx.fillStyle = isCur ? '#ffffff' : '#e8f4ff';
+    ctx.beginPath();
+    ctx.arc(S.P.x, S.P.y, Math.max(.95, S.r * .34), 0, 6.283);
+    ctx.fill();
+    if (isCur || isH || pick === i) {
+      ctx.globalAlpha = 1;
+      ctx.strokeStyle = hue(TAG_COLOR[e.tag] || '#8ab4ff', .8);
+      ctx.lineWidth = 1.2;
+      ctx.beginPath();
+      ctx.arc(S.P.x, S.P.y, S.r + 5, 0, 6.283);
+      ctx.stroke();
+    }
+  });
+  ctx.globalAlpha = 1;
+  ctx.restore();
+}
+
+function drawCore(CEN) {
+  const M = Math.min(W, H);
+  const R = M * (mode === 'profile' ? .145 : .078);
+  ctx.save();
+  if (STYLE === 'clean') {
+    // 透明球的中心：一颗有体积的暖白光球，不是一个小亮点
+    const coreR = Math.max(8, R * .38);
+    drawGlow(CEN.x, CEN.y, coreR * 3.2, '#ffcf82', .10);
+    drawGlow(CEN.x, CEN.y, coreR * 1.8, '#ffe3a6', .22);
+    drawGlow(CEN.x, CEN.y, coreR * .95, '#fffaf0', .48);
+    const grad = ctx.createRadialGradient(CEN.x - coreR * .25, CEN.y - coreR * .30, 0, CEN.x, CEN.y, coreR);
+    grad.addColorStop(0, 'rgba(255,255,250,.98)');
+    grad.addColorStop(.55, 'rgba(255,241,205,.82)');
+    grad.addColorStop(1, 'rgba(255,210,132,0)');
+    ctx.fillStyle = grad;
+    ctx.beginPath(); ctx.arc(CEN.x, CEN.y, coreR, 0, 6.283); ctx.fill();
+    ctx.globalAlpha = .45; ctx.strokeStyle = 'rgba(209,164,92,.45)'; ctx.lineWidth = .8;
+    ctx.beginPath(); ctx.arc(CEN.x, CEN.y, coreR * 1.22, 0, 6.283); ctx.stroke();
+    ctx.globalAlpha = 1;
+    ctx.restore(); return;
+  }
+  if (STYLE === 'nebula') {
+    drawGlow(CEN.x, CEN.y, R * 2.0, '#7fa8ff', .09);
+    drawGlow(CEN.x, CEN.y, R * .95, '#e9f3ff', .24);
+    ctx.strokeStyle = 'rgba(190,215,255,.30)'; ctx.lineWidth = .9;
+    ctx.beginPath(); ctx.arc(CEN.x, CEN.y, Math.max(5, R * .26), 0, 6.283); ctx.stroke();
+    ctx.restore(); return;
+  }
+  ctx.globalCompositeOperation = 'lighter';
+  drawGlow(CEN.x, CEN.y, R * 2.2, '#ff8d55', .10);
+  drawGlow(CEN.x, CEN.y, R * 1.40, '#ffd49b', .22);
+  drawGlow(CEN.x, CEN.y, R * .62, '#fff3d6', .44);
+  ctx.restore();
+}
+
+function drawProfile() {
+  if (!PROFILE.length) return;
+  const light = isLightStyle(STYLE);
+  ctx.save();
+  ctx.globalCompositeOperation = light ? 'source-over' : 'lighter';
+  PROFILE.forEach(function (f, i) {
+    const F = facet(i);
+    const isH = hover && hover.type === 'pf' && hover.i === i;
+    drawGlow(F.P.x, F.P.y, isH ? 13 : 7.5, f.color, isH ? .55 : (light ? .12 : .20));
+  });
+  ctx.restore();
+
+  ctx.save();
+  ctx.globalCompositeOperation = 'source-over';
+  PROFILE.forEach(function (f, i) {
+    const F = facet(i);
+    const isH = hover && hover.type === 'pf' && hover.i === i;
+    ctx.globalAlpha = isH ? 1 : (light ? .82 : .74);
+    ctx.fillStyle = f.color;
+    ctx.beginPath();
+    ctx.arc(F.P.x, F.P.y, isH ? 4.8 : 2.6, 0, 6.283);
+    ctx.fill();
+    if (isH) {
+      ctx.globalAlpha = 1;
+      ctx.strokeStyle = hue(f.color, .75);
+      ctx.lineWidth = 1;
+      ctx.beginPath();
+      ctx.arc(F.P.x, F.P.y, 8.5, 0, 6.283);
+      ctx.stroke();
+    }
+    if (isH || PROFILE.length <= 28) {
+      const dx = Math.cos(f.ang || f.ca || 0), dy = Math.sin(f.ang || f.ca || 0);
+      ctx.textAlign = dx >= 0 ? 'left' : 'right';
+      ctx.textBaseline = 'middle';
+      ctx.fillStyle = light ? 'rgba(55,52,44,.78)' : 'rgba(215,232,255,.82)';
+      ctx.font = '11px "PingFang SC","Microsoft YaHei",sans-serif';
+      const tx = F.P.x + dx * 12, ty = F.P.y + dy * 12;
+      ctx.fillText((f.facet || '') + ' ' + String(f.value || '').slice(0, 12), tx, ty);
+    }
+  });
+  ctx.globalAlpha = 1;
+  ctx.restore();
+}
+
+function drawCenter(CEN) {
+  const light = isLightStyle(STYLE);
+  ctx.save();
+  ctx.globalCompositeOperation = 'source-over';
+  ctx.strokeStyle = light ? 'rgba(60,55,45,.32)' : 'rgba(190,220,255,.40)';
+  ctx.lineWidth = 1.1;
+  ctx.beginPath();
+  ctx.arc(CEN.x, CEN.y, 5, 0, 6.283);
+  ctx.stroke();
+  ctx.fillStyle = light ? 'rgba(45,42,35,.62)' : 'rgba(255,248,225,.72)';
+  ctx.beginPath();
+  ctx.arc(CEN.x, CEN.y, 1.6, 0, 6.283);
+  ctx.fill();
+  ctx.restore();
+}
+
+function drawTooltip() {
+  const hEl = hover && hover.type === 'ev' ? EVENTS[hover.i] : null;
+  if (!hEl) return;
+  const S = star(hover.i);
+  const txt = String(hEl.what || '').slice(0, 22);
+  const light = isLightStyle(STYLE);
+  ctx.save();
+  ctx.font = '12px "PingFang SC","Microsoft YaHei",sans-serif';
+  const w = ctx.measureText(txt).width;
+  let tx = S.P.x + 10, ty = S.P.y - 10;
+  if (tx + w > W - 12) tx = S.P.x - w - 10;
+  if (ty < 18) ty = S.P.y + 18;
+  ctx.fillStyle = light ? 'rgba(255,253,247,.95)' : 'rgba(4,8,18,.94)';
+  ctx.fillRect(tx - 6, ty - 13, w + 12, 20);
+  ctx.strokeStyle = light ? 'rgba(60,55,45,.22)' : 'rgba(120,175,255,.28)';
+  ctx.lineWidth = 1;
+  ctx.strokeRect(tx - 6, ty - 13, w + 12, 20);
+  ctx.fillStyle = light ? '#2b2922' : '#e6f2ff';
+  ctx.textAlign = 'left';
+  ctx.textBaseline = 'middle';
+  ctx.fillText(txt, tx, ty - 3);
+  ctx.restore();
+}
+
+function _evAlpha(e) {
+  let a = e.t > reveal ? 0 : 1;
+  if (activeTag && e.tag !== activeTag) a *= .16;
+  return a;
+}
+
+function drawClean(CEN) {
+  if (!CLEAN.R || !EVENTS.length) return;
+  const M = Math.min(W, H), c = collapseAmt(), k = 1 - c * .84;
+  const R = CLEAN.R * k * ZOOM;
+  const cache = EVENTS.map(function (e, i) { return { i: i, S: star(i) }; });
+  ctx.save();
+  // 球体本身：透明琉璃球，事件自己组成一块块“记忆大陆”
+  ctx.globalCompositeOperation = 'source-over';
+  drawCleanSphere(CEN, R);
+  // 神经线：同标签链 + 最近的跨标签链
+  ctx.lineCap = 'round';
+  CLEAN.links.forEach(function (lk) {
+    const A = cache[lk.a], B = cache[lk.b];
+    if (!A || !B) return;
+    const eA = EVENTS[lk.a], eB = EVENTS[lk.b];
+    const dim = (activeTag && eA.tag !== activeTag && eB.tag !== activeTag) ? .26 : 1;
+    const ha = (A.S.P.depth + B.S.P.depth) / 2;
+    const col = TAG_COLOR[eA.tag] || '#8ab4ff';
+    ctx.globalAlpha = (.13 + .18 * Math.max(0, ha)) * dim;
+    ctx.strokeStyle = col;
+    ctx.lineWidth = .55 + ha * .55;
+    ctx.beginPath(); ctx.moveTo(A.S.P.x, A.S.P.y); ctx.lineTo(B.S.P.x, B.S.P.y); ctx.stroke();
+    // 给线一点“学过”的亮度：不是发光，只是纸上的颜色渗开
+    ctx.globalAlpha = .05 * dim;
+    ctx.lineWidth = 2.4;
+    ctx.beginPath(); ctx.moveTo(A.S.P.x, A.S.P.y); ctx.lineTo(B.S.P.x, B.S.P.y); ctx.stroke();
+  });
+  ctx.globalAlpha = 1;
+  // 神经元脉冲：来回跑的小电信号
+  CLEAN.links.forEach(function (lk, li) {
+    const A = EVENTS[lk.a], B = EVENTS[lk.b];
+    if (!A || !B) return;
+    if (activeTag && A.tag !== activeTag && B.tag !== activeTag) return;
+    const t = (Math.sin(CLOCK * 1.05 + lk.phase) + 1) / 2;
+    const p = {
+      x: A.c3.x + (B.c3.x - A.c3.x) * t,
+      y: A.c3.y + (B.c3.y - A.c3.y) * t,
+      z: A.c3.z + (B.c3.z - A.c3.z) * t
+    };
+    const P = sphereProject(p, k);
+    if (P.depth < .18) return;
+    const col = TAG_COLOR[A.tag] || '#8ab4ff';
+    drawGlow(P.x, P.y, 3.0 + P.depth * 4.0, col, .10 + P.depth * .24);
+    ctx.globalAlpha = .34 + P.depth * .34;
+    ctx.fillStyle = '#fffdf4';
+    ctx.beginPath(); ctx.arc(P.x, P.y, 1.1 + P.depth * .7, 0, 6.283); ctx.fill();
+  });
+  ctx.globalAlpha = 1;
+  // 球面微尘
+  CLEAN.dust.forEach(function (d) {
+    const P = sphereProject(d, k);
+    if (P.depth < .15) return;
+    ctx.globalAlpha = d.a * (.35 + P.depth * .65);
+    ctx.fillStyle = '#6d685d';
+    ctx.beginPath(); ctx.arc(P.x, P.y, .6 + P.depth * .6, 0, 6.283); ctx.fill();
+  });
+  ctx.globalAlpha = 1;
+  // 真正的记忆点，按深度从后往前画
+  cache.sort(function (a, b) { return a.S.P.depth - b.S.P.depth; });
+  cache.forEach(function (o) {
+    const e = EVENTS[o.i], S = o.S;
+    if (e.t > reveal) return;
+    let alpha = _evAlpha(e);
+    if (activeTag && e.tag !== activeTag) alpha *= .16;
+    alpha *= .40 + S.P.depth * .60;
+    const col = TAG_COLOR[e.tag] || '#8ab4ff';
+    ctx.globalAlpha = alpha * .52;
+    ctx.fillStyle = col;
+    ctx.beginPath(); ctx.arc(S.P.x, S.P.y, S.r * 1.55, 0, 6.283); ctx.fill();
+    ctx.globalAlpha = alpha;
+    ctx.fillStyle = '#29271f';
+    ctx.beginPath(); ctx.arc(S.P.x, S.P.y, S.r, 0, 6.283); ctx.fill();
+    if (e.sal >= .72 || (activeTag && e.tag === activeTag)) {
+      ctx.globalAlpha = alpha * .82;
+      ctx.strokeStyle = col;
+      ctx.lineWidth = .8;
+      ctx.beginPath(); ctx.arc(S.P.x, S.P.y, S.r + 3.2, 0, 6.283); ctx.stroke();
+    }
+  });
+  ctx.globalAlpha = 1;
+  ctx.restore();
+}
+
+function drawNebula(CEN) {
+  const M = Math.min(W, H), c = collapseAmt(), k = 1 - c * .84;
+  ctx.save();
+  // 每种颜色是一座独立星座：事件沿着星座骨架分布，彼此不包在一个容器里
+  ctx.globalCompositeOperation = 'lighter';
+  // 先画每组星座骨架：顶点是真实记忆，连线是星座的“形”
+  NEB.groups.forEach(function (g) {
+    const pts = g.pts.map(function (p) { return nebulaProject(g, p); });
+    const links = g.links || [];
+    links.forEach(function (lk) {
+      const A = pts[lk[0]], B = pts[lk[1]];
+      if (!A || !B) return;
+      const d = Math.max(0, Math.min(1, (A.z + B.z + 260) / 520));
+      ctx.globalAlpha = (.50 + d * .34) * g.dim;
+      ctx.strokeStyle = lightenColor(g.color, .40);
+      ctx.lineWidth = 1.25 + d * .85;
+      ctx.beginPath(); ctx.moveTo(A.x, A.y); ctx.lineTo(B.x, B.y); ctx.stroke();
+      ctx.globalAlpha = .11 * g.dim;
+      ctx.lineWidth = 4.2;
+      ctx.beginPath(); ctx.moveTo(A.x, A.y); ctx.lineTo(B.x, B.y); ctx.stroke();
+    });
+    // 星座中心的微光，让它像一块浮在宇宙里的全息投影
+    const ac = nebulaProject(g, { x: 0, y: 0, z: 0 });
+    drawGlow(ac.x, ac.y, g.scale * .72, g.color, .055 * g.dim);
+  });
+  ctx.globalAlpha = 1;
+  // 星点：大小随纵深变化，带柔光，但不是均匀的“点阵”
+  EVENTS.forEach(function (e, i) {
+    if (e.t > reveal) return;
+    const S = star(i);
+    const d = Math.max(0, Math.min(1, (S.P.z + 260) / 520));
+    const col = TAG_COLOR[e.tag] || '#8ab4ff';
+    let a = _evAlpha(e);
+    if (activeTag && e.tag !== activeTag) a *= .16;
+    const tw = .78 + .22 * Math.sin(CLOCK * 1.4 + e.phase);
+    ctx.globalAlpha = a * (.55 + d * .45) * tw;
+    drawGlow(S.P.x, S.P.y, S.r * 2.8, col, .28 + d * .18);
+    ctx.globalAlpha = a * (.55 + d * .45) * tw;
+    ctx.fillStyle = '#f6fbff';
+    ctx.beginPath(); ctx.arc(S.P.x, S.P.y, Math.max(.8, S.r * .55), 0, 6.283); ctx.fill();
+    ctx.globalAlpha = a * .72 * tw;
+    ctx.fillStyle = col;
+    ctx.beginPath(); ctx.arc(S.P.x, S.P.y, S.r * .92, 0, 6.283); ctx.fill();
+    if ((e.sal || 0) >= .72 || (activeTag && e.tag === activeTag)) {
+      ctx.globalAlpha = a * .75;
+      ctx.strokeStyle = hue(col, .62);
+      ctx.lineWidth = .8;
+      ctx.beginPath(); ctx.arc(S.P.x, S.P.y, S.r + 4.2, 0, 6.283); ctx.stroke();
+    }
+  });
+  ctx.globalAlpha = 1;
+  // 星座内部的信息脉冲：从一个顶点滑向另一个顶点
+  NEB.groups.forEach(function (g) {
+    (g.links || []).forEach(function (lk, li) {
+      const a = g.pts[lk[0]], b = g.pts[lk[1]];
+      if (!a || !b) return;
+      const t = (Math.sin(CLOCK * .72 + g.phase + li * 1.7) + 1) / 2;
+      const p = {
+        x: a[0] + (b[0] - a[0]) * t,
+        y: a[1] + (b[1] - a[1]) * t,
+        z: a[2] + (b[2] - a[2]) * t
+      };
+      const P = nebulaProject(g, p);
+      drawGlow(P.x, P.y, 2.2, '#ffffff', .14);
+      ctx.globalAlpha = .62;
+      ctx.fillStyle = '#fff8dc';
+      ctx.beginPath(); ctx.arc(P.x, P.y, 1.25, 0, 6.283); ctx.fill();
+    });
+  });
+  ctx.globalAlpha = 1;
+  ctx.globalCompositeOperation = 'source-over';
+  // 桌面端给星座一点点标签，手机端不塞字
+  if (W > 700) {
+    NEB.groups.forEach(function (g, gi) {
+      const c0 = nebulaProject(g, { x: 0, y: 0, z: 0 });
+      const dy = g.scale * 1.12 * (gi % 2 ? -1 : 1);
+      ctx.globalAlpha = .72 * g.dim;
+      ctx.fillStyle = lightenColor(g.color, .35);
+      ctx.font = '11px "PingFang SC","Microsoft YaHei",sans-serif';
+      ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+      ctx.fillText(g.name, c0.x, c0.y + dy);
+    });
+  }
+  ctx.globalAlpha = 1;
+  ctx.restore();
+}
+
+/* 轨道：三圈同心轨道，但每一圈做成星系的旋臂质感——厚星尘、亮团、薄雾，而不是细线。 */
+function drawOrbit(CEN) {
+  const M = Math.min(W, H), c = collapseAmt(), k = 1 - c * .84;
+  const radii = [.20, .34, .48];
+  const colors = ORB_COLORS;
+  const labels = ['最近', '待办', '归档'];
+  const spd = function (ti) { return .22 / (ti + 1.1); };
+  ctx.save();
+  ctx.globalCompositeOperation = 'lighter';
+  radii.forEach(function (u, ti) {
+    const rx = M * u * k, ry = rx * .52;
+    const band = M * k * (.014 + ti * .0035);
+    // 薄雾：三层宽度叠出星带的厚度，围着中心转
+    [[2.0, .026], [1.05, .042], [.45, .070]].forEach(function (seg) {
+      ctx.beginPath();
+      for (let q = 0; q <= 96; q++) {
+        const a = q / 96 * Math.PI * 2;
+        const P = orbitProject(Math.cos(a) * rx, Math.sin(a) * ry);
+        if (q === 0) ctx.moveTo(P.x, P.y); else ctx.lineTo(P.x, P.y);
+      }
+      ctx.globalAlpha = seg[1];
+      ctx.strokeStyle = colors[ti];
+      ctx.lineWidth = band * seg[0];
+      ctx.stroke();
+    });
+    // 星团：聚成几块亮斑，才有星系旋臂上那种“亮块”的质感
+    const knots = PERF ? 3 : 6;
+    for (let ki = 0; ki < knots; ki++) {
+      const ka = hash(ki * 31 + ti * 7) * Math.PI * 2 + SPIN * spd(ti);
+      const spread = .10 + hash(ki * 13 + ti) * .16;
+      const per = PERF ? 16 : 30;
+      for (let j = 0; j < per; j++) {
+        const a = ka + (hash(j * 17 + ki * 29 + ti * 3) - .5) * spread;
+        const dr = 1 + (hash(j * 37 + ki * 11 + ti) - .5) * .07;
+        const P = orbitProject(Math.cos(a) * rx * dr, Math.sin(a) * ry * dr);
+        const tw = .55 + .45 * Math.sin(CLOCK * .9 + j * 1.3 + ki);
+        ctx.globalAlpha = (.06 + .20 * hash(j * 7 + ki)) * tw;
+        ctx.fillStyle = hash(j + ki * 3) > .84 ? '#ffffff' : colors[ti];
+        ctx.beginPath(); ctx.arc(P.x, P.y, .45 + hash(j * 23 + ki) * 1.0, 0, 6.283); ctx.fill();
+      }
+    }
+    // 散尘：把整圈填满，避免变成断断续续的点串
+    const dustN = PERF ? 90 : 200;
+    for (let j = 0; j < dustN; j++) {
+      const a = hash(j * 19 + ti * 41) * Math.PI * 2 + SPIN * spd(ti) * 1.02;
+      const dr = 1 + (hash(j * 53 + ti) - .5) * .085;
+      const P = orbitProject(Math.cos(a) * rx * dr, Math.sin(a) * ry * dr);
+      ctx.globalAlpha = .04 + .11 * hash(j * 3 + ti);
+      ctx.fillStyle = colors[ti];
+      ctx.beginPath(); ctx.arc(P.x, P.y, .4 + hash(j * 9) * .7, 0, 6.283); ctx.fill();
+    }
+    ctx.globalAlpha = 1;
+    const LP = orbitProject(rx * .70, -ry * .72);
+    ctx.fillStyle = hue(colors[ti], .46);
+    ctx.font = '10px "PingFang SC","Microsoft YaHei",sans-serif';
+    ctx.textAlign = 'left'; ctx.textBaseline = 'middle';
+    ctx.fillText(labels[ti], LP.x, LP.y);
+  });
+  // 圈内串联 + 跨圈通信线：线上有小光点来回跑
+  ORB.links.forEach(function (lk) {
+    const eA = EVENTS[lk.a], eB = EVENTS[lk.b];
+    if (!eA || !eB) return;
+    const ti = lk.same ? lk.track : Math.min(lk.track, 1);
+    const rx = M * radii[ti] * k, ry = rx * .52;
+    const col = colors[ti];
+    if (lk.same) {
+      const a1 = eA.oa + SPIN * spd(ti) + TURN * .45;
+      const a2 = eB.oa + SPIN * spd(ti) + TURN * .45;
+      let d = a2 - a1;
+      while (d > Math.PI) d -= Math.PI * 2;
+      while (d < -Math.PI) d += Math.PI * 2;
+      ctx.globalAlpha = .22;
+      ctx.strokeStyle = col; ctx.lineWidth = .9;
+      ctx.beginPath();
+      for (let q = 0; q <= 20; q++) {
+        const a = a1 + d * (q / 20);
+        const P = orbitProject(Math.cos(a) * rx, Math.sin(a) * ry);
+        if (q === 0) ctx.moveTo(P.x, P.y); else ctx.lineTo(P.x, P.y);
+      }
+      ctx.stroke();
+      const uu = (Math.sin(CLOCK * 1.18 + lk.phase) + 1) / 2;
+      const a = a1 + d * uu;
+      const P = orbitProject(Math.cos(a) * rx, Math.sin(a) * ry);
+      drawGlow(P.x, P.y, 5.2, col, .26);
+      ctx.globalAlpha = .86; ctx.fillStyle = '#fff8e8';
+      ctx.beginPath(); ctx.arc(P.x, P.y, 1.3, 0, 6.283); ctx.fill();
+    } else {
+      const A = star(lk.a), B = star(lk.b);
+      const mx = (A.P.x + B.P.x) / 2 + (B.P.y - A.P.y) * .12;
+      const my = (A.P.y + B.P.y) / 2 - (B.P.x - A.P.x) * .12;
+      ctx.globalAlpha = .16;
+      ctx.strokeStyle = lightenColor(col, .30); ctx.lineWidth = 1.0;
+      ctx.beginPath(); ctx.moveTo(A.P.x, A.P.y);
+      ctx.quadraticCurveTo(mx, my, B.P.x, B.P.y); ctx.stroke();
+      const uu = (Math.sin(CLOCK * .95 + lk.phase) + 1) / 2;
+      const px = (1-uu)*(1-uu)*A.P.x + 2*(1-uu)*uu*mx + uu*uu*B.P.x;
+      const py = (1-uu)*(1-uu)*A.P.y + 2*(1-uu)*uu*my + uu*uu*B.P.y;
+      drawGlow(px, py, 4.6, col, .24);
+      ctx.globalAlpha = .86; ctx.fillStyle = '#fff8e8';
+      ctx.beginPath(); ctx.arc(px, py, 1.2, 0, 6.283); ctx.fill();
+    }
+  });
+  ctx.globalAlpha = 1;
+  // 星点：每个事件都是轨道上的一个小世界
+  EVENTS.forEach(function (e, i) {
+    if (e.t > reveal) return;
+    const S = star(i), track = e.track == null ? 0 : e.track;
+    const col = TAG_COLOR[e.tag] || '#8ab4ff';
+    let a = _evAlpha(e);
+    if (activeTag && e.tag !== activeTag) a *= .16;
+    ctx.globalAlpha = a * .70;
+    drawGlow(S.P.x, S.P.y, S.r * 2.0, colors[track], .16);
+    ctx.globalAlpha = a;
+    ctx.fillStyle = '#eaf6ff';
+    ctx.beginPath(); ctx.arc(S.P.x, S.P.y, Math.max(.95, S.r * .48), 0, 6.283); ctx.fill();
+    ctx.globalAlpha = a * .75;
+    ctx.fillStyle = col;
+    ctx.beginPath(); ctx.arc(S.P.x, S.P.y, S.r, 0, 6.283); ctx.fill();
+    if (e.sal >= .72 || (activeTag && e.tag === activeTag)) {
+      ctx.globalAlpha = a * .82;
+      ctx.strokeStyle = hue(col, .62);
+      ctx.lineWidth = .8;
+      ctx.beginPath(); ctx.arc(S.P.x, S.P.y, S.r + 4.0, 0, 6.283); ctx.stroke();
+    }
+  });
+  ctx.globalAlpha = 1;
+  // 中心太阳：呼吸、光晕、核心
+  const pulse = .5 + .5 * Math.sin(CLOCK * .85);
+  drawGlow(CEN.x, CEN.y, M * (.065 + pulse * .016), '#ffae6a', .20);
+  drawGlow(CEN.x, CEN.y, M * .034, '#ffd38f', .34);
+  drawGlow(CEN.x, CEN.y, M * .012, '#fff4d6', .70);
+  ctx.globalAlpha = .8; ctx.fillStyle = '#fffaf0';
+  ctx.beginPath(); ctx.arc(CEN.x, CEN.y, 2.2 + pulse * 1.1, 0, 6.283); ctx.fill();
+  ctx.globalAlpha = 1;
+  ctx.restore();
+}
+
+function draw(now) {
+  const dt = Math.min(.05, (now - tPrev) / 1000); tPrev = now;
+  FRAME_DT = dt;
+  CLOCK += dt;
+  if (!dragging) SPIN += dt * (mode === 'profile' ? .018 : .070);
+  NEB.spin = SPIN;
+  const c = collapseAmt();
+  ctx.globalAlpha = 1;
+  ctx.globalCompositeOperation = 'source-over';
+  ctx.clearRect(0, 0, W, H);
+  if (BG.width) ctx.drawImage(BG, 0, 0, W, H);
+  else { ctx.fillStyle = '#04060e'; ctx.fillRect(0, 0, W, H); }
+
+  const light = isLightStyle(STYLE);
+  if (!light) drawBgStars();
+  const CEN = proj({ x: 0, y: 0, z: 0 });
+  if (mode !== 'profile') {
+    if (CUSTOM) drawCustom();
+    else if (STYLE === 'clean') drawClean(CEN);
+    else if (STYLE === 'nebula') drawNebula(CEN);
+    else if (STYLE === 'orbit') drawOrbit(CEN);
+    else {
+      drawAmbient(c);
+      drawDust(c);
+      drawKnots(c);
+      drawEvents();
+    }
+  }
+  drawCore(coreCenter(CEN));
+  if (mode === 'profile') drawProfile();
+  drawCenter(coreCenter(CEN));
+  drawTooltip();
+
+  const pf = window.__galaxyPerf;
+  if (pf.frames.length < 60) {
+    pf.frames.push(Math.round((performance.now() - now) * 10) / 10);
+    if (pf.frames.length === 60) {
+      pf.avg = Math.round(pf.frames.reduce(function (a, b) { return a + b; }, 0) / 60 * 10) / 10;
+    }
+  }
+  raf = requestAnimationFrame(draw);
+}
+
+function hit(px, py) {
+  let best = null, bd = 30 * 30;
+  if (mode !== 'events') {
+    PROFILE.forEach((f, i) => {
+      const F = facet(i);
+      const d = (F.P.x - px) ** 2 + (F.P.y - py) ** 2;
+      if (d < bd) { bd = d; best = { type: 'pf', i }; }
+    });
+  }
+  if (mode !== 'profile') {
+    EVENTS.forEach((e, i) => {
+      if (e.t > reveal) return;
+      const S = star(i);
+      const d = (S.P.x - px) ** 2 + (S.P.y - py) ** 2;
+      if (d < Math.max(14, S.r * 1.9) ** 2 && d < bd) { bd = d; best = { type: 'ev', i }; }
+    });
+  }
+  return best;
+}
+
+const fmt = ts => {
+  if (!ts) return '—';
+  const d = new Date(ts);
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+};
+
+function showGaps(gs) {
+  const d = document.getElementById('detail');
+  document.getElementById('dTitle').textContent = '它还没问过的 ' + gs.length + ' 件事';
+  document.getElementById('dTags').innerHTML = '<span class="chip">画像的空缺</span>' +
+    '<span class="chip">下次可以往这儿聊</span>';
+  document.getElementById('dBody').innerHTML =
+    gs.map((g, i) => `<div class="kv"><span>${g.cat} · ${g.facet}</span>` +
+      `<b>${g.hint}</b><button class="gapbtn" data-i="${i}" title="下次主动时优先聊这个">让它问</button></div>`
+    ).join('') +
+    '<div class="hint">这些不是"它想知道答案"，是"它还没找到机会开口"。' +
+    '你真不想说，它也就一直空着——空着也不影响它记得你别的。</div>';
+  d.classList.add('on');
+  document.getElementById('legend').classList.add('fade');
+  d.querySelectorAll('.gapbtn').forEach(btn => {
+    btn.onclick = async ev => {
+      ev.stopPropagation();
+      const g = gs[+btn.dataset.i];
+      btn.disabled = true;
+      try {
+        const r = await fetch('/api/memory/gap/focus', {
+          method: 'POST', headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ cat: g.cat, facet: g.facet })
+        });
+        const j = await r.json();
+        btn.textContent = j.ok ? '已记下 ✓' : '没成';
+      } catch (e) { btn.textContent = '没连上'; }
+    };
+  });
+}
+
+function showEvent(i, pin) {
+  const e = EVENTS[i];
+  const col = TAG_COLOR[e.tag] || '#8ab4ff';
+  document.getElementById('dTitle').textContent = e.what || '（这件事没留下描述）';
+  document.getElementById('dTags').innerHTML =
+    `<span class="chip" style="color:${col};border-color:${hue(col, .45)}">${e.tag || '未分类'}</span>` +
+    `<span class="chip">${fmt(e.when)}</span>` +
+    `<span class="chip">${e.pending ? '还没完' : '已完结'}</span>` +
+    (e.anchor ? '<span class="chip">只剩名字 · 细节忘了</span>' : '') +
+    (e.zone === 'cold' ? '<span class="chip">冷区 · 不主动提</span>' : '');
+  document.getElementById('dBody').innerHTML = `
+    <div class="kv"><span>它记得有多重</span><b>${(e.sal || 0).toFixed(2)}</b></div>
+    <div class="kv"><span>这条有多确定</span><b>${(e.conf || 0).toFixed(2)}</b></div>
+    <div class="kv"><span>来自哪段对话</span><b>${(e.session || '').slice(0, 8) || '—'}</b></div>
+    <div class="kv"><span>哪来的</span><b>${e.imported ? '从别处搬来的'
+      : String(e.sources || '').indexOf('msg:') === 0 ? '记在你说的那句话上'
+      : String(e.sources || '').indexOf('csv') === 0 ? '从 CSV 导入'
+      : '聊天里记下的'}</b></div>
+    <div class="hint">${e.anchor
+      ? '这件旧经历的细节已经淡忘了，只留下名字当根；你问起时它会说记不清，问作品内容才去查公开资料。'
+      : (e.pending
+        ? '这件事还悬着——下次它会想问你后来怎么样了。'
+        : '这件事已经放好了；热区的事它常想起来，冷区的不主动提。')}</div>
+    <div class="kv"><span>按时间排开看</span><b><a href="/timeline.html${e.tag ? ('?tag=' + encodeURIComponent(e.tag)) : ''}" target="_blank" style="color:#9db8ff">去事件树 →</a></b></div>`;
+  document.getElementById('detail').classList.add('on');
+  if (pin) pick = i;
+
+  /* 「让它忘掉」：两段式——先把它要删的那几句话摊开给你看，你点头才真删。
+     不做的后果：星图上删得掉、聊天记录里原文还在，那不叫删除，叫藏起来。 */
+  (function attachForget() {
+    const body = document.getElementById('dBody');
+    const kind = e.real ? 'episode' : 'message';
+    const row = document.createElement('div');
+    row.className = 'kv';
+    row.innerHTML = '<span>不想让它记着</span><b><button style="border:1px solid rgba(160,42,38,.35);' +
+      'background:rgba(160,42,38,.06);color:#a02a26;border-radius:6px;padding:3px 10px;' +
+      'font-size:12px;cursor:pointer">让它忘掉</button></b>';
+    const panel = document.createElement('div');
+    panel.style.display = 'none';
+    body.appendChild(row);
+    body.appendChild(panel);
+    const btn = row.querySelector('button');
+
+    btn.onclick = async ev2 => {
+      ev2.stopPropagation();
+      btn.disabled = true;
+      btn.textContent = '…';
+      panel.style.display = 'block';
+      panel.innerHTML = '<div class="hint">正在翻这件事背后的话…</div>';
+      try {
+        const r = await fetch('/api/memory/node/preview', {
+          method: 'POST', headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ node_id: String(e.id), kind })
+        });
+        const d = await r.json();
+        if (!r.ok) throw new Error(d.detail || ('HTTP ' + r.status));
+        renderPreview(d);
+      } catch (err) {
+        panel.innerHTML = '<div class="hint">没取到要删的内容，先别删。' +
+          '<button class="retry" style="margin-left:6px">重试</button></div>';
+        const rt = panel.querySelector('.retry');
+        if (rt) rt.onclick = ev3 => { ev3.stopPropagation(); btn.disabled = false; btn.textContent = '让它忘掉'; btn.click(); };
+        btn.disabled = false;
+      }
+    };
+
+    function renderPreview(d) {
+      // 摊开了就把按钮恢复，不然一直挂着「…」像卡住
+      btn.disabled = false;
+      btn.textContent = '让它忘掉';
+      const items = d.items || [];
+      const lines = items.slice(0, 5).map(it =>
+        '<div style="margin:6px 0;padding:8px 10px;background:rgba(255,255,255,.04);' +
+        'border-radius:8px;font-size:12px;line-height:1.5;color:#cfd6e6">' +
+        (it.role === 'user' ? '你：' : '我：') + esc(it.content || '') +
+        (it.has_audio ? ' <span style="color:#9db8ff">［语音］</span>' : '') + '</div>'
+      ).join('');
+      const more = items.length > 5
+        ? '<div class="hint">…还有 ' + (items.length - 5) + ' 句</div>' : '';
+      const miss = d.missing
+        ? '<div class="hint">另有 ' + d.missing + ' 句原话已经找不到了，删的时候不牵连别的。</div>' : '';
+      const au = d.has_audio
+        ? '<div class="hint">其中 ' + d.has_audio + ' 句带语音，删掉后音频文件也会一起清掉。</div>' : '';
+      const head = items.length
+        ? '<div class="hint">这件事背后是这 ' + items.length + ' 句话：</div>'
+        : '<div class="hint">这件事背后已经找不到原话了，只能把这个节点本身删掉。</div>';
+      panel.innerHTML =
+        '<div class="hint" style="color:#e0b48a">删掉就是不记得了，找不回来。</div>' +
+        head + lines + more + miss + au +
+        '<div style="display:flex;gap:8px;margin-top:10px">' +
+        '<button class="cxl" style="flex:1;border:1px solid rgba(255,255,255,.18);background:transparent;' +
+        'color:#cfd6e6;border-radius:8px;padding:7px;font-size:12px;cursor:pointer">算了</button>' +
+        '<button class="ok" style="flex:1;border:0;background:#a02a26;color:#fff;border-radius:8px;' +
+        'padding:7px;font-size:12px;cursor:pointer">真的删掉</button></div>';
+      panel.querySelector('.cxl').onclick = ev3 => {
+        ev3.stopPropagation();
+        panel.style.display = 'none';
+        btn.disabled = false;
+        btn.textContent = '让它忘掉';
+      };
+      panel.querySelector('.ok').onclick = doDelete;
+    }
+
+    async function doDelete(ev2) {
+      ev2.stopPropagation();
+      const b = panel.querySelector('.ok');
+      b.disabled = true;
+      b.textContent = '正在删…';
+      try {
+        const r = await fetch('/api/memory/delete/node', {
+          method: 'POST', headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ node_id: String(e.id), kind, hard: true })
+        });
+        const d = await r.json();
+        if (!r.ok || d.ok === false) throw new Error(d.detail || '没删成');
+        EVENTS.splice(i, 1);
+        const c = document.getElementById('sEv');
+        if (c) c.textContent = EVENTS.length;
+        hideDetail();
+        build();
+      } catch (err) {
+        b.disabled = false;
+        b.textContent = '再试一次';
+        panel.insertAdjacentHTML('beforeend',
+          '<div class="hint" style="color:#e08a8a">没删成：' + esc(String(err.message || err)) + '</div>');
+      }
+    }
+  })();
+
+  /* 「看原话」：真事件才有的那条 msg:<id>，用 DOM 追加，不碰上面的模板串 */
+  if (e.real && (e.sources || '').startsWith('msg:')) {
+    const mid = e.sources.slice(4);
+    const body = document.getElementById('dBody');
+    const row = document.createElement('div');
+    row.className = 'kv';
+    row.innerHTML = '<span>原话</span><b><button class="gapbtn">看原话</button></b>';
+    const box = document.createElement('div');
+    box.className = 'hint';
+    box.style.display = 'none';
+    body.appendChild(row);
+    body.appendChild(box);
+    const btn = row.querySelector('button');
+    btn.onclick = async ev2 => {
+      ev2.stopPropagation();
+      if (box.dataset.loaded) {
+        box.style.display = box.style.display === 'block' ? 'none' : 'block';
+        btn.textContent = box.style.display === 'block' ? '关掉' : '看原话';
+        return;
+      }
+      btn.textContent = '…';
+      try {
+        const res = await fetch('/api/memory/message/' + encodeURIComponent(mid));
+        const m = await res.json();
+        box.textContent = (m.role === 'user' ? '你：' : '我：') + (m.content || '');
+        box.dataset.loaded = '1';
+        box.style.display = 'block';
+        btn.textContent = '关掉';
+      } catch (err) {
+        box.textContent = '这条原话没取到（可能已经删了）';
+        box.style.display = 'block';
+        btn.textContent = '关掉';
+      }
+    };
+  }
+}
+
+function showProfile(i, pin) {
+  const f = PROFILE[i];
+  document.getElementById('dTitle').textContent = `${f.cat} · ${f.facet}`;
+  document.getElementById('dTags').innerHTML =
+    `<span class="chip" style="color:${f.color};border-color:${hue(f.color, .45)}">${f.cat}</span>` +
+    `<span class="chip">L${f.level} ${['', '知道有', '知道事实', '知道细节'][f.level] || ''}</span>` +
+    `<span class="chip">${Math.round((f.conf || 0) * 100)}% 确定</span>`;
+  document.getElementById('dBody').innerHTML = `
+    <div class="quote">${f.value || '（还没填）'}</div>
+    <div class="kv"><span>它怎么知道的</span><b>${f.seq ? '第 ' + f.seq + ' 条对话' : '推断'}</b></div>
+    <div class="kv"><span>这条不对</span><b><button class="fixbtn" data-pid="${f.pid == null ? '' : f.pid}"
+      style="border:1px solid rgba(160,42,38,.35);background:rgba(160,42,38,.06);color:#a02a26;
+             border-radius:6px;padding:3px 10px;font-size:12px;cursor:pointer">不是我</button></b></div>
+    <div class="hint">画像是慢的：它只在你说清一件事之后，才往外挪一格。点「不是我」只是把它标成"不对"，
+      数据还在，说错了能改回来。</div>`;
+  document.getElementById('detail').classList.add('on');
+  if (pin) pick = 'p' + i;
+  const fb = document.querySelector('#dBody .fixbtn');
+  if (fb) fb.onclick = async ev => {
+    ev.stopPropagation();
+    if (fb.dataset.pid === '') return;
+    fb.disabled = true;
+    try {
+      const r = await fetch('/api/memory/profile/fix', {
+        method: 'POST', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ pid: Number(fb.dataset.pid), action: 'wrong' })
+      });
+      const d = await r.json();
+      if (!r.ok) throw new Error(d.detail || ('HTTP ' + r.status));
+      const vid = d.vid || '';
+      PROFILE.splice(i, 1);
+      document.getElementById('sPf').textContent = PROFILE.length;
+      build();
+      // 说错了能反悔：标完这一下别急着关卡片，给一个「撤销」
+      fb.disabled = false;
+      fb.textContent = vid ? '已标成不对 · 撤销' : '已标成不对';
+      fb.onclick = async ev2 => {
+        ev2.stopPropagation();
+        if (!vid) return;
+        fb.disabled = true;
+        try {
+          const r2 = await fetch('/api/memory/versions/rollback', {
+            method: 'POST', headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ vid })
+          });
+          if (!r2.ok) throw new Error('HTTP ' + r2.status);
+          fb.textContent = '已撤回，正在刷新…';
+          setTimeout(() => location.reload(), 600);
+        } catch (e) {
+          fb.disabled = false;
+          fb.textContent = '撤销失败，再试一次';
+          console.warn('versions/rollback', e);
+        }
+      };
+    } catch (err) {
+      fb.disabled = false;
+      fb.textContent = '没标上，再试一次';
+      console.warn('profile/fix', err);
+    }
+  };
+}
+function hideDetail() { document.getElementById('detail').classList.remove('on'); }
+
+function setZoom(z) {
+  ZOOM = Math.max(.52, Math.min(1.35, z));
+  document.getElementById('zoomVal').textContent = ZOOM.toFixed(2);
+  try { localStorage.setItem('galaxy.zoom', String(ZOOM)); } catch (e) {}
+}
+document.getElementById('zIn').onclick = () => setZoom(ZOOM * 1.12);
+document.getElementById('zOut').onclick = () => setZoom(ZOOM / 1.12);
+window.addEventListener('wheel', e => {
+  if (e.target.closest('.panel') || e.target.closest('#modes')) return;
+  e.preventDefault();
+  setZoom(ZOOM * (e.deltaY < 0 ? 1.08 : .93));
+}, { passive: false });
+
+cv.addEventListener('pointerdown', e => {
+  dragging = true; moved = false; last = { x: e.clientX, y: e.clientY };
+  cv.classList.add('dragging');
+  try { cv.setPointerCapture(e.pointerId); } catch (_) {}
+});
+cv.addEventListener('pointermove', e => {
+  mouse.x = (e.clientX / W - .5) * 2; mouse.y = (e.clientY / H - .5) * 2;
+  if (e.target && e.target.closest && e.target.closest('#detail')) return;
+  if (dragging) {
+    const dx = e.clientX - last.x, dy = e.clientY - last.y;
+    if (Math.abs(dx) + Math.abs(dy) > 2) moved = true;
+    CAM.yaw += dx * 0.006;
+    CAM.pitch = Math.max(-.85, Math.min(.85, CAM.pitch + dy * 0.004));
+    last = { x: e.clientX, y: e.clientY };
+    return;
+  }
+  const r = cv.getBoundingClientRect();
+  hover = hit(e.clientX - r.left, e.clientY - r.top);
+  if (hover && hover.type === 'ev' && pick === null) showEvent(hover.i, false);
+  else if (hover && hover.type === 'pf' && pick === null) showProfile(hover.i, false);
+  else if (!hover && pick === null) hideDetail();
+});
+window.addEventListener('pointerup', e => {
+  const wasDrag = moved; dragging = false; cv.classList.remove('dragging');
+  if (e.target && e.target.closest && e.target.closest('#detail')) return;
+  if (wasDrag) return;
+  const r = cv.getBoundingClientRect();
+  const h = hit(e.clientX - r.left, e.clientY - r.top);
+  if (h && h.type === 'ev') showEvent(h.i, true);
+  else if (h && h.type === 'pf') showProfile(h.i, true);
+  else {
+    pick = null; hideDetail();
+    activeTag = null;
+    document.querySelectorAll('#legendBody .row').forEach(r => r.classList.remove('on'));
+  }
+});
+
+const axis = document.getElementById('axis'), knob = document.getElementById('knob'), glow = document.getElementById('glow');
+function setReveal(v, persist) {
+  reveal = Math.max(.02, Math.min(1, v));
+  knob.style.left = (reveal * 100) + '%';
+  glow.style.width = (reveal * 100) + '%';
+  // 记住把手：切视图/缩放/下次打开都别跳回 100%；播放动画时每帧不落盘
+  if (persist !== false) {
+    try { localStorage.setItem('galaxy.reveal', String(reveal)); } catch (e) {}
+  }
+}
+let seekDown = false;
+axis.addEventListener('pointerdown', e => { stopPlay(); seekDown = true; if (e.offsetX) setReveal(e.offsetX / axis.clientWidth); });
+axis.addEventListener('pointermove', e => { if (seekDown && e.offsetX) setReveal(e.offsetX / axis.clientWidth); });
+window.addEventListener('pointerup', () => { seekDown = false; });
+// 播放/暂停：同一时刻只允许一个动画循环，再点一下暂停
+const playBtn = document.getElementById('play');
+let playRaf = 0, playing = false;
+function stopPlay() {
+  if (playRaf) { cancelAnimationFrame(playRaf); playRaf = 0; }
+  playing = false;
+  playBtn.textContent = '▶';
+  playBtn.title = '重播这段记忆';
+}
+playBtn.onclick = () => {
+  if (playing) { stopPlay(); return; }
+  playing = true;
+  playBtn.textContent = '⏸';
+  playBtn.title = '暂停';
+  const t = performance.now();
+  setReveal(.02, false);
+  (function run() {
+    if (!playing) return;
+    const p = Math.min(1, (performance.now() - t) / 3200);
+    setReveal(.02 + p * .98, false);
+    if (p < 1) playRaf = requestAnimationFrame(run);
+    else {
+      stopPlay();
+      try { localStorage.setItem('galaxy.reveal', String(reveal)); } catch (e) {}
+    }
+  })();
+};
+
+document.querySelectorAll('#modes button').forEach(b => {
+  b.onclick = () => {
+    document.querySelectorAll('#modes button').forEach(x => x.classList.remove('on'));
+    b.classList.add('on'); mode = b.dataset.mode; pick = null; hideDetail();
+  };
+});
+
+function legend() {
+  const body = document.getElementById('legendBody');
+  body.innerHTML = '';
+  const counts = TAG_ORDER.map(t => EVENTS.filter(e => e.tag === t).length);
+  const max = Math.max(1, ...counts);
+  TAG_ORDER.forEach(tag => {
+    const n = EVENTS.filter(e => e.tag === tag).length;
+    if (!n) return;
+    const row = document.createElement('div');
+    row.className = 'row'; row.dataset.tag = tag;
+    row.classList.toggle('on', activeTag === tag);
+    row.innerHTML = `<i class="dot" style="background:${TAG_COLOR[tag]};color:${TAG_COLOR[tag]}"></i>` +
+      `<span>${tag}</span><span class="bar"><i style="width:${n / max * 100}%;background:${TAG_COLOR[tag]}"></i></span><span class="n">${n}</span>`;
+    row.onclick = () => {
+      if (activeTag === tag) { activeTag = null; hideDetail(); }
+      else { activeTag = tag; showTagList(tag); }
+      [...body.querySelectorAll('.row')].forEach(r => r.classList.toggle('on', r.dataset.tag === activeTag));
+    };
+    body.appendChild(row);
+  });
+  if (!body.children.length) body.innerHTML = '<div style="font-size:11px;color:var(--dim)">还没有分类过的事</div>';
+}
+
+/* 点一个主题：右侧列出这一类的所有事，点一条回到那句原话 */
+function esc(s) {
+  return String(s == null ? '' : s).replace(/[&<>"]/g, m => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[m]));
+}
+function showTagList(tag) {
+  const list = EVENTS.filter(e => e.tag === tag).sort((a, b) => (b.when || 0) - (a.when || 0));
+  const col = TAG_COLOR[tag] || '#5c7168';
+  document.getElementById('dTitle').textContent = tag;
+  document.getElementById('dTags').innerHTML =
+    `<span class="chip" style="color:${col};border-color:${hue(col, .45)}">${list.length} 件事</span>` +
+    `<span class="chip">最近的在上</span>`;
+  document.getElementById('dBody').innerHTML =
+    '<div class="tl">' + list.map(e => {
+      const i = EVENTS.indexOf(e);
+      return `<button class="tlrow" data-i="${i}"><span class="tld">${fmt(e.when)}</span>` +
+        `<span class="tlw">${esc(String(e.what || ''))}</span></button>`;
+    }).join('') + '</div>' +
+    '<div class="hint">点一条，看它当时记下的那句话。</div>' +
+    `<div class="kv"><span>按时间排开看</span><b><a href="/timeline.html?tag=${encodeURIComponent(tag)}" target="_blank" style="color:#5c7168">去事件树 →</a></b></div>`;
+  document.getElementById('detail').classList.add('on');
+  document.querySelectorAll('#dBody .tlrow').forEach(btn => {
+    btn.onclick = () => { const i = Number(btn.dataset.i); if (i >= 0) showEvent(i, true); };
+  });
+}
+
+function months() {
+  const axisEl = document.getElementById('axis');
+  axisEl.querySelectorAll('.tick').forEach(t => t.remove());
+  if (!tMin || !tMax) return;
+  const a = new Date(tMin), b = new Date(tMax);
+  const n = (b.getFullYear() - a.getFullYear()) * 12 + (b.getMonth() - a.getMonth()) + 1;
+  const step = Math.max(1, Math.ceil(n / 6));
+  for (let m = 0; m < n; m += step) {
+    const d = new Date(a.getFullYear(), a.getMonth() + m, 1);
+    const el = document.createElement('div');
+    el.className = 'tick';
+    el.style.left = (n === 1 ? 0 : m / (n - 1) * 100) + '%';
+    el.textContent = `${d.getMonth() + 1}月`;
+    axisEl.appendChild(el);
+  }
+  document.getElementById('sSpan').textContent = (n >= 12 ? (n / 12).toFixed(1) + ' 年' : n + ' 个月');
+
+
+
+}
+
+/* 空态引导（三种情况：真的一件都没有 / 只有零星几件 / 读失败） */
+function showEmpty(kind, data, msg) {
+  const box = document.getElementById('empty');
+  const t = document.getElementById('eTitle');
+  const sub = document.getElementById('eSub');
+  const steps = document.getElementById('eSteps');
+  const meta = document.getElementById('eMeta');
+  if (kind === 'error') {
+    t.textContent = '这次没读到记忆';
+    sub.textContent = '不是你没聊过，是这一下读取失败了。点下面重试；还不行就去看体检页。';
+    steps.hidden = true;
+    meta.textContent = msg ? ('错误：' + msg) : '';
+  } else {
+    t.textContent = '这里还没有星光';
+    sub.textContent = '星图用的是它真记得的事。现在还很空，聊过几件之后就会亮起来。';
+    steps.hidden = false;
+    const pf = (data && data.profile || []).length;
+    meta.textContent = pf
+      ? ('它已经记住你 ' + pf + ' 条画像，但还没攒下「事」。')
+      : '它现在连画像也还没有——从最普通的日常聊起就行。';
+  }
+  document.getElementById('eGo').onclick = () => { location.href = '/'; };
+  document.getElementById('eAgain').onclick = () => { box.classList.remove('on'); load(); };
+  document.getElementById('eClose').onclick = () => { box.classList.remove('on'); };
+  box.classList.add('on');
+}
+
+async function load() {
+  try {
+    const r = await fetch('/api/memory/galaxy', { cache: 'no-store' });
+    if (!r.ok) throw new Error('HTTP ' + r.status);
+    let data = await r.json();
+    // 压测用：?fake=1000 造 N 条假事件，只看渲染性能
+    const fakeN = parseInt(new URLSearchParams(location.search).get('fake') || '0', 10);
+    if (fakeN > 0) {
+      const TAGS = ['工作', '家庭', '身体', '情绪', '感情', '读书', '影视', '购物', '出行', '住处', '学习', '钱'];
+      const now = Date.now();
+      data = {
+        events: Array.from({ length: fakeN }, (_, i) => ({
+          id: 'fake-' + i, what: '压测事件 ' + i, tag: TAGS[i % TAGS.length],
+          when: now - (i * 3600 * 1000), salience: .5 + ((i * 37) % 50) / 100,
+          zone: i % 5 === 0 ? 'cold' : 'hot', pending: i % 7 === 0, confidence: .8
+        })),
+        real: [], profile: data.profile || [], tags: [], gaps: [], source: 'episodes'
+      };
+    }
+    // 调试用：?empty=1 直接把数据清空，方便看空态长什么样
+    if (new URLSearchParams(location.search).get('empty') === '1') {
+      data = { events: [], real: [], profile: [], tags: [], gaps: [], source: 'episodes' };
+    }
+    const raw = data.events || [];
+    const pack = (e, isReal) => ({
+      id: e.id, what: e.what, tag: e.tag || '未分类', when: e.when || 0,
+      sal: e.salience, zone: e.zone, pending: e.pending, conf: e.confidence,
+      session: e.session, sources: e.sources || '', real: !!isReal
+    });
+    const reals = (data.real || []).map(e => pack(e, true));
+    const seen = new Set(reals.map(e => e.id));
+    const seenTxt = new Set(reals.map(e => (e.what || '').slice(0, 12)));
+    const msgs = raw
+      .filter(e => !seen.has(e.id) && !seenTxt.has((e.what || '').slice(0, 12)))
+      .map(e => pack(e, false));
+    EVENTS = reals.concat(msgs).sort((a, b) => (a.when || 0) - (b.when || 0));
+
+    // 验收钩子：?peek=N 进页面就打开第 N 颗星的卡片（截图和回归用，正常使用不受影响）
+    const _peek = new URLSearchParams(location.search).get('peek');
+    if (_peek !== null && EVENTS.length) {
+      setTimeout(() => {
+        try {
+          showEvent(Math.min(+_peek || 0, EVENTS.length - 1), true);
+          if (new URLSearchParams(location.search).get('forget') === '1') {
+            setTimeout(() => {
+              const b = document.querySelector('#dBody button');
+              if (b) b.click();
+            }, 900);
+          }
+        } catch (err) {}
+      }, 1000);
+    }
+    if (EVENTS.length) {
+      const ts = EVENTS.map(e => e.when).filter(Boolean);
+      if (ts.length) { tMin = Math.min(...ts); tMax = Math.max(...ts) + 1000; }
+    }
+    PROFILE = (data.profile || []).map(p => ({
+      pid: p.pid,
+      cat: catOf(p.category),
+      facet: p.facet, value: p.value, level: p.level || 1, conf: p.confidence, seq: p.seq
+    }));
+    TAGS = data.tags || [];
+    document.getElementById('sEv').textContent = EVENTS.length;
+    // 数据是从「对话」现算的时候，就别写「事件」——不装成抽取的成果
+    const lbl = document.getElementById('sEvLbl');
+    if (lbl) lbl.textContent = data.source === 'episodes' ? '事件' : '对话';
+
+  /* 它还没问过的：给一句人话，别做成一串字段名 */
+  const gl = document.getElementById('gapsLine');
+  if (gl) {
+    const gs = (data.gaps || []);
+    if (gs.length) {
+      const names = gs.slice(0, 3).map(g => g.facet);
+      gl.hidden = false;
+      gl.innerHTML = '还空着 <b>' + gs.length + '</b> 项没问到：' + names.join('、') +
+        (gs.length > 3 ? '…' : '');
+      gl.title = gs.map(g => g.cat + ' ' + g.facet + '：' + g.hint).join('\n');
+      gl.onclick = () => showGaps(gs);
+    } else { gl.hidden = true; }
+  }
+    document.getElementById('sPf').textContent = PROFILE.length;
+    if (!EVENTS.length) showEmpty('none', data);
+    else document.getElementById('empty').classList.remove('on');
+    legend(); months();
+    // 上次看的时间点/缩放，这次接着看
+    try {
+      const rv = parseFloat(localStorage.getItem('galaxy.reveal'));
+      if (isFinite(rv)) setReveal(rv);
+      const zm = parseFloat(localStorage.getItem('galaxy.zoom'));
+      if (isFinite(zm)) setZoom(zm);
+    } catch (e) {}
+    build();
+  } catch (err) {
+    document.getElementById('hintRight').textContent = '读不到记忆：' + err.message;
+    showEmpty('error', null, err.message);
+  }
+}
+
+/* ── 今天这一记 ── */
+const dCard = document.getElementById('diaryCard');
+const dBtn = document.getElementById('diaryBtn');
+function closeDiary() { dCard.hidden = true; }
+async function openDiary() {
+  dBtn.disabled = true;
+  const old = dBtn.textContent;
+  dBtn.textContent = '翻本子…';
+  try {
+    const q = new URLSearchParams(location.search).get('d') || '';
+    const r = await fetch('/api/memory/diary' + (q ? ('?date=' + encodeURIComponent(q)) : ''),
+                          { cache: 'no-store' });
+    const d = await r.json();
+    const body = document.getElementById('diaryBody');
+    while (body.firstChild) body.removeChild(body.firstChild);
+    document.getElementById('diaryDate').textContent = d.date || '今天';
+    document.getElementById('diaryTurns').textContent =
+      d.turns ? ('聊了 ' + d.turns + ' 句') : '没有对话';
+
+    const lines = d.lines || [];
+    if (d.empty || !lines.length) {
+      const p0 = document.createElement('div');
+      p0.className = 'lt';
+      p0.style.opacity = '.7';
+      p0.textContent = '这一天它没攒下什么事。没有就不硬写——空白也是真的。';
+      body.appendChild(p0);
+    } else {
+      lines.forEach(function (ln) {
+        const box = document.createElement('div');
+        box.className = 'ln';
+        const k = document.createElement('div');
+        k.className = 'lk';
+        k.textContent = ln.k;
+        const t = document.createElement('div');
+        t.className = 'lt';
+        t.textContent = ln.t;
+        box.appendChild(k); box.appendChild(t); body.appendChild(box);
+      });
+      const evs = d.events || [];
+      if (evs.length) {
+        const wrap = document.createElement('div');
+        wrap.className = 'evs';
+        evs.forEach(function (ev) {
+          const e = document.createElement('div');
+          e.className = 'ev';
+          e.textContent = '· ' + (ev.at ? ev.at + ' ' : '') + '[' + (ev.tag || '未归类') + '] ' + ev.what;
+          wrap.appendChild(e);
+        });
+        body.appendChild(wrap);
+      }
+    }
+    dCard.hidden = false;
+    try { hideDetail(); } catch (e) {}
+  } catch (err) {
+    document.getElementById('diaryDate').textContent = '翻不到本子';
+    const body = document.getElementById('diaryBody');
+    while (body.firstChild) body.removeChild(body.firstChild);
+    const p0 = document.createElement('div');
+    p0.className = 'lt';
+    p0.textContent = '接口没通：' + err.message;
+    body.appendChild(p0);
+    dCard.hidden = false;
+  }
+  dBtn.textContent = old || '今天这一记';
+  dBtn.disabled = false;
+}
+dBtn.addEventListener('click', openDiary);
+document.getElementById('diaryClose').addEventListener('click', closeDiary);
+
+function registerModuleStyleButtons(mods) {
+  const wrap = document.getElementById('styles');
+  if (!wrap) return;
+  (mods || []).forEach(function (m) {
+    if (!m || !m.id || m.enabled === false) return;
+    if (Array.prototype.some.call(wrap.querySelectorAll('button'), function (b) { return b.dataset.style === m.id; })) return;
+    const b = document.createElement('button');
+    b.dataset.style = m.id;
+    b.textContent = m.label || m.name || m.id;
+    b.title = m.description || ('外挂星图：' + (m.label || m.id));
+    wrap.appendChild(b);
+  });
+}
+
+function applyGalaxyStyle(s, persist) {
+  if (STYLE_LIST.indexOf(s) < 0) s = DEFAULT_STYLE;
+  const next = CUSTOM_MODULES.get(s) || null;
+  if (CUSTOM && CUSTOM !== next && typeof CUSTOM.dispose === 'function') {
+    try { CUSTOM.dispose(galaxyModuleApi()); } catch (e) { console.warn('[galaxy-module] dispose failed:', CUSTOM.id, e); }
+  }
+  CUSTOM = next;
+  CUSTOM_POINTS = [];
+  CUSTOM_CORE = null;
+  STYLE = s;
+  if (CUSTOM && typeof CUSTOM.init === 'function') {
+    try { CUSTOM.init(galaxyModuleApi()); } catch (e) { console.warn('[galaxy-module] init failed:', CUSTOM.id, e); }
+  }
+  document.body.classList.toggle('g-light', isLightStyle(s));
+  document.body.classList.toggle('g-nebula', s === 'nebula');
+  document.querySelectorAll('#styles button').forEach(function (b) {
+    b.classList.toggle('on', b.dataset.style === s);
+  });
+  TURN = 0;
+  if (W && H) { makeBackdrop(); build(); }
+  if (persist !== false) {
+    try { localStorage.setItem('galaxy.style', s); } catch (e) {}
+  }
+  hideDetail();
+}
+function initGalaxyStyle() {
+  let s = DEFAULT_STYLE;
+  try { s = localStorage.getItem('galaxy.style') || DEFAULT_STYLE; } catch (e) {}
+  // 截图/排障用：?style=xxx 直接指定，不写回本地偏好；内置四套只用于兜底预览
+  try {
+    const qs = new URLSearchParams(location.search).get('style');
+    if (qs) {
+      if (BUILTIN_STYLES.indexOf(qs) >= 0 && STYLE_LIST.indexOf(qs) < 0) STYLE_LIST.push(qs);
+      if (STYLE_LIST.indexOf(qs) >= 0) s = qs;
+    }
+  } catch (e) {}
+  applyGalaxyStyle(s, false);
+  document.querySelectorAll('#styles button').forEach(function (b) {
+    b.addEventListener('click', function () { applyGalaxyStyle(b.dataset.style, true); });
+  });
+}
+
+window.addEventListener('resize', () => { resize(); build(); });
+
+// 启动顺序：外挂模块先注册 → 建按钮 → 恢复版式 → 拉数据 → 开画。
+// 版式只有模块；万一一个模块都没加载成功，才回退到内置四套，页面不至于空白。
+(async function boot() {
+  let mods = [];
+  try {
+    if (window.GalaxyModules && window.GalaxyModules.loadAll) mods = await window.GalaxyModules.loadAll();
+  } catch (e) { console.warn('[galaxy-module] load failed:', e); }
+  mods = mods || [];
+  mods.forEach(function (m) {
+    if (!m || !m.id) return;
+    if (STYLE_LIST.indexOf(m.id) >= 0) return;
+    CUSTOM_MODULES.set(m.id, m);
+    STYLE_LIST.push(m.id);
+  });
+  if (!STYLE_LIST.length) {
+    BUILTIN_STYLES.forEach(function (id) { STYLE_LIST.push(id); });
+    const wrap = document.getElementById('styles');
+    const names = { clean: '简洁', nebula: '星海', orbit: '轨道', arm: '旋臂' };
+    BUILTIN_STYLES.forEach(function (id) {
+      if (!wrap) return;
+      const b = document.createElement('button');
+      b.dataset.style = id; b.textContent = names[id] || id;
+      wrap.appendChild(b);
+    });
+    console.warn('[galaxy-module] 没有可用模块，已回退内置四版式');
+  }
+  DEFAULT_STYLE = STYLE_LIST[0] || 'arm';
+  registerModuleStyleButtons(mods);
+  resize();
+  initGalaxyStyle();
+  await load();
+  // 先读上次看的时间点，再决定把手放哪（别先 setReveal(1) 把自己写的记忆覆盖掉）
+  try {
+    const rv = parseFloat(localStorage.getItem('galaxy.reveal'));
+    setReveal(isFinite(rv) ? rv : 1);
+    const zm = parseFloat(localStorage.getItem('galaxy.zoom'));
+    if (isFinite(zm)) setZoom(zm);
+  } catch (e) { setReveal(1); }
+  raf = requestAnimationFrame(draw);
+})();
+})();
+</script>
+  <!-- 标签已收进左上设置下拉，手机不再单独挂“标签”浮钮 -->
+  <script>
+  /* 让左侧图例永远贴在标题卡下面（桌面）；手机上图例是浮层，不参与 */
+  (function () {
+    var t = document.getElementById('title'), l = document.getElementById('legend');
+    if (!t || !l) return;
+    function layout() {
+      if (matchMedia('(max-width: 700px)').matches) { l.style.top = ''; return; }
+      var r = t.getBoundingClientRect();
+      l.style.top = Math.round(r.bottom + 12) + 'px';
+      l.style.maxHeight = Math.max(120, window.innerHeight - r.bottom - 130) + 'px';
+    }
+    window.addEventListener('resize', layout);
+    setTimeout(layout, 60);
+    setTimeout(layout, 400);
+    document.getElementById('diaryBtn').addEventListener('click', function () { setTimeout(layout, 300); });
+    document.getElementById('diaryClose').addEventListener('click', function () { setTimeout(layout, 300); });
+  })();
+</script>
+
+<script>
+function openDiaryPage(){
+  var el = document.getElementById('diaryDate');
+  var t = el ? (el.textContent || '') : '';
+  var m = t.match(/(\d{4})-(\d{2})-(\d{2})/);
+  var q = m ? ('?d=' + m[1] + '-' + m[2] + '-' + m[3]) : '';
+  window.open('/diary.html' + q, 'deskpet-diary', 'width=900,height=940');
+}
+document.addEventListener('click', function(e){
+  var b = e.target && e.target.closest ? e.target.closest('#diaryOpen') : null;
+  if (b) { e.preventDefault(); openDiaryPage(); }
+});
+
+  // 面板收起/展开（记在 localStorage，下次进来保持）
+  (function () {
+    var KEY = 'galaxy.fold.';
+    var relayout = function () {
+      var t = document.getElementById('title');
+      var l = document.getElementById('legend');
+      if (!t || !l) return;
+      l.style.top = Math.round(t.getBoundingClientRect().bottom + 10) + 'px';
+    };
+    var sync = function (name, on) {
+      var el = document.getElementById(name);
+      if (!el) return;
+      el.classList.toggle('mini', on);
+      var c = el.querySelector('.chev');
+      if (c) c.textContent = on ? '▸' : '▾';
+      relayout();
+    };
+    document.querySelectorAll('.foldhdr').forEach(function (h) {
+      var name = h.dataset.fold;
+      var saved = null;
+      try { saved = localStorage.getItem(KEY + name); } catch (e) {}
+      // 默认：第一次进来收起（别挡视野），之后按你上次的选择
+      sync(name, saved === null ? true : saved === '1');
+      h.addEventListener('click', function () {
+        var el = document.getElementById(name);
+        var on = !el.classList.contains('mini');
+        sync(name, on);
+        try { localStorage.setItem(KEY + name, on ? '1' : '0'); } catch (e) {}
+      });
+    });
+    window.addEventListener('resize', relayout);
+    relayout();
+  })();
+
+  /* 设置下拉保持展开：只有点标题行才收起，点里面的版式/显示/标签不收起 */
+</script>
+  <script src="/petid.js?v=20261202look" defer></script>
+  <script src="/sfx.js" defer></script>
+  <script src="/heartbeat.js?v=20261125hb" defer></script>
+</body>
+</html>

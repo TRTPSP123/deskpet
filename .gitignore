@@ -1,0 +1,59 @@
+# ---------- 真实配置（含 API Key / 飞书 / QQ 凭证，绝不入库） ----------
+config.yaml
+config.yaml.bak*
+*.secret.yaml
+
+# ---------- 构建产物 ----------
+dist/
+dist_*/
+build/
+build_*/
+*.pak
+*.log
+
+# ---------- Electron 运行时（264MB 二进制，走 Release 附件） ----------
+electron/runtime/
+
+# ---------- 本地数据 / 备份 / 截图 ----------
+data/
+logs/
+backup/
+_pcshot/
+_style_test/
+tests_dialogue/
+cpolar*
+
+# ---------- 开发沙盒 / 依赖 ----------
+game-room/
+node_modules/
+package-lock.json
+pnpm-lock.yaml
+.playwright-cli/
+备份/
+.port
+_*.py
+_*.ps1
+*.db
+*.db-wal
+*.db-shm
+*.csv
+
+# ---------- Python 缓存 ----------
+__pycache__/
+*.py[cod]
+.venv*/
+venv/
+
+# ---------- 编辑器 / 系统 ----------
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+
+# ---------- 各类临时备份副本 ----------
+*.bak-*
+*.bak-pre-*
+*.bak-diarylink
+*.bak-layout
+*.bak-multistyle*
+*.bak-light-*

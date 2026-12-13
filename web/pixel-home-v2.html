@@ -1,0 +1,526 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>像素家 v2 · 可玩原型</title>
+<style>
+  :root{
+    --ink:#f7ead4; --dim:#c0aa8b; --gold:#f2c98b; --line:rgba(247,230,200,.28);
+    --panel:rgba(24,18,28,.88); --shadow:0 14px 44px rgba(0,0,0,.5);
+  }
+  *{box-sizing:border-box}
+  html,body{height:100%;margin:0;background:#0d0b12;overflow:hidden;
+    font-family:"Microsoft YaHei UI","Microsoft YaHei",system-ui,sans-serif;color:var(--ink)}
+  #stage{height:100%;display:flex;align-items:center;justify-content:center}
+  #game{position:relative;width:min(100vw,calc(100vh * 16 / 9));aspect-ratio:16/9;
+    overflow:hidden;background:#09070d;box-shadow:0 0 0 1px #3a2e44,0 30px 100px rgba(0,0,0,.65);touch-action:manipulation}
+  #cv{position:absolute;inset:0;width:100%;height:100%;display:block;image-rendering:pixelated;cursor:crosshair}
+  #vignette{position:absolute;inset:0;pointer-events:none;
+    box-shadow:inset 0 0 100px rgba(10,6,16,.5),inset 0 -80px 90px rgba(10,6,16,.56)}
+  #grain{position:absolute;inset:0;pointer-events:none;opacity:.05;
+    background-image:repeating-linear-gradient(0deg,rgba(255,255,255,.5) 0 1px,transparent 1px 3px)}
+
+  #hud{position:absolute;left:2.2%;top:3.2%;display:flex;gap:8px;align-items:center;
+    padding:7px 10px 7px 7px;background:var(--panel);border:1px solid var(--line);
+    border-radius:5px;box-shadow:var(--shadow);z-index:5}
+  #face{width:34px;height:34px;border-radius:4px;flex:0 0 auto;position:relative;
+    background:linear-gradient(180deg,#f5d7b0 0 55%,#6b4a32 55% 100%);border:1px solid rgba(255,255,255,.24)}
+  #face::before{content:"";position:absolute;left:9px;top:10px;width:3px;height:4px;
+    background:#2a1a16;box-shadow:9px 0 0 #2a1a16}
+  #face::after{content:"";position:absolute;left:9px;top:26px;width:14px;height:2px;background:#8a5a45}
+  #who{line-height:1.25}
+  #who b{display:block;font-size:13px;letter-spacing:.5px;color:#fff3df}
+  #who span{font-size:10.5px;color:var(--dim)}
+  #clock{position:absolute;right:2.2%;top:3.2%;padding:5px 9px;font-size:10.5px;color:#e7d6b8;
+    background:rgba(24,18,28,.7);border:1px solid var(--line);border-radius:3px;z-index:5;
+    font-variant-numeric:tabular-nums}
+
+  .hot{position:absolute;z-index:3;border:1px dashed transparent;border-radius:6px;cursor:pointer;
+    transition:border-color .15s,background .15s}
+  .hot:hover{border-color:rgba(255,224,168,.7);background:rgba(255,214,150,.07)}
+  #game.hints .hot{border-color:rgba(255,224,168,.55);background:rgba(255,214,150,.05);
+    animation:hint 1.8s ease-in-out infinite}
+  @keyframes hint{0%,100%{box-shadow:0 0 0 0 rgba(255,215,150,0)}50%{box-shadow:0 0 0 3px rgba(255,215,150,.2)}}
+  .hot .dot{position:absolute;right:-3px;top:-3px;width:7px;height:7px;border-radius:50%;
+    background:var(--gold);display:none;box-shadow:0 0 10px rgba(255,215,150,.9)}
+  #game.hints .hot .dot{display:block}
+
+  #bubble{position:absolute;left:50%;top:12%;transform:translateX(-50%) translateY(6px);
+    max-width:min(540px,74%);padding:10px 14px;background:rgba(23,18,28,.95);
+    border:2px solid #e8c98f;border-radius:4px;box-shadow:0 8px 0 rgba(0,0,0,.24),var(--shadow);
+    font-size:13px;line-height:1.65;opacity:0;pointer-events:none;transition:opacity .16s,transform .16s;z-index:6}
+  #bubble.on{opacity:1;transform:translateX(-50%) translateY(0)}
+  #bubble::after{content:"";position:absolute;left:50%;bottom:-9px;width:14px;height:9px;
+    transform:translateX(-50%);background:#e8c98f;clip-path:polygon(0 0,100% 0,50% 100%)}
+
+  #bar{position:absolute;left:50%;bottom:3.2%;transform:translateX(-50%);
+    display:flex;gap:5px;padding:6px;background:rgba(24,18,28,.91);
+    border:1px solid var(--line);border-radius:6px;box-shadow:var(--shadow);z-index:5}
+  #bar button{appearance:none;border:1px solid rgba(240,201,135,.34);background:rgba(55,43,53,.72);
+    color:#f7e8cf;font:600 12px/1 "Microsoft YaHei UI",sans-serif;padding:9px 13px;border-radius:3px;
+    cursor:pointer;letter-spacing:.5px;white-space:nowrap}
+  #bar button:hover{background:#6b4e4a;border-color:#f0c987;color:#fff}
+  #bar button:active{transform:translateY(1px)}
+  #bar button.ghost{border-color:rgba(240,201,135,.18);color:#c9b99e;background:rgba(45,36,44,.55)}
+  #bar button.on{background:#7d5c3b;border-color:#ffd89a;color:#fff6e3}
+
+  #grid{position:absolute;inset:0;pointer-events:none;opacity:0;transition:opacity .2s;z-index:2;
+    clip-path:polygon(10% 57%,100% 57%,100% 98%,25% 98%);
+    background-image:linear-gradient(rgba(255,218,160,.18) 1px,transparent 1px),
+      linear-gradient(90deg,rgba(255,218,160,.18) 1px,transparent 1px);
+    background-size:5% 8.33%}
+  #game.grid #grid{opacity:1}
+
+  #postcard{position:absolute;left:50%;top:50%;transform:translate(-50%,-46%) rotate(-2deg);
+    width:min(340px,70%);padding:18px 18px 14px;background:#f3e4c8;color:#3a2a22;
+    border:3px solid #7a4b33;box-shadow:12px 14px 0 rgba(0,0,0,.18),0 18px 50px rgba(0,0,0,.45);
+    z-index:9;opacity:0;pointer-events:none;transition:opacity .2s,transform .2s}
+  #postcard.on{opacity:1;pointer-events:auto;transform:translate(-50%,-50%) rotate(-2deg)}
+  #postcard h3{margin:0 0 6px;font-size:16px;letter-spacing:1px;color:#6b3d2a}
+  #postcard .stamp{position:absolute;right:12px;top:10px;width:38px;height:44px;
+    border:2px dashed #a05a3e;background:#e9c79b;display:flex;align-items:center;justify-content:center;
+    font-size:9px;color:#7a3e2c;transform:rotate(4deg)}
+  #postcard p{margin:8px 0 12px;font-size:12.5px;line-height:1.7}
+  #postcard .line{height:1px;background:rgba(90,60,40,.22);margin:8px 0}
+  #postcard button{appearance:none;border:1px solid #7a4b33;background:#7a4b33;color:#fff2dc;
+    padding:7px 12px;border-radius:2px;font:600 12px "Microsoft YaHei UI",sans-serif;cursor:pointer}
+  #postcard button:hover{background:#5d3724}
+
+  #hintbar{position:absolute;left:50%;bottom:11%;transform:translateX(-50%);font-size:10px;
+    color:rgba(240,225,200,.55);z-index:4;pointer-events:none;white-space:nowrap}
+  #oldlink{position:absolute;right:2.2%;bottom:3.4%;font-size:10px;color:rgba(240,225,200,.55);
+    text-decoration:none;z-index:4}
+  #oldlink:hover{color:#f2c98b}
+  @media (max-width:640px){
+    #bar{gap:3px;padding:5px;bottom:2.4%}
+    #bar button{font-size:10px;padding:8px 8px}
+    #hintbar{display:none}
+    #bubble{font-size:12px;top:14%}
+  }
+</style>
+<script src="/font-runtime.js?v=20261202f4" data-font-page="other"></script>
+</head>
+<body>
+<div id="stage">
+  <div id="game">
+    <canvas id="cv" width="640" height="360"></canvas>
+    <div id="grid"></div>
+    <div id="vignette"></div>
+    <div id="grain"></div>
+
+    <div id="hud">
+      <div id="face"></div>
+      <div id="who"><b>小桌</b><span id="status">在家 · 安静待着</span></div>
+    </div>
+    <div id="clock">18:00 · 黄昏</div>
+
+    <div class="hot" data-target="160,232" data-anim="read" data-prop="book"
+      data-say="它走到书桌前，翻开那本发光的书，读了两页。" style="left:9%;top:27%;width:18%;height:20%;z-index:4"><span class="dot"></span></div>
+    <div class="hot" data-target="108,252" data-anim="sleep" data-seat="30,142,150,105"
+      data-say="它钻进被窝，把被子拉到下巴，呼吸慢慢匀了。" style="left:0%;top:30%;width:30%;height:36%;z-index:12"><span class="dot"></span></div>
+    <div class="hot" data-target="250,224" data-anim="sit" data-seat="250,185" data-kind="sofa"
+      data-say="它在沙发上找了个角落，抱着靠垫发呆。" style="left:29%;top:22%;width:19%;height:34%;z-index:6"><span class="dot"></span></div>
+    <div class="hot" data-target="390,238" data-anim="idle" data-face="r"
+      data-say="它蹲在电视前看动画，眼睛跟着画面亮了一下。" style="left:51%;top:30%;width:24%;height:20%;z-index:5"><span class="dot"></span></div>
+    <div class="hot" data-target="512,284" data-anim="idle"
+      data-say="它蹲下来摸了摸猫，猫翻了个身，继续睡。" style="left:67%;top:53%;width:12%;height:14%;z-index:6"><span class="dot"></span></div>
+    <div class="hot" data-target="242,207" data-anim="read" data-prop="book"
+      data-say="它从书架上抽出一本，盘腿坐在书架前看。" style="left:33%;top:10%;width:10%;height:27%;z-index:2"><span class="dot"></span></div>
+
+    <div id="bubble">它在家，安静待着。</div>
+    <div id="hintbar">点地板让它走过去 · 点物件让它做事</div>
+    <a id="oldlink" href="home.html">旧像素家 →</a>
+
+    <div id="bar">
+      <button data-act="pet">摸摸</button>
+      <button data-act="feed">喂食</button>
+      <button data-act="play">玩耍</button>
+      <button data-act="read">看书</button>
+      <button data-act="decor" class="ghost">布置</button>
+      <button data-act="hint" class="ghost">提示</button>
+      <button data-act="go" class="ghost">出门</button>
+    </div>
+
+    <div id="postcard">
+      <div class="stamp">青岛<br>·<br>海</div>
+      <h3>来自青岛的明信片</h3>
+      <p>替你去看了海。风有点咸，姑姑家那边应该也快开饭了。<br>—— 小桌</p>
+      <div class="line"></div>
+      <button id="pcBack">收下明信片</button>
+    </div>
+  </div>
+</div>
+
+<script>
+(function () {
+  var cv = document.getElementById('cv');
+  var ctx = cv.getContext('2d');
+  var game = document.getElementById('game');
+  var bubble = document.getElementById('bubble');
+  var status = document.getElementById('status');
+  var bar = document.getElementById('bar');
+  var postcard = document.getElementById('postcard');
+  var W = 640, H = 360;
+  var SKIN = (location.search.indexOf('skin=female') >= 0) ? 'pet-f' : 'pet';
+  var BASE = 'img/home/' + SKIN + '/';
+  var state = {
+    x: 320, y: 288, tx: 320, ty: 288,
+    anim: 'idle', dir: 'r', moving: false, action: null,
+    actionUntil: 0, frame: 0, frameTime: 0,
+    travel: false, out: false, prop: '', propUntil: 0,
+    hearts: [], pose: 'stand', seat: null
+  };
+  var bubbleTimer = 0;
+  var clockTimer = 0;
+
+  var FRAMES = {
+    idle: ['idle/1.png', 'idle/2.png'],
+    'walk-l': ['walk-l/1.png', 'walk-l/2.png', 'walk-l/3.png', 'walk-l/4.png'],
+    'walk-r': ['walk-r/1.png', 'walk-r/2.png', 'walk-r/3.png', 'walk-r/4.png'],
+    sit: ['sit/1.png', 'sit/2.png'],
+    lie: ['lie/1.png', 'lie/2.png'],
+    wave: ['wave/1.png', 'wave/2.png', 'wave/3.png', 'wave/4.png']
+  };
+  var images = {};
+  var loaded = 0, total = 5;
+  var bg = new Image();
+  var frontImg = new Image();
+  var sleepHead = new Image();
+  var sleepQuilt = new Image();
+  var sofaSit = new Image();
+
+  function loadAll() {
+    bg.onload = done; bg.src = 'img/home-v2/room.png';
+    frontImg.onload = done; frontImg.src = 'img/home-v2/sofa-front.png';
+    sleepHead.onload = done; sleepHead.src = 'img/home/sleep-head-' + (SKIN === 'pet-f' ? 'female' : 'male') + '-tight.png';
+    sleepQuilt.onload = done; sleepQuilt.src = 'img/home/sleep-quilt.png';
+    sofaSit.onload = done; sofaSit.src = 'img/home-v2/sofa-sit-' + (SKIN === 'pet-f' ? 'female' : 'male') + '.png';
+    Object.keys(FRAMES).forEach(function (k) {
+      images[k] = [];
+      FRAMES[k].forEach(function (file, i) {
+        var im = new Image();
+        im.onload = done;
+        im.src = BASE + file;
+        images[k][i] = im;
+        total++;
+      });
+    });
+  }
+  function done() {
+    loaded++;
+    if (loaded >= total) start();
+  }
+
+  function say(text, st) {
+    bubble.textContent = text;
+    bubble.classList.add('on');
+    if (st) status.textContent = st;
+    clearTimeout(bubbleTimer);
+    bubbleTimer = setTimeout(function () { bubble.classList.remove('on'); }, 4800);
+  }
+
+  function setAnim(name) {
+    if (state.anim === name) return;
+    state.anim = name;
+    state.frame = 0;
+    state.frameTime = 0;
+  }
+
+  function frameList() {
+    return images[state.anim] || images.idle;
+  }
+
+  function walkTo(x, y, cb) {
+    state.tx = Math.max(118, Math.min(608, x));
+    state.ty = Math.max(200, Math.min(340, y));
+    state.moving = true;
+    state.action = null;
+    state.prop = '';
+    state.pose = 'stand';
+    state.seat = null;
+    state.dir = state.tx < state.x ? 'l' : 'r';
+    setAnim('walk-' + state.dir);
+    state.onArrive = cb || null;
+  }
+
+  function arrive() {
+    state.moving = false;
+    state.x = state.tx; state.y = state.ty;
+    var cb = state.onArrive; state.onArrive = null;
+    if (cb) cb();
+  }
+
+  function doAction(anim, prop, text, face, seat) {
+    if (face === 'r') state.dir = 'r';
+    if (anim === 'sleep') {
+      state.pose = 'sleep';
+      state.seat = seat || { x: 30, y: 142, w: 150, h: 105 };
+      state.action = null;
+      if (text) say(text, '在家 · 正在睡觉');
+      return;
+    }
+    if (anim === 'sit' || anim === 'lie') {
+      state.pose = anim;
+      state.seat = seat || { x: state.x, y: state.y };
+      setAnim(anim);
+      state.action = null;
+    } else {
+      state.pose = 'stand'; state.seat = null;
+      setAnim('idle');
+    }
+    if (prop) { state.prop = prop; state.propUntil = performance.now() + 4600; }
+    if (text) say(text, '在家 · 正在' + ({read:'看书',sit:'坐着',lie:'躺着',idle:'看'}[anim] || '待着'));
+  }
+
+  function addHearts(n) {
+    for (var i = 0; i < n; i++) {
+      state.hearts.push({
+        x: state.x + (Math.random() - .5) * 30,
+        y: state.y - 58 - Math.random() * 10,
+        v: 10 + Math.random() * 14,
+        life: 1.2 + Math.random() * .5,
+        t: Math.random() * .3
+      });
+    }
+  }
+
+  function drawProp(now) {
+    if (!state.prop || now > state.propUntil) { state.prop = ''; return; }
+    var x = state.x, y = state.y;
+    if (state.prop === 'book') {
+      ctx.fillStyle = '#6b3d2a'; ctx.fillRect(x - 7, y - 4, 14, 7);
+      ctx.fillStyle = '#f1dfbd'; ctx.fillRect(x - 5, y - 3, 10, 5);
+      ctx.fillStyle = '#b98c63'; ctx.fillRect(x - 1, y - 3, 1, 5);
+    } else if (state.prop === 'cookie') {
+      ctx.fillStyle = '#c98b4f'; ctx.fillRect(x - 3, y - 3, 6, 6);
+      ctx.fillStyle = '#6b4224'; ctx.fillRect(x - 1, y - 1, 1, 1); ctx.fillRect(x + 1, y + 1, 1, 1);
+    } else if (state.prop === 'ball') {
+      var b = Math.abs(Math.sin(now / 130)) * 9;
+      ctx.fillStyle = '#d17a4b'; ctx.beginPath(); ctx.arc(x + 9, y - 4 - b, 3, 0, 7); ctx.fill();
+      ctx.fillStyle = '#f3c17b'; ctx.fillRect(x + 8, y - 5 - b, 1, 1);
+    }
+  }
+
+  function drawPet(now) {
+    if (state.out) return;
+    if (state.pose === 'sleep') {
+      var br = Math.sin(now / 900) * 1;
+      ctx.drawImage(sleepHead, 88, 145 + br, 54, 55);
+      ctx.drawImage(sleepQuilt, 0, 24, 200, 110, 62, 182 + br, 110, 55);
+      return;
+    }
+    var list = frameList();
+    var img = list[Math.min(list.length - 1, Math.floor(state.frame))];
+    if (!img || !img.complete) return;
+    var s = (state.pose === 'sit' || state.pose === 'lie') ? .9 : .76;
+    var w = 64 * s, h = 96 * s;
+
+    if (state.pose === 'sit' && state.seat) {
+      var sx = state.seat.x, sy = state.seat.y;
+      ctx.fillStyle = 'rgba(40,24,16,.22)';
+      ctx.beginPath(); ctx.ellipse(sx, sy - 2, 14, 4, 0, 0, 7); ctx.fill();
+      ctx.drawImage(img, Math.round(sx - w / 2), Math.round(sy - h), Math.round(w), Math.round(h));
+      return;
+    }
+    if (state.pose === 'lie' && state.seat) {
+      var lx = state.seat.x, ly = state.seat.y;
+      ctx.fillStyle = 'rgba(40,24,16,.2)';
+      ctx.beginPath(); ctx.ellipse(lx + w / 2, ly + h - 3, 16, 4, 0, 0, 7); ctx.fill();
+      ctx.drawImage(img, Math.round(lx), Math.round(ly), Math.round(w), Math.round(h));
+      return;
+    }
+
+    // 影子
+    ctx.fillStyle = 'rgba(40,24,16,.26)';
+    ctx.beginPath(); ctx.ellipse(state.x, state.y - 1, 15, 5, 0, 0, 7); ctx.fill();
+    ctx.drawImage(img, Math.round(state.x - w / 2), Math.round(state.y - h), Math.round(w), Math.round(h));
+  }
+
+  function drawHearts() {
+    for (var i = state.hearts.length - 1; i >= 0; i--) {
+      var p = state.hearts[i];
+      p.t += .016; p.y -= p.v * .016;
+      if (p.t > p.life) { state.hearts.splice(i, 1); continue; }
+      ctx.fillStyle = 'rgba(255,150,170,' + Math.max(0, 1 - p.t / p.life) + ')';
+      ctx.fillRect(p.x, p.y, 3, 3);
+      ctx.fillRect(p.x - 1, p.y + 1, 2, 2);
+      ctx.fillRect(p.x + 2, p.y + 1, 2, 2);
+    }
+  }
+
+  function draw(now) {
+    ctx.imageSmoothingEnabled = false;
+    ctx.clearRect(0, 0, W, H);
+    if (bg.complete) ctx.drawImage(bg, 0, 0, W, H);
+    drawProp(now);
+    var onSofa = state.pose === 'sit' && state.seat && state.seat.kind === 'sofa';
+    if (onSofa && sofaSit.complete) {
+      ctx.drawImage(sofaSit, 180, 80);
+    } else {
+      drawPet(now);
+      if (onSofa && frontImg.complete) ctx.drawImage(frontImg, 205, 179);
+    }
+    drawHearts();
+  }
+
+  function tick(now) {
+    var dt = Math.min(.05, (now - (tick.last || now)) / 1000); tick.last = now;
+    state.frameTime += dt;
+    var fps = state.anim.indexOf('walk') === 0 ? 9 : (state.anim === 'wave' ? 8 : 5);
+    state.frame = Math.floor(state.frameTime * fps) % frameList().length;
+
+    if (state.moving) {
+      var dx = state.tx - state.x, dy = state.ty - state.y;
+      var d = Math.hypot(dx, dy);
+      if (d < 2) { arrive(); }
+      else {
+        var step = Math.min(d, 90 * dt);
+        state.x += dx / d * step;
+        state.y += dy / d * step;
+        if (Math.abs(dx) > 8) setAnim('walk-' + (dx > 0 ? 'r' : 'l'));
+      }
+    } else if (state.action && now > state.actionUntil) {
+      state.action = null;
+      setAnim('idle');
+    } else if (!state.action && state.anim === 'wave' && now > state.actionUntil) {
+      setAnim('idle');
+    }
+
+    draw(now);
+    requestAnimationFrame(tick);
+  }
+
+  function start() {
+    requestAnimationFrame(tick);
+    updateClock();
+    clockTimer = setInterval(updateClock, 30000);
+  }
+
+  function updateClock() {
+    var d = new Date();
+    var hh = ('0' + d.getHours()).slice(-2), mm = ('0' + d.getMinutes()).slice(-2);
+    var phase = d.getHours() >= 18 || d.getHours() < 6 ? '黄昏' : (d.getHours() < 12 ? '上午' : '下午');
+    document.getElementById('clock').textContent = hh + ':' + mm + ' · ' + phase;
+  }
+
+  // 点地板：走路（只允许房间地面区域）
+  cv.addEventListener('click', function (e) {
+    if (state.travel) return;
+    var r = cv.getBoundingClientRect();
+    var x = (e.clientX - r.left) / r.width * W;
+    var y = (e.clientY - r.top) / r.height * H;
+    if (x < 116 || x > 612 || y < 198 || y > 344) {
+      say('那边过不去，点房间里空着的地板。');
+      return;
+    }
+    walkTo(x, y, function () {
+      say('它走到这儿，左右看了看。', '在家 · 溜达');
+      state.action = null;
+      setAnim('idle');
+    });
+    say('好，它过去了。');
+  });
+
+  // 点物件
+  document.querySelectorAll('.hot').forEach(function (h) {
+    h.addEventListener('click', function (e) {
+      e.stopPropagation();
+      if (state.travel) return;
+      var t = h.getAttribute('data-target').split(',');
+      var anim = h.getAttribute('data-anim') || 'idle';
+      var prop = h.getAttribute('data-prop') || '';
+      var face = h.getAttribute('data-face') || '';
+      var text = h.getAttribute('data-say') || '';
+      var seatAttr = h.getAttribute('data-seat') || '';
+      var seat = null;
+      if (seatAttr) {
+        var sv = seatAttr.split(',').map(Number);
+        seat = sv.length >= 4
+          ? { x: sv[0], y: sv[1], w: sv[2], h: sv[3] }
+          : { x: sv[0], y: sv[1] };
+        seat.kind = h.getAttribute('data-kind') || '';
+      }
+      walkTo(+t[0], +t[1], function () { doAction(anim, prop, text, face, seat); });
+      say('它过去了。');
+    });
+  });
+
+  var ACTS = {
+    pet: function () {
+      setAnim('wave');
+      state.action = null;
+      state.actionUntil = performance.now() + 2400;
+      addHearts(7);
+      say('你摸了摸它的头，它眯起眼睛，往你手边靠了靠。', '在家 · 被摸头了');
+    },
+    feed: function () {
+      walkTo(320, 292, function () {
+        doAction('sit', 'cookie', '它接过小饼干，坐在垫子上慢慢吃，掉了两颗渣。', '', { x: 320, y: 292 });
+        status.textContent = '在家 · 正在吃东西';
+      });
+    },
+    play: function () {
+      walkTo(420, 300, function () {
+        state.prop = 'ball'; state.propUntil = performance.now() + 5200;
+        setAnim('walk-r');
+        setTimeout(function () { setAnim('idle'); }, 1000);
+        addHearts(3);
+        say('你把球丢出去，它小跑着追，绕了地毯一圈。', '在家 · 在玩');
+      });
+    },
+    read: function () {
+      walkTo(160, 232, function () {
+        doAction('read', 'book', '它走到书桌前，翻开那本发光的书，读了两页。');
+      });
+    },
+    decor: function () {
+      game.classList.toggle('grid');
+      var b = bar.querySelector('[data-act="decor"]');
+      b.classList.toggle('on', game.classList.contains('grid'));
+      say(game.classList.contains('grid') ? '布置模式：地板会出格子。真正的拖拽家具要等 Phaser 版。' : '收起了格子。', '布置中');
+    },
+    hint: function () {
+      game.classList.toggle('hints');
+      var b = bar.querySelector('[data-act="hint"]');
+      b.classList.toggle('on', game.classList.contains('hints'));
+      say(game.classList.contains('hints') ? '亮起来的是可以点的地方，点一下试试。' : '提示关掉了。', null);
+    },
+    go: function () {
+      if (state.travel) return;
+      state.travel = true;
+      say('它拎起小包，往门口走了。', '出门了 · 傍晚回来');
+      walkTo(606, 322, function () {
+        state.out = true;
+        setTimeout(function () { postcard.classList.add('on'); }, 4200);
+      });
+      var b = bar.querySelector('[data-act="go"]');
+      b.textContent = '回来';
+      b.classList.add('on');
+    }
+  };
+
+  bar.addEventListener('click', function (e) {
+    var b = e.target.closest('button[data-act]');
+    if (!b) return;
+    var act = b.getAttribute('data-act');
+    if (state.travel && act !== 'go') return;
+    if (ACTS[act]) ACTS[act]();
+  });
+
+  document.getElementById('pcBack').addEventListener('click', function () {
+    postcard.classList.remove('on');
+    state.out = false; state.travel = false;
+    state.x = 606; state.y = 322;
+    setAnim('walk-l'); state.moving = true; state.tx = 320; state.ty = 288;
+    state.onArrive = function () { setAnim('idle'); };
+    say('它回来了，把明信片放到桌上，尾巴还在晃。', '在家 · 刚旅行回来');
+    var b = bar.querySelector('[data-act="go"]');
+    b.textContent = '出门'; b.classList.remove('on');
+  });
+
+  loadAll();
+})();
+</script>
+</body>
+</html>

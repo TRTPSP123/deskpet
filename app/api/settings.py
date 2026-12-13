@@ -1,0 +1,448 @@
+"""设置接口：前端只跟这一组打交道。
+
+GET  /api/settings          拿 schema + 当前值（一次渲染整个面板）
+POST /api/settings          改若干项（只认 schema 里的键）
+POST /api/settings/clear-memory   清空记忆（危险操作，前端二次确认）
+POST /api/settings/export-memory  导出数据库副本
+"""
+from __future__ import annotations
+from ..core.safe import log_exc as _log_exc  # 静默异常留痕
+
+import os
+import shutil
+import time
+
+from fastapi import APIRouter, HTTPException, Request
+from typing import Optional
+from pydantic import BaseModel
+
+from .. import db, settings_store
+from ..config import config
+
+router = APIRouter()
+
+
+def _client_is_local(request: Request) -> bool:
+    from ..core import pairing
+    host = request.client.host if request and request.client else ""
+    return pairing.is_local_request(host, request.headers)
+
+
+def _local_only(request: Request, action: str) -> None:
+    """危险操作只允许电脑本机发起；配对手机也不能清库/搬库/导出整库。"""
+    if not _client_is_local(request):
+        raise HTTPException(status_code=403, detail=f"{action}只能在电脑本机操作")
+
+
+class SettingsPatch(BaseModel):
+    patch: dict
+
+
+@router.get("/api/settings")
+def get_settings() -> dict:
+    # 公众版默认脱敏：secret 字段只返回“已配置/未配置”，不把 Key/Secret 原文交给浏览器。
+    payload = settings_store.schema_payload(redact_secrets=True)
+    # 附带运行时健康信息，设置页直接用，不用另开接口
+    try:
+        from ..tools import webinfo
+        health = webinfo.browser_health()
+    except Exception:
+        health = "未知"
+    from ..tools import tunnel
+    try:
+        phone_url = tunnel.current_url()
+    except Exception:
+        phone_url = ""
+    payload["runtime"] = {
+        "data_dir": str(config.data_dir),
+        "db_path": str(config.db_path),
+        "backup_dir": str(config.data_dir.parent / "backup"),
+        "search_health": health,
+        "phone_url": phone_url,      # 手机端当前能用的地址（免费隧道会变）
+    }
+    # 明信片/邮票目录与缺图体检：设置页要明确显示「到底存在哪个文件夹」，
+    # 不能只给一个复制按钮（2026-12-13 用户要求）。
+    try:
+        from . import postcard as _postcard
+        media = _postcard.postcard_media_health()
+        payload["runtime"]["postcard_dir"] = media.get("dir") or ""
+        payload["runtime"]["postcard_health"] = {
+            "postcards": media.get("postcards") or 0,
+            "missing_image": media.get("missing_image") or 0,
+            "missing_mini": media.get("missing_mini") or 0,
+            "missing_stamp": media.get("missing_stamp") or 0,
+            "legacy_dirs": media.get("legacy_dirs") or [],
+        }
+    except Exception as _exc:  # noqa: BLE001
+        payload["runtime"]["postcard_dir"] = ""
+        payload["runtime"]["postcard_health"] = {}
+    # 花费：今日 + 历史总额（2026-12-01 用户要求把预算项改成实时花费展示）
+    try:
+        from ..core import billing
+        payload["runtime"]["billing"] = {"today": billing.today(), "total": billing.totals()}
+    except Exception:
+        pass
+    # 目录自动更新状态（音色/价格）
+    try:
+        from ..core import autocatalog
+        payload["runtime"]["catalog"] = autocatalog.status()
+    except Exception:
+        pass
+    return payload
+
+# 开机自启：数据库是唯一真源，注册表由 Electron 外壳照着改（后端没有权限也不该碰注册表）。
+# Electron 每次起来都会来读一次，所以"在手机上改了、下次开机才对"也是自洽的。
+@router.get("/api/settings/autostart")
+def get_autostart() -> dict:
+    try:
+        on = bool(settings_store.load().get("app.autostart"))
+    except Exception as e:
+        _log_exc("settings.get_autostart", e)
+        on = False
+    return {"on": on}
+
+
+# 手动触发一次目录更新（设置面板的「立即更新」按钮）
+@router.post("/api/settings/refresh-catalog")
+def refresh_catalog() -> dict:
+    try:
+        from ..core import autocatalog
+        result = autocatalog.refresh(force=True)
+        return {"ok": True, "result": result, "status": autocatalog.status()}
+    except Exception as e:
+        _log_exc("settings.refresh_catalog", e)
+        return {"ok": False, "error": f"{type(e).__name__}"}
+
+
+@router.post("/api/settings")
+def update_settings(req: SettingsPatch, request: Request) -> dict:
+    patch = req.patch or {}
+    # 秘密字段只允许电脑本机改；否则配对手机被偷/被借用时可以悄悄换掉 API Key。
+    if not _client_is_local(request):
+        secret_patch = [k for k in patch if k in settings_store.secret_keys()]
+        if secret_patch:
+            raise HTTPException(status_code=403, detail="密钥只能在电脑本机修改")
+    rejected: dict = {}
+    values = settings_store.save(patch, rejected=rejected)
+    out = {"ok": True, "values": settings_store.redact_values(values)}
+    if rejected:
+        # 有键被本地闸门挡住：仍旧返回 ok（其它键已保存），但把原因说清楚
+        out["ok"] = False
+        out["rejected"] = rejected
+        out["message"] = "有一条规矩没存下：它碰到了写死的边界（比如涉及伤害、违法，或改动太大）。"
+    return out
+
+
+PROFILE_KEYS = {
+    "nickname": "user_nickname",
+    "avatar": "user_avatar",
+    "bot_nickname": "bot_nickname",
+    "bot_avatar": "bot_avatar",
+}
+
+
+class MigrateIn(BaseModel):
+    target: str
+
+
+@router.post("/api/settings/migrate-data")
+def migrate_data(req: MigrateIn, request: Request) -> dict:
+    """把数据搬到新目录（2026-11-19）。
+
+    规矩：**先复制、校验、再改配置**，任何一步失败都保持原位——
+    宁可搬不成，也不能让它搬到一半、两边都不全（那才是真失忆）。
+    """
+    _local_only(request, "搬迁数据")
+    import shutil
+    import os
+    from pathlib import Path
+    import yaml
+
+    target = (req.target or "").strip().strip('"')
+    if not target:
+        return {"ok": False, "error": "没填路径"}
+    tdir = Path(target)
+    # 拦住几个最容易出事的地方（用户文档 8.2）
+    low = str(tdir).lower()
+    bad = [
+        (low.startswith(str(Path.home() / "desktop").lower()), "桌面不行，重装或清理容易没"),
+        ("downloads" in low or "下载" in low, "下载文件夹不行，容易被清"),
+        ("onedrive" in low or "dropbox" in low or "坚果云" in low or "nutstore" in low, "同步网盘不行——它会把你的记录悄悄传上云"),
+        ("\temp" in low or "/tmp" in low, "临时目录不行"),
+    ]
+    for hit, why in bad:
+        if hit:
+            return {"ok": False, "error": why}
+
+    try:
+        tdir.mkdir(parents=True, exist_ok=True)
+        probe = tdir / ".write_test"
+        probe.write_text("ok", encoding="utf-8")
+        probe.unlink()
+    except Exception as e:
+        return {"ok": False, "error": f"这个目录写不进去：{str(e)[:60]}"}
+
+    src = Path(config.data_dir)
+    # 保持原结构：DeskPetData/data/xxx.db —— 配置里 db 是相对路径 data/deskpet.db
+    # 用户如果直接把目标填成 ...\DeskPetData，就别再套一层 DeskPetData。
+    root = tdir if tdir.name.lower() == "deskpetdata" else (tdir / "DeskPetData")
+    dest = root / "data"
+    try:
+        dest.mkdir(parents=True, exist_ok=True)
+        copied = []
+        # 2026-12-13：以前只搬 files/persona，明信片、邮票、背景、语音包全留在老位置，
+        # 表现就是「换了存储位置，信箱里的图全没了」。现在用户内容目录整包搬。
+        keep_dirs = {"files", "persona", "postcards", "backgrounds", "voices",
+                     "petpacks", "plugins", "fonts"}
+        for f in src.iterdir():
+            if f.is_file():
+                shutil.copy2(f, dest / f.name)
+                copied.append(f.name)
+            elif f.is_dir() and f.name in keep_dirs:
+                shutil.copytree(f, dest / f.name, dirs_exist_ok=True)
+                copied.append(f.name + "/")
+        # 校验：主库搬过去了、大小对得上，才算成功
+        sdb, ddb = src / "deskpet.db", dest / "deskpet.db"
+        if not ddb.exists() or (sdb.exists() and ddb.stat().st_size < sdb.stat().st_size):
+            return {"ok": False, "error": "数据没搬全，已停手，原位置没动"}
+
+        # 最后才改配置
+        from ..config import RES_DIR
+        cfg_path = None
+        for cand in [Path(os.environ.get("APPDATA", "")) / "DeskPet" / "config.yaml",
+                     Path(RES_DIR) / "config.yaml"]:
+            if cand.exists():
+                cfg_path = cand
+                break
+        if cfg_path and cfg_path.exists():
+            raw = yaml.safe_load(cfg_path.read_text(encoding="utf-8")) or {}
+            raw.setdefault("data", {})["home"] = str(root)
+            cfg_path.write_text(yaml.safe_dump(raw, allow_unicode=True, sort_keys=False), encoding="utf-8")
+        # ── 热切换（2026-11-21）：别让用户重启 ───────────────────────
+        # 1) 先把 WAL 落盘，否则刚聊的几句还在 -wal 里，拷过去就丢
+        from .. import db as _db
+
+        try:
+            _db.get_conn().execute("PRAGMA wal_checkpoint(TRUNCATE)")
+        except Exception as _exc:  # 留痕，不再静默
+            _log_exc('settings.py.L138', _exc)
+        # 2) 落盘后再补拷一次（主库 + wal/shm）
+        for name in ("deskpet.db", "deskpet.db-wal", "deskpet.db-shm"):
+            f = src / name
+            if f.exists():
+                shutil.copy2(f, dest / name)
+        # 3) 校验新库能开、消息条数一致
+        import sqlite3 as _sq
+
+        try:
+            new_db = dest / "deskpet.db"
+            c_new = _sq.connect(str(new_db))
+            n_new = c_new.execute("SELECT COUNT(*) FROM messages").fetchone()[0]
+            c_new.close()
+            c_old = _sq.connect(str(src / "deskpet.db"))
+            n_old = c_old.execute("SELECT COUNT(*) FROM messages").fetchone()[0]
+            c_old.close()
+            if n_new < n_old:
+                return {"ok": False, "error": f"新位置少 {n_old - n_new} 条消息，已停手（原位置没动）"}
+        except Exception as e:
+            return {"ok": False, "error": f"新库校验失败：{str(e)[:60]}（原位置没动）"}
+
+        # 4) 换连接：关旧库 → 改路径 → 重开（会自动跑 schema/迁移）
+        try:
+            _db.close_conn()
+            config.data_dir = dest
+            config.db_path = dest / "deskpet.db"
+            _db.get_conn()
+            # 让明信片模块重新算目录，并把老位置剩下的图再搬一次（如果还有）
+            try:
+                from . import postcard as _pc
+                _pc.reset_media_state()
+            except Exception:  # noqa: BLE001
+                pass
+        except Exception as e:
+            return {"ok": False, "error": f"切换连接失败：{str(e)[:60]}；重启一次即可用新位置"}
+
+        pc_src = src / "postcards"
+        pc_dst = dest / "postcards"
+        pc_n = len([x for x in pc_dst.iterdir() if x.is_file()]) if pc_dst.is_dir() else 0
+        return {"ok": True, "path": str(root), "copied": len(copied),
+                "restart": False, "moved": n_new, "postcard_files": pc_n,
+                "note": "已经切到新位置，现在就能用；不用重启。明信片和邮票也一起搬了。"}
+    except Exception as e:
+        return {"ok": False, "error": f"搬迁失败：{str(e)[:80]}（原位置未改动）"}
+
+
+@router.post("/api/settings/open-data-dir")
+def open_data_dir(request: Request) -> dict:
+    """在资源管理器里打开数据目录（不搬数据、不改路径，纯打开）。"""
+    _local_only(request, "打开数据目录")
+    import os
+    import subprocess
+    import sys
+    d = str(config.data_dir)
+    try:
+        if sys.platform.startswith("win"):
+            os.startfile(d)          # noqa: S606  —— 只是打开文件夹
+        elif sys.platform == "darwin":
+            subprocess.Popen(["open", d])
+        else:
+            subprocess.Popen(["xdg-open", d])
+        return {"ok": True, "path": d}
+    except Exception as e:
+        return {"ok": False, "error": str(e)[:80], "path": d}
+
+
+@router.get("/api/settings/profile")
+def get_profile() -> dict:
+    """两边的资料：你是谁、它是谁。头像存 base64，都在本机，不上传。"""
+    conn = db.get_conn()
+    out = {"nickname": "", "avatar": "", "bot_nickname": "", "bot_avatar": ""}
+    marks = ",".join("?" * len(PROFILE_KEYS))
+    rows = conn.execute(
+        f"SELECT key, value FROM settings WHERE key IN ({marks})", tuple(PROFILE_KEYS.values())
+    ).fetchall()
+    rev = {v: k for k, v in PROFILE_KEYS.items()}
+    for row in rows:
+        out[rev.get(row["key"], "")] = row["value"] or ""
+    return out
+
+
+class ProfilePatch(BaseModel):
+    """四个字段都是"可选"：没传 = 不动；传空串 = 清空。
+
+    2026-11-21 修：以前用 `str = ""`，客户端只传头像时，名字会被一起改成空
+    （我在接入真实头像时就踩了——只 POST 了 avatar/bot_avatar，结果"老板/小明"被清空）。
+    """
+    nickname: Optional[str] = None
+    avatar: Optional[str] = None
+    bot_nickname: Optional[str] = None
+    bot_avatar: Optional[str] = None
+
+
+@router.post("/api/settings/profile")
+def save_profile(req: ProfilePatch) -> dict:
+    """保存资料。头像 base64 超长会被拒（防止塞几 MB 进去）。"""
+    for a in (req.avatar or "", req.bot_avatar or ""):
+        if len(a) > 512 * 1024:
+            return {"ok": False, "error": "头像太大，换张小点的图"}
+    conn = db.get_conn()
+    with db._lock:
+        for field, key in PROFILE_KEYS.items():
+            val = getattr(req, field, None)
+            if val is None:          # 没传这个字段 → 一个字都不动
+                continue
+            conn.execute(
+                "INSERT INTO settings(key, value) VALUES(?,?) "
+                "ON CONFLICT(key) DO UPDATE SET value=excluded.value",
+                (key, val or ""),
+            )
+        conn.commit()
+    return {"ok": True}
+
+
+@router.get("/api/settings/memory-stats")
+def memory_stats() -> dict:
+    """清空前的体检：告诉用户到底要删掉什么，别让他闭着眼睛点确定。"""
+    conn = db.get_conn()
+    def _count(sql: str) -> int:
+        try:
+            return int(conn.execute(sql).fetchone()[0] or 0)
+        except Exception:
+            return 0
+    first = None
+    try:
+        row = conn.execute("SELECT MIN(time) AS t FROM messages").fetchone()
+        if row and row["t"]:
+            import datetime
+            first = datetime.datetime.fromtimestamp(row["t"] / 1000).strftime("%Y-%m-%d")
+    except Exception as _exc:  # 留痕，不再静默
+        _log_exc('settings.py.L252', _exc)
+    return {
+        "messages": _count("SELECT COUNT(*) FROM messages"),
+        "memories": _count("SELECT COUNT(*) FROM episodes") + _count("SELECT COUNT(*) FROM entity_cards") + _count("SELECT COUNT(*) FROM profile_cards"),
+        "sessions": _count("SELECT COUNT(*) FROM sessions"),
+        "since": first or "",
+        "data_dir": str(config.data_dir),
+    }
+
+
+@router.post("/api/settings/clear-memory")
+def clear_memory(request: Request) -> dict:
+    """清空聊天记录与记忆。保留设置本身，否则用户会连自己的偏好一起丢。
+
+    1) 先自动存一份快照——删完之后想反悔，还能从备份里捞回来；
+    2) 再删表。
+    """
+    _local_only(request, "清空记忆")
+    backup_path = ""
+    try:
+        from ..core import backup
+        backup_path = backup.snapshot_data("before_clear")
+    except Exception as _exc:  # 留痕，不再静默
+        _log_exc('settings.py.L274', _exc)
+    conn = db.get_conn()
+    with db._lock:
+        for table in ("messages_fts", "messages", "episodes", "summaries",
+                      "entity_cards", "profile_cards", "safety_events"):
+            try:
+                conn.execute(f"DELETE FROM {table}")
+            except Exception as _exc:  # 留痕，不再静默
+                _log_exc('settings.py.L282', _exc)
+        try:
+            conn.execute("DELETE FROM sessions")
+        except Exception as _exc:  # 留痕，不再静默
+            _log_exc('settings.py.L285', _exc)
+        conn.commit()
+    return {"ok": True, "backup": backup_path}
+
+
+@router.get("/api/settings/teaching")
+def list_teaching() -> dict:
+    """自动学会的说话规矩列表（给设置页展示 + 撤销）。"""
+    try:
+        from ..memory import teaching
+        return {"ok": True, "items": teaching.recent(50)}
+    except Exception as _exc:
+        _log_exc("settings.py.L298", _exc)
+        return {"ok": True, "items": []}
+
+
+@router.post("/api/settings/teaching/revoke")
+def revoke_teaching(req: dict) -> dict:
+    """撤销一条自动学会的规矩。body: {"id": "..."} """
+    try:
+        from ..memory import teaching
+        ok = teaching.revoke(str(req.get("id", "")))
+        return {"ok": ok}
+    except Exception as _exc:
+        _log_exc("settings.py.L309", _exc)
+        return {"ok": False}
+
+
+@router.post("/api/settings/teaching/clear")
+def clear_teaching() -> dict:
+    """一键清空所有自动学会的规矩，保留用户手写内容。"""
+    try:
+        from ..memory import teaching
+        n = teaching.clear_all()
+        return {"ok": True, "removed": n}
+    except Exception as _exc:
+        _log_exc("settings.py.L320", _exc)
+        return {"ok": False, "removed": 0}
+
+
+@router.post("/api/settings/export-memory")
+def export_memory(request: Request) -> dict:
+    """把库文件复制一份到桌面，换电脑时能带走。"""
+    _local_only(request, "导出记忆库")
+    src = config.data_dir / "deskpet.db"
+    if not src.exists():
+        return {"ok": False, "error": "数据库文件不存在"}
+    stamp = time.strftime("%Y%m%d-%H%M%S")
+    dest = src.parent / f"deskpet-backup-{stamp}.db"
+    try:
+        shutil.copy2(src, dest)
+        return {"ok": True, "path": str(dest)}
+    except Exception as e:
+        _log_exc("settings.py.L335", e)
+        return {"ok": False, "error": f"{type(e).__name__}"}

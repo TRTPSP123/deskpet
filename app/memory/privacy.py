@@ -1,0 +1,96 @@
+"""记忆写入前的 PII / 密钥脱敏。
+
+只处理**长期记忆派生层和检索索引**，不改聊天原文：
+- messages.content 仍是用户原话，回看/引用不走样；
+- messages_fts、摘要、事件、画像、词典等派生记忆用脱敏后的文本；
+- 默认开启，可在设置「记忆与隐私 → 记忆脱敏」关闭。
+
+这样做的边界要写清楚：它不能让已经写在磁盘上的原话消失，只是避免
+API Key、手机号这类东西被 FTS、摘要、事件和后续提示词反复带出来。
+"""
+from __future__ import annotations
+
+import re
+
+# 顺序有讲究：先处理跨行的私钥块，再处理键值对，最后处理独立号码。
+_PRIVATE_KEY = re.compile(
+    r"-----BEGIN [A-Z0-9 ]*PRIVATE KEY-----.*?-----END [A-Z0-9 ]*PRIVATE KEY-----",
+    re.IGNORECASE | re.DOTALL,
+)
+
+# key=value / 密码：只替换值，保留字段名，便于排查时知道是哪类信息
+_SECRET_KV = re.compile(
+    r"(?i)\b(api[_-]?key|access[_-]?token|secret[_-]?key|token|password|passwd|pwd)\b"
+    r"\s*[:=：]\s*['\"]?([A-Za-z0-9_\-./+=]{8,})"
+)
+_SECRET_CN = re.compile(r"(密码|口令)\s*(?:是|为|[:：=])\s*([^\s，。；;]{4,})")
+
+# 常见平台密钥前缀；宁可多挡，不要把普通英文单词当 key
+_KNOWN_KEY = re.compile(
+    r"\b(?:sk-[A-Za-z0-9_-]{12,}"
+    r"|ark-[A-Za-z0-9_-]{12,}"
+    r"|AKIA[0-9A-Z]{16}"
+    r"|gh[pousr]_[A-Za-z0-9]{20,}"
+    r"|xox[baprs]-[A-Za-z0-9-]{10,})\b"
+)
+_BEARER = re.compile(r"\b(Bearer\s+)([A-Za-z0-9._~+/=-]{12,})", re.IGNORECASE)
+
+_PHONE = re.compile(r"(?<!\d)(?:\+?86[\s-]?)?1[3-9]\d{9}(?!\d)")
+_EMAIL = re.compile(r"\b[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}\b")
+_ID_CARD = re.compile(r"(?<!\d)\d{17}[\dXx](?!\d)")
+
+
+def _valid_id_card(value: str) -> bool:
+    """18 位身份证校验位；避免把普通 18 位订单号也当身份证。"""
+    s = str(value or "").upper()
+    if len(s) != 18 or not s[:17].isdigit():
+        return False
+    weights = (7, 9, 10, 5, 8, 4, 2, 1, 6, 3, 7, 9, 10, 5, 8, 4, 2)
+    check = "10X98765432"
+    try:
+        return check[sum(int(s[i]) * weights[i] for i in range(17)) % 11] == s[17]
+    except Exception:
+        return False
+
+
+
+def _enabled() -> bool:
+    """默认开；设置读不到也按开处理，避免静默失效。"""
+    try:
+        from .. import settings_store
+
+        raw = settings_store.get("memory.redact_pii")
+        if raw is None or str(raw).strip() == "":
+            return True
+        return str(raw).strip().lower() not in {"0", "false", "off", "no"}
+    except Exception:
+        return True
+
+
+def redact(text: str, *, enabled: bool | None = None) -> str:
+    """把文本里的敏感信息替换成 ``[REDACTED:类型]``。
+
+    ``enabled=False`` 用于测试/显式关闭；默认读设置。
+    """
+    if not text:
+        return text or ""
+    if enabled is None:
+        enabled = _enabled()
+    if not enabled:
+        return text
+
+    out = str(text)
+    out = _PRIVATE_KEY.sub("[REDACTED:private_key]", out)
+    out = _SECRET_KV.sub(lambda m: f"{m.group(1)}=[REDACTED:secret]", out)
+    out = _SECRET_CN.sub(lambda m: f"{m.group(1)}=[REDACTED:secret]", out)
+    out = _KNOWN_KEY.sub("[REDACTED:api_key]", out)
+    out = _BEARER.sub(lambda m: f"{m.group(1)}[REDACTED:bearer]", out)
+    out = _PHONE.sub("[REDACTED:phone]", out)
+    out = _EMAIL.sub("[REDACTED:email]", out)
+    out = _ID_CARD.sub(lambda m: "[REDACTED:id_card]" if _valid_id_card(m.group(0)) else m.group(0), out)
+    return out
+
+
+def contains(text: str) -> bool:
+    """测试/诊断用：这段文本里有没有会被脱敏的内容。"""
+    return redact(text) != (text or "")

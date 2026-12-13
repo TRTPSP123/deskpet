@@ -1,0 +1,490 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>聊天记录 · 底本</title>
+<style>
+  :root{
+    --bg:#fbf9f4; --paper:#fffdf8; --ink:#3a352c; --dim:#8d8576;
+    --line:rgba(140,126,100,.20); --brand:#7c5cff; --brand-soft:#f1ebff;
+    --hand:"Zhi Mang Xing","Ma Shan Zheng","WenKai","KaiTi",serif;
+    --sans:"PingFang SC","Microsoft YaHei",system-ui,sans-serif;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;height:100%}
+  body{background:var(--bg); color:var(--ink); font:14px/1.7 var(--sans);
+    display:flex; flex-direction:column; overflow:hidden;}
+  header{flex:0 0 auto; padding:16px 20px 10px; background:linear-gradient(#fffdf8,#fbf9f4);
+    border-bottom:1px solid var(--line);}
+  header h1{margin:0; font-size:19px; font-weight:700; letter-spacing:.02em;}
+  header h1 small{font-weight:400; font-size:12px; color:var(--dim); margin-left:8px; letter-spacing:0;}
+  .sub{margin-top:4px; font-size:12px; color:var(--dim);}
+  .tools{display:flex; gap:8px; align-items:center; margin-top:10px;}
+  .search{flex:1; display:flex; align-items:center; gap:6px; background:#fff; border:1px solid var(--line);
+    border-radius:10px; padding:6px 10px;}
+  .search input{flex:1; border:0; outline:0; background:none; font:14px/1.4 var(--sans); color:var(--ink);}
+  .search input::placeholder{color:#b4ac9d}
+  .search .clr{border:0;background:none;color:var(--dim);font-size:15px;cursor:pointer;padding:0 2px;display:none}
+  .search .clr.on{display:block}
+  .count{font-size:12px; color:var(--dim); white-space:nowrap;}
+  #list{flex:1; min-height:0; overflow-y:auto; padding:6px 20px 40px; scroll-behavior:auto;}
+  .loader{text-align:center; font-size:12px; color:var(--dim); padding:12px 0 6px;}
+  .day{margin:22px 0 6px; display:flex; align-items:center; gap:10px; position:sticky; top:0; z-index:2;
+    background:linear-gradient(rgba(251,249,244,.96),rgba(251,249,244,.9)); backdrop-filter:blur(2px);
+    padding:6px 0;}
+  .day::before,.day::after{content:""; flex:1; height:1px; background:var(--line);}
+  .day span{font-size:12px; color:#9b8f78; letter-spacing:.14em; font-weight:600; white-space:nowrap;}
+  .msg{display:flex; gap:10px; padding:5px 0 5px; align-items:flex-start;}
+  .msg .who{flex:0 0 40px; font-size:11.5px; color:var(--dim); text-align:right; padding-top:6px;
+    overflow:hidden; text-overflow:ellipsis; white-space:nowrap;}
+  .msg .time{flex:0 0 42px; font-size:11px; color:#b3a992; padding-top:7px; font-variant-numeric:tabular-nums;}
+  .msg .body{flex:1; min-width:0;}
+  .msg .brk{font-size:11px; line-height:1.5; color:#9a90b0; margin:0 0 4px 2px; opacity:.85;}
+  .msg .txt{background:var(--paper); border:1px solid var(--line); border-radius:12px;
+    padding:8px 12px; display:inline-block; max-width:min(680px,100%); white-space:pre-wrap; word-break:break-word;}
+  .msg.me .txt{background:#f3edff; border-color:#e5d9ff;}
+  .msg.me{flex-direction:row;}
+  .msg.me .who{order:0; text-align:left;}
+  .msg.me .body{order:1;}
+  .msg.me .time{order:2;}
+  .chan{display:inline-block; margin-top:2px; font-size:10.5px; color:#a0937e;
+    border:1px solid rgba(140,126,100,.18); background:rgba(255,253,248,.7);
+    border-radius:6px; padding:0 5px; line-height:1.5;}
+  /* 语音胶囊：整条就是播放键 */
+  .vpill{display:inline-flex; align-items:center; gap:8px; border:1px solid #e3dcf8; background:#f7f3ff;
+    color:#5a3fb0; border-radius:12px; padding:7px 12px; cursor:pointer; min-width:96px;
+    font:13px/1 var(--sans);}
+  .vpill.playing{background:#efe7ff; border-color:#cfc0f3;}
+  .vpill .sec{font-size:12px; color:#7b6aa8; font-variant-numeric:tabular-nums;}
+  .vpill svg{flex:0 0 auto}
+  .vtxt{margin-top:4px; font-size:13.5px; color:#5d564a; background:#fffaf0; border-left:2px solid #e8dcc2;
+    padding:6px 10px; white-space:pre-wrap; display:none; max-width:min(680px,100%);}
+  .vtxt.on{display:block;}
+  .vtoggle{border:0;background:none;color:#9b8f78;font-size:11.5px;cursor:pointer;padding:2px 4px;margin-left:2px;}
+  .vtoggle:hover{color:var(--brand)}
+  .spk{display:inline-block; margin-top:3px; font-size:11px; color:#9b8f78;}
+  .spk.other{color:#c0703a;}
+  .end{text-align:center; font-size:12px; color:#b8ae9a; padding:16px 0 30px;}
+  .hitbar{font-size:12px;color:var(--dim);padding:8px 0 0}
+  .empty{text-align:center; color:var(--dim); font-size:13px; padding:60px 0;}
+  /* 删除权（2026-12-06）：底本是原件，用户翻到不想让它记的那句，得能当场删掉 */
+  .msg .act{flex:0 0 26px; padding-top:5px; text-align:center; order:9;}
+  .msg .delbtn{border:0; background:none; color:#a1927b; font:12px/1 var(--sans);
+    cursor:pointer; padding:3px 4px; border-radius:5px; opacity:1;}
+  .msg:hover .delbtn{color:#8a2b26; background:rgba(160,42,38,.07);}
+  .msg .delbtn:hover{color:#a02a26; background:rgba(160,42,38,.10);}
+  .confirm{margin:2px 0 10px 52px; padding:9px 12px; border-radius:10px;
+    background:rgba(160,42,38,.05); border:1px solid rgba(160,42,38,.18);}
+  .confirm .cf-t{font-size:12.5px; color:#8a2b26;}
+  .confirm .cf-s{font-size:11.5px; color:#a8726a; margin-top:3px;}
+  .confirm .cf-b{display:flex; gap:8px; margin-top:8px;}
+  .confirm button{border-radius:7px; padding:5px 12px; font:12px/1 var(--sans); cursor:pointer;}
+  .confirm .cxl{border:1px solid var(--line); background:#fff; color:#6f6656;}
+  .confirm .ok{border:0; background:#a02a26; color:#fff;}
+  body.hand .txt{font-family:var(--hand); font-size:16.5px; line-height:1.9;}
+</style>
+<script src="/font-runtime.js?v=20261202f4" data-font-page="other"></script>
+</head>
+<body>
+<header>
+  <h1>聊天记录 <small>底本 · 按时间顺序</small></h1>
+  <div class="sub">桌面、手机、飞书、QQ 说过的话都在这里，按真实时间排；语音点一下就是放当时那段。</div>
+  <div class="tools">
+    <div class="search">
+      <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="#9b8f78" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"></circle><line x1="16.5" y1="16.5" x2="21" y2="21"></line></svg>
+      <input id="q" placeholder="翻一句话、一个词…" autocomplete="off">
+      <button class="clr" id="clr" title="清掉">✕</button>
+    </div>
+    <span class="count" id="count"></span>
+    <button class="vtoggle" id="handBtn" title="换成手写体看">手写体</button>
+  </div>
+</header>
+<div id="list"><div class="loader" id="topHint">正在取最近的记录…</div></div>
+<script>
+(function () {
+  var LS_TOKEN = "deskpet_access_token";
+  var list = document.getElementById("list");
+  var topHint = document.getElementById("topHint");
+  var countEl = document.getElementById("count");
+  var qEl = document.getElementById("q"), clr = document.getElementById("clr");
+  var handBtn = document.getElementById("handBtn");
+  var token = localStorage.getItem(LS_TOKEN) || "";
+  var msgs = [];               // 当前屏里的消息（时间升序）
+  var oldestTs = 0, oldestId = "", hasMore = false;
+  var loading = false, searching = false;
+  var audio = null, playingEl = null;
+
+  function hdrs() { var h = {}; if (token) h["X-Access-Token"] = token; return h; }
+  function api(url) {
+    return fetch(url, { headers: hdrs(), cache: "no-store" }).then(function (r) {
+      if (!r.ok) throw new Error("HTTP " + r.status);
+      return r.json();
+    });
+  }
+  function fmtTime(ms) {
+    var d = new Date(ms || 0);
+    var h = d.getHours(), m = d.getMinutes();
+    return (h < 10 ? "0" : "") + h + ":" + (m < 10 ? "0" : "") + m;
+  }
+  function dayKey(ms) { var d = new Date(ms || 0); return d.getFullYear() + "-" + (d.getMonth() + 1) + "-" + d.getDate(); }
+  function dayLabel(ms) {
+    var d = new Date(ms || 0), now = new Date();
+    var same = d.toDateString() === now.toDateString();
+    var y = new Date(now.getTime() - 86400000).toDateString() === d.toDateString();
+    var wk = "日一二三四五六"[d.getDay()];
+    var base = (d.getMonth() + 1) + "月" + d.getDate() + "日";
+    return (same ? "今天 · " : (y ? "昨天 · " : "")) + base + " 星期" + wk;
+  }
+  function roleName(m) {
+    if (m.role === "user") return m.origin === "peer" ? "别人" : "你";
+    // assistant / proactive 都是小桌说的话；以前 proactive 被当成"你"，夜里
+    // 回访看着像用户自己在自言自语。
+    return "小桌";
+  }
+  function speakerLabel(m) {
+    if (!m.speaker) return "";
+    if (m.speaker === "other") return "听着不像你";
+    if (m.speaker === "enroll") return "音色已记下";
+    return "声音：你";
+  }
+  function sourceLabel(m) {
+    if (!m.channel_label || m.channel === "main") return "";
+    return m.channel_label + (m.origin === "peer" ? " · 群聊" : "");
+  }
+
+  function stopAudio() {
+    if (audio) { try { audio.pause(); } catch (e) {} }
+    if (playingEl) { playingEl.classList.remove("playing"); playingEl = null; }
+  }
+  function playClip(name, el, ms) {
+    if (playingEl === el) { stopAudio(); return; }
+    stopAudio();
+    audio = new Audio("/api/voice/clip/" + encodeURIComponent(name));
+    audio.preload = "auto";
+    playingEl = el;
+    el.classList.add("playing");
+    var secEl = el.querySelector(".sec");
+    var totalSec = Math.max(1, Math.round((ms || 0) / 1000));
+    if (!ms) {
+      audio.addEventListener("loadedmetadata", function () {
+        if (audio && audio.duration && isFinite(audio.duration)) {
+          totalSec = Math.max(1, Math.round(audio.duration));
+          if (!el.classList.contains("playing")) secEl.textContent = totalSec + "''";
+        }
+      });
+    }
+    audio.addEventListener("timeupdate", function () {
+      if (!audio || !el.classList.contains("playing")) return;
+      var left = Math.ceil((audio.duration || 0) - audio.currentTime);
+      secEl.textContent = (left > 0 ? left : 0) + "''";
+    });
+    audio.addEventListener("ended", function () {
+      el.classList.remove("playing");
+      if (playingEl === el) playingEl = null;
+      secEl.textContent = Math.max(1, Math.round(totalSec)) + "''";
+    });
+    secEl.textContent = "";
+    var pr = audio.play();
+    if (pr && pr.catch) pr.catch(function () { secEl.textContent = Math.max(1, Math.round(totalSec)) + "''"; });
+  }
+
+  function voicePill(m) {
+    var btn = document.createElement("button");
+    btn.className = "vpill";
+    btn.type = "button";
+    btn.innerHTML = '<svg viewBox="0 0 18 18" width="15" height="15" aria-hidden="true">' +
+      '<circle cx="3.6" cy="9" r="1.9" fill="currentColor"></circle>' +
+      '<path d="M7.2 5.9a4.2 4.2 0 0 1 0 6.2" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"></path>' +
+      '<path d="M10 3.4a7.4 7.4 0 0 1 0 11.2" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"></path></svg>';
+    var sec = document.createElement("span");
+    sec.className = "sec";
+    sec.textContent = m.audio_ms ? Math.max(1, Math.round(m.audio_ms / 1000)) + "''" : "语音";
+    btn.appendChild(sec);
+    btn.addEventListener("click", function () { playClip(m.audio, btn, m.audio_ms || 0); });
+    return btn;
+  }
+
+  function buildRow(m) {
+    var row = document.createElement("div");
+    row.className = "msg" + (m.role === "user" ? " me" : "");
+    row.setAttribute("data-seq", String(m.seq));
+    var who = document.createElement("div");
+    who.className = "who";
+    who.textContent = roleName(m);
+    var time = document.createElement("div");
+    time.className = "time";
+    time.textContent = fmtTime(m.time);
+    var body = document.createElement("div");
+    body.className = "body";
+    // 每条回复都要有动作状态：没存 bracket 的老消息用情绪兜底，别在记录页断档
+    var brText = m.bracket;
+    if (!brText && m.role !== "user") {
+      if (m.role === "proactive") brText = "（想起你了）";
+      else brText = ({
+        happy: "（开心）", calm: "（平静）", low: "（有点低落）",
+        anxious: "（有点担心）", angry: "（有点生气）",
+        tired: "（有点累）", think: "（想了想）", surprised: "（有点惊讶）"
+      })[String(m.emotion || "")] || "（平静）";
+    }
+    if (m.role !== "user" && brText) {
+      var brk = document.createElement("div");
+      brk.className = "brk";
+      brk.textContent = brText;
+      body.appendChild(brk);
+    }
+    var isVoice = !!(m.audio && String(m.content || "").trim());
+    if (isVoice) {
+      body.appendChild(voicePill(m));
+      var tg = document.createElement("button");
+      tg.className = "vtoggle";
+      tg.type = "button";
+      tg.textContent = "文字";
+      var tx = document.createElement("div");
+      tx.className = "vtxt";
+      tx.textContent = m.content || "";
+      tg.addEventListener("click", function () {
+        var on = tx.classList.toggle("on");
+        tg.textContent = on ? "收起" : "文字";
+      });
+      body.appendChild(tg);
+      body.appendChild(tx);
+      var sp = speakerLabel(m);
+      if (m.role === "user" && sp) {
+        var stag = document.createElement("div");
+        stag.className = "spk" + (m.speaker === "other" ? " other" : "");
+        stag.textContent = sp;
+        body.appendChild(stag);
+      }
+    } else {
+      var txt = document.createElement("div");
+      txt.className = "txt";
+      txt.textContent = m.content || "";
+      body.appendChild(txt);
+    }
+    var src = sourceLabel(m);
+    if (src) {
+      var ch = document.createElement("span");
+      ch.className = "chan";
+      ch.textContent = src;
+      body.appendChild(ch);
+    }
+    row.appendChild(who);
+    row.appendChild(body);
+    row.appendChild(time);
+    attachDelete(row, m);
+    return row;
+  }
+
+  /* 删除权：一条一条删，删之前把话说清楚——
+     底本是原件，删掉之后不只是这个页面看不见，它也想不起来了。 */
+  function attachDelete(row, m) {
+    if (!m.id) return;
+    var act = document.createElement("div");
+    act.className = "act";
+    var btn = document.createElement("button");
+    btn.className = "delbtn";
+    btn.type = "button";
+    btn.textContent = "删";
+    btn.title = "让它忘掉这一条";
+    act.appendChild(btn);
+    row.appendChild(act);
+
+    btn.addEventListener("click", function (ev) {
+      ev.stopPropagation();
+      var old = row.nextElementSibling;
+      if (old && old.classList && old.classList.contains("confirm")) { old.remove(); return; }
+      var box = row.parentNode;
+      Array.prototype.forEach.call(box.querySelectorAll(".confirm"), function (n) { n.remove(); });
+
+      var cf = document.createElement("div");
+      cf.className = "confirm";
+      cf.innerHTML =
+        '<div class="cf-t">删掉这一条？删了它就不记得了，找不回来。</div>' +
+        (m.audio ? '<div class="cf-s">这条的语音也会一起删掉，不只是列表里看不见。</div>' : '') +
+        '<div class="cf-b"><button class="cxl" type="button">算了</button>' +
+        '<button class="ok" type="button">删掉</button></div>';
+      box.insertBefore(cf, row.nextSibling);
+
+      cf.querySelector(".cxl").addEventListener("click", function () { cf.remove(); });
+      cf.querySelector(".ok").addEventListener("click", function () {
+        var ok = cf.querySelector(".ok");
+        ok.disabled = true;
+        ok.textContent = "正在删…";
+        var h = hdrs();
+        h["Content-Type"] = "application/json";
+        fetch("/api/memory/delete/confirm", {
+          method: "POST",
+          headers: h,
+          body: JSON.stringify({
+            session_id: m.session_id || "",
+            message_ids: [m.id],
+            hard: true
+          })
+        }).then(function (r) {
+          return r.json().then(function (d) {
+            if (!r.ok) throw new Error(d.detail || ("HTTP " + r.status));
+            return d;
+          });
+        }).then(function (d) {
+          // deleted 是"真删掉几条"，不是"我打算删几条"——
+          // 传了不存在的编号时它是 0，这时候千万别把行从眼前抹掉，库里其实还在
+          if (!d.deleted) {
+            ok.disabled = false;
+            ok.textContent = "删掉";
+            cf.querySelector(".cf-t").textContent = "没删掉：库里已经找不到这条了，刷新一下看看。";
+            return;
+          }
+          msgs = msgs.filter(function (x) { return x.id !== m.id; });
+          cf.remove();
+          row.remove();
+          countEl.textContent = countText();
+        }).catch(function (e) {
+          ok.disabled = false;
+          ok.textContent = "再试一次";
+          cf.querySelector(".cf-t").textContent = "没删成：" + (e.message || e);
+        });
+      });
+    });
+  }
+
+  function renderAll(scrollBottomAfter) {
+    list.innerHTML = "";
+    var day = null, dayBox = null;
+    msgs.forEach(function (m) {
+      var k = dayKey(m.time);
+      if (k !== day) {
+        day = k;
+        dayBox = document.createElement("div");
+        dayBox.className = "day";
+        var s = document.createElement("span");
+        s.textContent = dayLabel(m.time);
+        dayBox.appendChild(s);
+        list.appendChild(dayBox);
+      }
+      list.appendChild(buildRow(m));
+    });
+    if (!msgs.length) {
+      var e = document.createElement("div");
+      e.className = "empty";
+      e.textContent = searching ? "没翻到这几个字。" : "这一段还没有说过话。";
+      list.appendChild(e);
+    }
+    var end = document.createElement("div");
+    end.className = "end";
+    end.textContent = searching ? "" : (hasMore ? "往上滑，还有更早的" : "到头了——最早就到这里。");
+    end.id = "endMark";
+    list.appendChild(end);
+    countEl.textContent = countText();
+    if (scrollBottomAfter) list.scrollTop = list.scrollHeight;
+  }
+  function countText() {
+    return searching ? (msgs.length + " 条命中") : (msgs.length + " 条 · 全部来源");
+  }
+
+  function applyPage(data, appendOlder) {
+    var rows = (data.messages || []);
+    if (appendOlder) msgs = rows.concat(msgs);
+    else msgs = rows;
+    if (msgs.length) {
+      oldestTs = msgs[0].time || 0;
+      oldestId = msgs[0].id || "";
+    } else {
+      oldestTs = 0; oldestId = "";
+    }
+    hasMore = !!data.has_more;
+  }
+
+  function loadInitial() {
+    searching = false;
+    hasMore = false;
+    topHint.textContent = "正在取最近的记录…";
+    return api("/api/chatlog/messages?limit=120").then(function (data) {
+      applyPage(data, false);
+      topHint.textContent = "";
+      renderAll(true);
+    });
+  }
+
+  function loadOlder() {
+    if (loading || !hasMore || searching || !oldestTs) return;
+    loading = true;
+    topHint.textContent = "往上再取一段…";
+    var h0 = list.scrollHeight, top0 = list.scrollTop;
+    api("/api/chatlog/messages?limit=80&before_ts=" + encodeURIComponent(oldestTs) +
+        "&before_id=" + encodeURIComponent(oldestId))
+      .then(function (data) {
+        if (!(data.messages || []).length) { hasMore = false; return; }
+        applyPage(data, true);
+        renderAll(false);
+        list.scrollTop = top0 + (list.scrollHeight - h0);
+      })
+      .catch(function () {})
+      .then(function () { loading = false; topHint.textContent = ""; });
+  }
+
+  list.addEventListener("scroll", function () {
+    if (list.scrollTop < 90) loadOlder();
+  }, { passive: true });
+
+  var timer = 0;
+  function doSearch() {
+    var q = qEl.value.trim();
+    clr.classList.toggle("on", !!q);
+    clearTimeout(timer);
+    if (!q) {
+      searching = false;
+      loadInitial().catch(function () {});
+      return;
+    }
+    timer = setTimeout(function () {
+      searching = true;
+      topHint.textContent = "正在翻…";
+      api("/api/chatlog/messages?q=" + encodeURIComponent(q) + "&limit=300")
+        .then(function (data) {
+          applyPage(data, false);
+          hasMore = false;
+          topHint.textContent = "";
+          renderAll(false);
+          list.scrollTop = 0;
+        })
+        .catch(function () { topHint.textContent = ""; });
+    }, 320);
+  }
+  qEl.addEventListener("input", doSearch);
+  clr.addEventListener("click", function () { qEl.value = ""; doSearch(); qEl.focus(); });
+
+  handBtn.addEventListener("click", function () {
+    var on = document.body.classList.toggle("hand");
+    handBtn.textContent = on ? "普通体" : "手写体";
+  });
+
+  loadInitial().catch(function (e) {
+    topHint.textContent = "打不开记录：" + e.message;
+  });
+
+  // 验收钩子：?trydel=N 自动点开第 N 条（从 1 起）的删除确认，只看不删（截图/回归用）
+  try {
+    var _td = new URLSearchParams(location.search).get("trydel");
+    if (_td) {
+      var _want = Math.max(1, parseInt(_td, 10) || 1);
+      var _dbg = document.createElement("div");
+      _dbg.style.cssText = "position:fixed;left:0;bottom:0;background:#111;color:#7f7;font:12px monospace;padding:3px 6px;z-index:9999";
+      _dbg.id = "dbgTry";
+      document.body.appendChild(_dbg);
+      (function autoTry(left) {
+        var bs = document.querySelectorAll(".msg .delbtn");
+        _dbg.textContent = "trydel 轮询 剩" + left + " · 找到按钮 " + bs.length + " · 目标第 " + _want;
+        if (bs.length >= _want) {
+          try { bs[_want - 1].click(); _dbg.textContent += " · 已点击"; }
+          catch (er) { _dbg.textContent += " · 点击出错 " + er.message; }
+          return;
+        }
+        if (left > 0) setTimeout(function () { autoTry(left - 1); }, 250);
+      })(24);
+    }
+  } catch (e) { /* 忽略 */ }
+})();
+</script>
+</body>
+</html>

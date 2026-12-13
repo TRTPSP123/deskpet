@@ -1,0 +1,22 @@
+// 只暴露窗口控制 + 选素材文件夹，别的一概不给页面
+const { contextBridge, ipcRenderer } = require("electron");
+
+contextBridge.exposeInMainWorld("deskpetWin", {
+  isElectron: true,
+  minimize: () => ipcRenderer.send("win:minimize"),
+  // 2026-12-07：close 现在是"收进托盘"，不是退出（真退出走 quitApp）
+  close: () => ipcRenderer.send("win:close"),
+  hideToTray: () => ipcRenderer.send("win:hide-all"),
+  openRoom: () => ipcRenderer.send("win:open-room"),
+  // 2026-12-07：房间窗顶栏那个「▭」——开迷你窗，同时把房间窗收起来
+  enterMini: () => ipcRenderer.send("win:enter-mini"),
+  showMini: () => ipcRenderer.send("mini:show"),
+  hideMiniWindow: () => ipcRenderer.send("mini:hide"),
+  quitApp: () => ipcRenderer.send("app:quit"),
+  // 桌面图标丢了/被删了，点一下就补回来（托盘菜单里也有同一个）
+  restoreDesktopIcon: () => ipcRenderer.invoke("shortcut:ensure"),
+  pickPetpackFolder: () => ipcRenderer.invoke("petpack:pick"),
+  // 开机自启：真正写注册表的是外壳进程，页面只负责说"开/关"
+  setAutostart: (on) => ipcRenderer.invoke("autostart:set", !!on),
+  getAutostart: () => ipcRenderer.invoke("autostart:get"),
+});

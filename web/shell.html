@@ -1,0 +1,3419 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<link rel="icon" type="image/png" sizes="16x16" href="/icons/deskpet-16.png">
+<link rel="icon" type="image/png" sizes="32x32" href="/icons/deskpet-32.png">
+<link rel="icon" type="image/png" sizes="64x64" href="/icons/deskpet-64.png">
+<link rel="icon" type="image/png" sizes="192x192" href="/icons/icon-192.png">
+<link rel="apple-touch-icon" href="/icons/icon-192.png">
+<link rel="shortcut icon" href="/favicon.ico">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>小桌</title>
+<style>
+  /* 主窗口外壳（2026-11-22 定版）：自绘标题栏 38px + 顶栏 52px + 右侧形象栏 312px，
+     右边栏最下面是「家」小场景（用户拍板：不做独立页面）。 */
+  :root {
+    --bg: #f6f4fb;
+    --ink: #1f2233;
+    --ink2: #5b6072;
+    --line: #e6e3f0;
+    --brand: #7c5cff;
+    --card: #ffffff;
+  }
+  * { box-sizing: border-box; }
+  html, body { height: 100%; margin: 0; }
+  body {
+    font: 14px/1.6 "Microsoft YaHei UI", "Microsoft YaHei", system-ui, sans-serif;
+    color: var(--ink); background: var(--bg);
+    display: flex; flex-direction: column; overflow: hidden;
+    user-select: none;
+  }
+
+  /* 标题栏：整条可拖动，按钮区域不拖 */
+  #titlebar {
+    height: 38px; flex: 0 0 38px;
+    display: flex; align-items: center; gap: 8px;
+    padding: 0 8px 0 12px;
+    background: #fff; border-bottom: 1px solid var(--line);
+    -webkit-app-region: drag;
+  }
+  #titlebar .dot { width: 9px; height: 9px; border-radius: 50%; background: var(--brand); }
+  #titlebar .name { font-weight: 600; letter-spacing: .3px; }
+  #titlebar .spacer { flex: 1; }
+  #titlebar button {
+    -webkit-app-region: no-drag;
+    width: 34px; height: 26px; border: 0; border-radius: 7px;
+    background: transparent; color: var(--ink2); font-size: 15px; cursor: pointer;
+  }
+  #titlebar button:hover { background: #f0eef8; color: var(--ink); }
+  #titlebar button.close:hover { background: #ffe9e9; color: #c0392b; }
+
+  /* 设置抽屉：居中弹层（2026-12-01 修：原来是贴右边滑进，窗口比屏幕宽时整块跑出屏外，点齿轮像没反应） */
+  #drawerMask {
+    position: fixed; inset: 0; background: rgba(30, 22, 55, .28);
+    opacity: 0; pointer-events: none; transition: opacity .22s ease; z-index: 40;
+  }
+  #drawerMask.on { opacity: 1; pointer-events: auto; }
+  #drawer {
+    position: fixed; top: 50%; left: 50%; width: clamp(440px, 34vw, 560px); max-width: 92vw;
+    height: min(760px, 88vh); max-height: 88vh;
+    background: #fff; border-radius: 16px; overflow: hidden;
+    box-shadow: 0 18px 48px rgba(50, 35, 120, .22);
+    transform: translate(-50%, -46%); opacity: 0; pointer-events: none;
+    transition: transform .24s ease, opacity .2s ease;
+    display: flex; flex-direction: column; z-index: 41;
+  }
+  #drawer.on { transform: translate(-50%, -50%); opacity: 1; pointer-events: auto; }
+  #drawerHead {
+    height: 46px; flex: 0 0 46px; display: flex; align-items: center; gap: 8px;
+    padding: 0 8px 0 16px; border-bottom: 1px solid var(--line);
+    font-weight: 600; color: var(--ink);
+  }
+  #drawerHead span { flex: 1; }
+  #drawerHead button {
+    width: 32px; height: 28px; border: 0; border-radius: 7px;
+    background: transparent; color: var(--ink2); font-size: 14px; cursor: pointer;
+  }
+  #drawerHead button:hover { background: #f0eef8; color: var(--ink); }
+  #drawerFrame { flex: 1; width: 100%; border: 0; }
+
+  /* 顶栏：切换页面 */
+  #navbar {
+    height: 52px; flex: 0 0 52px;
+    display: flex; align-items: center; gap: 6px;
+    padding: 0 14px; background: #fbfaff; border-bottom: 1px solid var(--line);
+  }
+  #navbar .tab {
+    padding: 7px 14px; border-radius: 9px; color: var(--ink2);
+    font-weight: 600; cursor: pointer; border: 0; background: transparent;
+  }
+  #navbar .tab:hover { background: #f0eef8; }
+  #navbar .nav-tab-custom { padding: 7px 14px; border-radius: 9px; color: var(--ink2);
+    font-weight: 600; cursor: pointer; border: 0; background: transparent; }
+  #navbar .nav-tab-custom:hover { background: #f0eef8; }
+  #navbar .tab.on { background: var(--brand); color: #fff; }
+  /* hidden 属性会被 .tab 的 display 覆盖，这里补一刀，否则隐藏不掉 */
+  #navbar .tab[hidden] { display: none !important; }
+  #navbar .right { margin-left: auto; display: flex; align-items: center; gap: 6px; color: var(--ink2); }
+  #navbar .nav-ico { width: 30px; height: 30px; border: 0; border-radius: 8px; background: transparent;
+    color: var(--ink2); display: flex; align-items: center; justify-content: center; cursor: pointer; }
+  #navbar .nav-ico:hover { background: #f0eef8; color: var(--brand); }
+  #navbar .nav-ico.on { background: var(--brand); color: #fff; }
+  #navbar .pill {
+    font-size: 12px; padding: 4px 10px; border-radius: 999px;
+    background: #eef7ee; color: #2e7d32; font-weight: 600;
+  }
+  #navbar .pill.off { background: #fdecec; color: #c0392b; }
+
+  /* 主体：左内容 + 右形象栏。右栏宽度由当前角色的原始可见尺寸决定：
+     角色小，框和右栏一起收窄；角色大，右栏变宽，把对话区往旁边让。 */
+  :root { --side-w: clamp(260px, 26.5vw, 360px); --pet-frame-w: 206px; --pet-frame-h: 210px; }
+  #main { flex: 1; display: flex; min-height: 0; }
+  #stage { flex: 1; min-width: 0; background: #fff; position: relative; transition: width .24s ease; }
+  #stage iframe { width: 100%; height: 100%; border: 0; display: block; }
+
+  #side {
+    width: var(--side-w); flex: 0 0 var(--side-w);
+    border-left: 1px solid var(--line);
+    background: linear-gradient(180deg, #fcfbff 0%, #f6f1ff 100%);
+    display: flex; flex-direction: column; gap: 10px;
+    padding: 12px 14px; overflow: auto;
+    transition: width .24s ease, flex-basis .24s ease;
+  }
+  .card {
+    background: var(--card); border: 1px solid var(--line); border-radius: 14px;
+    box-shadow: 0 6px 18px rgba(54, 36, 104, .045);
+  }
+  #facebox {
+    padding: 12px; text-align: center; position: relative;
+    min-height: calc(var(--pet-frame-h) + 82px);
+  }
+  #facebox img {
+    width: 100%; max-width: var(--pet-frame-w); max-height: var(--pet-frame-h); object-fit: contain;
+    border-radius: 12px; display: block; margin: 0 auto;
+    /* 立绘不动。之前这里有个 5.2 秒的呼吸动画，用户看着就是"一直在抖"，去掉。 */
+    transition: opacity .22s ease;
+  }
+  #facebox img.swap { opacity: .25; }
+  /* 有动作帧序列时，用帧盖住静态立绘。帧窗口和角色一样大：
+     素材按原始像素显示，不做整体缩放，只裁掉四周透明留白。 */
+  #frames {
+    position: absolute; left: 50%; top: 12px; transform: translateX(-50%);
+    width: var(--pet-frame-w); height: var(--pet-frame-h);
+    overflow: hidden; border-radius: 14px; display: none;
+    /* 2026-12-09：去掉宽高过渡。之前换动作/换窗口时会从 206 平滑长到 430，
+       用户看到的就是“无缘无故放大缩小”；帧尺寸本来就该是定死的，直接切、不动画。 */
+  }
+  #frames img, #frames video {
+    position: absolute; left: 50%; top: 50%;
+    width: auto; height: auto; max-width: none; max-height: none;
+    border-radius: 0; display: block; background: transparent;
+    transform: translate(-50%, -50%); transform-origin: center center;
+  }
+  /* 2026-12-12：点击互动热区。只在有动作、且至少绑了一个触发动作时出现；
+     透明层盖在画面上，但不挡右上角设置菜单。 */
+  #petHits {
+    position: absolute; left: 50%; top: 12px; transform: translateX(-50%);
+    width: var(--pet-frame-w); height: var(--pet-frame-h);
+    z-index: 6; display: none; pointer-events: none;
+  }
+  #petHits.on { display: block; }
+  #petHits .pet-hit {
+    position: absolute; pointer-events: auto; cursor: pointer;
+    border-radius: 14px;
+  }
+  #petHits .pet-hit-head { left: 24%; top: 6%; width: 52%; height: 32%; }
+  #petHits .pet-hit-body { left: 18%; top: 38%; width: 54%; height: 32%; }
+  /* 2026-12-13：原来的「尾巴」热区只在右侧一条，换成角色底部整片脚部区域。
+     有脚的踩脚、有尾巴的碰尾巴根，点下面这一片都能触发同一个绑定。 */
+  #petHits .pet-hit-foot { left: 6%; top: 70%; width: 88%; height: 30%; }
+  /* 动作绑定面板：动作管理里多一小块，选“点头/点身体/点脚部/双击”各播哪段 */
+  .anim-bind { margin: 10px 0 2px; padding: 10px; border: 1px solid #eee8ff;
+    border-radius: 12px; background: #fbfaff; }
+  .anim-bind-head { display: flex; align-items: baseline; justify-content: space-between;
+    gap: 8px; margin-bottom: 8px; font-size: 12.5px; color: #3d3358; }
+  .anim-bind-head span { font-size: 11px; color: #9187a8; font-weight: 400; }
+  .anim-bind-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 7px; }
+  .anim-bind-grid label { display: flex; align-items: center; gap: 6px; min-width: 0;
+    font-size: 11.5px; color: #6b6280; }
+  .anim-bind-grid label > span { flex: 0 0 46px; text-align: right; }
+  .anim-bind-grid select { flex: 1; min-width: 0; border: 1px solid #e3def0; border-radius: 8px;
+    padding: 6px 7px; font-size: 11.5px; color: #3d3358; background: #fff; outline: none; }
+  .anim-bind-grid select:focus { border-color: #7c5cff; }
+  .anim-bind-actions { display: flex; align-items: center; gap: 7px; margin-top: 8px; flex-wrap: wrap; }
+  .anim-bind-actions button { border: 1px solid #e3def0; background: #fff; color: #5b4cc4;
+    border-radius: 8px; padding: 6px 9px; font-size: 11.5px; cursor: pointer; }
+  .anim-bind-actions button.primary { background: #7c5cff; border-color: #7c5cff; color: #fff; }
+  .anim-bind-actions button:disabled { opacity: .45; cursor: not-allowed; }
+  .anim-bind-tip { font-size: 11px; color: #9187a8; }
+  /* 巡游时原框离开卡片，卡片里留一个虚线“空位”，不让人以为形象丢了 */
+  #roamHint {
+    position: absolute; left: 50%; top: 12px; transform: translateX(-50%);
+    width: var(--pet-frame-w); height: var(--pet-frame-h);
+    border: 1px dashed #d9d0f0; border-radius: 14px;
+    display: flex; align-items: center; justify-content: center;
+    background: #faf8ff; color: #9d91bf; font-size: 12px; letter-spacing: .5px;
+  }
+  #roamHint[hidden] { display: none; }
+  /* 出门巡游时卡片本身收干净，别留一个空框跟角色叠在一起 */
+  #facebox.roaming { background: transparent; border-color: transparent; box-shadow: none; }
+  #facebox.roaming #roamHint,
+  #facebox.roaming #faceMenuBtn,
+  #facebox.roaming #faceMenu,
+  #facebox.roaming #packTools,
+  #facebox.roaming #packBadge,
+  #facebox.roaming #petHits,
+  #facebox.roaming #faceTag { display: none; }
+  #petRoamLayer {
+    position: fixed; inset: 0; z-index: 96; display: none;
+    pointer-events: none; overflow: hidden;
+  }
+  #petRoamLayer.on { display: block; }
+  #petRoamLayer #frames {
+    position: absolute; left: 0; top: 0; transform: none;
+    display: block; transition: none;
+  }
+  /* 三点设置菜单：形象相关都收进这里，卡面只留一个 ⋯ 按钮 */
+  #faceMenuBtn {
+    position: absolute; top: 10px; right: 10px; z-index: 20;
+    width: 32px; height: 26px; display: flex; align-items: center; justify-content: center; gap: 3px;
+    border: 1px solid rgba(221,214,240,.9); border-radius: 9px;
+    background: rgba(255,255,255,.9); cursor: pointer;
+    box-shadow: 0 2px 6px rgba(45,33,70,.08);
+    -webkit-backdrop-filter: blur(4px); backdrop-filter: blur(4px);
+  }
+  #faceMenuBtn span { width: 4px; height: 4px; border-radius: 50%; background: #7c6bb0; }
+  #faceMenuBtn:hover, #faceMenuBtn[aria-expanded="true"] { background: #fff; border-color: #b9a9e8; }
+  #faceMenu {
+    position: absolute; top: 42px; right: 10px; z-index: 30; width: 218px;
+    background: #fff; border: 1px solid #e6def8; border-radius: 12px;
+    box-shadow: 0 12px 30px rgba(45,33,70,.18); padding: 9px; text-align: left;
+  }
+  #faceMenu[hidden] { display: none !important; }
+  .fm-head { font-size: 10.5px; letter-spacing: .12em; color: #a094bd; padding: 1px 4px 7px; }
+  #packBadge {
+    display: block; margin: 0 0 7px; padding: 7px 8px; border-radius: 9px;
+    background: #f7f3ff; border: 1px solid #ece4ff; font-size: 12px; color: #5d4a94; line-height: 1.5;
+  }
+  #packBadge[hidden] { display: none; }
+  .fm-use b { color: #3d2f68; }
+  .fm-pack { margin-top: 1px; font-size: 10.5px; color: #9a8fb6; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .fm-name { margin: 0 0 7px; padding: 7px 8px; border-radius: 9px; background: #faf8ff; border: 1px solid #eee8ff; }
+  .fm-name label { display: block; font-size: 10.5px; letter-spacing: .08em; color: #a094bd; margin-bottom: 5px; }
+  .fm-name-row { display: flex; gap: 5px; }
+  #petDisplayName {
+    flex: 1; min-width: 0; border: 1px solid #e3def0; border-radius: 7px;
+    padding: 5px 7px; font-size: 12px; color: var(--ink); outline: none; background: #fff;
+  }
+  #petDisplayName:focus { border-color: var(--brand); }
+  #petNameSave {
+    flex: 0 0 auto; border: 1px solid #ddd3f5; background: #fff; color: #5b46a8;
+    border-radius: 7px; padding: 5px 9px; font-size: 11px; cursor: pointer;
+  }
+  #petNameSave:hover { border-color: var(--brand); color: var(--brand); }
+  .fm-tip { margin-top: 5px; font-size: 10px; color: #a094bd; line-height: 1.4; }
+  .fm-tip.bad { color: #a34b3e; }
+  .fm-tip.ok { color: #2f7d4a; }
+  /* 形象库：导入一次就留在这里，只切换，不重复导入 */
+  .fm-lib { margin: 0 0 7px; padding: 7px 8px; border-radius: 9px; background: #fff; border: 1px solid #eee8ff; }
+  .fm-lib-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 5px; }
+  .fm-lib-head label { font-size: 10.5px; letter-spacing: .08em; color: #a094bd; }
+  .fm-lib-head span { font-size: 9px; color: #c0b6d8; }
+  #packList { display: flex; flex-direction: column; gap: 4px; max-height: 150px; overflow: auto; }
+  .pack-row {
+    display: flex; align-items: center; gap: 6px; width: 100%; min-width: 0;
+    padding: 4px 5px; border: 1px solid transparent; border-radius: 7px;
+    background: #fbfaff; color: var(--ink); cursor: pointer; text-align: left;
+  }
+  .pack-row:hover { background: #f5f0ff; border-color: #e3d8ff; }
+  .pack-row.on { background: #f0eaff; border-color: #d9c9fa; }
+  .pack-row[disabled] { opacity: .55; cursor: wait; }
+  .pack-cover {
+    width: 26px; height: 26px; flex: 0 0 26px; border-radius: 7px;
+    object-fit: cover; background: #eee8ff; display: flex; align-items: center; justify-content: center;
+    font-size: 12px; color: #7c5cff; overflow: hidden;
+  }
+  .pack-name { flex: 1; min-width: 0; font-size: 11.5px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .pack-state { flex: 0 0 auto; font-size: 9px; color: #9a8fb6; }
+  .pack-row.on .pack-state { color: #6d4fd0; font-weight: 600; }
+  /* 行尾的删除：小，但要够点得到；悬停才显红（2026-12-05） */
+  .pack-del { flex: 0 0 auto; width: 20px; height: 20px; line-height: 18px; text-align: center;
+    border-radius: 6px; font-size: 14px; color: #b3aac6; cursor: pointer; user-select: none; }
+  .pack-del:hover { background: #fdecec; color: #c0392b; }
+  /* 2026-12-07：每个形象后面放一个文件夹，点开就是它的动作管理 */
+  .pack-mgr { flex: 0 0 auto; width: 22px; height: 20px; line-height: 20px; text-align: center;
+    border-radius: 6px; font-size: 12px; color: #9c8fc4; cursor: pointer; user-select: none; }
+  .pack-mgr:hover { background: #efeaff; color: #6d4fd0; }
+  #animModal[hidden] { display: none !important; }
+  #animModal { position: fixed; inset: 0; z-index: 91; background: rgba(28, 21, 45, .42);
+    display: flex; align-items: center; justify-content: center; padding: 18px; }
+  .anim-tools { display: flex; align-items: center; gap: 10px; margin: 4px 0 10px; font-size: 12px; color: #6b6280; }
+  .anim-add { border: 1px solid #d9cff5; background: #fff; color: #5b4cc4; border-radius: 9px;
+    padding: 7px 11px; font-size: 12.5px; cursor: pointer; }
+  .anim-add:hover { background: #f4efff; }
+  /* 2026-12-07：动作做成小卡片，移上去就在卡片里放，移走就停、换下一张 */
+  .anim-list { max-height: 52vh; overflow: auto; padding: 6px; border: 1px solid #eee8ff; border-radius: 12px;
+    background: #fbfaff; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+  .anim-card { position: relative; border: 1px solid #ebe4fb; border-radius: 11px; background: #fff;
+    overflow: hidden; cursor: pointer; transition: border-color .16s ease, box-shadow .16s ease; }
+  .anim-card:hover { border-color: #c9b6f5; box-shadow: 0 6px 18px rgba(90, 60, 160, .13); }
+  .anim-card.on { border-color: #b9a2f2; box-shadow: 0 6px 18px rgba(90, 60, 160, .2); }
+  .ac-stage { aspect-ratio: 1 / 1; background: #f4f0ff; display: flex; align-items: center; justify-content: center; overflow: hidden; }
+  .ac-stage img, .ac-stage video { width: 100%; height: 100%; object-fit: contain; display: block; }
+  .ac-ph { width: 100%; height: 100%; display: flex; align-items: center; justify-content: center;
+    font-size: 12px; color: #8f7fc0; letter-spacing: .04em; }
+  .ac-info { display: flex; align-items: center; gap: 6px; padding: 6px 8px 7px; }
+  .ac-name { flex: 1; min-width: 0; font-size: 11.5px; color: #33294a; overflow: hidden;
+    text-overflow: ellipsis; white-space: nowrap; }
+  .ac-size { flex: 0 0 auto; font-size: 10px; color: #9a8fb6; }
+  .ac-del { position: absolute; top: 5px; right: 5px; width: 22px; height: 22px; line-height: 20px;
+    text-align: center; border-radius: 7px; background: rgba(255, 255, 255, .88); color: #b3aac6;
+    font-size: 13px; cursor: pointer; }
+  .ac-del:hover { background: #fdecec; color: #c0392b; }
+  .anim-empty { padding: 16px; text-align: center; font-size: 12px; color: #9a8fb6; grid-column: 1 / -1; }
+  /* 点卡片 → 正中间弹播放窗；关掉就停（2026-12-07 主人定的交互） */
+  #animPreview[hidden] { display: none !important; }
+  #animPreview { position: fixed; inset: 0; z-index: 93; background: rgba(24, 18, 40, .5);
+    display: flex; align-items: center; justify-content: center; padding: 20px; }
+  .ap-card { width: 340px; max-width: 86vw; background: #fff; border-radius: 16px; overflow: hidden;
+    box-shadow: 0 18px 50px rgba(30, 20, 60, .35); }
+  .ap-head { display: flex; align-items: center; gap: 10px; padding: 11px 13px 9px; }
+  .ap-head b { flex: 1; min-width: 0; font-size: 13px; color: #2d2342;
+    overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .ap-close { flex: 0 0 auto; width: 26px; height: 26px; border: 0; border-radius: 7px;
+    background: #f4f1fb; color: #6b5f8a; font-size: 14px; cursor: pointer; }
+  .ap-close:hover { background: #fdecec; color: #c0392b; }
+  .ap-stage { width: 100%; aspect-ratio: 1 / 1; background: #f6f3ff; display: flex;
+    align-items: center; justify-content: center; overflow: hidden; }
+  .ap-stage video, .ap-stage img { max-width: 100%; max-height: 100%; object-fit: contain; display: block; }
+  .ap-foot { display: flex; align-items: center; justify-content: space-between; gap: 8px;
+    padding: 8px 13px 11px; font-size: 11px; color: #8d82a6; }
+  #packTools { display: flex; flex-direction: column; gap: 5px; margin: 0; }
+  #packTools button {
+    width: 100%; text-align: left; border: 1px solid #e3def0; background: #fff;
+    color: #5b46a8; border-radius: 8px; padding: 7px 9px; font-size: 12px; cursor: pointer;
+  }
+  #packTools button:hover { border-color: var(--brand); color: var(--brand); background: #fcfaff; }
+  #petpackReset { color: #a34b3e !important; border-color: #f0d6d0 !important; }
+  #packTools button[hidden] { display: none; }
+  /* 2026-12-08（主人：待机/出门半天这些字挡在桌宠中间）：状态文字从卡片里挪出来，
+     放到卡片下面单独一行小胶囊，不再压在角色身上。 */
+  #faceTagBar {
+    margin-top: 8px; text-align: center;
+  }
+  #faceTag {
+    display: inline-block; padding: 4px 12px; border-radius: 999px;
+    background: #fff; border: 1px solid var(--line); box-shadow: 0 2px 6px rgba(54,36,104,.04);
+    font-size: 12px; line-height: 1.4; color: var(--ink2); white-space: nowrap;
+    max-width: 100%; overflow: hidden; text-overflow: ellipsis;
+  }
+  #facebox.roaming + #faceTagBar { visibility: hidden; }
+  /* 右栏是一张“正在发生”的卡：名字 + 实时动作 + 细节，全在这一个框里 */
+  #who.live-card {
+    padding: 12px 12px 11px; background: #fff; border: 1px solid var(--line);
+    border-radius: 14px; box-shadow: 0 6px 18px rgba(54, 36, 104, .05);
+  }
+  .live-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+  #whoName { font-size: 18px; font-weight: 700; letter-spacing: .01em; }
+  .live-badge {
+    display: flex; align-items: center; gap: 5px; flex: 0 0 auto;
+    font-size: 9px; letter-spacing: .12em; color: #8b7ac0; opacity: .82;
+  }
+  .live-dot {
+    width: 6px; height: 6px; border-radius: 50%; background: #7c5cff;
+    box-shadow: 0 0 0 3px rgba(124, 92, 255, .12);
+    animation: livePulse 1.8s ease-in-out infinite;
+  }
+  @keyframes livePulse {
+    0%, 100% { opacity: .55; transform: scale(.9); }
+    50% { opacity: 1; transform: scale(1); }
+  }
+  .live-state {
+    margin-top: 8px; padding: 9px 10px 10px; border-radius: 11px;
+    background: linear-gradient(135deg, #faf7ff, #f3ecff);
+    border: 1px solid #ebe3fc;
+  }
+  .live-kicker {
+    font-size: 10px; letter-spacing: .14em; color: #a094bd; margin-bottom: 5px;
+  }
+  .act-line { display: flex; align-items: center; gap: 7px; min-width: 0; }
+  .act-ico {
+    width: 26px; height: 26px; flex: 0 0 26px; border-radius: 9px;
+    background: #fff; color: #5b46c9; box-shadow: 0 1px 4px rgba(80, 55, 160, .08);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 14px;
+  }
+  #actName { font-weight: 700; font-size: 15px; color: var(--ink); flex: 0 0 auto; white-space: nowrap; }
+  .act-meta { margin-left: auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; font-size: 11px; color: var(--ink2); white-space: nowrap; }
+  .act-log { margin-top: 8px; display: flex; flex-direction: column; gap: 5px; }
+  .act-log .log-item {
+    font-size: 12.5px; color: var(--ink2); line-height: 1.55;
+    padding-left: 10px; position: relative;
+  }
+  .act-log .log-item::before {
+    content: ""; position: absolute; left: 0; top: 9px;
+    width: 4px; height: 4px; border-radius: 50%; background: #c9c2e6;
+  }
+  .whisper {
+    margin-top: 8px; font-size: 12px; color: #8a7bbf; font-style: italic;
+    background: #fff; border: 1px dashed #ddd3f3; border-radius: 9px;
+    padding: 6px 9px; line-height: 1.5;
+  }
+
+  #stats {
+    margin-top: auto; padding: 8px 12px;
+    display: flex; align-items: center; gap: 10px;
+    font-size: 10.5px; color: var(--ink2);
+  }
+  #stats .row { display: flex; align-items: center; gap: 4px; white-space: nowrap; }
+  #stats .row b { color: var(--ink); font-size: 10.5px; }
+  .trail-card { padding: 10px 12px; }
+  .trail-head {
+    display: flex; align-items: center; justify-content: space-between;
+    font-size: 10.5px; letter-spacing: .1em; color: #a094bd; margin-bottom: 6px;
+  }
+  .trail-head span { font-size: 8.5px; letter-spacing: .16em; color: #c4b9df; }
+  .trail-list { display: flex; flex-direction: column; gap: 7px; }
+  .trail-empty { font-size: 12px; color: var(--ink2); opacity: .7; padding: 2px 0; }
+  .trail-item { display: flex; align-items: center; gap: 8px; min-width: 0; }
+  .trail-ico {
+    width: 22px; height: 22px; flex: 0 0 22px; border-radius: 7px;
+    background: #f4efff; display: flex; align-items: center; justify-content: center;
+    font-size: 12px;
+  }
+  .trail-title {
+    flex: 1; min-width: 0; font-size: 12px; color: var(--ink2);
+    overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+  }
+  .trail-time { flex: 0 0 auto; font-size: 10px; color: #b4a9cf; font-variant-numeric: tabular-nums; }
+  @media (max-width: 1040px) { #side { width: var(--side-w); flex-basis: var(--side-w); } }
+
+</style>
+  <link rel="stylesheet" href="/assets/hand-font.css">
+  <link rel="stylesheet" href="/assets/hand-font-zmx.css">
+  <link rel="stylesheet" href="/postcard.css?v=20261213a">
+  <script src="/font-runtime.js?v=20261202f4" data-font-page="shell"></script>
+</head>
+<body>
+  <div id="titlebar">
+    <span class="dot"></span>
+    <span class="name" data-petname>小桌</span>
+    <span class="spacer"></span>
+    <button id="btnMail" title="信箱（看它寄回来的明信片）" aria-label="信箱"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-2px"><rect x="2.5" y="5" width="19" height="14" rx="2.2"></rect><path d="M3.2 6.4 12 13 20.8 6.4"></path><path d="M3 18.4 9.3 12.2M21 18.4 14.7 12.2"></path></svg></button>
+    <button id="btnGear" title="设置（Ctrl+,）" aria-label="设置">⚙</button>
+    <button id="btnMini" title="缩成迷你窗（只留它和输入框）" aria-label="迷你窗">▭</button>
+    <button id="btnMin" title="最小化">—</button>
+    <button id="btnClose" class="close" title="退出">✕</button>
+  </div>
+
+  <!-- 设置抽屉（P3）：从右边滑进来，里面是 index.html 的设置本体（?embed=settings） -->
+  <div id="drawerMask"></div>
+  <aside id="drawer" aria-label="设置">
+    <div id="drawerHead">
+      <span>设置</span>
+      <button id="drawerClose" title="关闭（Esc）">✕</button>
+    </div>
+    <iframe id="drawerFrame" title="设置内容"></iframe>
+  </aside>
+
+  <div id="navbar">
+    <button class="tab on" data-page="chat">对话</button>
+    <button class="tab" data-page="memory" data-opt="1">记忆</button>
+    <button class="tab" data-page="diary" data-opt="1">日记本</button>
+    <button class="tab" data-page="galaxy" data-opt="1">记忆星图</button>
+    <button class="tab" data-page="timeline" data-opt="1">事件树</button>
+    <button class="tab" data-page="chatlog" data-opt="1" title="底本：所有说过的话，语音点开就放">聊天记录</button>
+    <button class="tab" data-page="moments" data-opt="1" title="看它的朋友圈">朋友圈</button>
+    <span class="right">
+      <button class="nav-ico" id="navPhone" title="手机访问（二维码）" aria-label="手机访问">
+        <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><rect x="7" y="2.5" width="10" height="19" rx="2.4"></rect><line x1="10.6" y1="18.6" x2="13.4" y2="18.6"></line></svg>
+      </button>
+      <button class="nav-ico" id="navSound" title="自动播放语音（开/关）" aria-label="自动播放">
+        <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon><path d="M15.5 8.5a5 5 0 0 1 0 7"></path></svg>
+      </button>
+      <span id="alivePill" class="pill off">在启动…</span>
+    </span>
+  </div>
+
+  <!-- 2026-12-05：除「对话」外的页面都是可选页。从设置/图标进来时要有一条明确的返回，
+       不能让人进去出不来（之前手机访问页就没有关闭按钮）。 -->
+  <div id="pageBar" hidden>
+    <button id="pageBack" type="button">← 回到对话</button>
+    <span id="pageName"></span>
+  </div>
+
+  <div id="main">
+    <div id="stage"><iframe id="frame" src="/index.html?v=20261204sec1"></iframe></div>
+    <aside id="side">
+      <div class="card" id="facebox">
+        <img id="face" alt="小桌">
+        <div id="frames"></div>
+        <div id="petHits" aria-hidden="true">
+          <div class="pet-hit pet-hit-head" data-hit="head" title="摸摸头"></div>
+          <div class="pet-hit pet-hit-body" data-hit="body" title="戳一下"></div>
+          <div class="pet-hit pet-hit-foot" data-hit="tail" title="点点脚"></div>
+        </div>
+        <div id="roamHint" hidden></div>
+        <button id="faceMenuBtn" type="button" title="形象设置" aria-label="形象设置" aria-expanded="false" aria-controls="faceMenu">
+          <span></span><span></span><span></span>
+        </button>
+        <div id="faceMenu" hidden>
+          <div class="fm-head">形象设置</div>
+          <div id="packBadge" hidden>
+            <div class="fm-use">正在用：<b id="packUseName">小桌</b></div>
+            <div class="fm-pack" id="packNameText"></div>
+          </div>
+          <div class="fm-lib">
+            <div class="fm-lib-head"><label>形象库</label><span>导入一次，点一下切换</span></div>
+            <div id="packList"></div>
+            <div id="packTip" class="fm-tip"></div>
+          </div>
+          <div class="fm-name">
+            <label for="petDisplayName">叫它什么</label>
+            <div class="fm-name-row">
+              <input id="petDisplayName" type="text" maxlength="12" placeholder="比如大肥鱼" autocomplete="off">
+              <button id="petNameSave" type="button">保存</button>
+            </div>
+            <div id="petNameTip" class="fm-tip">名字会同步到聊天和日记</div>
+          </div>
+          <div id="packTools">
+            <button id="petpackBtn" type="button">导入形象</button>
+            <button id="petpackReset" type="button" hidden>恢复系统形象</button>
+          </div>
+        </div>
+      </div>
+      <div id="faceTagBar"><div id="faceTag">待机</div></div>
+      <div id="who" class="live-card">
+        <div class="live-top">
+          <div id="whoName" data-petname>小桌</div>
+          <div class="live-badge"><i class="live-dot"></i><span>LIVE</span></div>
+        </div>
+        <div id="liveState" class="live-state" aria-live="polite">
+          <div class="live-kicker">此刻</div>
+          <div class="act-line">
+            <span id="actIcon" class="act-ico">·</span>
+            <span id="actName">待机</span>
+            <span id="actMeta" class="act-meta"></span>
+          </div>
+          <div id="actLog" class="act-log"></div>
+          <div id="whisper" class="whisper" hidden></div>
+        </div>
+      </div>
+      <div class="card trail-card">
+        <div class="trail-head">今天做过 <span>最近</span></div>
+        <div id="trailList" class="trail-list"><div class="trail-empty">还没什么动静</div></div>
+      </div>
+      <div class="card" id="stats">
+        <div class="row"><span>它记得的事</span><b id="sEvents">—</b></div>
+        <div class="row"><span>日记</span><b id="sDiary">—</b></div>
+        <div class="row"><span>对话</span><b id="sMsgs">—</b></div>
+      </div>
+    </aside>
+  </div>
+
+  <!-- 窗口内巡游层：角色从这里沿右栏/上沿走和跳，不跨出窗口，也不挡鼠标 -->
+  <div id="petRoamLayer" aria-hidden="true"></div>
+
+<style>
+  #petpackModal[hidden] { display: none !important; }
+  #petpackModal { position: fixed; inset: 0; z-index: 90; background: rgba(28, 21, 45, .42);
+    display: flex; align-items: center; justify-content: center; padding: 18px; }
+  .pp-card { width: min(520px, 94vw); max-height: 88vh; overflow: auto; background: #fff;
+    border-radius: 16px; box-shadow: 0 20px 55px rgba(0,0,0,.24); padding: 18px 18px 16px; }
+  .pp-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 8px; }
+  .pp-head b { font-size: 16px; color: #29223b; }
+  .pp-head button { border: 0; background: transparent; font-size: 20px; color: #8b829c; cursor: pointer; }
+  .pp-note { font-size: 12px; line-height: 1.65; color: #8b829c; background: #faf8ff;
+    border: 1px solid #eee8ff; border-radius: 9px; padding: 9px 10px; margin: 0 0 10px; }
+  .pp-row { display: flex; gap: 8px; }
+  .pp-row input { flex: 1; min-width: 0; border: 1px solid #e3def0; border-radius: 9px;
+    padding: 9px 10px; font-size: 13px; outline: none; }
+  .pp-row input:focus { border-color: #7c5cff; }
+  .pp-row button, .pp-actions button { border: 1px solid #e3def0; background: #fff; color: #5b4cc4;
+    border-radius: 9px; padding: 8px 12px; font-size: 12.5px; cursor: pointer; white-space: nowrap; }
+  .pp-actions { display: flex; gap: 8px; margin-top: 12px; }
+  .pp-actions .primary { flex: 1; background: #7c5cff; color: #fff; border-color: #7c5cff; font-weight: 600; }
+  .pp-actions .primary:disabled { opacity: .45; cursor: not-allowed; }
+  .pp-info { margin-top: 10px; font-size: 12px; line-height: 1.6; color: #6b6280;
+    background: #f7f5ff; border-radius: 9px; padding: 9px 10px; min-height: 16px; white-space: pre-wrap; }
+  .pp-confirm { display: flex; align-items: flex-start; gap: 7px; margin-top: 10px;
+    font-size: 12px; line-height: 1.55; color: #5b536e; }
+  .pp-confirm input { margin-top: 2px; }
+  .pp-status { margin-top: 8px; font-size: 12px; color: #a34b3e; min-height: 16px; }
+  .pp-status.ok { color: #2f7d4a; }
+
+  /* 可选页的返回条：从设置/图标进来必须能一眼看到怎么回去 */
+  #pageBar { display: flex; align-items: center; gap: 10px;
+    padding: 8px 14px; background: #f7f5ff; border-bottom: 1px solid #e8e4f6; }
+  #pageBar[hidden] { display: none; }
+  #pageBack { border: 1px solid #ded7f5; background: #fff; color: #5b4cc4;
+    border-radius: 9px; padding: 6px 12px; font-size: 13px; font-weight: 600;
+    cursor: pointer; font-family: inherit; }
+  #pageBack:hover { background: #efeaff; border-color: #c9bcf5; }
+  #pageName { font-size: 12.5px; color: #726a86; }
+</style>
+
+<div id="petpackModal" hidden>
+  <div class="pp-card" role="dialog" aria-modal="true" aria-label="导入桌宠形象">
+    <div class="pp-head"><b>导入桌宠形象</b><button id="ppClose" type="button" aria-label="关闭">×</button></div>
+    <p class="pp-note">只从你本机的文件夹导入。小桌不下载、不转存、不内置第三方动画；<b>请先确认你有这些素材的使用权</b>。没有授权就只自己本地玩，别随软件分发。</p>
+    <div class="pp-row">
+      <input id="ppPath" type="text" placeholder="选一个解压后的素材文件夹" autocomplete="off">
+      <button id="ppPick" type="button">选文件夹</button>
+    </div>
+    <div class="pp-row" style="margin-top:8px">
+      <button id="ppScan" type="button" style="flex:1">先识别这个文件夹</button>
+    </div>
+    <div id="ppInfo" class="pp-info">还没选文件夹。支持 webm / mp4 / gif / png / webp；有 manifest.json 的 petpack 也可以。</div>
+    <label class="pp-confirm"><input id="ppRights" type="checkbox"> 我确认拥有这些素材的使用权，并自行承担素材授权责任。</label>
+    <div class="pp-actions">
+      <button id="ppCancel" type="button">取消</button>
+      <button id="ppImport" class="primary" type="button" disabled>导入并启用</button>
+    </div>
+    <div id="ppStatus" class="pp-status"></div>
+  </div>
+</div>
+
+<!-- 2026-12-07 动作管理：点形象后面的 📁 打开，看全部动作、删掉不想播的、加新动作 -->
+<div id="animModal" hidden>
+  <div class="pp-card" role="dialog" aria-modal="true" aria-label="形象动作管理">
+    <div class="pp-head"><b id="animTitle">动作管理</b><button id="animClose" type="button" aria-label="关闭">×</button></div>
+    <p class="pp-note">这里列的是这个形象里<b>全部</b>动作/图片。<b>点卡片</b>就能在中间看它到底演什么（点别的卡片就换过去，点右上 ✕ 就停）；<b>×</b> 是删掉不想播的（至少留一段）；「添加动作」可以把新文件加进来，加完立刻参与待机轮播和窗口里溜达。改动直接写进本机文件，删了要重新导回来。</p>
+    <div class="anim-tools">
+      <label class="anim-add">+ 添加动作
+        <input id="animAddFile" type="file" multiple accept="video/webm,video/mp4,image/gif,image/png,image/jpeg,image/webp,.webm,.mp4,.gif,.png,.jpg,.webp" hidden>
+      </label>
+      <span id="animCount">—</span>
+    </div>
+    <div class="anim-bind" id="animBind">
+      <div class="anim-bind-head">点击触发 <span>点头 / 点身体 / 点脚部 / 双击时，各播哪段；不绑定就保持原样</span></div>
+      <div class="anim-bind-grid">
+        <label><span>点头</span><select id="bindHead"></select></label>
+        <label><span>点身体</span><select id="bindBody"></select></label>
+        <label><span>点脚部</span><select id="bindTail"></select></label>
+        <label><span>双击</span><select id="bindDbl"></select></label>
+      </div>
+      <div class="anim-bind-actions">
+        <button id="bindAuto" type="button">按文件名自动建议</button>
+        <button id="bindSave" class="primary" type="button">保存点击绑定</button>
+        <span id="bindTip" class="anim-bind-tip">纯静态图只做展示，不参与点击。</span>
+      </div>
+    </div>
+    <div id="animList" class="anim-list"><div class="anim-empty">正在读…</div></div>
+    <div class="pp-actions"><button id="animDone" class="primary" type="button">完成</button></div>
+    <div id="animStatus" class="pp-status"></div>
+  </div>
+  <!-- 点某一段动作，正中间弹这个小窗先看看画面，免得同一个形象分不清哪段是哪段 -->
+  <div id="animPreview" hidden>
+    <div class="ap-card" role="dialog" aria-modal="true" aria-label="动作预览">
+      <div class="ap-head"><b id="apTitle">预览</b><button id="apClose" class="ap-close" type="button" aria-label="关闭预览">✕</button></div>
+      <div class="ap-stage" id="apStage"></div>
+      <div class="ap-foot"><span id="apMeta"></span><span>点别的动作就切过去，关掉就停</span></div>
+    </div>
+  </div>
+</div>
+
+<script>
+(function () {
+  var frame = document.getElementById('frame');
+  var PAGES = {
+    chat: '/index.html?v=20261204sec1',
+    memory: '/memory.html',
+    diary: '/diary.html',
+    galaxy: '/galaxy.html',
+    timeline: '/timeline.html',
+    chatlog: '/chatlog.html?v=20261203phone1',
+    moments: '/moments.html',
+    pair: '/pair.html'
+  };
+  var cur = 'chat';
+
+  // 2026-12-05：顶部页签默认只留「对话」。记忆/日记本/星图/事件树/聊天记录/朋友圈
+  // 都是可选页，在设置里勾上才出现在顶栏；不勾也能从设置里点开，但一定带一条「回到对话」。
+  var TABS_KEY = 'shell.tabs';
+  var TAB_NAMES = { chat: '对话', memory: '记忆', diary: '日记本', galaxy: '记忆星图',
+                    timeline: '事件树', chatlog: '聊天记录', moments: '朋友圈', pair: '手机访问' };
+  function readTabs() {
+    try {
+      var raw = localStorage.getItem(TABS_KEY);
+      if (!raw) return ['chat'];
+      var arr = JSON.parse(raw);
+      if (!Array.isArray(arr) || !arr.length) return ['chat'];
+      if (arr.indexOf('chat') < 0) arr.unshift('chat');
+      return arr;
+    } catch (e) { return ['chat']; }
+  }
+  function applyTabs() {
+    var on = readTabs();
+    document.querySelectorAll('#navbar .tab').forEach(function (t) {
+      var p = t.getAttribute('data-page');
+      t.hidden = !(p === 'chat' || on.indexOf(p) >= 0);
+    });
+  }
+  applyTabs();
+
+  function switchTo(p) {
+    if (!PAGES[p] || p === cur) return;
+    cur = p;
+    document.querySelectorAll('#navbar .tab').forEach(function (x) {
+      x.classList.toggle('on', x.dataset.page === p);
+    });
+    var bar = document.getElementById('pageBar');
+    var nm = document.getElementById('pageName');
+    if (bar) {
+      bar.hidden = (p === 'chat');
+      if (nm) nm.textContent = TAB_NAMES[p] || '';
+    }
+    frame.src = PAGES[p];
+  }
+
+  var _pb = document.getElementById('pageBack');
+  if (_pb) _pb.onclick = function () { switchTo('chat'); };
+
+  // 页面里想跳另一页时（「去跟它说话」这种），由内层 postMessage 请求，壳来切——
+  // 这样永远在同一个窗口里换，不会开新标签。
+  window.addEventListener('message', function (ev) {
+    var d = ev.data || {};
+    if (d && d.shellCloseDrawer) closeDrawer();
+    if (d && d.shellTab) {
+      var target = String(d.shellTab);
+      // 「在聊天页一键出码」：先切回对话，再让对话页把手机访问卡片弹出来。
+      // 只切页不传这个指令的话，用户看到的就是“跳过去什么都没有”（2026-12-09 修）。
+      if (d.phoneCard && target === 'chat') {
+        var pf = document.getElementById('frame');
+        var openPhone = function () {
+          try { pf.contentWindow.postMessage({ openPhoneCard: 1 }, '*'); } catch (e) {}
+        };
+        if (cur === 'chat') {
+          setTimeout(openPhone, 120);
+        } else if (pf) {
+          var onLoad = function () {
+            pf.removeEventListener('load', onLoad);
+            setTimeout(openPhone, 160);
+          };
+          pf.addEventListener('load', onLoad);
+        }
+      }
+      switchTo(target);
+    }
+    // 设置里改了「顶部显示哪些页」，立刻重排顶栏
+    if (d && Array.isArray(d.shellTabs)) {
+      try { localStorage.setItem(TABS_KEY, JSON.stringify(d.shellTabs)); } catch (e) {}
+      applyTabs();
+    }
+    // 内层回报开关状态，让导航栏图标高亮同步
+    if (d && d.navState) {
+      var id = d.navState.id, on = !!d.navState.on;
+      var el = document.getElementById(id);
+      if (el) el.classList.toggle('on', on);
+    }
+  });
+
+  // 导航栏图标：手机二维码直接开页；其余通过 postMessage 让内层聊天页点对应按钮。
+  // 这样开关逻辑只有一份（在 index.html），电脑端/手机端用同一套。
+  function sendClick(btnId) {
+    var f = document.getElementById('frame');
+    if (f && f.contentWindow) f.contentWindow.postMessage({ navClick: btnId }, '*');
+  }
+  var np = document.getElementById('navPhone');
+  if (np) np.onclick = function () { switchTo('pair'); };   // 窗口内切换，不弹独立窗口（2026-11-24）
+  var nd = document.getElementById('navDesk');
+  if (nd) nd.onclick = function () { sendClick('deskSwitchBtn'); };
+  var ns = document.getElementById('navSound');
+  if (ns) ns.onclick = function () { sendClick('autoPlayBtn'); };
+
+  // 窗口控制：在 Electron 里走 IPC；在普通浏览器里就把按钮藏掉
+  var w = window.deskpetWin;
+  if (!w || !w.isElectron) {
+    document.getElementById('btnMin').style.display = 'none';
+    document.getElementById('btnClose').style.display = 'none';
+    document.getElementById('btnMini').style.display = 'none';
+  } else {
+    document.getElementById('btnMin').onclick = function () { w.minimize(); };
+    document.getElementById('btnClose').onclick = function () { w.close(); };
+    // 2026-12-07：房间窗 → 迷你窗。以前只能从托盘菜单进，等于让人先去右下角绕一圈。
+    document.getElementById('btnMini').onclick = function () {
+      if (w.enterMini) w.enterMini();
+      else if (w.showMini) w.showMini();
+    };
+  }
+
+  // 顶栏切页
+  document.querySelectorAll('#navbar .tab').forEach(function (t) {
+    t.onclick = function () { switchTo(t.dataset.page); };
+  });
+
+  // 支持 #memory / #diary 这种直达（调试、以及"从别处点进来"都用得上）
+  (function () {
+    var h = (location.hash || '').replace('#', '');
+    if (PAGES[h]) {
+      cur = '';
+      switchTo(h);
+    }
+  })();
+
+  // ── 设置抽屉（P3）：不再弹全屏模态，右滑一块，关掉就回到刚才那一页 ──
+  var drawer = document.getElementById('drawer');
+  var mask = document.getElementById('drawerMask');
+  var drawerFrame = document.getElementById('drawerFrame');
+  var drawerLoaded = false;
+
+  function openDrawer() {
+    if (!drawerLoaded) {
+      drawerFrame.src = '/index.html?embed=settings';
+      drawerLoaded = true;
+    }
+    drawer.classList.add('on');
+    mask.classList.add('on');
+  }
+  function closeDrawer() {
+    drawer.classList.remove('on');
+    mask.classList.remove('on');
+    // 设置里改了性别/长相，关抽屉后立刻让头像和小家跟上
+    if (typeof refreshFromSettings === 'function') refreshFromSettings();
+  }
+  document.getElementById('btnGear').onclick = openDrawer;
+  document.getElementById('drawerClose').onclick = closeDrawer;
+  mask.onclick = closeDrawer;
+
+  /* 头像是"一处换、处处跟"的：设置抽屉和聊天页是同一个 index.html 装进两个 iframe，
+     抽屉里存完资料只会重画它自己那份 DOM。这里做转发——谁改了，另一个立刻重读。
+     2026-12-07（主人：头像都换了，对话里还是旧的）。 */
+  window.addEventListener('message', function (e) {
+    var d = e && e.data;
+    if (!d || d.type !== 'deskpet:profile') return;
+    ['frame', 'drawerFrame'].forEach(function (id) {
+      var f = document.getElementById(id);
+      if (!f || !f.contentWindow) return;
+      try { f.contentWindow.postMessage({ type: 'deskpet:profile' }, '*'); } catch (err) {}
+      try {
+        if (typeof f.contentWindow.__deskpetReloadProfile === 'function') f.contentWindow.__deskpetReloadProfile();
+      } catch (err) {}
+    });
+    // 关抽屉时本来就会刷一次壳内的角色/名字，这里顺手也刷，别等下一次开抽屉
+    if (typeof refreshFromSettings === 'function') refreshFromSettings();
+  });
+
+  // ── 快捷键统一（P3） ──
+  // Ctrl/⌘ + ,   设置抽屉        Ctrl/⌘ + 1…6  切入口
+  // Esc          关抽屉（没有抽屉时什么都不做，别抢聊天页的 Esc）
+  var ORDER = ['chat', 'memory', 'diary', 'galaxy', 'timeline', 'chatlog', 'moments'];
+  function onShellKey(e) {
+    var mod = e.ctrlKey || e.metaKey;
+    if (mod && (e.key === ',' || e.key === '，')) {
+      e.preventDefault();
+      drawer.classList.contains('on') ? closeDrawer() : openDrawer();
+      return;
+    }
+    if (mod && /^[1-6]$/.test(e.key)) {
+      e.preventDefault();
+      switchTo(ORDER[Number(e.key) - 1]);
+      return;
+    }
+    if (e.key === 'Escape' && drawer.classList.contains('on')) {
+      e.preventDefault();
+      closeDrawer();
+    }
+  }
+  document.addEventListener('keydown', onShellKey);
+
+  // 页面是同一个源，能把聊天页自己那条顶栏藏掉——
+  // 不然壳里会出现两条"头像+名字+图标"，看着像套娃。
+  // 只藏重复的壳，免责声明（AI 提示）保留。
+  frame.addEventListener('load', function () {
+    try {
+      var doc = frame.contentDocument;
+      if (!doc) return;
+      var st = doc.createElement('style');
+      // 合并页面外壳（P3）：壳已经提供了标题栏/顶栏，内页别再叠一层
+      // - 聊天页：藏它自己的 topbar（头像+图标那一条）
+      // - 事件树：只藏"标题 + 说明"这句，**保留**视图切换/标签/搜索这些能用的控件
+      // - 星图/日记：不藏——那两块是作品本身（星系标题、日记封面），不是外壳
+      st.textContent =
+        '.topbar{display:none!important}' +
+        '.shell-merged header h1{display:none!important}' +
+        '.shell-merged header .sub{display:none!important}' +
+        '.shell-merged header{padding-top:10px!important}';
+      doc.head.appendChild(st);
+      // 快捷键要能在内页里用：焦点在 iframe 时 keydown 不会冒泡到壳
+      try { doc.addEventListener('keydown', onShellKey); } catch (e2) {}
+      if ((frame.getAttribute('src') || '').indexOf('timeline') >= 0) {
+        doc.body.classList.add('shell-merged');
+      }
+    } catch (e) {}
+  });
+
+  // 顶栏右上那盏灯：后端在不在
+  function health() {
+    return fetch('/api/health', { cache: 'no-store' }).then(function (r) { return r.json(); });
+  }
+  function paintAlive(ok, d) {
+    var pill = document.getElementById('alivePill');
+    pill.textContent = ok ? '它在跑' : '没连上';
+    pill.classList.toggle('off', !ok);
+  }
+
+  // 右边栏那三行数字：事件/日记/对话，各自走自己最靠谱的接口
+  function stats() {
+    return Promise.all([
+      fetch('/api/memory/galaxy', { cache: 'no-store' }).then(function (r) { return r.json(); }).catch(function () { return null; }),
+      fetch('/api/memory/diary/index', { cache: 'no-store' }).then(function (r) { return r.json(); }).catch(function () { return null; }),
+      fetch('/api/health', { cache: 'no-store' }).then(function (r) { return r.json(); }).catch(function () { return null; })
+    ]).then(function (res) {
+      var g = res[0] || {}, idx = res[1] || {}, h = res[2] || {};
+      var ev = (g.events || []).length;
+      var di = (idx.items || idx.days || []).length;
+      var ms = ((h.counts || {}).messages) || 0;
+      document.getElementById('sEvents').textContent = ev + ' 件';
+      document.getElementById('sDiary').textContent = di + ' 篇';
+      document.getElementById('sMsgs').textContent = ms ? ms + ' 条' : '—';
+    });
+  }
+
+  // 形象：跟着当前情绪走（和后端 botAvatarPath 同一套命名）
+  var FACE = { happy: 'happy', calm: 'calm', tired: 'tired', think: 'think' };
+  var lastEmotion = '';
+
+  // ── 本地素材包（2026-12-03）：只在本机用用户自己的素材，不联网、不内置 ──
+  var PETPACK = null;          // /api/petpack 的 active
+  var PACK_STATES = {};        // 状态名 -> 素材 URL
+  var PACK_ANIMS = {};         // 动作 id -> 素材 URL（巡游要单独取“跑/走/漂浮”）
+  var PACK_META = {};          // 动作 id -> {name, category}（换姿势时读中文名，不换角色）
+  var PACK_FAMILY = {};        // 家族名 -> [素材 URL]（同一段动作的 _v0/_v1/_v2 变体）
+  var PACK_URL_FAMILY = {};    // 素材 URL -> 家族名
+  var PACK_LAST_VARIANT = {};  // "状态@家族" -> 上次播的那条，免得连着两次一样
+  var PACK_LIST = [];          // /api/petpack/list 的已保存形象包
+  var PACK_SWITCHING = false;
+  var PACK_LOADED = false;
+  var PACK_PLAYING = '';
+  // 2026-12-12：点击互动。一次只播一段，播完回到原来的常驻状态（work/read/idle），
+  // 不一律回 idle；后台 6 秒轮询在 one-shot 期间只更新事件、不抢动画。
+  var PACK_ONESHOT = false;
+  var PACK_RETURN_STATE = 'idle';
+  var PACK_BASE_STATE = 'idle';
+  var PACK_ONESHOT_TAG = '';
+  var PACK_PENDING_STATE = null;   // 正在播的动作没完，先把下一个状态排队，别一刀切掉
+  var PACK_HAS_MOTION = false;
+  var PACK_BINDINGS = {};
+  var PET_HIT_TIMER = null;
+  var PACK_BIND_KEYS = ['head', 'body', 'tail', 'dbl'];
+  var PACK_BIND_LABELS = { head: '点头', body: '点身体', tail: '点脚部', dbl: '双击' };
+  // 大肥鱼开箱即用的默认映射；用户保存过 state_bindings 就按用户的来。
+  var PACK_DEFAULT_BINDINGS = {
+    dafeiyu: { head: 'state:shy', body: 'state:wave', tail: 'state:poke', dbl: 'state:happy' }
+  };
+  var PACK_LOOP = {
+    idle: 1, calm: 1, listen: 1, chat: 1, bubble: 1, think: 1,
+    work: 1, write: 1, desk: 1, read: 1, web: 1, phone: 1, tv: 1,
+    bored: 1, travel: 1, sleep: 1, tired: 1, low: 1, sad: 1
+  };
+  var ACTION_STATE = {
+    idle: 'idle', calm: 'calm', listen: 'listen', bubble: 'bubble', chat: 'chat',
+    think: 'think', work: 'work', desk: 'desk', sleep: 'sleep', wake: 'wake',
+    read: 'read', write: 'write', web: 'web', phone: 'phone', tv: 'tv',
+    game: 'game', bored: 'bored', travel: 'travel', stretch: 'stretch',
+    greet: 'greet', wave: 'wave', happy: 'happy', excited: 'excited', laugh: 'laugh',
+    shy: 'shy', surprised: 'surprised', angry: 'angry', sad: 'sad',
+    drag: 'drag', drop: 'drop', eat: 'eat', food: 'food', pet: 'pet', music: 'music',
+    magic: 'magic', festival: 'festival', poke: 'poke', celebrate: 'celebrate'
+  };
+  function packActive() { return !!(PETPACK && PETPACK.active && PACK_STATES && Object.keys(PACK_STATES).length); }
+  function packCover() { return packActive() && PETPACK.cover_url ? PETPACK.cover_url : ''; }
+  function packStateFor(a) {
+    if (!a) return 'idle';
+    var raw = String(a.state || a.id || a.anim || a.anim_name || a.asset || 'idle');
+    return ACTION_STATE[raw] || (PACK_STATES[raw] ? raw : 'idle');
+  }
+  function packIsDafeiyu() { return !!(PETPACK && PETPACK.id === 'dafeiyu'); }
+  function packBindingsKey(id) { return 'deskpet.bindings.v1.' + (id || 'none'); }
+  function packBindingRaw(slot) {
+    var b = PACK_BINDINGS || {};
+    if (Object.prototype.hasOwnProperty.call(b, slot)) return String(b[slot] == null ? '' : b[slot]);
+    var d = PACK_DEFAULT_BINDINGS[(PETPACK && PETPACK.id) || ''] || {};
+    return d[slot] ? String(d[slot]) : '';
+  }
+  function packAnimItemByFile(file) {
+    var items = (PETPACK && PETPACK.animation_items) || [];
+    for (var i = 0; i < items.length; i++) {
+      if (items[i] && String(items[i].file || '') === String(file || '')) return items[i];
+    }
+    return null;
+  }
+  function packBindingLabel(raw) {
+    if (!raw) return '';
+    if (raw.indexOf('state:') === 0) {
+      var st = raw.slice(6);
+      var labels = (PETPACK && PETPACK.state_labels) || {};
+      var cn = { shy: '害羞', wave: '挥手', poke: '被戳', happy: '开心', read: '阅读', work: '工作' };
+      return labels[st] || cn[st] || st;
+    }
+    var id = raw.indexOf('anim:') === 0 ? raw.slice(5) : '';
+    if (id) return ((PACK_META || {})[id] && PACK_META[id].name) || id;
+    var file = raw.indexOf('file:') === 0 ? raw.slice(5) : raw;
+    var it = packAnimItemByFile(file);
+    return (it && (it.name || it.file)) || String(file).split('/').pop() || '';
+  }
+  function packResolveBinding(slot) {
+    var raw = packBindingRaw(slot);
+    if (!raw) return null;
+    if (raw.indexOf('state:') === 0) {
+      var st = raw.slice(6);
+      var su = PACK_STATES[st] || '';
+      // 交互动作不允许回落到 idle 假装有反馈；没这段就 no-op。
+      if (!su || su === PACK_STATES.idle) return null;
+      return { url: su, state: st, label: packBindingLabel(raw) };
+    }
+    if (raw.indexOf('anim:') === 0) {
+      var id = raw.slice(5);
+      var au = PACK_ANIMS[id] || '';
+      if (!au) return null;
+      return { url: au, id: id, label: packBindingLabel(raw) };
+    }
+    var file = raw.indexOf('file:') === 0 ? raw.slice(5) : raw;
+    var it = packAnimItemByFile(file);
+    if (it && it.url) return { url: it.url, file: it.file, label: packBindingLabel('file:' + it.file) };
+    var legacy = PACK_ANIMS[raw] || '';
+    if (legacy) return { url: legacy, id: raw, label: packBindingLabel('anim:' + raw) };
+    return null;
+  }
+  function packHasAnyHit() {
+    if (!packActive() || !PACK_HAS_MOTION) return false;
+    for (var i = 0; i < PACK_BIND_KEYS.length; i++) {
+      if (packResolveBinding(PACK_BIND_KEYS[i])) return true;
+    }
+    return false;
+  }
+  function packClickMode() {
+    // 大肥鱼默认就进点击模式；别的形象只有用户明确保存过绑定时才接管点击，
+    // 没绑过的包继续走原来的“点一下挥手”，不改变它们的行为。
+    if (!packActive() || !PACK_HAS_MOTION) return false;
+    return packIsDafeiyu() || Object.keys(PACK_BINDINGS || {}).length > 0;
+  }
+  function updatePackHits() {
+    var box = document.getElementById('petHits');
+    if (!box) return;
+    var any = packHasAnyHit();
+    box.classList.toggle('on', any);
+    var hits = box.querySelectorAll('.pet-hit');
+    [].forEach.call(hits, function (el) {
+      var slot = el.getAttribute('data-hit');
+      var b = packResolveBinding(slot);
+      el.style.display = b ? '' : 'none';
+      el.title = b ? ((slot === 'head' ? '摸摸头' : slot === 'body' ? '戳一下' : '点点脚') + '：' + b.label) : '';
+    });
+  }
+
+  function prefs() {
+    return fetch('/api/settings', { cache: 'no-store' }).then(function (r) { return r.json(); })
+      .then(function (d) { return (d && d.values) || {}; });
+  }
+
+  function facePath(gender, look, expr) {
+    // 素材包启用时，主窗口头像统一用包的封面（大肥鱼只放一张图也够）；
+    // 没启用才走系统自带的四表情。
+    if (packCover()) return packCover();
+    var g = gender === 'female' ? '-f' : '';
+    var stem = '/icons/avatar-bot' + g;
+    // 形象二/三的四套表情差分已补齐（2026-11-23），文件名形如 avatar-bot-2-calm.png
+    if (look && look !== '1') stem += '-' + look;
+    if (expr && FACE[expr]) stem += '-' + FACE[expr];
+    return stem + '.png';
+  }
+
+  var PREF_CACHE = 'deskpet_prefs_cache';   // 和 index.html 同一把钥匙（同源）
+  function readPrefsCache() {
+    try { return JSON.parse(localStorage.getItem(PREF_CACHE) || 'null') || {}; } catch (e) { return {}; }
+  }
+  // 首帧就用上次的设置：否则壳先按"男生"画一遍，等接口回来再换，用户看到的就是头像蹦来蹦去
+  var pv = readPrefsCache();
+  // 性别只有这一个来源：/api/settings 的 values.pet.gender。
+  // 之前 wave 另开一个 loadGender() 读 d.pet.gender（不存在的字段）→ 恒为空 → 女生也当成男生，
+  // 于是女生双击头像播的是男生拍手。现在所有地方统一读 pv。
+  function currentGender() { return pv && pv['pet.gender'] === 'female' ? 'female' : 'male'; }
+  (function paintGenderText() {
+    var gt = document.getElementById('genderText');
+    if (gt) gt.textContent = (currentGender() === 'female' ? '女生' : '男生');
+  })();
+  // ── 状态机：当前行为 + 详细日志 + 内心嘀咕（替代原来的 3D 家场景）──
+  // 详细日志模板：姿势 + 在干嘛 + 看了什么 + 念头。行为 id 对应后端 action。
+  var ACT_LOG = {
+    web: [
+      "坐着托腮，在资讯站刷帖子，停在一条养猫的下面，想了想「这个好像挺适合她」。",
+      "趴在桌前翻网页，划到一篇讲老电影的影评，多看了两遍。"
+    ],
+    phone: [
+      "趴着划手机，刷到一段美食视频，多看了两遍。",
+      "蜷着拿手机，手指上下划，嘴角动了一下。"
+    ],
+    tv: [
+      "蜷在沙发角盯着电视，广告插进来也没换台，有点发呆。",
+      "坐着看电视，剧情到要紧处，身体往前凑了凑。"
+    ],
+    game: [
+      "坐着肩膀绷紧，盯着屏幕，刚过一关，松了口气。",
+      "握着手机打游戏，眉头皱着，又开了一局。"
+    ],
+    travel: [
+      "半天出门了，坐车去湖边，沿湖走了一整圈。",
+      "在外面待了大半天，找了个长椅坐着歇了会儿。"
+    ],
+    sleep: [
+      "侧躺着，被子拉到下巴，呼吸很慢。",
+      "蜷在被子里，已经睡沉了。"
+    ],
+    chat: [
+      "拿着手机盯着对话框，等你回。",
+      "坐在电脑前，刚说完话，还在等下一句。"
+    ],
+    desk: ["刚聊完，还坐在桌前，没立刻走开。"],
+    bubble: ["正在跟你说话，一句接一句。"],
+    read: ["靠着翻书，看到一段，停下来想了想。"],
+    write: ["对着屏幕整理今天的事，敲了几行又删掉。"],
+    bored: ["坐着发呆，视线落在窗外，半天没动。"],
+    idle: ["安静待着，偶尔眨眨眼。"]
+  };
+  var ACT_ICON = {
+    web: "🌐", phone: "📱", tv: "📺", game: "🎮", travel: "🚶",
+    sleep: "😴", chat: "💬", desk: "🪑", bubble: "💬", read: "📖",
+    write: "✍️", bored: "😶", idle: "·"
+  };
+  // 内心嘀咕（本地兜底；聊天类在它出错/对方情绪激烈时才由后端生成 inner）。
+  // 只显示，不进回复、不朗读。每个行为一句固定的心里话，保证第三层不空、也不串行为。
+  var ACT_WHISPER = {
+    web: "（这页写得挺绕的，我再看看）",
+    phone: "（又划走了，其实也没看进去多少）",
+    tv: "（这剧情有点意思，先往下看看）",
+    game: "（就差一点，再开一局肯定过）",
+    travel: "（出来走走确实比憋着舒服）",
+    sleep: "（困了…先不想别的了）",
+    read: "（这段看得有点上头，记一下）",
+    write: "（今天写下来才踏实一点）",
+    bored: "（有点空，也不知道在等什么）",
+    desk: "（刚聊完，脑子还没从刚才的话里出来）",
+    idle: "（就这么待着，也挺好）"
+  };
+  var WHISPERS = [
+    "（心里嘀咕：这话什么意思？也不说清楚…）",
+    "（嗯？是我理解错了吗…）",
+    "（这个梗我好像没接住，先记下来）",
+    "（嘴上应着，其实没太懂）"
+  ];
+  var WHISPER_CHAT = { bubble: 1, chat: 1, desk: 1 };
+  var lastActId = "", logIdx = 0;
+  var actCur = null;   // 后端 /api/activity 的当前行为
+  var actToday = [];   // 今日行为日志（升序），按当前行为 id 匹配同类型记录
+  var lastAct = null;
+
+  function pickLog(id) {
+    var arr = ACT_LOG[id] || ACT_LOG.idle;
+    if (id !== lastActId) { logIdx = 0; lastActId = id; }
+    var line = arr[logIdx % arr.length];
+    logIdx += 1;
+    return line;
+  }
+
+  // 按当前行为 id 找后端同 kind 的最新一条记录（避免串到上一个行为的日志）
+  function matchRec(id) {
+    if (!actToday || !actToday.length) return null;
+    for (var i = actToday.length - 1; i >= 0; i--) {
+      if (actToday[i].kind === id) return actToday[i];
+    }
+    return null;
+  }
+
+  function renderStatus(a) {
+    // 巡游时右栏改为显示“出来溜达”，轮询回来的活动先记下，等回卡片再还原。
+    if (ROAM && ROAM.active) {
+      if (a) lastAct = a;
+      return;
+    }
+    if (a) lastAct = a;
+    a = lastAct || {};
+    var id = a.id || "idle";
+    var name = a.name || "待机";
+    var nameEl = document.getElementById('actName');
+    if (nameEl) nameEl.textContent = name;
+    var ico = document.getElementById('actIcon');
+    if (ico) ico.textContent = ACT_ICON[id] || "·";
+    // 第二层：详细日志。后端有同类型真实记录就用（姿势+在干嘛+看了什么），没有再退回本地模板
+    var log = document.getElementById('actLog');
+    if (log) {
+      var rec = matchRec(id);
+      var line = "";
+      if (rec && rec.detail) {
+        var parts = [];
+        if (rec.title && rec.detail.indexOf(rec.title) < 0) parts.push(rec.title);
+        parts.push(rec.detail);
+        line = parts.join("，").replace(/。+$/, "");
+        if (rec.feeling && rec.source !== "inner") line += "。" + rec.feeling.replace(/。+$/, "");
+      }
+      if (!line) line = pickLog(id);
+      log.innerHTML = '<div class="log-item">' + line + '</div>';
+    }
+    // 第三层：内心嘀咕。2026-11-29：不是每轮都生成（只在它出错、或对方情绪激烈时才生成）。
+    // 没生成 inner 时，用当前这个行为自己那句观感兜着——必须取与行为同 kind 的记录，
+    // 不能拿 actCur（后端 current 和主行为可能不是同一条，会串成"看电视"配玩手机的话）。
+    var wh = document.getElementById('whisper');
+    if (!wh) return;
+    var innerRec = null;
+    for (var j = actToday.length - 1; j >= 0; j--) {
+      if (actToday[j].source === "inner" && actToday[j].feeling) { innerRec = actToday[j]; break; }
+    }
+    var recNow = matchRec(id);
+    var curFeeling = (recNow && recNow.feeling) ? recNow.feeling : "";
+    if (innerRec && innerRec.kind === id) {
+      wh.hidden = false;
+      wh.textContent = innerRec.feeling;
+    } else if (curFeeling) {
+      wh.hidden = false;
+      wh.textContent = curFeeling;
+    } else if (ACT_WHISPER[id]) {
+      wh.hidden = false;
+      wh.textContent = ACT_WHISPER[id];
+    } else if (WHISPER_CHAT[id] && Math.random() < 0.5) {
+      wh.hidden = false;
+      wh.textContent = WHISPERS[Math.floor(Math.random() * WHISPERS.length)];
+    } else {
+      wh.hidden = true;
+    }
+  }
+
+  function renderTrail() {
+    var list = document.getElementById('trailList');
+    if (!list) return;
+    var seen = {}, items = [];
+    for (var i = actToday.length - 1; i >= 0 && items.length < 4; i--) {
+      var it = actToday[i];
+      if (!it) continue;
+      var key = it.kind || it.label || it.title;
+      if (seen[key]) continue;
+      seen[key] = 1;
+      items.push(it);
+    }
+    list.innerHTML = '';
+    if (!items.length) {
+      var empty = document.createElement('div');
+      empty.className = 'trail-empty';
+      empty.textContent = '还没什么动静';
+      list.appendChild(empty);
+      return;
+    }
+    items.forEach(function (it) {
+      var row = document.createElement('div');
+      row.className = 'trail-item';
+      var ico = document.createElement('span');
+      ico.className = 'trail-ico';
+      ico.textContent = it.icon || ACT_ICON[it.kind] || '·';
+      var title = document.createElement('span');
+      title.className = 'trail-title';
+      title.textContent = it.title || it.detail || it.label || it.kind || '';
+      if (it.detail || it.title) title.title = it.detail || it.title;
+      var time = document.createElement('span');
+      time.className = 'trail-time';
+      var ts = Number(it.time || it.created_at || 0);
+      if (ts) {
+        var d = new Date(ts);
+        time.textContent = String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0');
+      }
+      row.appendChild(ico); row.appendChild(title); row.appendChild(time);
+      list.appendChild(row);
+    });
+  }
+
+  function loadActivity() {
+    fetch('/api/activity', { cache: 'no-store' })
+      .then(function (r) { return r.json(); })
+      .then(function (d) {
+        actCur = (d && d.current) || null;
+        actToday = (d && d.today) || [];
+        renderStatus();
+        renderTrail();
+      })
+      .catch(function () {});
+  }
+  // 性别一致性检测：扫本栏所有立绘/头像 img，凡是性别和设置不符的，纠正过来。
+  // 女生绝不该出现男生图（反之亦然）——缺素材就跳过，绝不拿异性图顶替。
+  function auditGenderAssets() {
+    var female = currentGender() === 'female';
+    var imgs = document.querySelectorAll('#side img');
+    for (var i = 0; i < imgs.length; i++) {
+      var im = imgs[i], s = im.getAttribute('src') || '';
+      if (s.indexOf('avatar-bot') < 0) continue;
+      var isFemale = s.indexOf('avatar-bot-f') >= 0;
+      if (isFemale === female) continue;               // 本来就对
+      // 性别不符：换成同表情的对应性别图；缺就退回主图，仍按当前性别
+      var m = s.match(/avatar-bot(?:-f)?(-[^.]+)?\.png/);
+      var suffix = m && m[1] ? m[1] : '';
+      var fixed = '/icons/avatar-bot' + (female ? '-f' : '') + suffix + '.png';
+      var probe = new Image();
+      probe.onload = function (url, el) { return function () { el.src = url + '?fix=' + Date.now(); }; }(fixed, im);
+      probe.onerror = function (url, el) { return function () {
+        var main = '/icons/avatar-bot' + (female ? '-f' : '') + '.png';
+        var p2 = new Image();
+        p2.onload = function () { el.src = main + '?fix=' + Date.now(); };
+      }(fixed, im); };
+      probe.src = fixed;
+    }
+  }
+  function refreshFromSettings(){
+    return prefs().then(function (v) {
+      pv = v || {};
+      try { localStorage.setItem(PREF_CACHE, JSON.stringify(pv)); } catch (e) {}
+      var gt = document.getElementById('genderText');
+      if (gt) gt.textContent = (currentGender() === 'female' ? '女生' : '男生');
+      lastEmotion = '';
+      paintFace('');
+      auditGenderAssets();
+      return loadPetPack();
+    }).catch(function () {});
+  }
+  paintFace('');          // 有缓存就先出图，接口回来再校正一次（不闪、不空窗）
+  refreshFromSettings();
+  loadPetPack().then(loadPackList);
+
+  // 从设置里切了性别、回到这个壳时自动刷新（内层 iframe 改设置，外层不知道，靠回到焦点时重读）
+  window.addEventListener('focus', function () { refreshFromSettings(); });
+
+  function paintFace(emotion, keepChip) {
+    var next = emotion || '';
+    // 去掉"同表情直接 return"：用户反复点同一个按钮也要有反馈（重新加载一次）
+    lastEmotion = next;
+    var img = document.getElementById('face');
+    var src = facePath(pv['pet.gender'], pv['pet.look'], next);
+    // 直接换源（不留 140ms 空窗，用户点了就要立刻看见）；加载失败退回当前形象自己的主图。
+    // 不退化到形象1的表情图——那样人物形象跟用户选的对不上（2026-11-23）。
+    img.onerror = function () {
+      img.onerror = null;
+      img.src = facePath(pv['pet.gender'], pv['pet.look'], '') + '?t=' + Date.now();
+    };
+    img.src = src + (String(src).indexOf('?') < 0 ? '?t=' + Date.now() : '');
+    document.querySelectorAll('#chips .chip').forEach(function (c) {
+      c.classList.toggle('on', c.dataset.e === next);
+    });
+  }
+
+  // 素材包：读当前启用包，更新封面/按钮，并把当前动作重新播一遍
+  function updatePackUI() {
+    var badge = document.getElementById('packBadge');
+    var reset = document.getElementById('petpackReset');
+    var useName = document.getElementById('packUseName');
+    var packText = document.getElementById('packNameText');
+    var active = packActive();
+    var who = document.getElementById('whoName');
+    var petName = (window.PET && window.PET.name) || (who && who.textContent.trim()) || '小桌';
+    if (badge) {
+      badge.hidden = false;
+      if (useName) useName.textContent = petName;
+      if (packText) packText.textContent = active
+        ? ('形象包：' + (PETPACK.name || PETPACK.id || '本地形象'))
+        : '形象包：系统自带';
+    }
+    if (reset) reset.hidden = !active;
+    var btn = document.getElementById('petpackBtn');
+    if (btn) btn.textContent = active ? '导入新形象' : '导入形象';
+    renderPackList();
+  }
+
+  function packTip(text, kind) {
+    var el = document.getElementById('packTip');
+    if (!el) return;
+    el.textContent = text || '';
+    el.classList.remove('bad', 'ok');
+    if (kind) el.classList.add(kind);
+  }
+  function packCoverMark(p) {
+    return String((p && (p.name || p.id)) || '?').slice(0, 1);
+  }
+  function renderPackList() {
+    var box = document.getElementById('packList');
+    if (!box) return;
+    box.innerHTML = '';
+    var currentId = packActive() ? (PETPACK.id || '') : 'system';
+    function makeRow(id, name, coverUrl, on, canDelete) {
+      var b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'pack-row' + (on ? ' on' : '');
+      b.dataset.packId = id;
+      b.title = on ? ('正在用：' + name) : ('切换到：' + name);
+      var cover;
+      if (coverUrl) {
+        cover = document.createElement('img');
+        cover.className = 'pack-cover';
+        cover.alt = '';
+        cover.src = coverUrl;
+      } else {
+        cover = document.createElement('span');
+        cover.className = 'pack-cover';
+        cover.textContent = packCoverMark({ name: name });
+      }
+      var nm = document.createElement('span');
+      nm.className = 'pack-name';
+      nm.textContent = name;
+      var st = document.createElement('span');
+      st.className = 'pack-state';
+      st.textContent = on ? '正在用' : '切换';
+      b.appendChild(cover); b.appendChild(nm); b.appendChild(st);
+      // 2026-12-07 主人要：每个形象后面放一个文件夹，点开就是它全部动作，能删能加。
+      if (canDelete) {
+        var mgr = document.createElement('span');
+        mgr.className = 'pack-mgr';
+        mgr.textContent = '📁';
+        mgr.title = '管理这个形象的动作（看全部、删掉不要的、加新的）';
+        mgr.addEventListener('click', function (ev) {
+          ev.stopPropagation();
+          ev.preventDefault();
+          openAnimManager(id, name);
+        });
+        b.appendChild(mgr);
+      }
+      // 形象库里能删（2026-12-05 主人要）。系统形象不给删。
+      if (canDelete) {
+        var del = document.createElement('span');
+        del.className = 'pack-del';
+        del.textContent = '×';
+        del.title = '从库里删掉这个形象（文件一起删）';
+        del.addEventListener('click', function (ev) {
+          ev.stopPropagation();
+          ev.preventDefault();
+          if (!confirm('从库里删掉「' + name + '」？\n文件会一起删掉，删了要重新导入才能用。')) return;
+          del.textContent = '…';
+          fetch('/api/petpack/' + encodeURIComponent(id), { method: 'DELETE' })
+            .then(function (r) { return r.json().then(function (d) { return { ok: r.ok, d: d }; }); })
+            .then(function (res) {
+              if (!res.ok || !(res.d && res.d.ok)) throw new Error((res.d && res.d.detail) || '删除失败');
+              packTip('已删掉「' + name + '」', true);
+              return loadPetPack().then(loadPackList);
+            })
+            .catch(function (e) { del.textContent = '×'; packTip(e.message || '删除失败'); });
+        });
+        b.appendChild(del);
+      }
+      b.addEventListener('click', function () {
+        if (!on) switchPack(id);
+      });
+      box.appendChild(b);
+    }
+    makeRow('system', '小桌（系统形象）', '', currentId === 'system', false);
+    for (var i = 0; i < PACK_LIST.length; i++) {
+      var p = PACK_LIST[i] || {};
+      makeRow(String(p.id || ''), String(p.name || p.id || '本地形象'), p.cover_url || '', currentId === String(p.id || ''), true);
+    }
+    if (!PACK_LIST.length) {
+      var empty = document.createElement('div');
+      empty.className = 'fm-tip';
+      empty.textContent = '还没有保存的形象，点下面导入。';
+      box.appendChild(empty);
+    }
+    packTip(packActive() ? ('现在用：' + (PETPACK.name || PETPACK.id)) : '现在用：系统形象');
+  }
+  function switchPack(id) {
+    if (PACK_SWITCHING) return;
+    PACK_SWITCHING = true;
+    packTip(id === 'system' ? '正在切回系统形象…' : '正在切换形象…');
+    var rows = document.querySelectorAll('#packList .pack-row');
+    [].forEach.call(rows, function (r) { r.disabled = true; });
+    fetch('/api/petpack/activate', {
+      method: 'POST', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ id: id })
+    }).then(function (r) { return r.json().then(function (d) { return { ok: r.ok, d: d }; }); })
+      .then(function (res) {
+        if (!res.ok || !(res.d && res.d.ok)) throw new Error((res.d && res.d.detail) || '切换失败');
+        return loadPetPack();
+      }).then(function () {
+        PACK_SWITCHING = false;
+        packTip(id === 'system' ? '已切回系统形象，已导入的形象还在库里。' : '已切换，形象库会一直保留。', 'ok');
+        setTimeout(function () { packTip(''); }, 1800);
+      }).catch(function (e) {
+        PACK_SWITCHING = false;
+        [].forEach.call(document.querySelectorAll('#packList .pack-row'), function (r) { r.disabled = false; });
+        packTip((e && e.message) || '切换失败，再试一次。', 'bad');
+      });
+  }
+
+  // 名字：只改 bot_nickname，聊天、日记、头像旁的名字都从这一个字段来。
+  // 素材包名（大肥鱼）是包名，不是宠物名；用户想叫它大肥鱼时在这里改。
+  function fillPetNameInput() {
+    var inp = document.getElementById('petDisplayName');
+    if (!inp) return;
+    inp.value = (window.PET && window.PET.name) || '小桌';
+  }
+  function petNameTip(text, kind) {
+    var tip = document.getElementById('petNameTip');
+    if (!tip) return;
+    tip.textContent = text || '名字会同步到聊天和日记';
+    tip.classList.remove('bad', 'ok');
+    if (kind) tip.classList.add(kind);
+  }
+  function applyPetName(name) {
+    name = String(name || '').trim().slice(0, 12) || '小桌';
+    var oldName = (window.PET && window.PET.name) || '';
+    if (window.PET) window.PET.name = name;
+    document.querySelectorAll('[data-petname]').forEach(function (el) { el.textContent = name; });
+    document.querySelectorAll('[data-petname-short]').forEach(function (el) { el.textContent = name.slice(-1); });
+    document.querySelectorAll('[data-petsuffix]').forEach(function (el) { el.textContent = name + el.dataset.petsuffix; });
+    document.querySelectorAll('[data-petseal]').forEach(function (el) { el.innerHTML = name + '<br>手记'; });
+    if (oldName && document.title === oldName) document.title = name;
+    else if (oldName && document.title.indexOf(oldName) === 0) document.title = name + document.title.slice(oldName.length);
+    updatePackUI();
+    document.dispatchEvent(new CustomEvent('petid'));
+  }
+  function savePetName() {
+    var inp = document.getElementById('petDisplayName');
+    var btn = document.getElementById('petNameSave');
+    if (!inp) return;
+    var name = (inp.value || '').trim().slice(0, 12);
+    if (!name) {
+      petNameTip('名字不能空；留空也不会保存。', 'bad');
+      inp.focus();
+      return;
+    }
+    if (btn) btn.disabled = true;
+    petNameTip('保存中…');
+    fetch('/api/settings/profile', {
+      method: 'POST', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ bot_nickname: name })
+    }).then(function (r) { return r.json().then(function (d) { return { ok: r.ok, d: d }; }); })
+      .then(function (res) {
+        if (!res.ok || !(res.d && res.d.ok)) throw new Error((res.d && res.d.error) || '保存失败');
+        applyPetName(name);
+        petNameTip('已保存：' + name, 'ok');
+        if (btn) btn.disabled = false;
+        setTimeout(closeFaceMenu, 700);
+      })
+      .catch(function (e) {
+        petNameTip((e && e.message) || '保存失败，再试一次。', 'bad');
+        if (btn) btn.disabled = false;
+      });
+  }
+
+  function closeFaceMenu() {
+    var menu = document.getElementById('faceMenu');
+    var btn = document.getElementById('faceMenuBtn');
+    if (menu) menu.hidden = true;
+    if (btn) btn.setAttribute('aria-expanded', 'false');
+  }
+  function loadPetPack() {
+    return fetch('/api/petpack', { cache: 'no-store' }).then(function (r) { return r.json(); })
+      .then(function (d) {
+        PETPACK = (d && d.active) || null;
+        PACK_STATES = (PETPACK && PETPACK.state_urls) || {};
+        PACK_ANIMS = {};
+        PACK_META = {};
+        // 点击绑定：先读本机保存，没有再读 manifest 的 state_bindings。
+        // 不能写 manifest.states —— 后端 _rebuild_states 会重算并覆盖。
+        PACK_BINDINGS = {};
+        try {
+          var saved = JSON.parse(localStorage.getItem(packBindingsKey(PETPACK && PETPACK.id)) || 'null');
+          if (saved && saved.v === 1 && saved.bindings && typeof saved.bindings === 'object') {
+            PACK_BINDINGS = saved.bindings;
+          } else if (PETPACK && PETPACK.state_bindings && typeof PETPACK.state_bindings === 'object') {
+            PACK_BINDINGS = PETPACK.state_bindings;
+          }
+        } catch (e) {}
+        PACK_ONESHOT = false;
+        PACK_RETURN_STATE = 'idle';
+        PACK_BASE_STATE = 'idle';
+        PACK_ONESHOT_TAG = '';
+        var rawItems = ((PETPACK && PETPACK.animation_items) || []);
+        var hasMoving = rawItems.some(function (a) { return a && a.url && !packStillAsset(a); });
+        PACK_HAS_MOTION = hasMoving;
+        rawItems.forEach(function (a) {
+          if (a && a.id && a.url) {
+            if (hasMoving && packStillAsset(a)) return;  // 有动作就只播动作
+            PACK_ANIMS[a.id] = a.url;
+            PACK_META[a.id] = { name: a.name || a.id, category: a.category || '' };
+          }
+        });
+        buildPackFamilies();
+        window.__packDiag = {
+          states: Object.keys(PACK_STATES || {}).length,
+          fams: Object.keys(PACK_FAMILY || {}).length,
+          anims: Object.keys(PACK_ANIMS || {}).length
+        };
+        PACK_LOADED = true;
+        // 2026-12-08（主人：怎么忽大忽小）：同一个形象重读（比如删完动作刷新）不要重新量、重新定框，
+        // 只有真的换了形象才清缓存，否则每刷一次就可能按另一个动作帧量出不同大小。
+        if (!PET_FIT || PET_FIT.pack !== ((PETPACK && PETPACK.id) || '')) {
+          PET_FIT = null;
+          PET_FIT_PACK = '';
+        }
+        updatePackUI();
+        updatePackHits();
+        if (packActive()) {
+          paintFace(lastEmotion || '');
+          if (lastAct) applyAction(lastAct);
+        } else {
+          resetPetLayout();
+          stopFrames();
+          updatePackHits();
+          paintFace(lastEmotion || '');
+        }
+      }).catch(function (e) { PACK_LOADED = true; window.__packErr = String((e && e.message) || e); });
+  }
+
+  // 2026-12-07（主人导了"小煤球"）：包里有 30 多段动作，画面却只有跳一跳。
+  // 两个原因叠在一起：
+  //   ① 自动扫的包把 states 全兜底到第一段（bounce_v0），后端说 idle 就永远是它；
+  //   ② animation_items 每段只有 id/name/category，没有 state，前端只认 state_urls，
+  //      于是"同组动作的多个版本"（_v0/_v1/_v2）从来没机会播。
+  // 这里把同一段动作的几个版本归成一个家族：进状态时随机换一条；
+  // 如果 states 退化成同一个文件，就按家族名（idle/bounce/fear…）重建状态。
+  var PACK_STATE_KEYS = [
+    ['idle',  ['idle', 'breath', 'stand', 'loop', '待机', '呼吸']],
+    ['happy', ['happy', 'joy', 'celebrat', 'bounce', 'jump', 'hop', 'laugh', '开心', '笑', '跳', '蹦']],
+    ['sad',   ['sad', 'cry', 'fear', 'tear', 'low', '难过', '哭', '怕', '委屈']],
+    ['angry', ['angry', 'rage', 'mad', '生气', '怒']],
+    ['think', ['think', 'ponder', '思考', '想']],
+    ['chat',  ['talk', 'chat', 'speak', '说话', '聊天']],
+    ['sleep', ['sleep', 'nap', 'doze', '睡', '困']],
+    ['greet', ['wave', 'hello', 'hi', '招手', '打招呼']],
+    ['eat',   ['eat', 'food', '吃', '零食']],
+    ['tired', ['yawn', 'tired', 'stretch', '哈欠', '累', '伸懒腰']],
+    ['excited', ['pop', 'excited', '兴奋', '弹跳']],
+    ['bored', ['roll', 'bored', '发呆', '打滚']],
+    ['surprised', ['shake', 'surprised', '惊', '抖']],
+    ['drag',  ['drag', 'grab', '拖', '抓']]
+  ];
+  function packFamilyOf(id) { return String(id || '').replace(/[_-]v\d+$/i, ''); }
+  // 2026-12-07：静态图（封面/头像）不能混进动作轮播，否则会在图片和动作之间来回闪。
+  function packStillAsset(a) {
+    if (!a) return true;
+    if (String(a.type || '').toLowerCase() === 'image') return true;
+    var ext = String(a.url || a.file || '').split(/[?#]/)[0].split('.').pop().toLowerCase();
+    return /^(png|jpe?g|webp|bmp|tiff?|ico)$/.test(ext);
+  }
+
+  function buildPackFamilies() {
+    PACK_FAMILY = {}; PACK_URL_FAMILY = {}; PACK_LAST_VARIANT = {};
+    var items = (PETPACK && PETPACK.animation_items) || [];
+    for (var i = 0; i < items.length; i++) {
+      var a = items[i];
+      if (!a || !a.url) continue;
+      var fam = packFamilyOf(a.id) || ('anim' + i);
+      if (!PACK_FAMILY[fam]) PACK_FAMILY[fam] = [];
+      PACK_FAMILY[fam].push(a.url);
+      PACK_URL_FAMILY[a.url] = fam;
+    }
+    // 状态退化：大多数状态都指向同一个文件 → 说明后端兜底过，按家族名重建
+    var uniq = {}, total = 0;
+    Object.keys(PACK_STATES || {}).forEach(function (k) {
+      var u = PACK_STATES[k];
+      if (!u) return;
+      total++;
+      uniq[u] = (uniq[u] || 0) + 1;
+    });
+    var maxCount = 0;
+    Object.keys(uniq).forEach(function (u) { if (uniq[u] > maxCount) maxCount = uniq[u]; });
+    var degenerate = total > 0 && (Object.keys(uniq).length <= 1 || maxCount / total >= 0.6);
+    if (degenerate && Object.keys(PACK_FAMILY).length >= 2) {
+      var fams = Object.keys(PACK_FAMILY);
+      var fixed = {};
+      PACK_STATE_KEYS.forEach(function (pair) {
+        if (fixed[pair[0]]) return;
+        for (var j = 0; j < fams.length; j++) {
+          var blob = fams[j].toLowerCase();
+          var hit = pair[1].some(function (kw) { return blob.indexOf(kw) >= 0; });
+          if (hit) { fixed[pair[0]] = PACK_FAMILY[fams[j]][0]; break; }
+        }
+      });
+      if (!fixed.idle) fixed.idle = PACK_FAMILY[fams[0]][0];
+      // 没认出来的状态一律回到待机，别再让"聊天/工作"都播成跳
+      Object.keys(PACK_STATES).forEach(function (k) {
+        if (!fixed[k]) fixed[k] = fixed.idle;
+      });
+      Object.keys(fixed).forEach(function (k) { PACK_STATES[k] = fixed[k]; });
+    }
+    // 2026-12-07：状态里若还挂着静态图（封面/头像），再兜一层 —— 有动作就只留动作。
+    var allowed = {};
+    Object.keys(PACK_ANIMS || {}).forEach(function (id) { if (PACK_ANIMS[id]) allowed[PACK_ANIMS[id]] = 1; });
+    if (Object.keys(allowed).length) {
+      var idlePick = (PACK_STATES && PACK_STATES.idle && allowed[PACK_STATES.idle]) ? PACK_STATES.idle : '';
+      var famNames = Object.keys(PACK_FAMILY);
+      for (var fi = 0; fi < famNames.length && !idlePick; fi++) {
+        if (/idle|待机|calm|stand/i.test(famNames[fi])) idlePick = PACK_FAMILY[famNames[fi]][0];
+      }
+      if (!idlePick && famNames.length) idlePick = PACK_FAMILY[famNames[0]][0];
+      if (!idlePick) idlePick = Object.keys(allowed)[0];
+      Object.keys(PACK_STATES || {}).forEach(function (k) {
+        if (!PACK_STATES[k] || !allowed[PACK_STATES[k]]) PACK_STATES[k] = idlePick;
+      });
+      if (!PACK_STATES.idle) PACK_STATES.idle = idlePick;
+    }
+  }
+
+  // 同一状态每次进来随机换一个版本；没有家族信息就原样返回
+  function packVariantUrl(state) {
+    var base = PACK_STATES[state] || PACK_STATES.idle || '';
+    if (!base) return '';
+    var fam = PACK_URL_FAMILY[base] || '';
+    var list = fam ? (PACK_FAMILY[fam] || []) : [];
+    if (list.length < 2) return base;
+    var key = state + '@' + fam;
+    var last = PACK_LAST_VARIANT[key];
+    var pick = list[Math.floor(Math.random() * list.length)];
+    for (var t = 0; t < 6 && pick === last; t++) {
+      pick = list[Math.floor(Math.random() * list.length)];
+    }
+    PACK_LAST_VARIANT[key] = pick;
+    return pick;
+  }
+
+  // 形象库列表：只读已保存的包，不重新导入；系统形象永远放在第一行。
+  function loadPackList() {
+    return fetch('/api/petpack/list', { cache: 'no-store' }).then(function (r) { return r.json(); })
+      .then(function (d) {
+        PACK_LIST = (d && d.items) || [];
+        renderPackList();
+      }).catch(function () { renderPackList(); });
+  }
+
+  // 导入弹窗
+  var PP = { manifest: null, path: '' };
+  function ppStatus(text, ok) {
+    var el = document.getElementById('ppStatus');
+    if (!el) return;
+    el.textContent = text || '';
+    el.classList.toggle('ok', !!ok);
+  }
+  function ppSyncImport() {
+    var rights = document.getElementById('ppRights');
+    var btn = document.getElementById('ppImport');
+    if (btn) btn.disabled = !(rights && rights.checked && PP.manifest);
+  }
+  function openPetpack() {
+    closeFaceMenu();
+    PP.manifest = null; PP.path = '';
+    var modal = document.getElementById('petpackModal');
+    var info = document.getElementById('ppInfo');
+    var inp = document.getElementById('ppPath');
+    var rights = document.getElementById('ppRights');
+    if (inp) inp.value = '';
+    if (rights) rights.checked = false;
+    if (info) info.textContent = '选一个解压后的素材文件夹。支持 webm / mp4 / gif / png / webp；有 manifest.json 的 petpack 也可以。';
+    ppStatus('');
+    ppSyncImport();
+    if (modal) modal.hidden = false;
+    if (inp) setTimeout(function () { inp.focus(); }, 50);
+  }
+  function closePetpack() {
+    var modal = document.getElementById('petpackModal');
+    if (modal) modal.hidden = true;
+  }
+
+  // ===== 单个形象的动作管理（2026-12-07 主人要）=====
+  // 点形象后面的 📁：列出这个包里所有动作，能删不想播的，也能补新动作进来。
+  // 删/加都直接改本机文件（manifest 同步修），改完把当前形象重读一遍。
+  var ANIM = { id: '', name: '', items: [], busy: false };
+  var ANIM_PREVIEW = { open: false, file: '' };
+  function markAnimRow() {
+    var cards = document.querySelectorAll('#animList .anim-card');
+    [].forEach.call(cards, function (c) {
+      c.classList.toggle('on', !!ANIM_PREVIEW.open && c.dataset.file === ANIM_PREVIEW.file);
+    });
+  }
+  function closeAnimPreview() {
+    ANIM_PREVIEW.open = false;
+    ANIM_PREVIEW.file = '';
+    var box = document.getElementById('animPreview');
+    if (box) box.hidden = true;
+    var stage = document.getElementById('apStage');
+    if (stage) {
+      var v = stage.querySelector('video');
+      if (v) { try { v.pause(); } catch (e) {} v.removeAttribute('src'); v.load(); }
+      stage.innerHTML = '';
+    }
+    markAnimRow();
+  }
+  function openAnimPreview(it) {
+    if (!it) return;
+    ANIM_PREVIEW.open = true;
+    ANIM_PREVIEW.file = it.file;
+    var box = document.getElementById('animPreview');
+    if (box) box.hidden = false;
+    var title = document.getElementById('apTitle');
+    if (title) title.textContent = it.name || it.file;
+    var meta = document.getElementById('apMeta');
+    if (meta) meta.textContent = (it.type === 'image' ? '图片' : '视频') + (it.bytes ? ' · ' + animSize(it.bytes) : '') + (it.exists ? '' : ' · 文件不见了');
+    var stage = document.getElementById('apStage');
+    if (!stage) return;
+    stage.innerHTML = '';
+    if (!it.exists) {
+      stage.innerHTML = '<div class="anim-empty">这个文件已经不在了。</div>';
+    } else if (it.type === 'image') {
+      var im = document.createElement('img');
+      im.alt = ''; im.src = it.url;
+      stage.appendChild(im);
+    } else {
+      var v = document.createElement('video');
+      v.muted = true; v.loop = true; v.autoplay = true; v.playsInline = true;
+      v.preload = 'auto'; v.src = it.url;
+      stage.appendChild(v);
+      var p = v.play();
+      if (p && p.catch) p.catch(function () { /* 自动播被挡就等用户再点 */ });
+    }
+    markAnimRow();
+  }
+  function animStatus(text, ok) {
+    var el = document.getElementById('animStatus');
+    if (!el) return;
+    el.textContent = text || '';
+    el.classList.toggle('ok', !!ok);
+  }
+  function animSize(bytes) {
+    if (!bytes) return '';
+    if (bytes > 1024 * 1024) return (bytes / 1024 / 1024).toFixed(1) + ' MB';
+    return Math.round(bytes / 1024) + ' KB';
+  }
+  function animBindSelects() {
+    return {
+      head: document.getElementById('bindHead'),
+      body: document.getElementById('bindBody'),
+      tail: document.getElementById('bindTail'),
+      dbl: document.getElementById('bindDbl')
+    };
+  }
+  function animBindOption(value, text) {
+    var o = document.createElement('option');
+    o.value = value;
+    o.textContent = text;
+    return o;
+  }
+  function animBindEditable() {
+    return !!(packActive() && PETPACK && PETPACK.id === ANIM.id && PACK_HAS_MOTION);
+  }
+  function renderAnimBind() {
+    var sels = animBindSelects();
+    var editable = animBindEditable();
+    var defaults = PACK_DEFAULT_BINDINGS[(ANIM.id || '')] || {};
+    var bindings = PACK_BINDINGS || {};
+    if (!(packActive() && PETPACK && PETPACK.id === ANIM.id)) {
+      // 打开的不是当前启用的包：读它自己的本机绑定，别把当前包的绑定显示混了。
+      bindings = {};
+      try {
+        var saved = JSON.parse(localStorage.getItem(packBindingsKey(ANIM.id)) || 'null');
+        if (saved && saved.v === 1 && saved.bindings) bindings = saved.bindings;
+      } catch (e) {}
+    }
+    var hasOwn = function (slot) {
+      return Object.prototype.hasOwnProperty.call(bindings, slot);
+    };
+    PACK_BIND_KEYS.forEach(function (slot) {
+      var sel = sels[slot];
+      if (!sel) return;
+      sel.innerHTML = '';
+      sel.appendChild(animBindOption('', '不绑定（保持原样）'));
+      // 大肥鱼的默认状态映射也放进下拉，用户能看到现在实际绑的是什么。
+      var def = defaults[slot] || '';
+      if (def && def.indexOf('state:') === 0 && PACK_STATES[def.slice(6)]) {
+        sel.appendChild(animBindOption(def, '内置：' + packBindingLabel(def)));
+      }
+      ANIM.items.forEach(function (it) {
+        if (!it || !it.file || it.exists === false) return;
+        var label = (it.name || it.file) + (it.type === 'image' ? '（图）' : '');
+        sel.appendChild(animBindOption('file:' + it.file, label));
+      });
+      var current = hasOwn(slot) ? String(bindings[slot] || '') : def;
+      sel.value = current;
+      if (current && sel.value !== current) {
+        // 文件删了/包换了：保留一个失效项，让用户看得见并能改掉。
+        sel.appendChild(animBindOption(current, '已失效：' + packBindingLabel(current)));
+        sel.value = current;
+      }
+      sel.disabled = !editable;
+    });
+    var auto = document.getElementById('bindAuto');
+    var save = document.getElementById('bindSave');
+    if (auto) auto.disabled = !editable;
+    if (save) save.disabled = !editable;
+    var tip = document.getElementById('bindTip');
+    if (!tip) return;
+    tip.style.color = '';
+    if (ANIM.id !== ((PETPACK && PETPACK.id) || '')) tip.textContent = '切到这个形象后，点击绑定才会生效。';
+    else if (!PACK_HAS_MOTION) tip.textContent = '纯静态图只做展示，不参与点击。';
+    else if (!editable) tip.textContent = '先在形象栏启用这个形象，再来绑点击动作。';
+    else tip.textContent = '保存后立刻生效；不绑定就保持原样，不拿别的动作顶。';
+  }
+  function animBindStatus(text, ok) {
+    var tip = document.getElementById('bindTip');
+    if (!tip) return;
+    tip.textContent = text || '';
+    tip.style.color = ok ? '#2f7d4a' : '#a34b3e';
+  }
+  function animBindAuto() {
+    var sels = animBindSelects();
+    var pools = {
+      head: ['shy', 'surprise', 'head', 'blush', '摸头', '害羞'],
+      body: ['wave', 'greet', 'hello', 'hi', '挥手', '打招呼'],
+      tail: ['poke', 'tail', 'jump', 'scare', '碰', '尾巴'],
+      dbl: ['happy', 'hop', 'celebrate', 'jump', '开心', '庆祝']
+    };
+    var n = 0;
+    PACK_BIND_KEYS.forEach(function (slot) {
+      var sel = sels[slot];
+      if (!sel) return;
+      var pool = pools[slot] || [];
+      var hit = '';
+      for (var i = 0; i < ANIM.items.length && !hit; i++) {
+        var it = ANIM.items[i];
+        if (!it || !it.file || it.exists === false) continue;
+        var hay = (String(it.id || '') + ' ' + String(it.name || '') + ' ' + String(it.file || '')).toLowerCase();
+        for (var k = 0; k < pool.length; k++) {
+          if (hay.indexOf(pool[k]) >= 0) { hit = 'file:' + it.file; break; }
+        }
+      }
+      if (hit) { sel.value = hit; n++; }
+    });
+    animBindStatus(n ? ('按文件名填了 ' + n + ' 个，点「保存点击绑定」才生效。') : '没认出明显对应关系，手动选一下。', !!n);
+  }
+  function animBindSave() {
+    if (!animBindEditable()) return;
+    var sels = animBindSelects();
+    var out = {};
+    PACK_BIND_KEYS.forEach(function (slot) {
+      out[slot] = sels[slot] ? String(sels[slot].value || '') : '';
+    });
+    try {
+      localStorage.setItem(packBindingsKey(ANIM.id), JSON.stringify({ v: 1, bindings: out }));
+    } catch (e) {
+      animBindStatus('本机存储写不进去：' + (e.message || e));
+      return;
+    }
+    if (packActive() && PETPACK && PETPACK.id === ANIM.id) {
+      PACK_BINDINGS = out;
+      updatePackHits();
+    }
+    animBindStatus('已保存，马上生效。', true);
+    // 新版本后端会把绑定写进形象包；旧版本没有这个接口时本地保存仍然生效。
+    fetch('/api/petpack/' + encodeURIComponent(ANIM.id) + '/bindings', {
+      method: 'POST', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ bindings: out })
+    }).then(function (r) { return r.json().then(function (d) { return { ok: r.ok, d: d }; }); })
+      .then(function (res) {
+        if (!res.ok || !(res.d && res.d.ok)) throw new Error((res.d && res.d.detail) || '后端未保存');
+        animBindStatus('已保存到形象包，换电脑也带着走。', true);
+      })
+      .catch(function () {
+        animBindStatus('已保存在本机；当前版本还没接形象包接口，换电脑需重绑。', true);
+      });
+  }
+
+  function renderAnimList() {
+    var box = document.getElementById('animList');
+    if (!box) return;
+    box.innerHTML = '';
+    var count = document.getElementById('animCount');
+    if (count) count.textContent = ANIM.items.length ? ('共 ' + ANIM.items.length + ' 段') : '';
+    renderAnimBind();
+    if (!ANIM.items.length) {
+      box.innerHTML = '<div class="anim-empty">这个形象还没有动作。</div>';
+      return;
+    }
+    ANIM.items.forEach(function (it) {
+      var card = document.createElement('div');
+      card.className = 'anim-card';
+      card.dataset.file = it.file;
+      card.title = '点一下看它是什么画面：' + it.file;
+      var stage = document.createElement('div');
+      stage.className = 'ac-stage';
+      var ext = (String(it.file || '').split('.').pop() || '').toLowerCase();
+      if (!it.exists) {
+        stage.innerHTML = '<div class="ac-ph">文件不在</div>';
+      } else if (it.type === 'image') {
+        var im = document.createElement('img');
+        im.alt = ''; im.loading = 'lazy'; im.src = it.url;
+        stage.appendChild(im);
+      } else {
+        stage.innerHTML = '<div class="ac-ph">' + (ext ? ext.toUpperCase() : '视频') + ' · 点开看</div>';
+      }
+      var info = document.createElement('div');
+      info.className = 'ac-info';
+      var nm = document.createElement('div');
+      nm.className = 'ac-name';
+      nm.textContent = it.name || it.file;
+      nm.title = it.file;
+      var sz = document.createElement('div');
+      sz.className = 'ac-size';
+      sz.textContent = animSize(it.bytes);
+      info.appendChild(nm); info.appendChild(sz);
+      var del = document.createElement('span');
+      del.className = 'ac-del';
+      del.textContent = '×';
+      del.title = '删掉这段动作';
+      del.addEventListener('click', function (ev) {
+        ev.stopPropagation();
+        ev.preventDefault();
+        if (ANIM.busy) return;
+        if (!confirm('删掉「' + (it.name || it.file) + '」？\n文件会从形象里一起删掉，至少要留一段。')) return;
+        ANIM.busy = true;
+        del.textContent = '…';
+        fetch('/api/petpack/' + encodeURIComponent(ANIM.id) + '/animations/delete', {
+          method: 'POST', headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ files: [it.file] })
+        }).then(function (r) { return r.json().then(function (d) { return { ok: r.ok, d: d }; }); })
+          .then(function (res) {
+            if (!res.ok || !(res.d && res.d.ok)) throw new Error((res.d && res.d.detail) || '删不掉');
+            if (ANIM_PREVIEW.file === it.file) closeAnimPreview();
+            animStatus('已删掉「' + (it.name || it.file) + '」，还剩 ' + res.d.left + ' 段', true);
+            return reloadAnimList();
+          })
+          .catch(function (e) { del.textContent = '×'; animStatus(e.message || '删不掉'); })
+          .then(function () { ANIM.busy = false; });
+      });
+      card.addEventListener('click', function () { openAnimPreview(it); });
+      card.appendChild(stage); card.appendChild(info); card.appendChild(del);
+      box.appendChild(card);
+    });
+  }
+  function reloadAnimList() {
+    return fetch('/api/petpack/' + encodeURIComponent(ANIM.id) + '/animations', { cache: 'no-store' })
+      .then(function (r) { return r.json(); })
+      .then(function (d) {
+        if (!d || d.ok === false) throw new Error((d && d.detail) || '读不出来');
+        ANIM.items = d.items || [];
+        renderAnimList();
+        if (packActive() && PETPACK && PETPACK.id === ANIM.id) return loadPetPack();
+      });
+  }
+  function openAnimManager(id, name) {
+    if (!id || id === 'system') return;
+    closeAnimPreview();
+    ANIM.id = id;
+    ANIM.name = name || id;
+    ANIM.items = [];
+    renderAnimBind();   // 先把上一包的下拉清掉，别读新包时误点保存旧包绑定
+    var title = document.getElementById('animTitle');
+    if (title) title.textContent = '动作管理 · ' + ANIM.name;
+    animStatus('');
+    var box = document.getElementById('animList');
+    if (box) box.innerHTML = '<div class="anim-empty">正在读…</div>';
+    var modal = document.getElementById('animModal');
+    if (modal) modal.hidden = false;
+    reloadAnimList().catch(function (e) { animStatus('读不出来：' + (e.message || e)); });
+  }
+  (function () {
+    var close = document.getElementById('animClose');
+    var done = document.getElementById('animDone');
+    var add = document.getElementById('animAddFile');
+    var bindAuto = document.getElementById('bindAuto');
+    var bindSave = document.getElementById('bindSave');
+    var apClose = document.getElementById('apClose');
+    var apBox = document.getElementById('animPreview');
+    if (close) close.onclick = function () { closeAnimPreview(); document.getElementById('animModal').hidden = true; };
+    if (done) done.onclick = function () { closeAnimPreview(); document.getElementById('animModal').hidden = true; };
+    if (bindAuto) bindAuto.addEventListener('click', animBindAuto);
+    if (bindSave) bindSave.addEventListener('click', animBindSave);
+    if (apClose) apClose.onclick = closeAnimPreview;
+    if (apBox) apBox.addEventListener('click', function (ev) {
+      if (ev.target === apBox) closeAnimPreview();  // 点暗底也关
+    });
+    document.addEventListener('keydown', function (ev) {
+      if (ev.key === 'Escape' && ANIM_PREVIEW.open) {
+        ev.stopPropagation();
+        closeAnimPreview();
+      }
+    }, true);
+    if (add) add.addEventListener('change', function () {
+      var files = Array.prototype.slice.call(add.files || []);
+      if (!files.length) return;
+      var fd = new FormData();
+      files.forEach(function (f) { fd.append('files', f, f.name); });
+      animStatus('正在加 ' + files.length + ' 个文件…');
+      fetch('/api/petpack/' + encodeURIComponent(ANIM.id) + '/animations/add', { method: 'POST', body: fd })
+        .then(function (r) { return r.json().then(function (d) { return { ok: r.ok, d: d }; }); })
+        .then(function (res) {
+          add.value = '';
+          if (!res.ok || !(res.d && res.d.ok)) throw new Error((res.d && res.d.detail) || '加不进去');
+          animStatus('已加入 ' + res.d.added.length + ' 个动作，现在共 ' + res.d.total + ' 段', true);
+          return reloadAnimList();
+        })
+        .catch(function (e) { add.value = ''; animStatus(e.message || '加不进去'); });
+    });
+  })();
+  window.openAnimManager = openAnimManager;
+  function ppSetPath(p) {
+    PP.path = p || '';
+    var inp = document.getElementById('ppPath');
+    if (inp) inp.value = PP.path;
+  }
+  function ppScan() {
+    var inp = document.getElementById('ppPath');
+    var p = (inp && inp.value || '').trim();
+    if (!p) { ppStatus('先选一个文件夹。'); return; }
+    ppSetPath(p);
+    ppStatus('正在识别…');
+    fetch('/api/petpack/scan', {
+      method: 'POST', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ path: p })
+    }).then(function (r) { return r.json().then(function (d) { return { ok: r.ok, d: d }; }); })
+      .then(function (res) {
+        if (!res.ok) { PP.manifest = null; ppSyncImport(); ppStatus((res.d && res.d.detail) || '识别失败'); return; }
+        PP.manifest = res.d.manifest || null;
+        var m = PP.manifest || {};
+        var anims = (m.animations || []).length;
+        var states = Object.keys(m.states || {}).length;
+        var lines = [
+          '识别到：' + (m.name || m.id || p),
+          '动画/图片：' + anims + ' 个；动作状态：' + states + ' 个',
+          '封面：' + (m.cover || '没有，回退系统封面'),
+          '来源：' + (m.source || '本地文件夹')
+        ];
+        if (res.d.warnings && res.d.warnings.length) lines.push('提示：' + res.d.warnings.join('；'));
+        var info = document.getElementById('ppInfo');
+        if (info) info.textContent = lines.join('\n');
+        ppStatus('识别完成，可以导入。', true);
+        ppSyncImport();
+      }).catch(function () { PP.manifest = null; ppSyncImport(); ppStatus('识别失败，检查路径。'); });
+  }
+  function ppImport() {
+    if (!PP.manifest || !PP.path) { ppStatus('先识别一个文件夹。'); return; }
+    var rights = document.getElementById('ppRights');
+    if (!rights || !rights.checked) { ppStatus('请先确认你有这些素材的使用权。'); return; }
+    ppStatus('正在导入，素材较大时请等一下…');
+    var btn = document.getElementById('ppImport');
+    if (btn) btn.disabled = true;
+    fetch('/api/petpack/import', {
+      method: 'POST', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ path: PP.path, name: (PP.manifest && PP.manifest.name) || '' })
+    }).then(function (r) { return r.json().then(function (d) { return { ok: r.ok, d: d }; }); })
+      .then(function (res) {
+        if (!res.ok) { ppStatus((res.d && res.d.detail) || '导入失败'); ppSyncImport(); return; }
+        var pk = (res.d && res.d.pack) || {};
+        var mp4 = pk.mp4 || {};
+        // 2026-12-06：缺 mp4 必须当面说清楚——不能"导入成功"然后在手机上白屏，
+        // 让人以为是软件坏了。这里不自动关面板，留着让人看清。
+        if (mp4.missing && mp4.missing > 0) {
+          var tail = mp4.ffmpeg
+            ? '这台电脑有 ffmpeg，再导入一次会自动补上。'
+            : '这台电脑没有 ffmpeg，补不了——可以让做包的人先转好 mp4，或者装上 ffmpeg 再导入一次。';
+          ppStatus('导入成功，但有 ' + mp4.missing + ' 段动画没配 mp4。iPhone / Safari 播不了 webm，'
+            + '手机上这些动作只会停在封面静帧。' + tail, false);
+          loadPetPack().then(loadPackList);
+          return;
+        }
+        ppStatus('导入成功，已启用。', true);
+        loadPetPack().then(loadPackList).then(function () { setTimeout(closePetpack, 600); });
+      }).catch(function () { ppStatus('导入失败，检查路径或文件。'); ppSyncImport(); });
+  }
+  (function bindPetpackUI() {
+    var b = document.getElementById('petpackBtn');
+    if (b) b.addEventListener('click', openPetpack);
+    var r = document.getElementById('petpackReset');
+    if (r) r.addEventListener('click', function () {
+      if (!confirm('恢复系统自带的四表情形象？已导入的素材包不会删除，只是先不用。')) return;
+      fetch('/api/petpack/reset', { method: 'POST' }).then(function () { return loadPetPack(); })
+        .then(loadPackList)
+        .then(function () { paintFace(''); closeFaceMenu(); });
+    });
+    var close = document.getElementById('ppClose');
+    if (close) close.addEventListener('click', closePetpack);
+    var cancel = document.getElementById('ppCancel');
+    if (cancel) cancel.addEventListener('click', closePetpack);
+    var pick = document.getElementById('ppPick');
+    if (pick) pick.addEventListener('click', function () {
+      if (window.deskpetWin && window.deskpetWin.pickPetpackFolder) {
+        window.deskpetWin.pickPetpackFolder().then(function (p) { if (p) { ppSetPath(p); ppScan(); } });
+      } else {
+        ppStatus('浏览器里不能弹系统选文件夹，直接粘贴文件夹路径。');
+        var inp = document.getElementById('ppPath'); if (inp) inp.focus();
+      }
+    });
+    var scan = document.getElementById('ppScan');
+    if (scan) scan.addEventListener('click', ppScan);
+    var imp = document.getElementById('ppImport');
+    if (imp) imp.addEventListener('click', ppImport);
+    var rights = document.getElementById('ppRights');
+    if (rights) rights.addEventListener('change', ppSyncImport);
+  })();
+
+  (function bindFaceMenu() {
+    var menu = document.getElementById('faceMenu');
+    var btn = document.getElementById('faceMenuBtn');
+    if (!menu || !btn) return;
+    btn.addEventListener('click', function (e) {
+      e.stopPropagation();
+      var open = menu.hidden;
+      menu.hidden = !open;
+      btn.setAttribute('aria-expanded', open ? 'true' : 'false');
+      if (open) fillPetNameInput();
+    });
+    var nameInp = document.getElementById('petDisplayName');
+    var nameBtn = document.getElementById('petNameSave');
+    if (nameInp) {
+      nameInp.addEventListener('keydown', function (e) {
+        if (e.key === 'Enter') { e.preventDefault(); savePetName(); }
+        e.stopPropagation();
+      });
+    }
+    if (nameBtn) nameBtn.addEventListener('click', savePetName);
+    document.addEventListener('click', function (e) {
+      if (menu.hidden) return;
+      if (menu.contains(e.target) || btn.contains(e.target)) return;
+      closeFaceMenu();
+    });
+    document.addEventListener('keydown', function (e) {
+      if (e.key === 'Escape') closeFaceMenu();
+    });
+    document.addEventListener('petid', updatePackUI);
+    document.addEventListener('petid', fillPetNameInput);
+    if (window.PET && window.PET.ready) window.PET.ready.then(function () { updatePackUI(); fillPetNameInput(); });
+  })();
+
+
+  // 这不是"等素材"，是先把接口留好：素材一放进去就动，不用再改代码。
+  var framesTimer = null;
+  function stopFrames() {
+    // 排障用：需要时把调用栈记下来（默认不记，零开销）
+    if (window.__stopDbg) window.__stopDbg.push((new Error()).stack || '');
+    // 如果正在窗口里巡游，先把角色请回卡片，再清帧，避免把空框留在外面
+    if (ROAM && ROAM.active) endRoam(false, true);
+    if (framesTimer) { clearInterval(framesTimer); framesTimer = null; }
+    var box = document.getElementById('frames');
+    if (!box) return;
+    box.style.display = 'none';
+    box.innerHTML = '';
+    var face = document.getElementById('face');
+    if (face) face.style.visibility = '';
+    PACK_PLAYING = '';
+  }
+  function playFrames(name, loops) {
+    stopFrames();
+    if (!name) return;
+    var box = document.getElementById('frames');
+    var left = (typeof loops === 'number') ? loops : Infinity;
+    var i = 1;
+    (function next() {
+      var probe = new Image();
+      var url = '/img/actions/' + encodeURIComponent(name) + '/' + i + '.png';
+      probe.onload = function () {
+        if (i === 1) {
+          box.style.display = 'block';
+          box.innerHTML = '<img id="frameImg" alt="">';
+          document.getElementById('face').style.visibility = 'hidden';
+        }
+        document.getElementById('frameImg').src = url;
+        i += 1;
+        setTimeout(next, 240);
+      };
+      probe.onerror = function () {
+        if (i === 1) { stopFrames(); document.getElementById('face').style.visibility = ''; return; }
+        // 一轮放完：还有圈数就从头再来，否则回到静态立绘
+        left -= 1;
+        if (left > 0) { i = 1; setTimeout(next, 240); return; }
+        stopFrames();
+        document.getElementById('face').style.visibility = '';
+      };
+      probe.src = url;
+    })();
+  }
+
+  // 素材包播放：状态名 -> 包内 webm/gif/png。透明 webm 在 Chromium 里直接放。
+  // ===== 形象窗口按素材“原始像素”自适应 =====
+  // 不按固定 210px 缩放。先量出素材里角色真正占的像素范围（去掉四周透明留白），
+  // 帧窗口 = 角色原始宽高 + 一点边距；右栏 = 帧窗口 + 卡片留白。
+  // 角色小，右栏收窄；角色大，右栏变宽，左边对话区自动让位。
+  var PET_FIT = null;
+  var PET_FIT_PACK = '';
+  var PET_FRAME_MIN = 132;
+  var PET_FRAME_MAX = 430;
+  var DAFEIYU_FALLBACK = { x: 112, y: 66, w: 310, h: 266, iw: 640, ih: 360 };
+
+  function resetPetLayout() {
+    PET_FIT = null;
+    PET_FIT_PACK = '';
+    var root = document.documentElement;
+    root.style.removeProperty('--side-w');
+    root.style.setProperty('--pet-frame-w', '206px');
+    root.style.setProperty('--pet-frame-h', '210px');
+  }
+
+  function measurePetBox(el) {
+    var iw = Number(el.videoWidth || el.naturalWidth || 0);
+    var ih = Number(el.videoHeight || el.naturalHeight || 0);
+    if (!iw || !ih) return null;
+    var sw = Math.min(320, iw);
+    var sh = Math.max(1, Math.round(sw * ih / iw));
+    var cv = document.createElement('canvas');
+    cv.width = sw; cv.height = sh;
+    var ctx = cv.getContext('2d', { willReadFrequently: true });
+    if (!ctx) return null;
+    try {
+      ctx.clearRect(0, 0, sw, sh);
+      ctx.drawImage(el, 0, 0, sw, sh);
+    } catch (e) { return null; }
+    var data;
+    try { data = ctx.getImageData(0, 0, sw, sh).data; } catch (e) { return null; }
+    var hasAlpha = false;
+    for (var a = 3; a < data.length; a += 4) {
+      if (data[a] < 250) { hasAlpha = true; break; }
+    }
+    var minX = sw, minY = sh, maxX = -1, maxY = -1;
+    for (var y = 0; y < sh; y++) {
+      for (var x = 0; x < sw; x++) {
+        var p = (y * sw + x) * 4;
+        var visible = hasAlpha
+          ? data[p + 3] > 28
+          : (data[p] + data[p + 1] + data[p + 2]) > 42;
+        if (!visible) continue;
+        if (x < minX) minX = x;
+        if (x > maxX) maxX = x;
+        if (y < minY) minY = y;
+        if (y > maxY) maxY = y;
+      }
+    }
+    if (maxX < minX || maxY < minY) return null;
+    var w = (maxX - minX + 1) * iw / sw;
+    var h = (maxY - minY + 1) * ih / sh;
+    // 几乎铺满整张画布：透明素材可能是“角色本来就占满画布”，算正常；
+    // 只有不透明素材才把满屏当成背景/坏帧，不拿它定尺寸。
+    if (w < iw * 0.05 || h < ih * 0.08) return null;
+    if (!hasAlpha && (w > iw * 0.96 || h > ih * 0.96)) return null;
+    return { x: minX * iw / sw, y: minY * ih / sh, w: w, h: h, iw: iw, ih: ih };
+  }
+
+  function placePetInFrame(el, m, fw, fh) {
+    // 原始像素 1:1 显示；只有窗口实在放不下时才等比缩到框内。
+    var availW = Math.max(60, fw - 4);
+    var availH = Math.max(60, fh - 4);
+    var scale = 1;
+    if (m.w > availW || m.h > availH) {
+      scale = Math.min(availW / m.w, availH / m.h);
+    }
+    el.style.width = m.iw + 'px';
+    el.style.height = m.ih + 'px';
+    el.style.maxWidth = 'none';
+    el.style.maxHeight = 'none';
+    el.style.transform = 'translate(-50%, -50%) scale(' + scale.toFixed(4) + ')';
+    // 角色在素材画布里不一定正中，按内容包围盒把它挪到帧正中
+    el.style.marginLeft = ((m.iw / 2) - (m.x + m.w / 2)) + 'px';
+    el.style.marginTop = ((m.ih / 2) - (m.y + m.h / 2)) + 'px';
+  }
+
+  function prefitPackMedia(el) {
+    // 2026-12-08（主人：小煤球偶尔突然放大闪一下）：新视频在等到 loadeddata 之前
+    // 一直是 720×720 的原始尺寸，会先铺满整个右栏闪一下，再被缩小。
+    // 挂上去之前就按这个包已经定死的框摆好；还没定框就先藏起来，量完再显示。
+    var id = (PETPACK && PETPACK.id) || '';
+    if (PET_FIT && PET_FIT.pack === id && PET_FIT.placeM) {
+      placePetInFrame(el, PET_FIT.placeM, PET_FIT.fw, PET_FIT.fh);
+      el.style.visibility = 'visible';
+    } else {
+      el.style.visibility = 'hidden';
+    }
+  }
+
+  function petFrameSize(w, h) {
+    var pad = 26;
+    var fw = Math.round(Math.max(PET_FRAME_MIN, w + pad));
+    var fh = Math.round(Math.max(140, h + pad));
+    // 给左边聊天留至少 540px；小窗口放不下时只缩小帧，不改角色画面比例
+    var maxSide = Math.max(200, Math.min(560, window.innerWidth - 540));
+    var maxFrameW = Math.max(120, Math.min(PET_FRAME_MAX, maxSide - 54));
+    if (fw > maxFrameW) fw = maxFrameW;
+    if (fh > 360) fh = 360;
+    // 2026-12-09：方画布不能只卡宽、不卡高。720×720 原来会算成 430×360，
+    // 角色左右多出一截空框，换动作/换窗口时看着像在放大缩小。方画布统一取短边。
+    if (Math.abs(w - h) <= Math.max(w, h) * 0.1) {
+      fw = fh = Math.min(fw, fh);
+    }
+    var sideW = Math.round(Math.max(190, Math.min(maxSide, Math.max(390, fw + 120))));
+    return { fw: fw, fh: fh, side: sideW };
+  }
+
+  function applyPetFrameSize(fw, fh, sideW) {
+    var root = document.documentElement;
+    root.style.setProperty('--pet-frame-w', fw + 'px');
+    root.style.setProperty('--pet-frame-h', fh + 'px');
+    root.style.setProperty('--side-w', sideW + 'px');
+  }
+
+  function fitPetFrame(el, state) {
+    if (!packActive() || !el) return;
+    // 2026-12-08（主人：忽大忽小）：视频第一帧还没解码时量出来的是空盒，框会定小；
+    // 等它真的能画了再量，一次定死，后面动作只换姿势不改框。
+    if (el.tagName === 'VIDEO' && el.readyState < 2) {
+      if (!el.__fitWait) {
+        el.__fitWait = true;
+        el.addEventListener('loadeddata', function () {
+          el.__fitWait = false;
+          fitPetFrame(el, state);
+        }, { once: true });
+      }
+      return;
+    }
+    var id = (PETPACK && PETPACK.id) || '';
+    var m = measurePetBox(el);
+    if (!m && id === 'dafeiyu') m = DAFEIYU_FALLBACK;
+    if (!m) return;
+    // 2026-12-07（主人：小煤球被放大了，要按原版画布大小来）：
+    // 以前是"量出角色占的像素，再把它撑满卡片"。对自带大画布、角色只占其中一块的包
+    // （540×540 里就一颗小煤球），等于把角色放大了好几倍，动作幅度看着也被压扁。
+    // 视频素材只要内容没占满画布（<85%），就按整张画布来摆：卡不变大，画面等比缩小，
+    // 角色保持原版在画布里的比例和活动空间。
+    var isVideo = el.tagName === 'VIDEO';
+    // 2026-12-08（主人：大肥鱼换完包又缩回去了）：只有"画布本身就是角色的舞台"才按整张画布摆，
+    // 也就是画布比例和角色包围盒比例接近（小煤球 540×540 里一颗球）。
+    // 大肥鱼是 640×360 的宽画布、角色窄窄一条，比例差得远 —— 这种还得按角色实际大小摆，不然会缩成一小点。
+    var canvasAspect = m.ih ? (m.iw / m.ih) : 0;
+    var contentAspect = m.h ? (m.w / m.h) : 0;
+    var aspectClose = canvasAspect > 0 && contentAspect > canvasAspect * 0.8 && contentAspect < canvasAspect * 1.25;
+    // 2026-12-08（主人：火柴人又变成放大版）：火柴人是 720×720 方画布、人只占中间窄窄一条，
+    // 它的长宽比比画布窄得多，按“长宽比接近”会把大肥鱼那套误套到它身上，把角色撑满卡片。
+    // 方画布（0.8–1.25）一律按整张画布摆；只有大肥鱼这种宽画布、窄角色才按角色实际大小。
+    var squareCanvas = canvasAspect >= 0.8 && canvasAspect <= 1.25;
+    var canvasMode = isVideo && (squareCanvas || aspectClose) && (m.w < m.iw * 0.85 || m.h < m.ih * 0.85);
+    var placeM = canvasMode
+      ? { x: 0, y: 0, w: m.iw, h: m.ih, iw: m.iw, ih: m.ih }
+      : m;
+
+    // 一个素材包只量一次“原始大小”。之后动作帧会换姿势，
+    // 不能因为挥手把手臂张开就把右栏又拉宽，所以框宽高锁定，只重新摆位置。
+    if (PET_FIT && PET_FIT.pack === id) {
+      placePetInFrame(el, PET_FIT.placeM || placeM, PET_FIT.fw, PET_FIT.fh);
+      el.style.visibility = 'visible';
+      return;
+    }
+
+    var size = petFrameSize(canvasMode ? m.iw : m.w, canvasMode ? m.ih : m.h);
+    applyPetFrameSize(size.fw, size.fh, size.side);
+    placePetInFrame(el, placeM, size.fw, size.fh);
+    PET_FIT = {
+      pack: id, fw: size.fw, fh: size.fh, side: size.side,
+      baseW: placeM.w, baseH: placeM.h, baseX: placeM.x, baseY: placeM.y,
+      baseIW: placeM.iw, baseIH: placeM.ih,
+      placeM: placeM
+    };
+    PET_FIT_PACK = id;
+    el.style.visibility = 'visible';
+  }
+
+  // 窗口大小变了，只按“素材原始尺寸”重算可用宽度；
+  // 不重新量当前动作帧，避免边挥手边改布局。
+  var petFitResizeTimer = null;
+  window.addEventListener('resize', function () {
+    clearTimeout(petFitResizeTimer);
+    petFitResizeTimer = setTimeout(function () {
+      if (ROAM && ROAM.active) endRoam(false, true);
+      if (!packActive() || !PET_FIT) return;
+      var el = document.querySelector('#packVid') || document.querySelector('#frameImg');
+      if (!el) return;
+      var m = measurePetBox(el);
+      if (!m && PET_FIT.pack === 'dafeiyu') m = DAFEIYU_FALLBACK;
+      if (!m) return;
+      var size = petFrameSize(PET_FIT.baseW, PET_FIT.baseH);
+      applyPetFrameSize(size.fw, size.fh, size.side);
+      // 2026-12-08：缩放窗口后也必须沿用这个包定死的摆法（方画布按整张画布），
+      // 不能再拿当前动作的包围盒去撑满，否则火柴人一改窗口就又变成“放大版”。
+      placePetInFrame(el, PET_FIT.placeM || m, size.fw, size.fh);
+      PET_FIT.fw = size.fw;
+      PET_FIT.fh = size.fh;
+      PET_FIT.side = size.side;
+    }, 180);
+  });
+
+  // ===== 窗口内巡游：有动作才走，不瞬移，不出窗口 =====
+  // 大肥鱼素材里有“螃蟹走路 / 原地漂浮踏步 / 奔跑 / 东张西望 / 伸懒腰”，
+  // 但没有从 A 点走到 B 点的根位移。这里让走路/漂浮动作和窗口内小段位移同步：
+  // 先迈步，再落位；距离很短，停住时换姿势，绝不直接闪现到边上。
+  var ROAM = null;
+  var ROAM_NEXT = Date.now() + 8000;
+  var ROAM_LAST_INPUT = Date.now() - 10000;
+  // 同一只角色的动作池。形象不切换，只换动作；换装/换色的动作排除，
+  // 避免用户看到“同一个人忽然变高变瘦/换了一身”。
+  var PACK_POSE_BLOCK = {
+    outfit_color_try_on: 1, maid_curtsy: 1, elegant_maid_dance: 1,
+    cute_otaku_dance: 1, blue_whale_appears: 1, lion_dance: 1,
+    cute_little_ghost: 1, halloween_trick_or_treat: 1,
+    decorating_a_christmas_tree: 1
+  };
+  var PACK_POSE_ALLOW = {
+    turn: 1, moves: 1, clicks: 1, daily: 1, work: 1, games: 1, music: 1,
+    food: 1, festivals: 1, seasonal: 1, fun: 1, special: 1, memes: 1, magic: 1
+  };
+  var CARD_ACTION_AT = Date.now() + 30000;
+  var CARD_ACTION_LAST = Date.now() - 10000;
+
+  ['mousemove', 'mousedown', 'keydown', 'touchstart'].forEach(function (ev) {
+    document.addEventListener(ev, function () { ROAM_LAST_INPUT = Date.now(); }, { passive: true });
+  });
+  // 用户一动手就让角色先回卡片，不在人家操作时挡视线
+  ['mousedown', 'keydown', 'touchstart'].forEach(function (ev) {
+    document.addEventListener(ev, function () {
+      if (ROAM && ROAM.active) endRoam(false, true);
+    }, { passive: true });
+  });
+
+  function packPosePool() {
+    var out = [];
+    var ids = Object.keys(PACK_ANIMS || {});
+    for (var i = 0; i < ids.length; i++) {
+      var id = ids[i];
+      if (PACK_POSE_BLOCK[id]) continue;
+      var meta = PACK_META[id] || {};
+      var cat = String(meta.category || '').toLowerCase();
+      // 2026-12-07：以前只放行一份分类白名单，用户自己扫的包分类是 misc / 中文目录，
+      // 结果动作池是空的 —— 卡片里永远只有待机一段。改成"只挡换装换色类"，别的都让播。
+      if (cat && /outfit|clothes|dress|try_on|color|换装|服装|换色|染色/.test(cat)) continue;
+      out.push(id);
+    }
+    return out;
+  }
+  function poseLabel(id) {
+    return ((PACK_META || {})[id] && PACK_META[id].name) || id || '动作';
+  }
+  function pickPose(used) {
+    used = used || [];
+    var pool = packPosePool();
+    if (!pool.length) return '';
+    for (var tries = 0; tries < 12; tries++) {
+      var id = pool[Math.floor(Math.random() * pool.length)];
+      if (used.indexOf(id) < 0) return id;
+    }
+    return pool[Math.floor(Math.random() * pool.length)];
+  }
+  function setRoamTag(text) {
+    if (!ROAM) return;
+    ROAM.tagText = text || '出去玩啦';
+    var t = document.getElementById('faceTag');
+    if (t && t.textContent !== ROAM.tagText) t.textContent = ROAM.tagText;
+  }
+
+  function styleRoamVideo(v) {
+    if (!PET_FIT || !v) return;
+    var m = {
+      x: PET_FIT.baseX, y: PET_FIT.baseY,
+      w: PET_FIT.baseW, h: PET_FIT.baseH,
+      iw: PET_FIT.baseIW, ih: PET_FIT.baseIH
+    };
+    placePetInFrame(v, m, PET_FIT.fw, PET_FIT.fh);
+    v.style.maxWidth = 'none';
+    v.style.maxHeight = 'none';
+  }
+
+  /* 挡住字怎么办（2026-12-07 主人问的）：躲不开，但能"让路"——
+     它走到聊天正文区域时自己降到 72% 不透明，回到右栏/边缘恢复原样；
+     另外鼠标一动、键盘一按就立刻回卡片，不在人操作时挡视线。 */
+  function roamOpacity(x) {
+    // 2026-12-08 主人说：走到左边像被背景盖了一层，像跑到了背景下面。
+    // 那层"半透明让路"取消了 —— 现在全程不透明，挡字就挡字，至少看着是跑在窗口上面。
+    return '1';
+  }
+
+  function playRoamAnim(id, label) {
+    if (!ROAM || !ROAM.box) return;
+    var url = PACK_ANIMS[id] || '';
+    if (!url) return;
+    if (label) setRoamTag(label);
+    var box = ROAM.box;
+    var old = box.querySelector('video,img');
+    if (old && old.pause) { try { old.pause(); } catch (e) {} }
+    box.innerHTML = '';
+    var v = document.createElement('video');
+    v.muted = true;
+    v.autoplay = true;
+    v.playsInline = true;
+    v.loop = false;
+    v.setAttribute('playsinline', '');
+    styleRoamVideo(v);
+    v.onloadeddata = function () {
+      styleRoamVideo(v);
+      try { v.playbackRate = 1.3; } catch (e) {}
+      try { v.play().catch(function () {}); } catch (e) {}
+    };
+    v.src = url;
+    box.appendChild(v);
+  }
+
+  function endRoam(restoreIdle, immediate) {
+    var R = ROAM;
+    if (!R || !R.active) return;
+    R.active = false;
+    if (R.timer) { clearTimeout(R.timer); R.timer = null; }
+    if (R.tagTimer) { clearInterval(R.tagTimer); R.tagTimer = null; }
+    var box = R.box, home = R.home, saved = R.savedStyle || '';
+    var layer = document.getElementById('petRoamLayer');
+    var hint = document.getElementById('roamHint');
+    var fb = document.getElementById('facebox');
+    var tag = document.getElementById('faceTag');
+
+    function finish() {
+      if (box) {
+        box.style.cssText = saved;
+        if (fb) fb.appendChild(box);
+      }
+      if (layer) layer.classList.remove('on');
+      if (hint) hint.hidden = true;
+      if (fb) fb.classList.remove('roaming');
+      if (tag && R.oldTag != null) tag.textContent = R.oldTag;
+      ROAM = null;
+      // 回卡片后把右栏从“出来溜达”切回后端真实活动
+      if (typeof renderStatus === 'function') renderStatus();
+      // 比上一版 45–75 秒更勤快：18–32 秒后就有机会再出来；
+      // 如果用户正在操作，interval 里的输入冷却会继续往后推，不打扰。
+      ROAM_NEXT = Date.now() + 12000 + Math.random() * 12000;
+      if (restoreIdle && packActive()) {
+        var back = R.deferState || 'idle';
+        // 2026-12-09：原来 80ms 后才回动作，这 80ms 会露静态封面；回卡片同时立刻接上。
+        playPackState(back, true);
+      }
+    }
+
+    if (immediate) { finish(); return; }
+    if (box) {
+      box.style.transition = 'left .55s cubic-bezier(.22,.8,.3,1), top .55s cubic-bezier(.22,.8,.3,1)';
+      box.style.left = home.x + 'px';
+      box.style.top = home.y + 'px';
+    }
+    setTimeout(finish, 570);
+  }
+
+  function roamStep(i) {
+    var R = ROAM;
+    if (!R || !R.active) return;
+    if (!R.steps || i >= R.steps.length) {
+      endRoam(true, false);
+      return;
+    }
+    var step = R.steps[i];
+    playRoamAnim(step.anim, step.moveLabel || '出去玩啦');
+    R.box.style.transition =
+      'left ' + step.dur + 'ms cubic-bezier(.33,.66,.22,1), top ' + step.dur + 'ms cubic-bezier(.33,.66,.22,1), opacity .3s ease';
+    R.box.style.left = step.x + 'px';
+    R.box.style.top = step.y + 'px';
+    R.box.style.opacity = roamOpacity(step.x);
+
+    R.timer = setTimeout(function () {
+      if (!ROAM || !ROAM.active) return;
+      if (step.pose) playRoamAnim(step.pose, step.poseLabel || poseLabel(step.pose));
+      var hold = step.pose ? (step.hold || 1900) : 0;
+      R.timer = setTimeout(function () {
+        if (ROAM && ROAM.active) roamStep(i + 1);
+      }, hold);
+    }, step.dur);
+  }
+
+  function startRoam() {
+    if (ROAM && ROAM.active) return false;
+    // 点击动作还没播完：先让它把这一下演完，别半路把角色拎去巡游。
+    if (PACK_ONESHOT) return false;
+    if (!packActive() || document.hidden) return false;
+    // 2026-12-07（主人：小煤球倒进来只会在原地跳，不像大肥鱼会到处走）：
+    // 老逻辑硬要求包里正好有 crab_walk / floating_steps 这两段大肥鱼专属动作，
+    // 别人的包永远出不了门。现在只要能凑出两个动作就允许出门——
+    // 走/跑/跳/飘优先按名字找，找不到就随机拿一段顶上，先保证"它会出来溜达"。
+    var pool = packPosePool();
+    // 2026-12-08（主人：只要包里有一个动作，就该能出来溜达）：门槛从 2 段降到 1 段。
+    if (pool.length < 1) return false;
+    var box = document.getElementById('frames');
+    if (!box || !box.querySelector('video,img')) return false;
+    if (box.style.display === 'none') return false;
+    // 工作、打游戏、看电视、发呆都可以突然起身溜一圈；只在明确聊天/倾听时让位
+    var st = PACK_PLAYING || '';
+    if (st && (st === 'chat' || st === 'listen' || st === 'bubble')) return false;
+    var drawerEl = document.getElementById('drawer');
+    if (drawerEl && drawerEl.classList.contains('on')) return false;
+    var modal = document.getElementById('petpackModal');
+    if (modal && !modal.hidden) return false;
+    var fm = document.getElementById('faceMenu');
+    if (fm && !fm.hidden) return false;
+    var rect = box.getBoundingClientRect();
+    if (!rect.width || !rect.height || window.innerWidth < 760) return false;
+    if (window.innerHeight < rect.height + 90) return false;
+    var layer = document.getElementById('petRoamLayer');
+    if (!layer) return false;
+
+    var fw = rect.width, fh = rect.height;
+    var home = { x: rect.left, y: rect.top };
+    var saved = box.getAttribute('style') || '';
+    // 这次放开一点：在窗口内横穿聊天区、下到左下角，再跳一下回家。
+    // 所有落点都夹在窗口安全边距里，避免压住标题栏按钮和底部输入框。
+    var padX = 18;
+    var baseLeftX = Math.max(padX, Math.round(window.innerWidth * 0.08));
+    var baseMidX = Math.max(padX, Math.round(window.innerWidth * 0.30));
+    // 每次换一条路线，落点只做 ±10～15px 的小抖动；不搞满屏随机跳。
+    var leftX = Math.max(padX, baseLeftX + Math.round((Math.random() - .5) * 24));
+    var midX = Math.max(padX, baseMidX + Math.round((Math.random() - .5) * 30));
+    var topY = Math.max(100, home.y - 20);
+    var bottomY = Math.min(window.innerHeight - fh - 28, Math.max(home.y + 120, 500));
+    var midY = Math.max(topY + 110, Math.min(bottomY - 70, Math.round((topY + bottomY) / 2)));
+    var hopY = Math.max(76, bottomY - 140);
+
+    // 找同类动作：素材包缺哪个就退到相近的，不拿平移硬顶。
+    // 名字/分类任一处命中就算；全都不命中就随机补一段，不能让路线整条落空。
+    var roamUsed = [];
+    function roamAnim(keys) {
+      var low = [];
+      for (var pi = 0; pi < pool.length; pi++) {
+        var pid = pool[pi];
+        var meta = PACK_META[pid] || {};
+        low.push({ id: pid, blob: (pid + ' ' + (meta.name || '') + ' ' + (meta.category || '')).toLowerCase() });
+      }
+      for (var ki = 0; ki < keys.length; ki++) {
+        for (var li = 0; li < low.length; li++) {
+          if (low[li].blob.indexOf(keys[ki]) >= 0) return low[li].id;
+        }
+      }
+      return '';
+    }
+    function roamAny() {
+      var id = pickPose(roamUsed);
+      if (id) { roamUsed.push(id); return id; }
+      return pool[Math.floor(Math.random() * pool.length)] || '';
+    }
+    function roamPick(keys) { return roamAnim(keys) || roamAny(); }
+    var A = {
+      stretch: roamPick(['stretch', 'yawn', '伸懒腰', '舒展']),
+      crab: roamPick(['walk', 'crawl', 'creep', '走', '爬', '挪']),
+      run: roamPick(['run', 'walk', 'move', '跑', '走', '冲']),
+      float: roamPick(['float', 'fly', 'hover', '飘', '飞', '浮']),
+      hop: roamPick(['hop', 'jump', 'bounce', '跳', '蹦']),
+      look: roamPick(['look', 'around', 'glance', '张望', '看', '观']),
+      crouch: roamPick(['crouch', 'squat', 'squash', '蹲', '缩']),
+      nap: roamPick(['nap', 'sleep', 'doze', '睡', '困']),
+      trip: roamPick(['trip', 'stumble', 'fall', '摔', '绊']),
+      smash: roamPick(['smash', 'hit', 'punch', '撞', '砸', '拍']),
+      tap: roamPick(['tap', 'knock', 'touch', '敲', '点']),
+      slap: roamPick(['slap', 'tail', 'shake', '拍', '摆', '甩'])
+    };
+
+    var tag = document.getElementById('faceTag');
+    ROAM = {
+      active: true, box: box, home: home, savedStyle: saved,
+      oldTag: tag ? tag.textContent : null, timer: null, steps: [], deferState: '',
+      tagTimer: null, tagText: '出去玩啦', usedPoses: []
+    };
+    if (tag) tag.textContent = '出去玩啦';
+    // 右栏同步显示它此刻在巡游，而不是继续显示“玩游戏”这种后台活动。
+    var liveName = document.getElementById('actName');
+    var liveIcon = document.getElementById('actIcon');
+    var liveLog = document.getElementById('actLog');
+    var liveWhisper = document.getElementById('whisper');
+    if (liveName) liveName.textContent = '出来溜达';
+    if (liveIcon) liveIcon.textContent = '🚶';
+    if (liveLog) liveLog.innerHTML = '<div class="log-item">沿着窗口边跑一圈：蹲一下、跳一下，再回卡片。</div>';
+    if (liveWhisper) liveWhisper.hidden = true;
+
+    ROAM.tagTimer = setInterval(function () {
+      if (!ROAM || !ROAM.active) return;
+      var t = document.getElementById('faceTag');
+      if (t && ROAM.tagText && t.textContent !== ROAM.tagText) t.textContent = ROAM.tagText;
+    }, 500);
+    var hint = document.getElementById('roamHint');
+    if (hint) hint.hidden = false;
+    var fb = document.getElementById('facebox');
+    if (fb) fb.classList.add('roaming');
+    layer.classList.add('on');
+
+    box.style.position = 'absolute';
+    box.style.left = home.x + 'px';
+    box.style.top = home.y + 'px';
+    box.style.width = fw + 'px';
+    box.style.height = fh + 'px';
+    box.style.transform = 'none';
+    box.style.transition = 'none';
+    box.style.display = 'block';
+    box.style.opacity = roamOpacity(home.x);
+    layer.appendChild(box);
+
+    ROAM.steps = [];
+    function pushStep(anim, x, y, dur, pose, hold, poseLabelText) {
+      if (!anim) return;
+      ROAM.steps.push({
+        anim: anim, x: Math.round(x), y: Math.round(y), dur: dur,
+        pose: pose || '', hold: hold || 0, poseLabel: poseLabelText || ''
+      });
+    }
+    // 每次停留从同一只角色的动作池里挑一个新动作，别总是东张西望/伸懒腰。
+    // 只挑动作，不换形象包，也不碰换装换色动作。
+    function nextPose(fallback) {
+      var id = pickPose(ROAM.usedPoses);
+      if (id) {
+        ROAM.usedPoses.push(id);
+        return { id: id, label: poseLabel(id) };
+      }
+      if (fallback && PACK_ANIMS[fallback]) {
+        return { id: fallback, label: poseLabel(fallback) };
+      }
+      return { id: '', label: '' };
+    }
+    // 先伸个懒腰再出门，尤其从睡眠状态被唤醒时不至于突然蹦起来
+    var pStart = nextPose(A.stretch);
+    pushStep(A.stretch, home.x, home.y, 900, pStart.id, 1300, pStart.label);
+    // 先横向探身，让动作起势，再开始大范围跑动
+    var pLook = nextPose(A.look);
+    pushStep(A.crab, Math.max(10, home.x - 30), home.y, 1100, pLook.id, 1200, pLook.label);
+
+    // 四条路线轮流选：都只在窗口左侧 1/3 和左边缘活动，
+    // 每条都先播动作再位移，不瞬移、不出窗口、不铺满整屏。
+    var route = Math.floor(Math.random() * 4);
+    if (route === 0) {
+      // 经典横穿：上沿 → 左下角蹲一下 → 跳起来趴一会儿 → 回卡片
+      var p0a = nextPose(A.look), p0b = nextPose(A.crouch), p0c = nextPose(A.nap), p0d = nextPose(A.look);
+      pushStep(A.run, midX, topY, 2600, p0a.id, 1500, p0a.label);
+      pushStep(A.float, leftX, bottomY, 2300, p0b.id, 1400, p0b.label);
+      pushStep(A.hop, leftX, hopY, 1000, p0c.id, 1700, p0c.label);
+      pushStep(A.run, midX, midY, 1500, p0d.id, 900, p0d.label);
+      var p0e = nextPose(A.look);
+      pushStep(A.run, home.x, home.y, 2800, p0e.id, 1300, p0e.label);
+    } else if (route === 1) {
+      // 贴边爬：先到左下角趴着，再沿着左边框往上小跳两下
+      var p1a = nextPose(A.nap), p1b = nextPose(A.crouch), p1c = nextPose(A.look), p1d = nextPose(A.smash);
+      pushStep(A.run, leftX, bottomY, 2700, p1a.id, 1700, p1a.label);
+      pushStep(A.hop, Math.max(padX, leftX + 26), hopY, 1100, p1b.id, 1200, p1b.label);
+      pushStep(A.hop, leftX, midY, 1100, p1c.id, 1200, p1c.label);
+      pushStep(A.run, midX, topY, 1500, p1d.id, 1400, p1d.label);
+      var p1e = nextPose(A.look);
+      pushStep(A.run, home.x, home.y, 2900, p1e.id, 1300, p1e.label);
+    } else if (route === 2) {
+      // 上沿蹲 → 斜下摔一跤 → 在左下角敲两下 → 跳一下回家
+      var p2a = nextPose(A.crouch), p2b = nextPose(A.look), p2c = nextPose(A.look), p2d = nextPose(A.stretch);
+      pushStep(A.run, midX, topY, 2400, p2a.id, 1400, p2a.label);
+      pushStep(A.trip, leftX, bottomY, 2600, p2b.id, 1500, p2b.label);
+      pushStep(A.tap, Math.max(padX, leftX + 18), bottomY, 700, p2c.id, 900, p2c.label);
+      pushStep(A.hop, leftX, hopY, 1000, p2d.id, 1500, p2d.label);
+      var p2e = nextPose(A.look);
+      pushStep(A.run, home.x, home.y, 2800, p2e.id, 1300, p2e.label);
+    } else {
+      // 贴左沿：飘到上沿蹲住，再飘下来趴着，拍一下边再回家
+      var p3a = nextPose(A.crouch), p3b = nextPose(A.nap), p3c = nextPose(A.look), p3d = nextPose(A.stretch);
+      pushStep(A.float, leftX, topY, 2600, p3a.id, 1400, p3a.label);
+      pushStep(A.float, leftX, bottomY, 2200, p3b.id, 1600, p3b.label);
+      pushStep(A.slap, Math.max(padX, leftX + 18), bottomY, 650, p3c.id, 900, p3c.label);
+      pushStep(A.hop, leftX, hopY, 1000, p3d.id, 1500, p3d.label);
+      var p3e = nextPose(A.look);
+      pushStep(A.run, home.x, home.y, 2900, p3e.id, 1300, p3e.label);
+    }
+    // 宽度变了/用户开抽屉时立刻收回
+    roamStep(0);
+    return true;
+  }
+
+  setInterval(function () {
+    if (ROAM && ROAM.active) return;
+    if (!PACK_LOADED || !packActive() || document.hidden) return;
+    // 用户刚动过鼠标/键盘时先别出来；9 秒没操作就允许再巡游。
+    if (Date.now() - ROAM_LAST_INPUT < 6000) return;
+    if (Date.now() < ROAM_NEXT) return;
+    var st = PACK_PLAYING || '';
+    if (st === 'chat' || st === 'listen' || st === 'bubble') return;
+    startRoam();
+  }, 6000);
+
+  // 调试入口：控制台可手动触发一次
+  window.__petRoam = startRoam;
+  // 排障用：能直接看到状态机是怎么判的（2.1.8 起保留，开销为 0）
+  window.__petPlay = playPackState;
+  window.__petActive = packActive;
+  window.__petPlaying = function () { return PACK_PLAYING; };
+  window.__petStates = function () { return PACK_STATES; };
+  // 点击互动排障入口：看当前绑定、解析结果，手动触发一次。
+  window.__petHitInfo = function () {
+    var out = { mode: packClickMode(), motion: PACK_HAS_MOTION, bindings: PACK_BINDINGS, resolved: {} };
+    for (var i = 0; i < PACK_BIND_KEYS.length; i++) {
+      var k = PACK_BIND_KEYS[i];
+      var b = packResolveBinding(k);
+      out.resolved[k] = b ? { url: b.url, label: b.label } : null;
+    }
+    return out;
+  };
+  window.__petTriggerHit = triggerPackHit;
+
+  function packVideoBusy() {
+    // 只看“播一遍就结束”的动作；idle/work 这类循环状态本来就可以随时换。
+    var v = document.querySelector('#frames video');
+    if (!v || v.loop || v.ended) return false;
+    var d = Number(v.duration);
+    if (!isFinite(d) || d <= 0) return true;
+    return v.currentTime < d - 0.08;
+  }
+
+  function playPackState(state, force) {
+    // 巡游期间状态机照常更新标签，但不抢正在播放的走路/漂浮动作；
+    // 先把最新状态记下来，等它回卡片再切。
+    if (ROAM && ROAM.active) {
+      ROAM.deferState = state;
+      return true;
+    }
+    if (!packActive()) return false;
+    state = String(state || 'idle');
+    var url = packVariantUrl(state);
+    if (!url) return false;
+    if (!force && PACK_PLAYING === state) return true;   // 同一个待机循环别每 6 秒重开
+    // 2026-12-12：动作片没播完时不要 stopFrames 一刀切；先排队，等它自己结束。
+    // 用户反馈“其他动作经常播半秒、一秒就被切走”，根因是 6 秒 tick / 12 秒待机轮播
+    // 会无条件重开 idle，把正在播的动作顶掉。
+    if (!force && packVideoBusy()) {
+      PACK_PENDING_STATE = state;
+      return true;
+    }
+    PACK_PENDING_STATE = null;
+    // 正常的常驻状态切换：结束一次性动作的锁，并记住“回到哪个状态”。
+    PACK_ONESHOT = false;
+    PACK_BASE_STATE = state;
+    var box = document.getElementById('frames');
+    var face = document.getElementById('face');
+    if (!box || !face) return false;
+    stopFrames();
+    box.dataset.pack = (PETPACK && PETPACK.id) || '';
+    box.style.display = 'block';
+    PACK_PLAYING = state;
+    face.style.visibility = 'hidden';
+    var isVideo = /\.(webm|mp4|mov|m4v)(\?|$)/i.test(url);
+    if (!isVideo) {
+      var im = document.createElement('img');
+      im.alt = '';
+      prefitPackMedia(im);
+      im.onload = function () {
+        if (PACK_PLAYING === state) fitPetFrame(im, state);
+      };
+      im.onerror = function () { stopFrames(); };
+      im.src = url;
+      box.appendChild(im);
+      if (!PACK_LOOP[state]) {
+        setTimeout(function () {
+          if (PACK_PLAYING === state) {
+            PACK_BASE_STATE = 'idle';
+            stopFrames();
+            playPackState('idle');
+          }
+        }, 2600);
+      }
+      return true;
+    }
+    var v = document.createElement('video');
+    v.id = 'packVid';
+    v.muted = true;
+    v.autoplay = true;
+    v.playsInline = true;
+    v.setAttribute('playsinline', '');
+    v.loop = !!PACK_LOOP[state];
+    prefitPackMedia(v);
+    v.onerror = function () { stopFrames(); };
+    v.onloadeddata = function () {
+      setTimeout(function () {
+        if (PACK_PLAYING === state && v.parentNode) fitPetFrame(v, state);
+      }, 120);
+      // 有些素材第一帧还没画出来；第一次没量到就再补一次
+      setTimeout(function () {
+        if (PACK_PLAYING === state && v.parentNode && !PET_FIT) fitPetFrame(v, state);
+      }, 650);
+    };
+    v.onended = function () {
+      if (v.loop) return;
+      // 动作播完，先把排队的新状态接上；没有排队才回 idle。
+      if (PACK_PENDING_STATE) {
+        var nxt = PACK_PENDING_STATE;
+        PACK_PENDING_STATE = null;
+        playPackState(nxt, true);
+        return;
+      }
+      // 2026-12-09：一次性动作结束，直接同步回 idle；不要在 stopFrames() 和
+      // playPackState('idle') 之间留 80ms 空窗，否则会露出静态封面（忽大忽小）。
+      PACK_BASE_STATE = 'idle';
+      playPackState('idle', true);
+    };
+    v.src = url;
+    box.appendChild(v);
+    // 2026-12-07：play() 不能紧挨着 appendChild 就叫——大素材（比如小煤球 780KB）
+    // 还没解析完就叫 play，promise 会被 AbortError 直接打回，然后我们自己的 catch 把画面清了。
+    // 改成等 canplay / loadeddata 再播；真出错才停帧。
+    function packPlayTry() {
+      if (!v.parentNode) return;
+      try {
+        var pr = v.play();
+        if (pr && pr.catch) pr.catch(function (e) {
+          window.__packPlayErr = String((e && e.name) + ':' + (e && e.message));
+          setTimeout(function () {
+            // 2026-12-09 真正根因：换状态时旧 video 被新 video 顶掉，旧 play()
+            // 抛 AbortError（media removed），这里再去 stopFrames() 就会把封面露出来。
+            // 旧 video 已经不在文档里 = 新状态已经接管，直接放弃旧请求，绝不清帧。
+            if (!v.parentNode) return;
+            if (v.readyState >= 2) {
+              try { v.play().catch(function () {}); } catch (err) {}
+            } else {
+              // 还在文档里但没数据：等 canplay 再重试，不要退回静态封面
+              v.addEventListener('canplay', packPlayTry, { once: true });
+              try { v.load(); } catch (err) {}
+            }
+          }, 600);
+        });
+      } catch (e) {}
+    }
+    v.addEventListener('canplay', packPlayTry, { once: true });
+    v.addEventListener('loadeddata', packPlayTry, { once: true });
+    packPlayTry();
+    return true;
+  }
+
+  // 点击热区/绑定动作：直接播指定素材，播完回到点之前的常驻状态。
+  // 任何缺失文件、纯静态图、没有绑定都返回 false，保持原样，绝不拿 idle 顶替。
+  function finishPackOneShot() {
+    if (!PACK_ONESHOT) return;
+    var back = PACK_RETURN_STATE || 'idle';
+    PACK_ONESHOT = false;
+    PACK_PLAYING = '';
+    playPackState(back, true);
+    var tag = document.getElementById('faceTag');
+    if (tag && PACK_ONESHOT_TAG) tag.textContent = PACK_ONESHOT_TAG;
+  }
+  function playPackClip(url, label) {
+    if (!packActive() || (ROAM && ROAM.active) || !url || !PACK_HAS_MOTION) return false;
+    var box = document.getElementById('frames');
+    var face = document.getElementById('face');
+    if (!box || !face) return false;
+    PACK_PENDING_STATE = null;   // 手动互动优先，清掉排队中的后台状态
+    stopFrames();
+    box.dataset.pack = (PETPACK && PETPACK.id) || '';
+    box.style.display = 'block';
+    PACK_ONESHOT = true;
+    PACK_RETURN_STATE = PACK_BASE_STATE || 'idle';
+    PACK_PLAYING = '__hit';
+    face.style.visibility = 'hidden';
+    var tag = document.getElementById('faceTag');
+    PACK_ONESHOT_TAG = tag ? tag.textContent : '';
+    if (tag) tag.textContent = label || '互动';
+    var isVideo = /\.(webm|mp4|mov|m4v)(\?|$)/i.test(url);
+    if (!isVideo) {
+      var im = document.createElement('img');
+      im.alt = '';
+      prefitPackMedia(im);
+      im.onload = function () { if (PACK_ONESHOT && im.parentNode) fitPetFrame(im, '__hit'); };
+      im.onerror = function () { if (im.parentNode) finishPackOneShot(); };
+      im.src = url;
+      box.appendChild(im);
+      setTimeout(function () {
+        if (PACK_ONESHOT && im.parentNode) finishPackOneShot();
+      }, 2600);
+      return true;
+    }
+    var v = document.createElement('video');
+    v.id = 'packVid';
+    v.muted = true; v.autoplay = true; v.playsInline = true;
+    v.setAttribute('playsinline', '');
+    v.loop = false;
+    prefitPackMedia(v);
+    v.onloadeddata = function () {
+      setTimeout(function () { if (PACK_ONESHOT && v.parentNode) fitPetFrame(v, '__hit'); }, 120);
+      setTimeout(function () { if (PACK_ONESHOT && v.parentNode && !PET_FIT) fitPetFrame(v, '__hit'); }, 650);
+    };
+    v.onended = function () { if (v.parentNode) finishPackOneShot(); };
+    v.onerror = function () { if (v.parentNode) finishPackOneShot(); };
+    v.src = url;
+    box.appendChild(v);
+    function tryPlay() {
+      if (!v.parentNode) return;
+      try {
+        var pr = v.play();
+        if (pr && pr.catch) pr.catch(function () {
+          if (!v.parentNode) return;
+          if (v.readyState >= 2) {
+            try { v.play().catch(function () {}); } catch (err) {}
+          } else {
+            v.addEventListener('canplay', tryPlay, { once: true });
+            try { v.load(); } catch (err) {}
+          }
+        });
+      } catch (e) {}
+    }
+    v.addEventListener('canplay', tryPlay, { once: true });
+    v.addEventListener('loadeddata', tryPlay, { once: true });
+    tryPlay();
+    return true;
+  }
+  function triggerPackHit(slot) {
+    if (!packActive() || !PACK_HAS_MOTION) return false;
+    var b = packResolveBinding(slot);
+    if (!b || !b.url) return false;   // 没绑定就 no-op，不回落 idle 假装反馈
+    return playPackClip(b.url, b.label || PACK_BIND_LABELS[slot] || '互动');
+  }
+
+  // 不巡游的时候，也在卡片里做一只“同形象”的小动作：只换动作，不换角色。
+  // 从当前素材包的动作池随机取，播完自动回待机 loop；不会把形象换高换瘦。
+  function playPackAction(id, label) {
+    if (!packActive() || (ROAM && ROAM.active)) return false;
+    var url = PACK_ANIMS[id] || '';
+    if (!url) return false;
+    var box = document.getElementById('frames');
+    var face = document.getElementById('face');
+    if (!box || !face) return false;
+    var lock = packIsDafeiyu();
+    PACK_PENDING_STATE = null;   // 后台随机动作开始，旧的排队状态作废
+    stopFrames();
+    box.dataset.pack = (PETPACK && PETPACK.id) || '';
+    box.style.display = 'block';
+    if (lock) {
+      PACK_ONESHOT = true;
+      PACK_RETURN_STATE = PACK_BASE_STATE || 'idle';
+      PACK_PLAYING = '__action';
+    } else {
+      PACK_PLAYING = 'idle';   // 让状态机 6 秒 tick 不要抢掉这个 one-shot
+    }
+    face.style.visibility = 'hidden';
+    var tag = document.getElementById('faceTag');
+    if (tag) {
+      PACK_ONESHOT_TAG = tag.textContent;
+      tag.textContent = label || poseLabel(id);
+      clearTimeout(window.__cardActTagT);
+      window.__cardActTagT = setTimeout(function () {
+        if (!ROAM && (!PACK_PLAYING || PACK_PLAYING === 'idle')) tag.textContent = '待机';
+      }, 3000);
+    }
+    var isVideo = /\.(webm|mp4|mov|m4v)(\?|$)/i.test(url);
+    if (!isVideo) {
+      var im = document.createElement('img');
+      im.alt = '';
+      prefitPackMedia(im);
+      im.onload = function () { fitPetFrame(im, 'idle'); };
+      im.onerror = function () { if (lock) finishPackOneShot(); else stopFrames(); };
+      im.src = url;
+      box.appendChild(im);
+      setTimeout(function () {
+        if (!im.parentNode) return;
+        if (lock) finishPackOneShot();
+        else if (!ROAM && !box.querySelector('video')) { stopFrames(); playPackState('idle', true); }
+      }, 2600);
+      return true;
+    }
+    var v = document.createElement('video');
+    v.muted = true; v.autoplay = true; v.playsInline = true;
+    v.setAttribute('playsinline', '');
+    prefitPackMedia(v);
+    v.loop = false;
+    v.onloadeddata = function () {
+      setTimeout(function () { if (!ROAM && v.parentNode) fitPetFrame(v, 'idle'); }, 120);
+    };
+    v.onended = function () {
+      if (ROAM || !v.parentNode) return;
+      // 2026-12-09：不要先 stopFrames() 再等 80ms 才回待机——中间那 80ms 会把
+      // 430×360 的静态封面露出来，看起来就是“突然放大一下”。直接同步切回 idle，
+      // stopFrames 和隐藏封面都发生在同一帧，用户看不到封面闪。
+      if (lock) finishPackOneShot();
+      else playPackState('idle', true);
+    };
+    v.onerror = function () {
+      if (!v.parentNode) return;
+      if (lock) finishPackOneShot();
+      else { stopFrames(); playPackState('idle', true); }
+    };
+    v.src = url;
+    box.appendChild(v);
+    try {
+      v.play().catch(function () {
+        if (!v.parentNode) return;   // 已被新状态顶掉，别再清帧露封面
+        if (lock) finishPackOneShot();
+        else { stopFrames(); playPackState('idle', true); }
+      });
+    } catch (e) {}
+    return true;
+  }
+  setInterval(function () {
+    if (!PACK_LOADED || !packActive() || (ROAM && ROAM.active) || document.hidden) return;
+    if (Date.now() - ROAM_LAST_INPUT < 8000) return;
+    if (Date.now() < CARD_ACTION_AT) return;
+    if (packVideoBusy()) return;   // 当前动作没播完，别叠新动作把它顶掉
+    var st = PACK_PLAYING || '';
+    if (st && st !== 'idle' && st !== 'calm') return;
+    var id = pickPose([]);
+    if (!id) return;
+    CARD_ACTION_AT = Date.now() + 24000 + Math.random() * 18000;
+    playPackAction(id, poseLabel(id));
+  }, 6000);
+
+  /* 卡片里的"轮播"：待机这段本身也有好几个版本（idle_v0/_v1/_v2…）时，每 12 秒换一条，
+     别让用户在卡片里看同一段循环几分钟。正在说话/巡游/用户刚操作时让位。 */
+  setInterval(function () {
+    if (!PACK_LOADED || !packActive() || document.hidden) return;
+    if (ROAM && ROAM.active) return;
+    if (PACK_PLAYING !== 'idle') return;
+    if (Date.now() - ROAM_LAST_INPUT < 6000) return;
+    if (packVideoBusy()) return;   // 动作还在播，待机轮播等它播完再换
+    var base = PACK_STATES.idle || '';
+    var fam = PACK_URL_FAMILY[base] || '';
+    if ((PACK_FAMILY[fam] || []).length < 2) return;
+    playPackState('idle', true);
+  }, 12000);
+
+  // 点一下立绘：抬手打个招呼。
+  // 素材按性别分：男生 /img/actions/wave/，女生 /img/actions/wave-f/。
+  // 关键：女生没有 wave-f 立绘时不播、更不退回男生的 wave——否则女生双击冒出男生拍手（2026-11-23 bug）。
+  function wave() {
+    var t = document.getElementById('faceTag');
+    var before = t.textContent;
+    if (packActive()) {
+      t.textContent = '挥手打招呼';
+      playPackState('wave');
+      clearTimeout(wave._t);
+      wave._t = setTimeout(function () {
+        if (t.textContent === '挥手打招呼') t.textContent = before;
+      }, 2400);
+      return;
+    }
+    var female = currentGender() === 'female';
+    var dir = female ? 'wave-f' : 'wave';
+    function probeThenPlay() {
+      // 先探这个性别的素材在不在，不在就干脆不播（跳过），绝不拿异性素材顶替
+      var probe = new Image();
+      probe.onload = function () {
+        t.textContent = '挥手打招呼';
+        playMotion(dir).then(function (ok) {
+          if (!ok) playFramesWithFallback(dir, '', 2);
+        });
+        clearTimeout(wave._t);
+        wave._t = setTimeout(function () {
+          if (t.textContent === '挥手打招呼') t.textContent = before;
+        }, 2400);
+      };
+      probe.onerror = function () { /* 这个性别没动画素材：安静跳过，不出声不使用异性图 */ };
+      probe.src = '/img/actions/' + dir + '/1.png?probe=' + Date.now();
+    }
+    probeThenPlay();
+  }
+  // 换表情：点胶囊、按数字键 1–4 都走这里
+  var MANUAL_EMOTION = { name: '', until: 0 };
+  function pickEmotion(name, el) {
+    // 手动换表情前先收掉动作帧，否则帧盖在立绘上，看着像"点了没反应"
+    try { stopFrames(); } catch (e) {}
+    var f0 = document.getElementById('face');
+    if (f0) f0.style.visibility = '';
+    MANUAL_EMOTION = { name: name, until: Date.now() + 600000 };
+      paintFace(name, true);
+      var box = document.getElementById('chips');
+      if (box) {
+        [].forEach.call(box.querySelectorAll('.chip'), function (c) {
+          c.classList.toggle('manual', c.dataset.e === name);
+        });
+      }
+      var tag = document.getElementById('faceTag');
+      var label = { happy: '开心', calm: '平静', tired: '累', think: '好奇' }[name] || name;
+      if (tag) {
+        tag.textContent = label;
+        clearTimeout(window.__chipTagT);
+        window.__chipTagT = setTimeout(function () { tag.textContent = '待机'; }, 3000);
+      }
+      fetch('/api/pet/emotion', {
+        method: 'POST', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ name: name, seconds: 600 })
+      }).then(function (r) { return r.json(); }).catch(function () {});
+      // 素材包模式：点表情胶囊直接播对应动作；没有对应素材就回待机
+      if (packActive()) {
+        playPackState(PACK_STATES[name] ? name : 'idle', true);
+      }
+  }
+
+  (function () {
+    var box = document.getElementById('chips');
+    if (box) {
+      box.addEventListener('click', function (ev) {
+        var el = ev.target.closest('.chip');
+        if (!el) return;
+        pickEmotion(el.getAttribute('data-e') || '', el);
+      });
+    }
+    // 数字键 1–4：开心 / 平静 / 累 / 好奇（不抢输入框里的数字）
+    var ORDER = ['happy', 'calm', 'tired', 'think'];
+    function onEmoKey(e) {
+      if (e.target && /INPUT|TEXTAREA/.test(e.target.tagName)) return;
+      var i = ['1', '2', '3', '4'].indexOf(e.key);
+      if (i >= 0) pickEmotion(ORDER[i], null);
+    }
+    document.addEventListener('keydown', onEmoKey);
+    var fr = document.getElementById('frame');
+    if (fr) fr.addEventListener('load', function () {
+      try { fr.contentDocument.addEventListener('keydown', onEmoKey); } catch (err) {}
+    });
+  })();
+
+  // 有动画就用动画：/img/actions/wave/wave.webm（带 alpha）或 wave.webp。
+  // 逐帧拼出来的挥手会抖，用户不要那种；出一段真动画就自动优先播它。
+  function playMotion(name) {
+    return new Promise(function (resolve) {
+      if (!name) return resolve(false);
+      var url = '/img/actions/' + encodeURIComponent(name) + '/wave.webm';
+      fetch(url, { method: 'HEAD' }).then(function (r) {
+        if (!r.ok) return resolve(false);
+        var box = document.getElementById('frames');
+        stopFrames();
+        box.style.display = 'block';
+        box.innerHTML = '<video id=motionVid muted playsinline autoplay ' +
+          'style=max-width:210px;border-radius:12px></video>';
+        var v = document.getElementById('motionVid');
+        v.src = url;
+        document.getElementById('face').style.visibility = 'hidden';
+        var done = function () {
+          v.removeEventListener('ended', done);
+          stopFrames();
+          document.getElementById('face').style.visibility = '';
+          resolve(true);
+        };
+        v.addEventListener('ended', done);
+        v.play().catch(function () { done(); });
+      }).catch(function () { resolve(false); });
+    });
+  }
+
+  // 先试 primary，没素材再试 fallback，都没有就回静态立绘
+  function playFramesWithFallback(primary, fallback, loops) {
+    var probe = new Image();
+    probe.onload = function () { playFrames(primary, loops); };
+    probe.onerror = function () {
+      if (fallback) playFramesWithFallback(fallback, '', loops);
+    };
+    probe.src = '/img/actions/' + encodeURIComponent(primary) + '/1.png';
+  }
+  // 2026-12-12：大肥鱼/已绑定形象走头/身/脚热区；没绑定的形象保持原样，整卡点一下挥手。
+  // 2026-12-13：第三个槽从「尾巴」改成「脚部」——底部整片区域，有脚有尾巴的角色都能点到。
+  document.getElementById('facebox').addEventListener('click', function (e) {
+    if (packClickMode()) return;   // 点击模式里，热区外不误播；没绑定就保持原样
+    wave();
+  });
+  (function () {
+    var hits = document.querySelectorAll('#petHits .pet-hit');
+    [].forEach.call(hits, function (hit) {
+      hit.addEventListener('click', function (e) {
+        e.stopPropagation();
+        if (!packHasAnyHit()) return;
+        // 单击延迟 230ms，给双击让路；双击由下面的 dblclick 统一处理。
+        if (e.detail > 1) { clearTimeout(PET_HIT_TIMER); return; }
+        clearTimeout(PET_HIT_TIMER);
+        PET_HIT_TIMER = setTimeout(function () {
+          triggerPackHit(hit.getAttribute('data-hit'));
+        }, 230);
+      });
+      hit.addEventListener('dblclick', function (e) {
+        e.stopPropagation();
+        clearTimeout(PET_HIT_TIMER);
+        var b = packResolveBinding('dbl');
+        if (b && b.url) playPackClip(b.url, b.label || '开心');
+      });
+    });
+  })();
+
+  // 动作名换了：更新那一行 + 闪一下胶囊 + 试图放帧
+  var lastAction = null;   // 首次不算"变化"，别一进来就闪一下「待机」
+  function applyAction(a) {
+    var name = (a && (a.label || a.name)) || '';
+    lastAction = name;
+
+    // 点击/随机的一次性动作还在播：后台 6 秒轮询只更新“此刻”的事件，
+    // 不切动画、也不抢 faceTag；播完由 finishPackOneShot 回到原状态。
+    if (PACK_ONESHOT) {
+      renderStatus(a);
+      return;
+    }
+
+    var t = document.getElementById('faceTag');
+    t.textContent = name || '待机';
+
+    var emo = '';
+    if (MANUAL_EMOTION.name && Date.now() < MANUAL_EMOTION.until) emo = MANUAL_EMOTION.name;
+    else if (a && a.temp_emotion && a.temp_emotion.name) emo = a.temp_emotion.name;
+    else if (a && a.emotion) emo = a.emotion;
+    if (emo) paintFace(emo);
+    // 素材包启用时，按动作状态播包内动画；没有包才走原来的动作帧目录。
+    if (packActive()) {
+      playPackState(packStateFor(a));
+    } else {
+      // 素材目录名：优先 asset（后端将来可以直接指定），否则就用动作 id（idle/bubble/write…）
+      // 只用后端明确指定的动作素材；不再拿 id 猜（idle 之类没有帧，会把立绘永久盖住）
+      playFrames(a && (a.anim || a.anim_name || a.asset) || '');
+    }
+    renderStatus(a);
+  }
+
+  // 动作用「它在干什么」那一行（同一接口，主窗口聊天页也在用）
+  function action() {
+    return fetch('/api/pet/action', { cache: 'no-store' }).then(function (r) { return r.json(); });
+  }
+  var weatherLine = "";
+  function refreshWeather() {
+    fetch('/api/weather', { cache: 'no-store' }).then(function (r) { return r.json(); })
+      .then(function (w) { if (w && w.line) weatherLine = w.line; }).catch(function () {});
+  }
+  function refreshMeta() {
+    var meta = document.getElementById('actMeta');
+    if (!meta) return;
+    var d = new Date();
+    var hh = String(d.getHours()).padStart(2, '0');
+    var mm = String(d.getMinutes()).padStart(2, '0');
+    meta.textContent = weatherLine ? hh + ':' + mm + ' · ' + weatherLine : hh + ':' + mm;
+  }
+  function tick() {
+    health().then(function (d) { paintAlive(true, d); }).catch(function () { paintAlive(false); });
+    stats();
+    action().then(applyAction).catch(function () {});
+    loadActivity();
+    refreshMeta();
+  }
+  // 调试/截图用：?freeze=1 关掉轮询，好让某一帧停住（不影响正常使用）
+  var FREEZE = /(\?|&)freeze=1(&|$)/.test(location.search);
+  if (!FREEZE) {
+    setInterval(tick, 6000);   // 6 秒一次：动作变化能看出来，又不至于把后端问烦
+    setInterval(refreshMeta, 60000);  // 时钟每分钟走一下
+    setInterval(refreshWeather, 300000);  // 天气 5 分钟拉一次
+  }
+  refreshWeather();
+  tick();
+
+  // 给自动化验证留个口子（也可以在控制台里手动试表情）
+  window.__shellSide = {
+    paintFace: paintFace,
+    applyAction: applyAction,
+    wave: wave,
+    get emotion() { return lastEmotion; }
+  };
+
+  // 认识天数：暂时不显示（没有稳定的"第一会话"接口，就不瞎猜）
+  var daysEl = document.getElementById('daysText'); if (daysEl) daysEl.textContent = '—';
+})();
+</script>
+  <script src="/petid.js?v=20261202look" defer></script>
+  <script src="/sfx.js" defer></script>
+  <script src="/heartbeat.js?v=20261125hb" defer></script>
+  <script src="/postcard.js?v=20261213a" defer></script>
+</body>
+</html>
+
+
+
+
+

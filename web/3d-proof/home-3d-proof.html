@@ -1,0 +1,193 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>3D 对格验证</title>
+<style>
+  html,body{margin:0;height:100%;background:#f7f3ec;overflow:hidden;font-family:"Microsoft YaHei",sans-serif}
+  #wrap{position:relative;width:100vw;height:100vh;display:flex;align-items:center;justify-content:center}
+  #stage{position:relative;width:min(100vw,calc(100vh * 16 / 9));aspect-ratio:16/9}
+  canvas{display:block;width:100%;height:100%;image-rendering:pixelated}
+  .hud{position:absolute;left:10px;top:10px;padding:6px 10px;border-radius:999px;background:rgba(255,255,255,.72);color:#5b5140;font-size:12px;line-height:1.5;pointer-events:none}
+  .hud b{color:#8a4b2a}
+  .err{position:absolute;left:10px;bottom:10px;padding:6px 10px;border-radius:8px;background:rgba(255,255,255,.72);color:#5b5140;font-size:12px;pointer-events:none}
+  .tag{position:absolute;right:10px;top:10px;padding:4px 8px;border-radius:6px;background:rgba(58,52,48,.82);color:#fff;font-size:11px;pointer-events:none}
+</style>
+</head>
+<body>
+<div id="wrap"><div id="stage">
+  <canvas id="cv"></canvas>
+  <div class="hud">3D 验证 · <b>16×11 格</b> · 2:1 正交 · 桌 3×2</div>
+  <div class="tag">proof / 单件书桌</div>
+  <div class="err" id="err">校验中…</div>
+</div></div>
+<script src="vendor/three.min.js"></script>
+<script>
+(function(){
+  'use strict';
+  var W = 640, H = 360;
+  var canvas = document.getElementById('cv');
+  var renderer = new THREE.WebGLRenderer({canvas:canvas, antialias:false, alpha:false});
+  renderer.setPixelRatio(1);
+  renderer.setSize(W, H, false);
+  renderer.outputColorSpace = THREE.SRGBColorSpace;
+
+  var scene = new THREE.Scene();
+  scene.background = new THREE.Color(0xf7f3ec);
+
+  // ---- 相机：45°方位 / 30°仰角 / 正交；标定到 cx=280+(i-j)*16, cy=128+(i+j)*8
+  var K = 16 / Math.SQRT1_2;                 // 每世界单位 22.627 px
+  var CAM = new THREE.OrthographicCamera(-W/2/K, W/2/K, H/2/K, -H/2/K, 0.1, 200);
+  var TX = 4.5, TZ = 2.0;                    // 屏幕中心 (320,180) 对应的世界点
+  CAM.position.set(TX + 10, 8.164965809, TZ + 10);
+  CAM.up.set(0, 1, 0);
+  CAM.lookAt(TX, 0, TZ);
+  CAM.updateMatrixWorld();
+
+  function worldOf(i, j) { return new THREE.Vector3(i, 0, j); }
+  function screenOf(v) {
+    var p = v.clone().project(CAM);
+    return [(p.x * 0.5 + 0.5) * W, (-p.y * 0.5 + 0.5) * H];
+  }
+
+  // ---- 光
+  scene.add(new THREE.HemisphereLight(0xfff4e4, 0x9c8b74, 1.0));
+  var sun = new THREE.DirectionalLight(0xfff0d0, 0.75);
+  sun.position.set(12, 18, 8);
+  scene.add(sun);
+  var fill = new THREE.DirectionalLight(0xdfe8ff, 0.22);
+  fill.position.set(-8, 10, -6);
+  scene.add(fill);
+
+  // ---- 地板（16×11 格，格线画在贴图上）
+  function floorTexture() {
+    var c = document.createElement('canvas'); c.width = 16 * 64; c.height = 11 * 64;
+    var g = c.getContext('2d');
+    for (var j = 0; j < 11; j++) for (var i = 0; i < 16; i++) {
+      g.fillStyle = ((i + j) % 2) ? '#e7d3b1' : '#eeddbc';
+      g.fillRect(i * 64, j * 64, 64, 64);
+    }
+    g.strokeStyle = 'rgba(150,110,70,.38)'; g.lineWidth = 2;
+    for (var x = 0; x <= 16; x++) { g.beginPath(); g.moveTo(x * 64 + 1, 0); g.lineTo(x * 64 + 1, 11 * 64); g.stroke(); }
+    for (var y = 0; y <= 11; y++) { g.beginPath(); g.moveTo(0, y * 64 + 1); g.lineTo(16 * 64, y * 64 + 1); g.stroke(); }
+    // 格心十字
+    g.strokeStyle = 'rgba(120,80,45,.22)'; g.lineWidth = 2;
+    for (var jj = 0; jj < 11; jj++) for (var ii = 0; ii < 16; ii++) {
+      var cx = ii * 64 + 32, cy = jj * 64 + 32;
+      g.beginPath(); g.moveTo(cx - 6, cy); g.lineTo(cx + 6, cy); g.stroke();
+      g.beginPath(); g.moveTo(cx, cy - 6); g.lineTo(cx, cy + 6); g.stroke();
+    }
+    var t = new THREE.CanvasTexture(c);
+    t.magFilter = THREE.NearestFilter; t.minFilter = THREE.NearestFilter;
+    t.colorSpace = THREE.SRGBColorSpace;
+    return t;
+  }
+  var floorMat = new THREE.MeshBasicMaterial({map:floorTexture()});
+  var floor = new THREE.Mesh(new THREE.PlaneGeometry(16, 11), floorMat);
+  floor.rotation.x = -Math.PI / 2;
+  floor.position.set(7.5, 0, 5);
+  scene.add(floor);
+
+  // ---- 两面墙（i=-0.5 与 j=-0.5），高 6.12 世界单位 ≈ 120px
+  var wallA = new THREE.Mesh(new THREE.PlaneGeometry(11, 6.12), new THREE.MeshBasicMaterial({color:0xf1e8d8}));
+  wallA.rotation.y = Math.PI / 2;
+  wallA.position.set(-0.5, 3.06, 5);
+  scene.add(wallA);
+  var wallB = new THREE.Mesh(new THREE.PlaneGeometry(16, 6.12), new THREE.MeshBasicMaterial({color:0xe8dcc8}));
+  wallB.position.set(7.5, 3.06, -0.5);
+  scene.add(wallB);
+  var baseMat = new THREE.MeshLambertMaterial({color:0x6f4526});
+  var baseA = new THREE.Mesh(new THREE.BoxGeometry(0.14, 0.28, 11), baseMat);
+  baseA.position.set(-0.42, 0.14, 5); scene.add(baseA);
+  var baseB = new THREE.Mesh(new THREE.BoxGeometry(16, 0.28, 0.14), baseMat);
+  baseB.position.set(7.5, 0.14, -0.42); scene.add(baseB);
+
+  // ---- 书桌（3×2 格），格心 (8, 1.5)
+  var wood = new THREE.MeshLambertMaterial({color:0x9a5a33});
+  var woodD = new THREE.MeshLambertMaterial({color:0x6d3d21});
+  var cream = new THREE.MeshLambertMaterial({color:0xf1e1c4});
+  var dark = new THREE.MeshLambertMaterial({color:0x30343b});
+  var glow = new THREE.MeshBasicMaterial({color:0x7fc6c9});
+  var desk = new THREE.Group();
+  var top = new THREE.Mesh(new THREE.BoxGeometry(3, 0.14, 2), wood);
+  top.position.set(0, 1.02, 0); desk.add(top);
+  [[-1.34,-0.82],[1.34,-0.82],[-1.34,0.82],[1.34,0.82]].forEach(function(p){
+    var leg = new THREE.Mesh(new THREE.BoxGeometry(0.2, 1.02, 0.2), woodD);
+    leg.position.set(p[0], 0.51, p[1]); desk.add(leg);
+  });
+  // 显示器（靠后沿）
+  var mon = new THREE.Mesh(new THREE.BoxGeometry(1.25, 0.9, 0.16), cream);
+  mon.position.set(0, 1.55, -0.55); desk.add(mon);
+  var scr = new THREE.Mesh(new THREE.BoxGeometry(1.05, 0.68, 0.02), dark);
+  scr.position.set(0, 1.55, -0.46); desk.add(scr);
+  var scrGlow = new THREE.Mesh(new THREE.BoxGeometry(1.0, 0.6, 0.01), glow);
+  scrGlow.position.set(0, 1.55, -0.445); desk.add(scrGlow);
+  // 键盘 + 鼠标
+  var kb = new THREE.Mesh(new THREE.BoxGeometry(0.95, 0.05, 0.32), cream);
+  kb.position.set(-0.05, 1.12, 0.5); desk.add(kb);
+  var ms = new THREE.Mesh(new THREE.BoxGeometry(0.22, 0.06, 0.3), cream);
+  ms.position.set(0.78, 1.13, 0.5); desk.add(ms);
+  // 接触阴影
+  var shadowTex = (function(){
+    var c = document.createElement('canvas'); c.width = 128; c.height = 64;
+    var g = c.getContext('2d');
+    var rg = g.createRadialGradient(64,32,2,64,32,62);
+    rg.addColorStop(0,'rgba(70,48,30,.30)'); rg.addColorStop(.65,'rgba(70,48,30,.14)'); rg.addColorStop(1,'rgba(70,48,30,0)');
+    g.fillStyle = rg; g.beginPath(); g.ellipse(64,32,62,30,0,0,Math.PI*2); g.fill();
+    var t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t;
+  })();
+  var sh = new THREE.Mesh(new THREE.PlaneGeometry(3.4, 1.9),
+    new THREE.MeshBasicMaterial({map:shadowTex, transparent:true, depthWrite:false}));
+  sh.rotation.x = -Math.PI / 2; sh.position.set(0, 0.012, 0); desk.add(sh);
+
+  desk.position.copy(worldOf(6, 5));
+  scene.add(desk);
+
+  // ---- 一格“占地框”（3×2），贴地，验证对齐
+  var fpGroup = new THREE.Group();
+  fpGroup.position.copy(worldOf(6, 5));
+  scene.add(fpGroup);
+  function footprint(w, d) {
+    while (fpGroup.children.length) fpGroup.remove(fpGroup.children[0]);
+    var edgeMat = new THREE.MeshBasicMaterial({color:0x1f7a58});
+    var fill = new THREE.Mesh(new THREE.PlaneGeometry(w, d),
+      new THREE.MeshBasicMaterial({color:0x2f8f6a, transparent:true, opacity:.14, depthWrite:false}));
+    fill.rotation.x = -Math.PI / 2; fill.position.y = 0.015; fpGroup.add(fill);
+    var t = 0.045;
+    [[0,-d/2,w,t],[0,d/2,w,t],[-w/2,0,t,d],[w/2,0,t,d]].forEach(function(e){
+      var m = new THREE.Mesh(new THREE.BoxGeometry(e[2], 0.04, e[3]), edgeMat);
+      m.position.set(e[0], 0.03, e[1]); fpGroup.add(m);
+    });
+  }
+  var foot = {w:3, d:2};
+  footprint(foot.w, foot.d);
+  var deskRot = 0;
+  function rotateDesk(deg) {
+    deskRot = ((deskRot + deg) % 360 + 360) % 360;
+    desk.rotation.y = deskRot * Math.PI / 180;
+    var swap = (deskRot % 180 !== 0);
+    footprint(swap ? foot.d : foot.w, swap ? foot.w : foot.d);
+  }
+  var rotParam = parseInt((new URLSearchParams(location.search)).get('rot') || '0', 10);
+  if (rotParam) rotateDesk(rotParam);
+
+  // ---- 校验：格心投影 vs 旧公式
+  var maxErr = 0;
+  [[0,0],[4.5,2],[7.5,5],[15,10]].forEach(function(c){
+    var s = screenOf(worldOf(c[0], c[1]));
+    var ex = 280 + (c[0] - c[1]) * 16;
+    var ey = 128 + (c[0] + c[1]) * 8;
+    maxErr = Math.max(maxErr, Math.abs(s[0]-ex), Math.abs(s[1]-ey));
+  });
+  document.getElementById('err').textContent =
+    '格心投影误差 ' + maxErr.toFixed(2) + ' px · 相机 45°/30° · 画布 640×360';
+
+  // ---- 渲染
+  renderer.render(scene, CAM);
+  window.__proof = {THREE:THREE, scene:scene, camera:CAM, desk:desk,
+    rotate:function(d){ rotateDesk(d); renderer.render(scene, CAM); return deskRot; },
+    render:function(){ renderer.render(scene, CAM); }};
+})();
+</script>
+</body>
+</html>

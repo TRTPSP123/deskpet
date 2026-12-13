@@ -1,0 +1,794 @@
+"""记忆管理接口：删除 / 导出 / 导入。对应文档第 10 节 + 13.4。"""
+from __future__ import annotations
+from ..core.safe import log_exc as _log_exc  # 静默异常留痕
+
+import io
+import json
+import shutil
+import time
+import zipfile
+
+from fastapi import APIRouter, File, HTTPException, Request, UploadFile
+from fastapi.responses import Response
+from pydantic import BaseModel
+
+from .. import db
+from ..config import config
+from ..memory import deletion
+
+router = APIRouter()
+
+
+def _local_only(request: Request, action: str) -> None:
+    """删除/导入/导出整库只允许电脑本机；配对的手机不能远程清库。"""
+    from ..core import pairing
+    host = request.client.host if request and request.client else ""
+    if not pairing.is_local_request(host, request.headers):
+        raise HTTPException(status_code=403, detail=f"{action}只能在电脑本机操作")
+
+@router.get("/api/memory/episodes/search")
+def episodes_search(q: str = "", limit: int = 20) -> dict:
+    """按关键词找事件（#27）。走 FTS 索引，索引不可用时退回 LIKE。"""
+    from ..memory import episode as _ep
+
+    q = (q or "").strip()
+    if not q:
+        return {"query": "", "items": [], "reason": "关键词为空"}
+    try:
+        items = _ep.search_episodes(q, limit=max(1, min(50, int(limit))))
+    except Exception as e:  # noqa: BLE001
+        return {"query": q, "items": [], "reason": "搜索失败：%s" % type(e).__name__}
+    return {
+        "query": q,
+        "items": [
+            {"id": it.get("id"), "what": it.get("what"), "tag": it.get("tag"),
+             "salience": it.get("salience"), "when": it.get("when_time"),
+             "zone": it.get("zone")}
+            for it in items
+        ],
+        "reason": "",
+    }
+
+
+
+class DeletePreviewIn(BaseModel):
+    session_id: str
+    query: str
+
+
+class DeleteConfirmIn(BaseModel):
+    session_id: str
+    message_ids: list[str]
+    hard: bool = False
+
+
+class NodePreviewIn(BaseModel):
+    node_id: str
+    kind: str = "episode"
+
+
+class NodeDeleteIn(BaseModel):
+    node_id: str
+    kind: str = "episode"
+    hard: bool = True
+
+
+@router.get("/api/memory/search")
+def search_memory(q: str = "", limit: int = 20) -> dict:
+    """按词搜自己说过/它说过的话（#48）。
+
+    走 FTS5 的 messages_fts；只搜正常状态的消息，被删/静音的不返回。
+    q 少于 2 个字直接返回空——一个字的查询等于全表扫，没意义。
+    """
+    q = (q or "").strip()
+    if len(q) < 2:
+        return {"query": q, "hits": []}
+    limit = max(1, min(int(limit or 20), 50))
+    try:
+        rows = db.get_conn().execute(
+            "SELECT m.id, m.seq, m.session_id, m.role, m.content, m.time "
+            "FROM messages_fts f JOIN messages m ON m.id = f.message_id "
+            "WHERE messages_fts MATCH ? AND m.status = 'normal' "
+            "ORDER BY m.time DESC LIMIT ?",
+            (q, limit),
+        ).fetchall()
+    except Exception as _exc:
+        _log_exc("memory.search", _exc)
+        return {"query": q, "hits": [], "error": "搜索暂时不可用"}
+    return {"query": q, "hits": [dict(r) for r in rows]}
+
+
+@router.get("/api/memory/why")
+def memory_why(request: Request, q: str = "", session_id: str = "",
+               depth: str = "shallow") -> dict:
+    """召回诊断：说明这一轮为什么想起某条记忆。
+
+    只给本机调试/排查用，不进入正常对话提示词，也不改变召回顺序。
+    返回 windows/episodes/summaries 的分数、命中词和原因。
+    """
+    _local_only(request, "查看召回诊断")
+    q = (q or "").strip()
+    if len(q) < 2:
+        return {"query": q, "session_id": session_id, "error": "查询至少 2 个字"}
+    depth = "deep" if str(depth).lower() == "deep" else "shallow"
+    if not session_id:
+        row = db.get_conn().execute(
+            "SELECT id FROM sessions ORDER BY last_active_at DESC LIMIT 1"
+        ).fetchone()
+        session_id = row["id"] if row else ""
+    if not session_id:
+        return {"query": q, "session_id": "", "error": "还没有会话"}
+    from ..memory import retrieve
+
+    try:
+        ctx = retrieve.retrieve_context(session_id, q, depth=depth, explain=True)
+    except Exception as _exc:
+        _log_exc("memory.why", _exc)
+        return {"query": q, "session_id": session_id, "error": "诊断暂时不可用"}
+    return {
+        "query": q,
+        "session_id": session_id,
+        "depth": depth,
+        "counts": {
+            "windows": len(ctx.get("windows") or []),
+            "episodes": len(ctx.get("episodes") or []),
+            "summaries": len(ctx.get("summaries") or []),
+        },
+        "debug": ctx.get("debug") or {},
+    }
+
+
+@router.post("/api/memory/delete/preview")
+def delete_preview(req: DeletePreviewIn, request: Request) -> dict:
+    _local_only(request, "删除记忆")
+    return deletion.preview_delete(req.session_id, req.query)
+
+
+@router.post("/api/memory/delete/confirm")
+def delete_confirm(req: DeleteConfirmIn, request: Request) -> dict:
+    _local_only(request, "删除记忆")
+    return deletion.confirm_delete(req.session_id, req.message_ids, req.hard)
+
+
+@router.post("/api/memory/node/preview")
+def node_preview(req: NodePreviewIn, request: Request) -> dict:
+    """删之前先看清楚：这个节点背后是哪几句话，有没有带音频。
+
+    星图上点一颗星说"让它忘掉"，用户有权利先看见到底要删掉什么。
+    """
+    _local_only(request, "删除记忆")
+    info = deletion.resolve_node(req.node_id, req.kind)
+    ids = info["ids"]
+    if not ids:
+        return {
+            "node_id": req.node_id,
+            "kind": req.kind,
+            "count": 0,
+            "has_audio": 0,
+            "missing": info["missing"],
+            "items": [],
+        }
+    conn = db.get_conn()
+    marks = ",".join("?" for _ in ids)
+    try:
+        rows = conn.execute(
+            f"SELECT id, seq, role, content, time, audio FROM messages WHERE id IN ({marks}) ORDER BY time ASC",
+            list(ids),
+        ).fetchall()
+    except Exception:
+        rows = []
+    items = []
+    audio_count = 0
+    for r in rows:
+        try:
+            has_audio = bool((r["audio"] or "").strip())
+        except Exception:
+            has_audio = False
+        if has_audio:
+            audio_count += 1
+        items.append(
+            {
+                "message_id": r["id"],
+                "seq": r["seq"],
+                "role": r["role"],
+                "content": (r["content"] or "")[:60],
+                "time": r["time"],
+                "has_audio": has_audio,
+            }
+        )
+    return {
+        "node_id": req.node_id,
+        "kind": req.kind,
+        "count": len(items),
+        "has_audio": audio_count,
+        "missing": info["missing"],
+        "items": items,
+    }
+
+
+@router.post("/api/memory/delete/node")
+def delete_node(req: NodeDeleteIn, request: Request) -> dict:
+    """删掉一个记忆节点（星图上的一颗星、日记的一条），连同它背后的原话和音频。"""
+    _local_only(request, "删除记忆")
+    return deletion.delete_by_node(req.node_id, req.kind, hard=req.hard)
+
+
+@router.get("/api/memory/export")
+def export_memory(request: Request) -> Response:
+    """导出记忆包：manifest.json + deskpet.db + persona/。"""
+    _local_only(request, "导出记忆包")
+    buf = io.BytesIO()
+    with zipfile.ZipFile(buf, "w", zipfile.ZIP_DEFLATED) as zf:
+        manifest = {"version": "2.0", "exported_at": int(time.time() * 1000)}
+        zf.writestr("manifest.json", json.dumps(manifest, ensure_ascii=False))
+        if config.db_path.exists():
+            zf.write(config.db_path, "deskpet.db")
+        persona_dir = config.persona_default.parent
+        for p in persona_dir.glob("*.md"):
+            zf.write(p, f"persona/{p.name}")
+    buf.seek(0)
+    return Response(
+        buf.getvalue(),
+        media_type="application/zip",
+        headers={"Content-Disposition": "attachment; filename=deskpet-memory.zip"},
+    )
+
+
+@router.post("/api/memory/import")
+async def import_memory(request: Request, file: UploadFile = File(...)) -> dict:
+    """导入记忆包：校验 manifest → 快照当前数据 → 解压到待导入目录，重启后生效。"""
+    _local_only(request, "导入记忆包")
+    data = await file.read()
+    try:
+        zf = zipfile.ZipFile(io.BytesIO(data))
+    except zipfile.BadZipFile:
+        raise HTTPException(status_code=400, detail="不是有效的记忆包 zip")
+    # 校验 manifest
+    if "manifest.json" not in zf.namelist() or "deskpet.db" not in zf.namelist():
+        raise HTTPException(status_code=400, detail="记忆包缺少 manifest.json 或 deskpet.db")
+
+    # 快照当前数据到 backup（导入前防丢数据）
+    from ..core import backup
+
+    backup.snapshot_data("pre_import")
+
+    # 解压 db 到待导入目录（重启后生效）
+    pending = config.data_dir / "import"
+    pending.mkdir(parents=True, exist_ok=True)
+    with zf.open("deskpet.db") as src, open(pending / "deskpet.db", "wb") as dst:
+        shutil.copyfileobj(src, dst)
+
+    return {"ok": True, "msg": "记忆包已就绪，重启服务后生效", "backup": "pre_import 快照已存 backup/ 目录"}
+
+
+@router.get("/api/memory/timeline")
+def timeline(tag: str = "", limit: int = 30) -> dict:
+    """按标签翻时间线（2026-11-19，记忆层 v3）。
+
+    回忆的入口是「那本书」「那个人」「那趟出差」，不是「去年三月」——
+    所以这里按标签查，时间只负责排序（近的在前）。
+    标签留空就返回所有标签的计数，当成"抽屉目录"。
+    """
+    from ..memory.tags import all_tags
+    conn = db.get_conn()
+
+    if not tag:
+        rows = conn.execute(
+            "SELECT tag, COUNT(*) c FROM episodes WHERE status='active' AND tag!='' "
+            "GROUP BY tag ORDER BY c DESC"
+        ).fetchall()
+        return {"tags": [{"tag": r["tag"], "count": r["c"]} for r in rows],
+                "all_tags": all_tags()}
+
+    # 注意：episodes.id 有大量 NULL（写入路径只给 rowid），所以这里统一用 rowid 当 id 返回，
+    # 否则前端拿到的 id 是 null，点开详情/以后做"从这条删掉"都会失准。
+    rows = conn.execute(
+        "SELECT rowid AS rid, what, tag, when_time, salience, source_ids FROM episodes "
+        "WHERE status='active' AND tag=? ORDER BY when_time DESC LIMIT ?",
+        (tag, limit),
+    ).fetchall()
+    return {
+        "tag": tag,
+        "items": [
+            {"id": r["rid"], "what": r["what"], "when": r["when_time"],
+             "salience": r["salience"],
+             "source": (r["source_ids"] or ""),
+             "imported": (r["source_ids"] or "") == "import"}
+            for r in rows
+        ],
+    }
+
+
+@router.get("/api/memory/changes")
+def changes(limit: int = 20) -> dict:
+    """画像变更记录（慢变量）。他问"我变了吗"时前端也能翻。"""
+    conn = db.get_conn()
+    rows = conn.execute(
+        "SELECT category, old_value, new_value, said_at FROM profile_changes "
+        "ORDER BY said_at DESC LIMIT ?", (limit,)
+    ).fetchall()
+    return {"items": [dict(r) for r in rows]}
+
+
+class GapFocusIn(BaseModel):
+    cat: str = ""
+    facet: str = ""
+
+
+@router.post("/api/memory/gap/focus")
+def gap_focus(req: GapFocusIn) -> dict:
+    """把某个空缺标成"下次可以聊这个"。
+
+    只写一个设置项，不改任何记忆；清空就传空 facet。
+    """
+    from .. import settings_store
+
+    if not req.facet:
+        settings_store.set("proactive.focus_gap", "")
+        return {"ok": True, "focus": ""}
+    val = f"{req.cat}|{req.facet}"
+    settings_store.set("proactive.focus_gap", val)
+    return {"ok": True, "focus": val}
+
+
+@router.get("/api/memory/message/{msg_id}")
+def get_message(msg_id: str) -> dict:
+    """按 id 取一条原话（给事件卡片的"看原话"用，只读）。"""
+    row = db.get_conn().execute(
+        "SELECT id, session_id, seq, role, content, time, status FROM messages WHERE id=?",
+        (msg_id,),
+    ).fetchone()
+    if not row:
+        raise HTTPException(404, "没有这条消息")
+    return {
+        "id": row["id"], "session": row["session_id"] or "", "seq": row["seq"],
+        "role": row["role"] or "", "content": row["content"] or "",
+        "time": row["time"], "status": row["status"] or "",
+    }
+
+
+@router.get("/api/memory/stats/tags")
+def stats_tags() -> dict:
+    """按标签统计记了多少事（只算 active），给"我这半年都记了什么"这种问题用。
+
+    星图自己也能数，但那是把 400 条事件扔到前端再数；这个接口直接给聚合结果，
+    省得每次点开标签都要前端重算一遍。
+    """
+    conn = db.get_conn()
+    rows = conn.execute(
+        "SELECT tag, zone, COUNT(*) AS n FROM episodes "
+        "WHERE status='active' AND tag!='' GROUP BY tag, zone"
+    ).fetchall()
+    buckets: dict[str, dict] = {}
+    for r in rows:
+        tag = (r["tag"] or "").strip()
+        if not tag:
+            continue
+        item = buckets.setdefault(tag, {"tag": tag, "count": 0, "hot": 0, "cold": 0})
+        n = int(r["n"] or 0)
+        item["count"] += n
+        if (r["zone"] or "hot") == "cold":
+            item["cold"] += n
+        else:
+            item["hot"] += n
+    items = sorted(buckets.values(), key=lambda x: (-x["count"], x["tag"]))
+    return {"total": sum(i["count"] for i in items), "items": items}
+
+
+@router.get("/api/memory/galaxy")
+def galaxy(limit: int = 400) -> dict:
+    """记忆星图的全部原料：事件 + 画像 + 标签目录。
+
+    数据分两种来源（只读，不动库）：
+      · episodes 里已经有「标签 + 时间」的真实事件 → 直接用；
+      · 还没攒够（老版本没跑抽取、或只有测试残留）→ 从历史消息里
+        用受控词表 tag_of() 现算一份出来，让星图先有真实的星空。
+    返回值里 `source` 说明这批是从哪来的，前端照实写。
+    """
+    from ..memory.tags import all_tags, tag_of
+
+    conn = db.get_conn()
+    prof_rows = conn.execute(
+        "SELECT rowid AS pid, category, facet, value, detail_level, confidence, source_seq "
+        "FROM user_profile WHERE status='active' ORDER BY category, facet"
+    ).fetchall()
+    profile = [
+        {
+            "category": r["category"] or "", "facet": r["facet"] or "",
+            "value": r["value"] or "", "level": r["detail_level"] or 1,
+            "confidence": r["confidence"] if r["confidence"] is not None else 0.5,
+            "pid": r["pid"],
+            "seq": r["source_seq"] or 0,
+        }
+        for r in prof_rows
+    ]
+
+    ep = conn.execute(
+        "SELECT rowid AS rid, what, tag, when_time, salience, zone, unfinished, "
+        "       session_id, source_ids, confidence, facets "
+        "FROM episodes WHERE status='active' AND tag!='' AND when_time IS NOT NULL "
+        "      AND what NOT LIKE '记忆%' "
+        "ORDER BY when_time ASC LIMIT ?",
+        (max(1, min(2000, limit)),),
+    ).fetchall()
+
+    def _evidence(raw) -> list:
+        """把 source_ids 拆成 id 列表。
+
+        历史数据里这个字段有三种写法：JSON 数组、"a,b" 逗号串、空。
+        这里只做"能拆就拆"，拆不出来就当没有依据——不猜。
+        """
+        if not raw:
+            return []
+        if isinstance(raw, (list, tuple)):
+            return [str(x) for x in raw if str(x).strip()]
+        text = str(raw).strip()
+        if not text:
+            return []
+        if text.startswith("["):
+            try:
+                data = json.loads(text)
+                return [str(x) for x in data if str(x).strip()]
+            except Exception:  # noqa: BLE001 - 拆不出来就当中没有
+                return []
+        return [part.strip() for part in text.replace("，", ",").split(",") if part.strip()]
+
+    def _pack(rows):
+        def _anchor_of(row):
+            try:
+                from ..memory import experience
+                return bool(experience.anchor_of(dict(row)))
+            except Exception:
+                return False
+        return [
+            {
+                "id": r["rid"], "what": r["what"] or "", "tag": r["tag"] or "",
+                "when": r["when_time"],
+                "salience": r["salience"] if r["salience"] is not None else 0.5,
+                "zone": r["zone"] or "hot", "pending": bool(r["unfinished"]),
+                "confidence": r["confidence"] if r["confidence"] is not None else 0.5,
+                "source": (r["source_ids"] or ""),
+                "imported": (r["source_ids"] or "") == "import",
+                "session": r["session_id"] or "", "sources": r["source_ids"] or "",
+                "evidence": _evidence(r["source_ids"]),
+                "anchor": bool(_anchor_of(dict(r))),
+            }
+            for r in rows
+        ]
+
+    real_events = _pack(ep)          # 真正抽取出来的"事"
+    events = list(real_events)
+    source = "episodes"
+
+    if len(events) < 30:
+        rows = conn.execute(
+            "SELECT id, content, time, session_id FROM messages "
+            "WHERE role='user' AND status='normal' AND content!='' AND time IS NOT NULL "
+            "ORDER BY time DESC LIMIT 4000"
+        ).fetchall()
+        built = []
+        for r in rows:
+            text = (r["content"] or "").strip()
+            if not text:
+                continue
+            tag = tag_of(text)
+            if not tag:
+                continue
+            built.append({
+                "id": r["id"], "what": text[:60], "tag": tag, "when": r["time"],
+                "salience": 0.58, "zone": "hot", "pending": False,
+                "confidence": 0.7, "session": r["session_id"] or "", "sources": "",
+                "evidence": [r["id"]],
+            })
+        built.reverse()
+        if built:
+            events = built[-max(1, min(600, limit)):]
+            source = "messages"
+
+    # 它还没问过的东西：给星图一句"下次可以往这儿聊"
+    try:
+        from ..memory import user_profile as _up
+
+        gaps = [{"cat": c, "facet": f, "hint": h} for c, f, h in _up.gaps(8)]
+    except Exception:
+        gaps = []
+
+    # 记忆线程：让"几十件事并成几条线"可见，而不是只存在于检索内部
+    try:
+        th_rows = conn.execute(
+            "SELECT label, size, summary, first_time, last_time, summary_mode "
+            "FROM memory_threads WHERE status='active' "
+            "ORDER BY size DESC, last_time DESC LIMIT 30"
+        ).fetchall()
+        threads = [
+            {"label": r["label"] or "", "size": int(r["size"] or 0),
+             "summary": r["summary"] or "", "first": r["first_time"] or 0,
+             "last": r["last_time"] or 0, "mode": r["summary_mode"] or "auto"}
+            for r in th_rows
+        ]
+        folded = conn.execute(
+            "SELECT COUNT(*) c FROM episode_threads et JOIN memory_threads t "
+            "ON t.id=et.thread_id WHERE t.status='active'"
+        ).fetchone()["c"]
+    except Exception:
+        threads, folded = [], 0
+
+    return {
+        "events": events,
+        "real": real_events,
+        "profile": profile,
+        "tags": all_tags(),
+        "source": source,
+        "gaps": gaps,
+        "threads": threads,
+        "thread_folded": folded,
+    }
+
+
+def _latest_session() -> str:
+    try:
+        row = db.get_conn().execute(
+            """SELECT s.id,
+                      (SELECT COUNT(*) FROM messages m WHERE m.session_id = s.id AND m.status = 'normal') AS n
+                 FROM sessions s
+               WHERE s.id NOT LIKE 't-%'
+                ORDER BY n DESC, s.last_active_at DESC
+                LIMIT 1"""
+        ).fetchone()
+        if row:
+            return row["id"]
+        row = db.get_conn().execute(
+            "SELECT id FROM sessions ORDER BY last_active_at DESC LIMIT 1"
+        ).fetchone()
+        return row["id"] if row else ""
+    except Exception:
+        return ""
+
+
+@router.get("/api/memory/diary")
+def diary(date: str = "", session_id: str = "") -> dict:
+    """这一天的本子：私人随手记，当天生成一次后冻结只读。
+
+    - 素材只来自当天 episodes + 当天用户说过的话；
+    - 没素材也写，写短一点；
+    - 需要模型时用一次 chat()，没有可用模型就退回规则成文。
+    """
+    from ..memory import diary as _diary
+    sid = session_id or _latest_session()
+    try:
+        return _diary.build(sid, date or None)
+    except Exception as exc:  # 日记是锦上添花，不能拖垮星图
+        return {"date": date, "empty": True, "text": "", "paragraphs": [],
+                "events": [], "error": f"{type(exc).__name__}: {exc}"}
+
+@router.get("/api/memory/diary/index")
+def diary_index(limit: int = 120) -> dict:
+    """目录：写过的那几天（日期倒序）+ 标题。"""
+    try:
+        rows = db.get_conn().execute(
+            """SELECT day, title, text, LENGTH(text) AS n
+                 FROM diaries
+                WHERE text IS NOT NULL AND text != ''
+                ORDER BY day DESC LIMIT ?""",
+            (max(1, min(365, limit)),),
+        ).fetchall()
+        from ..memory import diary as _diary
+        items = []
+        for r in rows:
+            title = (r["title"] or "").strip()
+            if not title:
+                # 目录里缺标题就先用规则起一个（不烧模型），点开那页时若已有更好标题会被覆盖
+                title = _diary._title_rule(r["text"] or "", [])
+                try:
+                    _diary._set_title_by_day(r["day"], title)
+                except Exception as _exc:  # 留痕，不再静默
+                    _log_exc('memory.py.L321', _exc)
+            items.append({"day": r["day"], "title": title, "chars": r["n"]})
+        return {"items": items}
+    except Exception as exc:
+        return {"items": [], "error": f"{type(exc).__name__}: {exc}"}
+
+
+class MarkIn(BaseModel):
+    day: str
+    start: int
+    end: int
+    snippet: str = ""
+    color: str = "gold"
+    note: str = ""
+
+
+@router.get("/api/memory/diary/marks")
+def diary_marks(day: str) -> dict:
+    try:
+        rows = db.get_conn().execute(
+            """SELECT id, start_off, end_off, snippet, color, note, created_at
+                 FROM diary_marks WHERE day = ? ORDER BY start_off ASC""",
+            (day,),
+        ).fetchall()
+        return {"day": day, "marks": [
+            {"id": r["id"], "start": r["start_off"], "end": r["end_off"],
+             "snippet": r["snippet"], "color": r["color"], "note": r["note"]}
+            for r in rows
+        ]}
+    except Exception as exc:
+        return {"day": day, "marks": [], "error": f"{type(exc).__name__}: {exc}"}
+
+
+@router.post("/api/memory/diary/mark")
+def diary_mark_add(mk: MarkIn) -> dict:
+    import time as _t
+    import uuid
+
+    if mk.end <= mk.start:
+        return {"ok": False, "error": "range"}
+    mid = uuid.uuid4().hex[:16]
+    try:
+        conn = db.get_conn()
+        conn.execute(
+            """INSERT INTO diary_marks(id, day, start_off, end_off, snippet, color, note, created_at)
+               VALUES(?,?,?,?,?,?,?,?)""",
+            (mid, mk.day, mk.start, mk.end, mk.snippet[:200], mk.color[:16], mk.note[:400],
+             int(_t.time() * 1000)),
+        )
+        conn.commit()
+        return {"ok": True, "id": mid}
+    except Exception as exc:
+        return {"ok": False, "error": f"{type(exc).__name__}: {exc}"}
+
+
+@router.delete("/api/memory/diary/mark/{mid}")
+def diary_mark_del(mid: str) -> dict:
+    try:
+        conn = db.get_conn()
+        conn.execute("DELETE FROM diary_marks WHERE id = ?", (mid,))
+        conn.commit()
+        return {"ok": True}
+    except Exception as exc:
+        return {"ok": False, "error": f"{type(exc).__name__}: {exc}"}
+
+
+@router.get("/api/memory/diary/marks/all")
+def diary_marks_all(limit: int = 300) -> dict:
+    try:
+        rows = db.get_conn().execute(
+            """SELECT id, day, start_off, end_off, snippet, color, note, created_at
+                 FROM diary_marks ORDER BY day DESC, start_off ASC LIMIT ?""",
+            (max(1, min(1000, limit)),),
+        ).fetchall()
+        return {"items": [
+            {"id": r["id"], "day": r["day"], "start": r["start_off"], "end": r["end_off"],
+             "snippet": r["snippet"], "color": r["color"], "note": r["note"],
+             "created_at": r["created_at"]}
+            for r in rows
+        ]}
+    except Exception as exc:
+        return {"items": [], "error": f"{type(exc).__name__}: {exc}"}
+
+@router.get("/api/memory/diary/gaps")
+def diary_gaps(days: int = 14) -> dict:
+    """哪些天有对话、但本子空着（2026-11-21 加）。
+
+    只读、不改任何东西：它只是把"可能有话没写下来"的日子列出来。
+    门槛给 20 句——太少的日子本来就不值得单独写一篇。
+    """
+    import datetime as _dt
+
+    days = max(1, min(int(days or 14), 90))
+    conn = db.get_conn()
+    since = int((_dt.datetime.now() - _dt.timedelta(days=days)).timestamp() * 1000)
+    rows = conn.execute(
+        "SELECT date(time/1000,'unixepoch','localtime') d, COUNT(*) n FROM messages "
+        "WHERE role='user' AND time>=? GROUP BY d ORDER BY d DESC", (since,)
+    ).fetchall()
+    have = {r[0] for r in conn.execute(
+        "SELECT day FROM diaries WHERE day >= date('now','localtime', ?)", (f"-{days} day",)
+    ).fetchall()}
+    out = [{"day": r["d"], "messages": r["n"]} for r in rows if r["n"] >= 20 and r["d"] not in have]
+    return {"days": days, "gaps": out, "min_messages": 20}
+
+
+@router.get("/api/memory/checkup")
+def checkup():
+    """记忆体检：统计 + 可疑项。只读，不改任何东西。
+
+    逻辑在 app/memory/checkup.py（不在 scripts/ 里——scripts 不进安装包，
+    接口 import 脚本在装机版会 500，这个坑在 import_history 上踩过）。
+    """
+    from ..memory import checkup as _chk
+    try:
+        return _chk.checkup(_chk.live_db())
+    except FileNotFoundError:
+        raise HTTPException(status_code=404, detail="找不到记忆库（还没有数据？）")
+    except Exception as exc:
+        log_exc("memory.checkup", exc)
+        raise HTTPException(status_code=500, detail=f"体检失败：{type(exc).__name__}")
+
+
+class ProfileFixIn(BaseModel):
+    pid: int
+    action: str = "wrong"      # wrong = 这条不对；active = 反悔，恢复
+
+
+@router.post("/api/memory/profile/fix")
+def profile_fix(req: ProfileFixIn) -> dict:
+    """对某条画像说"这不是我"。只改 status，不物理删——说错了还能改回来。"""
+    act = (req.action or "").strip()
+    if act not in ("wrong", "active"):
+        raise HTTPException(status_code=400, detail="action 只能是 wrong 或 active")
+    conn = db.get_conn()
+    with db._lock:
+        row = conn.execute(
+            "SELECT id, value FROM user_profile WHERE rowid=?", (int(req.pid),)
+        ).fetchone()
+        if row is None:
+            raise HTTPException(status_code=404, detail="没有这条画像（可能已经被改过）")
+        old_value = row["value"] or ""
+        # 记版本要用真主键（user_profile.id 是 uuid），用 rowid 回滚会 UPDATE 0 行
+        mem_id = row["id"] or str(req.pid)
+        cur = conn.execute(
+            "UPDATE user_profile SET status=?, updated_at=? WHERE rowid=?",
+            (act, int(time.time() * 1000), int(req.pid)))
+        conn.commit()
+    if cur.rowcount == 0:
+        raise HTTPException(status_code=404, detail="没有这条画像（可能已经被改过）")
+    vid = ""
+    try:
+        from ..memory import version as _ver
+        vid = _ver.log_change("profile", mem_id, old_value, "",
+                              "用户说不是我" if act == "wrong" else "撤销标记")
+    except Exception as exc:
+        _log_exc("memory.profile_fix.log", exc)
+    return {"ok": True, "pid": req.pid, "status": act, "vid": vid}
+
+
+class VersionRollbackIn(BaseModel):
+    vid: str
+
+
+@router.get("/api/memory/versions")
+def memory_versions(limit: int = 20) -> dict:
+    """最近的手动修正记录（只读，给撤销用）。"""
+    conn = db.get_conn()
+    rows = conn.execute(
+        "SELECT id, memory_type, memory_id, old_value, new_value, reason, status, created_at "
+        "FROM memory_versions ORDER BY created_at DESC LIMIT ?", (max(1, min(100, limit)),)
+    ).fetchall()
+    return {"items": [
+        {"vid": r["id"], "type": r["memory_type"], "mid": r["memory_id"],
+         "old": r["old_value"], "new": r["new_value"], "reason": r["reason"],
+         "status": r["status"], "at": r["created_at"]} for r in rows]}
+
+
+@router.post("/api/memory/versions/rollback")
+def memory_version_rollback(req: VersionRollbackIn, request: Request) -> dict:
+    _local_only(request, "回滚记忆版本")
+    from ..memory import version as _ver
+    out = _ver.rollback_version((req.vid or "").strip())
+    if not out.get("ok"):
+        raise HTTPException(status_code=404 if out.get("reason") == "not_found" else 400,
+                            detail="撤销失败：" + str(out.get("reason")))
+    return out
+
+
+@router.get("/api/memory/episodes/related")
+def episodes_related(q: str = "", tag: str = "", n: int = 3) -> dict:
+    """#28 相似事件推荐：给"这件事"找几条可能是同一件事的其它记录。
+
+    纯本地算（2-gram 包含度 + 同标签小加成），不调模型、不联网；
+    宁可返回空列表，也不硬凑一条不存在的"后续"。
+    """
+    q = (q or "").strip()
+    if not q:
+        return {"query": "", "items": [], "reason": "没给要查的内容"}
+    n = max(1, min(5, int(n or 3)))
+    conn = db.get_conn()
+    rows = conn.execute(
+        "SELECT what, tag, when_time, salience, zone FROM episodes "
+        "WHERE status='active' ORDER BY COALESCE(when_time,0) DESC LIMIT 500"
+    ).fetchall()
+    from ..memory.episode import rank_related
+
+    items = rank_related(q, tag, [dict(r) for r in rows], n=n)
+    return {"query": q, "tag": tag or "", "items": items,
+            "scanned": len(rows), "reason": "" if items else "没有足够像的事"}

@@ -1,0 +1,54 @@
+# -*- coding: utf-8 -*-
+"""行为状态接口（2026-11-29）。
+
+- GET  /api/activity?session_id=  当前行为状态 + 今日行为日志
+- POST /api/activity/inner        记一条内心嘀咕（只进状态栏/日记素材，不进对话回复）
+- POST /api/activity/pick         手动触发挑一个空闲行为（定时调度 / 调试用）
+"""
+from __future__ import annotations
+
+from fastapi import APIRouter
+from pydantic import BaseModel
+from typing import Optional
+
+from ..memory import activity
+
+router = APIRouter()
+
+
+class InnerIn(BaseModel):
+    session_id: str = ""
+    thought: str
+
+
+@router.get("/api/activity")
+def get_activity(session_id: str = "") -> dict:
+    # 桌宠只有一条生活流：不按聊天会话分。前端传什么 session_id 都不影响。
+    session_id = ""
+    # 今日还没有空闲行为、又不在聊天/睡觉：兜底挑一个，让状态栏和日记有实在内容
+    cur = activity.current(session_id)
+    if cur["kind"] not in ("chat", "sleep"):
+        today = activity.list_day(session_id)
+        if not any(a["kind"] in activity.IDLE_KINDS for a in today):
+            try:
+                activity.pick_idle(session_id)
+                cur = activity.current(session_id)
+            except Exception:
+                pass
+    return {"current": cur, "today": activity.list_day(session_id)}
+
+
+@router.post("/api/activity/inner")
+def post_inner(req: InnerIn) -> dict:
+    thought = (req.thought or "").strip()
+    if not thought:
+        return {"ok": False, "error": "empty"}
+    rec = activity.record(req.session_id, "chat", detail="在和你聊天",
+                          feeling=thought, source="inner")
+    return {"ok": True, "record": rec}
+
+
+@router.post("/api/activity/pick")
+def post_pick(session_id: str = "") -> dict:
+    rec = activity.pick_idle("")  # 单一生活流
+    return {"ok": True, "record": rec}

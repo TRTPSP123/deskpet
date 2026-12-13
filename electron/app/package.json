@@ -1,0 +1,8 @@
+{
+  "name": "deskpet-shell",
+  "productName": "小桌",
+  "version": "1.0.0",
+  "description": "小桌主窗口（Electron 外壳）",
+  "main": "main.js",
+  "private": true
+}

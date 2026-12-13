@@ -1,0 +1,370 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>小桌 · 手机访问</title>
+<style>
+  :root{--bg:#080b14;--panel:rgba(16,22,38,.82);--line:rgba(120,170,230,.16);
+        --txt:#e8f1ff;--dim:rgba(176,198,226,.72);--acc:#78d9ff;--ok:#7bffc4;--warn:#ffd479}
+  *{box-sizing:border-box}
+  html,body{margin:0;height:100%;background:
+     radial-gradient(1200px 700px at 50% -10%,rgba(60,110,200,.18),transparent 60%),
+     radial-gradient(900px 600px at 80% 110%,rgba(255,150,90,.08),transparent 60%),var(--bg);
+     color:var(--txt);font-family:"PingFang SC","Microsoft YaHei",system-ui,sans-serif}
+  .wrap{max-width:760px;margin:0 auto;padding:26px 18px 60px}
+  h1{font-size:20px;margin:0 0 6px;letter-spacing:.02em}
+  .sub{color:var(--dim);font-size:12.5px;line-height:1.7;margin:0 0 18px}
+  .card{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:16px 18px;
+        margin-bottom:14px;backdrop-filter:blur(8px)}
+  .card h2{font-size:13px;margin:0 0 10px;color:var(--acc);letter-spacing:.08em;font-weight:600}
+  .row{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:7px 0;font-size:12.5px}
+  .row .k{color:var(--dim);min-width:64px}
+  .url{font-family:ui-monospace,Consolas,monospace;font-size:13px;color:#bfe9ff;
+       background:rgba(90,150,230,.10);border:1px solid var(--line);border-radius:9px;padding:7px 10px;
+       word-break:break-all;flex:1;min-width:200px}
+  button{white-space:nowrap; flex:0 0 auto;
+    background:rgba(90,160,240,.16);border:1px solid rgba(120,180,240,.35);color:#dbeeff;
+         border-radius:10px;padding:8px 14px;font-size:12.5px;cursor:pointer}
+  button:hover{background:rgba(90,160,240,.26)}
+  button.primary{background:rgba(120,217,255,.20);border-color:rgba(120,217,255,.55);color:#eafaff}
+  button.danger{background:rgba(255,110,110,.12);border-color:rgba(255,110,110,.35);color:#ffc9c9}
+  .code{font-family:ui-monospace,Consolas,monospace;font-size:38px;letter-spacing:.22em;
+        color:#fff;text-shadow:0 0 24px rgba(120,217,255,.55);margin:6px 0 4px}
+  .muted{color:var(--dim);font-size:11.5px;line-height:1.7}
+  .dev{display:flex;align-items:center;justify-content:space-between;gap:10px;
+       padding:7px 0;border-top:1px dashed rgba(120,170,230,.12);font-size:12.5px}
+  .dev:first-child{border-top:none}
+  .tag{font-size:10.5px;padding:2px 7px;border-radius:999px;border:1px solid var(--line);color:var(--dim)}
+  .tag.on{color:#bff7e0;border-color:rgba(123,255,196,.35)}
+  input{background:rgba(10,16,30,.8);border:1px solid var(--line);color:var(--txt);
+        border-radius:10px;padding:10px 12px;font-size:15px;letter-spacing:.18em;width:170px;text-align:center}
+  .warn{color:var(--warn);font-size:12px;line-height:1.7}
+  .hide{display:none!important}
+  .sw{display:flex;align-items:center;gap:8px;font-size:12.5px;color:var(--dim)}
+  .sw input{width:auto;padding:0;letter-spacing:0}
+  .qrbox{display:flex;gap:18px;align-items:flex-start;margin:10px 0 2px;flex-wrap:wrap}
+  .qrbox img{width:260px;height:260px;background:#fff;border-radius:12px;padding:8px}
+  .steps{margin-top:6px}
+  .step{border-top:1px dashed rgba(120,170,230,.12);padding:12px 0}
+  .step:first-child{border-top:none;padding-top:4px}
+  .st{font-size:12.5px;color:#cfe8ff;margin-bottom:6px}
+  .step ol{margin:0;padding-left:18px;color:var(--dim);font-size:12px;line-height:1.85}
+  code{font-family:ui-monospace,Consolas,monospace;background:rgba(90,150,230,.12);
+       border-radius:5px;padding:1px 5px;color:#bfe9ff;font-size:11.5px}
+  /* 把这串丢给 AI 的提示块 */
+  .tip-ai{margin:12px 0 4px;padding:12px 14px;border-radius:11px;
+    background:linear-gradient(135deg,rgba(124,58,237,.16),rgba(88,140,240,.10));
+    border:1px solid rgba(150,110,240,.28);font-size:12.5px;color:var(--dim);line-height:1.75}
+  .tip-ai b{color:#d9c6ff}
+  .tip-ai p{margin:6px 0 8px}
+  .ai-prompt{white-space:pre-wrap;word-break:break-word;font-size:11.5px;line-height:1.7;
+    color:#cfe0f5;background:rgba(8,14,28,.55);border:1px solid rgba(120,170,230,.18);
+    border-radius:8px;padding:10px 12px;margin:0;user-select:all}
+  .other-plans{margin-top:10px;border-top:1px dashed rgba(120,170,230,.12);padding-top:10px}
+  .other-plans summary{cursor:pointer;font-size:12px;color:#8fa8c8;list-style:none}
+  .other-plans summary::-webkit-details-marker{display:none}
+  .other-plans summary:before{content:"▸ ";color:#7c9cc8}
+  .other-plans[open] summary:before{content:"▾ "}
+
+  @media (max-width: 380px){
+    .row, .actions { flex-wrap: wrap; }
+    .row .grow { flex: 1 1 100%; }
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>手机访问</h1>
+  <p class="sub">在家用局域网，出门用隧道。第一次连要先配对一次，之后就不用再输。</p>
+
+  <!-- 电脑端 -->
+  <div id="pc" class="hide">
+    <div class="card">
+      <h2>① 在家 · 局域网直连（最稳）</h2>
+      <div id="lanBox"></div>
+      <div id="lanQr" class="qrbox"></div>
+      <div class="row">
+        <button class="btn ghost" id="lanRefreshBtn">重新检测局域网 · 生成二维码</button>
+        <span class="muted" id="lanRefreshHint">地址变了就点一下</span>
+      </div>
+      <p class="muted" id="lanHint">手机连同一个 WiFi，扫上面的码就能打开；地址每台电脑都不一样，装好就自动算出来。</p>
+      <p class="muted">想让它永远不变：在路由器里给这台电脑做一次 <b>DHCP 静态绑定</b>（把现在这个局域网 IP 固定给它），以后地址就不会跳了。</p>
+      <button class="btn ghost" id="phoneCardBtn">在聊天页一键出码</button>
+    </div>
+
+    <div class="card">
+      <h2>② 出门 · 隧道 / 组网</h2>
+      <div id="tunBox"></div>
+      <div id="tunQr" class="qrbox"></div>
+      <div class="row">
+        <button class="btn primary" id="tunRefreshBtn">重新检测隧道 · 生成二维码</button>
+        <span class="muted" id="tunRefreshHint">隧道连上后点这里，不用重开页面</span>
+      </div>
+      <p class="muted">免费版隧道地址 24 小时内会变；想固定就往下看"怎么建一个不掉线的"。</p>
+      <p class="warn" style="margin-top:8px">⚠ 想在手机上用<b>语音/免提/机器人听话</b>，必须走这个 <b>https</b> 地址。用上面局域网的 http 地址时，浏览器不给麦克风权限，只能打字聊天和看它说话——这不是坏了，是浏览器的规矩。</p>
+    </div>
+
+
+    <div class="card">
+      <h2>出门在外怎么连 · 就用 cpolar 这一种</h2>
+      <p class="muted">
+        在家同一个 WiFi 直接连就行，不用隧道。出门（上班、用流量）时手机和电脑不在一个网里，
+        需要一条"通道"把两边接上。<strong>就用下面这个 cpolar，别的方案不用管</strong>——
+        免费、能连上，其他两种要么折腾半天连不上，要么得花钱，就不推荐了。
+      </p>
+
+      <div class="steps">
+        <div class="step">
+          <div class="st">就用这个：cpolar（免费，三步搞定）</div>
+          <ol>
+            <li><b>装软件、建账号</b>：去 <code>cpolar.com</code> 下载电脑客户端装上，注册一个免费账号并登录。</li>
+            <li><b>开一条通道</b>：在客户端里点"创建隧道"，端口填 <code>8600</code>；或者命令行跑
+                <code>cpolar http 8600</code>。它会给你一个 <code>https://xxxx.cpolar.cn</code> 的地址。</li>
+            <li><b>手机打开</b>：把那个地址填到手机浏览器——第一次要输一次配对码，输完以后就不用了。</li>
+          </ol>
+          <p class="muted">注意：免费版地址 24 小时内会换一次，换了就回这一页点"刷新"拿最新地址，重新在手机打开。</p>
+        </div>
+
+        <div class="tip-ai">
+          <b>不想自己折腾？把这串直接丢给 AI 帮你做。</b>
+          <p>把下面这段原样复制，发给 <b>WorkBuddy</b> 或 <b>豆包</b>，让它一步步教你、或者直接帮你配好。
+             你自己只要做两件事：<b>装一个 cpolar 软件 + 注册个免费账号</b>，剩下的交给它。</p>
+          <pre class="ai-prompt">我要让手机在外面也能连到电脑上这个桌宠程序。它本机跑在 8600 端口。
+请帮我用 cpolar 免费版做一条内网穿透隧道：一步步告诉我怎么下载安装客户端、注册账号、创建指向 8600 端口的隧道，
+拿到 https 地址后怎么在手机上打开。我只会装软件和注册账号，其他步骤请你详细教我，遇到报错帮我看。</pre>
+        </div>
+
+        <details class="other-plans">
+          <summary>其他两种方式（不推荐，点开才看）——EasyTier / Cloudflare</summary>
+          <div class="step">
+            <div class="st">A · EasyTier 组网（免费、地址固定，但要两台设备都配，折腾）</div>
+            <ol>
+              <li>电脑和手机都装 EasyTier（官网 easytier.cn，Windows 安装包 / 安卓 APK 都有）。</li>
+              <li>电脑上新建一个网络：网络名随便起（比如 <code>deskpet-home</code>），记下它给的密码。</li>
+              <li>手机上加入同一个网络名 + 同一个密码。</li>
+              <li>回到这一页，刷新——"出门"那一栏会出现一个 <code>http://10.x.x.x:8600</code> 或 <code>100.x</code> 开头的地址，用手机打开它。</li>
+            </ol>
+          </div>
+          <div class="step">
+            <div class="st">B · Cloudflare Tunnel（要自己买域名，得花钱）</div>
+            <ol>
+              <li>准备一个域名（十来块一年），托管到 Cloudflare。</li>
+              <li>电脑上装 <code>cloudflared</code>，跑 <code>cloudflared tunnel login</code> 和 <code>cloudflared tunnel create deskpet</code>。</li>
+              <li>把它指向本机：<code>cloudflared tunnel route dns deskpet deskpet.你的域名</code>，配置文件里 <code>service: http://127.0.0.1:8600</code>。</li>
+              <li>以后开机跑 <code>cloudflared tunnel run deskpet</code>，手机开 <code>https://deskpet.你的域名</code>。</li>
+            </ol>
+          </div>
+        </details>
+      </div>
+      <p class="warn">
+        提醒：出门用的通道会把 8600 暴露到外网。请把上面"连接必须配对"打开——这样别人就算拿到地址，
+        没配对码也看不到你的任何对话和记忆。
+      </p>
+    </div>
+
+    <div class="card">
+      <h2>官方地址（只认这几个，别从搜索广告进）</h2>
+      <p class="muted">cpolar 官网：<b>cpolar.com</b> —— 就用这个，别的不用管。</p>
+      <p class="muted">（下面两个是不推荐的备选，只在上面"其他方式"里才会用到）EasyTier：<b>easytier.cn</b> · Cloudflare：<b>cloudflare.com</b></p>
+      <p class="muted">本机已下载的安装包（校验值可核对）：<br>
+        <b>easytier-gui_2.6.4_x64-setup.exe</b> — SHA256 以 <b>0F92D378…</b> 开头<br>
+        <b>app-arm64-release.apk</b> — SHA256 以 <b>53444ADA…</b> 开头</p>
+    </div>
+
+    <div class="card">
+      <h2>③ 配对一台新手机</h2>
+      <div class="row">
+        <button id="genBtn" class="primary">生成配对码</button>
+        <span class="muted" id="codeHint">点一下，然后把下面 6 位数字填到手机上</span>
+      </div>
+      <div class="code hide" id="codeView"></div>
+      <div class="row">
+        <label class="sw"><input type="checkbox" id="reqSw"> 连接必须配对（出门时建议打开）</label>
+      </div>
+      <p class="muted">打开后，没配对的设备只能看到"请输入配对码"这一页，看不到任何对话和记忆。</p>
+    </div>
+
+    <div class="card">
+      <h2>已配对的设备</h2>
+      <div id="devBox" class="muted">还没有配对的设备。</div>
+    </div>
+  </div>
+
+  <!-- 手机端 -->
+  <div id="phone" class="hide">
+    <div class="card">
+      <h2>输入配对码</h2>
+      <p class="muted">电脑上打开「设置 → 手机访问」，点"生成配对码"，把 6 位数字填在这里。</p>
+      <div class="row">
+        <input id="codeIn" inputmode="numeric" maxlength="6" placeholder="000000">
+        <button id="claimBtn" class="primary">连上这台电脑</button>
+      </div>
+      <div class="warn hide" id="phoneErr"></div>
+    </div>
+  </div>
+</div>
+
+<script>
+const $ = id => document.getElementById(id);
+const api = async (path, opts) => {
+  const r = await fetch(path, Object.assign({credentials:'same-origin'}, opts||{}));
+  return {ok:r.ok, status:r.status, data: await r.json().catch(()=>({}))};
+};
+
+function rowText(k, v, mono){
+  const d=document.createElement('div'); d.className='row';
+  const a=document.createElement('span'); a.className='k'; a.textContent=k;
+  const b=document.createElement('span'); b.className = mono?'url':''; b.textContent=v;
+  d.appendChild(a); d.appendChild(b); return d;
+}
+
+
+function qrBox(host, url){
+  host.innerHTML = '';
+  if(!url){ return; }
+  const img = document.createElement('img');
+  img.src = '/api/pair/qr?u=' + encodeURIComponent(url) + '&s=520';
+  img.alt = '扫码打开';
+  img.loading = 'lazy';
+  const cap = document.createElement('div');
+  cap.className = 'muted';
+  cap.textContent = '手机扫这个码';
+  const col = document.createElement('div');
+  col.appendChild(img); col.appendChild(cap);
+  host.appendChild(col);
+}
+
+async function init(){
+  const st = await api('/api/pair/state');
+  const isLocal = st.data.local === true;
+  $('pc').classList.toggle('hide', !isLocal);
+  $('phone').classList.toggle('hide', isLocal);
+  if(!isLocal){ return; }
+
+  await loadNet(false);
+
+  $('reqSw').checked = !!st.data.require_token;
+  $('reqSw').onchange = async e => { await api('/api/pair/require',{
+      method:'POST', headers:{'Content-Type':'application/json'},
+      body: JSON.stringify({on: e.target.checked})}); };
+  renderDevices(st.data.devices||[]);
+}
+
+/* 重新探测：cpolar 断线重连后地址会变，不能让用户关掉页面再开。
+   这里每次都现取 /api/net/addresses，清空旧地址和旧码再重建。 */
+async function loadNet(manual){
+  const lanBox=$('lanBox'), tunBox=$('tunBox'), lanQr=$('lanQr'), tunQr=$('tunQr');
+  const lanHint=$('lanRefreshHint'), tunHint=$('tunRefreshHint');
+  const lanBtn=$('lanRefreshBtn'), tunBtn=$('tunRefreshBtn');
+  if(manual){
+    if(lanHint) lanHint.textContent='正在检测…';
+    if(tunHint) tunHint.textContent='正在检测隧道…';
+    if(lanBtn) lanBtn.disabled=true;
+    if(tunBtn) tunBtn.disabled=true;
+  }
+  lanBox.innerHTML=''; tunBox.innerHTML='';
+  lanQr.innerHTML=''; tunQr.innerHTML='';
+  let net={data:{}};
+  try { net = await api('/api/net/addresses?ts=' + Date.now() + (manual ? '&fresh=1' : '')); }
+  catch(e) { net = {data:{}}; }
+  const data=net.data||{};
+
+  const list=(data.lan||[]);
+  if(!list.length){
+    lanBox.appendChild(rowText('状态','没找到局域网地址（电脑没连 WiFi/网线？）'));
+  } else {
+    list.forEach(u => {
+      const d = rowText('地址', u, true);
+      const btn = document.createElement('button');
+      btn.textContent = '复制'; btn.onclick = () => { navigator.clipboard.writeText(u); btn.textContent='已复制'; };
+      d.appendChild(btn); lanBox.appendChild(d);
+    });
+    qrBox(lanQr, list[0]);
+  }
+
+  const tun = data.tunnel || '';
+  if(tun){
+    const d = rowText('隧道', tun, true);
+    const btn = document.createElement('button');
+    btn.textContent='复制'; btn.onclick=()=>{navigator.clipboard.writeText(tun); btn.textContent='已复制';};
+    d.appendChild(btn); tunBox.appendChild(d);
+    qrBox(tunQr, tun);
+  } else {
+    tunBox.appendChild(rowText('状态','没检测到活动隧道。请先确认 cpolar 客户端已登录，并且已经启动一条指向本机 8600 端口的隧道；连上后再点“重新检测隧道”。'));
+  }
+  tunBox.appendChild(rowText('端口', String(data.port||8600)));
+
+  const stamp=new Date().toLocaleTimeString();
+  if(lanHint) lanHint.textContent = manual ? (stamp+' 检测完成 · '+(list.length?'已生成二维码':'没找到局域网地址')) : '地址变了就点一下';
+  if(tunHint) tunHint.textContent = manual ? (stamp+' 检测完成 · '+(tun?'隧道已连上，二维码已生成':'仍未检测到活动隧道')) : '隧道连上后点这里，不用重开页面';
+  if(lanBtn) lanBtn.disabled=false;
+  if(tunBtn) tunBtn.disabled=false;
+}
+
+
+function renderDevices(list){
+  const box = $('devBox'); box.innerHTML='';
+  if(!list.length){ box.textContent='还没有配对的设备。'; return; }
+  list.forEach(d=>{
+    const row = document.createElement('div'); row.className='dev';
+    const left = document.createElement('div');
+    const t = document.createElement('span'); t.textContent = d.name + ' ';
+    const tag = document.createElement('span');
+    tag.className = 'tag' + (d.revoked?'':' on');
+    tag.textContent = d.revoked ? '已撤销' : '可用';
+    left.appendChild(t); left.appendChild(tag);
+    const when = document.createElement('div'); when.className='muted';
+    when.textContent = '最后在线 ' + new Date(d.last_seen_at||d.created_at).toLocaleString();
+    left.appendChild(when);
+    row.appendChild(left);
+    if(!d.revoked){
+      const btn = document.createElement('button'); btn.className='danger'; btn.textContent='撤销';
+      btn.onclick = async ()=>{ await api('/api/pair/devices/'+d.id+'/revoke',{method:'POST'});
+        const st = await api('/api/pair/state'); renderDevices(st.data.devices||[]); };
+      row.appendChild(btn);
+    }
+    box.appendChild(row);
+  });
+}
+
+$('genBtn').onclick = async ()=>{
+  const r = await api('/api/pair/code', {method:'POST'});
+  if(!r.ok){ $('codeHint').textContent = r.data.detail || '生成失败'; return; }
+  $('codeView').textContent = r.data.code;
+  $('codeView').classList.remove('hide');
+  $('codeHint').textContent = '两分钟内有效，用一次就作废';
+};
+
+$('claimBtn').onclick = async ()=>{
+  const code = ($('codeIn').value||'').trim();
+  const err = $('phoneErr'); err.classList.add('hide');
+  if(code.length!==6){ err.textContent='要 6 位数字'; err.classList.remove('hide'); return; }
+  const r = await api('/api/pair/claim', {method:'POST',
+      headers:{'Content-Type':'application/json'},
+      body: JSON.stringify({code, name: (navigator.userAgent.includes('iPhone')?'iPhone':(navigator.userAgent.includes('Android')?'Android 手机':'手机'))})});
+  if(!r.ok){ err.textContent = r.data.detail || '配对失败'; err.classList.remove('hide'); return; }
+  localStorage.setItem('deskpet_token', r.data.token||'');
+  location.href = '/';
+};
+
+init();
+
+document.getElementById('lanRefreshBtn').onclick = function(){ loadNet(true); };
+document.getElementById('tunRefreshBtn').onclick = function(){ loadNet(true); };
+
+(function(){
+  var b = document.getElementById('phoneCardBtn');
+  if (b) b.onclick = function(){
+    // 有外层主窗口就切回对话页，并让聊天页把“手机访问”卡片直接弹出来。
+    // 以前只传 shellTab，父壳只切页、不出码，等于白点（2026-12-09 修）。
+    if (window.parent && window.parent !== window) {
+      try { window.parent.postMessage({ shellTab: 'chat', phoneCard: 1 }, '*'); return; } catch (e) {}
+    }
+    location.href = '/?phone=1';
+  };
+})();
+</script>
+  <script src="/heartbeat.js?v=20261125hb" defer></script>
+</body>
+</html>

@@ -1,0 +1,894 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<link rel="icon" type="image/png" sizes="16x16" href="/icons/deskpet-16.png?v=20261201sq">
+<link rel="icon" type="image/png" sizes="32x32" href="/icons/deskpet-32.png?v=20261201sq">
+<link rel="icon" type="image/png" sizes="64x64" href="/icons/deskpet-64.png?v=20261201sq">
+<link rel="icon" type="image/png" sizes="192x192" href="/icons/icon-192.png?v=20261201sq">
+<link rel="apple-touch-icon" href="/icons/icon-192.png?v=20261201sq">
+<link rel="shortcut icon" href="/favicon.ico?v=20261201sq">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="theme-color" content="#6F8681">
+  <meta name="color-scheme" content="light">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <title>小桌 · AI 对话桌宠</title>
+<style>
+  .paste-prev{position:relative;display:inline-flex;align-items:center;gap:8px;margin:0 10px 6px;padding:6px 8px;
+    border:1px solid #e3dff0;border-radius:12px;background:#faf9ff;max-width:min(420px,86vw)}
+  .paste-prev[hidden]{display:none}
+  .paste-prev img{width:56px;height:56px;object-fit:cover;border-radius:8px;border:1px solid #eee}
+  .paste-prev-tag{font-size:12px;color:#8a8697;line-height:1.3}
+  .paste-prev button{position:absolute;top:-7px;right:-7px;width:20px;height:20px;border:0;border-radius:50%;
+    background:#2f2b3a;color:#fff;font-size:13px;line-height:18px;cursor:pointer}
+
+  /* 壳里的设置抽屉（P3）：这一页被 ?embed=settings 打开时只显示设置本体 */
+  body.embed-settings { background: #fff; }
+  body.embed-settings .topbar,
+  body.embed-settings .ai-disclosure,
+  body.embed-settings .inputbar,
+  body.embed-settings #messages,
+  body.embed-settings #chatEmpty,
+  body.embed-settings #pausedBar { display: none !important; }
+  body.embed-settings .settings-panel {
+    position: static !important; inset: auto !important; display: block !important;
+    background: transparent !important; padding: 0 !important; backdrop-filter: none !important;
+  }
+  body.embed-settings .settings-panel.hidden { display: block !important; }
+  body.embed-settings .settings-card {
+    width: 100% !important; max-width: none !important; height: 100vh !important;
+    max-height: none !important; border-radius: 0 !important; box-shadow: none !important;
+    border: 0 !important; margin: 0 !important;
+  }
+  body.embed-settings #settingsClose { display: none !important; }
+  /* 抽屉自己已经有「设置」标题了，里面这层就不要再叠一遍 */
+  body.embed-settings .settings-head { display: none !important; }
+  body.embed-settings .settings-card { padding-top: 6px; }
+  
+  .pref-search-wrap { position: sticky; top: 0; z-index: 5; display: flex; gap: 8px;
+    padding: 8px 0 10px; background: var(--bg, #fff); }
+  .pref-search { flex: 1 1 auto; height: 38px; border: 1px solid var(--border); border-radius: 10px;
+    padding: 0 12px; font-size: 14px; background: #fff; color: var(--ink); outline: none; }
+  .pref-search:focus { border-color: var(--purple); box-shadow: 0 0 0 3px rgba(124,58,237,.12); }
+  .pref-search-clear { height: 38px; padding: 0 12px; border-radius: 10px; cursor: pointer;
+    border: 1px solid var(--border); background: #fff; color: var(--muted); font-size: 13px; }
+  .pref-search-empty { padding: 18px 4px; color: var(--muted); font-size: 13.5px; }
+  .pref-row.search-hidden, .pref-group.search-hidden { display: none !important; }
+</style>
+  <link rel="stylesheet" href="/app.css?v=20261213a">
+  <style>:root{color-scheme:light}</style>
+
+<style>
+  /* 分享链接弹框 */
+  .share-modal{position:fixed;inset:0;z-index:9992;display:flex;align-items:center;justify-content:center;background:rgba(20,14,34,.45)}
+  .share-modal[hidden]{display:none}
+  .share-card{width:min(400px,90vw);background:#fff;border-radius:16px;padding:20px;font-size:14px;color:#3b3152}
+  .share-card h3{margin:0 0 6px;font-size:16px}
+  .share-card p{margin:0 0 14px;font-size:12.5px;color:#8b829c;line-height:1.6}
+  .share-card input{width:100%;border:1px solid #e6e1ef;border-radius:10px;padding:10px 12px;font-size:14px;margin-bottom:10px;outline:none}
+  .share-card input:focus{border-color:#7c3aed}
+  .share-row{display:flex;gap:10px;margin-top:4px}
+  .share-row button{flex:1;border:1px solid #e6e1ef;background:#fff;border-radius:10px;padding:10px;font-size:14px;cursor:pointer}
+  .share-row .primary{border:0;background:#7c3aed;color:#fff}
+  .share-tip{margin-top:10px;font-size:12.5px;color:#a32d2d;min-height:16px}
+  .share-tabs{display:flex;gap:8px;margin-bottom:14px}
+  .share-tabs button{flex:1;border:1px solid #e6e1ef;background:#fff;border-radius:9px;padding:8px;font-size:13.5px;cursor:pointer}
+  .share-tabs button.on{background:#efe9ff;border-color:#7c3aed;color:#7c3aed;font-weight:600}
+  .share-pick{width:100%;border:1px dashed #c9bde8;background:#faf8ff;border-radius:10px;padding:14px;font-size:13.5px;color:#7c3aed;cursor:pointer}
+  .share-fname{margin-top:8px;font-size:12.5px;color:#8b829c}
+  .share-note{margin:10px 0 4px!important;font-size:12px!important;color:#9a92ab!important;line-height:1.6!important;background:#faf8fd;border-radius:8px;padding:9px 10px}
+  .share-note b{color:#7c3aed;font-weight:600}
+</style>
+  <script src="/font-runtime.js?v=20261202f4" data-font-page="chat"></script>
+  <script src="/background-runtime.js?v=20261202b3" data-bg-page="chat"></script>
+</head>
+<body>
+  <header class="topbar">
+    <div class="pet-avatar" id="topAvatar"></div>
+    <div class="pet-info">
+      <div class="pet-name" data-petname>小桌</div>
+      <div class="pet-status"><span id="statusDot" class="dot"></span><span id="statusText">连接中</span></div>
+      <div class="pet-action" id="petAction" style="display:none"></div>
+    </div>
+    <button class="icon-btn" id="phoneBtn" title="手机打开（扫码）" aria-label="手机打开">
+      <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round">
+        <rect x="7" y="2.5" width="10" height="19" rx="2.4"></rect>
+        <line x1="10.6" y1="18.6" x2="13.4" y2="18.6"></line>
+      </svg>
+    </button>    <button class="icon-btn" id="autoPlayBtn" title="自动播放语音（开）" aria-label="自动播放语音" aria-pressed="true">
+      <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+        <g class="wave"><path d="M15.5 8.5a5 5 0 0 1 0 7"></path><path d="M18.5 5.5a9 9 0 0 1 0 13"></path></g>
+        <g class="slash"><line x1="22" y1="9" x2="16" y2="15"></line><line x1="16" y1="9" x2="22" y2="15"></line></g>
+      </svg>
+    </button>
+    <button class="icon-btn" id="deskSwitchBtn" title="电脑端主动发言（开）" aria-label="电脑端主动发言" aria-pressed="true">
+      <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <rect x="2" y="3" width="20" height="14" rx="2"></rect>
+        <line x1="8" y1="21" x2="16" y2="21"></line>
+        <line x1="12" y1="17" x2="12" y2="21"></line>
+        <g class="slash"><line x1="22" y1="2" x2="2" y2="20"></line></g>
+      </svg>
+    </button>
+    <button class="icon-btn" id="focusBtn" title="别打扰" aria-label="别打扰" aria-pressed="false">
+      <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M21 12.8A8.5 8.5 0 1 1 11.2 3a6.6 6.6 0 0 0 9.8 9.8z"></path>
+      </svg>
+    </button>
+    <div class="focus-menu" id="focusMenu" hidden>
+      <button type="button" data-focus-min="60">1 小时</button>
+      <button type="button" data-focus-min="morning">到明早</button>
+      <button type="button" data-focus-min="0">关掉</button>
+      <div class="focus-note" id="focusNote">它还会回你，只是不主动开口、不自动出声</div>
+    </div>
+    <button class="icon-btn" id="settingsBtn" title="设置" aria-label="设置">
+      <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"></circle><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"></path></svg>
+    </button>
+  </header>
+
+  <div id="pausedBar" class="paused-bar" hidden>它现在被暂停了 · 在设置里关掉「监护人暂停」就能恢复</div>
+
+  <div class="ai-disclosure"><span data-petname>小桌</span>是 AI 数字桌宠，不是真人，请别把它当成真人朋友</div>
+
+  <main id="messages" class="messages"></main>
+  <!-- 空状态插图（F 类素材，2026-11-21）：图自带淡出，别套底色/圆角/阴影 -->
+  <div id="chatEmpty" class="chat-empty" hidden>
+    <img src="/img/empty-chat.png" alt="">
+    <p>今天想聊点什么？</p>
+  </div>
+
+  <footer class="inputbar">
+    <button class="icon-btn" id="robotBtn" title="机器人形态" aria-label="机器人形态" hidden>
+      <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+        <rect x="4" y="7" width="16" height="12" rx="3"></rect>
+        <circle cx="9" cy="13" r="1.4" fill="currentColor" stroke="none"></circle>
+        <circle cx="15" cy="13" r="1.4" fill="currentColor" stroke="none"></circle>
+        <line x1="12" y1="7" x2="12" y2="4"></line><circle cx="12" cy="3" r="1.2" fill="currentColor" stroke="none"></circle>
+      </svg>
+    </button>
+    <button class="icon-btn call-btn" id="callBtn" title="打电话（只语音）" aria-label="打电话">
+      <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1 1 .4 2 .7 2.9a2 2 0 0 1-.5 2.1L8 10a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.5c.9.3 1.9.6 2.9.7A2 2 0 0 1 22 16.9z"></path>
+      </svg>
+    </button>
+    <button class="icon-btn" id="handsFreeBtn" title="免提常听（开）" aria-label="免提常听" aria-pressed="false">
+      <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <circle cx="12" cy="12" r="9"></circle><circle cx="12" cy="12" r="3.2"></circle>
+      </svg>
+    </button>
+    <button class="icon-btn" id="voiceBtn" title="点一下录音，再点一下发送语音" aria-label="录音（点一下开始，再点一下发送）">
+      <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"></path><path d="M19 10v2a7 7 0 0 1-14 0v-2"></path><line x1="12" y1="19" x2="12" y2="23"></line><line x1="8" y1="23" x2="16" y2="23"></line></svg>
+    </button>
+    <!-- 表情（2026-12-01 主人要求）：点开选一个，直接插进输入框光标处；手机端跟其它次要按钮一起收进⋯ -->
+    <button class="icon-btn" id="emojiBtn" title="表情" aria-label="表情" aria-expanded="false" aria-haspopup="true">
+      <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+        <circle cx="12" cy="12" r="9"></circle>
+        <path d="M8.2 14.2a4.6 4.6 0 0 0 7.6 0"></path>
+        <circle cx="9" cy="9.6" r="1.05" fill="currentColor" stroke="none"></circle>
+        <circle cx="15" cy="9.6" r="1.05" fill="currentColor" stroke="none"></circle>
+      </svg>
+    </button>
+    <!-- 手机端：输入框太窄，三个次要按钮收进这里，点⋯才展开（2026-12-01 主人要求） -->
+    <button class="icon-btn more-btn" id="moreBtn" title="更多" aria-label="更多" aria-expanded="false">
+      <svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor" aria-hidden="true">
+        <circle cx="5.5" cy="12" r="1.7"></circle><circle cx="12" cy="12" r="1.7"></circle><circle cx="18.5" cy="12" r="1.7"></circle>
+      </svg>
+    </button>
+    <!-- 2026-12-05 主人要求：分享链接按钮去掉——它读不到视频/图片里的东西，摆在那儿误导人。
+         功能本身没删（shareModal 和 /api/share 都还在），以后想恢复加回一个按钮就行。 -->
+    <div class="paste-prev" id="pastePrev" hidden><img id="pastePrevImg" alt="粘贴的图片"><button id="pastePrevX" title="去掉这张图" aria-label="去掉这张图">×</button><span class="paste-prev-tag">只是预览，还没法真发出去</span></div>
+    <textarea id="input" rows="1" placeholder="说点什么…" enterkeyhint="send"></textarea>
+    <button class="send-btn" id="sendBtn">发送</button>
+  </footer>
+
+  <div id="shareModal" class="share-modal" hidden>
+    <div class="share-card">
+      <h3>分享给它读</h3>
+      <div class="share-tabs">
+        <button class="on" data-tab="link">链接</button>
+        <button data-tab="file">文档</button>
+      </div>
+      <div id="sharePaneLink">
+        <input id="shareUrl" type="url" placeholder="粘贴链接，如 https://…" autocomplete="off">
+      </div>
+      <div id="sharePaneFile" hidden>
+        <button id="sharePick" class="share-pick">选一个文档（点这里选文件）</button>
+        <div id="shareFileName" class="share-fname">还没选文件</div>
+      </div>
+      <input id="shareNote" type="text" placeholder="想补一句就说（可不填）">
+      <p class="share-note">它<b>只能读到文字</b>：链接里的正文、文档里的字。<b>图片、视频、封面、图表里的字它认不出来</b>，也不会去看。看不懂的地方它会问你，不会瞎编。</p>
+      <div class="share-row">
+        <button id="shareCancel">取消</button>
+        <button id="shareSend" class="primary">发给它读</button>
+      </div>
+      <div id="shareTip" class="share-tip"></div>
+    </div>
+  </div>
+
+  <!-- ===== 三条通道各自的搭建说明（2026-12-01 主人要求：说明分别跟在 QQ / 飞书 / 小号后面，内容照《聊天通道说明文档》）===== -->
+  <template id="tplGuideQQ">
+    <div class="chan-guide" data-guide="qq">
+      <button type="button" class="cg-toggle">
+        <span class="cg-title">QQ 官方机器人 · 怎么从零建到回填</span>
+        <span class="cg-more">点开看步骤</span>
+      </button>
+      <div class="cg-body" hidden>
+        <p class="guide-p"><b>去哪登录：</b>浏览器开 <code>q.qq.com</code>（QQ 开放平台，指南页 <code>bot.qq.com</code>）。开放平台账号和 QQ 号不是一回事，<b>第一次要注册</b>，不是直接拿 QQ 号登进去。</p>
+        <ol class="guide-steps">
+          <li><b>注册 / 登录</b>：手机 QQ 扫码登录；没注册过点「立即注册」→ 邮箱 + 密码 → 邮件激活。</li>
+          <li><b>主体认证（选「个人」）</b>：姓名 / 身份证 / 手机号（须与运营商实名一致）/ QQ 扫码 / 人脸。企业、个体户才要营业执照 + 对公账号，个人不用。认证后个人最多建 5 个机器人。</li>
+          <li><b>创建机器人</b>：「机器人」→「创建机器人」→ 昵称（约 4~30 字）、头像、简介（≤120 字）→ 提交即建好，不用等上架审核。建好后它会出现在你 QQ 消息列表的「机器人」分组里。</li>
+          <li><b>拿凭证</b>：进机器人详情页复制 AppID 和 AppSecret。<b>AppSecret 只完整显示一次</b>，离开页面再看就得重置；立刻存进自己的记事本 / 密码管理器，别发群里、别贴日记。</li>
+          <li><b>开发设置（两件必做）</b>：
+            <ul class="guide-sub">
+              <li>连接方式选 <b>WebSocket 长连接</b>（壳主动连）：不用公网 IP / 域名 / 回调 / 隧道。<b>别选 URL 回调</b>，那条要 HTTPS 服务，且切过去回不来。</li>
+              <li>把你<b>自己的主号</b>加进「体验号码 / 测试白名单」，否则私聊收不到消息。</li>
+            </ul>
+          </li>
+          <li><b>回填</b>：上面两格粘贴 AppID / AppSecret → 点【自动探测】→ 显示「已连接」。</li>
+          <li><b>验收</b>：手机或电脑 QQ 里给那个机器人发一句，回一句；把它拉进群、@ 一句，回一句。</li>
+        </ol>
+        <div class="guide-note"><b>限制（不是坑，是它本来就这么设计）：</b>个人主体暂不支持公开使用，只能进<b>自己是群主 / 管理员</b>的群；个人认证最多 5 个机器人。群里<b>只回 @ 它的</b>，一问一答；不开「接收全部群消息」那类全量权限。不主动推、不刷屏、不接梗。</div>
+      </div>
+    </div>
+  </template>
+
+  <template id="tplGuideFeishu">
+    <div class="chan-guide" data-guide="feishu">
+      <button type="button" class="cg-toggle">
+        <span class="cg-title">飞书自建应用机器人 · 怎么从零建到回填</span>
+        <span class="cg-more">点开看步骤</span>
+      </button>
+      <div class="cg-body" hidden>
+        <p class="guide-p">「企业自建应用」只是后台叫法：<b>建 1 人团队即可，个人实名，不用营业执照</b>；自己就是那个管理员，发布时自己点一下通过。</p>
+        <ol class="guide-steps">
+          <li><b>登录 / 建团队</b>：浏览器开 <code>open.feishu.cn</code> → 登录（没有就注册，个人实名）→ 建 1 人团队 → 进「开发者后台」。</li>
+          <li><b>创建应用</b>：「创建企业自建应用」→ 填名称 / 描述 / 图标 → 创建。</li>
+          <li><b>拿凭证</b>：「基础信息 → 凭证与基础信息」→ 复制 App ID（<code>cli_</code> 开头）和 App Secret，存进自己的记事本 / 密码管理器。</li>
+          <li><b>添加机器人能力</b>：「应用能力 → 添加应用能力」→ 添加「机器人」。不添这一步，既收不到也发不出。</li>
+          <li><b>开五项权限</b>（「开发配置 → 权限管理 → 开通权限」，均免审）：
+            <ul class="guide-sub">
+              <li>读取用户发给机器人的单聊消息　<code>im:message.p2p_msg:readonly</code></li>
+              <li>接收群聊中 @ 机器人消息事件　<code>im:message.group_at_msg:readonly</code></li>
+              <li>以应用的身份发消息　<code>im:message:send_as_bot</code></li>
+              <li><b>获取与上传图片或文件资源</b>　<code>im:resource</code> —— <b>发语音条（它说）要开这条</b></li>
+              <li><b>获取单聊、群组消息</b>　<code>im:message:readonly</code> —— <b>收语音条（你发语音）要开这条</b></li>
+            </ul>
+            <b>别开「获取群组中所有消息」</b>这类敏感全量权限，本版用不到。
+            <br><b>为什么发语音和收语音是两条权限：</b>
+            <br>· <b>发</b>：先把 Ogg Opus 文件传到 <code>im/v1/files</code> 拿 <code>file_key</code>，再以
+            <code>msg_type: audio</code> 发出，走的是<b>上传</b>通道，要 <code>im:resource</code>。
+            <br>· <b>收</b>：用户发来的语音不是给你一个文件，而是一条只带 <code>file_key</code> 的消息，
+            得用 <code>im/v1/messages/{message_id}/resources/{file_key}</code> 换回音频，走的是<b>读消息</b>通道，
+            要 <code>im:message:readonly</code>。只开 <code>im:resource</code> 读不到语音。
+            <br><b>漏开的后果：</b>接口返回 <code>99991672 Access denied</code>，而界面上只会表现为
+            「它对每条语音都回：这条语音我没听清」——完全联想不到是权限。
+            <b>2026-12-06 实测两条都踩过，写在这里替后面的人省一遍。</b>
+          </li>
+          <li><b>事件订阅</b>（「开发配置 → 事件与回调 → 事件配置」）：
+            <ul class="guide-sub">
+              <li>订阅方式选<b>【使用长连接接收事件】</b>（推荐）：无需公网域名、无需回调地址、无需加密策略。</li>
+              <li>「添加事件」搜 接收消息 <code>im.message.receive_v1</code> → 添加。</li>
+              <li>若后台提示「需先建立长连接才能保存」：先回本软件填好凭证、点【自动探测】连上，再回来保存，顺序别反。</li>
+            </ul>
+          </li>
+          <li><b>发布版本（不能省）</b>：「应用发布 → 版本管理与发布」→ 创建版本 → 保存 → 发布。<b>权限与事件订阅的改动必须发布版本才生效</b>；1 人团队自己点通过即可。</li>
+          <li><b>回填</b>：上面两格填 App ID / App Secret →【自动探测】→「已连接」。</li>
+          <li><b>验收</b>：飞书里找到这个应用，私聊发一句；把它拉进群 @ 一句。</li>
+        </ol>
+        <div class="guide-note"><b>别用「群自定义机器人」：</b>那个只有一个 webhook、只能单向推、收不到回话，是通知位不是聊天窗口。飞书卡片 / 按钮 / 下拉等富交互能力本版也一律不接。</div>
+      </div>
+    </div>
+  </template>
+
+  <div id="settingsPanel" class="settings-panel hidden">
+    <div class="settings-card">
+      <div class="settings-head">
+        <div class="settings-title">设置</div>
+        <button class="icon-btn" id="settingsClose" aria-label="关闭">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
+        </button>
+      </div>
+      <div id="prefSearchWrap" class="pref-search-wrap">
+        <input id="prefSearch" class="pref-search" type="search" autocomplete="off"
+               placeholder="搜索设置（比如「声音」「备份」「模型」）">
+        <button id="prefSearchClear" class="pref-search-clear" type="button" hidden>清空</button>
+      </div>
+      <div id="prefSearchEmpty" class="pref-search-empty" hidden>没有匹配的设置项。</div>
+      <div id="prefsRoot" class="prefs-root"></div>
+      <label class="field">
+        <span class="field-label">访问令牌（可选，服务端开启鉴权时填写）</span>
+        <input type="password" id="tokenInput" placeholder="留空表示不鉴权" autocomplete="off">
+      </label>
+      <div class="field guardian-field">
+        <span class="field-label">监护人控制 <span class="guardian-tag">V2 暂未开放</span></span>
+        <button class="ghost-btn" id="guardianBtn" type="button">查看说明</button>
+        <div class="guardian-note hidden" id="guardianNote">监护人暂停开关将在后续版本提供，用于家长/监护人暂停桌宠的主动交互。当前版本暂不可用。</div>
+      </div>
+      <div class="field">
+        <span class="field-label">天气城市（留空则不查天气）</span>
+        <input type="text" id="cityInput" placeholder="例如：杭州" autocomplete="off">
+        <label class="field-label" style="display:flex;align-items:center;gap:6px;margin-top:8px;">
+          <input type="checkbox" id="weatherToggle" style="width:auto;"> 启用天气
+        </label>
+        <div class="guardian-note" id="weatherNote">只按你填的城市查，不定位、不读 IP。</div>
+      </div>
+      <div class="field">
+        <span class="field-label">手机访问</span>
+        <button class="ghost-btn" id="phoneAccessBtn" type="button">在手机上看它 / 配对</button>
+        <div class="guardian-note">家里同一个 WiFi 直接连；出门用隧道。第一次要输一次配对码。</div>
+      </div>
+      <div class="field">
+        <span class="field-label">顶栏显示哪些页</span>
+        <div id="tabsPick" class="tabs-pick"></div>
+        <div class="guardian-note">不勾的就不占顶栏位置，聊天窗口始终留着；想用了在这儿勾回来。</div>
+      </div>
+      <div class="field">
+        <span class="field-label">私密</span>
+        <div class="priv-row">
+          <button class="ghost-btn" id="privDiaryBtn" type="button">日记本</button>
+          <button class="ghost-btn" id="privGalaxyBtn" type="button">记忆星图</button>
+          <button class="ghost-btn" id="privTimelineBtn" type="button">事件树</button>
+        </div>
+        <div class="guardian-note">它每天写的一页、以及它记得的事都在这里。不放桌面上，也不会出现在聊天里。</div>
+      </div>
+      <div class="field" id="capsField" hidden>
+        <span class="field-label">它能做什么 <span class="guardian-tag" title="关：完全不做；仅这次：派一次活就收回；常开：它自己也能用">?</span></span>
+        <div id="capsList" class="caps-list"></div>
+        <div class="guardian-note">这些是它对外伸手的动作。关掉之后它不会偷偷做，也不会换个说法假装做了。</div>
+      </div>
+      <div class="field">
+        <span class="field-label">安全检测 <span class="guardian-tag" id="safetyTag">检测中…</span></span>
+        <div class="guardian-note" id="safetyNote">危机检测走「关键词 + 模型」双通道。</div>
+      </div>
+      <div class="field">
+        <span class="field-label">监护人暂停</span>
+        <label class="switch-row">
+          <input type="checkbox" id="guardianSwitch">
+          <span>暂停它说话（暂停期间不回话、不主动、不记忆）</span>
+        </label>
+        <div class="guardian-note">这是给人用的手闸：按了就闭嘴，点回来就恢复。只有这台电脑上能关。</div>
+      </div>
+      <div class="field">
+        <span class="field-label">从别处搬记忆</span>
+        <div class="guardian-note" id="migrateNote">点一下，我在这台电脑上找找有没有能接过来的记忆。</div>
+        <button class="ghost-btn" id="migrateScan" style="width:100%;margin:6px 0">一键搬家（自动找）</button>
+        <div id="migrateFound"></div>
+        <div class="guardian-note">把别的平台导出的对话（.jsonl / .json / .txt）导进来，它会挑出值得记住的事，再让你确认。</div>
+        <div class="import-steps" id="importSteps"><span class="on">① 选文件</span><span>② 挑要记的</span><span>③ 导进来</span></div>
+        <div style="display:flex;gap:8px;margin:8px 0 4px">
+          <button class="ghost-btn" id="importPick" type="button">选文件…</button>
+          <input type="file" id="importFile" accept=".jsonl,.json,.txt,.zstd,.csv" hidden>
+          <select id="importSince" class="inp" style="max-width:190px">
+            <option value="0">不限时间</option>
+            <option value="1">只看最近一年</option>
+            <option value="3">只看最近三年</option>
+          </select>
+        </div>
+        <div class="guardian-note" id="importNote" style="display:none"></div>
+        <div id="importList" style="display:none;max-height:190px;overflow:auto;margin-top:8px"></div>
+        <button class="primary-btn" id="importApply" type="button" style="display:none;margin-top:8px">导入选中的</button>
+      </div>
+      <div class="field">
+        <span class="field-label">遇到问题怎么办 <span class="guardian-tag">排障</span></span>
+        <div class="guardian-note">消息不回、语音没听清、权限报错，先按这里查。每一条都是真踩出来的。</div>
+        <details class="pref-teach-fold" id="troubleFold">
+          <summary class="pref-teach-summary">打开排障总表（通道 / 语音 / 日志）</summary>
+          <div class="chan-guide" style="margin:6px 0 0;border:0;background:none">
+            <div style="padding:2px">
+              <p class="guide-p"><b>先记住：通道是单选。</b>飞书和 QQ 同一时间只能连一个，选哪个另一个就断开，不是坏了。</p>
+
+              <p class="guide-p" style="margin-top:12px"><b>一、飞书发消息完全没回</b></p>
+              <ol class="guide-steps">
+                <li>先点上面的【自动探测】，看是不是「已连接」。</li>
+                <li>飞书后台「应用能力」里要添加过「机器人」。不加，既收不到也发不出。</li>
+                <li>「事件与回调 → 事件配置」要订阅 <code>im.message.receive_v1</code>（接收消息）。</li>
+                <li><b>权限和事件改完，必须「应用发布 → 创建版本 → 发布」。</b>只勾选不发布，后台显示「已开通」也没用，接口照样拒绝。</li>
+              </ol>
+
+              <p class="guide-p" style="margin-top:12px"><b>二、飞书发语音只回「没听清」</b></p>
+              <p class="guide-p">八成是漏开 <code>im:message:readonly</code>。发语音走上传通道要 <code>im:resource</code>；收语音要把消息里的 file_key 换成音频，走读消息通道要 <code>im:message:readonly</code>。只开前者读不到语音。开完再发布一次版本。</p>
+
+              <p class="guide-p" style="margin-top:12px"><b>三、QQ 发文字不回</b></p>
+              <ol class="guide-steps">
+                <li>开发设置里连接方式必须是 <b>WebSocket 长连接</b>。选了「URL 回调」这边收不到，而且切过去回不来。</li>
+                <li>你自己的 QQ 号要加进「体验号码 / 测试白名单」，否则私聊根本不推送。</li>
+                <li>群里只回 @ 它的，不 @ 不回，这是平台规则。</li>
+              </ol>
+
+              <p class="guide-p" style="margin-top:12px"><b>四、QQ 发语音完全没反应</b></p>
+              <p class="guide-p">QQ 的语音是 SILK_V3，本机没有解码器。本版不自己解，直接读 QQ 官方随消息给的转写文字；官方没给就回一句「没听清」，不会静默吞掉。连「没听清」都没有，就是消息没进来，回去查连接和白名单。</p>
+
+              <p class="guide-p" style="margin-top:12px"><b>五、语音 Key 该填哪家</b></p>
+              <p class="guide-p">百炼：<code>sk-</code> 开头，语音和文字共用一把，格式几乎都能吃。<br>
+                火山（豆包语音）：语音合成和识别要分别开通，还要选音色 ID，音频会先转 16kHz 再送。<br>
+                <b>两家的 Key 分开存，不能混填。</b>填错家的表现就是每条语音都「没听清」，很难往 Key 上想。</p>
+
+              <p class="guide-p" style="margin-top:12px"><b>六、它不说话 / 没声音</b></p>
+              <p class="guide-p">主窗口「自动播放语音」是否亮着；下面语音厂家是不是绿点；系统音量和输出设备；回复是<b>镜像</b>的——你打字它回文字，你发语音它才回语音。</p>
+
+              <div class="guide-note"><b>日志在哪：</b><code>%APPDATA%\DeskPet\logs</code><br>
+                <code>startup.log</code> 看新版有没有真跑起来 · <code>voice.log</code> 看每条语音的下载和识别结果 · <code>crash-*.txt</code> 是崩溃堆栈。<br>
+                求助时把「现象 + 大概时间点 + 日志」一起发，比只说「不好使」快得多。</div>
+            </div>
+          </div>
+        </details>
+        <div class="guardian-note">完整版（含所有按钮说明）：<a href="/manual.html" target="_blank" style="color:#7c3aed">打开《小桌使用说明书》→</a>　也随包放在安装目录 <code>docs\</code> 里</div>
+        <div class="guardian-note">想重新走一遍首次配置（换模型 Key、补语音）：<a href="?setup=1" style="color:#7c3aed">点这里重来 →</a></div>
+      </div>
+      <div class="field">
+        <span class="field-label">数据</span>
+        <div class="guardian-note" id="dataBox">读取中…</div>
+        <div class="guardian-note"><a href="/health.html" target="_blank" style="color:#7c3aed">打开体检页 →</a>　
+          <a href="/api/memory/export.csv" download style="color:#7c3aed">导出记忆（CSV）</a>　
+          <a href="#" id="sampleBackup" style="color:#7c3aed">抽查最近 3 份备份</a></div>
+        <div class="guardian-note" id="sampleOut" style="display:none"></div>
+      </div>
+      <div class="settings-actions">
+        <button class="ghost-btn" id="newSessionBtn">开始新会话</button>
+        <button class="ghost-btn" id="quitBtn">退出<span data-petname>小桌</span></button>
+        <button class="primary-btn" id="saveSettingsBtn">保存</button>
+      </div>
+    </div>
+  </div>
+
+
+  <!-- 第一次启动：先选形象（只选一次，之后不再问） -->
+  <div class="mask" id="genderPick" hidden
+       style="position:fixed;inset:0;z-index:60;background:rgba(20,16,32,.45);align-items:center;justify-content:center;padding:20px">
+    <div class="sheet" style="max-width:420px;background:var(--card);border-radius:16px;padding:22px 20px;box-shadow:0 18px 44px rgba(0,0,0,.28);width:100%">
+      <h3 style="margin:0 0 6px">先选个样子</h3>
+      <p class="hint" style="margin:0 0 14px">第一次要定下来：换形象会连头像带说话气质一起换，来回切会有割裂感。</p>
+      <div style="display:flex;gap:12px">
+        <button class="ghost-btn" id="pickMale" style="flex:1">男生</button>
+        <button class="ghost-btn" id="pickFemale" style="flex:1">女生</button>
+      </div>
+      <p class="hint" style="margin-top:12px">女生的立绘还在做，先选也行，素材到了自动换上。</p>
+    </div>
+  </div>
+  <div class="mask" id="stylePick" hidden
+       style="position:fixed;inset:0;z-index:61;background:rgba(20,16,32,.45);align-items:center;justify-content:center;padding:20px">
+    <div class="sheet" style="max-width:440px;background:var(--card);border-radius:16px;padding:22px 20px;box-shadow:0 18px 44px rgba(0,0,0,.28);width:100%">
+      <h3 style="margin:0 0 6px">它说话什么味道？</h3>
+      <p class="hint" style="margin:0 0 14px">第一次定下来，以后就是你认得的那个它。选完就固定，不在聊天里乱变。</p>
+      <div style="display:grid;gap:10px">
+        <button class="ghost-btn" data-style="balanced" style="text-align:left;padding:12px 14px"><b>平衡</b> · 元气但稳，原来的样子</button>
+        <button class="ghost-btn" data-style="witty" style="text-align:left;padding:12px 14px"><b>俏皮嘴贫</b> · 嘴快爱接话，有点小得意</button>
+        <button class="ghost-btn" data-style="silly" style="text-align:left;padding:12px 14px"><b>呆萌迟钝</b> · 慢半拍，认真到有点傻气</button>
+        <button class="ghost-btn" data-style="spicy" style="text-align:left;padding:12px 14px"><b>有态度</b> · 有自己的小偏爱，不当老好人</button>
+      </div>
+      <p class="hint" style="margin-top:12px">以后想换，去设置里改就行，不会自动变。</p>
+    </div>
+  </div>
+
+  <!-- 第一次启动：配置向导（2026-12-07）。排在选形象、选风格之后，把"能不能用"这件事先解决掉。
+       文字模型必须接通才能聊天；语音可跳过，以后补。已有可用模型的老用户不会看到这个。 -->
+  <div class="setup-mask" id="setupPick">
+    <div class="sheet setup-sheet">
+      <div class="setup-head">
+        <div class="setup-title">先把它接上电</div>
+        <div class="setup-sub">填一个 Key 就能开始聊，别的以后慢慢调。</div>
+      </div>
+      <div class="setup-steps">
+        <span class="on" data-sstep="1">1 接上它</span>
+        <span data-sstep="2">2 让它出声</span>
+        <span data-sstep="3">3 开始</span>
+      </div>
+
+      <div class="setup-pane" data-spane="1">
+        <p class="hint">它是借接入的大模型说话的。选一家，粘贴一个 Key 就行，Key 只存在这台电脑上。</p>
+        <label class="field">
+          <span class="field-label">用哪家</span>
+          <select id="setupLlmProvider" class="pref-select"></select>
+        </label>
+        <label class="field">
+          <span class="field-label">API Key</span>
+          <input type="password" id="setupLlmKey" class="inp" placeholder="粘贴 API Key" autocomplete="off">
+        </label>
+        <div class="setup-tip" id="setupLlmTip"></div>
+        <button class="primary-btn setup-btn" id="setupLlmBtn" type="button">接通它</button>
+        <div class="setup-next" id="setupLlmNext" hidden>
+          <button class="primary-btn setup-btn" id="setupToVoice" type="button">下一步</button>
+        </div>
+      </div>
+
+      <div class="setup-pane" data-spane="2" hidden>
+        <p class="hint">不配也能用，只是它只打字、不出声。以后在设置 → 语音里随时补。</p>
+        <div class="setup-voice-opts">
+          <button type="button" class="setup-vopt" data-vp="bailian">阿里百炼<span>推荐，和文字共用一把 Key，格式几乎都能吃</span></button>
+          <button type="button" class="setup-vopt" data-vp="doubao">豆包语音<span>火山引擎，要另外开通语音服务、选音色</span></button>
+          <button type="button" class="setup-vopt" data-vp="none">先不配<span>只打字，随时能补</span></button>
+        </div>
+        <div id="setupVoiceForm" hidden>
+          <label class="field">
+            <span class="field-label">语音 Key</span>
+            <input type="password" id="setupVoiceKey" class="inp" placeholder="粘贴语音 Key" autocomplete="off">
+          </label>
+          <div class="setup-tip" id="setupVoiceTip"></div>
+          <button class="primary-btn setup-btn" id="setupVoiceBtn" type="button">试一句</button>
+        </div>
+        <div class="setup-next">
+          <button class="ghost-btn setup-btn" id="setupVoiceSkip" type="button">这一步跳过</button>
+        </div>
+      </div>
+
+      <div class="setup-pane" data-spane="3" hidden>
+        <p class="hint">就这样，能聊了。</p>
+        <div class="setup-summary" id="setupSummary"></div>
+        <p class="hint">形象、声音、聊天通道、记忆这些，都在设置里，想调随时调。</p>
+        <button class="primary-btn setup-btn" id="setupDone" type="button">开始用它</button>
+      </div>
+
+      <div class="setup-skip"><a href="#" id="setupSkip">先跳过，我知道怎么配</a></div>
+    </div>
+  </div>
+
+  <div class="phone-mask" id="phoneMask" hidden>
+    <div class="phone-card">
+      <div class="phone-head">
+        <b>手机打开它</b>
+        <button class="phone-x" id="phoneClose" aria-label="关闭">×</button>
+      </div>
+      <div id="phoneList" class="phone-list"></div>
+      <div class="phone-tip">同一个 WiFi 用「局域网」；出门用「隧道」。手机录音必须用 https 隧道地址——局域网 http 地址浏览器不给麦克风，只能聊天、看表情、听它说话。</div>
+      <div class="phone-row">
+        <button class="phone-btn ghost" id="phoneMore">配对 / 更多设置</button>
+      </div>
+    </div>
+  </div>
+  <style>
+  /* 首次启动配置向导（2026-12-07） */
+  .setup-mask{position:fixed;inset:0;z-index:62;background:rgba(20,16,32,.55);display:none;
+    align-items:center;justify-content:center;padding:18px}
+  .setup-mask.on{display:flex}
+  .setup-sheet{max-width:440px;background:#fff;border-radius:18px;padding:22px 20px 14px;
+    box-shadow:0 20px 50px rgba(0,0,0,.3);width:100%;max-height:92vh;overflow:auto;color:#22201c}
+  .setup-head{margin-bottom:12px}
+  .setup-title{font-size:19px;font-weight:600;letter-spacing:.02em}
+  .setup-sub{font-size:12.5px;color:#6b665e;margin-top:4px}
+  .setup-steps{display:flex;gap:6px;margin:12px 0 16px}
+  .setup-steps span{flex:1;text-align:center;font-size:11.5px;padding:5px 0;border-radius:8px;
+    background:rgba(124,58,237,.06);color:#8a8496}
+  .setup-steps span.on{background:rgba(124,58,237,.14);color:#7c3aed;font-weight:600}
+  .setup-pane .field{margin:10px 0}
+  .setup-tip{font-size:12.5px;line-height:1.6;min-height:18px;margin:6px 0;color:#6b665e}
+  .setup-tip.ok{color:#1a9b6c}
+  .setup-tip.err{color:#c0504d}
+  .setup-btn{width:100%;margin-top:6px}
+  .setup-next{margin-top:8px}
+  .setup-pane .hint{font-size:12.5px;line-height:1.7;color:#6b665e;margin:4px 0 8px}
+  .setup-voice-opts{display:flex;flex-direction:column;gap:8px;margin:10px 0}
+  .setup-vopt{display:flex;flex-direction:column;gap:2px;text-align:left;padding:10px 12px;border-radius:10px;
+    border:1px solid rgba(124,58,237,.18);background:#fff;font:inherit;font-size:13.5px;cursor:pointer;color:#22201c}
+  .setup-vopt span{font-size:11.5px;color:#6b665e}
+  .setup-vopt.on{border-color:#7c3aed;background:rgba(124,58,237,.06)}
+  .setup-summary{font-size:13px;line-height:1.9;background:rgba(124,58,237,.05);border-radius:10px;
+    padding:10px 12px;margin:10px 0}
+  .setup-skip{text-align:center;margin-top:12px;font-size:12px}
+  .setup-skip a{color:#8a8496;text-decoration:underline;text-underline-offset:3px}
+  .phone-mask{position:fixed;inset:0;background:rgba(4,8,18,.66);backdrop-filter:blur(6px);
+    display:flex;align-items:center;justify-content:center;z-index:120}
+  .phone-mask[hidden]{display:none}
+  .phone-card{width:470px;max-height:92vh;overflow:auto;padding:20px 20px 16px;border-radius:18px;background:#0d1626;
+    border:1px solid rgba(120,180,255,.18);box-shadow:0 24px 60px rgba(0,0,0,.55);color:#dbe9ff}
+  .phone-head{display:flex;align-items:center;justify-content:space-between;font-size:14px}
+  .phone-x{background:none;border:0;color:#8fa6c6;font-size:20px;line-height:1;cursor:pointer}
+  .phone-list{display:flex;flex-direction:column;gap:14px;margin-top:12px}
+  .prow{border:1px solid rgba(120,180,255,.14);border-radius:14px;padding:12px;background:rgba(120,180,255,.04)}
+  .ptop{display:flex;align-items:center;justify-content:space-between;gap:8px}
+  .plabel{font-size:12.5px;color:#cfe2ff}
+  .pmini{padding:3px 9px;border-radius:7px;border:1px solid rgba(120,180,255,.3);
+    background:rgba(120,180,255,.08);color:#bcd6f6;font-size:11px;cursor:pointer}
+  .purl{margin:7px 0 9px;font:11px/1.45 ui-monospace,Consolas,monospace;color:#9ad6ff;word-break:break-all}
+  .pqrwrap{display:flex;align-items:center;gap:12px;background:#fff;border-radius:12px;padding:10px}
+  .pqr{display:block;width:190px;height:190px;cursor:zoom-in}
+  .pzoom{font-size:11px;color:#5b6b82;line-height:1.6}
+  .phone-tip{margin-top:12px;font-size:11px;line-height:1.7;color:#8fa6c6}
+  .phone-row{display:flex;gap:8px;margin-top:12px}
+  .phone-btn{flex:1;padding:8px 0;border-radius:10px;border:1px solid rgba(120,180,255,.28);
+    background:linear-gradient(180deg,#2b6ff2,#1f55c8);color:#fff;font-size:12px;cursor:pointer}
+  .phone-btn.ghost{background:rgba(120,180,255,.08);color:#bcd6f6}
+  </style>
+  <script>
+  (function () {
+    var mask = null;
+    function qrSrc(u) { return "/api/pair/qr?u=" + encodeURIComponent(u) + "&s=380"; }
+    function esc(s) { return String(s).replace(/[&<>"]/g, function (c) {
+      return ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]; }); }
+    // 二维码/复制链接带版本：手机浏览器手里那份旧页面/旧 app.js 不会再被复用。
+    var WEB_VER = "20261209a";
+    function tagged(u) {
+      if (!u) return u;
+      return u + (u.indexOf("?") >= 0 ? "&" : "?") + "v=" + WEB_VER;
+    }
+    function row(kind, label, url, note) {
+      var d = document.createElement("div"); d.className = "prow";
+      d.innerHTML = '<div class="ptop"><span class="plabel">' + esc(label) + '</span>' +
+        '<button class="pmini" type="button">复制</button></div>' +
+        '<div class="purl">' + esc(url) + '</div>' +
+        '<div class="pqrwrap"><img class="pqr" alt="二维码" src="' + qrSrc(url) + '">' +
+        '<span class="pzoom">点二维码看全屏<br>（离远点也能扫）</span></div>';
+      d.querySelector(".pmini").onclick = function () {
+        if (navigator.clipboard) navigator.clipboard.writeText(url);
+        this.textContent = "已复制";
+        var self = this; setTimeout(function () { self.textContent = "复制"; }, 1200);
+      };
+      d.querySelector(".pqr").onclick = function () {
+        window.open("/qr.html?u=" + encodeURIComponent(url), "deskpet-qr", "width=820,height=900");
+      };
+      return d;
+    }
+    function render(d) {
+      var list = document.getElementById("phoneList");
+      list.innerHTML = "";
+      var lan = (d.lan && d.lan[0]) || "";
+      if (lan) list.appendChild(row("lan", "在家 · 局域网（能聊天，不能录音）", tagged(lan)));
+      if (d.tunnel) list.appendChild(row("tunnel", "出门 · 隧道（能录音，地址会变）", tagged(d.tunnel)));
+      if (!lan && !d.tunnel) {
+        var e = document.createElement("div"); e.className = "purl";
+        e.textContent = "没检测到可用地址（网线/WiFi 是否连着？）"; list.appendChild(e);
+      }
+      mask.dataset.loaded = "1";
+    }
+    function load() {
+      fetch("/api/net/addresses").then(function (r) { return r.json(); })
+        .then(render).catch(function () { });
+    }
+    function open() {
+      mask = document.getElementById("phoneMask");
+      if (!mask) return;
+      mask.hidden = false;
+      load();            // 打开时取一次，够用；地址变了重开一次就是新的
+    }
+    function close() {
+      var m = document.getElementById("phoneMask");
+      if (m) m.hidden = true;
+    }
+    window.openPhoneCard = open;
+    // 外层壳收到配对页的「一键出码」后会切回对话页，再发这个指令让卡片自动弹出。
+    window.addEventListener("message", function (ev) {
+      var d = ev.data || {};
+      if (d && d.openPhoneCard) open();
+    });
+    document.addEventListener("click", function (e) {
+      var t = e.target;
+      if (t && t.closest && t.closest("#phoneBtn")) { open(); return; }
+      if (t && t.id === "phoneClose") close();
+      if (e.target && e.target.id === "phoneMask") close();
+      if (e.target && e.target.id === "phoneMore") {
+        // 有外层主窗口就让它在同一窗口切页；独立打开时兜底新开（2026-11-24）
+        if (window.parent && window.parent !== window) {
+          try { window.parent.postMessage({ shellTab: "pair" }, "*"); close(); return; } catch (e2) {}
+        }
+        window.open("/pair.html", "deskpet-pair", "width=860,height=920");
+      }
+    });
+    if (/[?&]phone=1/.test(location.search)) setTimeout(open, 400);
+  })();
+  </script>
+
+  <style>
+    #netbar{position:fixed;left:50%;top:10px;transform:translateX(-50%) translateY(-36px);z-index:9999;
+      background:#2f2a44;color:#fff;font:13px/1.5 "PingFang SC","Microsoft YaHei",sans-serif;
+      padding:6px 14px;border-radius:999px;box-shadow:0 6px 18px rgba(0,0,0,.22);
+      opacity:0;transition:opacity .22s,transform .22s;pointer-events:none}
+    #netbar.on{opacity:1;transform:translateX(-50%) translateY(0)}
+    #netbar.warn{background:#7a4a1e}
+  </style>
+  <div id="netbar" role="status" aria-live="polite"></div>
+  <script>
+  (function () {
+    var bar = document.getElementById('netbar'), t = 0;
+    function show(txt, warn, ms) {
+      bar.textContent = txt;
+      bar.classList.toggle('warn', !!warn);
+      bar.classList.add('on');
+      clearTimeout(t); if (ms) t = setTimeout(function () { bar.classList.remove('on'); }, ms);
+    }
+    function hide() { bar.classList.remove('on'); }
+
+    // #70 离线：断网时一直挂着，恢复后给一句"回来了"再收
+    function paint() {
+      if (navigator.onLine === false) show('现在没网，聊天和记忆都在本地照样能用；联网后再试搜索。', true, 0);
+      else hide();
+    }
+    window.addEventListener('offline', function () { show('现在没网了。本地聊天不受影响，搜索/天气要等联网。', true, 0); });
+    window.addEventListener('online', function () { show('网络回来了。', false, 2200); });
+    paint();
+
+    // #73 更新：build 变了就提示一次（同一次会话只提示一次）
+    var KEY = 'deskpet.build';
+    function checkBuild() {
+      fetch('/api/health', { cache: 'no-store' }).then(function (r) { return r.json(); }).then(function (d) {
+        var b = d && d.build; if (!b) return;
+        var last = localStorage.getItem(KEY);
+        if (last && last !== b) {
+          show('已经换成新版本（build ' + b + '），刷新页面就能用上。', false, 6000);
+        }
+        localStorage.setItem(KEY, b);
+      }).catch(function () {});
+    }
+    setTimeout(checkBuild, 1500);
+    setInterval(checkBuild, 60000);
+  })();
+  </script>
+<style>
+/* 字号（#68）：只缩放"字"，不缩放图标和布局宽度 —— 用根字号 + em 化的文字尺寸 */
+html{--fs-base:15px}
+html[data-fs="小"]{--fs-base:14px}
+html[data-fs="标准"]{--fs-base:15px}
+html[data-fs="大"]{--fs-base:17px}
+html[data-fs="特大"]{--fs-base:19px}
+body{font-size:var(--fs-base)}
+#msg-text,.msg .body,.bubble,.pref-row,.pref-group-title{font-size:var(--fs-base)}
+.msg .body,.bubble{line-height:1.65}
+body.reduce-motion *,body.reduce-motion *::before,body.reduce-motion *::after{animation-duration:.001s !important;animation-iteration-count:1 !important;transition-duration:.001s !important;scroll-behavior:auto !important;}
+</style>
+<script>
+window.applyReduceMotion=function(on){document.body.classList.toggle('reduce-motion',!!on);};
+window.applyFontSize=function(v){
+  var map={'小':14,'标准':15,'大':17,'特大':19};
+  var name=(v&&map[v])?v:'标准';
+  document.documentElement.setAttribute('data-fs',name);
+  document.documentElement.style.setProperty('--fs-base',(map[name]||15)+'px');
+  try{localStorage.setItem('deskpet.fontsize',name);}catch(e){}
+};
+// 先用上次的值「抢跑」，避免打开时先大后小闪一下
+try{window.applyFontSize(localStorage.getItem('deskpet.fontsize')||'标准');}catch(e){}
+fetch('/api/settings',{cache:'no-store'}).then(function(r){return r.json();}).then(function(cfg){
+  var v=(cfg&&cfg.values)||cfg||{};
+  window.applyReduceMotion(v['ui.reduce_motion']);
+  window.applyFontSize(v['ui.font_size']);
+}).catch(function(){});
+</script>
+
+  <!-- ===== 机器人形态：全黑屏 + 一双会动的眼睛（只在手机端可用）=====
+       必须放在 app.js 之前——app.js 启动时就要 getElementById("robotMode") -->
+  <div id="robotMode" class="robot-mode" hidden>
+    <button class="robot-exit" id="robotExit" aria-label="退出机器人形态">✕</button>
+    <div class="robot-face" id="robotFace">
+      <svg viewBox="0 0 300 130" class="robot-eyes" id="robotEyes">
+        <!-- 纯眼睛版 v2（2026-11-28）：仍然只有眉毛 + 眼白 + 瞳孔 + 高光，没加任何新元素。
+             眼白从椭圆换成可变形路径（上下眼皮各一条曲线），瞳孔裁在眼白里。
+             所有形状、眨眼、跳视、点头都由 app.js 的引擎逐帧算出来，不用任何动画素材。 -->
+        <defs>
+          <radialGradient id="reyeBall" cx="42%" cy="38%" r="62%">
+            <stop offset="0" stop-color="#ffffff"/><stop offset="68%" stop-color="#ffffff"/><stop offset="1" stop-color="#d8d1f0"/>
+          </radialGradient>
+          <radialGradient id="reyeIris" gradientUnits="userSpaceOnUse" cx="84" cy="59" r="20">
+            <stop offset="0" stop-color="#3a3060"/><stop offset="55%" stop-color="#1b1532"/><stop offset="1" stop-color="#0b0818"/>
+          </radialGradient>
+          <clipPath id="eyeClipL"><path id="eyeClipPathL"/></clipPath>
+          <clipPath id="eyeClipR"><path id="eyeClipPathR"/></clipPath>
+        </defs>
+        <g id="robotHead">
+          <path class="reye-brow" id="browL"/>
+          <path class="reye-brow" id="browR"/>
+          <g id="eyeL">
+            <path class="reye-ball" id="ballL" fill="url(#reyeBall)"/>
+            <g clip-path="url(#eyeClipL)">
+              <circle class="reye-pupil" id="pupilL" cx="88" cy="65" r="15" fill="url(#reyeIris)"/>
+              <circle class="reye-glint" id="glintL" cx="82" cy="57" r="4.6"/>
+              <circle class="reye-glint reye-glint2" id="glint2L" cx="93" cy="72" r="2"/>
+            </g>
+          </g>
+          <g id="eyeR">
+            <path class="reye-ball" id="ballR" fill="url(#reyeBall)"/>
+            <g clip-path="url(#eyeClipR)">
+              <circle class="reye-pupil" id="pupilR" cx="212" cy="65" r="15" fill="url(#reyeIris)"/>
+              <circle class="reye-glint" id="glintR" cx="206" cy="57" r="4.6"/>
+              <circle class="reye-glint reye-glint2" id="glint2R" cx="217" cy="72" r="2"/>
+            </g>
+          </g>
+        </g>
+      </svg>
+      <!-- 2026-12-04：机器人形态也能显示系统头像 / 形象包动画。
+           默认仍是原来的眼睛；点底部「头像」才换成头像，启用大肥鱼形象包时自动播包。 -->
+      <img id="robotAvatarFace" class="robot-avatar-face" alt="" hidden>
+      <!-- 2026-12-06（手机端反馈）：形象包在手机浏览器里会把原生播放器露出来——
+           控制条、下载、全屏按钮都飘在画面上，看着像"打开了一个视频"。
+           这一长串属性的作用就是：只让它播，不给任何 UI 入口。
+           · playsinline / webkit-playsinline：iOS 不许自动全屏
+           · x5-playsinline / x5-video-player-type：微信和 QQ 浏览器（X5 内核）专用，不加会强制全屏
+           · controlslist / disablepictureinpicture / disableremoteplayback：去掉下载/画中画/投屏
+           配合 app.css 里 .robot-pack-face 的 pointer-events:none（点了不弹控制条）
+           和 ::-webkit-media-controls 隐藏，四层一起兜。 -->
+      <video id="robotPackFace" class="robot-pack-face" muted autoplay loop
+             playsinline webkit-playsinline
+             disablepictureinpicture disableremoteplayback
+             controlslist="nodownload nofullscreen noremoteplayback noplaybackrate"
+             x5-playsinline x5-video-player-type="h5-page" x5-video-player-fullscreen="false"
+             hidden></video>
+      <!-- 2026-12-06：换动作时不再"清空旧视频再加载新的"（那样中间必黑一下）。
+           备一台同样的播放器在背后先把下一段解好，能出画了再翻面，用户看不到黑缝。 -->
+      <video id="robotPackFaceB" class="robot-pack-face" muted autoplay loop
+             playsinline webkit-playsinline
+             disablepictureinpicture disableremoteplayback
+             controlslist="nodownload nofullscreen noremoteplayback noplaybackrate"
+             x5-playsinline x5-video-player-type="h5-page" x5-video-player-fullscreen="false"
+             hidden></video>
+      <img id="robotPackStill" class="robot-pack-face" alt="" hidden>
+    </div>
+    <!-- 语音电话：只做语音，不做视频。2026-12-05 按微信语音通话界面重做：
+         深底 + 中间头像/名字/计时 + 底部三个圆按钮（静音 / 挂断 / 免提）。 -->
+    <div id="callChrome" class="call-chrome" hidden>
+      <div class="call-head">
+        <!-- 2026-12-06：别写 src=""，空 src 会被当成"请求当前页面"画成破图，第一帧闪一下。
+             默认 hidden，等 _applyCallAvatar() 拿到真图再露。 -->
+        <img id="callAvatar" class="call-avatar" alt="" hidden>
+        <div class="call-name" data-petname>小桌</div>
+        <div class="call-status" id="callStatus">正在接通…</div>
+        <div class="call-timer" id="callTimer">00:00</div>
+      </div>
+      <div class="call-foot">
+        <div class="call-rec" id="callRec"><span class="dot"></span><span id="callRecText">录音中</span></div>
+        <div class="call-btns">
+          <div class="call-slot">
+            <!-- 2026-12-06：这个名字原来叫「免提」，把人绕晕了——手机上网页音频一律从扬声器出来，
+                 网页没有权限切到听筒，所以「免提」这个开关对外放与否毫无作用。
+                 它真正干的事是：麦克风常开 + 你停下 0.7 秒自动断句发出去（不用按住说话）。
+                 改名「自动听」，title 里把话说透。 -->
+            <button type="button" class="call-round on" id="callSpeaker" title="自动听：麦克风常开，你说话停一下它自动接话；关掉就得按住说话" aria-pressed="true">
+              <svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                <rect x="9" y="2.6" width="6" height="11" rx="3"></rect>
+                <path d="M5.6 11.4a6.4 6.4 0 0 0 12.8 0"></path>
+                <line x1="12" y1="17.8" x2="12" y2="21.2"></line>
+              </svg>
+            </button>
+            <span class="call-label" id="callSpeakerLabel">自动听</span>
+          </div>
+          <div class="call-slot">
+            <button type="button" class="call-round call-hang" id="callHang" title="挂断">
+              <svg viewBox="0 0 24 24" width="28" height="28" fill="currentColor">
+                <path d="M12 9c-1.6 0-3.15.25-4.6.72v3.1c0 .39-.23.74-.56.9-.98.49-1.87 1.12-2.66 1.85-.18.18-.43.28-.7.28-.28 0-.53-.11-.71-.29L.29 13.08a.996.996 0 0 1 0-1.41C3.34 8.78 7.46 7 12 7s8.66 1.78 11.71 4.67c.39.39.39 1.02 0 1.41l-2.48 2.48c-.18.18-.43.29-.71.29-.27 0-.52-.1-.7-.28a11.27 11.27 0 0 0-2.66-1.85.996.996 0 0 1-.56-.9v-3.1C15.15 9.25 13.6 9 12 9z"></path>
+              </svg>
+            </button>
+            <span class="call-label" id="callHangLabel">挂断</span>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="robot-skins" id="robotSkins" aria-label="机器人形象">
+      <button type="button" data-skin="auto">自动</button>
+      <button type="button" data-skin="avatar">头像</button>
+      <button type="button" data-skin="eyes">眼睛</button>
+      <!-- 2026-12-06：手机打开老是横躺着看，加一个自己能切的方向键。
+           注意这不是给手机发指令转屏（浏览器没这个权限），而是把整个机器人界面
+           转 90°——手机横着拿时点它，画面正好正过来。 -->
+      <button type="button" data-act="orient" id="robotOrientBtn" aria-pressed="false">竖屏</button>
+    </div>
+    <div class="robot-bracket" id="robotBracket"></div>
+    <div class="robot-hint" id="robotHint">双击屏幕退出 · 点一下看按钮</div>
+  </div>
+
+  <script src="/sym.js"></script>
+  <script src="/app.js?v=20261213a"></script>
+  <script src="/onboarding.js?v=20261121art"></script>
+  <link rel="stylesheet" href="/mobile.css?v=20261204full1">
+
+
+  <script src="/petid.js?v=20261202look" defer></script>
+  <script src="/sfx.js" defer></script>
+  <script src="/heartbeat.js?v=20261125hb" defer></script>
+</body>
+</html>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+

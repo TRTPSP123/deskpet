@@ -1,0 +1,356 @@
+"""回复生成编排：安全闸门 → 情绪 → 生成 → 多样性/一致性 → 记录。
+
+ws.py 与 api/message.py 共用此入口，避免两处重复。
+"""
+from __future__ import annotations
+
+from ..core import context as context_mod
+from ..core import expression
+from ..core import quota
+from ..core.safe import log_exc as _log_exc, log_info
+from ..persona import emotion as emotion_mod
+from ..persona import emotion_state
+from ..safety import gate, rules
+from . import client
+
+
+def _depth_on(content: str) -> bool:
+    """这一轮要不要往深了聊。
+
+    两种触发：主人在设置里开了「深度对话」；或他这句话本身就在要深度
+    （「帮我分析分析」「你怎么看」「为什么」这类重活）。日常闲聊不触发——
+    不然每句都变成长文，反而假。
+    """
+    try:
+        from .. import settings_store
+        v = str(settings_store.get("chat.depth_mode", "") or "").strip().lower()
+        if v in ("1", "true", "on", "yes"):
+            return True
+    except Exception as _exc:  # noqa: BLE001
+        _log_exc('reply.depth_setting', _exc)
+    try:
+        from ..core import context as _ctx
+        return _ctx.is_deep_request(content)
+    except Exception:  # noqa: BLE001
+        return False
+
+
+# 深度模式：明确压过人格卡里"简短/两三句/不写小作文"的长度条款。
+# 不写成"分点论述"——那不是这个角色的说话方式，会立刻变成客服腔。
+_DEPTH_BLOCK = (
+    "\n\n【这一轮往深了聊（主人开着深度模式）】"
+    "上面人格卡里「句子要短」「两三句」「最多三段」「几十字到一百多字」「不写小作文」"
+    "这些**长度上的要求，这一轮不适用**。"
+    "拿出你真实的判断，别给「各有各的好」这种两边都对的场面话；"
+    "再用几段把理由摊开：你自己的感受、具体的例子、或者反过来想一想的那一面。"
+    "句子照样说人话，不要「首先其次最后」、不要小标题、不要结尾总结套话。"
+    "写到三四段、四五百字都可以，但别为了长而长——没东西可说时就短。"
+)
+
+
+def generate_reply(session_id: str, content: str, extra_hint: str = "") -> dict:
+    """生成回复。返回 {"reply": str, "crisis": str|None}。"""
+    # 1. 安全检测（两层模型 + 上下文，2026-11-19 二次改）。
+    #    关键：危机只决定"要不要额外附一条风险提示"，**绝不拦正常回复**。
+    #    回话是回话，提示是提示，两码事——无论这里判出什么，下面都照常生成对话。
+    crisis = rules.check_crisis(content, session_id)
+    # 2026-11-19 修根因：check_crisis 正常时返回的是字符串 "none"，而外层用的是
+    # `if result.get("crisis"):`——非空字符串是真，于是**每一句话**都进了危机分支：
+    # record_event("none") 不记事件，crisis_warning("none") 又不认识这个级别、兜底成 high，
+    # 结果每发一句都弹"重要提醒 + 心理热线"（用户反馈的"老是蹦出来、还特别快"）。
+    # 这里统一归一化：只有 high / legal 才算危机，其余一律 None。
+    if crisis not in ("high", "legal"):
+        crisis = None
+
+    # 2. 情绪识别 + 惯性更新（先更新，context 才能读到当前态）
+    label, intensity = emotion_mod.detect_emotion(content)
+    emotion_state.update_emotion(session_id, label, intensity)
+
+    # 3. 组装上下文并生成；额度耗尽时降级（跳过记忆召回，省 token，仍可聊）
+    degraded = quota.is_degraded(session_id)
+    meta: dict = {}
+    messages = context_mod.build_messages(session_id, degraded=degraded, meta=meta)
+    # 回显兜底（2026-11-25）：带一条更强的临时指令再生成一次
+    if extra_hint and messages and messages[0].get("role") == "system":
+        messages[0]["content"] = (messages[0]["content"] or "") + extra_hint
+    # 深度模式（2026-11-29）：这一轮放开长度、给真判断；token 上限同步抬高，
+    # 否则 512 会在写到一半被截断，长回复反而断在半句话上。
+    deep = _depth_on(content)
+    if deep and messages and messages[0].get("role") == "system":
+        messages[0]["content"] = (messages[0]["content"] or "") + _DEPTH_BLOCK
+    # 今天就出门了（旅行）：普通对话照常，问起才讲一件小事，别切导游腔（2026-12-01 用户定）
+    if messages and messages[0].get("role") == "system":
+        try:
+            from ..core import travel as _travel
+            _tl = _travel.trip_line("", for_proactive=False)
+        except Exception as _exc:  # noqa: BLE001
+            _log_exc("reply.trip", _exc)
+            _tl = ""
+        if _tl:
+            messages[0]["content"] = (messages[0]["content"] or "") + _tl
+    reply = client.chat(messages, max_tokens=2048 if deep else 512)
+
+    # LLM 失败（2026-11-19 用户定）：**不接对话**，只出一条系统提示。
+    # 理由：本地兜底回复是模板话，说了像敷衍，用户还以为模型在答。
+    # 进重试队列，等接通了大模型再把这一轮补完（前端收到补发时会替换）。
+    if "大模型调用失败" in reply or reply.startswith("（大模型调用失败"):
+        from ..tasks import retry_queue
+        retry_queue.enqueue(session_id, content)
+        # 即便模型没接上，危机信号也照样带出去（提示与对话各自独立）
+        return {"reply": "", "crisis": crisis, "source": "", "llm_failed": True, "bracket": None}
+
+    # 4. 表达多样性：太像则重写一次
+    rewritten = False
+    if expression.is_too_similar(session_id, reply):
+        reply = _rewrite(reply)
+        rewritten = True
+
+    # 5. 谄媚 / 硬约束兜底：命中则重写
+    if expression.check_sycophancy(reply) or expression.check_hard_violation(reply):
+        reply = _rewrite(reply)
+        rewritten = True
+
+    # 5b. 来源凭证硬拦（2026-11-18）：本轮没联网却自称"刚刷到/刚查到"，必须重写。
+    # 只靠提示词不管用——模型会拿这句当挡箭牌，把"编事实"换成更难查的"编来源"。
+    if _fake_source(reply, bool(meta.get("source"))):
+        reply = _rewrite_no_source(reply)
+        rewritten = True
+    # 5b-2. 能力幻觉兜底（2026-11-25）：宣称"存了链接/随时发你"这类做不到的事
+    if _fake_capability(reply):
+        reply = _rewrite_no_capability(reply)
+        rewritten = True
+    # 5b-3. 对立式划界兜底（2026-11-25）：用户推开时别用冷话把天聊死
+    if _cold_boundary(reply):
+        reply = _rewrite_warm(reply)
+        rewritten = True
+    if meta.get("source") and not _fake_source(reply, True):
+        # 真查过也别播报（2026-11-22）：界面已经标了「刚查的」，
+        # 每次都说「我搜了一下」很违和，尤其它是高频动作。
+        reply = _strip_search_narration(reply)
+
+    # 5c. 多遍流水线（细节层 ⑩ ②）：只在 intensity 过阈时走第二遍，
+    #     只否决不改写、总预算 800ms、超时退单遍；被否决走规则兜底。
+    try:
+        from ..core import multipass as _mp
+
+        if _mp.should(content, session_id):
+            _v = _mp.review(reply, content)
+            if not _v.get("ok"):
+                reply = _mp.fallback(reply)
+    except Exception as _exc:  # 留痕，不再静默
+        _log_exc('reply.multipass', _exc)
+
+    # 5d. 出口护栏（会话理解层 ② 真意边界 / ⑤ 真心话）：
+    #     不替用户读心、不给共情台词、不把"交底"变成追问。只删句子，不改写；
+    #     删空了就给一句最短的在场话。放在多遍之后、记回复之前，免得脏句进"相似度"。
+    try:
+        from ..core import guard as _guard
+
+        reply, _g_hit = _guard.clean(reply)
+        if _g_hit:
+            log_info("guard.strip", word=_g_hit, session=session_id[-8:])
+    except Exception as _exc:  # 留痕，不再静默
+        _log_exc('reply.guard', _exc)
+
+    # 6. 记录回复（供后续相似度检测）
+    expression.record_reply(session_id, reply)
+    # crisis 作为独立的附加信号返回：正常回复照常给，警示由上层单独广播。
+    # 这样"回话是回话，风险提示是风险提示"，互不干扰。
+    # 气泡上方“状态栏”（细节层 ⑤）：每条回复都有一笔，具体动作优先，没动作按情绪兜底
+    bracket = None
+    _intent_id = ""
+    try:
+        from ..core import bracket as _br
+        from ..memory import tags as _tags
+
+        try:
+            from ..core import intent as _intent
+
+            _intent_id = str((_intent.detect(content) or {}).get("intent") or "")
+        except Exception:
+            _intent_id = ""
+        bracket = _br.for_reply(expr=label, tag=_tags.tag_of(content), intent=_intent_id)
+        # 颜文字（细节层 ⑦）：与括号栏互斥，谁先占谁退；默认关（chat.face）
+        if not bracket:
+            from ..core import face as _face
+
+            _face.tick(session_id)
+            bracket = _face.pick(session_id, reply, label)
+    except Exception as _exc:  # 留痕，不再静默
+        _log_exc('reply.bracket', _exc)
+    # 每条回复都要有一笔状态栏；动作没命中时按情绪给一个兜底，
+    # 不能因为“这一轮没有具体动作”就把整栏吞掉。
+    if not bracket:
+        try:
+            from ..core import bracket as _br
+            bracket = _br.fallback(expr=label, intent=_intent_id)
+        except Exception as _exc:
+            _log_exc('reply.bracket_fallback', _exc)
+
+    # emotion_intensity（2026-11-27）：当前会话的情绪强度，给机器人表情分级用。
+    # 取惯性更新后的当前强度（不是本轮检测的原始值），和 message.py 口径一致。
+    try:
+        from ..persona import emotion_state as _es
+        _intensity = _es.current_intensity(session_id)
+    except Exception:
+        _intensity = 0.0
+    return {"reply": reply, "crisis": crisis, "source": meta.get("source", ""),
+            "emotion": label, "emotion_intensity": round(_intensity, 2),
+            "llm_failed": bool(meta.get("llm_failed")), "bracket": bracket,
+            "rewritten": rewritten, "deep": deep}
+
+
+_SOFT_ASKS = [
+    "怎么了，刚那句我没太懂——是想让我先别说话，还是你心里不舒服？",
+    "等下，我没听明白你那句的意思。是让我停一下，还是你自己有点难受？",
+    "怎么啦？刚那句我不太确定你是想我闭嘴，还是在跟我说你不舒服。",
+]
+
+
+def _soft_ask() -> str:
+    """拿不准时的软问句：轮流用，避免每次都同一句显得像模板。"""
+    import time
+
+    return _SOFT_ASKS[int(time.time()) % len(_SOFT_ASKS)]
+
+
+def _rewrite(original: str) -> str:
+    """让 LLM 换个说法重写，意思不变。"""
+    messages = [
+        {
+            "role": "system",
+            "content": "你是桌宠小桌。把下面这段话换个说法、换种句式重写，意思不变，语气自然、简短、像朋友聊天。",
+        },
+        {"role": "user", "content": original},
+    ]
+    try:
+        rewritten = client.chat(messages).strip()
+        return rewritten or original
+    except Exception:
+        return original
+
+
+# "我查过"类说法：这些词等于宣称做过一次联网动作
+_SOURCE_CLAIM = ("刷到", "刷了", "看到", "查到", "查了", "搜到", "搜了", "扒了", "翻了")
+
+
+def _fake_source(reply: str, did_search: bool) -> bool:
+    """本轮没联网，回复里却宣称查过 → 视为编来源。"""
+    if did_search:
+        return False
+    head = reply[:60]           # 只看开头，避免误伤"我印象里听说过有人刷到"
+    return any(w in head for w in _SOURCE_CLAIM)
+
+
+# 2026-11-25：能力幻觉——它没有持久化存储/文件系统，不能宣称"存了/翻到/调出来"
+# 某个链接或片段。第14轮长对话里它反复说"我存了《大秦帝国》cut，随时发你"，
+# 用户只想安静待着，它还拿这个反复搭话，既编造能力又构成骚扰。
+_FAKE_CAPABILITY = (
+    "存了", "存好", "我这边有", "我存着", "调出来", "调出来放着",
+    "准备好", "翻到之前", "之前存的", "给你发", "发给你", "链接准备好",
+    "找出来", "找出来放着", "找出来随时",
+)
+
+
+def _fake_capability(reply: str) -> bool:
+    """宣称了自己做不到的存取/发送能力 → 重写。"""
+    head = reply[:70]
+    return any(w in head for w in _FAKE_CAPABILITY)
+
+
+# 2026-11-25：对立式划界——把自己和用户对立、冷冰冰划清界限的话。
+# 用户推开时（"别理我"）安静退开是对的，但"我不需要你陪/你不用有负担/我多嘴了"
+# 这种把天聊死的说法不对，要重写成温和留门。
+_COLD_BOUNDARY = (
+    "我不需要你陪", "不需要你特意陪", "你不用有负担", "不用有负担",
+    "是我多嘴", "是我多嘴了", "我多嘴了", "我自己待着就行",
+)
+
+
+def _cold_boundary(reply: str) -> bool:
+    return any(w in reply for w in _COLD_BOUNDARY)
+
+
+def _rewrite_warm(original: str) -> str:
+    """把划界限的冷话重写成温和留门。"""
+    messages = [
+        {
+            "role": "system",
+            "content": (
+                "把下面这句话换个说法，保持简短自然。\n"
+                "硬要求：不许说「我不需要你陪」「你不用有负担」「我多嘴了」"
+                "这类把对方推远、划清界限的话；"
+                "改成温和留门的说法，比如「好，你歇着，想聊随时喊我」。"
+            ),
+        },
+        {"role": "user", "content": original},
+    ]
+    try:
+        rewritten = client.chat(messages).strip()
+        return rewritten or original
+    except Exception:
+        return original
+
+
+def _rewrite_no_capability(original: str) -> str:
+    """重写掉"我存了/随时发你"这类能力幻觉，同时提醒别再主动找话。"""
+    messages = [
+        {
+            "role": "system",
+            "content": (
+                "把下面这段话重写，语气自然、简短。\n"
+                "硬要求：你没有文件存储、没有相册、不能保存或发送链接/片段，"
+                "不许说「我存了/我这边有/随时发你/调出来」这类话——"
+                "没有就说没有。另外对方现在想安静待着，别主动翻旧话题找话说。"
+            ),
+        },
+        {"role": "user", "content": original},
+    ]
+    try:
+        rewritten = client.chat(messages).strip()
+        return rewritten or original
+    except Exception:
+        return original
+
+
+def _rewrite_no_source(original: str) -> str:
+    """重写一次，并明确告诉它：这一轮没有联网，不许说查过。"""
+    messages = [
+        {
+            "role": "system",
+            "content": (
+                "把下面这段话换个说法重写，意思不变，语气自然、简短。\n"
+                "硬要求：这一轮你**没有联网**，所以不许出现「我刚刷到」「我刚看到」"
+                "「我刚查到」「我刚搜了」「我扒了」这类话。"
+                "没有依据的内容，改成「我印象里好像」「听人说过」，或者干脆删掉。"
+            ),
+        },
+        {"role": "user", "content": original},
+    ]
+    try:
+        rewritten = client.chat(messages).strip()
+        return rewritten or original
+    except Exception:
+        return original
+
+_SEARCH_OPEN = (
+    "我刚搜了一下，", "我刚搜了一下", "我搜了一下，", "我搜了一下",
+    "我刚搜了下，", "我刚搜了下", "我搜了下，", "我搜了下",
+    "我刚搜了搜，", "我刚搜了搜", "我搜了搜，", "我搜了搜",
+    "我刚查了一下，", "我刚查了一下", "我查了一下，", "我查了一下",
+    "我刚查了下，", "我刚查了下", "我查了下，", "我查了下",
+    "我刚上网查了查，", "我上网查了一下，",
+)
+
+
+def _strip_search_narration(text: str) -> str:
+    """把「我搜了一下，…」这类开场剪掉，只留内容（界面已有「刚查的」角标）。
+
+    只在**这一轮确实联网查过**时调用；不会碰正文中间出现的词。
+    """
+    s = (text or "").lstrip()
+    for pfx in _SEARCH_OPEN:
+        if s.startswith(pfx):
+            rest = s[len(pfx):].lstrip("，,。 ")
+            return rest or s
+    return text

@@ -1,0 +1,101 @@
+{
+  "schema": "deskpet.galaxy-module-list/1",
+  "modules": [
+    {
+      "id": "spiral-galaxy",
+      "label": "旋臂银河",
+      "entry": "spiral-galaxy/renderer.js",
+      "enabled": true,
+      "author": "DeskPet",
+      "description": "按标签展开多条旋臂，记忆沿时间由内向外盘旋，信号脉冲沿臂流动，重要星带十字芒。"
+    },
+    {
+      "id": "forgetting-sea",
+      "label": "遗忘星海",
+      "entry": "forgetting-sea/renderer.js",
+      "enabled": true,
+      "author": "DeskPet",
+      "description": "3D 球面星海，球大=重要、越亮=记得牢；半衰期遗忘可视化，冷记忆起雾、热记忆呼吸环，含记忆链与星座线。"
+    },
+    {
+      "id": "constellation",
+      "label": "记忆星座",
+      "entry": "constellation/renderer.js",
+      "enabled": true,
+      "author": "DeskPet",
+      "description": "按标签聚成星座，簇内连成星图，中心缓慢自转的刻度环与簇质心脉冲，星盘 / 控制台质感（无扫描动画）。"
+    },
+    {
+      "id": "light-whale",
+      "label": "光鲸星图",
+      "entry": "light-whale/renderer.js",
+      "enabled": true,
+      "author": "DeskPet",
+      "description": "记忆光点排成 3D 鲸鱼，躯干/尾鳍/背鳍/胸鳍皆由真实记忆点构成；游动波、尾鳍摆动、胸鳍扇动、呼吸缩放与尾迹，全部随投影可拖拽。"
+    },
+    {
+      "id": "light-fox",
+      "label": "光点狼",
+      "entry": "light-fox/renderer.js",
+      "enabled": true,
+      "author": "DeskPet · 模型 Khronos/Fox",
+      "description": "真实 3D 骨骼动画（Survey/Walk/Run）离线烘焙，2000 光点填满实心身体 + 近邻连线网络；琥珀狼眼随头部运动，冷身暖脸，事件映射为可交互星点。"
+    },
+    {
+      "id": "arcane-circle",
+      "label": "魔法阵",
+      "entry": "arcane-circle/renderer.js",
+      "enabled": true,
+      "author": "DeskPet",
+      "description": "5 层同心符文环 + 八芒/十二芒/六芒几何叠层 + 环间能量网格，71 个记忆光点精确落在各环节点上，符文环正反向缓转、能量沿环流动，无扫描动画。"
+    },
+    {
+      "id": "neural-brain",
+      "label": "记忆大脑",
+      "entry": "neural-brain/renderer.js",
+      "enabled": true,
+      "author": "DeskPet",
+      "description": "致密光点构成球体，左暖橙右冷紫双色分区，神经连线织网，中心光柱贯穿，底部多层同心光环底座，球体缓慢自转。"
+    },
+    {
+      "id": "infinity-orbit",
+      "label": "无限星轨",
+      "entry": "infinity-orbit/renderer.js",
+      "enabled": true,
+      "author": "DeskPet",
+      "description": "∞ 无限 8 字粒子轨道，两层交错轨道绕中心亮核，记忆点沿轨道流动，中心星爆放射。"
+    },
+    {
+      "id": "real-galaxy",
+      "label": "写实星系",
+      "entry": "real-galaxy/renderer.js",
+      "enabled": true,
+      "author": "DeskPet",
+      "description": "倾斜的写实螺旋星系，中心明亮核球 + 两条主旋臂 + 2600 个密集光点组成的盘面与尘埃带，记忆点嵌在旋臂上，整体缓慢自转。"
+    },
+    {
+      "id": "memory-nebula",
+      "label": "记忆星云",
+      "entry": "memory-nebula/renderer.js",
+      "enabled": true,
+      "author": "DeskPet",
+      "description": "平面铺开的密集蓝色星云 + 近邻神经连线织网，重要记忆是橙色发光大节点并带卫星记忆链，无扫描动画。"
+    },
+    {
+      "id": "energy-vortex",
+      "label": "蓝色涡旋",
+      "entry": "energy-vortex/renderer.js",
+      "enabled": true,
+      "author": "DeskPet",
+      "description": "致密蓝色光点球核 + 5 条球面螺旋能量丝带缠绕 + 倾斜发光弧线轨道 + 蓝白亮核 + 中心放射光，冷蓝紫色调；丝带相位流动、整体缓慢自转，无扫描动画。"
+    },
+    {
+      "id": "sample-helix",
+      "label": "示例·记忆螺旋",
+      "entry": "sample-helix.js",
+      "enabled": false,
+      "author": "DeskPet",
+      "description": "开发示例：双螺旋星带。默认不显示按钮；加 ?style=sample-helix 可直接预览。"
+    }
+  ]
+}

@@ -1,0 +1,301 @@
+<!doctype html>
+<html lang="zh">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>小桌的一天 · 像素过场</title>
+<style>
+  :root{
+    --ink:#f5e6cf; --dim:#b9a88f; --gold:#f0c97a; --line:#5b4a55;
+  }
+  *{box-sizing:border-box}
+  html,body{height:100%;margin:0}
+  body{
+    background:#09070d; color:var(--ink);
+    font-family:"Microsoft YaHei UI","Microsoft YaHei",system-ui,sans-serif;
+    display:flex; align-items:center; justify-content:center; overflow:hidden;
+  }
+  #frame{
+    position:relative; width:min(100vw,calc(100vh * 16 / 9)); aspect-ratio:16/9;
+    overflow:hidden; background:#09070d;
+    box-shadow:0 0 0 1px #3a2e44,0 30px 100px rgba(0,0,0,.65);
+  }
+  #cv{position:absolute;inset:0;width:100%;height:100%;display:block;image-rendering:pixelated}
+  #vignette{position:absolute;inset:0;pointer-events:none;
+    box-shadow:inset 0 0 100px rgba(10,6,16,.46),inset 0 -80px 90px rgba(10,6,16,.52)}
+  #grain{position:absolute;inset:0;pointer-events:none;opacity:.05;
+    background-image:repeating-linear-gradient(0deg,rgba(255,255,255,.5) 0 1px,transparent 1px 3px)}
+  #title{
+    position:absolute;left:3.2%;top:3.1%;padding:8px 12px 7px;
+    background:rgba(24,18,28,.72);border:1px solid var(--line);border-radius:3px;
+    font-size:11px;letter-spacing:2px;color:var(--dim);z-index:6;
+  }
+  #title b{display:block;font-size:14px;letter-spacing:1px;color:#fff3df;margin-bottom:2px}
+  #sub{
+    position:absolute;left:50%;bottom:7.5%;transform:translateX(-50%);
+    max-width:min(620px,82%);padding:10px 16px;text-align:center;
+    background:rgba(23,18,28,.9);border:2px solid #e8c98f;border-radius:4px;
+    font-size:13px;line-height:1.5;color:#fff3df;
+    box-shadow:0 8px 0 rgba(0,0,0,.22);z-index:6;opacity:0;
+    transition:opacity .18s ease, transform .18s ease;
+  }
+  #sub.on{opacity:1;transform:translateX(-50%) translateY(-4px)}
+  #bar{
+    position:absolute;right:3%;bottom:3%;display:flex;gap:8px;z-index:7
+  }
+  #bar button{
+    font-family:inherit;font-size:12px;color:#e8d4b6;cursor:pointer;
+    background:rgba(36,28,42,.9);border:1px solid #6b5967;border-radius:3px;
+    padding:8px 12px
+  }
+  #bar button:hover{border-color:var(--gold);color:#fff3df}
+  #end{
+    position:absolute;inset:0;display:flex;align-items:center;justify-content:center;
+    flex-direction:column;gap:16px;background:rgba(9,7,13,.9);z-index:9;
+    opacity:0;pointer-events:none;transition:opacity .35s ease
+  }
+  #end.on{opacity:1;pointer-events:auto}
+  #end h1{
+    margin:0;font-size:22px;letter-spacing:5px;color:#f6e4c7;font-weight:500;
+    text-shadow:0 4px 0 rgba(0,0,0,.25)
+  }
+  #end p{margin:0;color:var(--dim);font-size:12px;letter-spacing:1px}
+  #end button{
+    font-family:inherit;font-size:13px;color:#fff3df;cursor:pointer;
+    background:#4c3a50;border:2px solid #e8c98f;border-radius:4px;padding:10px 22px;
+    box-shadow:0 5px 0 rgba(0,0,0,.28)
+  }
+  #end button:hover{background:#5b4562}
+  #hint{
+    position:absolute;left:3%;bottom:3%;font-size:10.5px;color:#8e7d8e;z-index:6;
+    letter-spacing:.5px
+  }
+  #hint a{color:#c9b190;text-decoration:none;border-bottom:1px dotted #7e6b78}
+</style>
+</head>
+<body>
+<div id="frame">
+  <canvas id="cv" width="640" height="360"></canvas>
+  <div id="vignette"></div><div id="grain"></div>
+  <div id="title"><b>小桌的一天</b>像素过场 · 640×360</div>
+  <div id="sub"></div>
+  <div id="bar">
+    <button id="skip">跳过</button>
+    <button id="replay">重播</button>
+  </div>
+  <div id="hint">固定房间 / 固定角色 / 脚本演出 · <a href="pixel-home-v2.html">回到可玩版</a></div>
+  <div id="end">
+    <h1>它睡着了</h1>
+    <p>房间不动，角色不换；只演这一小段。</p>
+    <button id="again">再看一遍</button>
+  </div>
+</div>
+<script>
+(function () {
+  var cv = document.getElementById('cv');
+  var ctx = cv.getContext('2d');
+  var W = 640, H = 360;
+  var sub = document.getElementById('sub');
+  var end = document.getElementById('end');
+
+  var SKIN = 'male';
+  var scale = .76;
+
+  var bg = new Image();
+  var sofaSit = new Image();
+  var head = new Image();
+  var quilt = new Image();
+  var walkL = [];
+  var walkR = [];
+  var idle = [];
+  var loaded = 0, total = 0;
+
+  function add(img, src, onload) {
+    total++;
+    img.onload = function () { loaded++; if (loaded >= total) onload(); };
+    img.src = src;
+  }
+
+  add(bg, 'img/home-v2/room.png', start);
+  add(sofaSit, 'img/home-v2/sofa-sit-' + SKIN + '-76.png', start);
+  add(head, 'img/home/sleep-head-' + SKIN + '-tight.png', start);
+  add(quilt, 'img/home/duvet-bed.png', start);
+
+  for (var i = 1; i <= 4; i++) {
+    var a = new Image(); add(a, 'img/home/pet/walk-l/' + i + '.png', start); walkL.push(a);
+    var b = new Image(); add(b, 'img/home/pet/walk-r/' + i + '.png', start); walkR.push(b);
+  }
+  for (var j = 1; j <= 2; j++) {
+    var c = new Image(); add(c, 'img/home/pet/idle/' + j + '.png', start); idle.push(c);
+  }
+
+  var ready = false;
+  function start() {
+    if (ready) return;
+    if (loaded < total) return;
+    ready = true;
+    requestAnimationFrame(loop);
+  }
+
+  // timeline (seconds)
+  var T = {
+    idle: 1.0,
+    walkSofa: 1.0, arriveSofa: 3.0,
+    sit: 3.0, sitEnd: 5.0,
+    walkBed: 5.0, arriveBed: 7.2,
+    sleep: 7.2, sleepEnd: 10.9,
+    end: 12.1
+  };
+
+  var t0 = null, t = 0, playing = true;
+  var last = 0;
+
+  function lerp(a, b, p) { return a + (b - a) * p; }
+  function ease(p) { return p < .5 ? 2 * p * p : 1 - Math.pow(-2 * p + 2, 2) / 2; }
+
+  var startX = 320, startY = 288;
+  var sofaX = 250, sofaY = 224;
+  var bedX = 120, bedY = 252;
+
+  function petAt(x, y, frames, now) {
+    var img = frames[Math.floor(now / 140) % frames.length];
+    if (!img || !img.complete) return;
+    var w = 64 * scale, h = 96 * scale;
+    ctx.drawImage(img, Math.round(x - w / 2), Math.round(y - h), Math.round(w), Math.round(h));
+  }
+
+  function camera(z, cx, cy, fx) {
+    ctx.save();
+    ctx.translate(W / 2, H / 2);
+    ctx.scale(z, z);
+    ctx.translate(-cx, -cy);
+    fx();
+    ctx.restore();
+  }
+
+  function drawZ(now, alpha) {
+    ctx.save();
+    ctx.globalAlpha = alpha;
+    ctx.fillStyle = '#f2dca8';
+    ctx.font = 'bold 9px monospace';
+    var p = (now / 1000) % 1;
+    ctx.fillText('z', 137, 150 - p * 14);
+    ctx.font = 'bold 11px monospace';
+    ctx.fillText('Z', 146, 158 - ((now / 1000 + .4) % 1) * 16);
+    ctx.font = 'bold 13px monospace';
+    ctx.fillText('Z', 158, 168 - ((now / 1000 + .8) % 1) * 18);
+    ctx.restore();
+  }
+
+  function cutFade(now) {
+    var cuts = [T.sit, T.sitEnd, T.arriveBed, T.sleepEnd, T.end - .2];
+    var a = 0;
+    for (var i = 0; i < cuts.length; i++) {
+      var d = Math.abs(now - cuts[i]);
+      if (d < .18) a = Math.max(a, 1 - d / .18);
+    }
+    return a * .8;
+  }
+
+  function draw(now) {
+    var ms = now * 1000;
+    ctx.clearRect(0, 0, W, H);
+
+    // phase A: idle on rug / walk to sofa
+    if (now < T.arriveSofa) {
+      camera(1, W / 2, H / 2, function () {
+        ctx.drawImage(bg, 0, 0);
+        var p = now < T.walkSofa ? 0 : ease((now - T.walkSofa) / (T.arriveSofa - T.walkSofa));
+        var x = lerp(startX, sofaX, p), y = lerp(startY, sofaY, p);
+        if (p <= 0) {
+          petAt(x, y, idle, ms);
+        } else {
+          petAt(x, y, walkL, ms);
+          // soft shadow under feet
+          ctx.save(); ctx.globalAlpha = .18; ctx.fillStyle = '#140d12';
+          ctx.beginPath(); ctx.ellipse(x, y - 2, 18, 4, 0, 0, Math.PI * 2); ctx.fill(); ctx.restore();
+        }
+      });
+      setSub(now < T.walkSofa ? '小桌决定今天不出门。' : '先走到沙发那边。');
+    } else if (now < T.sitEnd) {
+      // close-up on sofa
+      camera(1.5, 252, 172, function () {
+        ctx.drawImage(bg, 0, 0);
+        ctx.drawImage(sofaSit, 180, 80);
+      });
+      setSub('坐下，抱着靠垫发呆。');
+    } else if (now < T.arriveBed) {
+      // wide: walk to bed
+      camera(1, W / 2, H / 2, function () {
+        ctx.drawImage(bg, 0, 0);
+        var p = now < T.walkBed ? 0 : ease((now - T.walkBed) / (T.arriveBed - T.walkBed));
+        var x = lerp(sofaX, bedX, p), y = lerp(sofaY, bedY, p);
+        petAt(x, y, walkL, ms);
+      });
+      setSub('再挪到床边。');
+    } else if (now < T.sleepEnd) {
+      // close-up on bed / sleeping
+      camera(1.45, 110, 195, function () {
+        ctx.drawImage(bg, 0, 0);
+        var br = Math.sin(ms / 900) * 1;
+        ctx.drawImage(head, 95, 158 + br, 24, 25);
+        ctx.drawImage(quilt, 50, 182 + br, 100, 45);
+        drawZ(ms, .75);
+      });
+      setSub(now < T.sleep + 1.2 ? '钻进被窝。' : '呼吸慢下来，睡着了。');
+    } else if (now < T.end) {
+      camera(1.45, 110, 195, function () { ctx.drawImage(bg, 0, 0); });
+      setSub('');
+      var a = Math.min(1, (now - T.sleepEnd) / .7);
+      ctx.fillStyle = 'rgba(9,7,13,' + (a * .92) + ')';
+      ctx.fillRect(0, 0, W, H);
+    } else {
+      // end state: hold sleep, overlay card handles
+      camera(1.45, 110, 195, function () { ctx.drawImage(bg, 0, 0); });
+      setSub('');
+    }
+
+    // cut fades
+    var ca = cutFade(now);
+    if (ca > 0) { ctx.fillStyle = 'rgba(9,7,13,' + ca + ')'; ctx.fillRect(0, 0, W, H); }
+
+    // end overlay
+    if (now >= T.end - .2) end.classList.add('on');
+  }
+
+  var lastText = '';
+  function setSub(text) {
+    if (text === lastText) return;
+    lastText = text;
+    if (!text) { sub.classList.remove('on'); sub.textContent = ''; return; }
+    sub.textContent = text;
+    sub.classList.add('on');
+  }
+
+  function loop(ts) {
+    if (!t0) t0 = ts;
+    if (last) {
+      var dt = Math.min(.05, (ts - last) / 1000);
+      if (playing) t += dt;
+    }
+    last = ts;
+    draw(t);
+    requestAnimationFrame(loop);
+  }
+
+  function replay() {
+    t = 0; playing = true; end.classList.remove('on'); sub.classList.remove('on'); lastText = '';
+  }
+
+  document.getElementById('replay').addEventListener('click', replay);
+  document.getElementById('skip').addEventListener('click', function () {
+    t = T.end; playing = false; end.classList.add('on'); setSub('');
+  });
+  document.getElementById('again').addEventListener('click', replay);
+
+  // safety: if load event never fires for some asset, still start after 3s
+  setTimeout(function () { if (!ready) start(); }, 3000);
+})();
+</script>
+</body>
+</html>

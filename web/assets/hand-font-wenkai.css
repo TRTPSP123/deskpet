@@ -1,0 +1,8 @@
+/* LXGW WenKai 单文件（OFL），只给浏览器按需下载 */
+@font-face {
+  font-family: 'WenKai';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url('/fonts/wenkai.woff2') format('woff2');
+}
