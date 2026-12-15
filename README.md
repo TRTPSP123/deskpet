@@ -6,9 +6,9 @@ Windows 桌面宠物 + 本地记忆体。角色住在桌面上，能聊天、会
 
 ## 下载安装
 
-- 安装包：[DeskPet-Setup-2.1.21.exe](https://github.com/TRTPSP123/deskpet/releases/download/v2.1.21/DeskPet-Setup-2.1.21.exe)（Windows 10/11 x64，约 153MB）
-- 说明书：[DeskPet-Manual-2.1.21.html](https://github.com/TRTPSP123/deskpet/releases/download/v2.1.21/DeskPet-Manual-2.1.21.html)
-- 全部版本：[Releases](https://github.com/TRTPSP123/deskpet/releases)
+- 最新安装包：[DeskPet-Setup-2.1.22.exe](https://github.com/TRTPSP123/deskpet/releases/download/v2.1.22/DeskPet-Setup-2.1.22.exe)（Windows 10/11 x64，150 MB）
+- 使用说明书：[小桌使用说明书](https://github.com/TRTPSP123/deskpet/releases/download/v2.1.21/DeskPet-Manual-2.1.21.html)（2.1.20 版内容，界面与功能未变）
+- 全部版本与更新记录：[Releases](https://github.com/TRTPSP123/deskpet/releases)
 - 更新记录：[CHANGELOG.md](CHANGELOG.md)
 - 安装包 SHA256：`C604BD8005D55A3F1C4402B8A261C59031226583E3D1BE7A7976068140E45DF9`
 
