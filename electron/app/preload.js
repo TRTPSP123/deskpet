@@ -12,6 +12,14 @@ contextBridge.exposeInMainWorld("deskpetWin", {
   enterMini: () => ipcRenderer.send("win:enter-mini"),
   showMini: () => ipcRenderer.send("mini:show"),
   hideMiniWindow: () => ipcRenderer.send("mini:hide"),
+  // I-1 透明桌宠窗：只留桌宠在桌面（可选模式）
+  enterOverlay: () => ipcRenderer.send("overlay:enter"),
+  overlayIgnore: (ignore) => ipcRenderer.send("overlay:ignore", !!ignore),
+  overlayDragStart: () => ipcRenderer.send("overlay:drag-start"),
+  overlayDragMove: () => ipcRenderer.send("overlay:drag-move"),
+  overlayDragEnd: () => ipcRenderer.send("overlay:drag-end"),
+  overlayShowRoom: () => ipcRenderer.send("overlay:show-room"),
+  overlayHide: () => ipcRenderer.send("overlay:hide"),
   quitApp: () => ipcRenderer.send("app:quit"),
   // 桌面图标丢了/被删了，点一下就补回来（托盘菜单里也有同一个）
   restoreDesktopIcon: () => ipcRenderer.invoke("shortcut:ensure"),

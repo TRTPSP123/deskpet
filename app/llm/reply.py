@@ -88,6 +88,66 @@ def generate_reply(session_id: str, content: str, extra_hint: str = "") -> dict:
             _tl = ""
         if _tl:
             messages[0]["content"] = (messages[0]["content"] or "") + _tl
+    # 情绪 2.0（2026-12-17 审计接线）：让主模型逐句理解后附带受控 affect JSON，
+    # 由程序剥离并写进状态机；模型不按格式输出时退回本地规则兜底，保证线上链路不再空转。
+    try:
+        from ..persona import affect as _affect_mod
+        if messages and messages[0].get("role") == "system":
+            messages[0]["content"] = (messages[0]["content"] or "") + _affect_mod.annotation_instruction()
+    except Exception as _exc:  # noqa: BLE001
+        _log_exc("reply.affect_instr", _exc)
+    # 世界模型 v0.5 演出层（K239）：按上一轮情绪状态与本轮检测决定这一轮要不要明显起伏，
+    # 只给模型一条方向提示，不绕过安全规则、不改写正文。
+    _perf = None
+    try:
+        from ..persona import affect as _affect_mod
+        from ..persona import performance as _perf_mod
+        _prev = _affect_mod.get_state(_affect_mod.DEFAULT_KEY) or {}
+        _p_state = str(_prev.get("fsm_state") or "calm")
+        _p_int = float(_prev.get("fsm_intensity") or 0.0)
+        _map = {"happy": "joy", "calm": "calm", "low": "low", "sad": "low", "angry": "irritated",
+                "anxious": "anxious", "tired": "low", "excited": "excited", "curious": "think"}
+        _c_state = _map.get(str(label or "calm"), str(label or "calm"))
+        _c_int = max(0.0, min(1.0, float(intensity or 0.0)))
+        _perf_reason = "normal"
+        if any(w in content for w in ("开玩笑", "逗你的", "逗你玩", "骗你的", "不是真的")):
+            _perf_reason = "joke"
+        elif any(w in content for w in ("其实是", "真相是", "说实话")):
+            _perf_reason = "reveal"
+        elif _c_int >= 0.85:
+            _perf_reason = "acute"
+        _topic = ""
+        if _perf_reason not in ("joke", "reveal"):
+            try:
+                from ..memory import tags as _tg
+                _topic = str(_tg.tag_of(content) or "")
+            except Exception:
+                _topic = ""
+        _cands = []
+        for _x in (_c_state, "joy", "irritated", "hurt", "low", "calm"):
+            if _x not in _cands:
+                _cands.append(_x)
+        _perf = _perf_mod.decide_for_session(
+            session_id, prev_state=_p_state, prev_intensity=_p_int,
+            curr_state=_c_state, curr_intensity=_c_int,
+            reason=_perf_reason, topic_id=_topic, candidates=_cands,
+        )
+        if messages and messages[0].get("role") == "system":
+            if _perf.get("strong"):
+                messages[0]["content"] = (messages[0]["content"] or "") + (
+                    f"\n\n【这一轮的情绪演出】允许比平时明显一点：先给「{_perf.get('preferred_state')}」"
+                    "这个方向，短而快；别解释规则、别前后矛盾，说完仍落回你的角色底色。"
+                )
+            elif _perf.get("mode") == "consecutive_cap":
+                messages[0]["content"] = (messages[0]["content"] or "") + (
+                    "\n\n【这一轮的情绪演出】刚才已经起伏过一次，这轮收着点，别连续大起大落。"
+                )
+            elif _perf.get("mode") == "same_topic_once":
+                messages[0]["content"] = (messages[0]["content"] or "") + (
+                    "\n\n【这一轮的情绪演出】这个话题刚翻过一次，这轮别再翻一次。"
+                )
+    except Exception as _exc:  # noqa: BLE001
+        _log_exc("reply.performance", _exc)
     reply = client.chat(messages, max_tokens=2048 if deep else 512)
 
     # LLM 失败（2026-11-19 用户定）：**不接对话**，只出一条系统提示。
@@ -99,6 +159,26 @@ def generate_reply(session_id: str, content: str, extra_hint: str = "") -> dict:
         # 即便模型没接上，危机信号也照样带出去（提示与对话各自独立）
         return {"reply": "", "crisis": crisis, "source": "", "llm_failed": True, "bracket": None}
 
+    # 3b. 情绪 2.0 后处理：剥离并校验主模型 affect JSON → 写状态机；没给合法块则本地兜底。
+    #     必须在表达校验/重写之前完成，保证重写看到的是干净正文。
+    try:
+        from ..persona import affect as _affect_mod
+        _aff_res = _affect_mod.apply_reply(
+            _affect_mod.DEFAULT_KEY, content, reply, session_id=session_id,
+            message_id="", prev_assistant="",
+        )
+        _clean_rep = _aff_res.get("reply")
+        if _clean_rep is not None and str(_clean_rep) != "":
+            # 不管 affect 是否通过校验，受控标注块都不能留在用户可见正文里
+            reply = str(_clean_rep)
+        if _aff_res.get("affect") is not None:
+            reply = _aff_res.get("reply") or reply
+        else:
+            _affect_mod.apply_local_text(
+                _affect_mod.DEFAULT_KEY, content, label, intensity, session_id=session_id,
+            )
+    except Exception as _exc:  # noqa: BLE001
+        _log_exc("reply.affect_apply", _exc)
     # 4. 表达多样性：太像则重写一次
     rewritten = False
     if expression.is_too_similar(session_id, reply):
@@ -159,6 +239,11 @@ def generate_reply(session_id: str, content: str, extra_hint: str = "") -> dict:
     # 气泡上方“状态栏”（细节层 ⑤）：每条回复都有一笔，具体动作优先，没动作按情绪兜底
     bracket = None
     _intent_id = ""
+    _bracket_expr = label
+    if isinstance(_perf, dict) and _perf.get("strong"):
+        _bpm = {"joy": "happy", "excited": "happy", "warm": "happy", "hurt": "low",
+                "low": "low", "irritated": "angry", "anxious": "anxious", "calm": "calm"}
+        _bracket_expr = _bpm.get(str(_perf.get("preferred_state") or ""), label) or label
     try:
         from ..core import bracket as _br
         from ..memory import tags as _tags
@@ -169,7 +254,7 @@ def generate_reply(session_id: str, content: str, extra_hint: str = "") -> dict:
             _intent_id = str((_intent.detect(content) or {}).get("intent") or "")
         except Exception:
             _intent_id = ""
-        bracket = _br.for_reply(expr=label, tag=_tags.tag_of(content), intent=_intent_id)
+        bracket = _br.for_reply(expr=_bracket_expr, tag=_tags.tag_of(content), intent=_intent_id)
         # 颜文字（细节层 ⑦）：与括号栏互斥，谁先占谁退；默认关（chat.face）
         if not bracket:
             from ..core import face as _face
@@ -183,7 +268,7 @@ def generate_reply(session_id: str, content: str, extra_hint: str = "") -> dict:
     if not bracket:
         try:
             from ..core import bracket as _br
-            bracket = _br.fallback(expr=label, intent=_intent_id)
+            bracket = _br.fallback(expr=_bracket_expr, intent=_intent_id)
         except Exception as _exc:
             _log_exc('reply.bracket_fallback', _exc)
 
@@ -194,10 +279,28 @@ def generate_reply(session_id: str, content: str, extra_hint: str = "") -> dict:
         _intensity = _es.current_intensity(session_id)
     except Exception:
         _intensity = 0.0
+    perf_out = None
+    _emo_out = label
+    if isinstance(_perf, dict):
+        perf_out = {
+            "strong": bool(_perf.get("strong")), "mode": str(_perf.get("mode") or ""),
+            "reason": str(_perf.get("reason") or ""), "reversal": bool(_perf.get("reversal")),
+            "preferred_state": str(_perf.get("preferred_state") or ""),
+            "settle_after_sec": int(_perf.get("settle_after_sec") or 0),
+        }
+        # 演出层强表演时，让桌面动作/表情跟着“先给的那个方向”走（仍是受控旧标签）
+        if perf_out["strong"]:
+            _pm = {"joy": "happy", "excited": "happy", "warm": "happy",
+                   "hurt": "low", "low": "low", "irritated": "angry",
+                   "anxious": "anxious", "calm": "calm"}
+            _le = _pm.get(perf_out["preferred_state"])
+            if _le:
+                _emo_out = _le
+                _intensity = max(float(_intensity or 0.0), 0.75)
     return {"reply": reply, "crisis": crisis, "source": meta.get("source", ""),
-            "emotion": label, "emotion_intensity": round(_intensity, 2),
+            "emotion": _emo_out, "emotion_intensity": round(_intensity, 2),
             "llm_failed": bool(meta.get("llm_failed")), "bracket": bracket,
-            "rewritten": rewritten, "deep": deep}
+            "rewritten": rewritten, "deep": deep, "performance": perf_out}
 
 
 _SOFT_ASKS = [

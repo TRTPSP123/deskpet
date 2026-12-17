@@ -18,6 +18,7 @@
 from __future__ import annotations
 
 import os
+import threading
 import time
 from pathlib import Path
 
@@ -63,8 +64,42 @@ def mark_clean(reason: str) -> None:
         pass
 
 
+def flush_pending_annotations(timeout: float = 6.0) -> dict:
+    """退出前尽量把还在 20 秒合并窗口里的记忆标注冲掉。
+
+    `exit_now` 走的是 `os._exit`，会跳过 lifespan 清理；用户刚聊完就关窗时，
+    最后几条消息原本会随着进程退出直接丢掉，记忆 3.0 等于白标。这里开一个短线程
+    限时等待，超时也不阻塞退出（宁可这次没标上，也不能卡死关窗）。
+    """
+    try:
+        from ..memory import annotator_runner
+        pending = int(annotator_runner.pending_count())
+        if pending <= 0:
+            return {"pending": 0, "flushed": True, "result": {}}
+        box: dict = {}
+
+        def _run() -> None:
+            try:
+                box["result"] = annotator_runner.flush_all()
+            except Exception as exc:  # noqa: BLE001
+                box["error"] = f"{type(exc).__name__}: {exc}"
+
+        th = threading.Thread(target=_run, daemon=True, name="deskpet-annotation-flush")
+        th.start()
+        th.join(max(0.0, float(timeout)))
+        return {
+            "pending": pending,
+            "flushed": not th.is_alive(),
+            "result": box.get("result", {}),
+            "error": box.get("error", ""),
+        }
+    except Exception as exc:  # noqa: BLE001
+        return {"pending": 0, "flushed": False, "result": {}, "error": f"{type(exc).__name__}: {exc}"}
+
+
 def exit_now(reason: str, code: int = 0) -> None:
     """留痕之后立刻结束进程。给 admin / quit 这类硬退路径用。"""
+    flush_pending_annotations()
     mark_clean(reason)
     os._exit(code)
 

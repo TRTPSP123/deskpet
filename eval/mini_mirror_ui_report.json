@@ -1,0 +1,136 @@
+{
+  "shell_ready": {
+    "playing": "idle",
+    "oneshot": false,
+    "busy": false,
+    "pending": null,
+    "roam": false,
+    "roamEnding": false,
+    "roamStep": 0,
+    "animCount": 4,
+    "firstAnim": "petball_t_bounce_v0"
+  },
+  "mini_ready": {
+    "packId": "pack_5346296f",
+    "packVideo": "/petpacks/pack_5346296f/animations/petball_t_idle_v0.webm",
+    "packCover": "/petpacks/pack_5346296f/cover.png",
+    "live": {
+      "url": "/petpacks/pack_5346296f/animations/petball_t_idle_v0.webm",
+      "loop": true,
+      "state": "idle",
+      "at": 1797549132638
+    },
+    "vidOn": true,
+    "vidSrc": "/petpacks/pack_5346296f/animations/petball_t_idle_v0.webm",
+    "vidPaused": true,
+    "vidLoop": true,
+    "imgOff": true,
+    "imgSrc": "/icons/avatar-bot.png"
+  },
+  "checks": {
+    "action_mirrors_to_mini": {
+      "ok": true,
+      "played": true,
+      "live": {
+        "seq": "1797549137414-3",
+        "at": 1797549137414,
+        "url": "/petpacks/pack_5346296f/animations/petball_t_bounce_v0.webm",
+        "loop": false,
+        "state": "idle",
+        "pack": "pack_5346296f"
+      },
+      "shell_video": {
+        "src": "http://127.0.0.1:8612/petpacks/pack_5346296f/animations/petball_t_bounce_v0.webm",
+        "t": 0.4294,
+        "loop": false,
+        "playing": "idle",
+        "busy": true
+      },
+      "mini": {
+        "packId": "pack_5346296f",
+        "packVideo": "/petpacks/pack_5346296f/animations/petball_t_idle_v0.webm",
+        "packCover": "/petpacks/pack_5346296f/cover.png",
+        "live": {
+          "url": "/petpacks/pack_5346296f/animations/petball_t_bounce_v0.webm",
+          "loop": false,
+          "state": "idle",
+          "at": 1797549137414
+        },
+        "vidOn": true,
+        "vidSrc": "/petpacks/pack_5346296f/animations/petball_t_bounce_v0.webm",
+        "vidPaused": true,
+        "vidLoop": false,
+        "imgOff": true,
+        "imgSrc": "/icons/avatar-bot.png"
+      },
+      "mini_after_front": {
+        "packId": "pack_5346296f",
+        "packVideo": "/petpacks/pack_5346296f/animations/petball_t_idle_v0.webm",
+        "packCover": "/petpacks/pack_5346296f/cover.png",
+        "live": {
+          "url": "/petpacks/pack_5346296f/animations/petball_t_bounce_v0.webm",
+          "loop": false,
+          "state": "idle",
+          "at": 1797549137414
+        },
+        "vidOn": true,
+        "vidSrc": "/petpacks/pack_5346296f/animations/petball_t_bounce_v0.webm",
+        "vidPaused": false,
+        "vidLoop": false,
+        "imgOff": true,
+        "imgSrc": "/icons/avatar-bot.png"
+      },
+      "mini_video_t1": {
+        "t": 0.2546,
+        "paused": false,
+        "dur": 3
+      },
+      "mini_video_t2": {
+        "t": 0.7061,
+        "paused": false,
+        "dur": 3
+      }
+    },
+    "state_mirrors_to_mini": {
+      "ok": true,
+      "done": {
+        "playing": "idle",
+        "oneshot": false,
+        "busy": false,
+        "pending": null,
+        "roam": false,
+        "roamEnding": false,
+        "roamStep": 0,
+        "animCount": 4,
+        "firstAnim": "petball_t_bounce_v0"
+      },
+      "live": {
+        "seq": "1797549140455-5",
+        "at": 1797549140455,
+        "url": "/petpacks/pack_5346296f/animations/petball_t_idle_v0.webm",
+        "loop": true,
+        "state": "calm",
+        "pack": "pack_5346296f"
+      },
+      "mini": {
+        "packId": "pack_5346296f",
+        "packVideo": "/petpacks/pack_5346296f/animations/petball_t_idle_v0.webm",
+        "packCover": "/petpacks/pack_5346296f/cover.png",
+        "live": {
+          "url": "/petpacks/pack_5346296f/animations/petball_t_idle_v0.webm",
+          "loop": true,
+          "state": "calm",
+          "at": 1797549140455
+        },
+        "vidOn": true,
+        "vidSrc": "/petpacks/pack_5346296f/animations/petball_t_idle_v0.webm",
+        "vidPaused": false,
+        "vidLoop": true,
+        "imgOff": true,
+        "imgSrc": "/icons/avatar-bot.png"
+      }
+    }
+  },
+  "passed": 2,
+  "total": 2
+}

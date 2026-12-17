@@ -135,7 +135,7 @@ def chat(messages: list[dict], max_tokens: int = 512) -> str:
         return _mock_reply(messages, note=f"（大模型调用失败：{type(e).__name__}）")
 
 
-def audit_chat(messages: list[dict]) -> str:
+def audit_chat(messages: list[dict], max_tokens: int = 64) -> str:
     """安全审核专用：低温、极短输出、不带思考预算。
 
     不能复用 chat()：chat() 是给角色对话用的（温度 0.8、max_tokens 512、可带思考），
@@ -149,7 +149,7 @@ def audit_chat(messages: list[dict]) -> str:
         raise RuntimeError("没配 base_url 或 api_key")
     # 豆包思考模型的 reasoning 也算 completion token，max_tokens 太小时
     # 会被思考占满、正文为空——所以给足 64，支持关闭思考的就直接关。
-    payload = chat_payload(cur, messages, max_tokens=64, temperature=0)
+    payload = chat_payload(cur, messages, max_tokens=max(int(max_tokens or 64), 16), temperature=0)
     if cur.get("thinking") and not _kimi_fixed(cur.get("model")):
         payload["thinking"] = {"type": "disabled"}
     resp = httpx.post(

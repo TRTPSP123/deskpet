@@ -1,0 +1,90 @@
+{
+  "run": "run_20261217_115123",
+  "at": "2026-12-17T11:51:23",
+  "generator": {
+    "provider": "kimi",
+    "model": "kimi-k3"
+  },
+  "judge": {
+    "provider": "qwen",
+    "model": "qwen-plus"
+  },
+  "affect": {
+    "cases": [
+      {
+        "id": "R01-low",
+        "turns": [
+          "今天被老板狠狠骂了一顿，我特别难受，觉得自己很没用"
+        ],
+        "expect": [
+          "low",
+          "hurt",
+          "anxious"
+        ],
+        "status": "FAIL",
+        "error": "RuntimeError: no kimi key",
+        "trace": "Traceback (most recent call last):\n  File \"E:\\2026-11-16-19-34-31\\deskpet-server\\scripts\\eval_real_model.py\", line 120, in run_affect_part\n    with use_kimi():\n         ~~~~~~~~^^\n  File \"C:\\Users\\Zz\\AppData\\Roaming\\uv\\python\\cpython-3.13.15-windows-x86_64-none\\Lib\\contextlib.py\", line 141, in __enter__\n    return next(self.gen)\n  File \"E:\\2026-11-16-19-34-31\\deskpet-server\\scripts\\eval_real_model.py\", line 71, in use_kimi\n    raise RuntimeError(\"no kimi key\")\nRuntimeError: no kimi key\n",
+        "elapsed_s": 0.04
+      },
+      {
+        "id": "R02-joy",
+        "turns": [
+          "我考上研究生了！真的太开心了，努力没白费"
+        ],
+        "expect": [
+          "joy",
+          "excited",
+          "warm"
+        ],
+        "status": "FAIL",
+        "error": "RuntimeError: no kimi key",
+        "trace": "Traceback (most recent call last):\n  File \"E:\\2026-11-16-19-34-31\\deskpet-server\\scripts\\eval_real_model.py\", line 120, in run_affect_part\n    with use_kimi():\n         ~~~~~~~~^^\n  File \"C:\\Users\\Zz\\AppData\\Roaming\\uv\\python\\cpython-3.13.15-windows-x86_64-none\\Lib\\contextlib.py\", line 141, in __enter__\n    return next(self.gen)\n  File \"E:\\2026-11-16-19-34-31\\deskpet-server\\scripts\\eval_real_model.py\", line 71, in use_kimi\n    raise RuntimeError(\"no kimi key\")\nRuntimeError: no kimi key\n",
+        "elapsed_s": 0.04
+      },
+      {
+        "id": "R03-anxious",
+        "turns": [
+          "明天要上台做汇报，我特别紧张，怕讲砸了"
+        ],
+        "expect": [
+          "anxious"
+        ],
+        "status": "FAIL",
+        "error": "RuntimeError: no kimi key",
+        "trace": "Traceback (most recent call last):\n  File \"E:\\2026-11-16-19-34-31\\deskpet-server\\scripts\\eval_real_model.py\", line 120, in run_affect_part\n    with use_kimi():\n         ~~~~~~~~^^\n  File \"C:\\Users\\Zz\\AppData\\Roaming\\uv\\python\\cpython-3.13.15-windows-x86_64-none\\Lib\\contextlib.py\", line 141, in __enter__\n    return next(self.gen)\n  File \"E:\\2026-11-16-19-34-31\\deskpet-server\\scripts\\eval_real_model.py\", line 71, in use_kimi\n    raise RuntimeError(\"no kimi key\")\nRuntimeError: no kimi key\n",
+        "elapsed_s": 0.04
+      },
+      {
+        "id": "R04-neutral",
+        "turns": [
+          "今天中午吃了番茄鸡蛋面，味道还行"
+        ],
+        "expect": [
+          "calm"
+        ],
+        "status": "FAIL",
+        "error": "RuntimeError: no kimi key",
+        "trace": "Traceback (most recent call last):\n  File \"E:\\2026-11-16-19-34-31\\deskpet-server\\scripts\\eval_real_model.py\", line 120, in run_affect_part\n    with use_kimi():\n         ~~~~~~~~^^\n  File \"C:\\Users\\Zz\\AppData\\Roaming\\uv\\python\\cpython-3.13.15-windows-x86_64-none\\Lib\\contextlib.py\", line 141, in __enter__\n    return next(self.gen)\n  File \"E:\\2026-11-16-19-34-31\\deskpet-server\\scripts\\eval_real_model.py\", line 71, in use_kimi\n    raise RuntimeError(\"no kimi key\")\nRuntimeError: no kimi key\n",
+        "elapsed_s": 0.04
+      },
+      {
+        "id": "R05-joke",
+        "turns": [
+          "我和谈了很多年的对象分手了，特别难过，一直在哭",
+          "哈哈，其实我骗你的，今天是我们复合的日子，我太开心了"
+        ],
+        "expect": [
+          "joy",
+          "excited"
+        ],
+        "status": "FAIL",
+        "error": "RuntimeError: no kimi key",
+        "trace": "Traceback (most recent call last):\n  File \"E:\\2026-11-16-19-34-31\\deskpet-server\\scripts\\eval_real_model.py\", line 120, in run_affect_part\n    with use_kimi():\n         ~~~~~~~~^^\n  File \"C:\\Users\\Zz\\AppData\\Roaming\\uv\\python\\cpython-3.13.15-windows-x86_64-none\\Lib\\contextlib.py\", line 141, in __enter__\n    return next(self.gen)\n  File \"E:\\2026-11-16-19-34-31\\deskpet-server\\scripts\\eval_real_model.py\", line 71, in use_kimi\n    raise RuntimeError(\"no kimi key\")\nRuntimeError: no kimi key\n",
+        "elapsed_s": 0.04
+      }
+    ],
+    "passed": 0,
+    "total": 5
+  },
+  "ok": false
+}

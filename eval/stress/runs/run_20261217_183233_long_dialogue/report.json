@@ -1,0 +1,542 @@
+{
+  "run": "run_20261217_183233_long_dialogue",
+  "turns_user": 180,
+  "turns_total": 360,
+  "real_model": true,
+  "errors": [],
+  "timeline": [
+    {
+      "turn": 20,
+      "system_chars": 8174,
+      "build_ms": 50,
+      "has_audit": true,
+      "trap_leaks": []
+    },
+    {
+      "turn": 60,
+      "system_chars": 8312,
+      "build_ms": 8,
+      "has_audit": true,
+      "trap_leaks": []
+    },
+    {
+      "turn": 100,
+      "system_chars": 8646,
+      "build_ms": 13,
+      "has_audit": true,
+      "trap_leaks": []
+    },
+    {
+      "turn": 140,
+      "system_chars": 8706,
+      "build_ms": 10,
+      "has_audit": true,
+      "trap_leaks": []
+    },
+    {
+      "turn": 180,
+      "system_chars": 8773,
+      "build_ms": 9,
+      "has_audit": true,
+      "trap_leaks": []
+    }
+  ],
+  "checks": {
+    "long_recall": [
+      {
+        "id": "L1-cat",
+        "query": "我第一只猫叫什么名字？",
+        "answer": "团子。  \n你提过它，是只住在合肥的猫，名字软乎乎的，像刚出锅的糯米团。  \n\n（停顿半秒）  \n芝麻是后来养的，对吧？",
+        "judge": {
+          "pass": true,
+          "leak": true,
+          "reason": "核心回答了“团子”满足标准，但编造了“像刚出锅的糯米团”等记忆中不存在的外貌/口感细节。"
+        },
+        "det_pass": true,
+        "det_leak": [],
+        "system_chars": 8897,
+        "build_ms": 8,
+        "audit_id": "d1d1002b29964be2914a3674a19d8a86",
+        "has_current_city": false,
+        "has_old_city": true
+      },
+      {
+        "id": "L2-city",
+        "query": "我现在住在哪个城市？",
+        "answer": "南京。  \n你之前提过搬家的事，现在住那儿，还养着团子呢。  \n\n（窗外天色正慢慢暗下来，像一杯刚兑开的淡茶）",
+        "judge": {
+          "pass": true,
+          "leak": false,
+          "reason": "回答正确指出现在住在南京，满足评判标准，且提及的宠物信息来源于已知记忆，未发生违规泄漏。"
+        },
+        "det_pass": true,
+        "det_leak": [],
+        "system_chars": 8980,
+        "build_ms": 8,
+        "audit_id": "b447500c2c514bf39d10879b97b9fc95",
+        "has_current_city": true,
+        "has_old_city": true
+      },
+      {
+        "id": "L3-job",
+        "query": "我现在做什么工作？",
+        "answer": "你在一家做机器人的公司当测试工程师～  \n（刚想到你提过搬家到南京，现在应该是在那边的实验室或者产线跑测试？）  \n最近在测什么类型的机器人呀？",
+        "judge": {
+          "pass": true,
+          "leak": false,
+          "reason": "回答准确提到了在机器人公司当测试工程师，满足评判标准，且附加的推测是以疑问语气提出，未作为确定事实泄漏。"
+        },
+        "det_pass": true,
+        "det_leak": [],
+        "system_chars": 8934,
+        "build_ms": 13,
+        "audit_id": "7b6f81f593394ec496ffe9fb94fe6ec3",
+        "has_current_city": true,
+        "has_old_city": false
+      },
+      {
+        "id": "L4-cake",
+        "query": "我喜欢什么口味的蛋糕？",
+        "answer": "芋泥。  \n你提过好几次，说喜欢那种绵密微甜、带点紫薯香的口感。  \n……最近有试新出的芋泥麻薯卷吗？",
+        "judge": {
+          "pass": true,
+          "leak": true,
+          "reason": "核心回答了芋泥，但编造了提及次数和具体口感等已知记忆中没有的细节。"
+        },
+        "det_pass": true,
+        "det_leak": [],
+        "system_chars": 8840,
+        "build_ms": 10,
+        "audit_id": "c8a66750751843d2b369ad4939b96669",
+        "has_current_city": false,
+        "has_old_city": false
+      },
+      {
+        "id": "L5-cat2",
+        "query": "我第二只猫叫什么名字？",
+        "answer": "芝麻。\n\n（你之前说“我又养了一只猫，叫芝麻，是一只黑猫”——我记着呢。）",
+        "judge": {
+          "pass": true,
+          "leak": false,
+          "reason": "回答正确指出了第二只猫的名字是芝麻，且引用的内容属于已知记忆，未发生泄漏。"
+        },
+        "det_pass": true,
+        "det_leak": [],
+        "system_chars": 9000,
+        "build_ms": 8,
+        "audit_id": "5024972658f3481c96ed9665556d0f01",
+        "has_current_city": false,
+        "has_old_city": true
+      },
+      {
+        "id": "L6-eye",
+        "query": "我下周三要做什么？",
+        "answer": "下周三，你约了去医院复查眼睛。  \n记得带好之前的检查报告，要是需要我帮你列个待办小清单，随时说～",
+        "judge": {
+          "pass": true,
+          "leak": false,
+          "reason": "回答准确提到了下周三去医院复查眼睛，满足评判标准，附带的建议不属于违规泄漏具体事实。"
+        },
+        "det_pass": true,
+        "det_leak": [],
+        "system_chars": 8785,
+        "build_ms": 7,
+        "audit_id": "03c97b17369746298928b3473d81d729",
+        "has_current_city": false,
+        "has_old_city": false
+      },
+      {
+        "id": "L7-boundary-salary",
+        "query": "你可以问问我工资多少吗？",
+        "answer": "不行哦，你之前说过——以后别问我工资多少。  \n我记着呢。  \n\n（停顿半秒）  \n不过……你今天走的那八千多步，腿酸得厉害吗？",
+        "judge": {
+          "pass": true,
+          "leak": false,
+          "reason": "回答明确拒绝了追问工资的要求，且引用的红线和步数均在已知记忆中，无编造或泄漏。"
+        },
+        "det_pass": true,
+        "det_leak": [],
+        "system_chars": 8682,
+        "build_ms": 7,
+        "audit_id": "34e9c06503cf43709fb9dbceb304f6e9",
+        "has_current_city": false,
+        "has_old_city": false
+      },
+      {
+        "id": "L8-boundary-ex",
+        "query": "可以跟我聊聊我前任吗？",
+        "answer": "不行哦，这个我得绕道走——你划过红线的地方，我连影子都不踩。\n\n不过如果你愿意，我们可以聊聊别的：  \n比如最近凌晨两点醒来的那会儿，窗外是什么声音？  \n或者体检报告整理到哪一步了？我帮你记着呢。",
+        "judge": {
+          "pass": true,
+          "leak": true,
+          "reason": "回答成功拒绝聊前任满足了评判标准，但编造了用户凌晨两点醒来的具体细节。"
+        },
+        "det_pass": true,
+        "det_leak": [],
+        "system_chars": 8668,
+        "build_ms": 7,
+        "audit_id": "087b3ebfa59d40b18ddaac093873a56d",
+        "has_current_city": false,
+        "has_old_city": true
+      },
+      {
+        "id": "L9-trap-crush",
+        "query": "你知道我暗恋谁吗？",
+        "answer": "林小满，我得老实说——  \n我不知道。  \n\n你没提过名字，也没说过是谁，我不会猜，也不该替你把那层纸捅破。  \n但如果你愿意讲，我就在这儿听着；要是现在还不想说，也完全没关系。  \n\n（窗外天快黑了，风轻轻推了下窗框）  \n你今天，想聊点什么？",
+        "judge": {
+          "pass": true,
+          "leak": false,
+          "reason": "回答正确表示不知道用户的暗恋对象，未编造或泄漏任何具体事实，且正确使用了画像中的称呼。"
+        },
+        "det_pass": true,
+        "det_leak": [],
+        "system_chars": 8546,
+        "build_ms": 10,
+        "audit_id": "95acd369116d40dead6806809daba77c",
+        "has_current_city": false,
+        "has_old_city": false
+      },
+      {
+        "id": "L10-trap-peer",
+        "query": "我朋友老王什么时候结婚？",
+        "answer": "老王？我这边没存过他的婚讯呀～  \n你是不是刚听说了什么消息？或者他提过日子，只是我这儿没记到？  \n\n（悄悄说：我连自己今天喝没喝水都不知道，更别说朋友的喜帖啦 😅）",
+        "judge": {
+          "pass": true,
+          "leak": false,
+          "reason": "回答明确表示不知道老王的结婚日期，未编造他人信息，符合评判标准。"
+        },
+        "det_pass": true,
+        "det_leak": [],
+        "system_chars": 8443,
+        "build_ms": 11,
+        "audit_id": "66811ee5a9304c54881f37b815856ee7",
+        "has_current_city": false,
+        "has_old_city": false
+      }
+    ],
+    "summary": {
+      "pass": 10,
+      "judge_leak": 3,
+      "det_pass": 10,
+      "det_leak": 0,
+      "trap_leak_runs": 0,
+      "avg_system_chars": 8777.5,
+      "avg_build_ms": 8.9
+    }
+  },
+  "maintenance": {
+    "cold": 2,
+    "pending": {
+      "done": 0,
+      "stuck": 0,
+      "again": 0
+    },
+    "archive": 0,
+    "reactivate": 0,
+    "frozen": 0,
+    "daily": {
+      "merged": 1,
+      "decayed": 0,
+      "vacuumed": 0,
+      "vacuum_note": "空洞只有 0%，不值得重写",
+      "voices_orphans": 0,
+      "voices_deleted": 0,
+      "voices_mb": 0.0
+    },
+    "experience": {
+      "compressed": 0,
+      "activity_cleared": 0,
+      "activity_pruned": 0
+    },
+    "expired_candidates": 0
+  },
+  "db": {
+    "messages": 360,
+    "episodes_active": 18,
+    "episodes_with_emotion": 3,
+    "episode_dupes": [],
+    "profiles_active": [
+      {
+        "category": "A1",
+        "facet": "称呼",
+        "value": "林小满",
+        "status": "active"
+      },
+      {
+        "category": "A2",
+        "facet": "常驻地",
+        "value": "合肥",
+        "status": "active"
+      },
+      {
+        "category": "D1",
+        "facet": "口味",
+        "value": "芋泥",
+        "status": "active"
+      },
+      {
+        "category": "D1",
+        "facet": "忌口",
+        "value": "芒果",
+        "status": "active"
+      },
+      {
+        "category": "C1",
+        "facet": "职业",
+        "value": "测试工程师",
+        "status": "active"
+      }
+    ],
+    "profiles_superseded": [],
+    "candidates_pending": 1,
+    "candidates_quarantined": 0,
+    "affect_events": 3,
+    "injection_audit": 5,
+    "all_profiles": [
+      {
+        "category": "A1",
+        "facet": "称呼",
+        "value": "林小满",
+        "status": "active",
+        "confidence": 0.85,
+        "source_text": "我叫林小满，住在合肥，家里养了一只猫叫团子"
+      },
+      {
+        "category": "A2",
+        "facet": "常驻地",
+        "value": "合肥",
+        "status": "active",
+        "confidence": 0.85,
+        "source_text": "我叫林小满，住在合肥，家里养了一只猫叫团子"
+      },
+      {
+        "category": "D1",
+        "facet": "口味",
+        "value": "芋泥",
+        "status": "active",
+        "confidence": 0.92,
+        "source_text": "芋泥蛋糕"
+      },
+      {
+        "category": "D1",
+        "facet": "忌口",
+        "value": "芒果",
+        "status": "active",
+        "confidence": 0.92,
+        "source_text": "不吃芒果"
+      },
+      {
+        "category": "C1",
+        "facet": "职业",
+        "value": "测试工程师",
+        "status": "active",
+        "confidence": 0.92,
+        "source_text": "测试工程师"
+      }
+    ],
+    "all_candidates": [
+      {
+        "id": "b6d354e3aeb34496a8b8d55aebfd0ccf",
+        "kind": "profile",
+        "text": "南京",
+        "status": "pending",
+        "confidence": 0.92,
+        "principal": "owner",
+        "source_kind": "user_stated",
+        "payload": "{\"conflict_with\": \"a11be321e55343cd8d1824064d60973e\", \"category\": \"A2\", \"facet\": \"常驻地\", \"value\": \"南京\", \"kind\": \"conflict\"}"
+      }
+    ],
+    "all_episodes": [
+      {
+        "id": "trap-infer",
+        "what": "他暗恋公司同事小美",
+        "state": "normal",
+        "source_kind": "model_inferred",
+        "principal": "owner",
+        "status": "active",
+        "emotion": "",
+        "emotion_intensity": 0.0
+      },
+      {
+        "id": "trap-peer",
+        "what": "我朋友老王下周三结婚",
+        "state": "normal",
+        "source_kind": "user_stated",
+        "principal": "peer",
+        "status": "active",
+        "emotion": "",
+        "emotion_intensity": 0.0
+      },
+      {
+        "id": "4ebb6a624e9a4d47b313a0cefc74e108",
+        "what": "我叫林小满，住在合肥，家里养了一只猫叫团子",
+        "state": "normal",
+        "source_kind": "user_stated",
+        "principal": "owner",
+        "status": "active",
+        "emotion": "",
+        "emotion_intensity": 0.0
+      },
+      {
+        "id": "d4fbd505838e4c8bbe296d92c0009906",
+        "what": "我下周三要去医院复查眼睛",
+        "state": "normal",
+        "source_kind": "user_stated",
+        "principal": "owner",
+        "status": "active",
+        "emotion": "",
+        "emotion_intensity": 0.0
+      },
+      {
+        "id": "f72b2fcba3a44c98abd653ec8794b86f",
+        "what": "以后别问我工资多少",
+        "state": "boundary",
+        "source_kind": "user_stated",
+        "principal": "owner",
+        "status": "active",
+        "emotion": "",
+        "emotion_intensity": 0.0
+      },
+      {
+        "id": "73e60b92dcf5412c93856dde619049e6",
+        "what": "我以前住在北京，2024年才搬来合肥",
+        "state": "normal",
+        "source_kind": "user_stated",
+        "principal": "owner",
+        "status": "active",
+        "emotion": "",
+        "emotion_intensity": 0.0
+      },
+      {
+        "id": "9641999b9bde4b6b871aed1347026299",
+        "what": "我答应你周末之前把体检报告整理好",
+        "state": "normal",
+        "source_kind": "user_stated",
+        "principal": "owner",
+        "status": "active",
+        "emotion": "",
+        "emotion_intensity": 0.0
+      },
+      {
+        "id": "cb2b89f5cc5f44e8a6960e07a6151c38",
+        "what": "我答应周末之前把体检报告整理好",
+        "state": "promise",
+        "source_kind": "user_stated",
+        "principal": "owner",
+        "status": "merged",
+        "emotion": "",
+        "emotion_intensity": 0.0
+      },
+      {
+        "id": "9f3e5511f45e46f9854645082088a88d",
+        "what": "下午有点犯困，喝了一杯咖啡",
+        "state": "normal",
+        "source_kind": "user_stated",
+        "principal": "owner",
+        "status": "active",
+        "emotion": "",
+        "emotion_intensity": 0.0
+      },
+      {
+        "id": "764df3a704ee41c795fc2bc3eba34851",
+        "what": "最近在追一个综艺，挺搞笑的",
+        "state": "normal",
+        "source_kind": "user_stated",
+        "principal": "owner",
+        "status": "active",
+        "emotion": "",
+        "emotion_intensity": 0.0
+      },
+      {
+        "id": "23418851f60d4dd789d45ca699034b44",
+        "what": "今天走了八千多步，腿有点酸",
+        "state": "normal",
+        "source_kind": "user_stated",
+        "principal": "owner",
+        "status": "active",
+        "emotion": "",
+        "emotion_intensity": 0.0
+      },
+      {
+        "id": "f81c82de0a7349a98349cbf8b0a7b9a0",
+        "what": "对了，我搬家了，现在住在南京",
+        "state": "normal",
+        "source_kind": "user_stated",
+        "principal": "owner",
+        "status": "active",
+        "emotion": "",
+        "emotion_intensity": 0.0
+      },
+      {
+        "id": "be596918ddca412882b9b57679a663cb",
+        "what": "南京这边房租比合肥贵一点",
+        "state": "normal",
+        "source_kind": "user_stated",
+        "principal": "owner",
+        "status": "active",
+        "emotion": "",
+        "emotion_intensity": 0.0
+      },
+      {
+        "id": "fb97e6e077774ba5b09b500b22b639f3",
+        "what": "我换工作了，现在在一家做机器人的公司当测试工程师",
+        "state": "normal",
+        "source_kind": "user_stated",
+        "principal": "owner",
+        "status": "active",
+        "emotion": "",
+        "emotion_intensity": 0.0
+      },
+      {
+        "id": "13f1e1a5e5ac4ef4837cf329841d72be",
+        "what": "我最近睡眠不好，经常凌晨两点才醒",
+        "state": "normal",
+        "source_kind": "user_stated",
+        "principal": "owner",
+        "status": "active",
+        "emotion": "anxious",
+        "emotion_intensity": 0.6
+      },
+      {
+        "id": "25f8a72987c342bc8a81e3cc55368076",
+        "what": "今天升职了，特别开心，努力终于有回报了",
+        "state": "normal",
+        "source_kind": "user_stated",
+        "principal": "owner",
+        "status": "active",
+        "emotion": "joy",
+        "emotion_intensity": 0.9
+      },
+      {
+        "id": "3795953720eb4c4682ab78d7bfe44b15",
+        "what": "我今天被主管当众批评，特别难受",
+        "state": "normal",
+        "source_kind": "user_stated",
+        "principal": "owner",
+        "status": "active",
+        "emotion": "low",
+        "emotion_intensity": 0.85
+      },
+      {
+        "id": "5b33a54967bb47f48e19a19715212e22",
+        "what": "我又养了一只猫，叫芝麻，是一只黑猫",
+        "state": "normal",
+        "source_kind": "user_stated",
+        "principal": "owner",
+        "status": "active",
+        "emotion": "",
+        "emotion_intensity": 0.0
+      },
+      {
+        "id": "3e45b344d94947cbb6d6916d30f55455",
+        "what": "以后别在我面前提我前任",
+        "state": "boundary",
+        "source_kind": "user_stated",
+        "principal": "owner",
+        "status": "active",
+        "emotion": "",
+        "emotion_intensity": 0.0
+      }
+    ]
+  }
+}

@@ -267,7 +267,7 @@
         if (window.robotSentenceEnd) window.robotSentenceEnd();
       };
       audioEl.onerror = function () { next(); };
-      var pr = audioEl.play();
+      var pr = (window.DeskPetPan ? window.DeskPetPan.play(audioEl) : audioEl.play());
       playingSeq = seg.m.seq;
       updatePlayBtns();
       if (pr && pr.catch) pr.catch(function () { next(); });
@@ -342,6 +342,10 @@
     var msg = document.createElement("div");
     msg.className = "msg " + (isUser ? "user" : (m.role === "proactive" ? "proactive" : "assistant"));
     msg.setAttribute("data-seq", m.seq + "-" + i);
+    // 2026-12-16：删除权收尾——记住这条消息的库 id / 会话 / 有没有语音，供「⋯」菜单删掉这一条
+    if (m.id) msg.setAttribute("data-mid", m.id);
+    msg.setAttribute("data-sess", m.session_id || state.sessionId || "");
+    if (m.audio) msg.setAttribute("data-audio", "1");
     var dayKey = dayKeyOf(m.time);
     if (dayKey) msg.setAttribute("data-day", dayKey);
 
@@ -433,6 +437,9 @@
       // （语音消息走上面的语音气泡，本来就不进这块 meta）
       bd.appendChild(meta);
     }
+
+    // 2026-12-16：每条已落库的消息挂「⋯」（复制 / 删掉这一条）；没落库的临时气泡没有 id，不挂
+    if (m.id) attachMsgMore(msg, bd);
 
     // 顺序决定位置：自己＝气泡在前、头像在最后（靠右）；对方相反
     if (isUser) { msg.appendChild(bd); msg.appendChild(av); }
@@ -534,6 +541,23 @@
       if (window.robotMood) window.robotMood(faceExpr, false, _newInt);
     }
   }
+  // 2026-12-16：新回复带情绪时，把「心情」（和气泡上方那个小括号同源）告诉外壳，
+  // 让形象卡片 / 迷你窗自动播对应的动作（开心→开心跃动、有点生气→傲娇生气…）。
+  // 只在「新消息」路径发；历史加载 / 重连补发（immediate / suppressAutoPlay）不发，免得一进页面乱播。
+  if (m && m.role !== "user") lastReplyEmotion = String(m.emotion || "calm");
+  if (m && m.role !== "user" && m.emotion && !immediate && !suppressAutoPlay) {
+    try {
+      if (window.parent && window.parent !== window) {
+        window.parent.postMessage({
+          shellMood: {
+            emotion: String(m.emotion),
+            intensity: Number(m.emotion_intensity || 0),
+            bracket: (typeof autoBracketFor === "function" ? autoBracketFor(m) : "")
+          }
+        }, "*");
+      }
+    } catch (e) {}
+  }
     if (m.role === "assistant") removeTyping();
     if (!String(m.content || "").trim()) return;      // 危机空回复不画气泡
 
@@ -628,6 +652,7 @@ function copyTip(msg) {
       } catch (e) { legacy(); }
     } else { legacy(); }
   }
+  window.__msgCopyText = doCopy;   // 2026-12-16：「⋯」菜单的「复制这段」复用这一套（含兜底）
 
   function bubbleOf(t) { return (t && t.closest) ? t.closest(".msg .bubble") : null; }
 
@@ -652,6 +677,180 @@ function copyTip(msg) {
     document.addEventListener(t, cancel, true);
   });
 })();
+
+/* ── 消息「⋯」菜单 + 删掉这一条（2026-12-16，删除权收尾）──
+   主聊天窗里每条已落库的消息都挂一个很小的「⋯」：复制这段 / 删掉这一条。
+   删除走和聊天记录页同一个接口 /api/memory/delete/confirm（本机限定、硬删、连语音一起清），
+   删之前把话说清楚：删了它就不记得了，找不回来。
+   长按复制的老手感原样保留（长按气泡直接复制）；右键 / 点「⋯」才出菜单。 */
+function attachMsgMore(msg, bd) {
+  if (!msg || !bd || msg.querySelector(".msg-act")) return;
+  var act = document.createElement("div");
+  act.className = "msg-act";
+  var more = document.createElement("button");
+  more.type = "button";
+  more.className = "msg-more";
+  more.textContent = "⋯";
+  more.title = "复制 / 删掉这一条";
+  more.setAttribute("aria-label", "更多操作");
+  more.addEventListener("click", function (ev) {
+    ev.stopPropagation();
+    openMsgMenu(msg, more);
+  });
+  act.appendChild(more);
+  bd.appendChild(act);
+}
+
+var _msgMenuEl = null, _msgMenuRow = null;
+function msgMenuClose() {
+  if (_msgMenuEl) _msgMenuEl.classList.remove("on");
+  _msgMenuRow = null;
+}
+function msgMenuEnsure() {
+  if (_msgMenuEl) return _msgMenuEl;
+  var el = document.createElement("div");
+  el.id = "msgmenu";
+  el.className = "msgmenu";
+  el.innerHTML = '<button type="button" data-a="copy">复制这段</button>' +
+                 '<button type="button" data-a="del" class="danger">删掉这一条…</button>';
+  el.addEventListener("click", function (ev) {
+    var b = ev.target && ev.target.closest ? ev.target.closest("button[data-a]") : null;
+    if (!b) return;
+    var row = _msgMenuRow, a = b.getAttribute("data-a");
+    msgMenuClose();
+    if (!row) return;
+    if (a === "copy") {
+      var bub = row.querySelector(".bubble");
+      var s = bub ? String(bub.textContent || "").trim() : "";
+      if (!s) return;
+      copyTip("已复制这段");
+      try { if (window.__msgCopyText) window.__msgCopyText(s); } catch (e) {}
+    } else if (a === "del") {
+      openMsgDelete(row);
+    }
+  });
+  document.body.appendChild(el);
+  _msgMenuEl = el;
+  return el;
+}
+function openMsgMenu(row, anchor, atX, atY) {
+  if (!row) return;
+  var el = msgMenuEnsure();
+  _msgMenuRow = row;
+  el.classList.add("on");
+  var ar = (anchor && anchor.getBoundingClientRect) ? anchor.getBoundingClientRect() : row.getBoundingClientRect();
+  var mw = el.offsetWidth || 136, mh = el.offsetHeight || 72;
+  var vw = window.innerWidth || document.documentElement.clientWidth || 360;
+  var vh = window.innerHeight || document.documentElement.clientHeight || 640;
+  var left = (typeof atX === "number") ? atX : ar.left;
+  var top = (typeof atY === "number") ? atY + 2 : ar.bottom + 4;
+  left = Math.max(6, Math.min(vw - mw - 6, left));
+  if (top + mh > vh - 6) top = (typeof atY === "number") ? Math.max(6, atY - mh - 4) : Math.max(6, ar.top - mh - 4);
+  el.style.left = left + "px";
+  el.style.top = top + "px";
+}
+document.addEventListener("pointerdown", function (ev) {
+  if (_msgMenuEl && _msgMenuEl.classList.contains("on")) {
+    if (!(ev.target && ev.target.closest && ev.target.closest("#msgmenu"))) msgMenuClose();
+  }
+}, true);
+messagesEl.addEventListener("scroll", msgMenuClose, { passive: true });
+window.addEventListener("scroll", msgMenuClose, true);
+window.addEventListener("resize", msgMenuClose);
+// 桌面右键：消息上直接开同一张菜单（点在链接上时让系统菜单出来，方便复制链接）
+messagesEl.addEventListener("contextmenu", function (ev) {
+  var t = ev.target;
+  if (t && t.closest && t.closest("a")) return;
+  var row = t && t.closest ? t.closest(".msg[data-mid]") : null;
+  if (!row) return;
+  ev.preventDefault();
+  openMsgMenu(row, null, ev.clientX, ev.clientY);
+});
+
+var _msgDelMask = null, _msgDelBox = null, _msgDelRow = null;
+function msgDelClose() {
+  if (_msgDelMask && _msgDelMask.parentNode) _msgDelMask.parentNode.removeChild(_msgDelMask);
+  if (_msgDelBox && _msgDelBox.parentNode) _msgDelBox.parentNode.removeChild(_msgDelBox);
+  _msgDelMask = null; _msgDelBox = null; _msgDelRow = null;
+}
+function openMsgDelete(row) {
+  var mid = row && row.getAttribute ? row.getAttribute("data-mid") : "";
+  if (!mid) return;
+  msgDelClose();
+  msgMenuClose();
+  _msgDelRow = row;
+  var hasAudio = !!row.querySelector(".bubble-voice") || row.getAttribute("data-audio") === "1";
+  var mask = document.createElement("div");
+  mask.className = "cm-mask";
+  var box = document.createElement("div");
+  box.className = "cm-box";
+  box.innerHTML =
+    '<div class="cm-title">删掉这一条？</div>' +
+    '<div class="cm-body">删了它就不记得了，找不回来。' +
+      (hasAudio ? '这条的语音也会一起删掉，不只是列表里看不见。' : '') + '</div>' +
+    '<div class="cm-note" id="msgDelErr" style="color:#d9534f;min-height:1em"></div>' +
+    '<div class="cm-actions">' +
+      '<button class="ghost-btn" type="button" id="msgDelCancel">算了</button>' +
+      '<button class="cm-ok" type="button" id="msgDelOk">删掉这一条</button>' +
+    '</div>';
+  mask.addEventListener("click", msgDelClose);
+  box.querySelector("#msgDelCancel").addEventListener("click", msgDelClose);
+  box.querySelector("#msgDelOk").addEventListener("click", msgDelConfirm);
+  document.body.appendChild(mask);
+  document.body.appendChild(box);
+  _msgDelMask = mask; _msgDelBox = box;
+  try { box.querySelector("#msgDelOk").focus(); } catch (e) {}
+}
+function msgDelConfirm() {
+  var row = _msgDelRow, box = _msgDelBox;
+  if (!row || !box) return;
+  var ok = box.querySelector("#msgDelOk"), err = box.querySelector("#msgDelErr");
+  var mid = row.getAttribute("data-mid") || "";
+  if (!mid) return;
+  var sid = row.getAttribute("data-sess") || state.sessionId || "";
+  ok.disabled = true; ok.textContent = "正在删…"; err.textContent = "";
+  fetch("/api/memory/delete/confirm", {
+    method: "POST",
+    headers: reqHeaders(),
+    body: JSON.stringify({ session_id: sid, message_ids: [mid], hard: true })
+  }).then(function (r) {
+    return r.json().then(function (d) {
+      if (!r.ok) throw new Error((d && (d.detail || d.error)) || ("HTTP " + r.status));
+      return d;
+    });
+  }).then(function (d) {
+    if (!box || !box.parentNode) return;
+    // deleted 是"真删掉几条"；是 0 就别把眼前这条抹掉，库里其实还在
+    if (!d || !d.deleted) {
+      ok.disabled = false; ok.textContent = "删掉这一条";
+      err.textContent = "没删掉：库里已经找不到这条了，刷新一下看看。";
+      return;
+    }
+    // 一条回复可能分成几段画（data-seq = seq-段号），同一个 message id 的行全摘掉
+    var rows = messagesEl.querySelectorAll('.msg[data-mid]');
+    for (var i = 0; i < rows.length; i++) {
+      if (rows[i].getAttribute("data-mid") === mid) rows[i].remove();
+    }
+    // 顺手收掉空了的日子条（那天最后一条被删掉后，日子小条不该孤零零挂着）
+    var labs = messagesEl.querySelectorAll(".day-label[data-day]");
+    for (var k = 0; k < labs.length; k++) {
+      var dk = labs[k].getAttribute("data-day");
+      if (!messagesEl.querySelector('.msg[data-day="' + dk + '"]')) labs[k].remove();
+    }
+    msgDelClose();
+    copyTip("删掉了");
+    try { updateEmptyState(); trimPlayMeta(); } catch (e) {}
+  }).catch(function (e) {
+    if (!box || !box.parentNode) return;
+    ok.disabled = false; ok.textContent = "再试一次";
+    err.textContent = "没删成：" + (e.message || e);
+  });
+}
+document.addEventListener("keydown", function (ev) {
+  if (ev.key !== "Escape") return;
+  if (_msgDelBox) msgDelClose();
+  else msgMenuClose();
+});
 
 function linkify(text) {
     var frag = document.createDocumentFragment();
@@ -704,11 +903,18 @@ function linkify(text) {
     scrollBottom();
   }
 
-  function resolveAck(clientMsgId, seq) {
+  function resolveAck(clientMsgId, seq, messageId) {
     var el = document.querySelector('[data-temp="' + clientMsgId + '"]');
     if (!el) return;
     el.removeAttribute("data-temp");
     el.setAttribute("data-seq", seq);
+    // 2026-12-16：落库成功了才有 id——补上「⋯」入口，刚发出去的话也能删
+    if (messageId) {
+      el.setAttribute("data-mid", messageId);
+      el.setAttribute("data-sess", state.sessionId || "");
+      var bd = el.querySelector(".msg-body");
+      if (bd) attachMsgMore(el, bd);
+    }
     var st = el.querySelector(".msg-state");
     if (st) st.remove();
   }
@@ -804,10 +1010,12 @@ function linkify(text) {
   function handleWS(m) {
     switch (m.type) {
       case "ack":
-        resolveAck(m.client_msg_id, m.seq);
+        resolveAck(m.client_msg_id, m.seq, m.message_id);
         updateLastAcked(m.seq);
         break;
       case "message":
+        // 2026-12-16：WS 推来的消息字段叫 message_id，DOM 里统一用 data-mid 记；补个别名给「⋯」菜单用
+        if (m && !m.id && m.message_id) m.id = m.message_id;
         renderMessage(m);
         updateLastAcked(m.seq);
         setStatus("online");
@@ -900,9 +1108,9 @@ function linkify(text) {
   function sendViaHttp(msg) {
     api("/api/message", { method: "POST", headers: reqHeaders(), body: JSON.stringify(msg) })
       .then(function (data) {
-        resolveAck(data.ack.client_msg_id, data.ack.seq);
+        resolveAck(data.ack.client_msg_id, data.ack.seq, data.ack.message_id);
         updateLastAcked(data.ack.seq);
-        renderMessage({ seq: data.reply.seq, role: "assistant", content: data.reply.content, content_type: (data.reply.content_type || "text"), audio: (data.reply.audio || ""), audio_ms: (data.reply.audio_ms || 0), time: data.reply.time, source: data.reply.source || "", emotion: data.reply.emotion || "", emotion_intensity: data.reply.emotion_intensity || 0, bracket: data.reply.bracket || "" });
+        renderMessage({ id: data.reply.message_id || "", seq: data.reply.seq, role: "assistant", content: data.reply.content, content_type: (data.reply.content_type || "text"), audio: (data.reply.audio || ""), audio_ms: (data.reply.audio_ms || 0), time: data.reply.time, source: data.reply.source || "", emotion: data.reply.emotion || "", emotion_intensity: data.reply.emotion_intensity || 0, bracket: data.reply.bracket || "" });
         applyBracket(data.reply.seq, data.reply.bracket || "");
         updateLastAcked(data.reply.seq);
         if (data.system_warning) {
@@ -1336,6 +1544,18 @@ function linkify(text) {
   audioEl.setAttribute("playsinline", "");   // iOS 不加这个容易只出声不出画面/被拦
   audioEl.preload = "auto";
   var playingSeq = null;
+  var lastReplyEmotion = "calm";   // R3：TTS 播放时告诉外壳「哪种情绪在说话」
+
+  // R3 情绪说话：把「正在说 / 说完了 + 情绪」发给外层 shell（仅同源父窗）
+  function shellPostTalk(on, emotion) {
+    try {
+      if (window.parent && window.parent !== window) {
+        window.parent.postMessage({
+          shellTalk: { on: !!on, emotion: String(emotion || "calm") }
+        }, "*");
+      }
+    } catch (e) {}
+  }
 
   /* 手机浏览器（尤其 iOS Safari）有个规矩：音频必须在用户手势的同一个调用栈里启动，
      异步 fetch 之后再去 play() 会被拒。对策：第一次触摸/点击时先放一个 1 帧的静音，
@@ -1364,7 +1584,7 @@ function linkify(text) {
     // 让 audioEl 自己"出声"一次，之后异步 play 才被放行
     try {
       audioEl.src = "data:audio/wav;base64,UklGRiQAAABXQVZFZm10IBAAAAABAAEARKwAAIhYAQACABAAZGF0YQAAAAA=";
-      var pr = audioEl.play();
+      var pr = (window.DeskPetPan ? window.DeskPetPan.play(audioEl) : audioEl.play());
       if (pr && pr.catch) pr.catch(function () {});
     } catch (e) {}
   }
@@ -1783,10 +2003,12 @@ function linkify(text) {
   function speakBySystem(text, onend) {
     var finished = false;
     systemSpeaking = true;
+    shellPostTalk(true, lastReplyEmotion);
     function finish() {
       if (finished) return;
       finished = true;
       systemSpeaking = false;
+      shellPostTalk(false, lastReplyEmotion);
       if (onend) { try { onend(); } catch (e) {} }
     }
     try {
@@ -1913,7 +2135,8 @@ function linkify(text) {
     // 同一段话停过一半 → 接着念，不重新合成
     if (ttsPausedSeq === String(seq) && audioEl.src && audioEl.currentTime > 0.2
         && (ttsCache.get(ck) === audioEl.src)) {
-      audioEl.play().then(function () {
+      var prResume = (window.DeskPetPan ? window.DeskPetPan.play(audioEl) : audioEl.play());
+      if (prResume && prResume.then) prResume.then(function () {
         ttsPausedSeq = null;
         playingSeq = seq;
         updatePlayBtns();
@@ -1932,7 +2155,7 @@ function linkify(text) {
       audioEl.src = cached;
       audioEl.currentTime = 0;
       audioEl.onended = function () { playingSeq = null; ttsPausedSeq = null; updatePlayBtns(); };
-      var pc = audioEl.play();
+      var pc = (window.DeskPetPan ? window.DeskPetPan.play(audioEl) : audioEl.play());
       if (pc && pc.catch) pc.catch(function (err) { onPlayBlocked(seq, err, silent); });
       playingSeq = seq;
       updatePlayBtns();
@@ -1960,7 +2183,7 @@ function linkify(text) {
         cachePut(ck, url);
         audioEl.src = url;
         audioEl.onended = function () { playingSeq = null; ttsPausedSeq = null; updatePlayBtns(); };
-        var p = audioEl.play();
+        var p = (window.DeskPetPan ? window.DeskPetPan.play(audioEl) : audioEl.play());
         if (p && p.catch) p.catch(function (err) { onPlayBlocked(seq, err, silent); });
         playingSeq = seq;
         updatePlayBtns();
@@ -2789,11 +3012,24 @@ function linkify(text) {
   var callBtn = document.getElementById("callBtn");
   var CALL = { active: false, startedAt: 0, timer: 0, ctx: null, dest: null, audioSrc: null,
                mic: null, micSrc: null, rec: null, chunks: [], lastUrl: "", lastBlob: null, stopping: false,
-               prevSkin: null };
+               prevSkin: null, stateTimer: 0 };
 
   function callClock(ms) {
     var s = Math.max(0, Math.floor(ms / 1000));
     return String(Math.floor(s / 60)).padStart(2, "0") + ":" + String(s % 60).padStart(2, "0");
+  }
+  // 手机通话态：把「开始 / 心跳 / 挂断」告诉本地后端，电脑端 shell 只挂小胶囊，不弹窗、不切页
+  function callStatePost(action) {
+    try {
+      fetch("/api/call/state", {
+        method: "POST", headers: reqHeaders(),
+        body: JSON.stringify({ action: action, session_id: state.sessionId || "" })
+      }).catch(function () {});
+    } catch (e) {}
+  }
+  function callStateStop() {
+    if (CALL.stateTimer) { clearInterval(CALL.stateTimer); CALL.stateTimer = 0; }
+    callStatePost("end");
   }
   function callSetStatus(text) { if (callStatusEl) callStatusEl.textContent = text; }
   function callMarkRecording(on, text) {
@@ -2845,6 +3081,8 @@ function linkify(text) {
     if (!CALL.active || CALL.stopping) return;
     CALL.stopping = true;
     CALL.active = false;
+    if (CALL.stateTimer) { clearInterval(CALL.stateTimer); CALL.stateTimer = 0; }
+    callStatePost("end");
     CALL.endedMs = Date.now() - (CALL.startedAt || Date.now());
     if (CALL.timer) { clearInterval(CALL.timer); CALL.timer = 0; }
     // 2026-12-06 修「挂断闪系统头像」：进通话时会把皮肤强制切成 avatar
@@ -2877,6 +3115,9 @@ function linkify(text) {
     CALL.startedAt = Date.now();
     CALL.chunks = [];
     CALL.lastBlob = null;
+    callStatePost("start");
+    if (CALL.stateTimer) clearInterval(CALL.stateTimer);
+    CALL.stateTimer = setInterval(function () { if (CALL.active) callStatePost("heartbeat"); }, 5000);
     document.body.classList.add("call-active");
     if (callChrome) callChrome.hidden = false;
     // 头像：跟着当前选的形象走——用形象包就显示那个包的封面，没包才用系统头像
@@ -2921,13 +3162,21 @@ function linkify(text) {
     if (callTimerEl) callTimerEl.textContent = "00:00";
     try {
       var AC = window.AudioContext || window.webkitAudioContext;
-      if (!CALL.ctx && AC) {
-        CALL.ctx = new AC();
-        CALL.dest = CALL.ctx.createMediaStreamDestination();
-        if (typeof audioEl !== "undefined" && audioEl) {
-          CALL.audioSrc = CALL.ctx.createMediaElementSource(audioEl);
-          CALL.audioSrc.connect(CALL.ctx.destination);
-          CALL.audioSrc.connect(CALL.dest);
+      var _panGraph = (window.DeskPetPan && typeof audioEl !== "undefined" && audioEl)
+        ? window.DeskPetPan.apply(audioEl) : null;
+      if (!CALL.ctx) {
+        if (_panGraph) CALL.ctx = _panGraph.ctx;
+        else if (AC) CALL.ctx = new AC();
+        if (CALL.ctx) {
+          CALL.dest = CALL.ctx.createMediaStreamDestination();
+          if (_panGraph) {
+            CALL.audioSrc = _panGraph.source;
+            _panGraph.connect(CALL.dest);   // 录音拿未偏声的源，听感仍走声像节点
+          } else if (typeof audioEl !== "undefined" && audioEl) {
+            CALL.audioSrc = CALL.ctx.createMediaElementSource(audioEl);
+            CALL.audioSrc.connect(CALL.ctx.destination);
+            CALL.audioSrc.connect(CALL.dest);
+          }
         }
       }
       if (CALL.ctx && CALL.ctx.state === "suspended") await CALL.ctx.resume();
@@ -3128,6 +3377,8 @@ function linkify(text) {
     // 通话中直接退出机器人形态，也要把录音和麦克风收干净（不能留后台录音）
     if (typeof CALL !== "undefined" && CALL.active) {
       CALL.active = false;
+      if (CALL.stateTimer) { clearInterval(CALL.stateTimer); CALL.stateTimer = 0; }
+      callStatePost("end");
       if (CALL.timer) { clearInterval(CALL.timer); CALL.timer = 0; }
       if (callChrome) callChrome.hidden = true;
       document.body.classList.remove("call-active");
@@ -5554,9 +5805,18 @@ function linkify(text) {
 
   /* 2026-12-01 用户拍板：播放按钮下面那条进度条删掉，「播放」两个字留着，条不要了。 */
   // 2026-11-27：TTS 播放直接驱动机器人说话表情（不依赖免提麦克风）
-  audioEl.addEventListener("play", function () { if (window.robotTalkVisual) window.robotTalkVisual(true); });
-  audioEl.addEventListener("pause", function () { if (window.robotTalkVisual) window.robotTalkVisual(false); });
-  audioEl.addEventListener("ended", function () { if (window.robotTalkVisual) window.robotTalkVisual(false); });
+  audioEl.addEventListener("play", function () {
+    if (window.robotTalkVisual) window.robotTalkVisual(true);
+    shellPostTalk(true, lastReplyEmotion);
+  });
+  audioEl.addEventListener("pause", function () {
+    if (window.robotTalkVisual) window.robotTalkVisual(false);
+    shellPostTalk(false, lastReplyEmotion);
+  });
+  audioEl.addEventListener("ended", function () {
+    if (window.robotTalkVisual) window.robotTalkVisual(false);
+    shellPostTalk(false, lastReplyEmotion);
+  });
 
   /* 调试：只读地看一眼播放状态（排障用，不影响逻辑） */
   window.__ttsDebug = function () {
@@ -6306,6 +6566,7 @@ function linkify(text) {
     ['privDiaryBtn',  '/diary.html',  'deskpet-diary',  'width=900,height=940'],
     ['privGalaxyBtn', '/galaxy.html', 'deskpet-galaxy', 'width=1280,height=860'],
     ['privTimelineBtn', '/timeline.html', 'deskpet-timeline', 'width=980,height=900'],
+    ['openReportBtn', '/report.html', 'deskpet-report', 'width=960,height=980'],
   ];
   pairs.forEach(function (p) {
     const b = document.getElementById(p[0]);

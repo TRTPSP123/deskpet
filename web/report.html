@@ -1,0 +1,430 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>小桌 · 周报</title>
+<style>
+  :root{
+    --paper:#fffaf0; --paper-2:#f6edd9; --ink:#3c3227; --sub:#8b7a62;
+    --line:#dccdb0; --line-2:#eadfc8; --accent:#a56f34; --accent-soft:#f3e5cc;
+    --bg:#f1eadc;
+  }
+  *{box-sizing:border-box}
+  html,body{min-height:100%}
+  body{
+    margin:0; color:var(--ink);
+    background:
+      radial-gradient(1200px 600px at 12% -10%, rgba(255,255,255,.75), transparent 60%),
+      radial-gradient(900px 500px at 100% 110%, rgba(226,205,168,.45), transparent 62%),
+      var(--bg);
+    font:15px/1.7 -apple-system,"Segoe UI","Microsoft YaHei","PingFang SC",sans-serif;
+    -webkit-font-smoothing:antialiased;
+  }
+  .wrap{max-width:820px; margin:0 auto; padding:26px 20px 56px;}
+  .topbar{
+    display:flex; align-items:center; gap:12px; flex-wrap:wrap;
+    margin:4px 2px 20px;
+  }
+  .brand{display:flex; align-items:center; gap:9px; margin-right:auto;}
+  .brand .wax{
+    width:32px; height:32px; border-radius:50%; display:grid; place-items:center;
+    background:radial-gradient(circle at 35% 30%, #c55045, #8f322c);
+    color:#f7e6cf; font:700 12px/1 "KaiTi","STKaiti",serif; letter-spacing:1px;
+    box-shadow:0 2px 6px rgba(120,50,40,.28), inset 0 1px 2px rgba(255,255,255,.25);
+  }
+  .brand h1{font-size:17px; margin:0; font-weight:650; letter-spacing:.06em;}
+  .brand .sub{font-size:12px; color:var(--sub); margin-left:2px;}
+  .controls{display:flex; align-items:center; gap:8px; flex-wrap:wrap;}
+  .tabs{display:flex; background:rgba(255,250,240,.72); border:1px solid var(--line);
+        border-radius:999px; padding:3px; gap:2px;}
+  .tabs button{
+    border:0; background:transparent; color:var(--sub); cursor:pointer;
+    font:inherit; font-size:13px; padding:7px 13px; border-radius:999px;
+    transition:background .18s ease, color .18s ease;
+  }
+  .tabs button:hover{color:var(--accent);}
+  .tabs button.on{background:#fff; color:var(--accent); font-weight:600;
+        box-shadow:0 1px 4px rgba(120,90,40,.12);}
+  .navbtn{
+    width:32px; height:32px; border-radius:50%; border:1px solid var(--line);
+    background:rgba(255,250,240,.72); color:var(--accent); cursor:pointer;
+    font-size:19px; line-height:1; display:grid; place-items:center; padding:0 0 2px;
+    transition:background .18s ease, opacity .18s ease;
+  }
+  .navbtn:hover:not(:disabled){background:#fff;}
+  .navbtn:disabled{opacity:.32; cursor:default;}
+
+  .letter{
+    position:relative; background:var(--paper);
+    background-image:
+      linear-gradient(rgba(190,165,120,.055) 1px, transparent 1px);
+    background-size:100% 39px;
+    border:1px solid var(--line);
+    border-radius:8px;
+    box-shadow:0 22px 55px rgba(94,70,35,.14), 0 2px 0 rgba(255,255,255,.8) inset;
+    padding:42px 46px 34px;
+    min-height:420px;
+  }
+  .letter::before{
+    content:""; position:absolute; top:-10px; left:50%; width:118px; height:24px;
+    transform:translateX(-50%) rotate(-1.6deg);
+    background:repeating-linear-gradient(90deg, rgba(210,186,140,.62) 0 8px, rgba(230,210,172,.55) 8px 16px);
+    border-left:1px dashed rgba(160,130,80,.35); border-right:1px dashed rgba(160,130,80,.35);
+    box-shadow:0 1px 2px rgba(90,60,20,.1);
+  }
+  .letter-head{display:flex; align-items:flex-start; gap:16px; margin-bottom:24px;}
+  .letter-title{flex:1; min-width:0;}
+  .letter-title h2{
+    margin:0 0 6px; font:700 27px/1.35 "KaiTi","STKaiti","Songti SC","SimSun",serif;
+    letter-spacing:.03em; color:#3a2c1c;
+  }
+  .letter-title .range{font-size:12.5px; color:var(--sub); letter-spacing:.08em;}
+  .seal{
+    flex:0 0 auto; width:54px; height:54px; border-radius:50%;
+    border:1.5px solid rgba(165,111,52,.55); color:rgba(165,111,52,.82);
+    display:grid; place-items:center; text-align:center;
+    font:700 12px/1.25 "KaiTi","STKaiti",serif; letter-spacing:.12em;
+    transform:rotate(7deg); opacity:.86; margin-top:2px;
+  }
+  .salutation{
+    font:600 17px/2 "KaiTi","STKaiti","Songti SC","SimSun",serif;
+    margin:0 0 6px; letter-spacing:.04em;
+  }
+  .body-text{
+    font:17.5px/2.08 "KaiTi","STKaiti","Songti SC","SimSun",serif;
+    letter-spacing:.025em; color:#3d3225;
+  }
+  .body-text p{margin:0 0 15px; text-indent:2em; overflow-wrap:anywhere;}
+  .body-text p:last-child{margin-bottom:0;}
+
+  .stats{margin:24px 0 4px; padding-top:16px; border-top:1px dashed var(--line);}
+  .stats-cap{font-size:11.5px; color:var(--sub); letter-spacing:.18em; margin-bottom:10px;}
+  .stats-grid{
+    display:grid; grid-template-columns:repeat(auto-fit, minmax(106px, 1fr)); gap:8px;
+  }
+  .stat{
+    background:rgba(255,255,255,.46); border:1px solid var(--line-2);
+    border-radius:12px; padding:10px 11px 9px; min-width:0;
+  }
+  .stat .num{font:700 20px/1.2 "Georgia","Times New Roman",serif; color:var(--accent);}
+  .stat .num small{font:500 11px/1 "Microsoft YaHei",sans-serif; margin-left:3px; color:var(--sub);}
+  .stat .lab{font-size:11.5px; color:var(--sub); margin-top:3px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;}
+  .stat .hint{font-size:10.5px; color:#a08e74; margin-top:1px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;}
+
+  .sign{
+    margin-top:28px; text-align:right;
+    font:16px/1.85 "KaiTi","STKaiti","Songti SC","SimSun",serif; color:#4a3b28;
+  }
+  .sign .date{font-size:12.5px; color:var(--sub); margin-top:2px;}
+  .privacy{
+    margin-top:22px; padding-top:12px; border-top:1px solid var(--line-2);
+    font-size:11.5px; line-height:1.7; color:#a08e74;
+  }
+
+  .letter-loading, .letter-error{
+    padding:64px 0 52px; text-align:center; color:var(--sub); font-size:13.5px;
+  }
+  .letter-error button{
+    margin-top:12px; border:1px solid var(--line); background:#fff; color:var(--accent);
+    border-radius:999px; padding:7px 16px; font:inherit; font-size:12.5px; cursor:pointer;
+  }
+  .letter-loading .dots::after{content:""; animation:dots 1.4s steps(4,end) infinite;}
+  @keyframes dots{0%{content:""}25%{content:"."}50%{content:".."}75%{content:"..."}}
+  .letter.fade-in .letter-inner{animation:fadeUp .38s ease both;}
+  @keyframes fadeUp{from{opacity:0; transform:translateY(5px)}to{opacity:1; transform:none}}
+
+  .actions{
+    display:flex; align-items:center; gap:10px; flex-wrap:wrap;
+    margin:18px 4px 0;
+  }
+  .actions button{
+    border:1px solid var(--line); background:rgba(255,250,240,.8); color:#6c583d;
+    border-radius:999px; padding:8px 15px; font:inherit; font-size:12.5px; cursor:pointer;
+    transition:background .18s ease, border-color .18s ease, color .18s ease;
+  }
+  .actions button:hover{background:#fff; border-color:#c6ae83; color:var(--accent);}
+  .actions .toast{font-size:12px; color:var(--accent); opacity:0; transition:opacity .2s ease;}
+  .actions .toast.on{opacity:1;}
+  .actions .tip{margin-left:auto; font-size:11.5px; color:#a08e74;}
+
+  @media (max-width:620px){
+    .wrap{padding:16px 12px 40px;}
+    .brand .sub{display:none;}
+    .letter{padding:30px 22px 26px;}
+    .letter::before{width:88px;}
+    .letter-head{gap:10px;}
+    .letter-title h2{font-size:21px;}
+    .seal{width:44px; height:44px; font-size:10px;}
+    .body-text{font-size:16.5px; line-height:2;}
+    .stats-grid{grid-template-columns:repeat(2, minmax(0,1fr));}
+    .actions .tip{display:none;}
+  }
+  @media (prefers-reduced-motion:reduce){
+    .letter.fade-in .letter-inner{animation:none;}
+    .letter-loading .dots::after{animation:none; content:"...";}
+  }
+  @media print{
+    body{background:#fff;}
+    .wrap{max-width:none; padding:0;}
+    .topbar, .actions{display:none !important;}
+    .letter{border:0; box-shadow:none; padding:14mm 16mm; background:#fff; background-image:none;}
+    .letter::before{display:none;}
+    .stat{background:#fff;}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="topbar">
+    <div class="brand">
+      <span class="wax" aria-hidden="true">小桌</span>
+      <h1>周报</h1>
+      <span class="sub">用本地记录拼出来的周报 / 月报 / 年报</span>
+    </div>
+    <div class="controls">
+      <div class="tabs" role="tablist" aria-label="选择时间段">
+        <button type="button" data-period="week" role="tab">这七天</button>
+        <button type="button" data-period="month" role="tab">这个月</button>
+        <button type="button" data-period="year" role="tab">这一年</button>
+      </div>
+      <button type="button" class="navbtn" id="prevBtn" title="往前翻" aria-label="往前翻">‹</button>
+      <button type="button" class="navbtn" id="nextBtn" title="往后翻" aria-label="往后翻">›</button>
+    </div>
+  </div>
+
+  <article class="letter" id="reportCard" aria-live="polite">
+    <div class="letter-loading" id="loading"><span class="dots">正在整理这阵子的记录</span></div>
+  </article>
+
+  <div class="actions">
+    <button type="button" id="copyBtn">复制这份周报</button>
+    <button type="button" id="printBtn">打印 / 存成 PDF</button>
+    <span class="toast" id="toast" role="status"></span>
+    <span class="tip">只读本机记录 · 不联网 · 不摘录聊天原文</span>
+  </div>
+</div>
+
+<script>
+(function () {
+  var state = { period: 'week', offset: 0, data: null, loading: false, seq: 0 };
+  var card = document.getElementById('reportCard');
+  var prevBtn = document.getElementById('prevBtn');
+  var nextBtn = document.getElementById('nextBtn');
+  var copyBtn = document.getElementById('copyBtn');
+  var printBtn = document.getElementById('printBtn');
+  var toast = document.getElementById('toast');
+  var toastTimer = 0;
+
+  function el(tag, cls, text) {
+    var node = document.createElement(tag);
+    if (cls) node.className = cls;
+    if (text !== undefined && text !== null) node.textContent = String(text);
+    return node;
+  }
+
+  // 允许从外链带 ?period=year&offset=-1 进来
+  (function initFromQuery() {
+    try {
+      var q = new URLSearchParams(location.search || '');
+      var p = q.get('period');
+      if (p === 'week' || p === 'month' || p === 'year') state.period = p;
+      var o = parseInt(q.get('offset'), 10);
+      if (!isNaN(o) && o < 0) state.offset = Math.max(-200, o);
+    } catch (e) {}
+  })();
+
+  function syncControls() {
+    document.querySelectorAll('.tabs button').forEach(function (b) {
+      var on = b.getAttribute('data-period') === state.period;
+      b.classList.toggle('on', on);
+      b.setAttribute('aria-selected', on ? 'true' : 'false');
+    });
+    prevBtn.disabled = false;
+    nextBtn.disabled = !(state.data && state.data.can_next);
+    copyBtn.disabled = !(state.data && state.data.copy_text);
+  }
+
+  function showLoading() {
+    card.classList.remove('fade-in');
+    card.innerHTML = '';
+    var d = el('div', 'letter-loading');
+    var s = el('span', 'dots', '正在整理这阵子的记录');
+    d.appendChild(s);
+    card.appendChild(d);
+  }
+
+  function showError(msg) {
+    card.classList.remove('fade-in');
+    card.innerHTML = '';
+    var d = el('div', 'letter-error');
+    d.appendChild(el('div', '', msg || '这份周报暂时没生成出来。'));
+    var retry = el('button', '', '再试一次');
+    retry.type = 'button';
+    retry.onclick = function () { fetchReport(); };
+    d.appendChild(retry);
+    card.appendChild(d);
+  }
+
+  function render(data) {
+    card.classList.remove('fade-in');
+    card.innerHTML = '';
+    var inner = el('div', 'letter-inner');
+
+    var head = el('div', 'letter-head');
+    var titleBox = el('div', 'letter-title');
+    titleBox.appendChild(el('h2', '', '周报'));
+    titleBox.appendChild(el('div', 'range', data.label || ''));
+    head.appendChild(titleBox);
+    head.appendChild(el('div', 'seal', '小桌'));
+    inner.appendChild(head);
+
+    var body = el('div', 'body-text');
+    (data.paragraphs || []).forEach(function (p) {
+      if (p) body.appendChild(el('p', '', p));
+    });
+    inner.appendChild(body);
+
+    var stats = data.stats || [];
+    if (stats.length) {
+      var box = el('div', 'stats');
+      box.appendChild(el('div', 'stats-cap', '附 · 这段时间的小数字'));
+      var grid = el('div', 'stats-grid');
+      stats.forEach(function (s) {
+        var item = el('div', 'stat');
+        var num = el('div', 'num', s.value);
+        if (s.unit) {
+          var small = el('small', '', s.unit);
+          num.appendChild(small);
+        }
+        item.appendChild(num);
+        item.appendChild(el('div', 'lab', s.label || ''));
+        if (s.hint) item.appendChild(el('div', 'hint', s.hint));
+        grid.appendChild(item);
+      });
+      box.appendChild(grid);
+      inner.appendChild(box);
+    }
+
+    var sign = el('div', 'sign');
+    sign.appendChild(el('div', '', data.signature || '—— 小桌'));
+    sign.appendChild(el('div', 'date', data.written_on || ''));
+    inner.appendChild(sign);
+
+    if (data.privacy_note) inner.appendChild(el('div', 'privacy', data.privacy_note));
+
+    card.appendChild(inner);
+    // 触发一次淡入
+    void card.offsetWidth;
+    card.classList.add('fade-in');
+  }
+
+  function fetchReport() {
+    var seq = ++state.seq;
+    state.loading = true;
+    showLoading();
+    syncControls();
+    var url = '/api/pet/report?period=' + encodeURIComponent(state.period) +
+              '&offset=' + encodeURIComponent(String(state.offset));
+    fetch(url, { cache: 'no-store' })
+      .then(function (r) { return r.json(); })
+      .then(function (d) {
+        if (seq !== state.seq) return;
+        state.loading = false;
+        if (!d || !d.ok) {
+          state.data = null;
+          showError('这份周报暂时没生成出来（' + ((d && d.error) || '未知原因') + '）。');
+          syncControls();
+          return;
+        }
+        state.data = d;
+        render(d);
+        syncControls();
+      })
+      .catch(function (err) {
+        if (seq !== state.seq) return;
+        state.loading = false;
+        state.data = null;
+        showError('读不到本地记录，等会儿再试一次。');
+        syncControls();
+      });
+  }
+
+  document.querySelectorAll('.tabs button').forEach(function (b) {
+    b.onclick = function () {
+      var p = b.getAttribute('data-period');
+      if (!p || p === state.period) return;
+      state.period = p;
+      state.offset = 0;
+      fetchReport();
+    };
+  });
+
+  prevBtn.onclick = function () {
+    if (state.loading) return;
+    if (state.offset <= -200) return;
+    state.offset -= 1;
+    fetchReport();
+  };
+  nextBtn.onclick = function () {
+    if (state.loading || state.offset >= 0) return;
+    state.offset += 1;
+    fetchReport();
+  };
+
+  function showToast(text) {
+    if (!toast) return;
+    toast.textContent = text;
+    toast.classList.add('on');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(function () { toast.classList.remove('on'); }, 2000);
+  }
+
+  function fallbackCopy(text) {
+    try {
+      var ta = document.createElement('textarea');
+      ta.value = text;
+      ta.setAttribute('readonly', '');
+      ta.style.position = 'fixed';
+      ta.style.left = '-9999px';
+      document.body.appendChild(ta);
+      ta.select();
+      var ok = document.execCommand('copy');
+      document.body.removeChild(ta);
+      return ok;
+    } catch (e) { return false; }
+  }
+
+  copyBtn.onclick = function () {
+    var text = state.data && state.data.copy_text;
+    if (!text) return;
+    function done(ok) {
+      showToast(ok ? '已复制，可以贴到别处了' : '复制没成功，可以手动选中正文复制');
+    }
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(function () { done(true); }, function () {
+        done(fallbackCopy(text));
+      });
+    } else {
+      done(fallbackCopy(text));
+    }
+  };
+
+  printBtn.onclick = function () { try { window.print(); } catch (e) {} };
+
+  window.__report = {
+    state: state,
+    reload: fetchReport,
+    setPeriod: function (p, off) {
+      if (p === 'week' || p === 'month' || p === 'year') state.period = p;
+      state.offset = Math.max(-200, Math.min(0, parseInt(off || 0, 10) || 0));
+      fetchReport();
+    }
+  };
+
+  syncControls();
+  fetchReport();
+})();
+</script>
+</body>
+</html>

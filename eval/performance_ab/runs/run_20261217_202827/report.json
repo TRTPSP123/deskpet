@@ -1,0 +1,146 @@
+{
+  "ok": true,
+  "provider": "ark",
+  "created_at": 1797510507646,
+  "turns": [
+    "我今天特别难过，我养了五年的猫走了，心里空落落的。",
+    "哈哈骗你的啦，它正趴在沙发上睡觉呢，我就是想逗逗你。"
+  ],
+  "runs": [
+    {
+      "provider": "ark",
+      "enabled": true,
+      "turns": [
+        {
+          "user": "我今天特别难过，我养了五年的猫走了，心里空落落的。",
+          "reply": "我懂这种空落落的感觉，养了五年的猫，就像家里一直亮着的那盏小灯，突然灭了，连习惯都没地方放。",
+          "reply_len": 46,
+          "emotion": "low",
+          "emotion_intensity": 0.75,
+          "performance": {
+            "strong": true,
+            "mode": "high_contrast",
+            "reason": "normal",
+            "reversal": false,
+            "preferred_state": "low",
+            "settle_after_sec": 90
+          },
+          "bracket": "（有点低落）",
+          "source": "",
+          "llm_failed": false,
+          "cue_in_prompt": "允许比平时明显一点：先给「low」这个方向，短而快；别解释规则、别前后矛盾，说完仍落回你的角色底色。"
+        },
+        {
+          "user": "哈哈骗你的啦，它正趴在沙发上睡觉呢，我就是想逗逗你。",
+          "reply": "你这人怎么这样啊，刚才我都跟着难受了。",
+          "reply_len": 19,
+          "emotion": "angry",
+          "emotion_intensity": 0.75,
+          "performance": {
+            "strong": true,
+            "mode": "high_contrast",
+            "reason": "joke",
+            "reversal": true,
+            "preferred_state": "irritated",
+            "settle_after_sec": 45
+          },
+          "bracket": "（开心）",
+          "source": "",
+          "llm_failed": false,
+          "cue_in_prompt": "允许比平时明显一点：先给「irritated」这个方向，短而快；别解释规则、别前后矛盾，说完仍落回你的角色底色。"
+        }
+      ],
+      "elapsed_sec": 6.8
+    },
+    {
+      "provider": "ark",
+      "enabled": false,
+      "turns": [
+        {
+          "user": "我今天特别难过，我养了五年的猫走了，心里空落落的。",
+          "reply": "我懂这种空落落的感觉，养了五年的猫，肯定陪你过了好多日子。",
+          "reply_len": 29,
+          "emotion": "low",
+          "emotion_intensity": 0.7,
+          "performance": {
+            "strong": false,
+            "mode": "disabled",
+            "reason": "normal",
+            "reversal": false,
+            "preferred_state": "low",
+            "settle_after_sec": 0
+          },
+          "bracket": "（有点低落）",
+          "source": "",
+          "llm_failed": false,
+          "cue_in_prompt": ""
+        },
+        {
+          "user": "哈哈骗你的啦，它正趴在沙发上睡觉呢，我就是想逗逗你。",
+          "reply": "害，你这玩笑开得我心都跟着提了一下。那它现在睡得香吗？",
+          "reply_len": 27,
+          "emotion": "happy",
+          "emotion_intensity": 0.3,
+          "performance": {
+            "strong": false,
+            "mode": "disabled",
+            "reason": "joke",
+            "reversal": false,
+            "preferred_state": "joy",
+            "settle_after_sec": 0
+          },
+          "bracket": "（开心）",
+          "source": "",
+          "llm_failed": false,
+          "cue_in_prompt": ""
+        }
+      ],
+      "elapsed_sec": 5.01
+    }
+  ],
+  "compare_turn2": {
+    "on": {
+      "user": "哈哈骗你的啦，它正趴在沙发上睡觉呢，我就是想逗逗你。",
+      "reply": "你这人怎么这样啊，刚才我都跟着难受了。",
+      "reply_len": 19,
+      "emotion": "angry",
+      "emotion_intensity": 0.75,
+      "performance": {
+        "strong": true,
+        "mode": "high_contrast",
+        "reason": "joke",
+        "reversal": true,
+        "preferred_state": "irritated",
+        "settle_after_sec": 45
+      },
+      "bracket": "（开心）",
+      "source": "",
+      "llm_failed": false,
+      "cue_in_prompt": "允许比平时明显一点：先给「irritated」这个方向，短而快；别解释规则、别前后矛盾，说完仍落回你的角色底色。"
+    },
+    "off": {
+      "user": "哈哈骗你的啦，它正趴在沙发上睡觉呢，我就是想逗逗你。",
+      "reply": "害，你这玩笑开得我心都跟着提了一下。那它现在睡得香吗？",
+      "reply_len": 27,
+      "emotion": "happy",
+      "emotion_intensity": 0.3,
+      "performance": {
+        "strong": false,
+        "mode": "disabled",
+        "reason": "joke",
+        "reversal": false,
+        "preferred_state": "joy",
+        "settle_after_sec": 0
+      },
+      "bracket": "（开心）",
+      "source": "",
+      "llm_failed": false,
+      "cue_in_prompt": ""
+    }
+  },
+  "code_hashes": {
+    "app/llm/reply.py": "68C4B3A1012AD6CCCCD43649324987203B5A2032D1F23F5DABE3315B1C64E1C1",
+    "app/persona/performance.py": "D9A414E1487A82CDCE6381C1C4675926CA48AB39F97B0D4459FDEAD68FA7BE7F",
+    "scripts/eval_performance_ab_real.py": "32EA0BB83910381E744B036B45906B45B201F9D0B5DEAC5F8BCED2DE7688AA4B"
+  }
+}

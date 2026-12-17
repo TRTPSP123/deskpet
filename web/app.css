@@ -1128,3 +1128,17 @@ body { max-width: none; width: 100%; margin: 0; height: 100dvh; }
 .pref-path-label{flex:none;width:76px;color:#8a8372;text-align:right}
 .pref-path-value{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:#4a4436;background:#faf7ee;border:1px solid #ece4d2;border-radius:6px;padding:4px 7px;font-family:ui-monospace,Consolas,monospace;font-size:11px}
 .pref-path-badge{flex:none;font-size:10px;padding:1px 6px;border-radius:999px;background:#f7e3dc;color:#a2523f;border:1px solid #efcfc4}
+
+/* ── 消息「⋯」菜单 + 删掉这一条（2026-12-16 删除权收尾）── */
+.msg-act{display:flex;justify-content:flex-start;margin-top:1px;opacity:.45;transition:opacity .15s ease}
+.msg.user .msg-act{justify-content:flex-end}
+.msg:hover .msg-act,.msg:focus-within .msg-act{opacity:1}
+.msg-more{border:0;background:transparent;color:var(--muted);font-size:15px;line-height:1;padding:0 8px 2px;border-radius:10px;cursor:pointer;font-family:inherit}
+.msg-more:hover{background:rgba(124,58,237,.10);color:var(--purple)}
+@media (hover:none){.msg-act{opacity:.7}}
+.msgmenu{position:fixed;z-index:230;display:none;min-width:126px;padding:5px;background:#fff;border:1px solid var(--border);border-radius:10px;box-shadow:0 10px 30px rgba(40,30,70,.22);font-family:inherit}
+.msgmenu.on{display:flex;flex-direction:column}
+.msgmenu button{border:0;background:transparent;font:inherit;font-size:13.5px;color:var(--text);text-align:left;padding:8px 12px;border-radius:7px;cursor:pointer;white-space:nowrap}
+.msgmenu button:hover{background:#f4f1fb}
+.msgmenu button.danger{color:#c0392b}
+.msgmenu button.danger:hover{background:#fbeeee}

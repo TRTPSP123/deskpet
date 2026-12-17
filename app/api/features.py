@@ -1,6 +1,9 @@
 """额外功能开关接口。对应文档 20.9：闸门总表，改完即时生效。"""
 from __future__ import annotations
 
+import json
+import math
+import threading
 import time
 
 from fastapi import APIRouter
@@ -11,15 +14,118 @@ from .. import db
 router = APIRouter()
 
 FOCUS_KEY = "ui.focus_until"
+SESSION_KEY = "ui.focus_session"     # 专注陪伴（番茄钟）那一段，JSON；与手动别打扰分开存
+
+# 手机「通话态」：只在本进程记一个轻量会话状态（不落库、不保存录音）
+# 手机网页开始通话 → start + 每 5 秒 heartbeat；电脑端 shell 轮询这个状态，
+# 不弹窗、不切页，只挂一个「手机通话中」小胶囊，让桌宠照常按情绪动作回应。
+_CALL_LOCK = threading.Lock()
+_CALL = {"active": False, "started_at": 0, "last_seen": 0, "session_id": ""}
+_CALL_TIMEOUT_MS = 15000
+
+
+def _call_snapshot(now_ms: int | None = None) -> dict:
+    now = int(now_ms if now_ms is not None else time.time() * 1000)
+    with _CALL_LOCK:
+        if _CALL["active"] and now - int(_CALL["last_seen"] or 0) > _CALL_TIMEOUT_MS:
+            _CALL["active"] = False
+        active = bool(_CALL["active"])
+        started = int(_CALL["started_at"] or 0) if active else 0
+        return {
+            "ok": True,
+            "active": active,
+            "started_at": started,
+            "elapsed_ms": max(0, now - started) if active else 0,
+            "session_id": str(_CALL["session_id"] or "") if active else "",
+        }
+
+
+def _load_session() -> dict:
+    try:
+        from .. import settings_store
+        raw = settings_store.get(SESSION_KEY, "") or ""
+        if not raw:
+            return {}
+        d = json.loads(raw) if isinstance(raw, str) else dict(raw)
+        return d if isinstance(d, dict) else {}
+    except Exception:
+        return {}
+
+
+def _save_session(d: dict) -> None:
+    try:
+        from .. import settings_store
+        settings_store.set(SESSION_KEY, json.dumps(d, ensure_ascii=False))
+    except Exception:
+        pass
+
+
+def focus_session_status() -> dict:
+    """专注陪伴状态。到点时只置一次 done_pending，等界面 ack 后才关（防重复提醒/防丢提醒）。"""
+    now = int(time.time() * 1000)
+    s = _load_session()
+    if not s or s.get("closed"):
+        return {"on": False, "minutes": int(s.get("minutes") or 0) if s else 0,
+                "until": 0, "left_sec": 0, "left_min": 0, "done_pending": False}
+    until = int(s.get("until") or 0)
+    if now < until:
+        left = max(0, int(math.ceil((until - now) / 1000.0)))
+        return {"on": True, "minutes": int(s.get("minutes") or 0), "until": until,
+                "left_sec": left, "left_min": int(math.ceil(left / 60.0)), "done_pending": False}
+    # 到点：标一次 done_pending + 落一条本地记录
+    if not s.get("done_pending"):
+        s["done_pending"] = True
+        _save_session(s)
+        _log_focus_done(s, now)
+    return {"on": False, "minutes": int(s.get("minutes") or 0), "until": until,
+            "left_sec": 0, "left_min": 0, "done_pending": True}
+
+
+def _log_focus_done(s: dict, now_ms: int) -> None:
+    """一次完整走完的专注，追加一行到 data/focus_log.jsonl（只记时间与时长，别的什么都不记）。"""
+    try:
+        import datetime
+        from ..config import config
+        p = config.data_dir / "focus_log.jsonl"
+        rec = {
+            "minutes": int(s.get("minutes") or 0),
+            "started_at": int(s.get("started_at") or 0),
+            "finished_at": int(now_ms),
+            "at": datetime.datetime.now().strftime("%Y-%m-%d %H:%M:%S"),
+        }
+        with open(p, "a", encoding="utf-8") as f:
+            f.write(json.dumps(rec, ensure_ascii=False) + "\n")
+    except Exception:
+        pass
 
 
 def focus_until() -> int:
-    """专注/别打扰的截止时间（ms）。0 表示没开。"""
+    """专注/别打扰的截止时间（ms）。0 表示没开。手动「别打扰」与专注陪伴取较晚的那个。"""
+    now = int(time.time() * 1000)
+    manual = 0
     try:
         from .. import settings_store
-        return int(float(settings_store.get(FOCUS_KEY, "0") or 0))
+        manual = int(float(settings_store.get(FOCUS_KEY, "0") or 0))
     except Exception:
-        return 0
+        manual = 0
+    sess = 0
+    try:
+        st = focus_session_status()
+        if st.get("on"):
+            sess = int(st.get("until") or 0)
+    except Exception:
+        sess = 0
+    best = max(manual, sess)
+    return best if best > now else best
+
+
+def manual_focus_on() -> bool:
+    """只管手动「别打扰」那一项（在场状态机要区分"你自己按的"与"全屏自动"）。"""
+    try:
+        from .. import settings_store
+        return int(float(settings_store.get(FOCUS_KEY, "0") or 0)) > int(time.time() * 1000)
+    except Exception:
+        return False
 
 
 class FocusIn(BaseModel):
@@ -105,6 +211,15 @@ def pet_action() -> dict:
     """
     # 安静优先：手动「别打扰」/ 全屏自动，都直接盖掉随机小动作，
     # 让用户一眼看出"它不是没反应，是刻意不出声"
+    # 专注陪伴优先于"别打扰"：这是用户主动点「陪我专注 N 分钟」开的，状态栏要说清楚是在陪你专注
+    try:
+        _sess = focus_session_status()
+        if _sess.get("on"):
+            return {"id": "focus", "name": "陪你专注中",
+                    "why": "还剩 %d 分钟" % int(_sess.get("left_min") or 0),
+                    "asset": "", "emotion": "calm", "temp_emotion": {}, "state": "idle"}
+    except Exception:
+        pass
     try:
         from .. import settings_store as _ss
         quiet_why = ""
@@ -179,6 +294,165 @@ def pet_emotion(req: dict | None = None) -> dict:
         raise HTTPException(status_code=400, detail=str(e))
     return {"ok": True, **st}
 
+
+
+class FocusSessionIn(BaseModel):
+    minutes: int = 25        # 0 = 取消这次专注
+
+
+@router.get("/api/focus/session")
+def get_focus_session() -> dict:
+    """专注陪伴（番茄钟）：25/45/60 分钟。期间沿用「别打扰」闸门（不主动开口），到点提醒一次。"""
+    return focus_session_status()
+
+
+@router.post("/api/focus/session")
+def set_focus_session(req: FocusSessionIn) -> dict:
+    minutes = max(0, min(180, int(req.minutes or 0)))
+    now = int(time.time() * 1000)
+    if minutes <= 0:
+        s = _load_session()
+        if s:
+            s["closed"] = True
+            s["done_pending"] = False
+            _save_session(s)
+        return {"ok": True, **focus_session_status()}
+    s = {"minutes": minutes, "started_at": now, "until": now + minutes * 60000,
+         "done_pending": False, "closed": False}
+    _save_session(s)
+    return {"ok": True, **focus_session_status()}
+
+
+@router.post("/api/focus/session/ack")
+def ack_focus_session() -> dict:
+    """界面已经提醒过"到点了起来走走"：关掉 done_pending，别再响第二遍。"""
+    s = _load_session()
+    if s:
+        s["done_pending"] = False
+        s["closed"] = True
+        _save_session(s)
+    return {"ok": True}
+
+
+@router.get("/api/presence/state")
+def get_presence_state() -> dict:
+    """在场状态机（2.1.23）：active/idle/away/back/focus/quiet/sleep。
+
+    只读系统空闲时间 + 已有闸门，不读屏幕、不读内容、不落库。界面 15 秒轮询一次。
+    """
+    from ..tasks import presence_state as _ps
+    try:
+        return _ps.snapshot()
+    except Exception as exc:  # 状态机坏了就当"人在"——绝不能因此把桌宠变哑/变睡
+        return {"state": "active", "label": "你在，它醒着", "greet": False,
+                "since_sec": 0, "idle_sec": None, "fullscreen": False,
+                "manual_quiet": False, "error": type(exc).__name__}
+
+
+@router.get("/api/pet/occasion")
+def pet_occasion() -> dict:
+    """今天是什么日子（离线日历：阳历固定节日 / 用户生日；查不到返回空）。只读，不写库。"""
+    from ..core import calendar as _cal
+    try:
+        o = _cal.of()
+        return {"ok": True, "occasion": o or {}}
+    except Exception as exc:
+        return {"ok": False, "occasion": {}, "error": type(exc).__name__}
+
+
+@router.get("/api/pet/daily-note")
+def pet_daily_note(day: str = "") -> dict:
+    """J8 今日小签：每天一张本地小纸条（一句它写的话 + 一个只读小问题）。
+
+    纯本地确定性选句，不调模型、不联网、不写库；只在用户点开时由界面读取。
+    day 可选 YYYY-MM-DD（缺省为东八区今天），方便自检与回看。
+    """
+    from ..core import daily_note as _dn
+    try:
+        return _dn.daily_note(day)
+    except Exception as exc:
+        return {"ok": False, "error": type(exc).__name__}
+
+
+@router.get("/api/pet/report")
+def pet_report(period: str = "week", offset: int = 0) -> dict:
+    """I-6 周报：用本地记录拼出周/月/年的小结（只读、不调模型、不联网）。"""
+    from ..core import report as _report
+    try:
+        return _report.build_report(period, offset)
+    except Exception as exc:
+        return {"ok": False, "error": type(exc).__name__}
+
+
+class CallStateIn(BaseModel):
+    action: str = ""
+    session_id: str = ""
+
+
+@router.get("/api/call/state")
+def get_call_state() -> dict:
+    """电脑端/手机端查询当前是否在「手机通话态」（只在内存里，不落库）。"""
+    return _call_snapshot()
+
+
+@router.post("/api/call/state")
+def set_call_state(req: CallStateIn) -> dict:
+    """手机网页通话开始/心跳/挂断时上报；start 幂等，heartbeat 续命，end 结束。"""
+    action = (req.action or "").strip().lower()
+    now = int(time.time() * 1000)
+    with _CALL_LOCK:
+        if action == "start":
+            if not _CALL["active"]:
+                _CALL["started_at"] = now
+            _CALL["active"] = True
+            _CALL["last_seen"] = now
+            if req.session_id:
+                _CALL["session_id"] = str(req.session_id)[:80]
+        elif action == "heartbeat":
+            if _CALL["active"]:
+                _CALL["last_seen"] = now
+                if req.session_id:
+                    _CALL["session_id"] = str(req.session_id)[:80]
+        elif action == "end":
+            _CALL["active"] = False
+            _CALL["last_seen"] = now
+            _CALL["started_at"] = 0
+            _CALL["session_id"] = ""
+        else:
+            return {"ok": False, "error": "action must be start|heartbeat|end"}
+    return _call_snapshot(now)
+
+
+@router.get("/api/music/now")
+async def music_now() -> dict:
+    """J4 听歌陪伴：只读本机 Windows 媒体会话（歌名/歌手/是否播放），不保存、不联网。
+
+    没有媒体会话 / winrt 不可用时返回空状态，界面安静隐藏胶囊。
+    """
+    from ..core import music_listen
+    try:
+        return await music_listen.read_now()
+    except Exception as exc:
+        return {"ok": False, "supported": False, "has_session": False, "playing": False,
+                "status": "none", "title": "", "artist": "", "app": "", "error": type(exc).__name__}
+
+
+class InteractionIn(BaseModel):
+    kind: str = ""
+    n: int = 1
+
+
+@router.post("/api/pet/interaction")
+def pet_interaction(req: InteractionIn) -> dict:
+    """J3 互动记账：摸头/戳/点脚/拎起/甩出先记着，下次聊天顺口带一句。
+
+    只记动作类型和次数，30 分钟过期；不读屏、不记按键内容、不上传。
+    """
+    from ..core import interaction_notes as _inotes
+    try:
+        return _inotes.record(req.kind, req.n)
+    except Exception as exc:
+        return {"ok": False, "error": type(exc).__name__}
 
 
 @router.post("/api/debug/log")

@@ -97,6 +97,13 @@ def process_user_message(session_id: str, message_id: str, content: str) -> None
         pinned = is_pinned(content)
         sal = 1.0 if pinned else emotion_mod.salience(content)
 
+        # 记忆 3.0 标注器（K228）：异步合并标注；与规则抽取并行，失败不影响规则路径。
+        try:
+            from . import annotator_runner
+            annotator_runner.schedule(session_id, message_id, content)
+        except Exception as _exc:  # noqa: BLE001
+            _log_exc('pipeline.annotator_schedule', _exc)
+
         # source_seq 留痕用，取不到就 0（画像/调教共用一次查询）
         seq_row = db.get_conn().execute(
             "SELECT seq FROM messages WHERE id=?", (message_id,)

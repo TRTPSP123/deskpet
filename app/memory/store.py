@@ -43,16 +43,19 @@ _audio_cols_ready = False
 
 
 def _ensure_audio_cols(conn) -> None:
-    """语音消息要挂音频文件（2026-12-01）：给老库补两列，只补一次。"""
-    global _audio_cols_ready
-    if _audio_cols_ready:
+    """语音消息要挂音频文件（2026-12-01）：给老库补两列。
+
+    不能只靠进程级 once 标记：设置里“切换数据目录”会 close_conn 后打开另一座库
+    （测试也会切临时库），新库同样可能缺列。这里按连接内实际列集合判断，幂等且很轻。
+    """
+    cols = {r[1] for r in conn.execute("PRAGMA table_info(messages)").fetchall()}
+    if {"audio", "audio_ms", "speaker", "bracket"}.issubset(cols):
         return
     for col in ("audio TEXT", "audio_ms INTEGER", "speaker TEXT", "bracket TEXT DEFAULT ''"):
         try:
             conn.execute("ALTER TABLE messages ADD COLUMN " + col)
         except Exception:
             pass
-    _audio_cols_ready = True
 
 
 def save_message(

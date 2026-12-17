@@ -155,16 +155,21 @@ def extract_episode(
     tag = tag_of(content)
     try:
         from . import ladder as _ladder
+        from ..core import due_date as _due
         import json as _json
-        _facets = _json.dumps(_ladder.facets_of(content), ensure_ascii=False)
+        _fd = _ladder.facets_of(content)
+        _due_day = _due.due_day_of(content, now)
+        if _due_day:
+            _fd["due"] = _due_day
+        _facets = _json.dumps(_fd, ensure_ascii=False)
     except Exception:
         _facets = ""
     with db._lock:
         conn.execute(
             "INSERT INTO episodes(id, session_id, who, when_time, what, source_ids, salience, "
-            "tag, created_at, facets) VALUES(?,?,?,?,?,?,?,?,?,?)",
+            "tag, created_at, facets, confidence) VALUES(?,?,?,?,?,?,?,?,?,?,?)",
             (ep_id, session_id, who, now, content, message_id,
-             1.0 if pinned else salience_val, tag, now, _facets),
+             1.0 if pinned else salience_val, tag, now, _facets, 0.9),
         )
         # #27 关键词索引：写一条事件就同步进 FTS（触发器做不到逐字空格）
         try:

@@ -242,8 +242,9 @@ def send_message(req: MessageIn) -> dict:
             "audio_ms": voice_ms,
             "time": asst_msg["time"],
             "source": source,
-            "emotion": _current_emotion(req.session_id),
-            "emotion_intensity": _current_intensity(req.session_id),
+            "emotion": str(result.get("emotion") or _current_emotion(req.session_id)),
+            "emotion_intensity": float(result.get("emotion_intensity") or _current_intensity(req.session_id)),
+            "performance": result.get("performance"),
             "bracket": bracket,
         },
     }

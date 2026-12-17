@@ -24,6 +24,8 @@ PROACTIVE_TEMPLATES = {
     "daily_time_morning": "早上好呀，今天有什么安排吗？",
     "daily_time_evening": "晚上好，今天过得怎么样？",
     "anniversary": "今天是{when}你说「{what}」的日子，我记着呢。",
+    # I-7 事件到期提醒：事件里认出了明天的日子，前一天提一句（不追加叮嘱、不制造压力）
+    "event_due": "你之前说「{what}」，明天就是了。我替你记着呢。",
     # 不追问（2026-11-21）：问"后来呢？"是在催他交代，改成陈述——说一句我记得，就够
     "contextual_followup": "上次你说「{what}」，我一直记着。",
     "interval": "我在呢，你忙你的。",
@@ -328,6 +330,51 @@ def _due_anniversary(sid: str, now: datetime.datetime) -> dict | None:
     return {"what": what[:18], "when": when, "day": label, "tag": rows["tag"]}
 
 
+def _due_event(sid: str, now: datetime.datetime) -> dict | None:
+    """I-7：找一条「明天到期」的事件。
+
+    日期优先读 extract_episode 存进 facets["due"] 的值；老数据没有 facets.due 时，
+    用这句话说出来的那天（when_time）当基准再认一次（明天/后天/12月20日…）。
+    只认将来的日子，只取最显著的一条；认不出就返回 None，不猜。
+    """
+    from ..core import due_date as _due
+    tomorrow = (now.date() + datetime.timedelta(days=1)).isoformat()
+    conn = db.get_conn()
+    try:
+        rows = conn.execute(
+            "SELECT id, what, when_time, salience, facets FROM episodes "
+            "WHERE status='active' AND TRIM(COALESCE(what,''))!='' "
+            "ORDER BY salience DESC, when_time DESC LIMIT 300"
+        ).fetchall()
+    except Exception:
+        return None
+    import json as _json
+    for r in rows:
+        what = (r["what"] or "").strip()
+        if not what:
+            continue
+        due = ""
+        raw = r["facets"] or ""
+        if raw:
+            try:
+                f = _json.loads(raw)
+                if isinstance(f, dict):
+                    due = str(f.get("due") or "")
+            except Exception:
+                due = ""
+        if not due:
+            due = _due.due_day_of(what, r["when_time"])
+        if due == tomorrow:
+            clean = what
+            for _w in ("大后天", "后天", "明天"):
+                if clean.startswith(_w):
+                    clean = clean[len(_w):].lstrip("，, ")
+                    break
+            return {"id": r["id"], "what": (clean or what)[:24], "due": due,
+                    "tag": "", "when": "明天"}
+    return None
+
+
 def _due_contextual(sid: str, now: datetime.datetime) -> dict | None:
     """6~72 小时前那件"还没完"的事，最近 24 小时没提过 → 问一句后来怎样。
 
@@ -424,6 +471,14 @@ def check_and_fire() -> None:
                 _key = "anniv:%s:%s" % (now.strftime("%Y-%m-%d"), (a.get("what") or "")[:18])
                 if _marks.set_once(_key, str(a.get("tag") or "")):
                     _fire(sid, "anniversary", ctx=a)
+        # event_due：事件里认出了明天的日子，前一天提一句（同「纪念日/约定提醒」开关）
+        if _feature_enabled("anniversary_reminder") and frequency.can_fire(sid, "event_due", cooldown_hours=12):
+            ev = _due_event(sid, now)
+            if ev:
+                from ..core import marks as _marks
+                _ekey = "eventdue:%s:%s" % (ev.get("id") or "", ev.get("due") or "")
+                if _marks.set_once(_ekey, ev.get("due") or ""):
+                    _fire(sid, "event_due", ctx=ev)
         # contextual_followup：6~72 小时前那件没完的事（默认关）
         if frequency.can_fire(sid, "contextual_followup", cooldown_hours=20):
             c = _due_contextual(sid, now)
@@ -972,7 +1027,7 @@ def _fire(session_id: str, rule_type: str, ctx: dict | None = None) -> None:
     # 2026-11-25：450 条主动、0 条被接——根因是人不在也照发。
     # 除"每日问候/纪念日"这类本来就该按时说的，其余一律要求"20 分钟内有人"。
     _now_ms = int(time.time() * 1000)
-    if rule_type not in ("daily_time", "anniversary"):
+    if rule_type not in ("daily_time", "anniversary", "event_due"):
         if not _user_around(session_id, _now_ms):
             log_info("proactive.skip", rule=rule_type, why="user_away")
             return
@@ -1018,6 +1073,12 @@ def _fire(session_id: str, rule_type: str, ctx: dict | None = None) -> None:
     text = _clean_proactive(session_id, text)
     if not text:
         return                                   # 重复/清洗后空了：这一轮放弃，等下次
+    # 世界模型 v0.5：影子闸门只评估并记审计（不改变真实放行逻辑），先攒真实分布再调阈值
+    try:
+        from . import decision_gate as _dgate
+        _dgate.log_shadow_fire(db.get_conn(), session_id, rule_type, text)
+    except Exception as _exc:  # noqa: BLE001 - 影子日志坏了绝不能影响主动消息
+        _log_exc("proactive.shadow_gate", _exc)
     why = _too_soon_or_repeat(session_id, text)
     if why:
         log_info("proactive.skip", rule=rule_type, why=why)

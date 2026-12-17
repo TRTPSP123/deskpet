@@ -18,12 +18,24 @@ if exist dist\DeskPet rmdir /s /q dist\DeskPet
 python -m PyInstaller packaging\deskpet.spec --noconfirm --distpath dist --workpath build || (echo 打包失败 && pause && exit /b 1)
 echo     产物：dist\DeskPet\DeskPet.exe
 
-echo [4/4] 生成安装包 ...
+echo [4/5] 合并 Electron 外壳并裁语言包 ...
+rem 2026-12-15：外壳以前是手工拷进 dist 的，漏一次就出残包。改成脚本内合并。
+if not exist "electron\runtime\electron.exe" (echo 缺 electron\runtime，先解压 Electron 运行时 && pause && exit /b 1)
+robocopy "electron\runtime" "dist\DeskPet\electron" /E /NFL /NDL /NJH /NJS /NP >nul
+robocopy "electron\app"     "dist\DeskPet\electron\app" /E /NFL /NDL /NJH /NJS /NP >nul
+rem 语言包只留 zh-CN / en-US：55 个 → 2 个，装完 -6.2MB
+powershell -NoProfile -Command "Get-ChildItem 'dist\DeskPet\electron\locales' -Filter *.pak | Where-Object { $_.Name -notin @('zh-CN.pak','en-US.pak') } | Remove-Item -Force"
+rem 2026-12-15：开发机跑过 Electron 会留 debug.log（Chromium 的 TransactNamedPipe 噪声），
+rem 以前连日志一起打进安装包。出包前一律清掉。
+if exist "dist\DeskPet\electron\debug.log" del /q "dist\DeskPet\electron\debug.log"
+echo     外壳已合并，语言包：2 个，debug.log 已清
+
+echo [5/5] 生成安装包 ...
 set "ISCC=%ProgramFiles(x86)%\Inno Setup 6\ISCC.exe"
 if not exist "%ISCC%" set "ISCC=%ProgramFiles%\Inno Setup 6\ISCC.exe"
 if exist "%ISCC%" (
     "%ISCC%" packaging\installer.iss || (echo 安装包编译失败 && pause && exit /b 1)
-    echo     产物：dist\installer\DeskPet-Setup-2.1.0.exe
+    echo     产物：dist\installer\DeskPet-Setup-2.1.22.exe
 ) else (
     echo     未安装 Inno Setup 6，跳过安装包。装好后重跑本脚本即可：
     echo     https://jrsoftware.org/isdl.php

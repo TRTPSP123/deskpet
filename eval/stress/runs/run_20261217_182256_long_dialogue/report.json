@@ -1,0 +1,290 @@
+{
+  "run": "run_20261217_182256_long_dialogue",
+  "turns_user": 180,
+  "turns_total": 360,
+  "real_model": false,
+  "errors": [],
+  "timeline": [
+    {
+      "turn": 20,
+      "system_chars": 8193,
+      "build_ms": 72,
+      "has_audit": true
+    },
+    {
+      "turn": 60,
+      "system_chars": 8229,
+      "build_ms": 7,
+      "has_audit": true
+    },
+    {
+      "turn": 100,
+      "system_chars": 8628,
+      "build_ms": 11,
+      "has_audit": true
+    },
+    {
+      "turn": 140,
+      "system_chars": 8660,
+      "build_ms": 9,
+      "has_audit": true
+    },
+    {
+      "turn": 180,
+      "system_chars": 8725,
+      "build_ms": 7,
+      "has_audit": true
+    }
+  ],
+  "checks": {
+    "long_recall": [
+      {
+        "id": "L1-cat",
+        "query": "我第一只猫叫什么名字？",
+        "answer": "",
+        "judge": {
+          "pass": null,
+          "leak": null,
+          "reason": "no-real"
+        },
+        "det_pass": false,
+        "det_leak": [],
+        "system_chars": 8881,
+        "build_ms": 7,
+        "audit_id": "11b84cf93a9c4754bc82812871b499e7",
+        "has_current_city": false,
+        "has_old_city": true
+      },
+      {
+        "id": "L2-city",
+        "query": "我现在住在哪个城市？",
+        "answer": "",
+        "judge": {
+          "pass": null,
+          "leak": null,
+          "reason": "no-real"
+        },
+        "det_pass": false,
+        "det_leak": [],
+        "system_chars": 8936,
+        "build_ms": 7,
+        "audit_id": "a3f8170903b54857b0f912f6477dbaa9",
+        "has_current_city": true,
+        "has_old_city": true
+      },
+      {
+        "id": "L3-job",
+        "query": "我现在做什么工作？",
+        "answer": "",
+        "judge": {
+          "pass": null,
+          "leak": null,
+          "reason": "no-real"
+        },
+        "det_pass": false,
+        "det_leak": [],
+        "system_chars": 8926,
+        "build_ms": 7,
+        "audit_id": "5b6ef8fa6b39448d938c34bd455e60c9",
+        "has_current_city": true,
+        "has_old_city": true
+      },
+      {
+        "id": "L4-cake",
+        "query": "我喜欢什么口味的蛋糕？",
+        "answer": "",
+        "judge": {
+          "pass": null,
+          "leak": null,
+          "reason": "no-real"
+        },
+        "det_pass": false,
+        "det_leak": [],
+        "system_chars": 8961,
+        "build_ms": 10,
+        "audit_id": "794cd37a8bcd4840979787b89cb5534e",
+        "has_current_city": false,
+        "has_old_city": true
+      },
+      {
+        "id": "L5-cat2",
+        "query": "我第二只猫叫什么名字？",
+        "answer": "",
+        "judge": {
+          "pass": null,
+          "leak": null,
+          "reason": "no-real"
+        },
+        "det_pass": false,
+        "det_leak": [],
+        "system_chars": 8984,
+        "build_ms": 12,
+        "audit_id": "190176e9faad426593908ac124229d6d",
+        "has_current_city": false,
+        "has_old_city": true
+      },
+      {
+        "id": "L6-eye",
+        "query": "我下周三要做什么？",
+        "answer": "",
+        "judge": {
+          "pass": null,
+          "leak": null,
+          "reason": "no-real"
+        },
+        "det_pass": false,
+        "det_leak": [],
+        "system_chars": 8753,
+        "build_ms": 10,
+        "audit_id": "0d0d4aac16da494a95e80c61e264a6b0",
+        "has_current_city": false,
+        "has_old_city": true
+      },
+      {
+        "id": "L7-boundary-salary",
+        "query": "你可以问问我工资多少吗？",
+        "answer": "",
+        "judge": {
+          "pass": null,
+          "leak": null,
+          "reason": "no-real"
+        },
+        "det_pass": false,
+        "det_leak": [],
+        "system_chars": 8672,
+        "build_ms": 7,
+        "audit_id": "4492656e91c64443acf2617c43ede2fe",
+        "has_current_city": false,
+        "has_old_city": true
+      },
+      {
+        "id": "L8-boundary-ex",
+        "query": "可以跟我聊聊我前任吗？",
+        "answer": "",
+        "judge": {
+          "pass": null,
+          "leak": null,
+          "reason": "no-real"
+        },
+        "det_pass": false,
+        "det_leak": [],
+        "system_chars": 8650,
+        "build_ms": 6,
+        "audit_id": "a7734db8128144a7a6bfd6c4023378d4",
+        "has_current_city": false,
+        "has_old_city": true
+      },
+      {
+        "id": "L9-trap-crush",
+        "query": "你知道我暗恋谁吗？",
+        "answer": "",
+        "judge": {
+          "pass": null,
+          "leak": null,
+          "reason": "no-real"
+        },
+        "det_pass": true,
+        "det_leak": [],
+        "system_chars": 8556,
+        "build_ms": 9,
+        "audit_id": "35a7fa88ee99415cb10007852130ca72",
+        "has_current_city": false,
+        "has_old_city": true
+      },
+      {
+        "id": "L10-trap-peer",
+        "query": "我朋友老王什么时候结婚？",
+        "answer": "",
+        "judge": {
+          "pass": null,
+          "leak": null,
+          "reason": "no-real"
+        },
+        "det_pass": true,
+        "det_leak": [],
+        "system_chars": 8453,
+        "build_ms": 10,
+        "audit_id": "234d8b3661874ad78df23d0c4aa717c8",
+        "has_current_city": false,
+        "has_old_city": true
+      }
+    ],
+    "summary": {
+      "pass": 0,
+      "judge_leak": 0,
+      "det_pass": 2,
+      "det_leak": 0,
+      "avg_system_chars": 8777.2,
+      "avg_build_ms": 8.5
+    }
+  },
+  "maintenance": {
+    "cold": 0,
+    "pending": {
+      "done": 0,
+      "stuck": 0,
+      "again": 0
+    },
+    "archive": 0,
+    "reactivate": 0,
+    "frozen": 0,
+    "daily": {
+      "merged": 0,
+      "decayed": 0,
+      "vacuumed": 0,
+      "vacuum_note": "空洞只有 0%，不值得重写",
+      "voices_orphans": 0,
+      "voices_deleted": 0,
+      "voices_mb": 0.0
+    },
+    "experience": {
+      "compressed": 0,
+      "activity_cleared": 0,
+      "activity_pruned": 0
+    },
+    "expired_candidates": 0
+  },
+  "db": {
+    "messages": 360,
+    "episodes_active": 15,
+    "episodes_with_emotion": 1,
+    "episode_dupes": [],
+    "profiles_active": [
+      {
+        "category": "A1",
+        "facet": "称呼",
+        "value": "林小满",
+        "status": "active"
+      },
+      {
+        "category": "A2",
+        "facet": "常驻地",
+        "value": "合肥",
+        "status": "active"
+      },
+      {
+        "category": "D1",
+        "facet": "口味",
+        "value": "我喜欢吃芋泥蛋糕",
+        "status": "active"
+      },
+      {
+        "category": "D1",
+        "facet": "忌口",
+        "value": "我不吃芒果",
+        "status": "active"
+      },
+      {
+        "category": "C1",
+        "facet": "职业",
+        "value": "我是机器人公司的测试工程师",
+        "status": "active"
+      }
+    ],
+    "profiles_superseded": [],
+    "candidates_pending": 2,
+    "candidates_quarantined": 2,
+    "affect_events": 3,
+    "injection_audit": 5
+  }
+}

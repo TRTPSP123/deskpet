@@ -22,6 +22,8 @@ from ..config import config
 PACK_ROOT: Path = config.data_dir / "petpacks"
 PACK_ROOT.mkdir(parents=True, exist_ok=True)
 _ACTIVE_FILE = PACK_ROOT / "active.json"
+# 随包分发的形象包（装完就有，来源见各包 manifest 的 license 字段）
+BUILTIN_ROOT: Path = Path(__file__).resolve().parent.parent / "data" / "builtin_pets"
 
 VIDEO_EXT = {".webm", ".mp4", ".mov", ".m4v", ".gif", ".apng"}
 IMAGE_EXT = {".png", ".jpg", ".jpeg", ".webp", ".bmp"}
@@ -647,6 +649,40 @@ def set_active(pack_id: str) -> None:
         _ACTIVE_FILE.write_text(json.dumps({"id": pack_id}, ensure_ascii=False), "utf-8")
     else:
         _ACTIVE_FILE.unlink(missing_ok=True)
+
+
+def seed_builtin() -> list[str]:
+    """把随安装包分发的形象包铺进用户目录（只补缺，不覆盖）。
+
+    2026-12-15（主人：装完看不到形象，视频里演的角色等于不存在）：
+    原来只有「本地导入」一条路，形象包只活在开发者自己的机器上，新装的人打开
+    小桌看见的是系统默认长相，得自己去找到包再导入。随包分发的这几套放在
+    app/data/builtin_pets/<pack_id>/，启动时补一次：
+      - 目标目录已有 manifest.json 就跳过（用户可能改过绑定，不许覆盖）；
+      - 一个都没有时，把第一个内置包设为激活，保证装完就是片子里那个角色。
+    内置包只挑 states 真正用到的几条动画，不是完整 33 条——包体要控。
+    """
+    seeded: list[str] = []
+    if not BUILTIN_ROOT.is_dir():
+        return seeded
+    for src in sorted(BUILTIN_ROOT.iterdir(), key=lambda p: p.name.lower()):
+        if not src.is_dir() or not (src / "manifest.json").is_file():
+            continue
+        dst = PACK_ROOT / src.name
+        if (dst / "manifest.json").is_file():
+            continue
+        try:
+            shutil.copytree(src, dst, dirs_exist_ok=True)
+            seeded.append(src.name)
+        except Exception:  # noqa: BLE001
+            # 铺不进去不能让启动失败——形象是锦上添花，不是命门
+            continue
+    if seeded and not _active_id():
+        try:
+            set_active(seeded[0])
+        except Exception:  # noqa: BLE001
+            pass
+    return seeded
 
 
 def list_packs() -> list[PackInfo]:

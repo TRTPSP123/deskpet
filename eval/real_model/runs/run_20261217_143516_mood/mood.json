@@ -1,0 +1,15 @@
+{
+  "latency_s": 4.34,
+  "reply": "你好呀～  \n今天周四，下午两点多了，阳光斜斜地照着，有点懒洋洋的，也挺适合摸会儿鱼。  \n你刚来，我正悄悄把桌面理整齐，等你开口呢 😊",
+  "affect_events": [
+    {
+      "emotion": "calm",
+      "intensity": 0.6,
+      "confidence": 0.9,
+      "source": "llm"
+    }
+  ],
+  "today": "2026-12-17",
+  "calendar_day": {},
+  "pass": false
+}

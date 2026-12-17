@@ -305,6 +305,73 @@
     border:1px solid rgba(128,116,96,.40); color:#544d40; border-radius:999px; padding:5px 10px;
   }
   .pf button:hover{background:rgba(160,130,70,.10)}
+  .pf button.danger{color:#9b4a3a; border-color:rgba(155,74,58,.30)}
+  .pf button.danger:hover{background:rgba(155,74,58,.10)}
+
+  /* ── 撕页确认（2026-12-16 删除权第 4 处入口）── */
+  .tear{position:fixed; inset:0; z-index:90; display:flex; align-items:center; justify-content:center;
+        background:rgba(34,26,14,.42); padding:18px; font-family:var(--sans)}
+  .tear[hidden]{display:none}
+  .tear .tcard{width:min(360px,92vw); max-height:82vh; overflow:auto; background:#fbf6ea;
+        border:1px solid #d9c9a4; border-radius:12px; box-shadow:0 18px 50px rgba(40,28,8,.35);
+        padding:16px 16px 13px; color:#4a3c24}
+  .tear .tt{font-size:15px; letter-spacing:.06em; color:#5b4326; margin-bottom:6px}
+  .tear .ts{font-size:12.5px; line-height:1.75; color:#6f5d41}
+  .tear .tl{margin:9px 0 4px; padding:7px 9px; max-height:126px; overflow:auto;
+        background:#fffdf7; border:1px solid #e6d9ba; border-radius:7px; font-size:12px;
+        line-height:1.65; color:#6b5a3c}
+  .tear .tl .li{padding:2px 0; border-bottom:1px dashed rgba(160,140,100,.22)}
+  .tear .tl .li:last-child{border-bottom:0}
+  .tear .tl .who{color:#a08a5e; margin-right:5px}
+  .tear .tc{display:flex; gap:8px; align-items:flex-start; margin:9px 0 3px; font-size:12.5px;
+        line-height:1.6; color:#8a4032; cursor:pointer}
+  .tear .tc input{margin-top:3px}
+  .tear .tb{display:flex; justify-content:flex-end; gap:8px; margin-top:12px}
+  .tear .tb button{font:inherit; font-size:12.5px; padding:6px 13px; border-radius:999px; cursor:pointer;
+        border:1px solid #d9c9a4; background:#fffdf7; color:#5b4a2c}
+  .tear .tb button.ok{background:#9b4a3a; border-color:#9b4a3a; color:#fdf8ec}
+  .tear .tb button.ok[disabled]{opacity:.55; cursor:default}
+  .tear .terr{color:#a4553f; font-size:12px; margin-top:7px; min-height:1em}
+
+  /* ── 心情日历（J6）── */
+  .mood-cal{ padding:2px 0 6px; }
+  .mood-head{ display:flex; align-items:center; justify-content:space-between; margin:2px 0 10px; font-family:var(--sans); }
+  .mood-head .mt{ font-size:13px; color:#5b4326; letter-spacing:.08em; }
+  .mood-head button{ border:1px solid #d9c9a4; background:#fffdf7; color:#6b5a3c; border-radius:999px; width:26px; height:26px; line-height:22px; cursor:pointer; font:inherit; }
+  .mood-head button[disabled]{ opacity:.35; cursor:default; }
+  .mood-grid{ display:grid; grid-template-columns:repeat(7,1fr); gap:4px; }
+  .mood-wd{ text-align:center; font-family:var(--sans); font-size:10.5px; color:#a8946c; padding-bottom:2px; }
+  .mcell{ position:relative; min-height:42px; border:1px solid #e6d9ba; border-radius:8px; background:#fffdf7; padding:4px 4px 3px; text-align:left; cursor:pointer; font-family:var(--sans); color:#5c4b30; }
+  .mcell.blank{ border:0; background:none; cursor:default; }
+  .mcell:hover:not(.blank):not([disabled]){ background:#fffaf0; }
+  .mcell[disabled]{ opacity:.55; cursor:default; }
+  .mcell.cur{ box-shadow:0 0 0 1.5px #c9a95f inset; }
+  .mcell .dn{ font-size:11px; color:#8b7a5e; }
+  .mcell .ml{ font-size:10px; margin-top:2px; line-height:1.25; word-break:keep-all; }
+  .mcell .di{ position:absolute; right:4px; top:4px; width:5px; height:5px; border-radius:50%; background:#b08b4f; opacity:.8; }
+  .mood-legend{ display:flex; flex-wrap:wrap; gap:6px 10px; margin:11px 0 6px; font-family:var(--sans); font-size:10.5px; color:#7b6a50; }
+  .mood-legend i{ display:inline-block; width:8px; height:8px; border-radius:50%; margin-right:4px; vertical-align:-1px; }
+  .mood-note{ font-family:var(--sans); font-size:10.5px; line-height:1.65; color:#9a8a68; }
+
+  /* ── 往年今天（J7）── */
+  .then{ position:fixed; inset:0; z-index:95; display:flex; align-items:center; justify-content:center; background:rgba(34,26,14,.42); padding:18px; font-family:var(--sans); }
+  .then[hidden]{ display:none; }
+  .then .tcard{ width:min(420px,92vw); max-height:82vh; display:flex; flex-direction:column; background:#fbf6ea; border:1px solid #d9c9a4; border-radius:12px; box-shadow:0 18px 50px rgba(40,28,8,.35); padding:16px 18px 12px; color:#4a3c24; }
+  .then .thead{ display:flex; align-items:center; gap:8px; }
+  .then .tt{ font-size:15px; letter-spacing:.06em; color:#5b4326; margin-bottom:3px; }
+  .then .ts{ font-size:12px; color:#8a7860; margin-bottom:9px; }
+  .then .tbody{ overflow:auto; font-size:13px; line-height:1.75; color:#5c4b30; padding-right:2px; }
+  .then .tsec{ margin:8px 0 4px; font-size:11.5px; letter-spacing:.12em; color:#a08a5e; }
+  .then .tev{ padding:5px 8px; margin-bottom:5px; background:#fffdf7; border:1px solid #e6d9ba; border-radius:8px; }
+  .then .tq{ padding:5px 8px; margin-bottom:5px; background:#fffdf7; border-left:2px solid #c9a95f; border-radius:0 7px 7px 0; color:#6b5a3c; font-size:12.5px; }
+  .then .tdiary{ padding:8px 10px; background:#fffdf7; border:1px dashed #d3bf95; border-radius:8px; }
+  .then .tdiary .dt{ font-size:12px; color:#8a6f4a; margin-bottom:2px; }
+  .then .tnav{ display:flex; align-items:center; justify-content:space-between; gap:8px; margin-top:11px; }
+  .then .tnav button{ font:inherit; font-size:12px; padding:5px 11px; border-radius:999px; border:1px solid #d9c9a4; background:#fffdf7; color:#5b4a2c; cursor:pointer; }
+  .then .tnav button[disabled]{ opacity:.4; cursor:default; }
+  .then .tpage{ font-size:11.5px; color:#8a7860; }
+  .then .tclose{ font:inherit; font-size:12px; padding:4px 11px; border-radius:999px; border:1px solid #d9c9a4; background:#fffdf7; color:#5b4a2c; cursor:pointer; margin-left:auto; }
+  .then .tnote{ font-size:10.5px; color:#9a8a68; margin-top:7px; }
 
   /* ── 封面 ── */
   .cover{
@@ -453,7 +520,7 @@
     html, body { background: #fff !important; }
     /* 只留纸：浮层、按钮、目录、批注面板、操作条都不打 */
     #toc, #notes, #mtool, #mnote, #marksPanel, #notesBox, #tocModes,
-    #tocBtn, #tocClose, #exportBtn, #pdfBtn, #prev, #next, #closeBtn,
+    #tocBtn, #tocClose, #exportBtn, #pdfBtn, #tearBtn, #tearBox, #prev, #next, #closeBtn,
     #tabToc, #tabNotes, #marksBtn, .close, .closeToc, .ribbon, .leaf,
     .bar, .foot, .pager, .tools, .stage-tip, .words, .leftlet { display: none !important; }
 
@@ -510,10 +577,12 @@
           </span>
           <span class="grow"></span>
           <button id="tocBtn">目录</button>
+          <button id="thenBtn" title="往年今天：看看以前这一天发生过什么">往年</button>
           <button id="readBtn" title="把这一页念出来">🔊</button>
           <button id="prev">◀ 前一天</button>
           <button id="exportBtn" title="存成 PNG，落在浏览器默认的下载文件夹">存图</button>
         <button id="pdfBtn" title="用浏览器打印，目标选「另存为 PDF」">PDF</button>
+          <button id="tearBtn" class="danger" title="撕掉这一页，它不会再重写这一天" hidden>撕掉</button>
           <button id="next">后一天 ▶</button>
         </div>
           </div>
@@ -537,6 +606,7 @@
       <div class="tabs">
         <button id="tabToc" class="on">目 录</button>
         <button id="tabNotes">批 注</button>
+        <button id="tabMood">月 历</button>
         <span class="cnt" id="tocCnt"></span>
       </div>
       <div class="list" id="tocList"></div>
@@ -571,6 +641,36 @@
     <button class="del" id="mnoteDel">删掉划线</button>
     <button id="mnoteCancel">取消</button>
     <button class="pri" id="mnoteSave">保存</button>
+  </div>
+</div>
+<div class="tear" id="tearBox" hidden>
+  <div class="tcard" role="dialog" aria-modal="true" aria-labelledby="tearT">
+    <div class="tt" id="tearT">撕掉这一页？</div>
+    <div class="ts" id="tearSub">撕掉之后，这一天它不会再重写；那天的聊天记录还在。</div>
+    <div class="tl" id="tearList" hidden></div>
+    <label class="tc" id="tearChkWrap" hidden>
+      <input type="checkbox" id="tearChk">
+      <span>写进这页的原话也一起从聊天记录里删掉，带语音的连录音一起删</span>
+    </label>
+    <div class="terr" id="tearErr"></div>
+    <div class="tb">
+      <button type="button" id="tearCancel">算了</button>
+      <button type="button" class="ok" id="tearOk">撕掉这一页</button>
+    </div>
+  </div>
+</div>
+
+<div class="then" id="thenBox" hidden>
+  <div class="tcard" role="dialog" aria-modal="true" aria-labelledby="thenTitle">
+    <div class="thead"><span class="tt" id="thenTitle">往年今天</span><button type="button" class="tclose" id="thenClose">合上</button></div>
+    <div class="ts" id="thenSub"></div>
+    <div class="tbody" id="thenBody"></div>
+    <div class="tnav" id="thenNav" hidden>
+      <button type="button" id="thenPrev">‹ 更早</button>
+      <span class="tpage" id="thenPage"></span>
+      <button type="button" id="thenNext">更近 ›</button>
+    </div>
+    <div class="tnote">只在你想看的时候翻开，不会主动提。</div>
   </div>
 </div>
 
@@ -778,6 +878,13 @@
       r.appendChild(i); r.appendChild(s); rows.appendChild(r);
     });
     document.getElementById("chars").textContent = (d.chars || 0) + " 字";
+    // 撕页入口只在「真有一篇写好的」时候露：空白页 / 已删页 / 未来日 / 待写日都不给
+    var _tearBtn0 = document.getElementById("tearBtn");
+    var _canTear = !!(d && d.text && String(d.text).trim() && !d.suppressed && !d.too_early &&
+                      !d.future && !d.today_pending && !d.error);
+    if (_tearBtn0) _tearBtn0.hidden = !_canTear;
+    var _tearBox0 = document.getElementById("tearBox");
+    if (_tearBox0 && !_canTear) _tearBox0.hidden = true;
     history.replaceState(null, "", "/diary.html?d=" + day);
     setTimeout(function () { paginateArticle(PAGE_I); }, 60);   /* 等排版落定再分页 */
   }
@@ -982,10 +1089,14 @@
   });
 
 
-  /* ── 目录 / 批注 两个标签 ── */
+  /* ── 目录 / 批注 / 月历 三个标签 ── */
   function setTab(which) {
     document.getElementById("tabToc").classList.toggle("on", which === "toc");
     document.getElementById("tabNotes").classList.toggle("on", which === "notes");
+    var tm = document.getElementById("tabMood");
+    if (tm) tm.classList.toggle("on", which === "mood");
+    var mm = document.getElementById("tocModes");
+    if (mm) mm.style.display = which === "toc" ? "" : "none";
   }
   function showNotes() {
     var list = document.getElementById("tocList");
@@ -1032,6 +1143,127 @@
   document.getElementById("tabNotes").addEventListener("click", showNotes);
   document.getElementById("tabToc").addEventListener("click", function () { openToc(); });
 
+  /* ── 心情日历（J6）：优先取模型情绪标注，没标到的退回关键词，颜色仅供参考 ── */
+  var MOOD_CACHE = {}, MOOD_YM = "";
+  var MOOD_COLORS = {
+    happy: { c: "#c99a3e", bg: "rgba(226,180,86,.20)" },
+    calm: { c: "#8fa98c", bg: "rgba(143,169,140,.18)" },
+    low: { c: "#7c9cc0", bg: "rgba(124,156,192,.20)" },
+    anxious: { c: "#a58bc4", bg: "rgba(165,139,196,.19)" },
+    angry: { c: "#cf7d70", bg: "rgba(207,125,112,.19)" }
+  };
+  function moodYmShift(ym, delta) {
+    var p = ym.split("-").map(Number);
+    var d = new Date(p[0], p[1] - 1 + delta, 1);
+    return d.getFullYear() + "-" + pad(d.getMonth() + 1);
+  }
+  function paintMood(d) {
+    var list = document.getElementById("tocList");
+    if (!list) return;
+    var ym = (d && d.month) || MOOD_YM;
+    var p = ym.split("-").map(Number), y = p[0], m = p[1];
+    var offset = (new Date(y, m - 1, 1).getDay() + 6) % 7;   // 周一开头
+    var dim = new Date(y, m, 0).getDate();
+    var today = (d && d.today) || todayStr();
+    var maxDay = shift(today, -1);
+    var days = (d && d.days) || {};
+    var diaries = (d && d.diaries) || {};
+    var labels = (d && d.labels) || { happy: "开心", calm: "平静", low: "有点低落", anxious: "有点担心", angry: "有点生气" };
+    var curYm = today.slice(0, 7);
+    var wrap = document.createElement("div"); wrap.className = "mood-cal";
+    var head = document.createElement("div"); head.className = "mood-head";
+    var prevB = document.createElement("button"); prevB.type = "button"; prevB.textContent = "‹"; prevB.title = "上个月";
+    var title = document.createElement("span"); title.className = "mt"; title.textContent = y + " 年 " + m + " 月";
+    var nextB = document.createElement("button"); nextB.type = "button"; nextB.textContent = "›"; nextB.title = "下个月";
+    nextB.disabled = ym >= curYm;
+    head.appendChild(prevB); head.appendChild(title); head.appendChild(nextB);
+    prevB.addEventListener("click", function () { showMood(moodYmShift(ym, -1)); });
+    nextB.addEventListener("click", function () { if (ym < curYm) showMood(moodYmShift(ym, 1)); });
+    wrap.appendChild(head);
+
+    var grid = document.createElement("div"); grid.className = "mood-grid";
+    ["一", "二", "三", "四", "五", "六", "日"].forEach(function (w) {
+      var e = document.createElement("div"); e.className = "mood-wd"; e.textContent = w; grid.appendChild(e);
+    });
+    function addBlank() { var b = document.createElement("div"); b.className = "mcell blank"; grid.appendChild(b); }
+    for (var i = 0; i < offset; i++) addBlank();
+    for (var day = 1; day <= dim; day++) {
+      var ds = ym + "-" + pad(day);
+      var md = days[ds];
+      var hasDiary = !!diaries[ds];
+      var cell = document.createElement("button"); cell.type = "button"; cell.className = "mcell";
+      if (ds === cur) cell.classList.add("cur");
+      if (ds > maxDay) cell.disabled = true;
+      var col = md && MOOD_COLORS[md.mood] ? MOOD_COLORS[md.mood] : null;
+      if (col) { cell.style.background = col.bg; cell.style.borderColor = col.c; }
+      var dn = document.createElement("div"); dn.className = "dn"; dn.textContent = String(day); cell.appendChild(dn);
+      if (md) {
+        var ml = document.createElement("div"); ml.className = "ml";
+        ml.style.color = col ? col.c : "#7b6a50";
+        ml.textContent = md.label || labels[md.mood] || "";
+        cell.appendChild(ml);
+      } else if (hasDiary) {
+        var ml2 = document.createElement("div"); ml2.className = "ml";
+        ml2.style.color = "#a08a5e"; ml2.textContent = "有日记";
+        cell.appendChild(ml2);
+      }
+      if (hasDiary) {
+        var di = document.createElement("span"); di.className = "di";
+        di.title = "日记：" + (diaries[ds] || "");
+        cell.appendChild(di);
+      }
+      cell.title = ds + (md ? " · " + (md.label || labels[md.mood] || "") + "（" + (md.count || 0) + " 句）" : "") +
+                   (hasDiary ? " · 有日记：" + (diaries[ds] || "无题") : "");
+      (function (dayStr) {
+        cell.addEventListener("click", function () {
+          if (dayStr > maxDay) return;
+          document.getElementById("toc").classList.remove("on");
+          if (dayStr !== cur) turn(dayStr);
+        });
+      })(ds);
+      grid.appendChild(cell);
+    }
+    var tail = (offset + dim) % 7;
+    if (tail) for (var k = tail; k < 7; k++) addBlank();
+    wrap.appendChild(grid);
+
+    var legend = document.createElement("div"); legend.className = "mood-legend";
+    Object.keys(MOOD_COLORS).forEach(function (key) {
+      var s = document.createElement("span");
+      var dot = document.createElement("i"); dot.style.background = MOOD_COLORS[key].c;
+      s.appendChild(dot); s.appendChild(document.createTextNode(labels[key] || key));
+      legend.appendChild(s);
+    });
+    var lg2 = document.createElement("span");
+    var dot2 = document.createElement("i"); dot2.style.background = "#b08b4f";
+    lg2.appendChild(dot2); lg2.appendChild(document.createTextNode("小圆点 = 写过日记"));
+    legend.appendChild(lg2);
+    wrap.appendChild(legend);
+
+    var note = document.createElement("div"); note.className = "mood-note";
+    note.textContent = "颜色来自小桌对你当下情绪的理解（没标到的再按关键词猜），供参考，不是诊断；点有颜色的日子可以翻到那天的日记。";
+    wrap.appendChild(note);
+    list.innerHTML = "";
+    list.appendChild(wrap);
+  }
+  function showMood(ym) {
+    var box = document.getElementById("toc");
+    if (!box) return;
+    box.classList.add("on");
+    setTab("mood");
+    if (ym) MOOD_YM = ym;
+    if (!MOOD_YM) MOOD_YM = cur.slice(0, 7);
+    document.getElementById("tocCnt").textContent = "";
+    var list = document.getElementById("tocList");
+    list.innerHTML = "<div class='empty'>翻一翻……</div>";
+    fetch("/api/memory/mood/calendar?month=" + MOOD_YM, { cache: "no-store" })
+      .then(function (r) { return r.json(); })
+      .then(function (d) { MOOD_CACHE[MOOD_YM] = d; paintMood(d); })
+      .catch(function () { list.innerHTML = "<div class='empty'>月历翻不过来。</div>"; });
+  }
+  var tabMoodEl = document.getElementById("tabMood");
+  if (tabMoodEl) tabMoodEl.addEventListener("click", function () { showMood(); });
+
   /* 翻开 / 合上 */
   var book = document.getElementById("book");
   var stageEl = document.querySelector(".stage");
@@ -1070,6 +1302,7 @@
       if (e.key === "ArrowRight") turn(shift(cur, 1));
     }
     if (e.key === "Escape") {
+      if (thenBox && !thenBox.hidden) { thenClose(); return; }
       var ed = document.getElementById("mnote");
       if (ed && ed.style.display !== "none") { ed.style.display = "none"; return; }
       closeBook();
@@ -1394,6 +1627,210 @@
       })
       .catch(function () { list.innerHTML = "<div class='empty'>目录翻不过来。</div>"; });
   }
+
+  /* ── 往年今天（J7）：只在点开时读，不主动提醒；一年一页，可翻 ── */
+  var THEN_ITEMS = [], THEN_I = 0, THEN_DAY = "";
+  var thenBox = document.getElementById("thenBox");
+  function thenClose() { if (thenBox) thenBox.hidden = true; }
+  function thenRender() {
+    var body = document.getElementById("thenBody");
+    var sub = document.getElementById("thenSub");
+    var nav = document.getElementById("thenNav");
+    var page = document.getElementById("thenPage");
+    var title = document.getElementById("thenTitle");
+    if (!body) return;
+    if (THEN_DAY) title.textContent = "往年今天 · " + THEN_DAY.slice(5).replace("-", " 月 ") + " 日";
+    body.innerHTML = "";
+    if (!THEN_ITEMS.length) {
+      sub.textContent = "往年的这一天还没有留下记录";
+      nav.hidden = true;
+      var empty = document.createElement("div");
+      empty.style.cssText = "color:#8a7860;font-size:12.5px;padding:8px 0";
+      empty.textContent = "等明年再翻，这里就会多一页。";
+      body.appendChild(empty);
+      return;
+    }
+    var it = THEN_ITEMS[THEN_I];
+    sub.textContent = it.years_ago === 1 ? "一年前" : it.years_ago + " 年前";
+    nav.hidden = THEN_ITEMS.length <= 1;
+    page.textContent = (THEN_I + 1) + " / " + THEN_ITEMS.length;
+    document.getElementById("thenPrev").disabled = THEN_I >= THEN_ITEMS.length - 1;
+    document.getElementById("thenNext").disabled = THEN_I <= 0;
+    if (it.events && it.events.length) {
+      var h = document.createElement("div"); h.className = "tsec"; h.textContent = "那天的事"; body.appendChild(h);
+      it.events.forEach(function (ev) {
+        var e = document.createElement("div"); e.className = "tev";
+        e.textContent = ev.what + (ev.tag ? "（" + ev.tag + "）" : "");
+        body.appendChild(e);
+      });
+    }
+    if (it.quotes && it.quotes.length) {
+      var h2 = document.createElement("div"); h2.className = "tsec"; h2.textContent = "那天的原话"; body.appendChild(h2);
+      it.quotes.forEach(function (q) {
+        var e = document.createElement("div"); e.className = "tq"; e.textContent = "「" + q.text + "」"; body.appendChild(e);
+      });
+    }
+    if (it.diary) {
+      var h3 = document.createElement("div"); h3.className = "tsec"; h3.textContent = "那天的日记"; body.appendChild(h3);
+      var d = document.createElement("div"); d.className = "tdiary"; d.style.cursor = "pointer";
+      var dt = document.createElement("div"); dt.className = "dt"; dt.textContent = "《" + (it.diary.title || "无题") + "》";
+      var dx = document.createElement("div"); dx.textContent = it.diary.excerpt || "";
+      d.appendChild(dt); d.appendChild(dx); body.appendChild(d);
+      d.addEventListener("click", function () {
+        thenClose();
+        document.getElementById("toc").classList.remove("on");
+        if (it.diary.day !== cur) turn(it.diary.day);
+      });
+    }
+  }
+  function openThen() {
+    if (!thenBox) return;
+    THEN_DAY = cur; THEN_ITEMS = []; THEN_I = 0;
+    thenBox.hidden = false;
+    document.getElementById("thenTitle").textContent = "往年今天 · " + cur.slice(5).replace("-", " 月 ") + " 日";
+    document.getElementById("thenSub").textContent = "翻一翻……";
+    document.getElementById("thenBody").innerHTML = "";
+    var ld = document.createElement("div");
+    ld.style.cssText = "color:#8a7860;font-size:12.5px;padding:8px 0"; ld.textContent = "翻一翻……";
+    document.getElementById("thenBody").appendChild(ld);
+    document.getElementById("thenNav").hidden = true;
+    fetch("/api/memory/then?day=" + encodeURIComponent(cur), { cache: "no-store" })
+      .then(function (r) { return r.json(); })
+      .then(function (d) { THEN_ITEMS = (d && d.items) || []; THEN_I = 0; thenRender(); })
+      .catch(function () { document.getElementById("thenSub").textContent = "往年今天翻不过来（服务没连上）"; });
+  }
+  var thenBtnEl = document.getElementById("thenBtn");
+  if (thenBtnEl) thenBtnEl.addEventListener("click", openThen);
+  var thenCloseEl = document.getElementById("thenClose");
+  if (thenCloseEl) thenCloseEl.addEventListener("click", thenClose);
+  var thenPrevEl = document.getElementById("thenPrev");
+  if (thenPrevEl) thenPrevEl.addEventListener("click", function () { if (THEN_I < THEN_ITEMS.length - 1) { THEN_I++; thenRender(); } });
+  var thenNextEl = document.getElementById("thenNext");
+  if (thenNextEl) thenNextEl.addEventListener("click", function () { if (THEN_I > 0) { THEN_I--; thenRender(); } });
+  if (thenBox) thenBox.addEventListener("click", function (e) { if (e.target === thenBox) thenClose(); });
+
+  /* ── 撕掉这一页（2026-12-16，删除权第 4 处入口）──
+     默认只撕页：立墓碑 + 删日记 + 清这一天批注，聊天记录还在；
+     勾选后才把写进这页的原话（含语音）一起删。删了不重写。 */
+  var tearBtn = document.getElementById("tearBtn");
+  var tearBox = document.getElementById("tearBox");
+  var tearOk = document.getElementById("tearOk");
+  var tearChk = document.getElementById("tearChk");
+  var tearBusy = false, tearSid = "";
+
+  function tearPaintOk() {
+    if (!tearOk) return;
+    var withMsg = !!(tearChk && tearChk.checked);
+    tearOk.textContent = withMsg ? "撕掉，并删掉原话" : "撕掉这一页";
+    var sub = document.getElementById("tearSub");
+    if (sub) sub.textContent = withMsg
+      ? "这一页不会再被重写；勾上的原话也会从聊天记录里删掉，找不回来。"
+      : "撕掉之后，这一天它不会再重写；那天的聊天记录还在。";
+  }
+  function tearClose() {
+    if (!tearBox) return;
+    tearBox.hidden = true;
+    var err = document.getElementById("tearErr"); if (err) err.textContent = "";
+  }
+  function tearOpen() {
+    if (!tearBox || !lastData) return;
+    if (!lastData.text || lastData.suppressed || lastData.too_early || lastData.future || lastData.today_pending) return;
+    hideTool();
+    if (noteBox) noteBox.classList.remove("on");
+    try { window.getSelection().removeAllRanges(); } catch (e) {}
+    var lst = document.getElementById("tearList");
+    var chkWrap = document.getElementById("tearChkWrap");
+    var err = document.getElementById("tearErr");
+    if (err) err.textContent = "";
+    if (lst) { lst.hidden = true; lst.innerHTML = ""; }
+    if (chkWrap) chkWrap.hidden = true;
+    if (tearChk) tearChk.checked = false;
+    tearSid = lastData.session_id || "";
+    tearPaintOk();
+    tearBox.hidden = false;
+    if (!tearSid) return;
+    // 先问后端：这篇引用了哪些原话、几条带语音
+    fetch("/api/memory/node/preview", {
+      method: "POST", headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ node_id: tearSid + "|" + cur, kind: "diary" })
+    }).then(function (r) { return r.json(); }).then(function (p) {
+      if (tearBox.hidden) return;
+      var n = (p && p.count) || 0;
+      if (!n) return;
+      var items = (p.items || []);
+      if (lst) {
+        lst.innerHTML = "";
+        items.slice(0, 8).forEach(function (it) {
+          var div = document.createElement("div");
+          div.className = "li";
+          var who = document.createElement("span");
+          who.className = "who";
+          who.textContent = (it.role === "user" ? "你" : ((window.PET && window.PET.name) || "小桌")) + "：";
+          div.appendChild(who);
+          div.appendChild(document.createTextNode((it.content || "").replace(/\s+/g, " ").slice(0, 46) +
+            ((it.content || "").length > 46 ? "…" : "")));
+          lst.appendChild(div);
+        });
+        if (items.length > 8) {
+          var more = document.createElement("div");
+          more.className = "li";
+          more.textContent = "…还有 " + (items.length - 8) + " 句";
+          lst.appendChild(more);
+        }
+        lst.hidden = false;
+      }
+      if (chkWrap) {
+        var span = chkWrap.querySelector("span");
+        if (span) {
+          span.innerHTML = "写进这页的 <b>" + n + "</b> 句原话也一起从聊天记录里删掉" +
+            ((p && p.has_audio) ? "（其中 " + p.has_audio + " 条带语音，录音一并删）" : "");
+        }
+        chkWrap.hidden = false;
+      }
+    }).catch(function () {});
+  }
+  if (tearBtn) tearBtn.addEventListener("click", tearOpen);
+  if (tearChk) tearChk.addEventListener("change", tearPaintOk);
+  var _tearCancel = document.getElementById("tearCancel");
+  if (_tearCancel) _tearCancel.addEventListener("click", tearClose);
+  if (tearBox) tearBox.addEventListener("click", function (e) { if (e.target === tearBox) tearClose(); });
+  document.addEventListener("keydown", function (e) { if (e.key === "Escape" && tearBox && !tearBox.hidden) tearClose(); });
+  if (tearOk) tearOk.addEventListener("click", function () {
+    if (tearBusy) return;
+    tearBusy = true;
+    tearOk.disabled = true;
+    var label = tearOk.textContent;
+    tearOk.textContent = "正在撕…";
+    var err = document.getElementById("tearErr"); if (err) err.textContent = "";
+    fetch("/api/memory/diary/tear", {
+      method: "POST", headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ day: cur, session_id: tearSid || "",
+                            with_messages: !!(tearChk && tearChk.checked) })
+    }).then(function (r) {
+      return r.json().then(function (d) {
+        if (!r.ok) throw new Error((d && d.detail) || ("HTTP " + r.status));
+        return d;
+      });
+    }).then(function (d) {
+      tearBusy = false; tearOk.disabled = false; tearOk.textContent = label;
+      if (!d || !d.ok) {
+        if (err) err.textContent = "没撕成：" + ((d && (d.error || d.detail)) || "未知原因");
+        return;
+      }
+      tearClose();
+      try {
+        exportToast(d.with_messages
+          ? ("撕掉了" + (d.deleted ? "，连 " + d.deleted + " 句原话一起忘了" : ""))
+          : "撕掉了，这一天它不会再写");
+      } catch (e) {}
+      hideTool();
+      reloadMarks().then(function () { return load(cur); });
+    }).catch(function (e) {
+      tearBusy = false; tearOk.disabled = false; tearOk.textContent = label;
+      if (err) err.textContent = "没撕成：" + (e.message || e);
+    });
+  });
+
   var pdfBtn = document.getElementById("pdfBtn");
   if (pdfBtn) pdfBtn.onclick = function () {
     // 打印前把「目录/批注」这类浮层收起来，免得打到纸上

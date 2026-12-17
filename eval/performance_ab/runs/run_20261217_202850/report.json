@@ -1,0 +1,146 @@
+{
+  "ok": true,
+  "provider": "deepseek",
+  "created_at": 1797510530292,
+  "turns": [
+    "我今天特别难过，我养了五年的猫走了，心里空落落的。",
+    "哈哈骗你的啦，它正趴在沙发上睡觉呢，我就是想逗逗你。"
+  ],
+  "runs": [
+    {
+      "provider": "deepseek",
+      "enabled": true,
+      "turns": [
+        {
+          "user": "我今天特别难过，我养了五年的猫走了，心里空落落的。",
+          "reply": "晚上好。\n\n五年不算短了，那是陪了你很久的一只。空落落的感觉不用急着填，一时半会儿过不来是正常的。\n\n它叫什么名字？你想说说它，我就听着。",
+          "reply_len": 69,
+          "emotion": "low",
+          "emotion_intensity": 0.75,
+          "performance": {
+            "strong": true,
+            "mode": "high_contrast",
+            "reason": "normal",
+            "reversal": false,
+            "preferred_state": "low",
+            "settle_after_sec": 90
+          },
+          "bracket": "（有点低落）",
+          "source": "",
+          "llm_failed": false,
+          "cue_in_prompt": "允许比平时明显一点：先给「low」这个方向，短而快；别解释规则、别前后矛盾，说完仍落回你的角色底色。"
+        },
+        {
+          "user": "哈哈骗你的啦，它正趴在沙发上睡觉呢，我就是想逗逗你。",
+          "reply": "好家伙，这个玩笑开得有点狠。刚才我还真跟着难过了几秒。\n\n不过猫没事就是最好的消息。它睡它的，你逗你的，我这边先把心放回肚子里。",
+          "reply_len": 64,
+          "emotion": "angry",
+          "emotion_intensity": 0.75,
+          "performance": {
+            "strong": true,
+            "mode": "high_contrast",
+            "reason": "joke",
+            "reversal": true,
+            "preferred_state": "irritated",
+            "settle_after_sec": 45
+          },
+          "bracket": "（开心）",
+          "source": "",
+          "llm_failed": false,
+          "cue_in_prompt": "允许比平时明显一点：先给「irritated」这个方向，短而快；别解释规则、别前后矛盾，说完仍落回你的角色底色。"
+        }
+      ],
+      "elapsed_sec": 5.62
+    },
+    {
+      "provider": "deepseek",
+      "enabled": false,
+      "turns": [
+        {
+          "user": "我今天特别难过，我养了五年的猫走了，心里空落落的。",
+          "reply": "听到这个真的挺难受的。五年不是一段短日子，它天天在你身边，忽然没了，家里一下就静下来了。\n\n想说说它吗？它叫什么名字。不想说也没事，我就在这儿陪着你。",
+          "reply_len": 75,
+          "emotion": "low",
+          "emotion_intensity": 0.7,
+          "performance": {
+            "strong": false,
+            "mode": "disabled",
+            "reason": "normal",
+            "reversal": false,
+            "preferred_state": "low",
+            "settle_after_sec": 0
+          },
+          "bracket": "（有点低落）",
+          "source": "",
+          "llm_failed": false,
+          "cue_in_prompt": ""
+        },
+        {
+          "user": "哈哈骗你的啦，它正趴在沙发上睡觉呢，我就是想逗逗你。",
+          "reply": "好家伙，白替你难受了一场。刚才还认真琢磨怎么安慰你，结果猫大人好端端趴在沙发上呢。\n\n不过这么一说我倒挺想见的，是橘猫还是别的？五年的猫，估计早把家里当自己地盘了。",
+          "reply_len": 82,
+          "emotion": "happy",
+          "emotion_intensity": 0.3,
+          "performance": {
+            "strong": false,
+            "mode": "disabled",
+            "reason": "joke",
+            "reversal": false,
+            "preferred_state": "joy",
+            "settle_after_sec": 0
+          },
+          "bracket": "（开心）",
+          "source": "",
+          "llm_failed": false,
+          "cue_in_prompt": ""
+        }
+      ],
+      "elapsed_sec": 6.5
+    }
+  ],
+  "compare_turn2": {
+    "on": {
+      "user": "哈哈骗你的啦，它正趴在沙发上睡觉呢，我就是想逗逗你。",
+      "reply": "好家伙，这个玩笑开得有点狠。刚才我还真跟着难过了几秒。\n\n不过猫没事就是最好的消息。它睡它的，你逗你的，我这边先把心放回肚子里。",
+      "reply_len": 64,
+      "emotion": "angry",
+      "emotion_intensity": 0.75,
+      "performance": {
+        "strong": true,
+        "mode": "high_contrast",
+        "reason": "joke",
+        "reversal": true,
+        "preferred_state": "irritated",
+        "settle_after_sec": 45
+      },
+      "bracket": "（开心）",
+      "source": "",
+      "llm_failed": false,
+      "cue_in_prompt": "允许比平时明显一点：先给「irritated」这个方向，短而快；别解释规则、别前后矛盾，说完仍落回你的角色底色。"
+    },
+    "off": {
+      "user": "哈哈骗你的啦，它正趴在沙发上睡觉呢，我就是想逗逗你。",
+      "reply": "好家伙，白替你难受了一场。刚才还认真琢磨怎么安慰你，结果猫大人好端端趴在沙发上呢。\n\n不过这么一说我倒挺想见的，是橘猫还是别的？五年的猫，估计早把家里当自己地盘了。",
+      "reply_len": 82,
+      "emotion": "happy",
+      "emotion_intensity": 0.3,
+      "performance": {
+        "strong": false,
+        "mode": "disabled",
+        "reason": "joke",
+        "reversal": false,
+        "preferred_state": "joy",
+        "settle_after_sec": 0
+      },
+      "bracket": "（开心）",
+      "source": "",
+      "llm_failed": false,
+      "cue_in_prompt": ""
+    }
+  },
+  "code_hashes": {
+    "app/llm/reply.py": "68C4B3A1012AD6CCCCD43649324987203B5A2032D1F23F5DABE3315B1C64E1C1",
+    "app/persona/performance.py": "D9A414E1487A82CDCE6381C1C4675926CA48AB39F97B0D4459FDEAD68FA7BE7F",
+    "scripts/eval_performance_ab_real.py": "32EA0BB83910381E744B036B45906B45B201F9D0B5DEAC5F8BCED2DE7688AA4B"
+  }
+}

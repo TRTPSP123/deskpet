@@ -307,7 +307,8 @@
     act: 'idle',                // idle | move | wave
     pose: 'stand',              // stand | sit | lie
     seat: null,                 // 坐/躺时所依附的家具（含 box 快照）
-    t0: 0, actUntil: 0
+    t0: 0, actUntil: 0,
+    next: null, nextAt: 0       // 正在走时新来的目标：只留最后一个
   };
   function petStand(i, j) { var c = cellPx(i, j); pet.x = c[0]; pet.y = c[1] + HY; }
   petStand(6.2, 4.6);
@@ -358,11 +359,23 @@
     cam.z = Math.min(3.2, Math.max(0.9, cam.z * k));
   }, { passive: false });
 
-  function walkTo(tx, ty, after) {
+  /* 2026-12-15（主人：桌宠移动或做其它动作时，动作经常被打断、不完整）：
+     原来这里直接覆盖 pet.path 和 pet.pending——走到一半再点一下，
+     当前这段路和它的 after 回调（坐下/躺下/挥手）一起被抹掉，看起来就是动作没做完就换了。
+     改成：正在走就只记下最新目标，当前这段演完再起步。不排队攒历史，只留最后一个。 */
+  function startWalk(tx, ty, after) {
     pet.pose = 'stand'; pet.seat = null;
     pet.pending = after || null;
     pet.path = [{ x: tx, y: ty }];
     pet.act = 'move';
+    pet.nextAt = 0;
+  }
+  function walkTo(tx, ty, after) {
+    if (pet.path && pet.path.length) {
+      pet.next = { x: tx, y: ty, after: after || null };
+      return;
+    }
+    startWalk(tx, ty, after);
   }
   function goProp(p) {
     var host = p.childOf ? (props.filter(function (q) { return q.id === p.childOf; })[0] || p) : p;
@@ -736,12 +749,19 @@
         if (!pet.path.length) {
           pet.act = 'idle';
           if (pet.pending) { var f = pet.pending; pet.pending = null; f(); }
+          // 队列里还有目标：先让落地动作演 260ms，起步放在循环外统一判（见下）
+          if (pet.next) pet.nextAt = now + 260;
         }
       } else {
         var v = pet.speed * dt;
         pet.x += dx / d * Math.min(v, d); pet.y += dy / d * Math.min(v, d);
         pet.facing = (dx - 0) >= 0 ? 'r' : 'l';
       }
+    }
+    // 队列里还剩一个目标：路上没人走了、落地动作也演够了，就起步
+    if (!pet.path.length && pet.next && pet.nextAt && now >= pet.nextAt) {
+      var nx = pet.next; pet.next = null; pet.nextAt = 0;
+      startWalk(nx.x, nx.y, nx.after);
     }
     if (pet.act === 'wave' && now > pet.actUntil) pet.act = 'idle';
 

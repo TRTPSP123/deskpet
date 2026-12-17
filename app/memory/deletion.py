@@ -13,6 +13,7 @@
 from __future__ import annotations
 
 import datetime
+import json
 import os
 import time
 import uuid
@@ -189,7 +190,7 @@ def confirm_delete(session_id: str, message_ids: list[str], hard: bool = False) 
         # 2. 依赖追踪：反查衍生
         derived = _find_derived(conn, ids_set)
         for d in derived:
-            src = set((d["source_ids"] or "").split(","))
+            src = set(_split_source_ids(d["source_ids"]))
             table = _TABLE.get(d["type"])
             if not table:
                 continue
@@ -209,6 +210,14 @@ def confirm_delete(session_id: str, message_ids: list[str], hard: bool = False) 
         # 3. 索引清理
         for mid in message_ids:
             conn.execute("DELETE FROM messages_fts WHERE message_id=?", (mid,))
+        # 3.5 记忆 3+2：同步清掉派生 schema/intent 里失效的证据指针（清空则过期）
+        try:
+            from . import evolve as _evolve
+            tokens = list(message_ids) + ["msg:" + m for m in message_ids]
+            tokens += [d["id"] for d in derived] + ["episode:" + d["id"] for d in derived if d.get("type") == "episode"]
+            _evolve.forget_evidence(conn, tokens, now_ms=now)
+        except Exception:
+            pass
         # 4. 审计
         conn.execute(
             "INSERT INTO deletion_audit(id, target_type, target_ids, mode, affected_memories, created_at) "
@@ -246,7 +255,7 @@ def _find_derived(conn, ids_set: set[str]) -> list[dict]:
     derived = []
     for typ, table in _TABLE.items():
         for row in conn.execute(f"SELECT id, source_ids FROM {table} WHERE status='active'").fetchall():
-            src = set((row["source_ids"] or "").split(","))
+            src = set(_split_source_ids(row["source_ids"]))
             if src & ids_set:
                 derived.append({"type": typ, "id": row["id"], "source_ids": row["source_ids"]})
     return derived
@@ -263,7 +272,39 @@ def _norm_message_token(token: str) -> str:
     t = (token or "").strip()
     if t.lower().startswith("msg:"):
         t = t[4:]
-    return t
+    # 2026-12-15：JSON 数组写法漏出来的引号/方括号也一并剥掉，
+    # 否则 ["abc"] 解出来是 `"abc"` 这种带引号的串，查 messages 永远查不到。
+    return t.strip().strip("\"'[] \t\r\n")
+
+
+def _split_source_ids(raw: str) -> list[str]:
+    """把 source_ids 字段拆成裸 token 列表。
+
+    2026-12-15 修（缺陷：星图「让它忘掉」预览恒为空）：
+    这一列现在主要写 **JSON 数组字符串**（`["a", "b"]`），但老库和老代码里
+    还留着逗号拼接（`a,b`）、单条裸 id（`4ca83871...`）、导入标记（`import`）。
+    原来一律 `raw.split(",")`，遇到 JSON 数组会拆出 `["a"` 和 `"b"]` 这种残渣，
+    查 messages 全查不到——表现就是 count=0 且 missing 等于引用条数，
+    用户以为「这颗星没有原话」，其实只是格式没认出来。
+    """
+    s = (raw or "").strip()
+    if not s:
+        return []
+    if s.startswith("["):
+        try:
+            arr = json.loads(s)
+            if isinstance(arr, list):
+                return [str(x) for x in arr if str(x).strip()]
+        except Exception:
+            # 半截 JSON / 单引号写法：退回按逗号剥壳
+            pass
+        s = s.strip("[]")
+    out: list[str] = []
+    for tok in s.split(","):
+        t = _norm_message_token(tok)
+        if t:
+            out.append(t)
+    return out
 
 
 def _find_node_row(conn, node_id: str, kind: str):
@@ -293,6 +334,26 @@ def _find_node_row(conn, node_id: str, kind: str):
     return None
 
 
+def _find_message_by_prefix(conn, token: str):
+    """老库里存着 16 位截断 id（如 e625ae42752e4b0a），全等匹配永远落空。
+
+    2026-12-15 补：对「看起来像 id 前缀」的 token 再做一次唯一前缀匹配，
+    只认恰好命中一条的情况——命中两条以上宁可算 missing，也不猜。
+    """
+    t = (token or "").strip().lower()
+    if not (8 <= len(t) < 32):
+        return None
+    if any(ch not in "0123456789abcdef" for ch in t):
+        return None
+    try:
+        rows = conn.execute("SELECT id FROM messages WHERE id LIKE ?", (t + "%",)).fetchall()
+    except Exception:
+        return None
+    if rows and len(rows) == 1:
+        return rows[0]
+    return None
+
+
 def resolve_node(node_id: str, kind: str = "episode") -> dict:
     """把一个记忆节点拆回它背后的原始消息。
 
@@ -315,7 +376,7 @@ def resolve_node(node_id: str, kind: str = "episode") -> dict:
     if kind in ("episode", "summary"):
         row = _find_node_row(conn, node_id, kind)
         raw = (row["source_ids"] if row else "") or ""
-        tokens = [s for s in raw.split(",") if s.strip()]
+        tokens = _split_source_ids(raw)
     elif kind == "diary":
         if "|" not in node_id:
             return {"ids": [], "missing": 0}
@@ -327,7 +388,7 @@ def resolve_node(node_id: str, kind: str = "episode") -> dict:
         except Exception:
             return {"ids": [], "missing": 0}
         raw = (row["source_ids"] if row else "") or ""
-        tokens = [s for s in raw.split(",") if s.strip()]
+        tokens = _split_source_ids(raw)
     else:
         return {"ids": [], "missing": 0}
 
@@ -341,6 +402,8 @@ def resolve_node(node_id: str, kind: str = "episode") -> dict:
             r = conn.execute("SELECT id FROM messages WHERE id=?", (t,)).fetchone()
         except Exception:
             r = None
+        if not r:
+            r = _find_message_by_prefix(conn, t)
         if r:
             if r["id"] not in ids:
                 ids.append(r["id"])
@@ -419,6 +482,12 @@ def delete_by_node(node_id: str, kind: str = "episode", hard: bool = True) -> di
     conn = db.get_conn()
 
     node_deleted = _drop_node_row(conn, node_id, kind, hard)
+    try:
+        from . import evolve as _evolve
+        _evolve.forget_evidence(conn, [node_id, f"{kind}:{node_id}"])
+        conn.commit()
+    except Exception:
+        pass
 
     if not ids:
         return {
@@ -463,4 +532,65 @@ def delete_by_node(node_id: str, kind: str = "episode", hard: bool = True) -> di
         "files_deleted": files,
         "missing": info["missing"],
         "affected": affected,
+    }
+
+
+def delete_diary(session_id: str, day: str, with_messages: bool = False) -> dict:
+    """撕掉某一篇日记（日记页「撕掉这一页」的底）。
+
+    2026-12-16：删除权第 4 处入口。跟 `delete_by_node(..., "diary")` 的区别：
+    - 这里连 `diary_marks`（划线/批注）和 `diary_archive` 一起清；不然页没了，
+      批注还悬在「批注」面板里，点开是空的。
+    - 默认**只撕这一页**：立墓碑 `diary_suppress` + 删 diaries 行，`diary.build()`
+      以后不会再重写这一天；那天的聊天记录原样保留。
+    - `with_messages=True` 才把写进这页的原话（以及带语音的音频文件）一起删，
+      走现成的 `delete_by_node`（它先解析 source_ids 再删，顺序不能反）。
+    """
+    sid = (session_id or "").strip()
+    d = (day or "").strip()
+    if not sid or not d:
+        return {"ok": False, "error": "缺少会话或日期", "diary_deleted": False,
+                "marks_deleted": 0, "archive_deleted": 0,
+                "deleted": 0, "files_deleted": 0, "missing": 0}
+    node_id = sid + "|" + d
+
+    res = {
+        "node_deleted": False, "deleted": 0, "files_deleted": 0,
+        "missing": 0, "affected": [],
+    }
+    if with_messages:
+        res = delete_by_node(node_id, "diary", hard=True)
+    else:
+        res = {"node_deleted": _drop_node_row(db.get_conn(), node_id, "diary", True),
+               "deleted": 0, "files_deleted": 0, "missing": 0, "affected": []}
+
+    marks_deleted = 0
+    archive_deleted = 0
+    try:
+        conn = db.get_conn()
+        with db._lock:
+            cur = conn.execute("DELETE FROM diary_marks WHERE day=?", (d,))
+            marks_deleted = cur.rowcount or 0
+            try:
+                cur = conn.execute("DELETE FROM diary_archive WHERE day=?", (d,))
+                archive_deleted = cur.rowcount or 0
+            except Exception:  # 老库可能没有这张表
+                archive_deleted = 0
+            conn.commit()
+    except Exception:
+        pass
+
+    return {
+        "ok": True,
+        "node": node_id,
+        "day": d,
+        "kind": "diary",
+        "with_messages": bool(with_messages),
+        "diary_deleted": bool(res.get("node_deleted")),
+        "marks_deleted": marks_deleted,
+        "archive_deleted": archive_deleted,
+        "deleted": int(res.get("deleted", 0) or 0),
+        "files_deleted": int(res.get("files_deleted", 0) or 0),
+        "missing": int(res.get("missing", 0) or 0),
+        "affected": res.get("affected", []),
     }

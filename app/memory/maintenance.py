@@ -191,8 +191,16 @@ def decay_and_archive(now_ts: int | None = None) -> dict:
         pend = _pending.retry(now_ts)
     except Exception as _exc:  # 留痕，不再静默
         _log_exc('maintenance.py.L96', _exc)
+    # 7.5 记忆 3.0 自维护：待确认候选超过 30 天自动过期（不删隔离区，只关等待室）
+    exp_cand = {"expired": 0}
+    try:
+        from . import candidates as _cand_mod
+        with db._lock:
+            exp_cand = _cand_mod.expire_stale_candidates(conn, now_ts, days=30)
+    except Exception as _exc:  # noqa: BLE001
+        _log_exc("maintenance.candidates", _exc)
     return {"cold": n_cold, "pending": pend, "archive": n_archive, "reactivate": n_reactivate,
-            "frozen": n_frozen, "daily": daily, "experience": exp}
+            "frozen": n_frozen, "daily": daily, "experience": exp, "expired_candidates": exp_cand.get("expired", 0)}
 
 
 # ---------- 每日维护的第二段（2026-11-22 接进来的） ----------

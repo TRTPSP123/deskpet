@@ -98,13 +98,39 @@ def _unpack_web_pak():
 
 
 _DEV_MODE = os.environ.get("DESKPET_DEV") == "1"
-if _DEV_MODE and (_WEB_EXTERNAL / "index.html").exists() and (_WEB_EXTERNAL / "app.js").exists():
-    # 开发/热更新模式：显式设置 DESKPET_DEV=1 才用外部明文目录
+def _external_web_ready() -> bool:
+    return (_WEB_EXTERNAL / "index.html").exists() and (_WEB_EXTERNAL / "app.js").exists()
+
+def _external_web_newer_than_pak() -> bool:
+    """热更新目录比 web.pak 新时优先用它。
+
+    2026-12-17 修的根因：之前发布版只要 _internal/web.pak 存在就永远走 pak，
+    tools_release.py hot 拷到 %APPDATA%/DeskPet/web 的更新（迷你窗等）根本没被服务端读取。
+    全新安装没有外部目录 → 用 pak；hot 之后外部 mini.html 更新 → 用外部目录；
+    以后装新版本时 pak 更新 → 自动回到新 pak，不会被旧外部目录盖住。
+    """
+    if not _external_web_ready():
+        return False
+    if not _WEB_PAK.exists():
+        return True
+    try:
+        probe = _WEB_EXTERNAL / "mini.html"
+        if not probe.exists():
+            probe = _WEB_EXTERNAL / "index.html"
+        return probe.stat().st_mtime >= _WEB_PAK.stat().st_mtime
+    except Exception:
+        return False
+
+if _DEV_MODE and _external_web_ready():
+    # 开发/热更新模式：显式设置 DESKPET_DEV=1 时强制用外部明文目录
+    WEB_DIR = _WEB_EXTERNAL
+elif _external_web_newer_than_pak():
+    # 热更新目录比安装包里的 web.pak 新：跟 tools_release.py hot 的语义一致
     WEB_DIR = _WEB_EXTERNAL
 elif _WEB_PAK.exists():
-    # 发布模式：优先用加密包还原出的目录
+    # 发布模式：用加密包还原出的目录
     WEB_DIR = _unpack_web_pak() or _WEB_BUILTIN
-elif (_WEB_EXTERNAL / "index.html").exists() and (_WEB_EXTERNAL / "app.js").exists():
+elif _external_web_ready():
     WEB_DIR = _WEB_EXTERNAL
 else:
     WEB_DIR = _WEB_BUILTIN
@@ -207,6 +233,19 @@ async def lifespan(app: FastAPI):
     _apply_pending_import()
     # 启动即初始化数据库（建表、WAL、默认开关）
     db.get_conn()
+    # 2026-12-15：把随包分发的形象包铺到用户目录（只补缺，不覆盖用户改动）
+    try:
+        from .core import petpack as _petpack
+
+        _seeded = _petpack.seed_builtin()
+        if _seeded:
+            from .core.safe import log_info as _log_info
+
+            _log_info("petpack.seed_builtin", seeded=_seeded)
+    except Exception as _exc:  # noqa: BLE001
+        from .core.safe import log_exc as _log_exc
+
+        _log_exc("petpack.seed_builtin", _exc)
     # 启动自检（#71）：库/模型/隧道三项，只读、不阻止启动，结果进 health
     try:
         from .core import selfcheck
@@ -254,6 +293,13 @@ async def lifespan(app: FastAPI):
     # 桌宠日常行为日志：白天轮换空闲行为（看剧/出门/浏览…），给日记和谈资攒素材
     from .memory import activity as _activity_sched
     _activity_sched.start_scheduler()
+    # 记忆 3+2：夜间整理 schema/intent（幂等；只写派生结论，不改 RAW/FACT）
+    try:
+        from .memory import evolve as _memory_evolve
+        _memory_evolve.start_scheduler()
+    except Exception as _exc:  # noqa: BLE001
+        from .core.safe import log_exc as _log_exc
+        _log_exc("memory.evolve.start", _exc)
     # 2026-12-09：升级/重开时补今天这张明信片（只有在今天出过门、还没寄过时才补）
     try:
         from .api import postcard as _pc
@@ -288,6 +334,12 @@ async def lifespan(app: FastAPI):
     yield
     # 优雅停机：关闭连接落盘
     _stop_evt.set()
+    try:
+        from .core import lifecycle as _lifecycle
+        _lifecycle.flush_pending_annotations()
+    except Exception as _exc:  # noqa: BLE001
+        from .core.safe import log_exc as _log_exc
+        _log_exc("main.shutdown_flush_annotations", _exc)
     try:
         from .core import autocatalog
         autocatalog.stop()

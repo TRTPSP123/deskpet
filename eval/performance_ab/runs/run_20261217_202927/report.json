@@ -1,0 +1,146 @@
+{
+  "ok": true,
+  "provider": "ark",
+  "created_at": 1797510567787,
+  "turns": [
+    "我今天特别难过，我养了五年的猫走了，心里空落落的。",
+    "哈哈骗你的啦，它正趴在沙发上睡觉呢，我就是想逗逗你。"
+  ],
+  "runs": [
+    {
+      "provider": "ark",
+      "enabled": true,
+      "turns": [
+        {
+          "user": "我今天特别难过，我养了五年的猫走了，心里空落落的。",
+          "reply": "养了五年的猫走了，心里肯定空得厉害，换谁都不好受。",
+          "reply_len": 25,
+          "emotion": "low",
+          "emotion_intensity": 0.75,
+          "performance": {
+            "strong": true,
+            "mode": "high_contrast",
+            "reason": "normal",
+            "reversal": false,
+            "preferred_state": "low",
+            "settle_after_sec": 90
+          },
+          "bracket": "（有点低落）",
+          "source": "",
+          "llm_failed": false,
+          "cue_in_prompt": "允许比平时明显一点：先给「low」这个方向，短而快；别解释规则、别前后矛盾，说完仍落回你的角色底色。"
+        },
+        {
+          "user": "哈哈骗你的啦，它正趴在沙发上睡觉呢，我就是想逗逗你。",
+          "reply": "你这玩笑开得我心都提起来了，还好是假的。",
+          "reply_len": 20,
+          "emotion": "angry",
+          "emotion_intensity": 0.75,
+          "performance": {
+            "strong": true,
+            "mode": "high_contrast",
+            "reason": "joke",
+            "reversal": true,
+            "preferred_state": "irritated",
+            "settle_after_sec": 45
+          },
+          "bracket": "（有点生气）",
+          "source": "",
+          "llm_failed": false,
+          "cue_in_prompt": "允许比平时明显一点：先给「irritated」这个方向，短而快；别解释规则、别前后矛盾，说完仍落回你的角色底色。"
+        }
+      ],
+      "elapsed_sec": 7.1
+    },
+    {
+      "provider": "ark",
+      "enabled": false,
+      "turns": [
+        {
+          "user": "我今天特别难过，我养了五年的猫走了，心里空落落的。",
+          "reply": "我懂这种空落落的感觉，养了五年的猫，就像家里一直亮着的那盏小灯突然灭了，肯定特别难受。",
+          "reply_len": 43,
+          "emotion": "low",
+          "emotion_intensity": 0.7,
+          "performance": {
+            "strong": false,
+            "mode": "disabled",
+            "reason": "normal",
+            "reversal": false,
+            "preferred_state": "low",
+            "settle_after_sec": 0
+          },
+          "bracket": "（有点低落）",
+          "source": "",
+          "llm_failed": false,
+          "cue_in_prompt": ""
+        },
+        {
+          "user": "哈哈骗你的啦，它正趴在沙发上睡觉呢，我就是想逗逗你。",
+          "reply": "哎哟，吓我一跳。还好它好好的，正趴在沙发上睡觉呢对吧？\n\n{\"affect\":{\"emotion\":\"relieved\",\"intensity\":0.6,\"confidence\":0.9,\"cause_span\":\"哈哈骗你的啦，它正趴在沙发上睡觉呢\",\"valence\":0.6,\"arousal\":0.5,\"dominance\":0.4,\"shift\":\"joke\",\"crisis\":false}}",
+          "reply_len": 202,
+          "emotion": "happy",
+          "emotion_intensity": 0.3,
+          "performance": {
+            "strong": false,
+            "mode": "disabled",
+            "reason": "joke",
+            "reversal": false,
+            "preferred_state": "joy",
+            "settle_after_sec": 0
+          },
+          "bracket": "（开心）",
+          "source": "",
+          "llm_failed": false,
+          "cue_in_prompt": ""
+        }
+      ],
+      "elapsed_sec": 5.76
+    }
+  ],
+  "compare_turn2": {
+    "on": {
+      "user": "哈哈骗你的啦，它正趴在沙发上睡觉呢，我就是想逗逗你。",
+      "reply": "你这玩笑开得我心都提起来了，还好是假的。",
+      "reply_len": 20,
+      "emotion": "angry",
+      "emotion_intensity": 0.75,
+      "performance": {
+        "strong": true,
+        "mode": "high_contrast",
+        "reason": "joke",
+        "reversal": true,
+        "preferred_state": "irritated",
+        "settle_after_sec": 45
+      },
+      "bracket": "（有点生气）",
+      "source": "",
+      "llm_failed": false,
+      "cue_in_prompt": "允许比平时明显一点：先给「irritated」这个方向，短而快；别解释规则、别前后矛盾，说完仍落回你的角色底色。"
+    },
+    "off": {
+      "user": "哈哈骗你的啦，它正趴在沙发上睡觉呢，我就是想逗逗你。",
+      "reply": "哎哟，吓我一跳。还好它好好的，正趴在沙发上睡觉呢对吧？\n\n{\"affect\":{\"emotion\":\"relieved\",\"intensity\":0.6,\"confidence\":0.9,\"cause_span\":\"哈哈骗你的啦，它正趴在沙发上睡觉呢\",\"valence\":0.6,\"arousal\":0.5,\"dominance\":0.4,\"shift\":\"joke\",\"crisis\":false}}",
+      "reply_len": 202,
+      "emotion": "happy",
+      "emotion_intensity": 0.3,
+      "performance": {
+        "strong": false,
+        "mode": "disabled",
+        "reason": "joke",
+        "reversal": false,
+        "preferred_state": "joy",
+        "settle_after_sec": 0
+      },
+      "bracket": "（开心）",
+      "source": "",
+      "llm_failed": false,
+      "cue_in_prompt": ""
+    }
+  },
+  "code_hashes": {
+    "app/llm/reply.py": "9B54B7A1D029AFE73797649F188E3AE4533291C035D022031A1772917126C136",
+    "app/persona/performance.py": "D9A414E1487A82CDCE6381C1C4675926CA48AB39F97B0D4459FDEAD68FA7BE7F",
+    "scripts/eval_performance_ab_real.py": "32EA0BB83910381E744B036B45906B45B201F9D0B5DEAC5F8BCED2DE7688AA4B"
+  }
+}

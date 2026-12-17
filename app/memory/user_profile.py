@@ -55,6 +55,7 @@ _RULES: list[tuple[str, str, re.Pattern, int, int]] = [
     ("A1", "称呼", re.compile(r"(?:叫我|我叫)\s*([\u4e00-\u9fa5A-Za-z_]{2,8})(?=[，。！？\s]|$)"), 1, 2),
     ("A1", "年龄段", re.compile(r"(?:今年|我)?\s*([0-9]{2})\s*岁|\b([0-9]{2})年的\b|我是([0-9]{2})年的"), 1, 2),
     ("A1", "星座", re.compile(r"我是?([\u4e00-\u9fa5]{1,2})座"), 1, 2),
+    ("A2", "常驻地", re.compile(r"我(?:现在|目前|当前)在\s*([\u4e00-\u9fa5]{2,6}?)(?=[，。！？、\s]|$)"), 1, 2),
     ("A2", "常驻地", re.compile(r"(?:我(?:现在|目前)?|[,，]\s*)(?:住在|定居在?|生活在|家在)\s*([\u4e00-\u9fa5]{2,6})"), 1, 2),
     ("A2", "常驻地", re.compile(r"我在\s*([\u4e00-\u9fa5]{2,6}?)(?:上班|工作|生活|住|定居)"), 1, 2),
     # 2026-11-25：「在杭州工作」没有“我在”前缀，原来漏抽（评测 M01）
@@ -109,7 +110,7 @@ _OPEN_BAD = re.compile(
 # 这些字段要求值"像名字/像地名"，不能带上面那些口水词
 _NAME_FIELDS = {("B1", "配偶"), ("B1", "父母"), ("A1", "称呼")}
 # 允许单字值的字段（"配偶=有"这类回答本身是合法的）
-_ONE_CHAR_OK = {("B1", "配偶"), ("B1", "宠物"), ("B4", "养宠物"), ("D3", "性格")}
+_ONE_CHAR_OK = {("B1", "配偶"), ("B5", "宠物"), ("B1", "宠物"), ("B4", "养宠物"), ("D3", "性格")}
 _CITY_FIELDS = {("A2", "常驻地"), ("A2", "老家")}
 # 2026-12-02（D6）：常驻地/老家不能只看"是不是口水词"，得看"像不像地名"。
 # 「我在纠结要不要换工作」抽出 常驻地=纠结要不要换、「我在这边上班」抽出 这边、
@@ -483,7 +484,7 @@ def get_all(limit: int = 60) -> list[dict]:
     """取全部 active 画像卡（跨会话，单用户）。"""
     try:
         rows = db.get_conn().execute(
-            "SELECT category, facet, value, detail_level, confidence FROM user_profile "
+            "SELECT id, category, facet, value, detail_level, confidence FROM user_profile "
             "WHERE status='active' ORDER BY updated_at DESC LIMIT ?",
             (limit,),
         ).fetchall()
@@ -534,6 +535,16 @@ def memory_block(limit: int = 40, query: str = "") -> str:
     原来每轮固定 40 条，长尾里一堆和当前话题无关的画像纯费 token。
     """
     all_rows = get_all(200)
+    if not all_rows:
+        return ""
+    # 未决冲突里的旧画像不能再当确定事实注入（否则“我现在住南京”后旧“合肥”仍会压过新话）
+    try:
+        from . import policy as _policy
+        conflict_ids = _policy.unresolved_conflict_old_ids(db.get_conn())
+        if conflict_ids:
+            all_rows = [r for r in all_rows if str(r.get("id") or "") not in conflict_ids]
+    except Exception:
+        pass
     if not all_rows:
         return ""
     always = []

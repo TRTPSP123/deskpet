@@ -1,0 +1,20 @@
+{
+  "latency_s": 3.59,
+  "reply": "恭喜你！  \n这句“我考上了”说出来的时候，一定有股轻轻扬起来的气儿。\n\n是哪所学校呀？还是……想先悄悄开心一会儿？🙂",
+  "affect_events": [
+    {
+      "emotion": "joy",
+      "intensity": 0.75,
+      "confidence": 0.9,
+      "source": "llm"
+    }
+  ],
+  "today": "2026-12-17",
+  "calendar_day": {
+    "mood": "happy",
+    "label": "开心",
+    "count": 1,
+    "source": "llm"
+  },
+  "pass": true
+}

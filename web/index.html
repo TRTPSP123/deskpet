@@ -56,7 +56,7 @@
   .pref-search-empty { padding: 18px 4px; color: var(--muted); font-size: 13.5px; }
   .pref-row.search-hidden, .pref-group.search-hidden { display: none !important; }
 </style>
-  <link rel="stylesheet" href="/app.css?v=20261213a">
+  <link rel="stylesheet" href="/app.css?v=20261216a">
   <style>:root{color-scheme:light}</style>
 
 <style>
@@ -332,6 +332,11 @@
           <button class="ghost-btn" id="privTimelineBtn" type="button">事件树</button>
         </div>
         <div class="guardian-note">它每天写的一页、以及它记得的事都在这里。不放桌面上，也不会出现在聊天里。</div>
+      </div>
+      <div class="field">
+        <span class="field-label">周报</span>
+        <button class="ghost-btn" id="openReportBtn" type="button">打开周报</button>
+        <div class="guardian-note">只看本机记录：聊天天数、说过的话、新记住的事、日记、明信片和专注陪伴。周 / 月 / 年可切换，不联网，不摘录聊天原文。</div>
       </div>
       <div class="field" id="capsField" hidden>
         <span class="field-label">它能做什么 <span class="guardian-tag" title="关：完全不做；仅这次：派一次活就收回；常开：它自己也能用">?</span></span>
@@ -863,7 +868,8 @@ fetch('/api/settings',{cache:'no-store'}).then(function(r){return r.json();}).th
   </div>
 
   <script src="/sym.js"></script>
-  <script src="/app.js?v=20261213a"></script>
+  <script src="/sound_pan.js"></script>
+  <script src="/app.js?v=20261217a"></script>
   <script src="/onboarding.js?v=20261121art"></script>
   <link rel="stylesheet" href="/mobile.css?v=20261204full1">
 

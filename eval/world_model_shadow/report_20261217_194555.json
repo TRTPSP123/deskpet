@@ -1,0 +1,55 @@
+{
+  "ok": true,
+  "created_at": 1797507955128,
+  "source_db": "E:\\2026-11-16-19-34-31\\deskpet-server\\data\\deskpet.db",
+  "copy_used": "D:\\Personal\\Temp\\dp-shadow-_lc09hnj\\deskpet.db",
+  "note": "auto_outcome_replied_10m 只是行为代理，不是人工标注真值；should_speak 待人工复核",
+  "total": 4,
+  "gate_allow": 0,
+  "gate_blocked": 4,
+  "allowed_replied_rate": null,
+  "blocked_replied_rate": 0.0,
+  "reason_counts": {
+    "分数不足:57.5<70": 4
+  },
+  "threshold_sweep": {
+    "60": {
+      "allow": 0,
+      "allowed_replied": 0,
+      "blocked": 4,
+      "blocked_replied": 0
+    },
+    "65": {
+      "allow": 0,
+      "allowed_replied": 0,
+      "blocked": 4,
+      "blocked_replied": 0
+    },
+    "70": {
+      "allow": 0,
+      "allowed_replied": 0,
+      "blocked": 4,
+      "blocked_replied": 0
+    },
+    "75": {
+      "allow": 0,
+      "allowed_replied": 0,
+      "blocked": 4,
+      "blocked_replied": 0
+    },
+    "80": {
+      "allow": 0,
+      "allowed_replied": 0,
+      "blocked": 4,
+      "blocked_replied": 0
+    }
+  },
+  "code_hashes": {
+    "app/tasks/decision_gate.py": "ed4417688897a6d0466ec6d2c55843c1f87d401f6352c8c2659bdb0ba0f31ebe",
+    "scripts/eval_world_model_shadow.py": "64f546d1db7341b278f3345518463bfa7d110fad5efadc1dce053d017e61481d"
+  },
+  "report_path": "E:\\2026-11-16-19-34-31\\deskpet-server\\eval\\world_model_shadow\\report_20261217_194555.json",
+  "cases_path": "E:\\2026-11-16-19-34-31\\deskpet-server\\eval\\world_model_shadow\\cases_20261217_194555.jsonl",
+  "report_sha256": "e56ddadc37e932451b3a832d9cbe0a52ac3d33dafe814c60d1d856f3e7fbe030",
+  "cases_sha256": "daa561eba30eb84ff0c134914fbbd94cce38f5ffe570bf054b2c2d66e385debc"
+}

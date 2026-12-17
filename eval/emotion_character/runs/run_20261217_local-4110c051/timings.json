@@ -1,0 +1,33 @@
+{
+  "run_id": "run_20261217_local-4110c051",
+  "items": [
+    {
+      "id": "F01-fsm-pure",
+      "duration_ms": 13.7
+    },
+    {
+      "id": "F02-fsm-db",
+      "duration_ms": 929.6
+    },
+    {
+      "id": "F03-fsm-migration",
+      "duration_ms": 16.2
+    },
+    {
+      "id": "F04-temperament",
+      "duration_ms": 1.0
+    },
+    {
+      "id": "F05-reappraisal-db",
+      "duration_ms": 62.0
+    },
+    {
+      "id": "C01-character-prompt",
+      "duration_ms": 17.4
+    },
+    {
+      "id": "C02-character-fingerprint",
+      "duration_ms": 0.3
+    }
+  ]
+}

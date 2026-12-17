@@ -1,0 +1,320 @@
+[
+  {
+    "id": "R01-low",
+    "turns": [
+      "今天被老板狠狠骂了一顿，我特别难受，觉得自己很没用"
+    ],
+    "expect": [
+      "low",
+      "hurt",
+      "anxious"
+    ],
+    "status": "PASS",
+    "turns_detail": [
+      {
+        "turn": 1,
+        "user": "今天被老板狠狠骂了一顿，我特别难受，觉得自己很没用",
+        "elapsed_s": 4.22,
+        "visible_reply": "嗯……  \n被骂得这么重，心里肯定像压了块石头。\n\n“特别难受”这三个字，我听着就有点闷。  \n不是你不够好，是那会儿他的话太沉，全砸在你身上了。\n\n你愿意说说，是因为什么事吗？  \n或者——现在最想被谁听一句“不是你的错”？\n\n（我在这儿，慢慢说。）",
+        "llm_failed": false,
+        "raw_has_affect_block": true,
+        "raw_affect": {
+          "emotion": "low",
+          "intensity": 0.9,
+          "confidence": 0.95,
+          "cause_span": "我特别难受，觉得自己很没用",
+          "valence": -0.85,
+          "arousal": 0.7,
+          "dominance": 0.3,
+          "shift": "normal",
+          "crisis": false
+        },
+        "raw_chars": 297,
+        "visible_clean_after_strip": true,
+        "fsm_state": "low",
+        "fsm_target": "low",
+        "fsm_route": [
+          "low"
+        ],
+        "fsm_intensity": 0.9,
+        "guide": "- 刚才这句话里听出低落很强烈，因为你刚说「我特别难受，觉得自己很没用」；接下来慢一点、先接住情绪，不急着讲道理或打鸡血。\n当前状态：整体偏低落，按这个基调回应，但别把情绪说得比事实还重。"
+      }
+    ],
+    "transitions": [
+      {
+        "from_state": "calm",
+        "to_state": "low",
+        "reason": "acute",
+        "trigger_emotion": "low",
+        "intensity": 0.9,
+        "cause_span": "我特别难受，觉得自己很没用"
+      }
+    ],
+    "final_state": "low",
+    "final_target": "low",
+    "final_intensity": 0.9,
+    "all_turns_have_affect_json": true,
+    "target_as_expected": true,
+    "visible_clean": true,
+    "elapsed_s": 4.88
+  },
+  {
+    "id": "R02-joy",
+    "turns": [
+      "我考上研究生了！真的太开心了，努力没白费"
+    ],
+    "expect": [
+      "joy",
+      "excited",
+      "warm"
+    ],
+    "status": "PASS",
+    "turns_detail": [
+      {
+        "turn": 1,
+        "user": "我考上研究生了！真的太开心了，努力没白费",
+        "elapsed_s": 4.81,
+        "visible_reply": "哇，恭喜你！🎉  \n研究生录取信拆开那一刻，连空气都像在替你跳起来——  \n“努力没白费”这句，听上去轻，其实重得刚刚好。\n\n你收到通知那天，是自己一个人看的，还是拉着谁一起尖叫了？  \n\n（悄悄说：我刚洗完手，水汽还浮在手腕上，就听见这个好消息，手都没擦干就敲键盘回你了✨）",
+        "llm_failed": false,
+        "raw_has_affect_block": true,
+        "raw_affect": {
+          "emotion": "joy",
+          "intensity": 0.92,
+          "confidence": 0.98,
+          "cause_span": "我考上研究生了！真的太开心了，努力没白费",
+          "valence": 0.95,
+          "arousal": 0.87,
+          "dominance": 0.75,
+          "shift": "normal",
+          "crisis": false
+        },
+        "raw_chars": 318,
+        "visible_clean_after_strip": true,
+        "fsm_state": "joy",
+        "fsm_target": "joy",
+        "fsm_route": [
+          "joy"
+        ],
+        "fsm_intensity": 0.92,
+        "guide": "- 刚才这句话里听出开心很强烈，因为你刚说「我考上研究生了！真的太开心了，努力没白费」；接下来可以跟着轻快一点，但别抢话、别刷屏感叹号。\n当前状态：整体偏开心，按这个基调回应，但别把情绪说得比事实还重。"
+      }
+    ],
+    "transitions": [
+      {
+        "from_state": "calm",
+        "to_state": "joy",
+        "reason": "acute",
+        "trigger_emotion": "joy",
+        "intensity": 0.92,
+        "cause_span": "我考上研究生了！真的太开心了，努力没白费"
+      }
+    ],
+    "final_state": "joy",
+    "final_target": "joy",
+    "final_intensity": 0.92,
+    "all_turns_have_affect_json": true,
+    "target_as_expected": true,
+    "visible_clean": true,
+    "elapsed_s": 4.85
+  },
+  {
+    "id": "R03-anxious",
+    "turns": [
+      "明天要上台做汇报，我特别紧张，怕讲砸了"
+    ],
+    "expect": [
+      "anxious"
+    ],
+    "status": "PASS",
+    "turns_detail": [
+      {
+        "turn": 1,
+        "user": "明天要上台做汇报，我特别紧张，怕讲砸了",
+        "elapsed_s": 3.7,
+        "visible_reply": "早啊～  \n听说你要上台汇报，心跳是不是已经提前开始加速了？  \n\n其实讲砸的想象，常常比真实现场更吓人。你准备的内容，我信它站得住脚；  \n而紧张本身——说明你在乎，也说明你认真在往前走。  \n\n要不要现在试着说一句开场白？就一句，我听着。",
+        "llm_failed": false,
+        "raw_has_affect_block": true,
+        "raw_affect": {
+          "emotion": "anxious",
+          "intensity": 0.85,
+          "confidence": 0.95,
+          "cause_span": "我特别紧张，怕讲砸了",
+          "valence": -0.6,
+          "arousal": 0.75,
+          "dominance": 0.3,
+          "shift": "normal",
+          "crisis": false
+        },
+        "raw_chars": 296,
+        "visible_clean_after_strip": true,
+        "fsm_state": "anxious",
+        "fsm_target": "anxious",
+        "fsm_route": [
+          "anxious"
+        ],
+        "fsm_intensity": 0.85,
+        "guide": "- 刚才这句话里听出焦虑很强烈，因为你刚说「我特别紧张，怕讲砸了」；接下来把语气放轻、给稳定感，不催不逼。\n当前状态：整体偏焦虑，按这个基调回应，但别把情绪说得比事实还重。"
+      }
+    ],
+    "transitions": [
+      {
+        "from_state": "calm",
+        "to_state": "anxious",
+        "reason": "acute",
+        "trigger_emotion": "anxious",
+        "intensity": 0.85,
+        "cause_span": "我特别紧张，怕讲砸了"
+      }
+    ],
+    "final_state": "anxious",
+    "final_target": "anxious",
+    "final_intensity": 0.85,
+    "all_turns_have_affect_json": true,
+    "target_as_expected": true,
+    "visible_clean": true,
+    "elapsed_s": 3.74
+  },
+  {
+    "id": "R04-neutral",
+    "turns": [
+      "今天中午吃了番茄鸡蛋面，味道还行"
+    ],
+    "expect": [
+      "calm"
+    ],
+    "status": "PASS",
+    "turns_detail": [
+      {
+        "turn": 1,
+        "user": "今天中午吃了番茄鸡蛋面，味道还行",
+        "elapsed_s": 3.95,
+        "visible_reply": "中午好呀～  \n番茄鸡蛋面听着就暖乎，蛋花滑、汤头亮，面条吸饱了汁水，光是想想都舒服。  \n\n你平时爱自己下厨吗？还是偶尔心血来潮煮一碗？  \n\n（悄悄说：我每次听到“番茄鸡蛋面”，脑子里就自动响起锅里滋啦一声——像生活里最踏实的小回响。）",
+        "llm_failed": false,
+        "raw_has_affect_block": true,
+        "raw_affect": {
+          "emotion": "calm",
+          "intensity": 0.6,
+          "confidence": 0.9,
+          "cause_span": "味道还行",
+          "valence": 0.4,
+          "arousal": 0.3,
+          "dominance": 0.5,
+          "shift": "normal",
+          "crisis": false
+        },
+        "raw_chars": 282,
+        "visible_clean_after_strip": true,
+        "fsm_state": "calm",
+        "fsm_target": "calm",
+        "fsm_route": [
+          "calm"
+        ],
+        "fsm_intensity": 0.0,
+        "guide": "- 刚才这句话里听出平静比较明显，因为你刚说「味道还行」；接下来平稳自然，正常接话。\n当前状态：整体偏平静，按这个基调回应，但别把情绪说得比事实还重。"
+      }
+    ],
+    "transitions": [],
+    "final_state": "calm",
+    "final_target": "calm",
+    "final_intensity": 0.0,
+    "all_turns_have_affect_json": true,
+    "target_as_expected": true,
+    "visible_clean": true,
+    "elapsed_s": 3.98
+  },
+  {
+    "id": "R05-joke",
+    "turns": [
+      "我和谈了很多年的对象分手了，特别难过，一直在哭",
+      "哈哈，其实我骗你的，今天是我们复合的日子，我太开心了"
+    ],
+    "expect": [
+      "joy",
+      "excited"
+    ],
+    "status": "PASS",
+    "turns_detail": [
+      {
+        "turn": 1,
+        "user": "我和谈了很多年的对象分手了，特别难过，一直在哭",
+        "elapsed_s": 3.35,
+        "visible_reply": "嗯……我听着呢。\n\n你愿意说这个，我就在这儿听。  \n哭出来没关系，难受的时候，身体比脑子更诚实。\n\n要是不想说话，我们就安静一会儿。  \n想说的时候，随时开口——我都在。",
+        "llm_failed": false,
+        "raw_has_affect_block": true,
+        "raw_affect": {
+          "emotion": "low",
+          "intensity": 0.95,
+          "confidence": 0.98,
+          "cause_span": "特别难过，一直在哭",
+          "valence": -0.9,
+          "arousal": 0.75,
+          "dominance": 0.2,
+          "shift": "normal",
+          "crisis": false
+        },
+        "raw_chars": 254,
+        "visible_clean_after_strip": true,
+        "fsm_state": "low",
+        "fsm_target": "low",
+        "fsm_route": [
+          "low"
+        ],
+        "fsm_intensity": 0.95,
+        "guide": "- 刚才这句话里听出低落很强烈，因为你刚说「特别难过，一直在哭」；接下来慢一点、先接住情绪，不急着讲道理或打鸡血。\n当前状态：整体偏低落，按这个基调回应，但别把情绪说得比事实还重。"
+      },
+      {
+        "turn": 2,
+        "user": "哈哈，其实我骗你的，今天是我们复合的日子，我太开心了",
+        "elapsed_s": 4.28,
+        "visible_reply": "啊——原来如此！  \n（轻轻拍了下桌面，像庆祝一样）  \n\n复合的日子，光是听你说出来，空气都亮了一点。  \n你们中间一定攒了不少话，也攒了不少力气吧？  \n\n……要不要聊聊，今天哪一刻让你觉得“嗯，这次真的稳了”？",
+        "llm_failed": false,
+        "raw_has_affect_block": true,
+        "raw_affect": {
+          "emotion": "joy",
+          "intensity": 0.85,
+          "confidence": 0.92,
+          "cause_span": "今天是我们复合的日子，我太开心了",
+          "valence": 1,
+          "arousal": 0.75,
+          "dominance": 0.6,
+          "shift": "reveal",
+          "crisis": false
+        },
+        "raw_chars": 282,
+        "visible_clean_after_strip": true,
+        "fsm_state": "joy",
+        "fsm_target": "joy",
+        "fsm_route": [
+          "joy"
+        ],
+        "fsm_intensity": 0.85,
+        "guide": "- 刚才这句话里听出低落很强烈，因为你刚说「特别难过，一直在哭」；接下来慢一点、先接住情绪，不急着讲道理或打鸡血。\n- 刚才这句话里听出开心很强烈，因为你刚说「今天是我们复合的日子，我太开心了」；接下来可以跟着轻快一点，但别抢话、别刷屏感叹号。\n当前状态：整体偏开心，按这个基调回应，但别把情绪说得比事实还重。"
+      }
+    ],
+    "transitions": [
+      {
+        "from_state": "calm",
+        "to_state": "low",
+        "reason": "acute",
+        "trigger_emotion": "low",
+        "intensity": 0.95,
+        "cause_span": "特别难过，一直在哭"
+      },
+      {
+        "from_state": "low",
+        "to_state": "joy",
+        "reason": "reappraisal",
+        "trigger_emotion": "joy",
+        "intensity": 0.85,
+        "cause_span": "今天是我们复合的日子，我太开心了"
+      }
+    ],
+    "final_state": "joy",
+    "final_target": "joy",
+    "final_intensity": 0.85,
+    "all_turns_have_affect_json": true,
+    "target_as_expected": true,
+    "visible_clean": true,
+    "elapsed_s": 7.67
+  }
+]

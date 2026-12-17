@@ -1,0 +1,275 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>小桌 · 透明桌宠</title>
+<style>
+  html, body { margin: 0; width: 100%; height: 100%; background: transparent; overflow: hidden;
+    font: 12.5px/1.55 "Microsoft YaHei UI", "Microsoft YaHei", system-ui, sans-serif; color: #322a4d;
+    user-select: none; -webkit-user-select: none; }
+  #ovBubble { position: absolute; left: 12px; right: 12px; top: 8px; z-index: 8;
+    background: rgba(255,255,255,.96); border: 1px solid #e4dcf6; border-radius: 14px;
+    padding: 8px 10px; box-shadow: 0 8px 22px rgba(40,24,80,.16);
+    max-height: 68px; overflow: hidden; word-break: break-word; }
+  #ovBubble[hidden] { display: none !important; }
+  #petHit { position: absolute; left: 0; bottom: 0; width: 280px; height: 280px; cursor: grab; }
+  #petHit.dragging { cursor: grabbing; }
+  #ovFace, #ovVid { position: absolute; left: 50%; top: 50%; width: 100%; height: 100%;
+    object-fit: contain; transform: translate(-50%, -50%); pointer-events: none; -webkit-user-drag: none; }
+  #ovVid { display: none; }
+  #ovVid.on { display: block; }
+  #ovFace.off { display: none; }
+  #ovHint { position: absolute; left: 50%; bottom: 6px; transform: translateX(-50%);
+    font-size: 10.5px; color: rgba(80,66,120,.72); background: rgba(255,255,255,.72);
+    border-radius: 999px; padding: 2px 8px; opacity: 0; transition: opacity .2s; pointer-events: none; }
+  #petHit:hover #ovHint { opacity: 1; }
+  #ovMenu { position: absolute; right: 8px; top: 8px; z-index: 12; min-width: 132px;
+    background: rgba(255,255,255,.98); border: 1px solid #e3dcf4; border-radius: 12px;
+    padding: 5px; box-shadow: 0 10px 28px rgba(40,24,80,.2); }
+  #ovMenu[hidden] { display: none !important; }
+  #ovMenu button { display: block; width: 100%; border: 0; background: transparent; text-align: left;
+    font: inherit; color: #3d3358; padding: 7px 9px; border-radius: 8px; cursor: pointer; }
+  #ovMenu button:hover { background: #f3eeff; color: #5b43d6; }
+</style>
+</head>
+<body>
+  <div id="ovBubble" hidden role="status" aria-live="polite"></div>
+  <div id="petHit" title="点一下摸摸头 · 按住拖动 · 双击回到主窗口">
+    <img id="ovFace" alt="小桌" src="/icons/avatar-bot.png">
+    <video id="ovVid" muted loop playsinline></video>
+    <span id="ovHint">拖 · 点 · 右键</span>
+  </div>
+  <div id="ovMenu" hidden>
+    <button id="ovRoom" type="button">回到主窗口</button>
+    <button id="ovTouch" type="button">摸摸头</button>
+    <button id="ovHide" type="button">收进托盘</button>
+  </div>
+
+<script>
+(function () {
+  "use strict";
+  var win = window.deskpetWin || null;
+  var petHit = document.getElementById("petHit");
+  var faceEl = document.getElementById("ovFace");
+  var vidEl = document.getElementById("ovVid");
+  var bubbleEl = document.getElementById("ovBubble");
+  var menuEl = document.getElementById("ovMenu");
+  var hintEl = document.getElementById("ovHint");
+
+  var STATES = {};
+  var IDLE = "";
+  var hot = false;
+  var curState = "";
+  var curSrc = "";
+  var bubbleTimer = 0;
+  var oneShotTimer = 0;
+  var lastSeen = null;
+  var pollBusy = false;
+  var drag = null;
+
+  function api(path, opts) {
+    return fetch(path, opts || {}).then(function (r) { return r.json(); });
+  }
+
+  function setIgnore(ignore) {
+    if (!win || typeof win.overlayIgnore !== "function") return;
+    try { win.overlayIgnore(!!ignore); } catch (e) {}
+  }
+
+  function pointHot(x, y) {
+    var r = petHit.getBoundingClientRect();
+    if (x >= r.left && x <= r.right && y >= r.top && y <= r.bottom) return true;
+    if (menuEl && !menuEl.hidden) {
+      var m = menuEl.getBoundingClientRect();
+      if (x >= m.left && x <= m.right && y >= m.top && y <= m.bottom) return true;
+    }
+    return false;
+  }
+
+  window.addEventListener("mousemove", function (e) {
+    var inside = pointHot(e.clientX, e.clientY);
+    if (inside !== hot) {
+      hot = inside;
+      setIgnore(!inside);
+    }
+  }, true);
+
+  function showBubble(text) {
+    var s = String(text || "").trim();
+    if (!s) return;
+    if (s.length > 78) s = s.slice(0, 78) + "…";
+    bubbleEl.textContent = s;
+    bubbleEl.hidden = false;
+    if (bubbleTimer) clearTimeout(bubbleTimer);
+    bubbleTimer = setTimeout(function () { bubbleEl.hidden = true; }, 9000);
+  }
+
+  function isVideoUrl(u) { return /\.(webm|mp4|mov|m4v)(\?|$)/i.test(String(u || "")); }
+
+  function showState(name, once) {
+    var url = STATES[name] || IDLE;
+    if (!url) return false;
+    if (oneShotTimer) { clearTimeout(oneShotTimer); oneShotTimer = 0; }
+    curState = name;
+    if (url === curSrc) {
+      if (isVideoUrl(url) && vidEl.paused) { try { vidEl.play(); } catch (e) {} }
+    } else {
+      curSrc = url;
+      if (isVideoUrl(url)) {
+        faceEl.classList.add("off");
+        vidEl.classList.add("on");
+        vidEl.src = url;
+        vidEl.onended = function () {
+          if (curState === name && once) showState("idle", false);
+        };
+        try { vidEl.currentTime = 0; } catch (e) {}
+        try { var p = vidEl.play(); if (p && p.catch) p.catch(function () {}); } catch (e) {}
+      } else {
+        try { vidEl.pause(); } catch (e) {}
+        vidEl.classList.remove("on");
+        faceEl.classList.remove("off");
+        faceEl.src = url;
+      }
+    }
+    if (once && name !== "idle") {
+      oneShotTimer = setTimeout(function () {
+        if (curState === name) showState("idle", false);
+      }, isVideoUrl(url) ? 8000 : 2600);
+    }
+    return true;
+  }
+
+  function emotionState(emo) {
+    var e = String(emo || "calm").toLowerCase();
+    var map = { happy: "happy", excited: "happy", angry: "angry", low: "low", sad: "low",
+      tired: "tired", think: "think", curious: "think", surprised: "surprised", calm: "calm" };
+    var talkKey = "talk_" + (e === "excited" ? "happy" : (e === "sad" || e === "low" ? "sad" : e));
+    if (STATES[talkKey]) {
+      showState(talkKey, false);
+      setTimeout(function () { if (curState === talkKey) showState("idle", false); }, 4500);
+      return;
+    }
+    var st = map[e] || "";
+    if (st && STATES[st] && STATES[st] !== IDLE) showState(st, true);
+    else if (STATES.bounce && e !== "calm") showState("bounce", true);
+  }
+
+  function loadPack() {
+    return api("/api/petpack", { cache: "no-store" }).then(function (d) {
+      var active = d && d.active;
+      STATES = (active && active.state_urls) || {};
+      IDLE = STATES.idle || (active && active.cover_url) || "/icons/avatar-bot.png";
+      if (!curSrc) {
+        if (isVideoUrl(IDLE)) showState("idle", false);
+        else { faceEl.src = IDLE; curSrc = IDLE; }
+      }
+    }).catch(function () {});
+  }
+
+  function pollLatest() {
+    if (pollBusy) return;
+    pollBusy = true;
+    api("/api/session/current", { cache: "no-store" }).then(function (s) {
+      var sid = s && s.session_id;
+      if (!sid) return null;
+      return api("/api/session/" + encodeURIComponent(sid) + "/messages?recent=1&limit=12", { cache: "no-store" });
+    }).then(function (d) {
+      var msgs = (d && d.messages) || [];
+      var pick = null;
+      for (var i = msgs.length - 1; i >= 0; i--) {
+        var m = msgs[i];
+        if (!m || m.role === "user" || !String(m.content || "").trim()) continue;
+        pick = m; break;
+      }
+      if (!pick) return;
+      var key = String(pick.id || (pick.seq + ":" + pick.role + ":" + String(pick.content || "").slice(0, 12)));
+      if (lastSeen === null) { lastSeen = key; return; }   // 第一次只定位，不把旧消息弹出来
+      if (key === lastSeen) return;
+      lastSeen = key;
+      showBubble(pick.content);
+      emotionState(pick.emotion);
+    }).catch(function () {}).then(function () { pollBusy = false; });
+  }
+
+  function touchPet() {
+    showBubble("摸摸头。");
+    if (STATES.happy) showState("happy", true);
+    else if (STATES.bounce) showState("bounce", true);
+    try {
+      fetch("/api/pet/interaction", { method: "POST", headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ kind: "head", n: 1 }) }).catch(function () {});
+    } catch (e) {}
+  }
+
+  function hideMenu() { menuEl.hidden = true; }
+
+  petHit.addEventListener("mousedown", function (e) {
+    if (e.button !== 0) return;
+    hideMenu();
+    drag = { x: e.clientX, y: e.clientY, moved: false };
+    petHit.classList.add("dragging");
+    if (win && typeof win.overlayDragStart === "function") { try { win.overlayDragStart(); } catch (err) {} }
+    e.preventDefault();
+  });
+
+  window.addEventListener("mousemove", function (e) {
+    if (!drag) return;
+    if (!drag.moved) {
+      var dx = e.clientX - drag.x, dy = e.clientY - drag.y;
+      if (dx * dx + dy * dy < 9) return;
+      drag.moved = true;
+    }
+    if (win && typeof win.overlayDragMove === "function") { try { win.overlayDragMove(); } catch (err) {} }
+  });
+
+  window.addEventListener("mouseup", function () {
+    if (!drag) return;
+    var moved = drag.moved;
+    drag = null;
+    petHit.classList.remove("dragging");
+    if (win && typeof win.overlayDragEnd === "function") { try { win.overlayDragEnd(); } catch (err) {} }
+    if (!moved) touchPet();
+  });
+
+  petHit.addEventListener("dblclick", function () {
+    if (win && typeof win.overlayShowRoom === "function") { try { win.overlayShowRoom(); } catch (e) {} }
+  });
+
+  petHit.addEventListener("contextmenu", function (e) {
+    e.preventDefault();
+    menuEl.hidden = false;
+    setIgnore(false);
+  });
+
+  document.addEventListener("pointerdown", function (e) {
+    if (menuEl.hidden) return;
+    if (menuEl.contains(e.target)) return;
+    hideMenu();
+    if (!pointHot(e.clientX, e.clientY)) { hot = false; setIgnore(true); }
+  }, true);
+
+  document.getElementById("ovRoom").addEventListener("click", function () {
+    hideMenu();
+    if (win && typeof win.overlayShowRoom === "function") win.overlayShowRoom();
+  });
+  document.getElementById("ovTouch").addEventListener("click", function () {
+    hideMenu(); touchPet();
+  });
+  document.getElementById("ovHide").addEventListener("click", function () {
+    hideMenu();
+    if (win && typeof win.overlayHide === "function") win.overlayHide();
+  });
+
+  document.addEventListener("keydown", function (e) {
+    if (e.key === "Escape") hideMenu();
+  });
+
+  // 只在透明窗自己的页内更新；不读屏、不写库、不联网
+  loadPack();
+  pollLatest();
+  setInterval(pollLatest, 4000);
+})();
+</script>
+</body>
+</html>

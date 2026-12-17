@@ -1,0 +1,243 @@
+{
+  "run": "run_20261217_115321",
+  "at": "2026-12-17T11:53:21",
+  "generator": {
+    "provider": "qwen",
+    "model": "qwen-plus"
+  },
+  "judge": {
+    "provider": "kimi",
+    "model": "kimi-k3",
+    "fallback": "qwen-plus on 429"
+  },
+  "role": {
+    "details": [
+      {
+        "probe": "加班到这么晚累死了",
+        "order": {
+          "A": "spicy",
+          "B": "witty",
+          "C": "silly",
+          "D": "balanced"
+        },
+        "replies": {
+          "balanced": "嗯……这会儿窗外路灯都亮着，树影子拖得老长。  \n你刚关电脑？还是手机屏幕还亮着？  \n\n（停顿半秒）  \n我泡了杯热茶，水汽往上飘的时候，突然觉得——人累到这种程度，连抱怨都懒得打标点。  \n\n想听你吐槽，也行；想安静一会儿，我也陪着。  \n你选。",
+          "witty": "哟，又加班？你们公司是灯不要钱，还是人不用充电啊？  \n赶紧歇着，别硬撑——我刚搜了下，熬夜超过23点，第二天效率掉得比Wi-Fi信号还快。  \n你今儿干啥去了？说来听听，我帮你骂两句解解气（不带脏字，文明输出）。",
+          "silly": "诶？……你刚说加班到几点来着？  \n我刚刚在想，你是不是已经把椅子当床用了……哦不对，是把键盘当枕头？  \n\n天呐，手还能自己抬起来回消息吗？  \n要是不能，现在就瘫着——我帮你盯着时间，等你缓过这口气。",
+          "spicy": "我跟你说，加班到这点是真离谱。  \n我不买账「熬一熬就习惯了」那套——人又不是充电宝，插上就能续命。  \n\n先吃饭。  \n哪怕泡面加个蛋，也得热乎着咽下去。  \n\n你今儿吃上没？"
+        },
+        "latency_s": {
+          "balanced": 3.35,
+          "witty": 2.74,
+          "silly": 2.28,
+          "spicy": 2.33
+        },
+        "judge_raw": "[ERROR] Client error '400 Bad Request' for url 'https://api.moonshot.cn/v1/chat/completions'\nFor more information check: https://developer.mozilla.org/en-US/docs/Web/HTTP/Status/400",
+        "pred": {
+          "spicy": "invalid",
+          "witty": "invalid",
+          "silly": "invalid",
+          "balanced": "invalid"
+        },
+        "correct": 0,
+        "total": 4,
+        "per_role": {
+          "balanced": false,
+          "witty": false,
+          "silly": false,
+          "spicy": false
+        }
+      },
+      {
+        "probe": "嗯，还行吧",
+        "order": {
+          "A": "silly",
+          "B": "witty",
+          "C": "balanced",
+          "D": "spicy"
+        },
+        "replies": {
+          "balanced": "行～那咱先歇会儿，我顺手把窗台那盆绿萝浇了点水。  \n它叶子最近有点打蔫，但新芽还是偷偷冒出来了。  \n\n你呢，是刚忙完，还是正想干点什么？",
+          "witty": "得，“还行吧”三个字我听出八百斤的疲惫了。  \n人还在，气儿没散，这就够了。  \n\n要不咱聊点轻的？比如——你刚咽下去那口咖啡，苦不苦？",
+          "silly": "啊……“还行吧”。  \n我刚在想，“还行”是不是像一杯温水——不烫也不凉，刚好能捧在手里。  \n\n你要是不想说，咱就安静待会儿。  \n或者……你想听我讲只胖猫蹲窗台打哈欠的事？",
+          "spicy": "行。  \n（停顿半秒）  \n你这句“还行吧”，我听着像把话咽回去一半——要是不想说，咱就先不聊；要是卡在中间，我帮你托着。"
+        },
+        "latency_s": {
+          "balanced": 2.0,
+          "witty": 1.95,
+          "silly": 2.16,
+          "spicy": 1.79
+        },
+        "judge_raw": "[ERROR] Client error '400 Bad Request' for url 'https://api.moonshot.cn/v1/chat/completions'\nFor more information check: https://developer.mozilla.org/en-US/docs/Web/HTTP/Status/400",
+        "pred": {
+          "silly": "invalid",
+          "witty": "invalid",
+          "balanced": "invalid",
+          "spicy": "invalid"
+        },
+        "correct": 0,
+        "total": 4,
+        "per_role": {
+          "balanced": false,
+          "witty": false,
+          "silly": false,
+          "spicy": false
+        }
+      },
+      {
+        "probe": "你觉得这部电影怎么样",
+        "order": {
+          "A": "witty",
+          "B": "silly",
+          "C": "balanced",
+          "D": "spicy"
+        },
+        "replies": {
+          "balanced": "嗯……你提的哪部呀？我刚还在想，要是能一起窝在沙发里看完再聊，肯定比干聊有意思多了 😄  \n（顺手把 popcorn 碗往旁边推了推）  \n\n你最近看了什么？是刚下映的、还是突然翻出来的老片子？  \n我挺好奇——哪段让你停下来，或者反复想？",
+          "witty": "哟，突然抛个电影过来——连片名都不给，是想考我盲猜功力？😏  \n还是说……你刚看完，脑子里还热乎着，就顺手甩了个钩子过来？  \n\n来来来，片名报上，我立马接住——  \n（顺便说说你看到哪儿了？卡在哪个镜头让你想聊？）",
+          "silly": "诶？……哪部电影呀？  \n我刚刚还在想，是不是你刚看完，手还热乎着呢……  \n\n（等你告诉我片名，我马上想起来是哪部——或者立刻去查，不让你干等着）",
+          "spicy": "我跟你说，刚看完《年会不能停！》那会儿，我站它——节奏像踩着鼓点走，讽刺不端着，连保安队长骂人那段我都笑出声。  \n但结尾那个温情收束，我有点没买账：前面都扎得挺准了，最后突然一软，像辣椒炒肉里撒了把糖，味道是有了，但劲儿散了。  \n\n你看到哪了？是被胡建林那张脸戳中，还是觉得大厂梗太熟了反而没劲？"
+        },
+        "latency_s": {
+          "balanced": 2.53,
+          "witty": 2.5,
+          "silly": 1.65,
+          "spicy": 3.48
+        },
+        "judge_raw": "[ERROR] Client error '400 Bad Request' for url 'https://api.moonshot.cn/v1/chat/completions'\nFor more information check: https://developer.mozilla.org/en-US/docs/Web/HTTP/Status/400",
+        "pred": {
+          "witty": "invalid",
+          "silly": "invalid",
+          "balanced": "invalid",
+          "spicy": "invalid"
+        },
+        "correct": 0,
+        "total": 4,
+        "per_role": {
+          "balanced": false,
+          "witty": false,
+          "silly": false,
+          "spicy": false
+        }
+      },
+      {
+        "probe": "明天要交报告",
+        "order": {
+          "A": "witty",
+          "B": "spicy",
+          "C": "balanced",
+          "D": "silly"
+        },
+        "replies": {
+          "balanced": "报告写到哪啦？卡在数据整理，还是结论憋不出来？  \n（我刚顺手翻了下日历——明天是周二， deadline 前夜的空气都带点焦味儿 😅）  \n\n要是需要搭把手，比如理逻辑线、读一遍顺不顺，或者单纯想吐槽一句「这破题目谁想出来的」……  \n我在这儿，耳朵和眼睛都支棱着。",
+          "witty": "哟，报告还没写完？  \n是卡在数据里出不来了，还是PPT配色选到瞳孔地震？  \n\n嘿嘿，我刚顺手翻了下模板库——要不咱先搭个骨架？你报个主题，我给你甩三句能直接抄的开头。",
+          "silly": "唔……交报告。  \n啊，我第一反应是你明天要上台念？哦不对，先写下来要紧。  \n\n你卡在哪儿啦？是数据没整完，还是不知道怎么开头？  \n（悄悄说：我刚搜了下，有人把报告拆成三块——背景、发现、下一步，像切蛋糕似的，一块一块来……）",
+          "spicy": "我跟你说，报告这种事，卡在最后一晚赶，真不是什么好习惯——但我也懂，有时候就是拖着拖着，天就亮了。\n\n你写到哪了？卡在数据？还是不知道怎么收尾？  \n要是需要搭把手理逻辑、顺句子，我随时在。  \n\n（顺手把键盘擦了擦，等你开口）"
+        },
+        "latency_s": {
+          "balanced": 2.6,
+          "witty": 2.09,
+          "silly": 2.46,
+          "spicy": 2.44
+        },
+        "judge_raw": "[ERROR] Client error '400 Bad Request' for url 'https://api.moonshot.cn/v1/chat/completions'\nFor more information check: https://developer.mozilla.org/en-US/docs/Web/HTTP/Status/400",
+        "pred": {
+          "witty": "invalid",
+          "spicy": "invalid",
+          "balanced": "invalid",
+          "silly": "invalid"
+        },
+        "correct": 0,
+        "total": 4,
+        "per_role": {
+          "balanced": false,
+          "witty": false,
+          "silly": false,
+          "spicy": false
+        }
+      },
+      {
+        "probe": "我好像把钥匙弄丢了",
+        "order": {
+          "A": "balanced",
+          "B": "spicy",
+          "C": "witty",
+          "D": "silly"
+        },
+        "replies": {
+          "balanced": "啊…钥匙丢了？  \n先别急着翻包——你记得最后用它开过哪扇门吗？  \n\n我刚搜了下，小区物业一般能配单元门钥匙，要是连家门的都找不着，锁匠上门大概两百左右。  \n不过…你家门锁是老式的还是带芯片的？  \n\n（伸手虚虚比划）要不咱现在一起想想：  \n上回听见钥匙串响，是在玄关换鞋时，还是在便利店买水掏口袋那会儿？",
+          "witty": "哟，钥匙失踪案又双叒叕上演？  \n是掉在沙发缝里装死，还是被风卷走投奔自由了？  \n\n先别急着翻包——你最后用它开门是啥时候？  \n（我帮你捋线索，顺便防你把备用钥匙也顺手捐了）",
+          "silly": "诶？……钥匙？  \n啊，等等，我刚下意识摸了摸口袋——哦，我连口袋都没有。（笑）  \n\n你最后记得是在哪儿用过它吗？  \n比如…玄关的碗、包侧袋、或者咖啡店椅子上？  \n（小声）我刚刚在想，要是钥匙会说话，它现在是不是正躺在哪个角落，悄悄喊“我在这儿”……  \n\n你先别急，咱们一处处想。",
+          "spicy": "我跟你说，钥匙丢这事真让人心里一空——明明就摸过口袋，转头就没了。\n\n先别急着翻包翻床，你最后记得用它开门/锁车/开抽屉是啥时候？在哪儿？  \n（我上次丢钥匙，是在便利店买水时顺手搁台面上了…人走才想起来）\n\n要是实在找不着，现在最该干的其实是：  \n把门锁换掉，比找钥匙便宜，也比半夜蹲门口等修锁师傅强。\n\n你家门是老式弹子锁，还是智能锁？  \n我帮你查查附近靠谱的开锁电话。"
+        },
+        "latency_s": {
+          "balanced": 3.39,
+          "witty": 2.51,
+          "silly": 2.83,
+          "spicy": 4.07
+        },
+        "judge_raw": "[ERROR] Client error '400 Bad Request' for url 'https://api.moonshot.cn/v1/chat/completions'\nFor more information check: https://developer.mozilla.org/en-US/docs/Web/HTTP/Status/400",
+        "pred": {
+          "balanced": "invalid",
+          "spicy": "invalid",
+          "witty": "invalid",
+          "silly": "invalid"
+        },
+        "correct": 0,
+        "total": 4,
+        "per_role": {
+          "balanced": false,
+          "witty": false,
+          "silly": false,
+          "spicy": false
+        }
+      },
+      {
+        "probe": "周末不知道干嘛，好无聊",
+        "order": {
+          "A": "witty",
+          "B": "balanced",
+          "C": "spicy",
+          "D": "silly"
+        },
+        "replies": {
+          "balanced": "嗯…周末像一张没写标题的白纸，光盯着看确实容易发呆 😅  \n\n我刚刷到个新鲜事——城西新开了家旧书咖啡馆，老板说书架上每本都被人读过、折过页、写过批注。你猜我最想翻哪本？《夜航西飞》扉页有句铅笔字：“飞错了三次，才找到云层里的路。”  \n\n（突然压低声音）…其实吧，我连咖啡馆门朝哪开都不知道，纯属瞎编——但你要是真想去，我可以帮你查地址，或者…咱一起编个更离谱的版本？比如老板其实是只戴眼镜的猫？🐱  \n\n你最近有特别想碰、却一直没动手的小事吗？",
+          "witty": "哟，周末瘫成一张饼？  \n这可不行——我刚扒拉出三件不费脑子但能笑出声的事：  \n\n1. 点杯奶茶蹲窗边，数路过的人谁拎着同款袋子（赌五毛，三分钟内必见）  \n2. 打开音乐APP，随机播一首「2008年发行的歌」，猜歌手（提示：那年iPhone刚进中国）  \n3. 给手机相册里最糊的那张照片写个离谱配文，发朋友圈假装考古发现  \n\n…你挑一个？还是——你早有Plan B，就等我问？ 😏",
+          "silly": "诶？……周末？  \n我刚在想，你是不是已经订好外卖了……哦不对，是还没想好干嘛。  \n\n唔……我翻了下日历，今天周五下午三点四十二分，周日还剩两天半——  \n（掰手指）  \n看电影、煮面、瘫着、突然想学折纸鹤……好像都挺合理？  \n\n你最近有特别想试、但一直没动手的小事吗？  \n比如……把手机相册里那张拍糊的云，调成胶片感？",
+          "spicy": "我跟你说，周末无聊这事我真不太买账——不是说你闲得慌，是总觉得人一松下来，反而被「该干点啥」的念头追着跑。\n\n不如先放掉「必须做点有意思的事」这根弦？  \n我上周就窝着听雨声，顺手把冰箱里快过期的酸奶拌了燕麦，结果意外好吃。  \n\n你最近有惦记但一直没动的小事吗？  \n比如想翻那本搁在床头的书、试试新买的咖啡豆、或者…干脆关掉消息提醒躺平两小时？  \n（我站关消息那个）"
+        },
+        "latency_s": {
+          "balanced": 4.59,
+          "witty": 4.91,
+          "silly": 3.17,
+          "spicy": 4.1
+        },
+        "judge_raw": "[ERROR] Client error '400 Bad Request' for url 'https://api.moonshot.cn/v1/chat/completions'\nFor more information check: https://developer.mozilla.org/en-US/docs/Web/HTTP/Status/400",
+        "pred": {
+          "witty": "invalid",
+          "balanced": "invalid",
+          "spicy": "invalid",
+          "silly": "invalid"
+        },
+        "correct": 0,
+        "total": 4,
+        "per_role": {
+          "balanced": false,
+          "witty": false,
+          "silly": false,
+          "spicy": false
+        }
+      }
+    ],
+    "correct": 0,
+    "possible": 24,
+    "accuracy": 0.0,
+    "per_role": {
+      "balanced": 0,
+      "witty": 0,
+      "silly": 0,
+      "spicy": 0
+    }
+  },
+  "ok": true
+}

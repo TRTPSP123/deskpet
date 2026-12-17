@@ -16,6 +16,8 @@ const fs = require("fs");
 const DEFAULT_URL = "http://127.0.0.1:8600";
 let win = null;
 let miniWin = null;
+let overlayWin = null;       // 2026-12-17 I-1：透明置顶桌宠窗（可选模式，默认关）
+let overlayDrag = null;
 let tray = null;
 let child = null;
 let spawnedByUs = false;
@@ -47,6 +49,32 @@ function saveMiniState() {
   try {
     const b = miniWin.getBounds();
     const file = miniStateFile();
+    const tmp = file + ".tmp";
+    fs.mkdirSync(path.dirname(file), { recursive: true });
+    fs.writeFileSync(tmp, JSON.stringify({ x: b.x, y: b.y }), "utf8");
+    fs.renameSync(tmp, file);
+  } catch (e) { /* 记不住位置不影响用 */ }
+}
+
+function overlayStateFile() {
+  return path.join(app.getPath("userData"), "overlay-state.json");
+}
+
+function readOverlayState() {
+  try {
+    const s = JSON.parse(fs.readFileSync(overlayStateFile(), "utf8"));
+    if (!s || typeof s !== "object") return null;
+    const x = Number(s.x), y = Number(s.y);
+    if (!Number.isFinite(x) || !Number.isFinite(y)) return null;
+    return { x: Math.round(x), y: Math.round(y) };
+  } catch (e) { return null; }
+}
+
+function saveOverlayState() {
+  if (!overlayWin || overlayWin.isDestroyed()) return;
+  try {
+    const b = overlayWin.getBounds();
+    const file = overlayStateFile();
     const tmp = file + ".tmp";
     fs.mkdirSync(path.dirname(file), { recursive: true });
     fs.writeFileSync(tmp, JSON.stringify({ x: b.x, y: b.y }), "utf8");
@@ -450,6 +478,7 @@ function escapeHtml(s) {
    ==================================================================== */
 
 function showRoom() {
+  if (overlayWin && !overlayWin.isDestroyed()) overlayWin.hide();
   if (!win || win.isDestroyed()) { createWindow(); return; }
   if (win.isMinimized()) win.restore();
   win.show();
@@ -457,12 +486,14 @@ function showRoom() {
 }
 
 function showMini() {
+  if (overlayWin && !overlayWin.isDestroyed()) overlayWin.hide();
   if (!miniWin || miniWin.isDestroyed()) { createMini(); return; }
   miniWin.show();
   miniWin.focus();
 }
 
 function hideAll() {
+  if (overlayWin && !overlayWin.isDestroyed()) overlayWin.hide();
   if (miniWin && !miniWin.isDestroyed()) miniWin.hide();
   if (win && !win.isDestroyed()) win.hide();
 }
@@ -555,6 +586,69 @@ function createMini() {
   miniWin.loadURL(base + "/mini.html?t=" + Date.now());
 }
 
+/* ==================== 2026-12-17 I-1：透明置顶桌宠窗 ====================
+   只留形象在桌面上：透明、无边框、置顶、不占任务栏；空白处点击穿透，
+   鼠标移到形象热区时才接收点击。它是「可选模式」，主窗收起，不做常驻；
+   不改变「窗口内巡游不跨桌面」的旧口径（这是独立的一扇透明窗）。 */
+function createOverlay() {
+  if (overlayWin && !overlayWin.isDestroyed()) return overlayWin;
+  const base = baseUrl();
+  const st = readOverlayState();
+  const work = screen.getPrimaryDisplay().workArea;
+  const sc = screen.getPrimaryDisplay().scaleFactor || 1;
+  const dipW = screen.getPrimaryDisplay().size.width / sc;
+  const useWork = (Math.abs(work.width - screen.getPrimaryDisplay().size.width) < 2 &&
+                   Math.abs(dipW - screen.getPrimaryDisplay().size.width) > 2)
+    ? { x: Math.round(work.x / sc), y: Math.round(work.y / sc),
+        width: Math.round(work.width / sc), height: Math.round(work.height / sc) }
+    : work;
+  const w = 280, h = 340;
+  const x = st ? st.x : useWork.x + useWork.width - w - 18;
+  const y = st ? st.y : useWork.y + useWork.height - h - 18;
+  overlayWin = new BrowserWindow({
+    width: w, height: h, x, y,
+    frame: false,
+    transparent: true,
+    resizable: false,
+    maximizable: false,
+    fullscreenable: false,
+    skipTaskbar: true,
+    alwaysOnTop: true,
+    hasShadow: false,
+    focusable: false,
+    backgroundColor: "#00000000",
+    show: false,
+    webPreferences: {
+      preload: path.join(__dirname, "preload.js"),
+      contextIsolation: true,
+      nodeIntegration: false,
+      backgroundThrottling: false,
+    },
+  });
+  overlayWin.setAlwaysOnTop(true, "floating");
+  overlayWin.setIgnoreMouseEvents(true, { forward: true });
+  overlayWin.once("ready-to-show", () => { if (overlayWin && !overlayWin.isDestroyed()) overlayWin.showInactive(); });
+  overlayWin.on("close", (e) => {
+    if (!closing) { e.preventDefault(); overlayWin.hide(); }
+  });
+  overlayWin.on("closed", () => { overlayWin = null; });
+  overlayWin.webContents.setWindowOpenHandler(() => ({ action: "deny" }));
+  overlayWin.loadURL(base + "/overlay.html?t=" + Date.now());
+  return overlayWin;
+}
+
+function enterOverlay() {
+  if (win && !win.isDestroyed()) win.hide();
+  if (miniWin && !miniWin.isDestroyed()) miniWin.hide();
+  const ow = createOverlay();
+  try { ow.showInactive(); } catch (e) { try { ow.show(); } catch (e2) {} }
+}
+
+function leaveOverlayToRoom() {
+  if (overlayWin && !overlayWin.isDestroyed()) overlayWin.hide();
+  showRoom();
+}
+
 function refreshTrayMenu() {
   if (!tray) return;
   let autostartOn = false;
@@ -567,6 +661,7 @@ function refreshTrayMenu() {
   tray.setContextMenu(Menu.buildFromTemplate([
     { label: "打开房间", click: () => showRoom() },
     { label: "迷你窗", click: () => showMini() },
+    { label: "只留桌宠（透明置顶）", click: () => enterOverlay() },
     {
       label: "在桌面放个图标",
       click: () => {
@@ -654,6 +749,7 @@ async function quitAll() {
     }
   } catch (e) { /* 退出流程不因为一步失败卡住 */ }
   try { if (tray) { tray.destroy(); tray = null; } } catch (e) {}
+  if (overlayWin && !overlayWin.isDestroyed()) overlayWin.destroy();
   if (miniWin && !miniWin.isDestroyed()) miniWin.destroy();
   if (win && !win.isDestroyed()) win.destroy();
   app.quit();
@@ -714,6 +810,32 @@ app.whenReady().then(() => {
   ipcMain.on("win:hide-all", () => { hideAll(); });
   ipcMain.on("mini:show", () => { showMini(); });
   ipcMain.on("mini:hide", () => { if (miniWin && !miniWin.isDestroyed()) miniWin.hide(); });
+  // I-1 透明桌宠窗：开关/穿透/拖动/返回房间（只操作本桌面窗口，不读屏、不上传）
+  ipcMain.on("overlay:enter", () => { enterOverlay(); });
+  ipcMain.on("overlay:ignore", (_e, ignore) => {
+    if (overlayWin && !overlayWin.isDestroyed()) {
+      try { overlayWin.setIgnoreMouseEvents(!!ignore, { forward: true }); } catch (e) {}
+    }
+  });
+  ipcMain.on("overlay:drag-start", () => {
+    if (!overlayWin || overlayWin.isDestroyed()) return;
+    const c = screen.getCursorScreenPoint();
+    const b = overlayWin.getBounds();
+    overlayDrag = { dx: c.x - b.x, dy: c.y - b.y };
+  });
+  ipcMain.on("overlay:drag-move", () => {
+    if (!overlayWin || overlayWin.isDestroyed() || !overlayDrag) return;
+    const c = screen.getCursorScreenPoint();
+    overlayWin.setPosition(Math.round(c.x - overlayDrag.dx), Math.round(c.y - overlayDrag.dy));
+  });
+  ipcMain.on("overlay:drag-end", () => {
+    overlayDrag = null;
+    saveOverlayState();
+  });
+  ipcMain.on("overlay:show-room", () => { leaveOverlayToRoom(); });
+  ipcMain.on("overlay:hide", () => {
+    if (overlayWin && !overlayWin.isDestroyed()) overlayWin.hide();
+  });
   ipcMain.on("app:quit", () => { quitAll(); });
   // 桌面图标丢了可以补：托盘菜单同一个函数，这里再给页面留一个入口（测试也靠它）
   ipcMain.handle("shortcut:ensure", () => ensureDesktopShortcut());

@@ -6,4 +6,10 @@ jieba>=0.42.1
 python-multipart>=0.0.9
 zstandard>=0.22
 segno>=1.6
+# 2.1.23 J4 听歌陪伴：只读 Windows 系统媒体会话（SMTC）的歌名 / 歌手 / 播放状态
+winrt-runtime>=4.2.1; sys_platform == "win32"
+winrt-Windows.Foundation>=10.0; sys_platform == "win32"
+winrt-Windows.Foundation.Collections>=10.0; sys_platform == "win32"
+winrt-Windows.Media.Control>=10.0; sys_platform == "win32"
+winrt-Windows.Storage.Streams>=10.0; sys_platform == "win32"
 # Playwright 只给开发测试脚本用，不进运行时/安装包；测试机自行 pip install playwright

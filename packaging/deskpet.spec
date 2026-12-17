@@ -50,6 +50,17 @@ hiddenimports = collect_submodules("uvicorn") + [
 # 它是函数里 import 的，之前 build 漏了，线上一直报 ModuleNotFoundError（静默吞掉，
 # 结果图没裁、尺寸记成 0×0，前端只能硬套横版框露出黑边）。2026-12-01 补上。
 hiddenimports += collect_submodules("PIL")
+# 2.1.23 J4 听歌陪伴：music_listen 在函数里才 import winrt（SMTC），必须显式列出来。
+# winrt 自带 PyInstaller hook，会顺带收集已安装命名空间的 _table.pywinrt 数据文件和组件 dll。
+hiddenimports += [
+    "winrt",
+    "winrt.runtime._internals",
+    "winrt.system",
+    "winrt.windows.media.control",
+    "winrt.windows.foundation",
+    "winrt.windows.foundation.collections",
+    "winrt.windows.storage.streams",
+]
 
 a = Analysis(
     [str(ROOT / "run.py")],

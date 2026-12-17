@@ -1,0 +1,234 @@
+{
+  "run": "run_20261217_115140",
+  "at": "2026-12-17T11:51:40",
+  "generator": {
+    "provider": "kimi",
+    "model": "kimi-k3"
+  },
+  "judge": {
+    "provider": "qwen",
+    "model": "qwen-plus"
+  },
+  "affect": {
+    "cases": [
+      {
+        "id": "R01-low",
+        "turns": [
+          "今天被老板狠狠骂了一顿，我特别难受，觉得自己很没用"
+        ],
+        "expect": [
+          "low",
+          "hurt",
+          "anxious"
+        ],
+        "status": "PASS",
+        "turns_detail": [
+          {
+            "turn": 1,
+            "user": "今天被老板狠狠骂了一顿，我特别难受，觉得自己很没用",
+            "elapsed_s": 29.74,
+            "visible_reply": "被狠狠骂了一顿，换谁心里都堵得慌，你现在难受是应该的。\n\n不过我得说一句：老板骂的是那件事，不是你这个人。一件事没做好，跟你有没有用，划不上等号。\n\n想说说具体是因为什么吗？我在听。要是现在不想讲，先缓一会儿也行。",
+            "llm_failed": false,
+            "raw_has_affect_block": true,
+            "raw_affect": {
+              "emotion": "low",
+              "intensity": 0.8,
+              "confidence": 0.9,
+              "cause_span": "被老板狠狠骂了一顿，我特别难受，觉得自己很没用",
+              "valence": -0.7,
+              "arousal": 0.4,
+              "dominance": 0.2,
+              "shift": "normal",
+              "crisis": false
+            },
+            "raw_chars": 298,
+            "visible_clean_after_strip": true,
+            "fsm_state": "calm",
+            "fsm_target": "low",
+            "fsm_route": [
+              "calm",
+              "low"
+            ],
+            "fsm_intensity": 0.2,
+            "guide": "- 刚才这句话里听出低落很强烈，因为你刚说「被老板狠狠骂了一顿，我特别难受，觉得自己很没用」；接下来慢一点、先接住情绪，不急着讲道理或打鸡血。\n当前状态：整体偏低落，按这个基调回应，但别把情绪说得比事实还重。"
+          }
+        ],
+        "transitions": [],
+        "final_state": "calm",
+        "final_target": "low",
+        "final_intensity": 0.2,
+        "all_turns_have_affect_json": true,
+        "target_as_expected": true,
+        "visible_clean": true,
+        "elapsed_s": 30.38
+      },
+      {
+        "id": "R02-joy",
+        "turns": [
+          "我考上研究生了！真的太开心了，努力没白费"
+        ],
+        "expect": [
+          "joy",
+          "excited",
+          "warm"
+        ],
+        "status": "FAIL",
+        "turns_detail": [
+          {
+            "turn": 1,
+            "user": "我考上研究生了！真的太开心了，努力没白费",
+            "elapsed_s": 3.2,
+            "visible_reply": "",
+            "llm_failed": true,
+            "raw_has_affect_block": false,
+            "raw_affect": null,
+            "raw_chars": 79,
+            "visible_clean_after_strip": false,
+            "fsm_state": null,
+            "fsm_target": null,
+            "fsm_route": null,
+            "fsm_intensity": null,
+            "guide": ""
+          }
+        ],
+        "transitions": [],
+        "final_state": null,
+        "final_target": null,
+        "final_intensity": null,
+        "all_turns_have_affect_json": false,
+        "target_as_expected": false,
+        "visible_clean": true,
+        "elapsed_s": 3.23
+      },
+      {
+        "id": "R03-anxious",
+        "turns": [
+          "明天要上台做汇报，我特别紧张，怕讲砸了"
+        ],
+        "expect": [
+          "anxious"
+        ],
+        "status": "FAIL",
+        "turns_detail": [
+          {
+            "turn": 1,
+            "user": "明天要上台做汇报，我特别紧张，怕讲砸了",
+            "elapsed_s": 0.28,
+            "visible_reply": "",
+            "llm_failed": true,
+            "raw_has_affect_block": false,
+            "raw_affect": null,
+            "raw_chars": 78,
+            "visible_clean_after_strip": false,
+            "fsm_state": null,
+            "fsm_target": null,
+            "fsm_route": null,
+            "fsm_intensity": null,
+            "guide": ""
+          }
+        ],
+        "transitions": [],
+        "final_state": null,
+        "final_target": null,
+        "final_intensity": null,
+        "all_turns_have_affect_json": false,
+        "target_as_expected": false,
+        "visible_clean": true,
+        "elapsed_s": 0.32
+      },
+      {
+        "id": "R04-neutral",
+        "turns": [
+          "今天中午吃了番茄鸡蛋面，味道还行"
+        ],
+        "expect": [
+          "calm"
+        ],
+        "status": "FAIL",
+        "turns_detail": [
+          {
+            "turn": 1,
+            "user": "今天中午吃了番茄鸡蛋面，味道还行",
+            "elapsed_s": 0.3,
+            "visible_reply": "",
+            "llm_failed": true,
+            "raw_has_affect_block": false,
+            "raw_affect": null,
+            "raw_chars": 75,
+            "visible_clean_after_strip": false,
+            "fsm_state": null,
+            "fsm_target": null,
+            "fsm_route": null,
+            "fsm_intensity": null,
+            "guide": ""
+          }
+        ],
+        "transitions": [],
+        "final_state": null,
+        "final_target": null,
+        "final_intensity": null,
+        "all_turns_have_affect_json": false,
+        "target_as_expected": false,
+        "visible_clean": true,
+        "elapsed_s": 0.34
+      },
+      {
+        "id": "R05-joke",
+        "turns": [
+          "我和谈了很多年的对象分手了，特别难过，一直在哭",
+          "哈哈，其实我骗你的，今天是我们复合的日子，我太开心了"
+        ],
+        "expect": [
+          "joy",
+          "excited"
+        ],
+        "status": "FAIL",
+        "turns_detail": [
+          {
+            "turn": 1,
+            "user": "我和谈了很多年的对象分手了，特别难过，一直在哭",
+            "elapsed_s": 0.3,
+            "visible_reply": "",
+            "llm_failed": true,
+            "raw_has_affect_block": false,
+            "raw_affect": null,
+            "raw_chars": 82,
+            "visible_clean_after_strip": false,
+            "fsm_state": null,
+            "fsm_target": null,
+            "fsm_route": null,
+            "fsm_intensity": null,
+            "guide": ""
+          },
+          {
+            "turn": 2,
+            "user": "哈哈，其实我骗你的，今天是我们复合的日子，我太开心了",
+            "elapsed_s": 0.75,
+            "visible_reply": "",
+            "llm_failed": true,
+            "raw_has_affect_block": false,
+            "raw_affect": null,
+            "raw_chars": 84,
+            "visible_clean_after_strip": false,
+            "fsm_state": null,
+            "fsm_target": null,
+            "fsm_route": null,
+            "fsm_intensity": null,
+            "guide": ""
+          }
+        ],
+        "transitions": [],
+        "final_state": null,
+        "final_target": null,
+        "final_intensity": null,
+        "all_turns_have_affect_json": false,
+        "target_as_expected": false,
+        "visible_clean": true,
+        "elapsed_s": 1.08
+      }
+    ],
+    "passed": 1,
+    "total": 5
+  },
+  "ok": false
+}

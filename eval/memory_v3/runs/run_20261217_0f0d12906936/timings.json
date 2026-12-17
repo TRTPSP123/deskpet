@@ -1,0 +1,37 @@
+{
+  "cases": [
+    {
+      "id": "E01-migration",
+      "duration_ms": 170.5
+    },
+    {
+      "id": "E02-affect",
+      "duration_ms": 886.1
+    },
+    {
+      "id": "E03-gate",
+      "duration_ms": 56.4
+    },
+    {
+      "id": "E04-conflict-dup",
+      "duration_ms": 49.5
+    },
+    {
+      "id": "E05-commitment",
+      "duration_ms": 45.7
+    },
+    {
+      "id": "E06-policy-audit",
+      "duration_ms": 46.5
+    },
+    {
+      "id": "E07-forget",
+      "duration_ms": 48.1
+    },
+    {
+      "id": "E08-regression",
+      "duration_ms": 10921.7
+    }
+  ],
+  "p95_ms": 10921.7
+}

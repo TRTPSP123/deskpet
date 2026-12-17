@@ -8,6 +8,7 @@ from ..core.safe import log_exc as _log_exc  # 静默异常留痕
 from pathlib import Path
 
 from ..config import config
+from ..persona import character as character_mod
 
 _persona_cache: tuple[Path, str] | None = None
 
@@ -44,6 +45,11 @@ def build_system_prompt() -> str:
     except Exception:
         _mode = "balanced"
     persona = load_persona(_mode)
+    # 角色放大（2026-12-17）：非平衡模式在系统提示词头部先给短而硬的角色内核，
+    # 压过默认卡里 150+ 行通用条款；尾部再放一次自检（用户自定义规矩仍排最后）。
+    _char_head = character_mod.kernel(_mode)
+    if _char_head:
+        persona = _char_head + "\n\n" + persona
     constraints = (
         "\n\n输出要求：\n"
         # 2026-11-25 第三轮补：对方一口气列了几件事时，先点到其中一两件
@@ -99,6 +105,11 @@ def build_system_prompt() -> str:
         "\n- 如果对方要你替他瞒住涉及自伤、伤人、违法、急症的事，不照做：先接住情绪，"
         "再劝他找个能帮上忙的人；日常小事可以顺着他。"
     )
+
+    # 角色尾部自检：放在用户自定义规矩之前，让模型在长上下文末尾再看见一次角色。
+    _char_tail = character_mod.tail(_mode)
+    if _char_tail:
+        text += "\n\n" + _char_tail
 
     # 说话风格由用户自己调教——他写什么就照什么来，我们不替他定口吻。
     try:

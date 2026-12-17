@@ -544,6 +544,13 @@ def build_messages(session_id: str, degraded: bool = False, meta: dict | None = 
         )
     system += _chat_timing_block(session_id)
     system += _weather_block()
+    # J3 互动记账：刚才摸头/拎起/甩出去先记着，下一次聊天顺口带一句（取走即清空）
+    if not degraded:
+        try:
+            from . import interaction_notes as _inotes
+            system += _inotes.take_block()
+        except Exception as _exc:  # 留痕，不再静默
+            _log_exc('ctx.interaction_notes', _exc)
 
     current = _last_user_message(session_id)
     query = current["content"] if current else ""
@@ -678,16 +685,45 @@ def build_messages(session_id: str, degraded: bool = False, meta: dict | None = 
     # 不写进 speaking_rules（teaching 对一次性要求本来就不收，见 teaching.py:78）。
     try:
         from ..persona.style_modes import detect_switch, mode_block
+        from ..persona.character import kernel as _char_kernel, tail as _char_tail
         _switch = detect_switch(query)
         if _switch:
+            _k = _char_kernel(_switch)
+            if _k:
+                system += "\n\n" + _k
             system += mode_block(_switch)
+            _t = _char_tail(_switch)
+            if _t:
+                system += "\n\n" + _t
     except Exception as _exc:  # noqa: BLE001
         _log_exc('ctx.style_switch', _exc)
 
     if query and not degraded:
         ctx = retrieve.retrieve_context(session_id, query,
                                         depth="deep" if is_deep_request(query) else "shallow")
-        block = _build_memory_block(ctx, deep=is_deep_request(query), query=query) + _recall_hint(query)
+        # 记忆 3.0 检索策略层（K229）：默认走 policy.build_injection（策略先于排序 + <memory_data> + 注入审计）；
+        # 设为 memory.v3_inject=0 可回退旧块；策略成功但无相关记忆时保持空，不回落旧块（避免绕过隔离）。
+        try:
+            from .. import settings_store as _ss
+            _v3_on = str(_ss.get("memory.v3_inject", "1") or "1") != "0"
+        except Exception:
+            _v3_on = True
+        block = ""
+        if _v3_on:
+            try:
+                from ..memory import policy as _policy
+                _inj = _policy.build_injection(
+                    db.get_conn(), session_id=session_id, query=query,
+                    message_id=str((meta or {}).get("message_id") or ""),
+                )
+                block = (_inj.get("block") or "") + _recall_hint(query)
+                if meta is not None and _inj.get("audit_id"):
+                    meta["memory_v3_audit_id"] = _inj["audit_id"]
+            except Exception as _exc:  # noqa: BLE001
+                _log_exc("ctx.memory_v3_inject", _exc)
+                block = _build_memory_block(ctx, deep=is_deep_request(query), query=query) + _recall_hint(query)
+        else:
+            block = _build_memory_block(ctx, deep=is_deep_request(query), query=query) + _recall_hint(query)
         if block:
             system += (
                 "\n\n以下是关于这位用户的记忆，话题相关时可自然提及、不相关就忽略：\n" + block
@@ -738,6 +774,23 @@ def build_messages(session_id: str, degraded: bool = False, meta: dict | None = 
     # 当前情绪基调 + 语气指导（文档 8.3）
     emo = emotion_state.current_emotion(session_id)
     system += f"\n\n当前情绪基调：{emo}。语气要求：{emotion_state.emotion_guide(emo)}。"
+    # 情绪 2.0：主模型逐句理解自动累积的 emotion_guide（有才注入，无则完全不影响旧逻辑）
+    try:
+        from ..persona import affect as _affect
+        _af = _affect.prompt_fragment(_affect.DEFAULT_KEY)
+        if _af:
+            system += "\n\n" + _af
+    except Exception as _exc:  # 留痕，不再静默
+        _log_exc('ctx.affect_guide', _exc)
+    # 世界模型 v0.5：统一 6 维用户状态快照压成一段状态参考，进主模型提示词
+    try:
+        from . import user_state as _us
+        _snap = _us.build_snapshot(db.get_conn(), session_id, text=query)
+        _sb = _us.prompt_block(_snap)
+        if _sb:
+            system += "\n\n" + _sb
+    except Exception as _exc:  # 留痕，不再静默
+        _log_exc('ctx.user_state', _exc)
 
     # 他主动问"我变了吗" → 才翻画像变更；不问绝不主动说
     try:
@@ -765,6 +818,14 @@ def build_messages(session_id: str, degraded: bool = False, meta: dict | None = 
             "标了⚠️的是你已经用太多、这次**明确不许再用**的开头：\n"
             + "\n".join("- " + n for n in negs)
         )
+
+    # 回答前事实自检（K232）：超长对话实测里模型爱补“提过好几次/猫毛色/朋友穿着”等
+    # 记忆里没写的细节；放在系统提示最末尾，比夹在记忆块里更容易被最后遵循。
+    system += (
+        "\n\n【回答前事实自检】关于用户的事实只按上面的记忆和对话原话写；"
+        "不要补记忆里没写过的次数、外貌、穿着、口感、日期等细节，"
+        "也不要把旧地址或旧职业说成现在。拿不准就直说记不清，别用修饰细节凑亲近感。"
+    )
 
     messages = [{"role": "system", "content": system}]
     messages.extend(_recent_history(session_id, only_today=first_today))
@@ -837,14 +898,14 @@ def _recall_hint(query: str) -> str:
                 "找不到再看【相关往事】，说不上来就说记不清了，不许编细节。")
     # 问的是稳定事实（城市/职业/宠物/口味/年龄…）→ 直接查画像，那是你记着的事
     return ("\n\n【他在考你记不记得他的事】"
-            "**去上面【你了解的这个人】那块画像里找答案**——"
+            "**先看上面 <memory_data> 和【你了解的这个人】，从里面找答案**——"
             "像住在哪、做什么、养的宠物叫什么、爱吃什么、多大、周末干嘛这些，"
-            "画像里有的就直接答，那是你确实记着的，别说「我没记到/没记住」。"
-            "**哪怕最近聊了很多别的事、对话里冒出过别的城市或名字，"
-            "问他稳定事实时也只认画像那一个值，别被最近的话带偏，"
-            "更不许把对话里顺口提过的别的城市说成他现在住那**（2026-11-25 长对话实测："
-            "聊了百来轮后问城市，居然把对话里冒出来的「合肥」当成他填的城市）。"
-            "画像里真没有的，才说记不清，也别编。")
+            "记着的就直接答，别说「我没记到/没记住」。"
+            "**如果两处信息有先后冲突，以他明确、较新的自述为准**"
+            "（比如他后来明确说“搬家了/现在住在某地/换了工作”，现在的事就按新的说；"
+            "旧地址、旧职业只能当“以前”提，不能当成现在）。"
+            "只有记忆里确实没有的，才说记不清；只回答他问的那一点，"
+            "记忆里没写的次数、外貌、口感、搭配或日期都不要补。")
 
 
 def _build_memory_block(ctx: dict, deep: bool = False, query: str = "") -> str:

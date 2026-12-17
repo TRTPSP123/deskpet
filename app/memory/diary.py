@@ -447,6 +447,12 @@ def _first_day(session_id: str) -> str:
 
 def build(session_id: str, day: Optional[str] = None) -> Dict[str, Any]:
     d, start, end = _day_bounds(day)
+    # 2026-12-16：墓碑先判——放在「早于第一句话」前面。若用户把最早那天的日记连原话一起删了，
+    # 「第一句话」会挪到第二天，原顺序会把「这篇你删过」盖成「那时候还没开始记」，用户以为没删掉。
+    if _suppressed(session_id, d):
+        return {"date": d, "session_id": session_id, "empty": True, "text": "", "paragraphs": [],
+                "events": [], "suppressed": True, "title": "",
+                "note": "这篇你删过，不会再自己长出来"}
     # 拒绝未来日期 & 当天不自动生成（2026-11-24 bug：翻页/URL 带未来日期会当场生成空白日记并
     # 落库，目录里冒出"11月25/26号"根本没到的一天；打开日记本默认今天也会提前生成今天的）。
     # 日记是"写于这一天的末尾"，当天没过完不该有。规则：未来一律不生成；今天只有库里已经有
@@ -456,20 +462,14 @@ def build(session_id: str, day: Optional[str] = None) -> Dict[str, Any]:
     if first and d < first:
         # 2026-11-25 bug：随手把 date 改成 1999-01-01，它也会现编一篇并落库，
         # 目录里就多出一天根本不存在的日记。早于第一句话的日子一律不给。
-        return {"date": d, "empty": True, "text": "", "paragraphs": [],
+        return {"date": d, "session_id": session_id, "empty": True, "text": "", "paragraphs": [],
                 "events": [], "too_early": True, "title": "",
                 "note": "那时候还没开始记"}
     if d > today:
-        return {"date": d, "empty": True, "text": "", "paragraphs": [],
+        return {"date": d, "session_id": session_id, "empty": True, "text": "", "paragraphs": [],
                 "events": [], "future": True, "title": "", "note": "还没到这一天"}
-    if _suppressed(session_id, d):
-        # 放在 today_pending 前面：删的如果是今天那篇，不先判就会被"今天的还没写"盖住，
-        # 用户看到的是"待会儿再来"，不是"你删了"，容易以为删除没生效。
-        return {"date": d, "empty": True, "text": "", "paragraphs": [],
-                "events": [], "suppressed": True, "title": "",
-                "note": "这篇你删过，不会再自己长出来"}
     if d == today and not _frozen(session_id, d):
-        return {"date": d, "empty": True, "text": "", "paragraphs": [],
+        return {"date": d, "session_id": session_id, "empty": True, "text": "", "paragraphs": [],
                 "events": [], "today_pending": True, "title": "",
                 "note": "今天的还没写，到晚上再来看"}
     _CUR_DAY[0] = d
@@ -543,6 +543,7 @@ def build(session_id: str, day: Optional[str] = None) -> Dict[str, Any]:
     return {
         "title": title,
         "date": d,
+        "session_id": session_id,
         "text": text,
         "paragraphs": paras,
         "events": evs,

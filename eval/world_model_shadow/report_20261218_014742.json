@@ -1,0 +1,64 @@
+{
+  "ok": true,
+  "created_at": 1797529662071,
+  "source_db": "C:\\Users\\Zz\\AppData\\Roaming\\DeskPet\\data\\deskpet.db",
+  "copy_used": "D:\\Personal\\Temp\\dp-shadow-7c5tfrcm\\deskpet.db",
+  "note": "auto_outcome_replied_10m 只是行为代理，不是人工标注真值；should_speak 待人工复核",
+  "total": 500,
+  "gate_allow": 0,
+  "gate_blocked": 500,
+  "allowed_replied_rate": null,
+  "blocked_replied_rate": 0.09,
+  "reason_counts": {
+    "分数不足:57.5<70": 69,
+    "场域拦截:sleep": 17,
+    "连续没被接住，降频": 57,
+    "分数不足:69.5<70": 39,
+    "冷却中": 285,
+    "今日预算用完": 6,
+    "用户说过别提": 4,
+    "对方没在等回应": 21,
+    "分数不足:61.5<70": 1,
+    "分数不足:65.5<70": 1
+  },
+  "threshold_sweep": {
+    "60": {
+      "allow": 41,
+      "allowed_replied": 3,
+      "blocked": 459,
+      "blocked_replied": 42
+    },
+    "65": {
+      "allow": 40,
+      "allowed_replied": 3,
+      "blocked": 460,
+      "blocked_replied": 42
+    },
+    "70": {
+      "allow": 0,
+      "allowed_replied": 0,
+      "blocked": 500,
+      "blocked_replied": 45
+    },
+    "75": {
+      "allow": 0,
+      "allowed_replied": 0,
+      "blocked": 500,
+      "blocked_replied": 45
+    },
+    "80": {
+      "allow": 0,
+      "allowed_replied": 0,
+      "blocked": 500,
+      "blocked_replied": 45
+    }
+  },
+  "code_hashes": {
+    "app/tasks/decision_gate.py": "ed4417688897a6d0466ec6d2c55843c1f87d401f6352c8c2659bdb0ba0f31ebe",
+    "scripts/eval_world_model_shadow.py": "64f546d1db7341b278f3345518463bfa7d110fad5efadc1dce053d017e61481d"
+  },
+  "report_path": "C:\\Users\\Zz\\AppData\\Local\\Doubao\\User Data\\Default\\.doubao\\agent_mode\\workspace\\shadow_out\\report_20261218_014742.json",
+  "cases_path": "C:\\Users\\Zz\\AppData\\Local\\Doubao\\User Data\\Default\\.doubao\\agent_mode\\workspace\\shadow_out\\cases_20261218_014742.jsonl",
+  "report_sha256": "caaa808f9d663514b47ab2ab782b04968d3c25ca502b4e214cfa519d62e21f5f",
+  "cases_sha256": "34356f72f6d117f7b76aaa5d4b58a96cfce66eed521998f12904eb228f52caca"
+}

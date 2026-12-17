@@ -9,7 +9,7 @@
 
 #define MyAppName "小桌"
 #define MyAppNameEn "DeskPet"
-#define MyAppVersion "2.1.21"
+#define MyAppVersion "2.1.23"
 #define MyAppExeName "DeskPet.exe"
 #define MyAppPublisher "DeskPet"
 
@@ -73,12 +73,20 @@ Name: "desktopicon"; Description: "创建桌面快捷方式"; GroupDescription: 
 ; PYZ 的模块，服务一启动就 `module 'jieba' has no attribute 'setLogLevel'`，
 ; 而界面上只表现为「双击没反应」。装新版就整段换掉，别留旧账。
 Type: filesandordirs; Name: "{app}\_internal"
+; 2026-12-18（2.1.23 升级验证发现）：旧版 Electron 的 55 个语言包和 debug.log 会留在安装目录，
+; 新包只带 2 个语言包，不先清就会把旧版本遗留文件继续带下去。外壳 app 也整目录重装，避免旧脚本残留。
+Type: filesandordirs; Name: "{app}\electron\locales"
+Type: filesandordirs; Name: "{app}\electron\app"
+Type: files; Name: "{app}\electron\debug.log"
 
 [Files]
 ; 注：PyInstaller 输出到 dist\DeskPet；Electron 外壳已合并进同一目录。
 ; 2026-12-06 主人要求：出包只用这一个干净目录（dist\DeskPet），不再引用带时间戳的旧目录，
 ; 免得把上一版的遗留文件裹进新包。
-Source: "..\dist_2.1.21\DeskPet\*"; DestDir: "{app}"; Flags: ignoreversion recursesubdirs createallsubdirs
+; 2026-12-15：2.1.22 起只裁语言包（55→2），其余包体优化挂账待完善，见 F 盘清单。
+; 同时把 Source 收回到 dist\DeskPet——build.bat 现在会在这一步合并外壳并裁语言包，
+; 不再依赖带版本号的快照目录（快照一忘就打到旧载荷上）。
+Source: "..\dist\DeskPet\*"; DestDir: "{app}"; Flags: ignoreversion recursesubdirs createallsubdirs
 ; 配套说明书（离线可看，可打印）
 Source: "..\docs\小桌使用说明书.html"; DestDir: "{app}\docs"; Flags: ignoreversion
 

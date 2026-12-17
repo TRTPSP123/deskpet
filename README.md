@@ -2,15 +2,14 @@
 
 Windows 桌面宠物 + 本地记忆体。角色住在桌面上，能聊天、会记事、会出门旅行、会寄明信片，集邮册里会攒下它走过的地方。
 
-当前版本：**2.1.21**（源码 `app/version.py` 为版本号单一真相源，与 `packaging/installer.iss` 同步改）
+当前版本：**2.1.23**（未发布；`app/version.py` 与 `packaging/installer.iss` 已同步到 2.1.23，下次打包生效。已发布的 2.1.22 包内自报 2.1.21，属已知问题）
 
 ## 下载安装
 
-- 安装包：[DeskPet-Setup-2.1.21.exe](https://github.com/TRTPSP123/deskpet/releases/download/v2.1.21/DeskPet-Setup-2.1.21.exe)（Windows 10/11 x64，约 153MB）
-- 说明书：[DeskPet-Manual-2.1.21.html](https://github.com/TRTPSP123/deskpet/releases/download/v2.1.21/DeskPet-Manual-2.1.21.html)
+- 安装包：[打开最新 Release](https://github.com/TRTPSP123/deskpet/releases/latest)（Windows 10/11 x64，约 150MB；说明书 html 在同一页附件里）
 - 全部版本：[Releases](https://github.com/TRTPSP123/deskpet/releases)
 - 更新记录：[CHANGELOG.md](CHANGELOG.md)
-- 安装包 SHA256：`C604BD8005D55A3F1C4402B8A261C59031226583E3D1BE7A7976068140E45DF9`
+- 安装包 SHA256：以 Release 附件页显示的 digest 为准（不在这里写死，避免过期）
 
 ## 它是什么
 
@@ -49,8 +48,8 @@ python run.py
 
 ```bash
 python packaging\pack_web.py                     # 生成加密 web.pak
-pyinstaller packaging\deskpet.spec --noconfirm --distpath dist_2.1.21 --workpath build_2.1.21
-# 再把 electron\runtime\* 与 electron\app 合进 dist_2.1.21\DeskPet\electron
+pyinstaller packaging\deskpet.spec --noconfirm --distpath dist_2.1.23 --workpath build_2.1.23
+# 再把 electron\runtime\* 与 electron\app 合进 dist_2.1.23\DeskPet\electron
 ISCC packaging\installer.iss                     # 出安装包
 ```
 
@@ -64,4 +63,4 @@ ISCC packaging\installer.iss                     # 出安装包
 
 ## 说明
 
-本仓库为私有仓库，源码仅供作者本人维护。安装包、说明书等交付物走 Release / 本地 F 盘分发。
+本仓库已公开（MIT），源码供查阅与自建；安装包、说明书等交付物走 Release 分发。

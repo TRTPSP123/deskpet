@@ -28,6 +28,11 @@
   .gap .t { flex:1; }
   .gap .h { color:var(--sub); font-size:12.5px; }
   .empty { color:var(--sub); font-size:13px; padding:12px 16px; }
+  .acts { display:flex; gap:8px; }
+  .acts button { border:1px solid var(--line); background:#fff; color:var(--ink); border-radius:999px; padding:3px 11px; font-size:12px; cursor:pointer; }
+  .acts button.yes:hover { border-color:#1f9d55; color:#1f9d55; }
+  .acts button.no:hover { border-color:#c0392b; color:#c0392b; }
+  .acts input.facet-in { width:128px; border:1px solid var(--line); border-radius:999px; padding:3px 10px; font-size:12px; color:var(--ink); }
   .ok { color:#1f9d55; }
   .warn { color:#c0392b; }
 </style>
@@ -46,6 +51,9 @@
 
   <h2>它记得的你 <span id="pfCount"></span></h2>
   <div class="grp" id="profile"><div class="empty">读不到画像。</div></div>
+
+  <h2>等你确认的 <span id="candCount">模型猜的、没把握的，确认后才正式记住</span></h2>
+  <div class="grp" id="candidates"><div class="empty">读不到待确认项。</div></div>
 
   <h2>它还没问过的 <span id="gapCount"></span></h2>
   <div class="grp" id="gaps"><div class="empty">没有空缺。</div></div>
@@ -124,6 +132,51 @@
   }).catch(function (e) {
     document.getElementById('profile').innerHTML = '<div class="empty">读不到画像：' + esc(e.message) + '</div>';
   });
+
+  function loadCandidates() {
+    j('/api/memory/candidates?status=pending').then(function (d) {
+      var items = d.items || [];
+      document.getElementById('candCount').textContent = items.length + ' 条待确认';
+      var box = document.getElementById('candidates');
+      if (!items.length) { box.innerHTML = '<div class="empty">没有待确认的记忆。</div>'; return; }
+      box.innerHTML = items.map(function (c) {
+        var more = c.evidence_quote ? ' <span class="c" style="color:#6b6580;font-size:12px">原话：' + esc(c.evidence_quote) + '</span>' : '';
+        var facetIn = c.needs_facet
+          ? '<input class="facet-in" placeholder="先填标签：口味/职业/家乡" value="' + esc(c.facet || '') + '">'
+          : '';
+        return '<div class="row"><span class="k">' + esc(c.kind || '记忆') + '</span>' +
+          '<span class="v">' + esc(c.text || '') + more + '</span>' +
+          '<span class="acts">' + facetIn +
+          '<button class="yes" data-id="' + esc(c.id) + '" data-act="approve">确认</button>' +
+          '<button class="no" data-id="' + esc(c.id) + '" data-act="reject">不对</button></span></div>';
+      }).join('');
+      box.querySelectorAll('button[data-id]').forEach(function (b) {
+        b.onclick = function () {
+          var row = b.closest('.row');
+          var fin = row ? row.querySelector('input.facet-in') : null;
+          var facet = fin ? fin.value.trim() : '';
+          if (b.dataset.act === 'approve' && fin && !facet) {
+            alert('确认这条画像前，先填一个标签（如 口味、职业、家乡）');
+            fin.focus();
+            return;
+          }
+          box.querySelectorAll('button').forEach(function (x) { x.disabled = true; });
+          fetch('/api/memory/candidates/resolve', {
+            method: 'POST', headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ id: b.dataset.id, action: b.dataset.act, facet: facet })
+          }).then(function (r) { return r.json(); }).then(function (r) {
+            if (r && r.ok) { location.reload(); } else { throw new Error((r && r.detail) || '失败'); }
+          }).catch(function (e) {
+            box.querySelectorAll('button').forEach(function (x) { x.disabled = false; });
+            alert('处理失败：' + e.message);
+          });
+        };
+      });
+    }).catch(function (e) {
+      document.getElementById('candidates').innerHTML = '<div class="empty">读不到待确认项：' + esc(e.message) + '</div>';
+    });
+  }
+  loadCandidates();
 
   j('/api/memory/checkup').then(function (ck) {
     var c = (ck && ck.counts) || {};

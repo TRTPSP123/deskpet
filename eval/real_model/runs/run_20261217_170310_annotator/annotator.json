@@ -1,0 +1,32 @@
+{
+  "pending_before": 2,
+  "elapsed_s": 1.97,
+  "flush": {
+    "ok": false,
+    "reason": "bad_json",
+    "written": 0,
+    "raw_head": "{\"memories\":[{\"kind\":\"profile\",\"text\":\"我叫林小满\",\"evidence_quote\":\"我叫林小满\",\"source_kind\":\"user_stated\",\"principal\":\"owner\",\""
+  },
+  "profiles": [
+    {
+      "category": "A1",
+      "facet": "称呼",
+      "value": "林小满"
+    },
+    {
+      "category": "A2",
+      "facet": "常驻地",
+      "value": "合肥"
+    }
+  ],
+  "episodes": [
+    {
+      "what": "我叫林小满，住在合肥",
+      "state": "normal",
+      "source_ids": "m-real-ann-1"
+    }
+  ],
+  "candidates": [],
+  "commitments": 0,
+  "period": "2026-12-17"
+}

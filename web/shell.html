@@ -240,6 +240,10 @@
   .fm-use b { color: #3d2f68; }
   .fm-pack { margin-top: 1px; font-size: 10.5px; color: #9a8fb6; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .fm-name { margin: 0 0 7px; padding: 7px 8px; border-radius: 9px; background: #faf8ff; border: 1px solid #eee8ff; }
+  .fm-toggle { display: flex; align-items: center; gap: 6px; margin: 0 0 7px; padding: 6px 8px;
+    border-radius: 9px; background: #faf8ff; border: 1px solid #eee8ff; font-size: 11.5px;
+    color: #5d4a94; cursor: pointer; user-select: none; }
+  .fm-toggle input { margin: 0; accent-color: #7c5cff; }
   .fm-name label { display: block; font-size: 10.5px; letter-spacing: .08em; color: #a094bd; margin-bottom: 5px; }
   .fm-name-row { display: flex; gap: 5px; }
   #petDisplayName {
@@ -434,6 +438,7 @@
   <link rel="stylesheet" href="/assets/hand-font-zmx.css">
   <link rel="stylesheet" href="/postcard.css?v=20261213a">
   <script src="/font-runtime.js?v=20261202f4" data-font-page="shell"></script>
+  <script src="/sound_pan.js"></script>
 </head>
 <body>
   <div id="titlebar">
@@ -472,6 +477,13 @@
       <button class="nav-ico" id="navSound" title="自动播放语音（开/关）" aria-label="自动播放">
         <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon><path d="M15.5 8.5a5 5 0 0 1 0 7"></path></svg>
       </button>
+      <button class="nav-ico" id="navNote" title="今日小签（每天一张，不打卡）" aria-label="今日小签" aria-expanded="false">
+        <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3.5h9.5L19 7v13.5H6z"></path><path d="M15 3.5V7.5H19"></path><path d="M9 12h7M9 15.5h5"></path></svg>
+      </button>
+      <button class="nav-ico" id="navFocus" title="陪你专注（25 / 45 / 60 分钟）" aria-label="专注陪伴">
+        <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="13" r="7.5"></circle><path d="M12 9.2V13l2.6 1.7"></path><path d="M9 3.2h6"></path></svg>
+      </button>
+      <button class="nav-ico" id="navTour" title="看功能示例（导览）" aria-label="导览" style="font-weight:700;font-size:15px">?</button>
       <span id="alivePill" class="pill off">在启动…</span>
     </span>
   </div>
@@ -484,11 +496,12 @@
   </div>
 
   <div id="main">
-    <div id="stage"><iframe id="frame" src="/index.html?v=20261204sec1"></iframe></div>
+    <div id="stage"><iframe id="frame" src="/index.html?v=20261217a"></iframe></div>
     <aside id="side">
       <div class="card" id="facebox">
         <img id="face" alt="小桌">
         <div id="frames"></div>
+        <div id="talkFx" aria-hidden="true"><span id="talkMouth"><i></i><i></i><i></i></span><span id="talkParticle"></span></div>
         <div id="petHits" aria-hidden="true">
           <div class="pet-hit pet-hit-head" data-hit="head" title="摸摸头"></div>
           <div class="pet-hit pet-hit-body" data-hit="body" title="戳一下"></div>
@@ -517,13 +530,30 @@
             </div>
             <div id="petNameTip" class="fm-tip">名字会同步到聊天和日记</div>
           </div>
+          <label class="fm-toggle" title="拖拽时弹簧跟手，松手甩出去会撞边弹回来；关掉就是普通的拖着走">
+            <input type="checkbox" id="petPhysicsChk" checked> 物理手感（拖拽弹簧、甩出）
+          </label>
+          <label class="fm-toggle" title="只读本机系统媒体会话的歌名/歌手/是否在播放，不联网、不保存；关掉后不显示歌名胶囊，也不跟着播动作">
+            <input type="checkbox" id="petMusicChk" checked> 听歌陪伴（只读本机歌名，不联网）
+          </label>
           <div id="packTools">
             <button id="petpackBtn" type="button">导入形象</button>
             <button id="petpackReset" type="button" hidden>恢复系统形象</button>
+            <button id="petOverlayBtn" type="button" hidden>透明桌宠 · 只留形象</button>
           </div>
         </div>
       </div>
       <div id="faceTagBar"><div id="faceTag">待机</div></div>
+      <!-- 2.1.23 J4 听歌陪伴：只在有歌在放/暂停时出现，可点 × 收起这一首；只读本机媒体会话，不联网不保存 -->
+      <div id="musicPill" hidden role="status" aria-live="polite" title="只在本机读取系统媒体会话的歌名/歌手/是否播放，不联网、不保存">
+        <span class="mp-ico" aria-hidden="true">♪</span>
+        <div class="mp-txt"><b id="musicTitle"></b><span id="musicArtist"></span></div>
+        <button id="musicClose" type="button" title="这一首先不显示" aria-label="这一首先不显示">×</button>
+      </div>
+      <div id="callPill" hidden role="status" aria-live="polite" title="手机那头正在通话；电脑端不弹窗、不切页">
+        <span class="cp-ico" aria-hidden="true">☎</span>
+        <div class="cp-txt"><b>手机通话中</b><span id="callPillTime">00:00</span></div>
+      </div>
       <div id="who" class="live-card">
         <div class="live-top">
           <div id="whoName" data-petname>小桌</div>
@@ -593,6 +623,229 @@
   #pageBack:hover { background: #efeaff; border-color: #c9bcf5; }
   #pageName { font-size: 12.5px; color: #726a86; }
 </style>
+
+<!-- 2.1.23 专注陪伴 / 在场状态 / 导览 样式（都只作用在新元素上，不动旧样式） -->
+<style>
+  /* 专注陪伴面板 */
+  #navFocus.on { color: #7c5cff; }
+  #focusPanel { position: fixed; top: 76px; right: 16px; z-index: 110; width: 236px;
+    background: #fff; border: 1px solid #e6def8; border-radius: 14px;
+    box-shadow: 0 14px 34px rgba(45,33,70,.18); padding: 12px; }
+  #focusPanel[hidden] { display: none !important; }
+  #focusPanel .fp-head { font-size: 13px; font-weight: 700; color: #33284f; display: flex; justify-content: space-between; align-items: center; }
+  #focusPanel .fp-head button { border: 0; background: none; font-size: 16px; color: #9a8fb6; cursor: pointer; }
+  #focusPanel .fp-sub { font-size: 11.5px; color: #8b829c; line-height: 1.55; margin: 4px 0 9px; }
+  #focusPanel .fp-chips { display: flex; gap: 6px; margin-bottom: 9px; }
+  #focusPanel .fp-chip { flex: 1; border: 1px solid #e3def0; background: #fbfaff; color: #5b4cc4; border-radius: 9px; padding: 6px 0; font-size: 12px; cursor: pointer; font-family: inherit; }
+  #focusPanel .fp-chip.on { border-color: #7c5cff; background: #f1ecff; font-weight: 700; }
+  #focusPanel .fp-go { width: 100%; border: 0; border-radius: 10px; padding: 9px 0; font-size: 13px; font-weight: 700; background: #7c5cff; color: #fff; cursor: pointer; font-family: inherit; }
+  #focusPanel .fp-go.stop { background: #f3f0fa; color: #5b5470; }
+  #focusPanel .fp-state { margin-top: 8px; font-size: 12px; color: #5b4cc4; min-height: 16px; line-height: 1.5; }
+  /* 今日小签（J8）：暖色小纸条，贴在右上角 */
+  #navNote.on { color: #a86b16; background: #fbf1dc; }
+  #notePanel { position: fixed; top: 76px; right: 16px; z-index: 115; width: 276px;
+    background: #fffaf0; border: 1px solid #ead9b8; border-radius: 14px;
+    box-shadow: 0 16px 38px rgba(92, 66, 24, .18); padding: 15px 15px 11px; color: #4a3b24; }
+  #notePanel[hidden] { display: none !important; }
+  #notePanel .np-tape { position: absolute; top: -8px; left: 50%; width: 62px; height: 15px;
+    transform: translateX(-50%) rotate(-1.5deg); background: rgba(228, 199, 132, .66);
+    border-left: 1px dashed rgba(255,255,255,.55); border-right: 1px dashed rgba(255,255,255,.55); }
+  #notePanel .np-head { display: flex; align-items: center; justify-content: space-between;
+    font-size: 12px; font-weight: 700; letter-spacing: .08em; color: #a86b16; }
+  #notePanel .np-head button { border: 0; background: none; font-size: 17px; color: #b7a27d; cursor: pointer; line-height: 1; padding: 0 2px; }
+  #notePanel .np-date { margin-top: 3px; font-size: 11px; color: #a08d6b; letter-spacing: .03em; }
+  #notePanel .np-line { margin-top: 10px; padding-top: 10px; border-top: 1px dashed #e4d3b1;
+    font-size: 13.5px; line-height: 1.75; color: #43341d; white-space: pre-wrap; word-break: break-word; }
+  #notePanel .np-ask { margin-top: 9px; padding: 8px 9px; background: #fbf2df; border-radius: 9px;
+    font-size: 12px; line-height: 1.65; color: #7a5a2a; }
+  #notePanel .np-ask[hidden] { display: none !important; }
+  #notePanel .np-foot { margin-top: 10px; font-size: 10.5px; color: #b09c79; text-align: right; }
+  /* 听歌陪伴（J4）：侧栏里的一枚小胶囊 */
+  #musicPill { display: flex; align-items: center; gap: 8px; padding: 6px 7px 6px 9px;
+    background: #fff; border: 1px solid #e6def8; border-radius: 999px;
+    box-shadow: 0 6px 18px rgba(54, 36, 104, .06); }
+  #musicPill[hidden] { display: none !important; }
+  #musicPill .mp-ico { flex: 0 0 auto; width: 24px; height: 24px; border-radius: 50%;
+    background: #efe9ff; color: #6c4df0; display: flex; align-items: center; justify-content: center;
+    font-size: 13px; font-weight: 700; }
+  #musicPill .mp-txt { flex: 1; min-width: 0; display: flex; flex-direction: column; line-height: 1.35; }
+  #musicPill .mp-txt b { font-size: 12px; color: #3d3358; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  #musicPill .mp-txt span { font-size: 10.5px; color: #8b829c; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  #musicPill.paused { opacity: .72; }
+  #musicPill button { flex: 0 0 auto; border: 0; background: transparent; color: #9a8fb6;
+    font-size: 15px; line-height: 1; cursor: pointer; padding: 2px 5px; border-radius: 6px; font-family: inherit; }
+  #musicPill button:hover { background: #f3f0fa; color: #5b4cc4; }
+  /* R3 情绪说话：嘴型叠层 + 情绪粒子 */
+  #talkFx { position: absolute; inset: 0; pointer-events: none; z-index: 8; display: none; }
+  #facebox.talking #talkFx { display: block; }
+  #facebox.roaming #talkFx { display: none !important; }
+  #talkMouth { position: absolute; left: 50%; bottom: 10px; transform: translateX(-50%);
+    display: flex; align-items: flex-end; gap: 3px; height: 18px; padding: 4px 9px;
+    border-radius: 999px; background: rgba(46, 34, 82, .68); box-shadow: 0 4px 12px rgba(40, 24, 80, .2); }
+  #talkMouth i { display: block; width: 3px; border-radius: 3px; background: #fff;
+    animation: talkBar 200ms ease-in-out infinite alternate; }
+  #talkMouth i:nth-child(1) { height: 6px; animation-delay: 0ms; }
+  #talkMouth i:nth-child(2) { height: 11px; animation-delay: 70ms; }
+  #talkMouth i:nth-child(3) { height: 7px; animation-delay: 140ms; }
+  @keyframes talkBar { from { transform: scaleY(.45); opacity: .65; } to { transform: scaleY(1.25); opacity: 1; } }
+  #talkParticle { position: absolute; right: 14px; top: 48px; font-size: 18px; line-height: 1;
+    filter: drop-shadow(0 2px 5px rgba(40, 24, 80, .16)); animation: talkPop .8s ease-in-out infinite alternate; }
+  @keyframes talkPop { from { transform: translateY(2px) scale(.92); opacity: .72; } to { transform: translateY(-3px) scale(1.08); opacity: 1; } }
+  #facebox.talking { box-shadow: 0 0 0 2px rgba(124, 92, 255, .16), 0 8px 22px rgba(54, 36, 104, .08); }
+  @media (prefers-reduced-motion: reduce) {
+    #talkMouth i, #talkParticle { animation: none !important; }
+  }
+  /* 手机通话态小胶囊（电脑端不弹窗、不切页，只挂这一条） */
+  #callPill { display: flex; align-items: center; gap: 8px; padding: 6px 12px 6px 7px;
+    background: #eefbf4; border: 1px solid #bfe8d0; border-radius: 999px;
+    box-shadow: 0 6px 18px rgba(30, 110, 70, .08); }
+  #callPill[hidden] { display: none !important; }
+  #callPill .cp-ico { flex: 0 0 auto; width: 24px; height: 24px; border-radius: 50%;
+    background: #d5f5e3; color: #178454; display: flex; align-items: center; justify-content: center;
+    font-size: 13px; }
+  #callPill .cp-txt { flex: 1; min-width: 0; display: flex; align-items: baseline; gap: 7px; }
+  #callPill .cp-txt b { font-size: 12px; color: #1c5b3d; font-weight: 600; }
+  #callPill .cp-txt span { font-size: 10.5px; color: #5e8c76; font-variant-numeric: tabular-nums; }
+  /* 专注到点提醒 */
+  #focusToast { position: fixed; top: 76px; right: 16px; z-index: 130; max-width: 252px;
+    background: #2f2550; color: #fff; border-radius: 14px; padding: 11px 13px; font-size: 13px;
+    line-height: 1.55; box-shadow: 0 14px 34px rgba(30,20,60,.32); }
+  #focusToast[hidden] { display: none !important; }
+  #focusToast b { display: block; font-size: 12px; color: #cdbdf7; font-weight: 600; margin-bottom: 3px; }
+  #focusToast button { margin-top: 7px; border: 0; border-radius: 8px; padding: 5px 10px; font-size: 12px; background: #7c5cff; color: #fff; cursor: pointer; font-family: inherit; }
+  /* 拎起拖拽 / 摸头飘心 */
+  #facebox.can-grab #face, #facebox.can-grab #frames { cursor: grab; }
+  #facebox.dragging { z-index: 70; }
+  #facebox.dragging #face, #facebox.dragging #frames, #facebox.dragging #petHits { cursor: grabbing; }
+  .pet-heart { position: fixed; z-index: 140; pointer-events: none; line-height: 1; color: #ff6fa5;
+    text-shadow: 0 1px 4px rgba(255,90,150,.35); animation: petHeartFloat 1.15s ease-out forwards; will-change: transform, opacity; }
+  @keyframes petHeartFloat {
+    0% { opacity: 0; transform: translate(-50%, 6px) scale(.5) rotate(-8deg); }
+    18% { opacity: 1; }
+    100% { opacity: 0; transform: translate(calc(-50% + var(--hx, 0px)), -78px) scale(1.15) rotate(8deg); }
+  }
+  /* 导览（只读示例） */
+  #tourModal { position: fixed; inset: 0; z-index: 150; background: rgba(24,16,44,.55);
+    -webkit-backdrop-filter: blur(4px); backdrop-filter: blur(4px);
+    display: flex; align-items: center; justify-content: center; padding: 18px; }
+  #tourModal[hidden] { display: none !important; }
+  .tour-card { width: min(560px, 96vw); max-height: 90vh; overflow: auto; background: #faf8ff;
+    border-radius: 18px; box-shadow: 0 24px 60px rgba(20,12,44,.38); padding: 18px 18px 14px; }
+  .tour-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; }
+  .tour-head b { font-size: 17px; color: #2b2145; }
+  .tour-head p { margin: 4px 0 0; font-size: 12.5px; color: #7a7190; line-height: 1.6; }
+  .tour-head button { border: 0; background: none; font-size: 22px; color: #8b829c; cursor: pointer; line-height: 1; }
+  .tour-tabs { display: flex; gap: 6px; margin: 12px 0 10px; flex-wrap: wrap; }
+  .tour-tab { border: 1px solid #e3def0; background: #fff; color: #5b4cc4; border-radius: 999px;
+    padding: 6px 12px; font-size: 12.5px; cursor: pointer; font-family: inherit; }
+  .tour-tab.on { background: #7c5cff; border-color: #7c5cff; color: #fff; font-weight: 600; }
+  .tour-pane { display: none; }
+  .tour-pane.on { display: block; }
+  .tour-demo { background: #fff; border: 1px solid #e8e2f5; border-radius: 14px; padding: 13px 14px; }
+  .tour-demo .td-k { font-size: 10.5px; letter-spacing: .12em; color: #9a8fb6; margin-bottom: 6px; }
+  .tour-demo .td-t { font-size: 14px; color: #2b2145; font-weight: 700; margin-bottom: 6px; }
+  .tour-demo .td-x { font-size: 12.5px; color: #5b536e; line-height: 1.7; }
+  .tour-stars { display: flex; gap: 8px; flex-wrap: wrap; margin: 8px 0 10px; }
+  .tour-star { width: 84px; height: 76px; border-radius: 12px; background: radial-gradient(circle at 35% 30%, #3c3270, #191233);
+    color: #d9cdff; font-size: 10.5px; display: flex; align-items: flex-end; padding: 6px; box-sizing: border-box; line-height: 1.3; }
+  .tour-star.s2 { background: radial-gradient(circle at 60% 35%, #5a3f8f, #22163f); }
+  .tour-star.s3 { background: radial-gradient(circle at 45% 60%, #2f4a7a, #121a36); }
+  .tour-stamp { display: inline-flex; align-items: center; justify-content: center; width: 62px; height: 74px; border-radius: 6px;
+    background: #fff7ea; border: 2px dashed #d9a35c; color: #a2621e; font-size: 11px; text-align: center; line-height: 1.3; margin-right: 8px; vertical-align: middle; }
+  .tour-foot { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-top: 12px; }
+  .tour-foot .tour-note { font-size: 11.5px; color: #8b829c; line-height: 1.5; }
+  .tour-foot .tour-go { border: 0; border-radius: 10px; padding: 9px 14px; font-size: 13px; font-weight: 700;
+    background: #7c5cff; color: #fff; cursor: pointer; font-family: inherit; white-space: nowrap; }
+</style>
+
+<!-- 2.1.23 专注陪伴面板（点顶栏时钟图标打开） -->
+<div id="focusPanel" hidden>
+  <div class="fp-head"><span>陪你专注</span><button id="fpClose" type="button" aria-label="关闭">×</button></div>
+  <div class="fp-sub">选一段时间，它安静陪着你、不主动开口；到点用气泡和声音叫你起来走走。</div>
+  <div class="fp-chips">
+    <button type="button" class="fp-chip on" data-min="25">25 分钟</button>
+    <button type="button" class="fp-chip" data-min="45">45 分钟</button>
+    <button type="button" class="fp-chip" data-min="60">60 分钟</button>
+  </div>
+  <button type="button" id="fpGo" class="fp-go">开始专注 25 分钟</button>
+  <button type="button" id="fpStop" class="fp-go stop" style="display:none">先到这儿</button>
+  <div id="fpState" class="fp-state">期间它不主动开口，到点叫你起来走动。</div>
+</div>
+
+<!-- 2.1.23 专注到点提醒 -->
+<div id="focusToast" hidden>
+  <b>专注结束</b>
+  到点了，起来走走吧。刚才这段时间它一直在。
+  <br><button type="button" id="ftOk">知道了</button>
+</div>
+
+<!-- 2.1.23 J8 今日小签：每天一张本地小纸条；只在点开时读取，不打卡、不用回 -->
+<div id="notePanel" hidden role="dialog" aria-label="今日小签">
+  <div class="np-tape" aria-hidden="true"></div>
+  <div class="np-head"><span>今日小签</span><button id="npClose" type="button" aria-label="关闭">×</button></div>
+  <div id="npDate" class="np-date">—</div>
+  <div id="npLine" class="np-line">正在翻小纸条…</div>
+  <div id="npAsk" class="np-ask" hidden></div>
+  <div class="np-foot">一天就这一张 · 不打卡 · 不用回我</div>
+</div>
+
+<!-- 2.1.23 功能示例导览：无 Key 首启自动弹，也可以点顶栏 ? 再看。只读示例，不写库 -->
+<div id="tourModal" hidden>
+  <div class="tour-card" role="dialog" aria-modal="true" aria-label="功能示例导览">
+    <div class="tour-head">
+      <div>
+        <b>先看看它长什么样</b>
+        <p>下面全是<b>示例数据</b>，只读、不会写进你的记忆。接上模型 Key 以后，这些页面里就是你和它之间的真事。</p>
+      </div>
+      <button id="tourClose" type="button" aria-label="关闭">×</button>
+    </div>
+    <div class="tour-tabs">
+      <button type="button" class="tour-tab on" data-tour="galaxy">记忆星图</button>
+      <button type="button" class="tour-tab" data-tour="diary">日记本</button>
+      <button type="button" class="tour-tab" data-tour="postcard">明信片</button>
+      <button type="button" class="tour-tab" data-tour="timeline">事件树</button>
+    </div>
+    <div class="tour-pane on" data-pane="galaxy">
+      <div class="tour-demo">
+        <div class="td-k">示例 · MEMORY STAR MAP</div>
+        <div class="td-t">每颗星，是一件它记得的事</div>
+        <div class="tour-stars">
+          <div class="tour-star">周三<br>妈妈腰不好</div>
+          <div class="tour-star s2">周五<br>季度总结要交</div>
+          <div class="tour-star s3">上周<br>想学吉他</div>
+        </div>
+        <div class="td-x">星越近，越相关。点开任何一颗星，能看见当时的原话——记错了点「不是我」，不想让记点「让它忘掉」。</div>
+      </div>
+    </div>
+    <div class="tour-pane" data-pane="diary">
+      <div class="tour-demo">
+        <div class="td-k">示例 · DIARY</div>
+        <div class="td-t">它自己写的一天</div>
+        <div class="td-x">「今天你把周报拖到最后一刻。我说先写三行也行，你回了个表情，然后一下午没理我。晚上十一点你终于写完了，还回来跟我说了一声。」</div>
+        <div class="td-x" style="margin-top:6px;color:#8b829c">日记是它按当天真实发生的事写的，不是你填的打卡。</div>
+      </div>
+    </div>
+    <div class="tour-pane" data-pane="postcard">
+      <div class="tour-demo">
+        <div class="td-k">示例 · POSTCARD &amp; STAMPS</div>
+        <div class="td-t">它出门，会给你寄明信片</div>
+        <div class="td-x" style="margin-bottom:8px"><span class="tour-stamp">样票<br>西湖 · 雨</span>每枚邮票有自己的名字和画风；收到一张就进集邮册，攒成一本。</div>
+        <div class="td-x">明信片和邮票都存在你自己的硬盘里（%APPDATA%\DeskPet\data）。</div>
+      </div>
+    </div>
+    <div class="tour-pane" data-pane="timeline">
+      <div class="tour-demo">
+        <div class="td-k">示例 · EVENT TREE</div>
+        <div class="td-t">说过的事，会自己长成一条线</div>
+        <div class="td-x">周三你提了一句「妈妈腰不好」→ 事件「妈妈腰不好」<br>周五你说了「季度总结周五交」→ 事件「季度总结」· 待办「周五前交」<br>点开事件能看原话，也能一键让它忘掉。</div>
+      </div>
+    </div>
+    <div class="tour-foot">
+      <span class="tour-note">这是导览，不是你的记忆；关掉后可在顶栏 ? 再看。</span>
+      <button id="tourGo" class="tour-go" type="button">知道了，先逛逛</button>
+    </div>
+  </div>
+</div>
 
 <div id="petpackModal" hidden>
   <div class="pp-card" role="dialog" aria-modal="true" aria-label="导入桌宠形象">
@@ -748,6 +1001,10 @@
       var el = document.getElementById(id);
       if (el) el.classList.toggle('on', on);
     }
+    // 2.1.23：聊天回复的心情（气泡上方括号同源）→ 形象卡片自动播对应动作
+    if (d && d.shellMood) { try { handleShellMood(d.shellMood); } catch (err) {} }
+    // R3：TTS 正在播放时切「情绪说话」状态 + 嘴型/粒子叠层
+    if (d && d.shellTalk) { try { handleShellTalk(d.shellTalk); } catch (err) {} }
   });
 
   // 导航栏图标：手机二维码直接开页；其余通过 postMessage 让内层聊天页点对应按钮。
@@ -959,6 +1216,22 @@
     magic: 'magic', festival: 'festival', poke: 'poke', celebrate: 'celebrate'
   };
   function packActive() { return !!(PETPACK && PETPACK.active && PACK_STATES && Object.keys(PACK_STATES).length); }
+  // 2.1.23 J1：物理手感开关（默认开；可在形象设置里关掉，跟随系统「减少动态效果」自动关）
+  var PET_REDUCE_MOTION = !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+  var PET_PHYSICS_ON = !PET_REDUCE_MOTION;
+  try { if (localStorage.getItem('deskpet.physics.v1') === '0') PET_PHYSICS_ON = false; } catch (e) {}
+  // 2.1.23 J4：听歌陪伴开关（默认开；只读本机系统媒体会话的歌名/歌手/是否播放，不联网、不保存）
+  var PET_MUSIC_ON = true;
+  try { if (localStorage.getItem('deskpet.music.v1') === '0') PET_MUSIC_ON = false; } catch (e) {}
+  // 2.1.23 J3：互动记账——摸头/戳/点脚/拎起/甩出先记着，下次聊天时它顺口带一句
+  function recordPetInteraction(kind) {
+    try {
+      fetch('/api/pet/interaction', {
+        method: 'POST', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ kind: kind, n: 1 }), keepalive: true
+      }).catch(function () {});
+    } catch (e) {}
+  }
   function packCover() { return packActive() && PETPACK.cover_url ? PETPACK.cover_url : ''; }
   function packStateFor(a) {
     if (!a) return 'idle';
@@ -1196,6 +1469,12 @@
     // 不能拿 actCur（后端 current 和主行为可能不是同一条，会串成"看电视"配玩手机的话）。
     var wh = document.getElementById('whisper');
     if (!wh) return;
+    // 2.1.23 在场状态机：回来打招呼等短句优先，到时间再交回内心嘀咕
+    if (typeof PRESENCE !== 'undefined' && PRESENCE && PRESENCE.whisperText && Date.now() < PRESENCE.whisperUntil) {
+      wh.hidden = false;
+      wh.textContent = PRESENCE.whisperText;
+      return;
+    }
     var innerRec = null;
     for (var j = actToday.length - 1; j >= 0; j--) {
       if (actToday[j].source === "inner" && actToday[j].feeling) { innerRec = actToday[j]; break; }
@@ -1462,6 +1741,7 @@
         return loadPetPack();
       }).then(function () {
         PACK_SWITCHING = false;
+        try { localStorage.setItem('deskpet.pack.changed', String(Date.now())); } catch (e) {}
         packTip(id === 'system' ? '已切回系统形象，已导入的形象还在库里。' : '已切换，形象库会一直保留。', 'ok');
         setTimeout(function () { packTip(''); }, 1800);
       }).catch(function (e) {
@@ -2186,6 +2466,24 @@
       });
     }
     if (nameBtn) nameBtn.addEventListener('click', savePetName);
+    var physChk = document.getElementById('petPhysicsChk');
+    if (physChk) {
+      physChk.checked = !!PET_PHYSICS_ON && !PET_REDUCE_MOTION;
+      if (PET_REDUCE_MOTION) physChk.disabled = true;
+      physChk.addEventListener('change', function () {
+        PET_PHYSICS_ON = !!physChk.checked && !PET_REDUCE_MOTION;
+        try { localStorage.setItem('deskpet.physics.v1', PET_PHYSICS_ON ? '1' : '0'); } catch (e) {}
+      });
+    }
+    var musicChk = document.getElementById('petMusicChk');
+    if (musicChk) {
+      musicChk.checked = !!PET_MUSIC_ON;
+      musicChk.addEventListener('change', function () {
+        PET_MUSIC_ON = !!musicChk.checked;
+        try { localStorage.setItem('deskpet.music.v1', PET_MUSIC_ON ? '1' : '0'); } catch (e) {}
+        if (!PET_MUSIC_ON) hideMusicPill(); else refreshMusic();
+      });
+    }
     document.addEventListener('click', function (e) {
       if (menu.hidden) return;
       if (menu.contains(e.target) || btn.contains(e.target)) return;
@@ -2215,6 +2513,7 @@
     var face = document.getElementById('face');
     if (face) face.style.visibility = '';
     PACK_PLAYING = '';
+    PACK_ONESHOT = false;
   }
   function playFrames(name, loops) {
     stopFrames();
@@ -2456,6 +2755,41 @@
   // 但没有从 A 点走到 B 点的根位移。这里让走路/漂浮动作和窗口内小段位移同步：
   // 先迈步，再落位；距离很短，停住时换姿势，绝不直接闪现到边上。
   var ROAM = null;
+  var ROAM_SEQ = 0;   // 巡游步序号（旧动作的 ended 回调靠它作废）
+  var ROAM_DUR_CACHE = {};
+  function roamDuration(url) {
+    // 量位移动作的真实时长，让位移按整数圈走完，不在半圈上硬切到落点姿势。
+    if (!url) return Promise.resolve(0);
+    if (ROAM_DUR_CACHE[url] != null) return Promise.resolve(ROAM_DUR_CACHE[url]);
+    return new Promise(function (resolve) {
+      var done = false;
+      var v = document.createElement('video');
+      var t = null;
+      function fin(d) {
+        if (done) return;
+        done = true;
+        if (t) clearTimeout(t);
+        try { v.removeAttribute('src'); v.load(); } catch (e) {}
+        ROAM_DUR_CACHE[url] = d;
+        resolve(d);
+      }
+      v.preload = 'metadata'; v.muted = true;
+      v.onloadedmetadata = function () {
+        var d = Number(v.duration);
+        fin(isFinite(d) && d > 0 ? d : 0);
+      };
+      v.onerror = function () { fin(0); };
+      t = setTimeout(function () { fin(0); }, 900);
+      v.src = url;
+    });
+  }
+  function endRoamSoft() {
+    // 主人动手/按键时请求收回：先把当前落点动作完整播完再回家，绝不半路掐断。
+    var R = ROAM;
+    if (!R || !R.active) return false;
+    R.ending = true;
+    return true;
+  }
   var ROAM_NEXT = Date.now() + 8000;
   var ROAM_LAST_INPUT = Date.now() - 10000;
   // 同一只角色的动作池。形象不切换，只换动作；换装/换色的动作排除，
@@ -2479,7 +2813,7 @@
   // 用户一动手就让角色先回卡片，不在人家操作时挡视线
   ['mousedown', 'keydown', 'touchstart'].forEach(function (ev) {
     document.addEventListener(ev, function () {
-      if (ROAM && ROAM.active) endRoam(false, true);
+      if (ROAM && ROAM.active) endRoamSoft();
     }, { passive: true });
   });
 
@@ -2539,29 +2873,71 @@
     return '1';
   }
 
-  function playRoamAnim(id, label) {
-    if (!ROAM || !ROAM.box) return;
+  // 2026-12-16（主人：巡游到落点时动作老是被切掉，90 多个动作根本放不完）：
+  // 改成返回 Promise —— 落点抽中的动作按原速整段播完（等 video 的 ended；超时兜底），
+  // 播完了才允许走下一步。位移动作传 loop:true（跟着走路循环，落点一换就被顶掉）。
+  function playRoamAnim(id, label, opts) {
+    opts = opts || {};
+    if (!ROAM || !ROAM.box) return Promise.resolve(false);
     var url = PACK_ANIMS[id] || '';
-    if (!url) return;
+    if (!url) return Promise.resolve(false);
     if (label) setRoamTag(label);
     var box = ROAM.box;
     var old = box.querySelector('video,img');
     if (old && old.pause) { try { old.pause(); } catch (e) {} }
     box.innerHTML = '';
-    var v = document.createElement('video');
-    v.muted = true;
-    v.autoplay = true;
-    v.playsInline = true;
-    v.loop = false;
-    v.setAttribute('playsinline', '');
-    styleRoamVideo(v);
-    v.onloadeddata = function () {
+    return new Promise(function (resolve) {
+      var done = false;
+      var safety = null;
+      function fin(ok) {
+        if (done) return;
+        done = true;
+        if (safety) clearTimeout(safety);
+        resolve(ok);
+      }
+      var isVideo = /\.(webm|mp4|mov|m4v)(\?|$)/i.test(url);
+      if (!isVideo) {
+        // 图片 / GIF 没法监听 ended：按 3 秒算播完
+        var im = document.createElement('img');
+        im.alt = '';
+        styleRoamVideo(im);
+        im.onload = function () { setTimeout(function () { fin(true); }, 3000); };
+        im.onerror = function () { fin(false); };
+        safety = setTimeout(function () { fin(false); }, 5000);
+        im.src = url;
+        box.appendChild(im);
+        emitPetLive(url, true, 'roam');
+        if (opts.loop) fin(true);
+        return;
+      }
+      var v = document.createElement('video');
+      v.muted = true;
+      v.autoplay = true;
+      v.playsInline = true;
+      v.loop = !!opts.loop;
+      v.setAttribute('playsinline', '');
       styleRoamVideo(v);
-      try { v.playbackRate = 1.3; } catch (e) {}
-      try { v.play().catch(function () {}); } catch (e) {}
-    };
-    v.src = url;
-    box.appendChild(v);
+      // 最长兜底：先给 16 秒；读到真实时长后按 时长 + 1.2 秒重设，ended 万一没触发也不会卡死在原地
+      safety = setTimeout(function () { fin(false); }, 16000);
+      v.onloadedmetadata = function () {
+        var d = Number(v.duration);
+        if (isFinite(d) && d > 0 && !opts.loop) {
+          if (safety) clearTimeout(safety);
+          safety = setTimeout(function () { fin(false); }, Math.max(1500, d * 1000 + 1200));
+        }
+      };
+      v.onloadeddata = function () {
+        styleRoamVideo(v);
+        try { v.playbackRate = 1; } catch (e) {}
+        try { v.play().catch(function () {}); } catch (e) {}
+      };
+      v.onended = function () { fin(true); };
+      v.onerror = function () { fin(false); };
+      v.src = url;
+      box.appendChild(v);
+      emitPetLive(url, !!opts.loop, 'roam');
+      if (opts.loop) fin(true);   // 位移循环动作不等播完，由位移计时来收
+    });
   }
 
   function endRoam(restoreIdle, immediate) {
@@ -2577,6 +2953,7 @@
     var tag = document.getElementById('faceTag');
 
     function finish() {
+      if (ROAM !== R) return;   // 2.1.23：期间已被新的一轮取代，旧回调不再动 DOM / 清状态
       if (box) {
         box.style.cssText = saved;
         if (fb) fb.appendChild(box);
@@ -2588,9 +2965,9 @@
       ROAM = null;
       // 回卡片后把右栏从“出来溜达”切回后端真实活动
       if (typeof renderStatus === 'function') renderStatus();
-      // 比上一版 45–75 秒更勤快：18–32 秒后就有机会再出来；
-      // 如果用户正在操作，interval 里的输入冷却会继续往后推，不打扰。
-      ROAM_NEXT = Date.now() + 12000 + Math.random() * 12000;
+      // 2.1.23：巡游改成「动作整段播完」后，一圈约 40 秒；回卡片后歇 18–36 秒再出门，
+      // 让它在卡片里也有时间待着。如果用户正在操作，interval 里的输入冷却会继续往后推，不打扰。
+      ROAM_NEXT = Date.now() + 18000 + Math.random() * 18000;
       if (restoreIdle && packActive()) {
         var back = R.deferState || 'idle';
         // 2026-12-09：原来 80ms 后才回动作，这 80ms 会露静态封面；回卡片同时立刻接上。
@@ -2610,33 +2987,68 @@
   function roamStep(i) {
     var R = ROAM;
     if (!R || !R.active) return;
+    if (R.ending) { endRoam(true, false); return; }
     if (!R.steps || i >= R.steps.length) {
       endRoam(true, false);
       return;
     }
     var step = R.steps[i];
-    playRoamAnim(step.anim, step.moveLabel || '出去玩啦');
-    R.box.style.transition =
-      'left ' + step.dur + 'ms cubic-bezier(.33,.66,.22,1), top ' + step.dur + 'ms cubic-bezier(.33,.66,.22,1), opacity .3s ease';
-    R.box.style.left = step.x + 'px';
-    R.box.style.top = step.y + 'px';
-    R.box.style.opacity = roamOpacity(step.x);
+    // 每一步一个序号：中途被重新出门/切包后，旧视频的 ended 回调不再作数
+    var seq = ++ROAM_SEQ;
+    R.stepSeq = seq;
+    // 量一下走路/漂浮循环视频的真实时长：位移时长取整数圈（至少原计划时长），
+    // 这样到落点时正好播完完整一圈，不会被拦腰切掉。
+    roamDuration(PACK_ANIMS[step.anim] || '').then(function (vd) {
+      if (!ROAM || !ROAM.active || ROAM.stepSeq !== seq) return;
+      if (ROAM.ending) { endRoam(true, false); return; }
+      var moveMs = step.dur;
+      if (vd > 0.4) {
+        var cycles = Math.max(1, Math.ceil(step.dur / (vd * 1000)));
+        moveMs = cycles * vd * 1000 + 60;
+      }
+      // 1) 位移：循环播放走路/漂浮类动作，与整数圈位移同步
+      playRoamAnim(step.anim, step.moveLabel || '出去玩啦', { loop: true });
+      R.box.style.transition =
+        'left ' + moveMs + 'ms cubic-bezier(.33,.66,.22,1), top ' + moveMs + 'ms cubic-bezier(.33,.66,.22,1), opacity .3s ease';
+      R.box.style.left = step.x + 'px';
+      R.box.style.top = step.y + 'px';
+      R.box.style.opacity = roamOpacity(step.x);
 
-    R.timer = setTimeout(function () {
-      if (!ROAM || !ROAM.active) return;
-      if (step.pose) playRoamAnim(step.pose, step.poseLabel || poseLabel(step.pose));
-      var hold = step.pose ? (step.hold || 1900) : 0;
       R.timer = setTimeout(function () {
-        if (ROAM && ROAM.active) roamStep(i + 1);
-      }, hold);
-    }, step.dur);
+        if (!ROAM || !ROAM.active || ROAM.stepSeq !== seq) return;
+        if (ROAM.ending) { endRoam(true, false); return; }
+        // 2) 落点：抽中的动作按原速整段播完，播完停 350ms 再动身去下一个点
+        var poseUrl = step.pose ? (PACK_ANIMS[step.pose] || '') : '';
+        if (!poseUrl) {
+          R.timer = setTimeout(function () {
+            if (ROAM && ROAM.active && ROAM.stepSeq === seq) {
+              if (ROAM.ending) endRoam(true, false); else roamStep(i + 1);
+            }
+          }, 800);
+          return;
+        }
+        playRoamAnim(step.pose, step.poseLabel || poseLabel(step.pose), { loop: false }).then(function () {
+          if (!ROAM || !ROAM.active || ROAM.stepSeq !== seq) return;
+          if (ROAM.ending) { endRoam(true, false); return; }
+          R.timer = setTimeout(function () {
+            if (ROAM && ROAM.active && ROAM.stepSeq === seq) {
+              if (ROAM.ending) endRoam(true, false); else roamStep(i + 1);
+            }
+          }, 350);
+        });
+      }, moveMs);
+    });
   }
 
   function startRoam() {
-    if (ROAM && ROAM.active) return false;
+    // 2.1.23：收卡片回程过渡期（endRoam 的 570ms）也拒绝重新出门，否则新旧两轮会互相踩
+    if (ROAM) return false;
     // 点击动作还没播完：先让它把这一下演完，别半路把角色拎去巡游。
     if (PACK_ONESHOT) return false;
+    // 2.1.23：卡片里正在播一段一次性动作（情绪动作/随机小动作）同样等它播完再出门
+    if (packVideoBusy()) return false;
     if (!packActive() || document.hidden) return false;
+    try { clearHabitAnim(); } catch (e) {}
     // 2026-12-07（主人：小煤球倒进来只会在原地跳，不像大肥鱼会到处走）：
     // 老逻辑硬要求包里正好有 crab_walk / floating_steps 这两段大肥鱼专属动作，
     // 别人的包永远出不了门。现在只要能凑出两个动作就允许出门——
@@ -2776,53 +3188,39 @@
       }
       return { id: '', label: '' };
     }
-    // 先伸个懒腰再出门，尤其从睡眠状态被唤醒时不至于突然蹦起来
+    // 2.1.23（主人：90 多个动画放不完，巡游时动作老被切）：路线压成
+    // 「出门伸个懒腰 → 落点 A 整段播完 → 落点 B 整段播完 → 回家」。
+    // 每个落点的动作都等视频 ended 才走（一段大肥鱼约 10 秒，一圈约 40 秒），
+    // 不再「跑 2 秒 + 摆 1.5 秒」把一整段动作切成碎片。
     var pStart = nextPose(A.stretch);
-    pushStep(A.stretch, home.x, home.y, 900, pStart.id, 1300, pStart.label);
-    // 先横向探身，让动作起势，再开始大范围跑动
-    var pLook = nextPose(A.look);
-    pushStep(A.crab, Math.max(10, home.x - 30), home.y, 1100, pLook.id, 1200, pLook.label);
+    pushStep(A.stretch, home.x, home.y, 900, pStart.id, 0, pStart.label);
 
-    // 四条路线轮流选：都只在窗口左侧 1/3 和左边缘活动，
-    // 每条都先播动作再位移，不瞬移、不出窗口、不铺满整屏。
+    // 四条路线轮流选：都只在窗口左侧 1/3 和左边缘活动，不瞬移、不出窗口、不铺满整屏。
     var route = Math.floor(Math.random() * 4);
+    var stopA, stopB, moveA, moveB;
     if (route === 0) {
-      // 经典横穿：上沿 → 左下角蹲一下 → 跳起来趴一会儿 → 回卡片
-      var p0a = nextPose(A.look), p0b = nextPose(A.crouch), p0c = nextPose(A.nap), p0d = nextPose(A.look);
-      pushStep(A.run, midX, topY, 2600, p0a.id, 1500, p0a.label);
-      pushStep(A.float, leftX, bottomY, 2300, p0b.id, 1400, p0b.label);
-      pushStep(A.hop, leftX, hopY, 1000, p0c.id, 1700, p0c.label);
-      pushStep(A.run, midX, midY, 1500, p0d.id, 900, p0d.label);
-      var p0e = nextPose(A.look);
-      pushStep(A.run, home.x, home.y, 2800, p0e.id, 1300, p0e.label);
+      // 经典横穿：上沿 → 左下角
+      moveA = A.run; stopA = { x: midX, y: topY, dur: 2600 };
+      moveB = A.float; stopB = { x: leftX, y: bottomY, dur: 2300 };
     } else if (route === 1) {
-      // 贴边爬：先到左下角趴着，再沿着左边框往上小跳两下
-      var p1a = nextPose(A.nap), p1b = nextPose(A.crouch), p1c = nextPose(A.look), p1d = nextPose(A.smash);
-      pushStep(A.run, leftX, bottomY, 2700, p1a.id, 1700, p1a.label);
-      pushStep(A.hop, Math.max(padX, leftX + 26), hopY, 1100, p1b.id, 1200, p1b.label);
-      pushStep(A.hop, leftX, midY, 1100, p1c.id, 1200, p1c.label);
-      pushStep(A.run, midX, topY, 1500, p1d.id, 1400, p1d.label);
-      var p1e = nextPose(A.look);
-      pushStep(A.run, home.x, home.y, 2900, p1e.id, 1300, p1e.label);
+      // 贴边爬：先到左下角，再沿左边框小跳一下
+      moveA = A.run; stopA = { x: leftX, y: bottomY, dur: 2700 };
+      moveB = A.hop; stopB = { x: leftX, y: hopY, dur: 1100 };
     } else if (route === 2) {
-      // 上沿蹲 → 斜下摔一跤 → 在左下角敲两下 → 跳一下回家
-      var p2a = nextPose(A.crouch), p2b = nextPose(A.look), p2c = nextPose(A.look), p2d = nextPose(A.stretch);
-      pushStep(A.run, midX, topY, 2400, p2a.id, 1400, p2a.label);
-      pushStep(A.trip, leftX, bottomY, 2600, p2b.id, 1500, p2b.label);
-      pushStep(A.tap, Math.max(padX, leftX + 18), bottomY, 700, p2c.id, 900, p2c.label);
-      pushStep(A.hop, leftX, hopY, 1000, p2d.id, 1500, p2d.label);
-      var p2e = nextPose(A.look);
-      pushStep(A.run, home.x, home.y, 2800, p2e.id, 1300, p2e.label);
+      // 上沿蹲 → 斜下摔一跤到左下角
+      moveA = A.run; stopA = { x: midX, y: topY, dur: 2400 };
+      moveB = A.trip; stopB = { x: leftX, y: bottomY, dur: 2600 };
     } else {
-      // 贴左沿：飘到上沿蹲住，再飘下来趴着，拍一下边再回家
-      var p3a = nextPose(A.crouch), p3b = nextPose(A.nap), p3c = nextPose(A.look), p3d = nextPose(A.stretch);
-      pushStep(A.float, leftX, topY, 2600, p3a.id, 1400, p3a.label);
-      pushStep(A.float, leftX, bottomY, 2200, p3b.id, 1600, p3b.label);
-      pushStep(A.slap, Math.max(padX, leftX + 18), bottomY, 650, p3c.id, 900, p3c.label);
-      pushStep(A.hop, leftX, hopY, 1000, p3d.id, 1500, p3d.label);
-      var p3e = nextPose(A.look);
-      pushStep(A.run, home.x, home.y, 2900, p3e.id, 1300, p3e.label);
+      // 贴左沿：飘到上沿 → 再飘到底部
+      moveA = A.float; stopA = { x: leftX, y: topY, dur: 2600 };
+      moveB = A.float; stopB = { x: leftX, y: bottomY, dur: 2200 };
     }
+    var pA = nextPose(A.look);
+    pushStep(moveA, stopA.x, stopA.y, stopA.dur, pA.id, 0, pA.label);
+    var pB = nextPose(route === 3 ? A.nap : (route === 1 ? A.crouch : A.look));
+    pushStep(moveB, stopB.x, stopB.y, stopB.dur, pB.id, 0, pB.label);
+    // 回家这一步不再摆 pose：到卡片里由 endRoam 接回常驻待机
+    pushStep(A.run, home.x, home.y, 2800, '', 0, '');
     // 宽度变了/用户开抽屉时立刻收回
     roamStep(0);
     return true;
@@ -2843,6 +3241,22 @@
   window.__petRoam = startRoam;
   // 排障用：能直接看到状态机是怎么判的（2.1.8 起保留，开销为 0）
   window.__petPlay = playPackState;
+  window.__petActionState = function () {
+    return {
+      playing: PACK_PLAYING, oneshot: PACK_ONESHOT, busy: packActionBusy(),
+      pending: PACK_PENDING_STATE, roam: !!(ROAM && ROAM.active),
+      roamEnding: !!(ROAM && ROAM.ending), roamStep: ROAM ? (ROAM.stepSeq || 0) : 0,
+      animCount: Object.keys(PACK_ANIMS || {}).length,
+      firstAnim: (Object.keys(PACK_ANIMS || {})[0] || '')
+    };
+  };
+  if (/[?&]test=1(&|$)/.test(location.search)) {
+    window.__petTest = {
+      playState: playPackState, playClip: playPackClip, playAction: playPackAction,
+      triggerHit: triggerPackHit, stop: stopFrames, state: window.__petActionState,
+      startRoam: startRoam, softEnd: endRoamSoft
+    };
+  }
   window.__petActive = packActive;
   window.__petPlaying = function () { return PACK_PLAYING; };
   window.__petStates = function () { return PACK_STATES; };
@@ -2858,6 +3272,24 @@
   };
   window.__petTriggerHit = triggerPackHit;
 
+  // 2026-12-17：主窗口当前动作广播给迷你窗（同源 localStorage → storage 事件）。
+  // 迷你窗不再只播自己的 idle/情绪猜测，而是直接跟着主窗口正在播的那段素材走。
+  var PET_LIVE_KEY = 'deskpet.pet.live';
+  var PET_LIVE_SEQ = 0;
+  function emitPetLive(url, loop, state) {
+    var payload = {
+      seq: String(Date.now()) + '-' + (++PET_LIVE_SEQ),
+      at: Date.now(),
+      url: url || '',
+      loop: !!loop,
+      state: state || '',
+      pack: (PETPACK && PETPACK.id) || ''
+    };
+    window.__petLiveLast = payload;
+    try { localStorage.setItem(PET_LIVE_KEY, JSON.stringify(payload)); } catch (e) {}
+  }
+  window.__petLiveState = function () { return window.__petLiveLast || null; };
+
   function packVideoBusy() {
     // 只看“播一遍就结束”的动作；idle/work 这类循环状态本来就可以随时换。
     var v = document.querySelector('#frames video');
@@ -2865,6 +3297,12 @@
     var d = Number(v.duration);
     if (!isFinite(d) || d <= 0) return true;
     return v.currentTime < d - 0.08;
+  }
+  // 2026-12-17（主人：只要跳到这个动作就必须完整做完，不要反复切）：
+  // 统一动作锁。一次性点击动作（PACK_ONESHOT）或正在播的非循环动作视频都算忙；
+  // 任何新动作只能排队或放弃，绝不再无条件 stopFrames 把当前动作掐断。
+  function packActionBusy() {
+    return !!PACK_ONESHOT || packVideoBusy();
   }
 
   function playPackState(state, force) {
@@ -2879,10 +3317,10 @@
     var url = packVariantUrl(state);
     if (!url) return false;
     if (!force && PACK_PLAYING === state) return true;   // 同一个待机循环别每 6 秒重开
-    // 2026-12-12：动作片没播完时不要 stopFrames 一刀切；先排队，等它自己结束。
-    // 用户反馈“其他动作经常播半秒、一秒就被切走”，根因是 6 秒 tick / 12 秒待机轮播
-    // 会无条件重开 idle，把正在播的动作顶掉。
-    if (!force && packVideoBusy()) {
+    // 2026-12-17 动作锁：不管调用方传没传 force，正在播的一次性动作都必须完整播完；
+    // 新状态排队等到 onended（或图片/兜底超时）再接。force 只用来跳过“同状态不重开”判断。
+    if (packActionBusy()) {
+      if (state === PACK_PLAYING && packVideoBusy()) return true;
       PACK_PENDING_STATE = state;
       return true;
     }
@@ -2898,6 +3336,7 @@
     box.style.display = 'block';
     PACK_PLAYING = state;
     face.style.visibility = 'hidden';
+    emitPetLive(url, !!PACK_LOOP[state], state);
     var isVideo = /\.(webm|mp4|mov|m4v)(\?|$)/i.test(url);
     if (!isVideo) {
       var im = document.createElement('img');
@@ -2992,12 +3431,23 @@
     var back = PACK_RETURN_STATE || 'idle';
     PACK_ONESHOT = false;
     PACK_PLAYING = '';
-    playPackState(back, true);
+    // 动作播完先接排队中的新状态（比如回复心情/作息动作），没有才回原常驻状态。
+    if (PACK_PENDING_STATE) {
+      var nxt = PACK_PENDING_STATE;
+      PACK_PENDING_STATE = null;
+      playPackState(nxt, true);
+    } else {
+      playPackState(back, true);
+    }
     var tag = document.getElementById('faceTag');
     if (tag && PACK_ONESHOT_TAG) tag.textContent = PACK_ONESHOT_TAG;
   }
   function playPackClip(url, label) {
     if (!packActive() || (ROAM && ROAM.active) || !url || !PACK_HAS_MOTION) return false;
+    // 动作锁：已有动作或一次性互动在播时，不掐断它；这个新动作直接让位。
+    if (packActionBusy()) return false;
+    try { clearMoodAnim(); } catch (e) {}
+    try { clearHabitAnim(); } catch (e) {}
     var box = document.getElementById('frames');
     var face = document.getElementById('face');
     if (!box || !face) return false;
@@ -3009,6 +3459,7 @@
     PACK_RETURN_STATE = PACK_BASE_STATE || 'idle';
     PACK_PLAYING = '__hit';
     face.style.visibility = 'hidden';
+    emitPetLive(url, false, '__hit');
     var tag = document.getElementById('faceTag');
     PACK_ONESHOT_TAG = tag ? tag.textContent : '';
     if (tag) tag.textContent = label || '互动';
@@ -3064,6 +3515,7 @@
     if (!packActive() || !PACK_HAS_MOTION) return false;
     var b = packResolveBinding(slot);
     if (!b || !b.url) return false;   // 没绑定就 no-op，不回落 idle 假装反馈
+    if (slot === 'head') spawnPetHearts(6);   // 2.1.23：摸头飘心
     return playPackClip(b.url, b.label || PACK_BIND_LABELS[slot] || '互动');
   }
 
@@ -3071,6 +3523,8 @@
   // 从当前素材包的动作池随机取，播完自动回待机 loop；不会把形象换高换瘦。
   function playPackAction(id, label) {
     if (!packActive() || (ROAM && ROAM.active)) return false;
+    // 动作锁：已有动作没播完，后台随手小动作不能把它顶掉。
+    if (packActionBusy()) return false;
     var url = PACK_ANIMS[id] || '';
     if (!url) return false;
     var box = document.getElementById('frames');
@@ -3089,6 +3543,7 @@
       PACK_PLAYING = 'idle';   // 让状态机 6 秒 tick 不要抢掉这个 one-shot
     }
     face.style.visibility = 'hidden';
+    emitPetLive(url, false, lock ? '__action' : 'idle');
     var tag = document.getElementById('faceTag');
     if (tag) {
       PACK_ONESHOT_TAG = tag.textContent;
@@ -3128,12 +3583,18 @@
       // 430×360 的静态封面露出来，看起来就是“突然放大一下”。直接同步切回 idle，
       // stopFrames 和隐藏封面都发生在同一帧，用户看不到封面闪。
       if (lock) finishPackOneShot();
-      else playPackState('idle', true);
+      else if (PACK_PENDING_STATE) {
+        var nxt = PACK_PENDING_STATE; PACK_PENDING_STATE = null;
+        playPackState(nxt, true);
+      } else playPackState('idle', true);
     };
     v.onerror = function () {
       if (!v.parentNode) return;
       if (lock) finishPackOneShot();
-      else { stopFrames(); playPackState('idle', true); }
+      else if (PACK_PENDING_STATE) {
+        var nxt = PACK_PENDING_STATE; PACK_PENDING_STATE = null;
+        playPackState(nxt, true);
+      } else playPackState('idle', true);
     };
     v.src = url;
     box.appendChild(v);
@@ -3211,8 +3672,11 @@
   // 换表情：点胶囊、按数字键 1–4 都走这里
   var MANUAL_EMOTION = { name: '', until: 0 };
   function pickEmotion(name, el) {
-    // 手动换表情前先收掉动作帧，否则帧盖在立绘上，看着像"点了没反应"
-    try { stopFrames(); } catch (e) {}
+    // 2.1.23：手动换表情优先，收掉自动心情动作的展示窗口
+    try { clearMoodAnim(); } catch (e) {}
+    // 形象包模式不直接 stopFrames（会掐断正在播的动作），交给 playPackState 动作锁排队；
+    // 只有老立绘模式才需要收掉动作帧，否则帧盖在立绘上看着像没反应。
+    if (!packActive()) { try { stopFrames(); } catch (e) {} }
     var f0 = document.getElementById('face');
     if (f0) f0.style.visibility = '';
     MANUAL_EMOTION = { name: name, until: Date.now() + 600000 };
@@ -3263,6 +3727,235 @@
     });
   })();
 
+  // ══════════════════════════════════════════════════════════════════
+  // 2.1.23：心情括号 → 形象动作（回复带什么心情，卡片里就播什么动作）
+  // 括号文案来自 app.js（（开心）（平静）（有点低落）（有点生气）（有点累）（想了想）（有点惊讶）…），
+  // 同一份 emotion 通过 postMessage(shellMood) 送过来。有对应素材才播：
+  //   开心/兴奋 → happy（开心跃动）   有点生气 → angry（傲娇生气）
+  //   有点低落   → low（原地小憩）     有点累   → tired（原地小憩）
+  //   想了想/好奇 → think（深度思考）   有点惊讶 → surprised（害羞惊讶）
+  //   平静 → 和待机是同一段，不动画面；包里没配这个状态也保持原样，不拿 idle 假装。
+  // 一次性动作（开心/生气/惊讶）整段播完自动回常驻；循环类给 10 秒展示窗口再回后台活动。
+  // ══════════════════════════════════════════════════════════════════
+  var MOOD_PACK_STATE = {
+    happy: 'happy', excited: 'happy', calm: 'calm', low: 'low', sad: 'low',
+    angry: 'angry', tired: 'tired', think: 'think', curious: 'think', surprised: 'surprised'
+  };
+  var MOOD_LABEL_CN = {
+    happy: '开心', excited: '开心', calm: '平静', low: '有点低落', sad: '有点低落',
+    angry: '有点生气', tired: '有点累', think: '想了想', curious: '好奇', surprised: '有点惊讶'
+  };
+  var MOOD_ANIM = { state: '', until: 0, timer: null };
+
+  function clearMoodAnim() {
+    if (!MOOD_ANIM) return;
+    if (MOOD_ANIM.timer) { clearTimeout(MOOD_ANIM.timer); MOOD_ANIM.timer = null; }
+    MOOD_ANIM.state = '';
+    MOOD_ANIM.until = 0;
+  }
+  function moodAnimHolding() {
+    if (!MOOD_ANIM || !MOOD_ANIM.state) return false;
+    if (MOOD_ANIM.until && Date.now() < MOOD_ANIM.until) return true;   // 循环类：10 秒展示窗口内
+    // 一次性动作：还在播（非 loop 视频没到结尾）就算在展示
+    return PACK_PLAYING === MOOD_ANIM.state && (PACK_ONESHOT || packVideoBusy());
+  }
+  function applyMoodAnimation(emotion) {
+    var key = String(emotion || '').toLowerCase();
+    var st = MOOD_PACK_STATE[key] || '';
+    if (!st || !packActive()) return false;
+    var url = PACK_STATES[st] || '';
+    if (!url || url === PACK_STATES.idle) return false;   // 平静 / 没配对应素材 → 不打扰常驻画面
+    if (ROAM && ROAM.active) return false;                // 巡游中不抢动作，等回卡片后下一次 tick 自然接上
+    clearHabitAnim();
+    MOOD_ANIM.state = st;
+    if (PACK_LOOP[st]) {
+      MOOD_ANIM.until = Date.now() + 10000;
+      MOOD_ANIM.timer = setTimeout(function () {
+        if (MOOD_ANIM.state !== st) return;
+        clearMoodAnim();
+        if (!ROAM && packActive() && lastAct) playPackState(packStateFor(lastAct));
+      }, 10000);
+    }
+    var tag = document.getElementById('faceTag');
+    if (tag) tag.textContent = MOOD_LABEL_CN[key] || '心情';
+    return playPackState(st, false);
+  }
+  function handleShellMood(mood) {
+    if (!mood || !mood.emotion) return;
+    applyMoodAnimation(mood.emotion);
+  }
+
+  // ══════════════════════════════════════════════════════════════════
+  // R3 情绪说话（2026-12-17）：TTS 播放时把「情绪 + 正在说」叠到形象卡上
+  //  - 形象包若有 talk_<情绪> 状态（talk_happy / talk_angry / talk_sad / talk_curious / talk_calm）
+  //    就播它；没有素材也不空等：保留当前情绪底图 + 代码叠嘴型节拍（200ms）与情绪粒子
+  //  - TTS 暂停/放完 → 收起叠层，恢复常驻
+  // ══════════════════════════════════════════════════════════════════
+  var TALK_EMO_STATE = {
+    happy: 'talk_happy', excited: 'talk_happy', calm: 'talk_calm', low: 'talk_sad',
+    sad: 'talk_sad', angry: 'talk_angry', tired: 'talk_calm', think: 'talk_curious',
+    curious: 'talk_curious', surprised: 'talk_curious'
+  };
+  var TALK_EMO_PARTICLE = {
+    happy: '✨', excited: '✨', calm: '', low: '💧', sad: '💧', angry: '💢',
+    tired: '', think: '…', curious: '❔', surprised: '❕'
+  };
+  var TALK_ANIM = { on: false, emotion: '', playing: '' };
+
+  function handleShellTalk(talk) {
+    if (!talk) return;
+    var box = document.getElementById('facebox');
+    var fx = document.getElementById('talkFx');
+    var p = document.getElementById('talkParticle');
+    var tag = document.getElementById('faceTag');
+    if (!talk.on) {
+      TALK_ANIM.on = false;
+      if (box) {
+        box.classList.remove('talking');
+        if (box.removeAttribute) box.removeAttribute('data-talk-emotion');
+      }
+      if (fx) fx.hidden = true;
+      if (TALK_ANIM.playing) {
+        var _was = TALK_ANIM.playing;
+        TALK_ANIM.playing = '';
+        clearMoodAnim();
+        if (!ROAM || !ROAM.active) {
+          if (!packActive()) return;
+          if (PACK_PLAYING === _was) {
+            var back = lastAct ? packStateFor(lastAct) : 'idle';
+            playPackState(back, true);
+          }
+        }
+      }
+      return;
+    }
+    var emo = String(talk.emotion || 'calm').toLowerCase();
+    if (!TALK_EMO_STATE[emo]) emo = 'calm';
+    TALK_ANIM.on = true;
+    TALK_ANIM.emotion = emo;
+    if (box) {
+      box.classList.add('talking');
+      box.setAttribute('data-talk-emotion', emo);
+    }
+    if (fx) fx.hidden = false;
+    if (p) p.textContent = TALK_EMO_PARTICLE[emo] || '';
+    if (tag && (!MOOD_ANIM.state || emo !== 'calm')) tag.textContent = (MOOD_LABEL_CN[emo] || '平静') + '地说';
+    var st = TALK_EMO_STATE[emo] || '';
+    if (st && PACK_STATES[st] && PACK_STATES[st] !== PACK_STATES.idle && !(ROAM && ROAM.active)) {
+      TALK_ANIM.playing = st;
+      playPackState(st, false);
+    }
+  }
+
+  // ══════════════════════════════════════════════════════════════════
+  // 2.1.23 J2：作息 / 节日小习惯（只用形象包里已有的动作；没有素材就安静）
+  // 饭点→eat/food，午休→sleep/tired，早上→stretch，节日→festival；每项每天最多一次。
+  // 守 离开/安静/专注/睡眠/巡游/正在播动作 的闸门，不打断、不攒消息、只在脸旁标签说一句。
+  // ══════════════════════════════════════════════════════════════════
+  var HABIT_SLOTS = [
+    { key: 'morning', from: 7 * 60 + 5, to: 7 * 60 + 25, states: ['stretch', 'greet'], labels: { stretch: '伸个懒腰', greet: '早上好' } },
+    { key: 'breakfast', from: 7 * 60 + 30, to: 8 * 60 + 40, states: ['eat', 'food'], labels: { eat: '吃早饭', food: '吃早饭' } },
+    { key: 'lunch', from: 11 * 60 + 40, to: 12 * 60 + 50, states: ['eat', 'food'], labels: { eat: '吃午饭', food: '吃午饭' } },
+    { key: 'noonnap', from: 13 * 60, to: 14 * 60, states: ['sleep', 'tired'], labels: { sleep: '午休打个盹', tired: '午休打个盹' } },
+    { key: 'dinner', from: 17 * 60 + 40, to: 18 * 60 + 50, states: ['eat', 'food'], labels: { eat: '吃晚饭', food: '吃晚饭' } }
+  ];
+  var HABIT_DAY = '';
+  var HABIT_DONE = {};
+  var HABIT_ANIM = { state: '', until: 0, timer: null };
+  var OCCASION = { day: '', name: '', asked: false };
+  function habitYmd(d) {
+    return d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2);
+  }
+  (function () {
+    try {
+      var raw = JSON.parse(localStorage.getItem('deskpet.habit.v1') || '{}');
+      if (raw && raw.day) { HABIT_DAY = String(raw.day); HABIT_DONE = raw.done || {}; }
+    } catch (e) {}
+  })();
+  function habitSave() {
+    try { localStorage.setItem('deskpet.habit.v1', JSON.stringify({ day: HABIT_DAY, done: HABIT_DONE })); } catch (e) {}
+  }
+  function clearHabitAnim() {
+    if (!HABIT_ANIM) return;
+    if (HABIT_ANIM.timer) { clearTimeout(HABIT_ANIM.timer); HABIT_ANIM.timer = null; }
+    HABIT_ANIM.state = '';
+    HABIT_ANIM.until = 0;
+  }
+  function habitAnimHolding() {
+    if (!HABIT_ANIM || !HABIT_ANIM.state) return false;
+    if (HABIT_ANIM.until && Date.now() < HABIT_ANIM.until) return true;   // 循环类：12 秒展示窗口内
+    if (PACK_PLAYING === HABIT_ANIM.state && (PACK_ONESHOT || packVideoBusy())) return true;
+    clearHabitAnim();
+    return false;
+  }
+  function habitBlocked() {
+    if (!PACK_LOADED || !packActive() || !PACK_HAS_MOTION) return true;
+    if (document.hidden) return true;
+    if (ROAM && ROAM.active) return true;
+    if (PACK_ONESHOT || packVideoBusy() || moodAnimHolding() || habitAnimHolding()) return true;
+    try { if (typeof FOCUS_ST !== 'undefined' && FOCUS_ST && FOCUS_ST.on) return true; } catch (e) {}
+    try {
+      if (typeof PRESENCE !== 'undefined' && PRESENCE) {
+        var ps = PRESENCE.state || '';
+        if (ps === 'away' || ps === 'quiet' || ps === 'focus' || ps === 'sleep') return true;
+      }
+    } catch (e) {}
+    return false;
+  }
+  function applyHabitAnimation(key, state, tagText) {
+    if (!state) return false;
+    var url = PACK_STATES[state] || '';
+    if (!url || url === PACK_STATES.idle) return false;   // 包里没这段 / 和待机一样 → 安静跳过
+    clearHabitAnim();
+    HABIT_ANIM.state = state;
+    if (PACK_LOOP[state]) {
+      HABIT_ANIM.until = Date.now() + 12000;
+      HABIT_ANIM.timer = setTimeout(function () {
+        if (HABIT_ANIM.state !== state) return;
+        clearHabitAnim();
+        if (!ROAM && packActive() && !(typeof PETDRAG !== 'undefined' && PETDRAG && PETDRAG.on)) {
+          playPackState(packStateFor(lastAct || 'idle'));
+        }
+      }, 12000);
+    }
+    var tag = document.getElementById('faceTag');
+    if (tag) tag.textContent = tagText || '待机';
+    HABIT_DONE[key] = HABIT_DAY; habitSave();
+    return playPackState(state, true);
+  }
+  function checkHabits() {
+    if (habitBlocked()) return;
+    var now = new Date();
+    var day = habitYmd(now);
+    if (HABIT_DAY !== day) { HABIT_DAY = day; HABIT_DONE = {}; habitSave(); }
+    var mins = now.getHours() * 60 + now.getMinutes();
+    // 节日：用后端离线日历（阳历固定日 + 画像生日；农历表为空时查不到就不提），每天问一次
+    if (!OCCASION.asked || OCCASION.day !== day) {
+      OCCASION = { day: day, name: '', asked: true };
+      fetch('/api/pet/occasion', { cache: 'no-store' }).then(function (r) { return r.json(); }).then(function (d) {
+        var o = (d && d.occasion) || {};
+        if (o && o.kind === 'festival' && o.name) OCCASION.name = String(o.name).slice(0, 16);
+      }).catch(function () {});
+    }
+    if (OCCASION.day === day && OCCASION.name && mins >= 9 * 60 && mins < 21 * 60 && !HABIT_DONE['festival']) {
+      if (PACK_STATES.festival && applyHabitAnimation('festival', 'festival', OCCASION.name)) return;
+      HABIT_DONE['festival'] = day; habitSave();
+    }
+    for (var i = 0; i < HABIT_SLOTS.length; i++) {
+      var slot = HABIT_SLOTS[i];
+      if (mins < slot.from || mins >= slot.to || HABIT_DONE[slot.key]) continue;
+      for (var j = 0; j < slot.states.length; j++) {
+        var st = slot.states[j];
+        if (PACK_STATES[st] && PACK_STATES[st] !== PACK_STATES.idle) {
+          var label = (slot.labels && slot.labels[st]) || st;
+          if (applyHabitAnimation(slot.key, st, label)) return;
+        }
+      }
+      // 包里没有对应动作：记一下，今天这个时段不再反复试
+      HABIT_DONE[slot.key] = day; habitSave();
+      return;
+    }
+  }
   // 有动画就用动画：/img/actions/wave/wave.webm（带 alpha）或 wave.webp。
   // 逐帧拼出来的挥手会抖，用户不要那种；出一段真动画就自动优先播它。
   function playMotion(name) {
@@ -3303,7 +3996,13 @@
   // 2026-12-12：大肥鱼/已绑定形象走头/身/脚热区；没绑定的形象保持原样，整卡点一下挥手。
   // 2026-12-13：第三个槽从「尾巴」改成「脚部」——底部整片区域，有脚有尾巴的角色都能点到。
   document.getElementById('facebox').addEventListener('click', function (e) {
+    if (Date.now() < SUPPRESS_PET_CLICK_UNTIL) return;   // 2.1.23：刚拖拽松手的那一下不算点击
     if (packClickMode()) return;   // 点击模式里，热区外不误播；没绑定就保持原样
+    // 2.1.23：点在头部这一片 = 摸头，飘几颗小爱心
+    try {
+      var r = this.getBoundingClientRect();
+      if (r.height > 0 && (e.clientY - r.top) < r.height * 0.36) { spawnPetHearts(5); recordPetInteraction('pet'); }
+    } catch (err) {}
     wave();
   });
   (function () {
@@ -3315,18 +4014,714 @@
         // 单击延迟 230ms，给双击让路；双击由下面的 dblclick 统一处理。
         if (e.detail > 1) { clearTimeout(PET_HIT_TIMER); return; }
         clearTimeout(PET_HIT_TIMER);
+        var hitKind = hit.getAttribute('data-hit') || '';
         PET_HIT_TIMER = setTimeout(function () {
-          triggerPackHit(hit.getAttribute('data-hit'));
+          var kind = { head: 'pet', body: 'poke', tail: 'tail' }[hitKind] || '';
+          if (kind) recordPetInteraction(kind);
+          triggerPackHit(hitKind);
         }, 230);
       });
       hit.addEventListener('dblclick', function (e) {
         e.stopPropagation();
         clearTimeout(PET_HIT_TIMER);
+        recordPetInteraction('double');
         var b = packResolveBinding('dbl');
         if (b && b.url) playPackClip(b.url, b.label || '开心');
       });
     });
   })();
+
+  // ══════════════════════════════════════════════════════════════════
+  // 2.1.23 新增：在场状态（I-2）· 专注陪伴（I-3）· 窗内互动（I-4）· 导览（I-5）
+  // ══════════════════════════════════════════════════════════════════
+
+  // ── I-2 在场状态机：每 15 秒问一次后端"人在不在"，只读系统空闲时间，不读屏不读内容 ──
+  var PRESENCE = { state: '', label: '', greet: false, whisperText: '', whisperUntil: 0 };
+  function flashWhisper(text, ms) {
+    PRESENCE.whisperText = String(text || '');
+    PRESENCE.whisperUntil = Date.now() + (ms || 5000);
+    var wh = document.getElementById('whisper');
+    if (wh) { wh.hidden = false; wh.textContent = PRESENCE.whisperText; }
+  }
+  function refreshPresence() {
+    return fetch('/api/presence/state', { cache: 'no-store' }).then(function (r) { return r.json(); })
+      .then(function (s) {
+        if (!s || !s.state) return;
+        var prev = PRESENCE.state || '';
+        PRESENCE.state = s.state; PRESENCE.label = s.label || ''; PRESENCE.greet = !!s.greet;
+        PRESENCE.idle_sec = s.idle_sec; PRESENCE.since_sec = s.since_sec;
+        var tag = document.getElementById('faceTag');
+        if (s.state === 'away' && prev !== 'away') {
+          if (tag) tag.textContent = '你离开了 · 它打个盹';
+          if (packActive() && PACK_STATES.sleep && !(ROAM && ROAM.active)) playPackState('sleep', true);
+          flashWhisper('（你不在，我趴一会儿…）', 60000);
+        } else if (s.state === 'back' && prev !== 'back') {
+          if (tag) tag.textContent = '你回来啦';
+          if (s.greet) {
+            flashWhisper('回来啦。刚打了个盹，没走远。', 6000);
+            if (packActive() && PACK_HAS_MOTION && !(ROAM && ROAM.active)) {
+              if (PACK_STATES.wave) playPackState('wave', true);
+              else if (PACK_STATES.bounce) playPackClip(PACK_STATES.bounce, '醒啦');
+            }
+          }
+        } else if (prev === 'away' && s.state !== 'away' && s.state !== 'back') {
+          if (tag) tag.textContent = '待机';
+          if (packActive() && !(ROAM && ROAM.active)) playPackState('idle', true);
+        } else if (s.state === 'focus' && tag) {
+          tag.textContent = s.label || '陪你专注中';
+        }
+        return s;
+      }).catch(function () {});
+  }
+
+  // ── I-3 专注陪伴（番茄钟）：走 /api/focus/session，期间沿用别打扰闸门（主动消息不发） ──
+  var FOCUS_SEL = 25;
+  var FOCUS_ST = { on: false, minutes: 0, until: 0, left_sec: 0, done_pending: false };
+  var FOCUS_DONE_SHOWN = false;
+  function focusPanelEl() { return document.getElementById('focusPanel'); }
+  function paintFocus() {
+    var st = document.getElementById('fpState'), go = document.getElementById('fpGo'), stop = document.getElementById('fpStop');
+    var chips = document.querySelectorAll('#focusPanel .fp-chip');
+    [].forEach.call(chips, function (c) { c.classList.toggle('on', Number(c.dataset.min) === FOCUS_SEL); });
+    if (FOCUS_ST.on) {
+      var left = Math.max(0, Math.ceil((FOCUS_ST.until - Date.now()) / 1000));
+      var m = Math.floor(left / 60), s = left % 60;
+      if (st) st.textContent = '陪你专注中 · 还剩 ' + m + ':' + ('0' + s).slice(-2);
+      if (go) go.style.display = 'none';
+      if (stop) { stop.style.display = ''; stop.textContent = '先到这儿（停下这次专注）'; }
+    } else {
+      if (st) st.textContent = FOCUS_ST.minutes ? '上一次：专注 ' + FOCUS_ST.minutes + ' 分钟' : '期间它不主动开口，到点叫你起来走动。';
+      if (go) { go.style.display = ''; go.textContent = '开始专注 ' + FOCUS_SEL + ' 分钟'; }
+      if (stop) stop.style.display = 'none';
+    }
+  }
+  function syncFocus() {
+    return fetch('/api/focus/session', { cache: 'no-store' }).then(function (r) { return r.json(); })
+      .then(function (d) {
+        FOCUS_ST = d || FOCUS_ST;
+        paintFocus();
+        if (FOCUS_ST.done_pending && !FOCUS_DONE_SHOWN) {
+          FOCUS_DONE_SHOWN = true;
+          showFocusDone();
+        }
+        if (!FOCUS_ST.done_pending) FOCUS_DONE_SHOWN = false;
+        return FOCUS_ST;
+      }).catch(function () {});
+  }
+  function speakFocusDone() {
+    var text = '到点了，起来走走吧。';
+    var _talkOff = function () { try { handleShellTalk({ on: false }); } catch (e) {} };
+    try { handleShellTalk({ on: true, emotion: 'calm' }); } catch (e) {}
+    fetch('/api/voice/tts', { method: 'POST', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ text: text, emotion: 'calm' }) })
+      .then(function (r) { return r.json(); })
+      .then(function (d) {
+        if (d && d.ok && d.audio) {
+          try {
+            var a = new Audio('data:audio/' + (d.format || 'mp3') + ';base64,' + d.audio);
+            a.volume = 0.9;
+            a.onended = _talkOff; a.onerror = _talkOff;
+            if (window.DeskPetPan) window.DeskPetPan.apply(a);
+            var p = a.play();
+            if (p && p.catch) p.catch(_talkOff);
+            return;
+          } catch (e) { _talkOff(); }
+        }
+        if (window.speechSynthesis && window.SpeechSynthesisUtterance) {
+          try {
+            var u = new SpeechSynthesisUtterance(text); u.lang = 'zh-CN';
+            u.onend = _talkOff; u.onerror = _talkOff;
+            window.speechSynthesis.speak(u);
+            return;
+          } catch (e) {}
+        }
+        _talkOff();
+      }).catch(_talkOff);
+  }
+  function showFocusDone() {
+    var t = document.getElementById('focusToast');
+    if (t) t.hidden = false;
+    flashWhisper('专注完了。起来走走，喝口水。', 12000);
+    speakFocusDone();
+  }
+  function startFocus(min) {
+    FOCUS_SEL = min;
+    return fetch('/api/focus/session', { method: 'POST', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ minutes: min }) }).then(function (r) { return r.json(); }).then(function (d) {
+        FOCUS_ST = d || {}; FOCUS_DONE_SHOWN = false; paintFocus();
+        var p = focusPanelEl(); if (p) p.hidden = true;
+        if (btnFocus()) btnFocus().classList.remove('on');
+        action().then(applyAction).catch(function () {});
+        refreshPresence();
+        return d;
+      }).catch(function () {});
+  }
+  function stopFocus() {
+    return fetch('/api/focus/session', { method: 'POST', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ minutes: 0 }) }).then(function (r) { return r.json(); }).then(function (d) {
+        FOCUS_ST = d || {}; paintFocus(); refreshPresence(); action().then(applyAction).catch(function () {});
+        return d;
+      }).catch(function () {});
+  }
+  function btnFocus() { return document.getElementById('navFocus'); }
+  (function () {
+    var btn = document.getElementById('navFocus');
+    var panel = document.getElementById('focusPanel');
+    if (btn && panel) {
+      btn.onclick = function () {
+        panel.hidden = !panel.hidden;
+        btn.classList.toggle('on', !panel.hidden);
+        if (!panel.hidden) { closeNotePanel(); syncFocus(); }
+      };
+    }
+    var close = document.getElementById('fpClose');
+    if (close) close.onclick = function () { if (panel) panel.hidden = true; if (btn) btn.classList.remove('on'); };
+    [].forEach.call(document.querySelectorAll('#focusPanel .fp-chip'), function (c) {
+      c.onclick = function () { FOCUS_SEL = Number(c.dataset.min) || 25; paintFocus(); };
+    });
+    var go = document.getElementById('fpGo');
+    if (go) go.onclick = function () { startFocus(FOCUS_SEL); };
+    var stop = document.getElementById('fpStop');
+    if (stop) stop.onclick = function () { stopFocus(); };
+    var ok = document.getElementById('ftOk');
+    if (ok) ok.onclick = function () {
+      var t = document.getElementById('focusToast'); if (t) t.hidden = true;
+      fetch('/api/focus/session/ack', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: '{}' }).catch(function () {});
+    };
+    document.addEventListener('click', function (e) {
+      if (!panel || panel.hidden) return;
+      if (e.target.closest && (e.target.closest('#focusPanel') || e.target.closest('#navFocus'))) return;
+      panel.hidden = true; if (btn) btn.classList.remove('on');
+    });
+    setInterval(function () { if (FOCUS_ST.on) paintFocus(); }, 1000);
+  })();
+
+// ── I-4 窗内互动：拎起拖拽 + 看鼠标 2.5D 视差 + 摸头飘心 ──
+  // 2.1.23 J1：物理手感——拖拽时弹簧跟手、松手慢放会压扁回弹、快速甩出会撞卡片边界反弹再滚回来。
+  // 可在形象设置里关掉（桌宠物理开关），关掉后保持老的拖动/回位手感。
+  var SUPPRESS_PET_CLICK_UNTIL = 0;
+  var PETDRAG = { down: false, on: false, moved: false, sx: 0, sy: 0, dx: 0, dy: 0, pid: null,
+                  lx: 0, ly: 0, lt: 0, pvx: 0, pvy: 0, tx: 0, ty: 0 };
+  var PARALLAX = { px: 0, py: 0 };
+  var PETPHYS = { mode: '', raf: 0, timer: 0, last: 0, dx: 0, dy: 0, vx: 0, vy: 0, tx: 0, ty: 0,
+                  sx: 1, sy: 1, tilt: 0, squash: 0, born: 0 };
+  // 2.1.23 J5：鼠标逗它——光标在它身边停住/慢慢挪，它会蹲着盯一会儿再扑一下（只在窗口内，不跨桌面）
+  var PET_TEASE = { has: false, px: 0, py: 0, lastMove: 0, lastAt: 0, seq: 0, armed: true, tx: 0, ty: 0 };
+
+  function petClamp(v, lo, hi) { return Math.max(lo, Math.min(hi, v)); }
+  function petTeaseTick() {
+    if (typeof FREEZE !== 'undefined' && FREEZE) return;
+    if (PET_REDUCE_MOTION || !PET_TEASE.has || !PET_TEASE.armed) return;
+    var now = performance.now();
+    if (now - PET_TEASE.lastMove < 950) return;        // 还在动 → 等它停稳
+    if (now - PET_TEASE.lastAt < 32000) return;        // 32 秒冷却，别一直扑
+    if (PETDRAG.down || PETDRAG.on) return;
+    if (ROAM && ROAM.active) return;
+    if (document.hidden || !packActive() || !PACK_HAS_MOTION || PACK_ONESHOT || packVideoBusy()) return;
+    try {
+      if (moodAnimHolding() || habitAnimHolding()) return;
+      if (typeof FOCUS_ST !== 'undefined' && FOCUS_ST && FOCUS_ST.on) return;
+      if (typeof PRESENCE !== 'undefined' && PRESENCE && ['away', 'focus', 'quiet', 'sleep', 'back'].indexOf(PRESENCE.state) >= 0) return;
+    } catch (e) {}
+    var box = document.getElementById('facebox'); if (!box) return;
+    var r = box.getBoundingClientRect();
+    if (!r.width || !r.height) return;
+    if (PET_TEASE.px < r.left - 26 || PET_TEASE.px > r.right + 26 ||
+        PET_TEASE.py < r.top - 26 || PET_TEASE.py > r.bottom + 26) return;
+    var pool = [
+      { st: 'poke', tag: '咦，吓我一跳' },
+      { st: 'surprised', tag: '盯着我呢' },
+      { st: 'laugh', tag: '别逗我啦' },
+      { st: 'happy', tag: '猜到你要来' }
+    ];
+    var picked = null;
+    for (var k = 0; k < pool.length; k++) {
+      var cand = pool[(PET_TEASE.seq + k) % pool.length];
+      if (PACK_STATES[cand.st] && PACK_STATES[cand.st] !== PACK_STATES.idle) {
+        picked = cand;
+        PET_TEASE.seq = (PET_TEASE.seq + k + 1) % pool.length;
+        break;
+      }
+    }
+    if (!picked) return;
+    PET_TEASE.lastAt = now; PET_TEASE.armed = false;
+    PET_TEASE.tx = PET_TEASE.px; PET_TEASE.ty = PET_TEASE.py;
+    playPackClip(PACK_STATES[picked.st], picked.tag);
+  }
+
+  // ── J4 听歌陪伴：每 15 秒只读 /api/music/now（本机 SMTC：歌名/歌手/是否播放），
+  //    切到新歌时若条件允许就播一次 music 动作；侧栏出现可收起的小胶囊，不联网、不保存。
+  var MUSIC = { supported: true, has_session: false, playing: false, status: 'none',
+                title: '', artist: '', app: '', key: '', dismissedKey: '', busy: false, error: '', at: 0 };
+  function musicKeyOf(title, artist) { return String(title || '') + '\u0000' + String(artist || ''); }
+  function hideMusicPill() {
+    var pill = document.getElementById('musicPill');
+    if (pill) pill.hidden = true;
+  }
+  function paintMusicPill() {
+    var pill = document.getElementById('musicPill');
+    if (!pill) return;
+    if (!PET_MUSIC_ON || !MUSIC.title || MUSIC.status === 'stopped' || MUSIC.status === 'closed' || MUSIC.status === 'none') {
+      pill.hidden = true; return;
+    }
+    if (MUSIC.key && MUSIC.key === MUSIC.dismissedKey) { pill.hidden = true; return; }
+    pill.hidden = false;
+    pill.classList.toggle('paused', !MUSIC.playing);
+    var tEl = document.getElementById('musicTitle');
+    var aEl = document.getElementById('musicArtist');
+    if (tEl) tEl.textContent = (MUSIC.playing ? '' : '已暂停 · ') + MUSIC.title;
+    if (aEl) aEl.textContent = MUSIC.artist || (MUSIC.playing ? '正在放' : '');
+  }
+  function musicGateOpen() {
+    if (!PET_MUSIC_ON || PET_REDUCE_MOTION) return false;
+    if (document.hidden || !packActive() || !PACK_HAS_MOTION || !PACK_STATES.music) return false;
+    if (PACK_ONESHOT || packVideoBusy()) return false;
+    if (PETDRAG.down || PETDRAG.on || (PETPHYS && PETPHYS.mode)) return false;
+    if (ROAM && ROAM.active) return false;
+    try {
+      if (moodAnimHolding() || habitAnimHolding()) return false;
+      if (typeof FOCUS_ST !== 'undefined' && FOCUS_ST && FOCUS_ST.on) return false;
+      if (typeof PRESENCE !== 'undefined' && PRESENCE && ['away', 'focus', 'quiet', 'sleep', 'back'].indexOf(PRESENCE.state) >= 0) return false;
+    } catch (e) {}
+    return true;
+  }
+  function refreshMusic() {
+    if (!PET_MUSIC_ON) { hideMusicPill(); return Promise.resolve(null); }
+    if (document.hidden) return Promise.resolve(null);
+    if (MUSIC.busy) return Promise.resolve(null);
+    MUSIC.busy = true;
+    return fetch('/api/music/now', { cache: 'no-store' }).then(function (r) { return r.json(); })
+      .then(function (d) {
+        MUSIC.busy = false;
+        if (!d || !d.ok) {
+          MUSIC.supported = !!(d && d.supported);
+          MUSIC.error = (d && d.error) || 'error';
+          MUSIC.playing = false; MUSIC.has_session = false; MUSIC.status = 'none';
+          MUSIC.title = ''; MUSIC.artist = ''; MUSIC.app = ''; MUSIC.key = '';
+          paintMusicPill();
+          return d;
+        }
+        var wasPlaying = MUSIC.playing, prevKey = MUSIC.key;
+        MUSIC.supported = true; MUSIC.error = ''; MUSIC.at = d.at || 0;
+        MUSIC.has_session = !!d.has_session;
+        MUSIC.status = d.status || 'none';
+        MUSIC.title = d.title || '';
+        MUSIC.artist = d.artist || '';
+        MUSIC.app = d.app || '';
+        MUSIC.playing = !!(d.playing && MUSIC.title);
+        MUSIC.key = MUSIC.title ? musicKeyOf(MUSIC.title, MUSIC.artist) : '';
+        paintMusicPill();
+        if (MUSIC.playing) {
+          var isNewTrack = !!MUSIC.key && MUSIC.key !== prevKey;
+          if ((!wasPlaying || isNewTrack) && musicGateOpen()) playPackState('music');
+        }
+        return d;
+      }).catch(function () {
+        MUSIC.busy = false; MUSIC.playing = false; MUSIC.has_session = false; MUSIC.status = 'none';
+        MUSIC.title = ''; MUSIC.artist = ''; MUSIC.key = '';
+        paintMusicPill();
+        return null;
+      });
+  }
+  (function bindMusicPill() {
+    var close = document.getElementById('musicClose');
+    if (close) close.onclick = function (e) {
+      if (e && e.stopPropagation) e.stopPropagation();
+      MUSIC.dismissedKey = MUSIC.key;
+      hideMusicPill();
+    };
+    if (!FREEZE) {
+      document.addEventListener('visibilitychange', function () {
+        if (!document.hidden && PET_MUSIC_ON) refreshMusic();
+      });
+    }
+    paintMusicPill();
+  })();
+
+  // ── J8 今日小签：只在点开时读 /api/pet/daily-note，一张本地小纸条；不打卡、不写库 ──
+  var NOTE = { day: '', label: '', line: '', ask: '', busy: false };
+  function closeNotePanel() {
+    var p = document.getElementById('notePanel');
+    if (p) p.hidden = true;
+    var b = document.getElementById('navNote');
+    if (b) { b.classList.remove('on'); b.setAttribute('aria-expanded', 'false'); }
+  }
+  function paintDailyNote(d) {
+    var dateEl = document.getElementById('npDate');
+    var lineEl = document.getElementById('npLine');
+    var askEl = document.getElementById('npAsk');
+    if (d && d.ok && d.line) {
+      NOTE.day = d.day || ''; NOTE.label = d.date_label || NOTE.day; NOTE.line = d.line; NOTE.ask = d.ask || '';
+      if (dateEl) dateEl.textContent = NOTE.label || '今天';
+      if (lineEl) lineEl.textContent = NOTE.line;
+      if (askEl) {
+        if (NOTE.ask) { askEl.hidden = false; askEl.textContent = '想一想（不用回我）：' + NOTE.ask; }
+        else { askEl.hidden = true; askEl.textContent = ''; }
+      }
+    } else {
+      if (dateEl) dateEl.textContent = '今天';
+      if (lineEl) lineEl.textContent = '今天的小签还没翻出来，等会儿再点开看看。';
+      if (askEl) { askEl.hidden = true; askEl.textContent = ''; }
+    }
+  }
+  function refreshDailyNote() {
+    if (NOTE.busy) return Promise.resolve(null);
+    NOTE.busy = true;
+    return fetch('/api/pet/daily-note', { cache: 'no-store' }).then(function (r) { return r.json(); })
+      .then(function (d) { NOTE.busy = false; paintDailyNote(d); return d; })
+      .catch(function () { NOTE.busy = false; paintDailyNote(null); return null; });
+  }
+  function openNotePanel() {
+    var p = document.getElementById('notePanel'); if (!p) return;
+    var fp = document.getElementById('focusPanel');
+    if (fp) fp.hidden = true;
+    var fb = document.getElementById('navFocus');
+    if (fb) fb.classList.remove('on');
+    p.hidden = false;
+    var b = document.getElementById('navNote');
+    if (b) { b.classList.add('on'); b.setAttribute('aria-expanded', 'true'); }
+    if (NOTE.line) paintDailyNote({ ok: true, day: NOTE.day, date_label: NOTE.label, line: NOTE.line, ask: NOTE.ask });
+    else {
+      var dateEl = document.getElementById('npDate'); if (dateEl) dateEl.textContent = '—';
+      var lineEl = document.getElementById('npLine'); if (lineEl) lineEl.textContent = '正在翻小纸条…';
+      var askEl = document.getElementById('npAsk'); if (askEl) askEl.hidden = true;
+    }
+    refreshDailyNote();
+  }
+  (function bindNotePanel() {
+    var btn = document.getElementById('navNote');
+    var panel = document.getElementById('notePanel');
+    if (!panel) return;
+    if (btn) btn.onclick = function (e) {
+      if (e && e.stopPropagation) e.stopPropagation();
+      if (!panel.hidden) closeNotePanel(); else openNotePanel();
+    };
+    var x = document.getElementById('npClose');
+    if (x) x.onclick = function (e) { if (e && e.stopPropagation) e.stopPropagation(); closeNotePanel(); };
+    document.addEventListener('click', function (e) {
+      if (panel.hidden) return;
+      if (e.target && e.target.closest && (e.target.closest('#notePanel') || e.target.closest('#navNote'))) return;
+      closeNotePanel();
+    });
+    document.addEventListener('keydown', function (e) {
+      if (e.key === 'Escape' && !panel.hidden) closeNotePanel();
+    });
+  })();
+  function petEls() {
+    return ['frames', 'petHits', 'face'].map(function (id) { return document.getElementById(id); }).filter(Boolean);
+  }
+  function applyPetShift(dx, dy, tilt, sx, sy) {
+    var f = document.getElementById('frames'), h = document.getElementById('petHits'), face = document.getElementById('face');
+    var extra = ' translate(' + dx.toFixed(1) + 'px,' + dy.toFixed(1) + 'px)';
+    if (tilt) extra += ' rotate(' + tilt.toFixed(2) + 'deg)';
+    if (sx && sy && (Math.abs(sx - 1) > 0.001 || Math.abs(sy - 1) > 0.001)) {
+      extra += ' scale(' + sx.toFixed(3) + ',' + sy.toFixed(3) + ')';
+    }
+    if (f) f.style.transform = 'translateX(-50%)' + extra;
+    if (h) h.style.transform = 'translateX(-50%)' + extra;
+    if (face) face.style.transform = extra;
+  }
+  function updatePetTransform() {
+    if (ROAM && ROAM.active) return;
+    if (PETDRAG.on || (PETPHYS.mode && PETPHYS.mode !== 'idle')) return;   // 物理/过渡自己接管 transform
+    if (PET_REDUCE_MOTION) return;
+    applyPetShift(PARALLAX.px * 5, PARALLAX.py * 3, PARALLAX.px * 1.3, 1, 1);
+  }
+  function spawnPetHearts(n) {
+    var box = document.getElementById('facebox'); if (!box) return;
+    var r = box.getBoundingClientRect();
+    if (!r.width || !r.height) return;
+    var cx = r.left + r.width / 2, cy = r.top + 14 + Math.min(90, r.height * 0.26);
+    var k = 0, total = n || 5;
+    (function one() {
+      if (k >= total) return;
+      k++;
+      var h = document.createElement('span');
+      h.className = 'pet-heart';
+      h.textContent = Math.random() < 0.5 ? '♥' : '♡';
+      h.style.left = (cx + (Math.random() * 44 - 22)) + 'px';
+      h.style.top = (cy + (Math.random() * 12 - 6)) + 'px';
+      h.style.fontSize = (14 + Math.random() * 10).toFixed(0) + 'px';
+      h.style.setProperty('--hx', (Math.random() * 36 - 18).toFixed(0) + 'px');
+      document.body.appendChild(h);
+      setTimeout(function () { if (h.parentNode) h.parentNode.removeChild(h); }, 1300);
+      setTimeout(one, 85);
+    })();
+  }
+  function petPhysStop() {
+    if (PETPHYS.raf) { cancelAnimationFrame(PETPHYS.raf); PETPHYS.raf = 0; }
+    if (PETPHYS.timer) { clearTimeout(PETPHYS.timer); PETPHYS.timer = 0; }
+  }
+  function petPhysStart(mode) {
+    PETPHYS.mode = mode;
+    PETPHYS.last = 0;
+    if (!PETPHYS.raf) PETPHYS.raf = requestAnimationFrame(petPhysTick);
+  }
+  function petPhysToReturn() {
+    var P = PETPHYS;
+    P.mode = 'return';
+    P.born = performance.now();
+    P.squash = performance.now();
+    P.vx = petClamp(P.vx, -900, 900);
+    P.vy = petClamp(P.vy, -900, 900);
+  }
+  function petLandFeedback(thrown) {
+    var t = document.getElementById('faceTag');
+    if (t && (t.textContent === '被拎起来了' || t.textContent === '被甩出去啦')) t.textContent = '待机';
+    if (packActive() && PACK_HAS_MOTION && !(ROAM && ROAM.active)) {
+      var fall = PACK_STATES.fear || PACK_STATES.bounce || '';
+      if (fall) playPackClip(fall, PACK_STATES.fear ? '被放下来啦' : '落地啦');
+    }
+  }
+  function petPhysFinish() {
+    petPhysStop();
+    var P = PETPHYS;
+    P.mode = ''; P.dx = 0; P.dy = 0; P.vx = 0; P.vy = 0; P.tilt = 0; P.sx = 1; P.sy = 1; P.squash = 0;
+    PETDRAG.dx = 0; PETDRAG.dy = 0;
+    petEls().forEach(function (el) { el.style.transition = ''; });
+    applyPetShift(0, 0, 0, 1, 1);
+    updatePetTransform();
+    petLandFeedback(P.wasThrow);
+    P.wasThrow = false;
+  }
+  function petPhysTick(ts) {
+    var P = PETPHYS;
+    if (!P.mode || P.mode === 'css') { P.raf = 0; return; }
+    if (!P.last) P.last = ts;
+    var dt = Math.min(0.032, Math.max(0.001, (ts - P.last) / 1000));
+    P.last = ts;
+    if (P.mode === 'drag') {
+      // 弹簧跟手：目标点被手指拖着走，形象带一点滞后和惯性
+      var k = 420, c = 34;
+      P.vx += ((P.tx - P.dx) * k - P.vx * c) * dt;
+      P.vy += ((P.ty - P.dy) * k - P.vy * c) * dt;
+      P.dx += P.vx * dt; P.dy += P.vy * dt;
+      P.tilt = petClamp(P.dx * 0.045 + P.vx * 0.008, -10, 10);
+      PETDRAG.dx = P.dx; PETDRAG.dy = P.dy;
+      applyPetShift(P.dx, P.dy, P.tilt, 1, 1);
+    } else if (P.mode === 'throw') {
+      var BX = 280, BY = 200;
+      P.vy += 1500 * dt;
+      P.dx += P.vx * dt; P.dy += P.vy * dt;
+      if (P.dx > BX) { P.dx = BX; P.vx = -P.vx * 0.55; P.squash = ts; }
+      else if (P.dx < -BX) { P.dx = -BX; P.vx = -P.vx * 0.55; P.squash = ts; }
+      if (P.dy > BY) {
+        P.dy = BY;
+        if (Math.abs(P.vy) > 60) P.squash = ts;
+        P.vy = -P.vy * 0.5; P.vx *= 0.8;
+        if (Math.abs(P.vy) < 45) P.vy = 0;
+      } else if (P.dy < -BY) { P.dy = -BY; P.vy = -P.vy * 0.5; P.squash = ts; }
+      // 撞墙/落地压扁：squash 后 260ms 回弹
+      var q = Math.max(0, 1 - (ts - P.squash) / 260);
+      P.sx = 1 + 0.12 * q; P.sy = 1 - 0.12 * q;
+      P.tilt = petClamp(P.vx * 0.012, -14, 14);
+      applyPetShift(P.dx, P.dy, P.tilt, P.sx, P.sy);
+      var onFloor = P.dy >= BY - 0.5 && Math.abs(P.vy) < 50;
+      var slow = Math.abs(P.vx) < 70 && Math.abs(P.vy) < 70;
+      if (ts - P.born > 1600 || (onFloor && slow) || (slow && ts - P.born > 500)) {
+        petPhysToReturn();
+      }
+    } else if (P.mode === 'return') {
+      // 滚回来：一根软弹簧拉回卡片原位，回来时带一点弹性
+      var k2 = 210, c2 = 19;
+      P.vx += ((0 - P.dx) * k2 - P.vx * c2) * dt;
+      P.vy += ((0 - P.dy) * k2 - P.vy * c2) * dt;
+      P.dx += P.vx * dt; P.dy += P.vy * dt;
+      var q2 = Math.max(0, 1 - (ts - P.squash) / 220);
+      P.sx = 1 - 0.06 * q2; P.sy = 1 + 0.06 * q2;
+      P.tilt = petClamp(P.vx * 0.004, -10, 10);
+      applyPetShift(P.dx, P.dy, P.tilt, P.sx, P.sy);
+      if (Math.abs(P.dx) < 0.4 && Math.abs(P.dy) < 0.4 && Math.abs(P.vx) < 12 && Math.abs(P.vy) < 12) {
+        petPhysFinish();
+        return;
+      }
+    }
+    P.raf = requestAnimationFrame(petPhysTick);
+  }
+  function petSoftLand() {
+    var P = PETPHYS;
+    P.mode = 'css';
+    var els = petEls();
+    var dx = PETDRAG.dx, dy = PETDRAG.dy;
+    els.forEach(function (el) { el.style.transition = 'transform .4s cubic-bezier(.22,.86,.34,1.25)'; });
+    // 慢放：先落一点 + 压扁，再轻轻弹起，最后回原位
+    applyPetShift(dx, dy + 24, 0, 1.07, 0.92);
+    setTimeout(function () { if (P.mode === 'css') applyPetShift(dx * 0.35, dy * 0.35, 0, 0.97, 1.04); }, 150);
+    setTimeout(function () { if (P.mode === 'css') applyPetShift(0, 0, 0, 1, 1); }, 330);
+    P.timer = setTimeout(function () {
+      P.timer = 0;
+      if (P.mode !== 'css') return;
+      P.mode = '';
+      els.forEach(function (el) { el.style.transition = ''; });
+      PETDRAG.dx = 0; PETDRAG.dy = 0;
+      P.dx = 0; P.dy = 0; P.vx = 0; P.vy = 0; P.sx = 1; P.sy = 1; P.tilt = 0;
+      updatePetTransform();
+      petLandFeedback(false);
+    }, 560);
+  }
+  (function () {
+    var box = document.getElementById('facebox');
+    if (!box) return;
+    if (PET_REDUCE_MOTION) return;
+    box.classList.add('can-grab');
+    box.addEventListener('pointerdown', function (e) {
+      if (e.button !== undefined && e.button !== 0) return;
+      if (e.target && e.target.closest && e.target.closest('button, input, a, #faceMenu, #faceMenuBtn')) return;
+      if (ROAM && ROAM.active) return;
+      PETDRAG.down = true; PETDRAG.on = false; PETDRAG.moved = false;
+      PETDRAG.sx = e.clientX; PETDRAG.sy = e.clientY; PETDRAG.dx = 0; PETDRAG.dy = 0; PETDRAG.pid = e.pointerId;
+      PETDRAG.lx = e.clientX; PETDRAG.ly = e.clientY; PETDRAG.lt = performance.now();
+      PETDRAG.pvx = 0; PETDRAG.pvy = 0; PETDRAG.tx = 0; PETDRAG.ty = 0;
+      try { box.setPointerCapture(e.pointerId); } catch (err) {}
+    });
+    box.addEventListener('pointermove', function (e) {
+      if (!PETDRAG.down || e.pointerId !== PETDRAG.pid) return;
+      var now = performance.now();
+      var dx = e.clientX - PETDRAG.sx, dy = e.clientY - PETDRAG.sy;
+      if (!PETDRAG.moved) {
+        if (Math.abs(dx) < 7 && Math.abs(dy) < 7) return;
+        petPhysStop();
+        PETPHYS.mode = '';
+        PETDRAG.moved = true; PETDRAG.on = true;
+        box.classList.add('dragging');
+        petEls().forEach(function (el) { el.style.transition = 'none'; });
+        var t = document.getElementById('faceTag'); if (t) t.textContent = '被拎起来了';
+        recordPetInteraction('lift');
+        PETPHYS.dx = 0; PETPHYS.dy = 0; PETPHYS.vx = 0; PETPHYS.vy = 0;
+        PETPHYS.tx = 0; PETPHYS.ty = 0; PETPHYS.sx = 1; PETPHYS.sy = 1; PETPHYS.tilt = 0;
+        PETPHYS.squash = 0; PETPHYS.wasThrow = false;
+        if (PET_PHYSICS_ON) petPhysStart('drag');
+      }
+      // 限制在窗口内：别把形象拖出视野（左右 ±280px，上下 ±200px）
+      var cdx = petClamp(dx, -280, 280), cdy = petClamp(dy, -200, 200);
+      // 指针速度（px/ms）——松手时决定是轻放还是甩出去
+      var dtm = Math.max(1, now - PETDRAG.lt);
+      var instx = (e.clientX - PETDRAG.lx) / dtm, insty = (e.clientY - PETDRAG.ly) / dtm;
+      PETDRAG.pvx = PETDRAG.pvx * 0.6 + instx * 0.4;
+      PETDRAG.pvy = PETDRAG.pvy * 0.6 + insty * 0.4;
+      PETDRAG.lx = e.clientX; PETDRAG.ly = e.clientY; PETDRAG.lt = now;
+      PETDRAG.tx = cdx; PETDRAG.ty = cdy;
+      if (PET_PHYSICS_ON) {
+        PETPHYS.tx = cdx; PETPHYS.ty = cdy;
+        PETDRAG.dx = PETPHYS.dx; PETDRAG.dy = PETPHYS.dy;
+        if (PETPHYS.mode !== 'drag') petPhysStart('drag');
+      } else {
+        PETDRAG.dx = cdx; PETDRAG.dy = cdy;
+        applyPetShift(cdx, cdy, petClamp(cdx * 0.06, -9, 9), 1, 1);
+      }
+      if (e.cancelable) e.preventDefault();
+    });
+    function endPetDrag() {
+      if (!PETDRAG.down) return;
+      PETDRAG.down = false;
+      try { box.releasePointerCapture(PETDRAG.pid); } catch (err) {}
+      if (!PETDRAG.moved) { PETDRAG.on = false; return; }
+      PETDRAG.on = false;
+      SUPPRESS_PET_CLICK_UNTIL = Date.now() + 520;
+      box.classList.remove('dragging');
+      var els = petEls();
+      if (!PET_PHYSICS_ON) {
+        petPhysStop(); PETPHYS.mode = '';
+        els.forEach(function (el) { el.style.transition = 'transform .42s cubic-bezier(.22,.86,.34,1.28)'; });
+        applyPetShift(PETDRAG.dx, PETDRAG.dy + 24, 0, 1, 1);
+        setTimeout(function () { applyPetShift(0, 0, 0, 1, 1); }, 150);
+        setTimeout(function () {
+          els.forEach(function (el) { el.style.transition = ''; });
+          PETDRAG.dx = 0; PETDRAG.dy = 0;
+          updatePetTransform();
+          petLandFeedback(false);
+        }, 540);
+        return;
+      }
+      // 松手前停住超过 140ms 就当作没在甩
+      if (performance.now() - PETDRAG.lt > 140) { PETDRAG.pvx = 0; PETDRAG.pvy = 0; }
+      var speed = Math.sqrt(PETDRAG.pvx * PETDRAG.pvx + PETDRAG.pvy * PETDRAG.pvy);
+      petPhysStop();
+      if (speed > 0.38 && !PET_REDUCE_MOTION) {
+        // 甩出去：带着松手时的速度飞，撞到卡片边界反弹，最后自己滚回来
+        PETPHYS.dx = PETDRAG.dx; PETPHYS.dy = PETDRAG.dy;
+        PETPHYS.vx = petClamp(PETDRAG.pvx * 850, -1500, 1500);
+        PETPHYS.vy = petClamp(PETDRAG.pvy * 850, -1500, 1500);
+        PETPHYS.born = performance.now(); PETPHYS.squash = 0; PETPHYS.sx = 1; PETPHYS.sy = 1;
+        PETPHYS.wasThrow = true;
+        var t = document.getElementById('faceTag'); if (t) t.textContent = '被甩出去啦';
+        recordPetInteraction('throw');
+        petPhysStart('throw');
+        // 刚甩出去的一小会儿别被点击当误触
+        SUPPRESS_PET_CLICK_UNTIL = Date.now() + 900;
+      } else {
+        petSoftLand();
+      }
+    }
+    box.addEventListener('pointerup', endPetDrag);
+    box.addEventListener('pointercancel', endPetDrag);
+    // 看鼠标：鼠标在窗口里动，头/身轻轻偏一点（只有几像素，不挡鼠标）
+    var raf = 0;
+    document.addEventListener('pointermove', function (e) {
+      var tnow = performance.now();
+      if (!PET_TEASE.armed && (Math.abs(e.clientX - PET_TEASE.tx) + Math.abs(e.clientY - PET_TEASE.ty) > 4)) {
+        PET_TEASE.armed = true;
+      }
+      if (!PET_TEASE.has || Math.abs(e.clientX - PET_TEASE.px) + Math.abs(e.clientY - PET_TEASE.py) > 0.5) {
+        PET_TEASE.px = e.clientX; PET_TEASE.py = e.clientY;
+        PET_TEASE.lastMove = tnow; PET_TEASE.has = true;
+      }
+      if (PETDRAG.on || (ROAM && ROAM.active) || raf) return;
+      raf = requestAnimationFrame(function () {
+        raf = 0;
+        var fb = document.getElementById('facebox'); if (!fb) return;
+        var r = fb.getBoundingClientRect();
+        if (!r.width || !r.height) return;
+        var nx = (e.clientX - (r.left + r.width / 2)) / (window.innerWidth / 2 || 1);
+        var ny = (e.clientY - (r.top + r.height / 2)) / (window.innerHeight / 2 || 1);
+        PARALLAX.px = Math.max(-1, Math.min(1, nx));
+        PARALLAX.py = Math.max(-1, Math.min(1, ny));
+        updatePetTransform();
+      });
+    }, { passive: true });
+    document.addEventListener('pointerleave', function () {
+      PET_TEASE.has = false;
+      PARALLAX.px = 0; PARALLAX.py = 0; updatePetTransform();
+    });
+  })();
+
+  // ── I-5 导览（无 Key 时的只读示例）：只读、不写库；填了 Key 的人也能从顶栏 ? 再看 ──
+  function tourTab(name) {
+    [].forEach.call(document.querySelectorAll('#tourModal .tour-tab'), function (b) {
+      b.classList.toggle('on', b.dataset.tour === name);
+    });
+    [].forEach.call(document.querySelectorAll('#tourModal .tour-pane'), function (p) {
+      p.classList.toggle('on', p.dataset.pane === name);
+    });
+  }
+  function openTour(tab) {
+    var m = document.getElementById('tourModal'); if (!m) return;
+    m.hidden = false;
+    tourTab(tab || 'galaxy');
+  }
+  function closeTour() {
+    var m = document.getElementById('tourModal'); if (m) m.hidden = true;
+    try { localStorage.setItem('deskpet.tour.v1', '1'); } catch (e) {}
+  }
+  (function () {
+    var m = document.getElementById('tourModal'); if (!m) return;
+    m.addEventListener('click', function (e) {
+      if (e.target === m) closeTour();
+      var tb = e.target.closest && e.target.closest('.tour-tab');
+      if (tb) tourTab(tb.dataset.tour);
+    });
+    var x = document.getElementById('tourClose'); if (x) x.onclick = closeTour;
+    var g = document.getElementById('tourGo'); if (g) g.onclick = closeTour;
+    var nb = document.getElementById('navTour'); if (nb) nb.onclick = function () { openTour(); };
+  })();
+  function maybeAutoTour() {
+    var done = false;
+    try { done = localStorage.getItem('deskpet.tour.v1') === '1'; } catch (e) {}
+    if (done) return;
+    fetch('/api/onboarding/state', { cache: 'no-store' }).then(function (r) { return r.json(); })
+      .then(function (d) { if (d && d.needs_key) setTimeout(function () { openTour(); }, 900); })
+      .catch(function () {});
+  }
 
   // 动作名换了：更新那一行 + 闪一下胶囊 + 试图放帧
   var lastAction = null;   // 首次不算"变化"，别一进来就闪一下「待机」
@@ -3334,9 +4729,20 @@
     var name = (a && (a.label || a.name)) || '';
     lastAction = name;
 
+    // 2.1.23 在场状态：你离开了（≥10 分钟没键鼠输入）→ 不抢打盹/睡着的画面，只更新"此刻"那一栏
+    if (typeof PRESENCE !== 'undefined' && PRESENCE && PRESENCE.state === 'away') { renderStatus(a); return; }
+    // 2.1.23 J1：正在被拎着/甩飞/滚回来的过程中，6 秒轮询只更新右栏，不切动作
+    if (typeof PETDRAG !== 'undefined' && PETDRAG && (PETDRAG.down || PETDRAG.on)) { renderStatus(a); return; }
+    if (typeof PETPHYS !== 'undefined' && PETPHYS && PETPHYS.mode) { renderStatus(a); return; }
+
     // 点击/随机的一次性动作还在播：后台 6 秒轮询只更新“此刻”的事件，
     // 不切动画、也不抢 faceTag；播完由 finishPackOneShot 回到原状态。
     if (PACK_ONESHOT) {
+      renderStatus(a);
+      return;
+    }
+    // 2.1.23：心情动作展示期间（循环类 10 秒 / 一次性动作没播完），6 秒轮询只更新右栏，不切走它
+    if (moodAnimHolding() || habitAnimHolding()) {
       renderStatus(a);
       return;
     }
@@ -3390,17 +4796,102 @@
     setInterval(tick, 6000);   // 6 秒一次：动作变化能看出来，又不至于把后端问烦
     setInterval(refreshMeta, 60000);  // 时钟每分钟走一下
     setInterval(refreshWeather, 300000);  // 天气 5 分钟拉一次
+    setInterval(refreshPresence, 15000);  // 2.1.23 在场状态：15 秒一次（只读系统空闲秒数）
+    setInterval(syncFocus, 20000);        // 2.1.23 专注陪伴：兜底同步（到点提醒不丢）
+    setInterval(checkHabits, 60000);      // 2.1.23 J2：作息/节日小习惯每分钟看一眼
+    setTimeout(checkHabits, 2500);
+    setInterval(petTeaseTick, 500);       // 2.1.23 J5：鼠标停它旁边逗它
+    setInterval(refreshMusic, 15000);     // 2.1.23 J4：听歌陪伴（只读本机媒体会话）
+    setTimeout(refreshMusic, 3500);
   }
   refreshWeather();
   tick();
+  refreshPresence();
+  syncFocus();
+  maybeAutoTour();
 
   // 给自动化验证留个口子（也可以在控制台里手动试表情）
   window.__shellSide = {
     paintFace: paintFace,
     applyAction: applyAction,
     wave: wave,
-    get emotion() { return lastEmotion; }
+    get emotion() { return lastEmotion; },
+    refreshPresence: refreshPresence,
+    syncFocus: syncFocus,
+    startFocus: startFocus,
+    stopFocus: stopFocus,
+    openTour: openTour,
+    spawnPetHearts: spawnPetHearts,
+    get presence() { return PRESENCE; },
+    get focus() { return FOCUS_ST; },
+    checkHabits: checkHabits,
+    recordPetInteraction: recordPetInteraction,
+    get habit() { return { state: HABIT_ANIM.state, day: HABIT_DAY, done: HABIT_DONE }; },
+    get physics() { return { on: PET_PHYSICS_ON, reduce: PET_REDUCE_MOTION, mode: PETPHYS.mode }; },
+    petTeaseTick: petTeaseTick,
+    get tease() { return PET_TEASE; },
+    refreshMusic: refreshMusic,
+    get music() { return MUSIC; },
+    openNotePanel: openNotePanel,
+    closeNotePanel: closeNotePanel,
+    get note() { return NOTE; }
   };
+
+  // 手机通话态（2026-12-17）：只轮询本地 /api/call/state，顶部/侧栏挂一枚绿色小胶囊。
+  // 不弹窗、不切页、不改聊天区；桌宠的说话/情绪动作仍走正常 shellMood/shellTalk。
+  var CALL_REMOTE = { active: false, startedAt: 0, tick: 0 };
+  function paintCallPill(d) {
+    var pill = document.getElementById('callPill');
+    var tm = document.getElementById('callPillTime');
+    if (!pill) return;
+    var active = !!(d && d.active);
+    if (!active) {
+      if (CALL_REMOTE.active) { try { flashWhisper('手机通话结束了。', 4000); } catch (e) {} }
+      CALL_REMOTE.active = false;
+      CALL_REMOTE.startedAt = 0;
+      if (CALL_REMOTE.tick) { clearInterval(CALL_REMOTE.tick); CALL_REMOTE.tick = 0; }
+      pill.hidden = true;
+      return;
+    }
+    var started = Number(d.started_at) || 0;
+    if (!CALL_REMOTE.active || CALL_REMOTE.startedAt !== started) {
+      CALL_REMOTE.active = true;
+      CALL_REMOTE.startedAt = started || (Date.now() - Number(d.elapsed_ms || 0));
+      CALL_REMOTE.tick = CALL_REMOTE.tick || setInterval(function () {
+        if (!CALL_REMOTE.active) return;
+        var s = Math.max(0, Math.floor((Date.now() - CALL_REMOTE.startedAt) / 1000));
+        var el = document.getElementById('callPillTime');
+        if (el) el.textContent = String(Math.floor(s / 60)).padStart(2, '0') + ':' + String(s % 60).padStart(2, '0');
+      }, 1000);
+    }
+    pill.hidden = false;
+    if (tm) {
+      var sec = Math.max(0, Math.floor((Number(d.elapsed_ms) || (Date.now() - CALL_REMOTE.startedAt)) / 1000));
+      tm.textContent = String(Math.floor(sec / 60)).padStart(2, '0') + ':' + String(sec % 60).padStart(2, '0');
+    }
+  }
+  function refreshCallPill() {
+    if (document.hidden) return;
+    fetch('/api/call/state', { cache: 'no-store' })
+      .then(function (r) { return r.json(); })
+      .then(paintCallPill).catch(function () {});
+  }
+  setInterval(refreshCallPill, 3000);
+  document.addEventListener('visibilitychange', function () { if (!document.hidden) refreshCallPill(); });
+  refreshCallPill();
+
+  // I-1 透明桌宠入口：只在 Electron 外壳里出现（收起主窗 → 透明置顶只留形象）
+  (function wireOverlayEntry() {
+    var b = document.getElementById('petOverlayBtn');
+    if (!b) return;
+    if (window.deskpetWin && typeof window.deskpetWin.enterOverlay === 'function') {
+      b.hidden = false;
+      b.addEventListener('click', function () {
+        try { if (typeof closeFaceMenu === 'function') closeFaceMenu(); } catch (e) {}
+        try { window.deskpetWin.enterOverlay(); } catch (e) {}
+      });
+    }
+  })();
 
   // 认识天数：暂时不显示（没有稳定的"第一会话"接口，就不瞎猜）
   var daysEl = document.getElementById('daysText'); if (daysEl) daysEl.textContent = '—';

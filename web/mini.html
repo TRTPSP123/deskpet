@@ -49,6 +49,14 @@
   #petVid { width:104px; height:104px; object-fit:contain; display:none; -webkit-user-drag:none; }
   #petVid.on { display:block; }
   #pet.off { display:none; }
+  #petWrap { position:relative; }
+  #miniTalk { position:absolute; left:50%; bottom:4px; transform:translateX(-50%); display:none;
+    align-items:flex-end; gap:2px; height:14px; padding:3px 7px; border-radius:999px;
+    background:rgba(46,34,82,.68); pointer-events:none; }
+  #petWrap.talking #miniTalk { display:flex; }
+  #miniTalk i { width:2.5px; border-radius:2px; background:#fff; animation:mtalk 200ms ease-in-out infinite alternate; }
+  #miniTalk i:nth-child(1){height:5px} #miniTalk i:nth-child(2){height:9px;animation-delay:70ms} #miniTalk i:nth-child(3){height:6px;animation-delay:140ms}
+  @keyframes mtalk { from{transform:scaleY(.45);opacity:.65} to{transform:scaleY(1.2);opacity:1} }
 
   /* 气泡 */
   #bubbles {
@@ -121,6 +129,7 @@
   <div id="petWrap" title="点它，回到房间">
     <img id="pet" alt="小桌" src="/icons/avatar-bot.png">
     <video id="petVid" muted loop playsinline></video>
+    <span id="miniTalk" aria-hidden="true"><i></i><i></i><i></i></span>
   </div>
 
   <div id="bubbles"></div>
@@ -134,6 +143,7 @@
   <div id="hint">Enter 发送 · 🎤 说话 · 点它回到房间</div>
 </div>
 
+<script src="/sound_pan.js"></script>
 <script>
 (function () {
   "use strict";
@@ -151,12 +161,15 @@
     });
   }
 
-  // 头像必须跟主窗口同一条链（2026-12-07 主人：小窗口头像要跟着主页的角色头像换）：
-  //   1) 设置里自己传的头像 bot_avatar
-  //   2) 正在用的形象包：直接播包里的 idle（和房间窗同一个角色，会动）
-  //   3) 形象包封面静帧（视频起不来时兜底）
-  //   4) 系统形象：性别 + 第几套长相 + 情绪差分
+  // 迷你窗 = 主窗口桌宠的缩小版：只要当前有形象包，就优先播包里的动作/图片（与房间窗同一个角色）；
+  // 自己传的头像只在没有任何形象包时兜底，不能再盖住形象包。
   var customAvatar = "", packCover = "", packVideo = "", curExpr = "calm";
+  var packId = "", packLoaded = false;
+  // 2.1.23：心情→动作（和房间壳同一套映射）。回复带情绪时先播对应动作，播完回 idle 循环
+  var packStates = {}, moodTimer = null, miniPendingExpr = null, miniActionUntil = 0;
+  // 2026-12-17：主窗口动作实时镜像（storage 广播，不再让迷你窗自己猜情绪）
+  var liveMirror = null;
+  var MOOD_STATE = { happy: "happy", excited: "happy", calm: "calm", low: "low", sad: "low", angry: "angry", tired: "tired", think: "think", curious: "think", surprised: "surprised" };
   var petVid = document.getElementById("petVid");
   function fem() { return String(prefs["pet.gender"] || "male") === "female"; }
   function builtinPath(expr) {
@@ -175,33 +188,190 @@
       petEl.src = p;
     };
     img.onerror = function () {
-      // 自定义头像/包封面坏了就往下退一级，别留一块白
-      if (customAvatar) { customAvatar = ""; setPet(curExpr); return; }
-      if (packCover) { packCover = ""; setPet(curExpr); return; }
+      // 包封面/自定义头像坏了就往下退一级，别留一块白
+      if (packCover && p !== packCover) { setPet(curExpr); return; }
+      if (customAvatar && p !== customAvatar) { showImg(customAvatar); return; }
       petEl.classList.remove("off");
       petEl.src = fem() ? "/icons/avatar-bot-f.png" : "/icons/avatar-bot.png";
     };
     img.src = p;
   }
-  function showVid(src) {
+  function showVid(src, offset) {
     if (!petVid) { showImg(packCover || builtinPath(curExpr)); return; }
-    if (petVid.dataset.src !== src) {
+    var same = petVid.dataset.src === src;
+    if (!same) {
       petVid.dataset.src = src;
       petVid.src = src;
     }
     petEl.classList.add("off");
     petVid.classList.add("on");
+    function seekTo() {
+      try {
+        if (offset && isFinite(offset) && offset > 0) {
+          var d = Number(petVid.duration);
+          petVid.currentTime = (isFinite(d) && d > 0) ? Math.min(offset, Math.max(0, d - 0.05)) : offset;
+        }
+      } catch (e) {}
+    }
+    if (offset && offset > 0) {
+      if (petVid.readyState >= 1) seekTo();
+      else petVid.addEventListener("loadedmetadata", seekTo, { once: true });
+    } else if (same) {
+      seekTo();
+    }
     var pr = petVid.play();
-    if (pr && pr.catch) pr.catch(function () { packVideo = ""; showImg(packCover || builtinPath(curExpr)); });
+    if (pr && pr.catch) pr.catch(function () {
+      // 自动播放被系统/后台节流拦截时，不能把 packVideo 基线清空——否则迷你窗会掉回静态头像/封面。
+      // 保留当前素材，等窗口重新可见/聚焦时由 resumeLiveVideo() 再续播。
+    });
   }
+  function resumeLiveVideo() {
+    if (!petVid || !liveMirror || !liveMirror.url) return;
+    var isVid = /\.(webm|mp4|mov|m4v)(\?|$)/i.test(liveMirror.url);
+    if (!isVid || petVid.dataset.src !== liveMirror.url) return;
+    if (petVid.paused && !petVid.ended) {
+      var pr = petVid.play();
+      if (pr && pr.catch) pr.catch(function () {});
+    }
+  }
+  function clearLive() {
+    liveMirror = null;
+    clearTimeout(moodTimer);
+    miniActionUntil = 0;
+  }
+  function endLive(p) {
+    if (liveMirror !== p) return;
+    clearLive();
+    miniPendingExpr = null;
+    if (packVideo) showVid(packVideo);
+    else if (packCover) showImg(packCover);
+    else setPet(curExpr);
+  }
+  function showLive(raw) {
+    var p = null;
+    try { p = typeof raw === "string" ? JSON.parse(raw) : raw; } catch (e) {}
+    if (!p || !p.url) { clearLive(); return false; }
+    if (p.pack && packId && p.pack !== packId) return false;
+    var elapsed = Math.max(0, (Date.now() - Number(p.at || 0)) / 1000);
+    clearTimeout(moodTimer);
+    miniActionUntil = 0;
+    miniPendingExpr = null;
+    liveMirror = p;
+    var isVid = /\.(webm|mp4|mov|m4v)(\?|$)/i.test(p.url);
+    if (isVid && petVid) {
+      petVid.loop = !!p.loop;
+      if (!p.loop) {
+        var d = Number(petVid.duration);
+        if (isFinite(d) && d > 0.1 && elapsed >= d - 0.08) { endLive(p); return true; }
+        petVid.onended = function () { endLive(p); };
+        moodTimer = setTimeout(function () { endLive(p); }, 17000);
+      } else {
+        petVid.onended = null;
+      }
+      showVid(p.url, elapsed);
+      return true;
+    }
+    if (isVid) return false;
+    showImg(p.url);
+    var hold = p.loop ? 60000 : 2600;
+    miniActionUntil = Date.now() + hold;
+    moodTimer = setTimeout(function () { endLive(p); }, hold);
+    return true;
+  }
+  function liveFreshForSetPet() {
+    if (!liveMirror || !liveMirror.url) return false;
+    if (liveMirror.pack && packId && liveMirror.pack !== packId) return false;
+    if (!liveMirror.loop) return true;
+    return Date.now() - Number(liveMirror.at || 0) < 12000;
+  }
+  window.__miniState = function () {
+    return {
+      packId: packId, packVideo: packVideo, packCover: packCover,
+      live: liveMirror ? { url: liveMirror.url, loop: !!liveMirror.loop, state: liveMirror.state || "", at: liveMirror.at || 0 } : null,
+      vidOn: !!(petVid && petVid.classList.contains("on")),
+      vidSrc: petVid ? (petVid.dataset.src || "") : "",
+      vidPaused: petVid ? !!petVid.paused : null,
+      vidLoop: petVid ? !!petVid.loop : null,
+      imgOff: petEl ? petEl.classList.contains("off") : null,
+      imgSrc: petEl ? (petEl.getAttribute("src") || "") : ""
+    };
+  };
   if (petVid) {
-    petVid.onerror = function () { packVideo = ""; showImg(packCover || builtinPath(curExpr)); };
+    petVid.onerror = function () {
+      // 2.1.23：情绪动作素材读不到就退回 idle 循环，别把常驻画面一起清掉
+      liveMirror = null;
+      if (packVideo && petVid.dataset.src && petVid.dataset.src !== packVideo) {
+        petVid.onended = null; petVid.loop = true; clearTimeout(moodTimer);
+        showVid(packVideo); return;
+      }
+      packVideo = ""; showImg(packCover || builtinPath(curExpr));
+    };
+  }
+  // 2026-12-17：迷你窗也守动作锁——动作没播完时只记下最新心情，等播完再接，绝不半路切走。
+  function miniActionPlaying() {
+    if (Date.now() < miniActionUntil) return true;
+    if (!petVid || !packVideo) return false;
+    if (!petVid.classList.contains("on") || petVid.loop || petVid.ended) return false;
+    var src = petVid.dataset.src || "";
+    if (!src || src === packVideo) return false;
+    var d = Number(petVid.duration);
+    if (!isFinite(d) || d <= 0) return true;
+    return petVid.currentTime < d - 0.08;
   }
   function setPet(expr) {
     if (expr) curExpr = expr;
+    // 主窗口正在播的动作优先：迷你窗只跟着播，不自己换（非循环动作一定让位；循环在 12 秒新鲜期内让位）
+    if (liveFreshForSetPet()) { miniPendingExpr = curExpr; return; }
+    if (miniActionPlaying()) { miniPendingExpr = curExpr; return; }
+    miniPendingExpr = null;
+    clearTimeout(moodTimer);
+    miniActionUntil = 0;
+    // 1) 当前形象包优先（视频 idle 或图片 idle/封面），和主窗口保持同一角色
+    if (packVideo || packCover) {
+      if (petVid) { petVid.loop = true; petVid.onended = null; }
+      // 2.1.23：开心/生气/低落… 有对应动作素材就先播这一下，播完（或 16 秒兜底）回 idle 循环
+      var st = MOOD_STATE[curExpr] || "";
+      var su = st ? (packStates[st] || "") : "";
+      if (packVideo && petVid && su && su !== packVideo) {
+        if (/\.(webm|mp4|mov|m4v)(\?|$)/i.test(su)) {
+          var back = function () {
+            if (!packVideo || petVid.dataset.src !== su) return;
+            petVid.onended = null;
+            petVid.loop = true;
+            clearTimeout(moodTimer);
+            miniActionUntil = 0;
+            var nxt = miniPendingExpr; miniPendingExpr = null;
+            if (nxt) curExpr = nxt;
+            showVid(packVideo);
+            if (nxt) setTimeout(function () { setPet(nxt); }, 30);
+          };
+          petVid.loop = false;
+          petVid.onended = back;
+          moodTimer = setTimeout(back, 16000);
+          showVid(su);
+          return;
+        }
+        if (/(png|jpe?g|webp|gif|avif)(\?|$)/i.test(su)) {
+          var backImg = function () {
+            clearTimeout(moodTimer);
+            miniActionUntil = 0;
+            var nxt = miniPendingExpr; miniPendingExpr = null;
+            if (nxt) curExpr = nxt;
+            if (packVideo) showVid(packVideo); else if (packCover) showImg(packCover);
+            if (nxt) setTimeout(function () { setPet(nxt); }, 30);
+          };
+          showImg(su);
+          miniActionUntil = Date.now() + 16000;
+          moodTimer = setTimeout(backImg, 16000);
+          return;
+        }
+      }
+      if (packVideo) { showVid(packVideo); return; }
+      if (packCover) { showImg(packCover); return; }
+    }
+    // 2) 没有形象包时才用自己传的头像
     if (customAvatar) { showImg(customAvatar); return; }
-    if (packVideo) { showVid(packVideo); return; }
-    if (packCover) { showImg(packCover); return; }
+    // 3) 系统形象：性别 + 第几套长相 + 情绪差分
     showImg(builtinPath(curExpr));
   }
 
@@ -212,6 +382,7 @@
      （房间窗是拿文字现调 /api/voice/tts 合成）。这里补上同一条路，两边行为一致。 */
   function stopPlayback() {
     if (player) { try { player.pause(); } catch (e) {} }
+    var _pw = document.getElementById("petWrap"); if (_pw) _pw.classList.remove("talking");
     try { if (window.speechSynthesis) window.speechSynthesis.cancel(); } catch (e) {}
     sysSpeaking = false;
     if (playerBtn) { playerBtn.classList.remove("on"); playerBtn.textContent = "▶ 语音"; }
@@ -245,9 +416,12 @@
     player = player || new Audio();
     playerBtn = btn || null; playerClip = key;
     player.src = src;
+    if (window.DeskPetPan) window.DeskPetPan.apply(player);
+    var _pw = document.getElementById("petWrap"); if (_pw) _pw.classList.add("talking");
     if (playerBtn) { playerBtn.classList.add("on"); playerBtn.textContent = "⏸ 播放中"; }
     player.onended = stopPlayback;
-    player.play().catch(function () {
+    var _pp = player.play();
+    if (_pp && _pp.catch) _pp.catch(function () {
       if (playerBtn) { playerBtn.classList.remove("on"); playerBtn.textContent = "▶ 语音"; }
     });
   }
@@ -558,16 +732,56 @@
       if (nm) $("who").textContent = nm;
       setPet("calm");
     }).catch(function () {});
-    api("/api/petpack").then(function (d) {
-      var p = d && d.active;
-      if (p) {
-        // 和房间窗一样：idle 是视频就播视频，是图片就直接用，实在没有才退封面
-        var idle = (p.state_urls && p.state_urls.idle) || "";
-        packCover = /\.(png|jpe?g|webp|gif|avif)(\?|$)/i.test(idle) ? idle : (p.cover_url || "");
-        if (/\.(webm|mp4|mov|m4v)(\?|$)/i.test(idle)) packVideo = idle;
+    function loadPack(force) {
+      return api("/api/petpack?t=" + Date.now()).then(function (d) {
+        var p = d && d.active;
+        var nid = p ? String(p.id || "") : "";
+        if (!force && packLoaded && nid === packId && !!(p && p.cover_url) === !!packCover && !!(p && p.state_urls && p.state_urls.idle) === !!packVideo) {
+          // 包没变也不强制打断正在播的循环
+          return;
+        }
+        packId = nid;
+        packLoaded = true;
+        packStates = {};
+        packCover = "";
+        packVideo = "";
+        if (p && petVid) { petVid.dataset.src = ""; petVid.pause(); petVid.classList.remove("on"); }
+        if (p) {
+          // 和房间窗一样：idle 是视频就播视频，是图片就直接用，实在没有才退封面
+          packStates = (p.state_urls) || {};
+          var idle = (p.state_urls && p.state_urls.idle) || "";
+          packCover = /\.(png|jpe?g|webp|gif|avif)(\?|$)/i.test(idle) ? idle : (p.cover_url || "");
+          if (/\.(webm|mp4|mov|m4v)(\?|$)/i.test(idle)) packVideo = idle;
+        }
+        if (liveMirror && liveMirror.pack && liveMirror.pack !== packId) clearLive();
+        var storedLive = null;
+        try { storedLive = localStorage.getItem("deskpet.pet.live"); } catch (e) {}
+        var parsedLive = null;
+        try { parsedLive = storedLive ? JSON.parse(storedLive) : null; } catch (e) {}
+        if (parsedLive && parsedLive.url && (!parsedLive.pack || parsedLive.pack === packId)
+            && (Date.now() - Number(parsedLive.at || 0) < 8000)) {
+          showLive(parsedLive);
+        } else {
+          setPet(curExpr || "calm");
+        }
+      });
+    }
+    loadPack(true).catch(function () { packLoaded = true; });
+    // 迷你窗隐藏再显示/主窗口切了形象后，重新拉一次当前形象包，不能停开窗那一刻的旧头像
+    window.addEventListener("focus", function () { resumeLiveVideo(); loadPack(false).catch(function () {}); });
+    document.addEventListener("visibilitychange", function () {
+      if (!document.hidden) { resumeLiveVideo(); loadPack(false).catch(function () {}); }
+    });
+    window.addEventListener("storage", function (e) {
+      if (e && e.key === "deskpet.pack.changed") loadPack(false).catch(function () {});
+      if (e && e.key === "deskpet.pet.live") {
+        if (!showLive(e.newValue)) {
+          // 广播的是别的形象包或无效内容：回到本窗自己的形象包显示
+          if (liveMirror && liveMirror.pack && liveMirror.pack !== packId) clearLive();
+        }
       }
-      setPet("calm");
-    }).catch(function () {});
+    });
+    setInterval(function () { if (!document.hidden) loadPack(false).catch(function () {}); }, 12000);
 
     api("/api/session/current").then(function (d) {
       SID = d.session_id;

@@ -561,6 +561,9 @@ def main() -> None:
             "host": config.server_host,
             "port": port,
             "log_level": "info",
+            # 2026-12-16：打包环境没有 httptools，uvicorn 默认 auto 会先试它、失败后回退 h11，
+            # 每条新连接都往 app.log 打一行 AttributeError（0.4 日志噪音）。这里直接点名 h11。
+            "http": "h11",
             # 访问日志不落盘：它会把 app.log 刷满（一秒十几行），
             # 而真正要查的是 [swallowed] 那几行 —— 见 app/core/safe.py
             "access_log": False,

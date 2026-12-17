@@ -1,0 +1,163 @@
+"""J4 听歌陪伴：只读 Windows 系统媒体会话（SMTC）的歌名 / 歌手 / 是否在播放。
+
+边界：
+- 只在本机读取系统媒体会话的 标题、歌手、播放状态、来源应用 id；
+- 不读音频内容、不截屏、不联网、不写数据库、不保存播放历史；
+- 没有媒体会话 / 不在 Windows / winrt 不可用时安静返回空状态，不报错给用户。
+"""
+from __future__ import annotations
+
+import asyncio
+import sys
+import time
+
+_CACHE_TTL = 2.5
+_cache: dict = {"at": 0.0, "data": None}
+
+
+def _now_ms() -> int:
+    return int(time.time() * 1000)
+
+
+def _empty(*, ok: bool = True, supported: bool = True, status: str = "none",
+           has_session: bool = False, error: str = "") -> dict:
+    d = {
+        "ok": ok,
+        "supported": supported,
+        "has_session": has_session,
+        "playing": False,
+        "status": status,
+        "title": "",
+        "artist": "",
+        "app": "",
+        "at": _now_ms(),
+    }
+    if error:
+        d["error"] = error
+    return d
+
+
+def _clean(s, limit: int) -> str:
+    try:
+        t = " ".join(str(s or "").split())
+    except Exception:
+        return ""
+    return t[:limit]
+
+
+async def _wait(op, timeout: float):
+    async def _go():
+        return await op
+    return await asyncio.wait_for(_go(), timeout=timeout)
+
+
+async def _read_uncached() -> dict:
+    if sys.platform != "win32":
+        return _empty(ok=False, supported=False, error="not_windows")
+    try:
+        from winrt.windows.media.control import (
+            GlobalSystemMediaTransportControlsSessionManager as MediaManager,
+            GlobalSystemMediaTransportControlsSessionPlaybackStatus as PlaybackStatus,
+        )
+    except Exception:
+        return _empty(ok=False, supported=False, error="unavailable")
+
+    status_names = {
+        PlaybackStatus.CLOSED: "closed",
+        PlaybackStatus.OPENED: "opened",
+        PlaybackStatus.CHANGING: "changing",
+        PlaybackStatus.STOPPED: "stopped",
+        PlaybackStatus.PLAYING: "playing",
+        PlaybackStatus.PAUSED: "paused",
+    }
+
+    try:
+        mgr = await _wait(MediaManager.request_async(), 2.0)
+        if mgr is None:
+            return _empty(status="none")
+
+        entries = []
+        try:
+            sessions = mgr.get_sessions()
+            for s in sessions:
+                try:
+                    info = s.get_playback_info()
+                    st = info.playback_status if info else None
+                except Exception:
+                    st = None
+                entries.append((s, st))
+        except Exception:
+            entries = []
+
+        cur = None
+        cur_st = None
+        try:
+            cur = mgr.get_current_session()
+            if cur is not None:
+                info = cur.get_playback_info()
+                cur_st = info.playback_status if info else None
+        except Exception:
+            cur = None
+
+        chosen, chosen_st = None, None
+        if cur is not None and cur_st == PlaybackStatus.PLAYING:
+            chosen, chosen_st = cur, cur_st
+        if chosen is None:
+            for s, st in entries:
+                if st == PlaybackStatus.PLAYING:
+                    chosen, chosen_st = s, st
+                    break
+        if chosen is None and cur is not None:
+            chosen, chosen_st = cur, cur_st
+        if chosen is None and entries:
+            chosen, chosen_st = entries[0]
+
+        if chosen is None:
+            return _empty(status="none", has_session=False)
+
+        status = status_names.get(chosen_st, "none")
+        app_id = _clean(getattr(chosen, "source_app_user_model_id", "") or "", 120)
+        title, artist = "", ""
+        if chosen_st in (PlaybackStatus.PLAYING, PlaybackStatus.PAUSED, PlaybackStatus.OPENED):
+            try:
+                props = await _wait(chosen.try_get_media_properties_async(), 2.0)
+                if props is not None:
+                    title = _clean(props.title, 120)
+                    artist = _clean(props.artist, 80)
+            except asyncio.TimeoutError:
+                pass
+            except Exception:
+                pass
+
+        playing = bool(chosen_st == PlaybackStatus.PLAYING and title)
+        return {
+            "ok": True,
+            "supported": True,
+            "has_session": True,
+            "playing": playing,
+            "status": status,
+            "title": title,
+            "artist": artist,
+            "app": app_id,
+            "at": _now_ms(),
+        }
+    except asyncio.TimeoutError:
+        return _empty(ok=False, error="timeout")
+    except Exception as exc:  # noqa: BLE001 - 装饰功能，任何异常都安静降级
+        return _empty(ok=False, error=type(exc).__name__)
+
+
+async def read_now(force: bool = False) -> dict:
+    """读取当前媒体会话快照（带 2.5 秒缓存，避免界面轮询把 SMTC 问烦）。"""
+    now = time.time()
+    cached = _cache.get("data")
+    if not force and cached and (now - float(_cache.get("at") or 0.0)) < _CACHE_TTL:
+        out = dict(cached)
+        out["cached"] = True
+        return out
+    data = await _read_uncached()
+    _cache["at"] = time.time()
+    _cache["data"] = dict(data)
+    out = dict(data)
+    out["cached"] = False
+    return out

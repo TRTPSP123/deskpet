@@ -561,6 +561,25 @@ def diary(date: str = "", session_id: str = "") -> dict:
         return {"date": date, "empty": True, "text": "", "paragraphs": [],
                 "events": [], "error": f"{type(exc).__name__}: {exc}"}
 
+
+class DiaryTearIn(BaseModel):
+    day: str
+    session_id: str = ""
+    with_messages: bool = False
+
+
+@router.post("/api/memory/diary/tear")
+def diary_tear(req: DiaryTearIn, request: Request) -> dict:
+    """撕掉这一页（2026-12-16）：日记本里的删除权入口。
+
+    默认只删日记本身并立墓碑，这一天不会再被重写；把「写进这页的原话」
+    也一起删掉要用户显式勾选（with_messages=true），带语音的连音频一起清。
+    """
+    _local_only(request, "删除日记")
+    sid = (req.session_id or "").strip() or _latest_session()
+    return deletion.delete_diary(sid, req.day, with_messages=bool(req.with_messages))
+
+
 @router.get("/api/memory/diary/index")
 def diary_index(limit: int = 120) -> dict:
     """目录：写过的那几天（日期倒序）+ 标题。"""
@@ -587,6 +606,27 @@ def diary_index(limit: int = 120) -> dict:
         return {"items": items}
     except Exception as exc:
         return {"items": [], "error": f"{type(exc).__name__}: {exc}"}
+
+
+@router.get("/api/memory/mood/calendar")
+def mood_calendar(month: str = "") -> dict:
+    """心情日历（J6）：某个月每天按聊天情绪词汇总的颜色 + 已写日记的天。只读本地。"""
+    from ..memory import mood_calendar as _mc
+    try:
+        return _mc.calendar(month)
+    except Exception as exc:
+        return {"month": month, "days": {}, "diaries": {}, "labels": {},
+                "error": f"{type(exc).__name__}: {exc}"}
+
+
+@router.get("/api/memory/then")
+def memory_then(day: str = "", years: int = 10) -> dict:
+    """往年今天（J7）：往年同月同日的事件 / 日记 / 原话；只在用户点开时读，不主动提醒。"""
+    from ..memory import then_day as _td
+    try:
+        return _td.then_today(day, years=years)
+    except Exception as exc:
+        return {"day": day, "items": [], "count": 0, "error": f"{type(exc).__name__}: {exc}"}
 
 
 class MarkIn(BaseModel):
@@ -792,3 +832,65 @@ def episodes_related(q: str = "", tag: str = "", n: int = 3) -> dict:
     items = rank_related(q, tag, [dict(r) for r in rows], n=n)
     return {"query": q, "tag": tag or "", "items": items,
             "scanned": len(rows), "reason": "" if items else "没有足够像的事"}
+
+@router.get("/api/memory/candidates")
+def memory_candidates(status: str = "pending", limit: int = 100) -> dict:
+    """待确认候选记忆（低置信/模型推断/未决冲突），只读，给设置页确认/否认用。"""
+    from ..memory import candidates as _cand
+    rows = _cand.list_candidates(db.get_conn(), status=(status or None))
+    out = []
+    for r in rows[:max(1, min(200, int(limit or 100)))]:
+        try:
+            payload = json.loads(r.get("payload") or "{}")
+        except Exception:
+            payload = {}
+        fields = _cand.profile_fields_from_payload(payload)
+        out.append({
+            "id": r.get("id"), "kind": r.get("kind"), "text": r.get("text"),
+            "evidence_quote": r.get("evidence_quote") or "",
+            "confidence": r.get("confidence"), "importance": r.get("importance"),
+            "source_kind": r.get("source_kind"), "principal": r.get("principal"),
+            "status": r.get("status"), "created_at": r.get("created_at"),
+            "payload": payload,
+            "category": fields.get("category", ""),
+            "facet": fields.get("facet", ""),
+            "value": fields.get("value", ""),
+            "needs_facet": (r.get("kind") in ("profile", "preference")
+                            and not fields.get("facet", "")),
+        })
+    return {"items": out, "count": len(out)}
+
+
+class CandidateResolveIn(BaseModel):
+    id: str
+    action: str = "approve"   # approve / reject
+    category: str = ""
+    facet: str = ""
+    value: str = ""
+
+
+_REASON_ZH = {
+    "not_found": "这条候选已经不在了",
+    "not_pending": "这条候选已经处理过了",
+    "profile_needs_facet": "确认这条画像前，先填一个标签（如 口味 / 职业 / 家乡）",
+    "empty_value": "这条记忆没有内容",
+    "bad_action": "不支持的处理方式",
+}
+
+
+@router.post("/api/memory/candidates/resolve")
+def memory_candidate_resolve(req: CandidateResolveIn, request: Request) -> dict:
+    """用户确认/否认候选记忆（本机限定）。"""
+    _local_only(request, "处理待确认记忆")
+    from ..memory import candidates as _cand
+    with db._lock:
+        out = _cand.resolve_candidate(
+            db.get_conn(), (req.id or "").strip(), req.action,
+            facet=req.facet or "", category=req.category or "", value=req.value or "",
+        )
+    if not out.get("ok"):
+        code = 404 if out.get("reason") == "not_found" else 400
+        reason = str(out.get("reason") or "unknown")
+        raise HTTPException(status_code=code,
+                            detail=_REASON_ZH.get(reason, "处理失败：" + reason))
+    return out

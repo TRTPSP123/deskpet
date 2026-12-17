@@ -22,6 +22,8 @@ from .config import config
 _lock = threading.RLock()
 _local = threading.local()
 _inited = False
+_gen = 0                 # 2.1.23：close_conn 后递增；别的线程下次取连接发现代数变了会重开
+_all_conns: list = []    # 打过的连接（关库时一并清掉，避免旧连接继续写已搬走的库）
 
 
 def _new_conn() -> sqlite3.Connection:
@@ -32,22 +34,38 @@ def _new_conn() -> sqlite3.Connection:
     conn.execute("PRAGMA foreign_keys=ON;")
     conn.execute("PRAGMA synchronous=NORMAL;")
     conn.execute("PRAGMA busy_timeout=5000;")   # 撞上写锁就等 5 秒，别立刻抛
+    with _lock:
+        _all_conns.append(conn)
     return conn
 
 
 def get_conn() -> sqlite3.Connection:
     """获取本线程的连接（自动初始化 schema，只做一次）。"""
     conn = getattr(_local, "conn", None)
+    if conn is not None and getattr(_local, "gen", -1) != _gen:
+        try:
+            conn.close()
+        except Exception:
+            pass
+        conn = None
+        _local.conn = None
     if conn is None:
-        conn = _new_conn()
-        _local.conn = conn
         global _inited
-        if not _inited:
-            with _lock:
-                if not _inited:
+        with _lock:
+            conn = _new_conn()
+            _local.conn = conn
+            _local.gen = _gen
+            if not _inited:
+                try:
                     _init_schema(conn)
-                    _migrate(conn)
                     _inited = True
+                except Exception:
+                    try:
+                        conn.close()
+                    except Exception:
+                        pass
+                    _local.conn = None
+                    raise
     return conn
 
 
@@ -64,12 +82,28 @@ def _migrate_constraints(conn: sqlite3.Connection) -> None:
 
 
 def close_conn() -> None:
-    global _conn
-    if _conn is not None:
+    """关掉本进程打开的数据库连接（2.1.23 修：原来引用不存在的全局 `_conn`，退出必抛 NameError）。
+
+    切换数据目录（设置页搬家）或正常退出都会走到这里：
+    - 所有线程开过的连接一起关，别的线程下次 get_conn() 发现代数变了会自动重开；
+    - `_inited` 复位，重开后会在新库上重新跑建表/迁移（幂等）。
+    """
+    global _gen, _inited
+    with _lock:
+        _gen += 1
+        _inited = False
+        conns = list(_all_conns)
+        _all_conns.clear()
+    for c in conns:
         try:
-            _conn.close()
-        finally:
-            _conn = None
+            c.close()
+        except Exception:
+            pass
+    try:
+        _local.conn = None
+        _local.gen = -1
+    except Exception:
+        pass
 
 
 # ---------------------------------------------------------------------------
@@ -655,6 +689,13 @@ def _migrate(conn: sqlite3.Connection) -> None:
         exists = conn.execute(f"PRAGMA table_info({table})").fetchall()
         if not any(r[1] == col_name for r in exists):
             conn.execute(f"ALTER TABLE {table} ADD COLUMN {col}")
+    # 记忆/情绪 3.0 增量表与列（幂等；老库第一次升级时归一 episodes.confidence）
+    try:
+        from .memory.schema_v3 import ensure_schema as _ensure_v3_schema
+        _ensure_v3_schema(conn)
+    except Exception as _exc:  # 留痕；schema 升级失败不能静默
+        _log_exc('db.migrate_v3', _exc)
+        raise
     conn.commit()
 
 

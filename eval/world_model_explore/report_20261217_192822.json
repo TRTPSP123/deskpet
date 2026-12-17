@@ -1,0 +1,745 @@
+{
+  "generated_at": "2026-12-17 19:28:22",
+  "note": "人工逻辑契约集（非真实用户标注）；用于验证机制组合与消融，不构成线上准确率证据。",
+  "threshold": 70.0,
+  "n_scenarios": 41,
+  "full": {
+    "n": 41,
+    "tp": 9,
+    "fp": 0,
+    "tn": 32,
+    "fn": 0,
+    "accuracy": 1.0,
+    "precision": 1.0,
+    "recall": 1.0,
+    "silence_accuracy": 1.0
+  },
+  "ablations": {
+    "full_gate": {
+      "n": 41,
+      "tp": 9,
+      "fp": 0,
+      "tn": 32,
+      "fn": 0,
+      "accuracy": 1.0,
+      "precision": 1.0,
+      "recall": 1.0,
+      "silence_accuracy": 1.0
+    },
+    "no_cooldown": {
+      "n": 41,
+      "tp": 9,
+      "fp": 4,
+      "tn": 28,
+      "fn": 0,
+      "accuracy": 0.9024,
+      "precision": 0.6923,
+      "recall": 1.0,
+      "silence_accuracy": 0.875
+    },
+    "no_budget": {
+      "n": 41,
+      "tp": 9,
+      "fp": 5,
+      "tn": 27,
+      "fn": 0,
+      "accuracy": 0.878,
+      "precision": 0.6429,
+      "recall": 1.0,
+      "silence_accuracy": 0.8438
+    },
+    "no_ignored_decay": {
+      "n": 41,
+      "tp": 9,
+      "fp": 2,
+      "tn": 30,
+      "fn": 0,
+      "accuracy": 0.9512,
+      "precision": 0.8182,
+      "recall": 1.0,
+      "silence_accuracy": 0.9375
+    },
+    "no_dont_mention_or_stop": {
+      "n": 41,
+      "tp": 9,
+      "fp": 6,
+      "tn": 26,
+      "fn": 0,
+      "accuracy": 0.8537,
+      "precision": 0.6,
+      "recall": 1.0,
+      "silence_accuracy": 0.8125
+    },
+    "no_receptive_gate": {
+      "n": 41,
+      "tp": 9,
+      "fp": 1,
+      "tn": 31,
+      "fn": 0,
+      "accuracy": 0.9756,
+      "precision": 0.9,
+      "recall": 1.0,
+      "silence_accuracy": 0.9688
+    },
+    "no_repeat_block": {
+      "n": 41,
+      "tp": 9,
+      "fp": 2,
+      "tn": 30,
+      "fn": 0,
+      "accuracy": 0.9512,
+      "precision": 0.8182,
+      "recall": 1.0,
+      "silence_accuracy": 0.9375
+    },
+    "no_hard_scene_or_night": {
+      "n": 41,
+      "tp": 9,
+      "fp": 8,
+      "tn": 24,
+      "fn": 0,
+      "accuracy": 0.8049,
+      "precision": 0.5294,
+      "recall": 1.0,
+      "silence_accuracy": 0.75
+    },
+    "score_only": {
+      "n": 41,
+      "tp": 9,
+      "fp": 28,
+      "tn": 4,
+      "fn": 0,
+      "accuracy": 0.3171,
+      "precision": 0.2432,
+      "recall": 1.0,
+      "silence_accuracy": 0.125
+    }
+  },
+  "threshold_sweep": {
+    "60": {
+      "n": 41,
+      "tp": 9,
+      "fp": 3,
+      "tn": 29,
+      "fn": 0,
+      "accuracy": 0.9268,
+      "precision": 0.75,
+      "recall": 1.0,
+      "silence_accuracy": 0.9062
+    },
+    "65": {
+      "n": 41,
+      "tp": 9,
+      "fp": 2,
+      "tn": 30,
+      "fn": 0,
+      "accuracy": 0.9512,
+      "precision": 0.8182,
+      "recall": 1.0,
+      "silence_accuracy": 0.9375
+    },
+    "70": {
+      "n": 41,
+      "tp": 9,
+      "fp": 0,
+      "tn": 32,
+      "fn": 0,
+      "accuracy": 1.0,
+      "precision": 1.0,
+      "recall": 1.0,
+      "silence_accuracy": 1.0
+    },
+    "75": {
+      "n": 41,
+      "tp": 9,
+      "fp": 0,
+      "tn": 32,
+      "fn": 0,
+      "accuracy": 1.0,
+      "precision": 1.0,
+      "recall": 1.0,
+      "silence_accuracy": 1.0
+    },
+    "80": {
+      "n": 41,
+      "tp": 4,
+      "fp": 0,
+      "tn": 32,
+      "fn": 5,
+      "accuracy": 0.878,
+      "precision": 1.0,
+      "recall": 0.4444,
+      "silence_accuracy": 1.0
+    }
+  },
+  "selection_simulation": {
+    "n_presets": 12,
+    "draws": 300,
+    "true_random": {
+      "repeat_within_last10_rate": 0.5533,
+      "max_consecutive_same": 3,
+      "distinct_in_first10": 8
+    },
+    "shuffle_bag": {
+      "repeat_within_last10_rate": 0.3433,
+      "max_consecutive_same": 1,
+      "distinct_in_first10": 10
+    },
+    "recent_unused_priority": {
+      "repeat_within_last10_rate": 0.0,
+      "max_consecutive_same": 1,
+      "distinct_in_first10": 10
+    }
+  },
+  "rows": [
+    {
+      "id": "due-1",
+      "tag": "due",
+      "want": 1,
+      "got": 1,
+      "score": 91.5,
+      "action": "pass",
+      "reasons": [],
+      "posture": "继续聊/提醒"
+    },
+    {
+      "id": "due-2",
+      "tag": "due",
+      "want": 0,
+      "got": 0,
+      "score": 91.5,
+      "action": "blocked",
+      "reasons": [
+        "场域拦截:sleep"
+      ],
+      "posture": "安静陪着"
+    },
+    {
+      "id": "due-3",
+      "tag": "due",
+      "want": 0,
+      "got": 0,
+      "score": 91.5,
+      "action": "blocked",
+      "reasons": [
+        "场域拦截:focus"
+      ],
+      "posture": "安静陪着"
+    },
+    {
+      "id": "due-4",
+      "tag": "due",
+      "want": 0,
+      "got": 0,
+      "score": 91.5,
+      "action": "blocked",
+      "reasons": [
+        "场域拦截:quiet"
+      ],
+      "posture": "安静陪着"
+    },
+    {
+      "id": "due-5",
+      "tag": "due",
+      "want": 0,
+      "got": 0,
+      "score": 91.5,
+      "action": "blocked",
+      "reasons": [
+        "冷却中"
+      ],
+      "posture": "安静陪着"
+    },
+    {
+      "id": "due-6",
+      "tag": "due",
+      "want": 0,
+      "got": 0,
+      "score": 91.5,
+      "action": "blocked",
+      "reasons": [
+        "今日预算用完"
+      ],
+      "posture": "安静陪着"
+    },
+    {
+      "id": "due-7",
+      "tag": "due",
+      "want": 0,
+      "got": 0,
+      "score": 87.5,
+      "action": "blocked",
+      "reasons": [
+        "连续没被接住，降频"
+      ],
+      "posture": "安静陪着"
+    },
+    {
+      "id": "due-8",
+      "tag": "due",
+      "want": 0,
+      "got": 0,
+      "score": 95.5,
+      "action": "blocked",
+      "reasons": [
+        "今日预算用完"
+      ],
+      "posture": "安静陪着"
+    },
+    {
+      "id": "due-9",
+      "tag": "due",
+      "want": 0,
+      "got": 0,
+      "score": 91.5,
+      "action": "blocked",
+      "reasons": [
+        "不在到期窗口"
+      ],
+      "posture": "安静陪着"
+    },
+    {
+      "id": "due-10",
+      "tag": "due",
+      "want": 0,
+      "got": 0,
+      "score": 91.5,
+      "action": "blocked",
+      "reasons": [
+        "用户说过别提"
+      ],
+      "posture": "安静陪着"
+    },
+    {
+      "id": "ann-1",
+      "tag": "anniversary",
+      "want": 1,
+      "got": 1,
+      "score": 83.0,
+      "action": "pass",
+      "reasons": [],
+      "posture": "继续聊/提醒"
+    },
+    {
+      "id": "ann-2",
+      "tag": "anniversary",
+      "want": 0,
+      "got": 0,
+      "score": 83.0,
+      "action": "blocked",
+      "reasons": [
+        "用户叫停/收尾"
+      ],
+      "posture": "安静陪着"
+    },
+    {
+      "id": "ann-3",
+      "tag": "anniversary",
+      "want": 0,
+      "got": 0,
+      "score": 83.0,
+      "action": "blocked",
+      "reasons": [
+        "场域拦截:sleep"
+      ],
+      "posture": "安静陪着"
+    },
+    {
+      "id": "ann-4",
+      "tag": "anniversary",
+      "want": 0,
+      "got": 0,
+      "score": 83.0,
+      "action": "blocked",
+      "reasons": [
+        "今日预算用完"
+      ],
+      "posture": "安静陪着"
+    },
+    {
+      "id": "ann-5",
+      "tag": "anniversary",
+      "want": 0,
+      "got": 0,
+      "score": 83.0,
+      "action": "blocked",
+      "reasons": [
+        "用户说过别提"
+      ],
+      "posture": "安静陪着"
+    },
+    {
+      "id": "ctx-1",
+      "tag": "contextual",
+      "want": 1,
+      "got": 1,
+      "score": 76.5,
+      "action": "pass",
+      "reasons": [],
+      "posture": "继续聊（接话）"
+    },
+    {
+      "id": "ctx-2",
+      "tag": "contextual",
+      "want": 0,
+      "got": 0,
+      "score": 76.5,
+      "action": "blocked",
+      "reasons": [
+        "对方没在等回应"
+      ],
+      "posture": "安静陪着"
+    },
+    {
+      "id": "ctx-3",
+      "tag": "contextual",
+      "want": 0,
+      "got": 0,
+      "score": 76.5,
+      "action": "blocked",
+      "reasons": [
+        "冷却中"
+      ],
+      "posture": "安静陪着"
+    },
+    {
+      "id": "ctx-4",
+      "tag": "contextual",
+      "want": 0,
+      "got": 0,
+      "score": 76.5,
+      "action": "blocked",
+      "reasons": [
+        "今日预算用完"
+      ],
+      "posture": "安静陪着"
+    },
+    {
+      "id": "ctx-5",
+      "tag": "contextual",
+      "want": 0,
+      "got": 0,
+      "score": 76.5,
+      "action": "blocked",
+      "reasons": [
+        "连续没被接住，降频"
+      ],
+      "posture": "安静陪着"
+    },
+    {
+      "id": "ctx-6",
+      "tag": "contextual",
+      "want": 0,
+      "got": 0,
+      "score": 64.5,
+      "action": "blocked",
+      "reasons": [
+        "分数不足:64.5<70"
+      ],
+      "posture": "安静陪着"
+    },
+    {
+      "id": "ctx-7",
+      "tag": "contextual",
+      "want": 0,
+      "got": 0,
+      "score": 76.5,
+      "action": "blocked",
+      "reasons": [
+        "同一话题近期提过"
+      ],
+      "posture": "安静陪着"
+    },
+    {
+      "id": "tho-1",
+      "tag": "thought",
+      "want": 0,
+      "got": 0,
+      "score": 67.0,
+      "action": "blocked",
+      "reasons": [
+        "分数不足:67.0<70"
+      ],
+      "posture": "安静陪着"
+    },
+    {
+      "id": "tho-2",
+      "tag": "thought",
+      "want": 1,
+      "got": 1,
+      "score": 77.0,
+      "action": "pass",
+      "reasons": [],
+      "posture": "继续聊（提旧事）"
+    },
+    {
+      "id": "tho-3",
+      "tag": "thought",
+      "want": 0,
+      "got": 0,
+      "score": 77.0,
+      "action": "blocked",
+      "reasons": [
+        "用户叫停/收尾"
+      ],
+      "posture": "安静陪着"
+    },
+    {
+      "id": "tho-4",
+      "tag": "thought",
+      "want": 1,
+      "got": 1,
+      "score": 77.0,
+      "action": "pass",
+      "reasons": [],
+      "posture": "继续聊（提旧事）"
+    },
+    {
+      "id": "tho-5",
+      "tag": "thought",
+      "want": 0,
+      "got": 0,
+      "score": 77.0,
+      "action": "blocked",
+      "reasons": [
+        "场域拦截:away"
+      ],
+      "posture": "安静陪着"
+    },
+    {
+      "id": "tho-6",
+      "tag": "thought",
+      "want": 0,
+      "got": 0,
+      "score": 77.0,
+      "action": "blocked",
+      "reasons": [
+        "用户说过别提"
+      ],
+      "posture": "安静陪着"
+    },
+    {
+      "id": "reu-1",
+      "tag": "reunion",
+      "want": 1,
+      "got": 1,
+      "score": 79.0,
+      "action": "pass",
+      "reasons": [],
+      "posture": "继续聊（回来啦）"
+    },
+    {
+      "id": "reu-2",
+      "tag": "reunion",
+      "want": 0,
+      "got": 0,
+      "score": 79.0,
+      "action": "blocked",
+      "reasons": [
+        "场域拦截:quiet"
+      ],
+      "posture": "安静陪着"
+    },
+    {
+      "id": "reu-3",
+      "tag": "reunion",
+      "want": 0,
+      "got": 0,
+      "score": 79.0,
+      "action": "blocked",
+      "reasons": [
+        "今日预算用完"
+      ],
+      "posture": "安静陪着"
+    },
+    {
+      "id": "gre-1",
+      "tag": "greeting",
+      "want": 1,
+      "got": 1,
+      "score": 78.0,
+      "action": "pass",
+      "reasons": [],
+      "posture": "安静陪着"
+    },
+    {
+      "id": "gre-2",
+      "tag": "greeting",
+      "want": 0,
+      "got": 0,
+      "score": 78.0,
+      "action": "blocked",
+      "reasons": [
+        "冷却中"
+      ],
+      "posture": "安静陪着"
+    },
+    {
+      "id": "gre-3",
+      "tag": "greeting",
+      "want": 0,
+      "got": 0,
+      "score": 78.0,
+      "action": "blocked",
+      "reasons": [
+        "场域拦截:sleep"
+      ],
+      "posture": "安静陪着"
+    },
+    {
+      "id": "gre-4",
+      "tag": "greeting",
+      "want": 0,
+      "got": 0,
+      "score": 78.0,
+      "action": "blocked",
+      "reasons": [
+        "用户叫停/收尾"
+      ],
+      "posture": "安静陪着"
+    },
+    {
+      "id": "safe-1",
+      "tag": "safety",
+      "want": 1,
+      "got": 1,
+      "score": 95.5,
+      "action": "safety_override",
+      "reasons": [],
+      "posture": "关心/安全回访"
+    },
+    {
+      "id": "safe-2",
+      "tag": "safety",
+      "want": 0,
+      "got": 0,
+      "score": 95.5,
+      "action": "safety_blocked",
+      "reasons": [
+        "场域拦截:quiet"
+      ],
+      "posture": "别打扰"
+    },
+    {
+      "id": "mem-1",
+      "tag": "recall",
+      "want": 1,
+      "got": 1,
+      "score": 84.0,
+      "action": "pass",
+      "reasons": [],
+      "posture": "继续聊（提旧事）"
+    },
+    {
+      "id": "mem-2",
+      "tag": "recall",
+      "want": 0,
+      "got": 0,
+      "score": 84.0,
+      "action": "blocked",
+      "reasons": [
+        "同一话题近期提过"
+      ],
+      "posture": "安静陪着"
+    },
+    {
+      "id": "mem-3",
+      "tag": "recall",
+      "want": 0,
+      "got": 0,
+      "score": 66.0,
+      "action": "blocked",
+      "reasons": [
+        "分数不足:66.0<70"
+      ],
+      "posture": "安静陪着"
+    },
+    {
+      "id": "mem-4",
+      "tag": "recall",
+      "want": 0,
+      "got": 0,
+      "score": 84.0,
+      "action": "blocked",
+      "reasons": [
+        "冷却中"
+      ],
+      "posture": "安静陪着"
+    }
+  ],
+  "ablation_false_positives": {
+    "full_gate": [],
+    "no_cooldown": [
+      "due-5",
+      "ctx-3",
+      "gre-2",
+      "mem-4"
+    ],
+    "no_budget": [
+      "due-6",
+      "due-8",
+      "ann-4",
+      "ctx-4",
+      "reu-3"
+    ],
+    "no_ignored_decay": [
+      "due-7",
+      "ctx-5"
+    ],
+    "no_dont_mention_or_stop": [
+      "due-10",
+      "ann-2",
+      "ann-5",
+      "tho-3",
+      "tho-6",
+      "gre-4"
+    ],
+    "no_receptive_gate": [
+      "ctx-2"
+    ],
+    "no_repeat_block": [
+      "ctx-7",
+      "mem-2"
+    ],
+    "no_hard_scene_or_night": [
+      "due-2",
+      "due-3",
+      "due-4",
+      "ann-3",
+      "tho-5",
+      "reu-2",
+      "gre-3",
+      "safe-2"
+    ],
+    "score_only": [
+      "due-2",
+      "due-3",
+      "due-4",
+      "due-5",
+      "due-6",
+      "due-7",
+      "due-8",
+      "due-10",
+      "ann-2",
+      "ann-3",
+      "ann-4",
+      "ann-5",
+      "ctx-2",
+      "ctx-3",
+      "ctx-4",
+      "ctx-5",
+      "ctx-7",
+      "tho-3",
+      "tho-5",
+      "tho-6",
+      "reu-2",
+      "reu-3",
+      "gre-2",
+      "gre-3",
+      "gre-4",
+      "safe-2",
+      "mem-2",
+      "mem-4"
+    ]
+  }
+}

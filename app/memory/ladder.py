@@ -98,14 +98,49 @@ def is_life_event(e: dict) -> bool:
 
 
 def weight(e: dict, now: int | None = None) -> float:
-    """权重 = 显著度 × 时间衰减 × 复述加成 + 未闭合加成。"""
+    """权重 = 显著度 × 时间衰减 × 复述加成 × 置信度 + 状态加成（3.0 公式）。
+
+    - 用户 Pin / 禁区永不衰减；边界锁 1.0
+    - pending 衰减慢 +0.15；promise 到期前不衰减 +0.20，逾期逐日升（封顶 +0.5）
+    - scar 180 天半衰期 +0.20；archived 不参与检索
+    - 旧代码读不存在的 `mentions` 列，3.0 统一读 `hits`（兼容旧字典）
+    """
     now = now or _now_ms()
+    state = str(e.get("state") or "normal")
+    if state == "archived":
+        return 0.0
+    if state == "boundary" or int(e.get("pinned_by_user") or 0):
+        return 1.0
+
     d = _days(e.get("when_time"), now)
-    base = float(e.get("salience") or 0.5) * decay(d, is_life_event(e), params()["half_life_days"])
-    repeats = int(e.get("mentions") or 0)
-    base *= 1.0 + 0.15 * min(repeats, 5)
-    if e.get("unfinished"):
+    p = params()
+    half_life = float(p["half_life_days"])
+    state_boost = 0.0
+    due_at = e.get("due_at")
+    if state == "pending":
+        half_life = 90.0
+        state_boost = 0.15
+    elif state == "promise":
+        if due_at and now < int(due_at):
+            half_life = float("inf")
+            state_boost = 0.20
+        elif due_at:
+            overdue_days = max(0.0, (now - int(due_at)) / 86400_000)
+            state_boost = min(0.5, 0.20 + 0.10 * overdue_days)
+        else:
+            half_life = float("inf")
+            state_boost = 0.20
+    elif state == "scar":
+        half_life = 180.0
+        state_boost = 0.20
+
+    decay_factor = 1.0 if is_life_event(e) or half_life == float("inf") else 0.5 ** (d / half_life)
+    conf = max(0.5, min(1.0, float(e.get("confidence") if e.get("confidence") is not None else 0.5)))
+    hits = int(e.get("hits") if e.get("hits") is not None else (e.get("mentions") or 0))
+    base = float(e.get("salience") or 0.5) * decay_factor * (1.0 + 0.15 * min(max(hits, 0), 5)) * conf
+    if e.get("unfinished") and state == "normal":
         base += 0.15
+    base += state_boost
     return round(base, 4)
 
 
@@ -168,7 +203,7 @@ def _load(session_id: str | None, limit: int, now: int, days: int | None,
     这里优先走 FTS，索引不可用才退回 LIKE。
     """
     conn = db.get_conn()
-    where = ["status='active'"]
+    where = ["status='active'", "COALESCE(state,'normal')!='archived'"]
     args: list[Any] = []
     if session_id:
         where.append("session_id=?")
@@ -184,8 +219,10 @@ def _load(session_id: str | None, limit: int, now: int, days: int | None,
         else:
             where.append("what LIKE ?")
             args.append(f"%{like}%")
-    sql = ("SELECT rowid AS _rid, id, who, what, tag, when_time, salience, zone, unfinished, "
-           "source_ids, extraction_strength, facets FROM episodes WHERE " + " AND ".join(where))
+    _cols = ("id, who, what, tag, when_time, salience, zone, unfinished, source_ids, "
+             "extraction_strength, facets, confidence, state, hits, source_kind, principal, "
+             "pinned_by_user, emotion, emotion_intensity, valence, arousal")
+    sql = (f"SELECT rowid AS _rid, {_cols} FROM episodes WHERE " + " AND ".join(where))
     sql += (" ORDER BY salience DESC, when_time DESC LIMIT ?" if like
             else " ORDER BY when_time IS NULL, when_time DESC, salience DESC LIMIT ?")
     args.append(limit)
@@ -195,9 +232,9 @@ def _load(session_id: str | None, limit: int, now: int, days: int | None,
         # FTS 挂了（索引损坏/尚未回填）就退回原来的 LIKE，别让补漏整个失败
         if not like:
             raise
-        like_sql = ("SELECT rowid AS _rid, id, who, what, tag, when_time, salience, zone, unfinished, "
-                    "source_ids, extraction_strength, facets FROM episodes "
-                    "WHERE status='active'" + (" AND session_id=?" if session_id else "")
+        like_sql = (f"SELECT rowid AS _rid, {_cols} FROM episodes "
+                    "WHERE status='active' AND COALESCE(state,'normal')!='archived'"
+                    + (" AND session_id=?" if session_id else "")
                     + (" AND (when_time IS NULL OR when_time>=?)" if days else "")
                     + " AND what LIKE ? ORDER BY salience DESC, when_time DESC LIMIT ?")
         like_args: list[Any] = []
@@ -361,8 +398,10 @@ def search(session_id: str, query: str, depth: str = "shallow",
             if not others and len(_qc) >= 2:
                 rows = db.get_conn().execute(
                     "SELECT rowid AS _rid, id, who, what, tag, when_time, salience, zone, "
-                    "unfinished, source_ids, extraction_strength, facets FROM episodes "
-                    "WHERE status='active' ORDER BY salience DESC LIMIT 400"
+                    "unfinished, source_ids, extraction_strength, facets, confidence, state, hits, "
+                    "source_kind, principal, pinned_by_user, emotion, emotion_intensity, valence, arousal "
+                    "FROM episodes WHERE status='active' AND COALESCE(state,'normal')!='archived' "
+                    "ORDER BY salience DESC LIMIT 400"
                 ).fetchall()
                 pool = [dict(r) for r in rows
                         if r["id"] not in have and _cshare(dict(r)) >= 2]

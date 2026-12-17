@@ -1,0 +1,166 @@
+{
+  "ready": {
+    "playing": "calm",
+    "oneshot": false,
+    "busy": false,
+    "pending": null,
+    "roam": false,
+    "roamEnding": false,
+    "roamStep": 0,
+    "animCount": 4,
+    "firstAnim": "petball_t_bounce_v0"
+  },
+  "checks": {
+    "state_action_not_cut": {
+      "ok": true,
+      "start": {
+        "st": {
+          "playing": "happy",
+          "oneshot": false,
+          "busy": true,
+          "pending": null,
+          "roam": false,
+          "roamEnding": false,
+          "roamStep": 0,
+          "animCount": 4,
+          "firstAnim": "petball_t_bounce_v0"
+        },
+        "src": "http://127.0.0.1:8612/petpacks/pack_5346296f/animations/petball_t_bounce_v0.webm",
+        "t": 0.2414,
+        "dur": 3,
+        "loop": false,
+        "ended": false
+      },
+      "after_force": {
+        "st": {
+          "playing": "happy",
+          "oneshot": false,
+          "busy": true,
+          "pending": "idle",
+          "roam": false,
+          "roamEnding": false,
+          "roamStep": 0,
+          "animCount": 4,
+          "firstAnim": "petball_t_bounce_v0"
+        },
+        "src": "http://127.0.0.1:8612/petpacks/pack_5346296f/animations/petball_t_bounce_v0.webm",
+        "t": 0.4228,
+        "dur": 3,
+        "loop": false,
+        "ended": false
+      },
+      "playAction_while_busy_ret": false,
+      "after_end": {
+        "playing": "idle",
+        "oneshot": false,
+        "busy": false,
+        "pending": null,
+        "roam": false,
+        "roamEnding": false,
+        "roamStep": 0,
+        "animCount": 4,
+        "firstAnim": "petball_t_bounce_v0"
+      },
+      "video_after": {
+        "src": "http://127.0.0.1:8612/petpacks/pack_5346296f/animations/petball_t_idle_v0.webm",
+        "t": 0.0199,
+        "loop": true
+      }
+    },
+    "card_action_not_cut_then_pending": {
+      "ok": true,
+      "start": {
+        "st": {
+          "playing": "idle",
+          "oneshot": false,
+          "busy": true,
+          "pending": null,
+          "roam": false,
+          "roamEnding": false,
+          "roamStep": 0,
+          "animCount": 4,
+          "firstAnim": "petball_t_bounce_v0"
+        },
+        "src": "http://127.0.0.1:8612/petpacks/pack_5346296f/animations/petball_t_bounce_v0.webm",
+        "t": 0.2422,
+        "dur": 3
+      },
+      "after_force": {
+        "st": {
+          "playing": "idle",
+          "oneshot": false,
+          "busy": true,
+          "pending": "calm",
+          "roam": false,
+          "roamEnding": false,
+          "roamStep": 0,
+          "animCount": 4,
+          "firstAnim": "petball_t_bounce_v0"
+        },
+        "src": "http://127.0.0.1:8612/petpacks/pack_5346296f/animations/petball_t_bounce_v0.webm",
+        "t": 0.3937,
+        "dur": 3
+      },
+      "after_end": {
+        "playing": "calm",
+        "oneshot": false,
+        "busy": false,
+        "pending": null,
+        "roam": false,
+        "roamEnding": false,
+        "roamStep": 0,
+        "animCount": 4,
+        "firstAnim": "petball_t_bounce_v0"
+      }
+    },
+    "roam_soft_end_not_cut": {
+      "started": true,
+      "before": {
+        "st": {
+          "playing": "idle",
+          "oneshot": false,
+          "busy": false,
+          "pending": null,
+          "roam": true,
+          "roamEnding": false,
+          "roamStep": 1,
+          "animCount": 4,
+          "firstAnim": "petball_t_bounce_v0"
+        },
+        "src": "http://127.0.0.1:8612/petpacks/pack_5346296f/animations/petball_t_fear_v0.webm",
+        "t": 0.6771,
+        "loop": true
+      },
+      "after": {
+        "st": {
+          "playing": "idle",
+          "oneshot": false,
+          "busy": false,
+          "pending": null,
+          "roam": true,
+          "roamEnding": true,
+          "roamStep": 1,
+          "animCount": 4,
+          "firstAnim": "petball_t_bounce_v0"
+        },
+        "src": "http://127.0.0.1:8612/petpacks/pack_5346296f/animations/petball_t_fear_v0.webm",
+        "t": 0.7987,
+        "loop": true
+      },
+      "ended": {
+        "playing": "idle",
+        "oneshot": false,
+        "busy": false,
+        "pending": null,
+        "roam": false,
+        "roamEnding": true,
+        "roamStep": 1,
+        "animCount": 4,
+        "firstAnim": "petball_t_bounce_v0"
+      },
+      "ok": true
+    }
+  },
+  "passed": 3,
+  "total": 3
+}
