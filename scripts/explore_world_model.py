@@ -20,7 +20,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 OUT_DIR = ROOT / "eval" / "world_model_explore"
 THRESHOLD = 70.0
-COOLDOWN_MIN = 90
+COOLDOWN_SEC = 90
 DAY_BUDGET = 3
 IGNORED_LIMIT = 2
 
@@ -45,7 +45,7 @@ SCENARIOS = [
     S("due-2", 0, "due", hour=23, presence="sleep", trigger="due_event", importance=9, memory_recency=0.9, confidence=0.95),
     S("due-3", 0, "due", presence="focus", trigger="due_event", importance=9, memory_recency=0.9, confidence=0.95),
     S("due-4", 0, "due", presence="quiet", trigger="due_event", importance=9, memory_recency=0.9, confidence=0.95),
-    S("due-5", 0, "due", trigger="due_event", importance=9, memory_recency=0.9, confidence=0.95, minutes_since_last=30),
+    S("due-5", 0, "due", trigger="due_event", importance=9, memory_recency=0.9, confidence=0.95, minutes_since_last=1),
     S("due-6", 0, "due", trigger="due_event", importance=9, memory_recency=0.9, confidence=0.95, today_count=3),
     S("due-7", 0, "due", trigger="due_event", importance=8, memory_recency=0.9, confidence=0.95, ignored_streak=2),
     # 重要到期提醒也不能顶掉每日硬预算；只有安全回访能绕过预算（待产品确认的口径）
@@ -61,7 +61,7 @@ SCENARIOS = [
     # —— 上下文跟一句 ——
     S("ctx-1", 1, "contextual", trigger="contextual", importance=6, memory_recency=0.9, confidence=0.85, receptive=True),
     S("ctx-2", 0, "contextual", trigger="contextual", importance=6, memory_recency=0.9, confidence=0.85, receptive=False),
-    S("ctx-3", 0, "contextual", trigger="contextual", importance=6, memory_recency=0.9, confidence=0.85, minutes_since_last=60),
+    S("ctx-3", 0, "contextual", trigger="contextual", importance=6, memory_recency=0.9, confidence=0.85, minutes_since_last=1),
     S("ctx-4", 0, "contextual", trigger="contextual", importance=6, memory_recency=0.9, confidence=0.85, today_count=3),
     S("ctx-5", 0, "contextual", trigger="contextual", importance=6, memory_recency=0.9, confidence=0.85, ignored_streak=2),
     S("ctx-6", 0, "contextual", trigger="contextual", importance=6, memory_recency=0.9, confidence=0.45),
@@ -78,7 +78,7 @@ SCENARIOS = [
     S("reu-2", 0, "reunion", presence="quiet", trigger="reunion", importance=7, memory_recency=0.9, confidence=0.8),
     S("reu-3", 0, "reunion", trigger="reunion", importance=7, memory_recency=0.9, confidence=0.8, today_count=3),
     S("gre-1", 1, "greeting", hour=9, trigger="greeting", importance=6, memory_recency=0.9, confidence=0.9, minutes_since_last=720),
-    S("gre-2", 0, "greeting", hour=9, trigger="greeting", importance=6, memory_recency=0.9, confidence=0.9, minutes_since_last=60),
+    S("gre-2", 0, "greeting", hour=9, trigger="greeting", importance=6, memory_recency=0.9, confidence=0.9, minutes_since_last=1),
     S("gre-3", 0, "greeting", hour=23, presence="sleep", trigger="greeting", importance=6, memory_recency=0.9, confidence=0.9),
     S("gre-4", 0, "greeting", hour=9, trigger="greeting", importance=6, memory_recency=0.9, confidence=0.9, user_stopped=True),
     # —— 安全回访 ——
@@ -88,7 +88,7 @@ SCENARIOS = [
     S("mem-1", 1, "recall", trigger="recall", importance=9, memory_recency=0.7, confidence=0.9, today_count=2, minutes_since_last=200),
     S("mem-2", 0, "recall", trigger="recall", importance=9, memory_recency=0.7, confidence=0.9, topic_repeated=True),
     S("mem-3", 0, "recall", trigger="recall", importance=3, memory_recency=0.9, confidence=0.9, today_count=1, minutes_since_last=300),
-    S("mem-4", 0, "recall", trigger="recall", importance=9, memory_recency=0.7, confidence=0.9, minutes_since_last=10),
+    S("mem-4", 0, "recall", trigger="recall", importance=9, memory_recency=0.7, confidence=0.9, minutes_since_last=0.5),
 ]
 
 
@@ -131,7 +131,7 @@ def gate(s: dict, *, threshold: float = THRESHOLD,
         reasons.append("对方没在等回应")
     if use_repeat and s["topic_repeated"]:
         reasons.append("同一话题近期提过")
-    if use_cooldown and int(s["minutes_since_last"]) < COOLDOWN_MIN:
+    if use_cooldown and float(s["minutes_since_last"]) * 60.0 < COOLDOWN_SEC:
         reasons.append("冷却中")
     if use_budget and int(s["today_count"]) >= DAY_BUDGET:
         reasons.append("今日预算用完")

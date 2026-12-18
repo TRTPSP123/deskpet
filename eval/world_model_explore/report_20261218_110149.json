@@ -1,0 +1,296 @@
+{
+  "ok": true,
+  "created_at": 1797562909215,
+  "source_db": "C:\\Users\\Zz\\AppData\\Roaming\\DeskPet\\data\\deskpet.db",
+  "method": "仅取含前端 client_id 的会话、按 UI 起点后连续 proactive 回合统计；行为代理，不是人工真值",
+  "data_quality": {
+    "total_proactive_messages_in_db": 504,
+    "ui_sessions_total": 24,
+    "ui_sessions_with_proactive": 17,
+    "proactive_in_ui_sessions_raw": 170,
+    "proactive_in_ui_episodes": 66,
+    "proactive_outside_ui_sessions": 334,
+    "note": "client_id IS NULL 的 394 个会话里混有批量测试/压测数据，不能直接当真实用户样本",
+    "current_proactive_settings": {
+      "proactive.continuous": "0",
+      "proactive.followup": "0",
+      "proactive.greeting": "0"
+    }
+  },
+  "ui_episodes": 47,
+  "episode_len_dist": {
+    "1": 39,
+    "2": 5,
+    "3": 1,
+    "6": 1,
+    "8": 1
+  },
+  "baseline_gate": {
+    "allow": 0,
+    "blocked": 47,
+    "allowed_replied_rate": null,
+    "blocked_replied_rate": 0.8298,
+    "reason_counts": {
+      "分数不足:69.5<70": 12,
+      "今日预算用完": 17,
+      "对方没在等回应": 1,
+      "冷却中": 16,
+      "分数不足:57.5<70": 1
+    },
+    "episode_replied_start_10m": 39,
+    "episode_replied_end_10m": 40,
+    "episode_reply_rate_start_10m": 0.8298
+  },
+  "threshold_sweep": {
+    "0": {
+      "allow": 13,
+      "allow_replied_rate": 0.6923,
+      "allowed_replies": 9,
+      "blocked": 34,
+      "blocked_replied_rate": 0.8824
+    },
+    "55": {
+      "allow": 13,
+      "allow_replied_rate": 0.6923,
+      "allowed_replies": 9,
+      "blocked": 34,
+      "blocked_replied_rate": 0.8824
+    },
+    "57.5": {
+      "allow": 13,
+      "allow_replied_rate": 0.6923,
+      "allowed_replies": 9,
+      "blocked": 34,
+      "blocked_replied_rate": 0.8824
+    },
+    "60": {
+      "allow": 12,
+      "allow_replied_rate": 0.6667,
+      "allowed_replies": 8,
+      "blocked": 35,
+      "blocked_replied_rate": 0.8857
+    },
+    "62": {
+      "allow": 12,
+      "allow_replied_rate": 0.6667,
+      "allowed_replies": 8,
+      "blocked": 35,
+      "blocked_replied_rate": 0.8857
+    },
+    "65": {
+      "allow": 12,
+      "allow_replied_rate": 0.6667,
+      "allowed_replies": 8,
+      "blocked": 35,
+      "blocked_replied_rate": 0.8857
+    },
+    "69.5": {
+      "allow": 12,
+      "allow_replied_rate": 0.6667,
+      "allowed_replies": 8,
+      "blocked": 35,
+      "blocked_replied_rate": 0.8857
+    },
+    "70": {
+      "allow": 0,
+      "allow_replied_rate": null,
+      "allowed_replies": 0,
+      "blocked": 47,
+      "blocked_replied_rate": 0.8298
+    },
+    "75": {
+      "allow": 0,
+      "allow_replied_rate": null,
+      "allowed_replies": 0,
+      "blocked": 47,
+      "blocked_replied_rate": 0.8298
+    }
+  },
+  "rule_toggle_tests": {
+    "hard_only(thr0)": {
+      "allow": 46,
+      "allowed_replies": 39,
+      "allow_replied_rate": 0.8478
+    },
+    "no_cooldown(thr70)": {
+      "allow": 0,
+      "allowed_replies": 0,
+      "allow_replied_rate": null
+    },
+    "no_budget(thr70)": {
+      "allow": 0,
+      "allowed_replies": 0,
+      "allow_replied_rate": null
+    },
+    "no_ignored(thr70)": {
+      "allow": 0,
+      "allowed_replies": 0,
+      "allow_replied_rate": null
+    },
+    "no_receptive(thr70)": {
+      "allow": 0,
+      "allowed_replies": 0,
+      "allow_replied_rate": null
+    },
+    "no_repeat(thr70)": {
+      "allow": 0,
+      "allowed_replies": 0,
+      "allow_replied_rate": null
+    }
+  },
+  "tag_stats": {
+    "fact": {
+      "episodes": 26,
+      "replied": 22,
+      "reply_rate": 0.8462,
+      "proactive_messages": 37
+    },
+    "new_topic": {
+      "episodes": 9,
+      "replied": 7,
+      "reply_rate": 0.7778,
+      "proactive_messages": 16
+    },
+    "nudge": {
+      "episodes": 12,
+      "replied": 10,
+      "reply_rate": 0.8333,
+      "proactive_messages": 13
+    }
+  },
+  "hour_buckets": {
+    "10-12": 6,
+    "13-18": 3,
+    "7-9": 22,
+    "19-23": 16
+  },
+  "code_hashes": {
+    "app/tasks/decision_gate.py": "477acb1897acbb29856f15db5f2186bdf3eac2cb38f602a87abc8b09729a9c11",
+    "scripts/explore_world_model_clean.py": "0934b415c9504445dfcf8f4adc4915603541eda7d63a0d9d0494442b7e2e2fff"
+  },
+  "sessions": [
+    {
+      "session_id": "bec956678e054decb714f9dede0a99ee",
+      "ui_user_msgs": 61,
+      "proactive_since_ui": 17
+    },
+    {
+      "session_id": "53a8f0db83234f3e975d6fd934fb41a1",
+      "ui_user_msgs": 141,
+      "proactive_since_ui": 13
+    },
+    {
+      "session_id": "388b35a496dd4585b49d0cf4b8102164",
+      "ui_user_msgs": 19,
+      "proactive_since_ui": 12
+    },
+    {
+      "session_id": "8c6979efe298433fa6d70236e96dbfd0",
+      "ui_user_msgs": 13,
+      "proactive_since_ui": 12
+    },
+    {
+      "session_id": "4f8f7998fe684b6f824e90ac4587e621",
+      "ui_user_msgs": 31,
+      "proactive_since_ui": 11
+    },
+    {
+      "session_id": "565b2fc3af6b478e8bf0c02c491ec379",
+      "ui_user_msgs": 80,
+      "proactive_since_ui": 10
+    },
+    {
+      "session_id": "775181a8fde442768178fcb60f387e34",
+      "ui_user_msgs": 27,
+      "proactive_since_ui": 9
+    },
+    {
+      "session_id": "5ec9546c33cf438897faa9aeefe0ffdb",
+      "ui_user_msgs": 17,
+      "proactive_since_ui": 8
+    },
+    {
+      "session_id": "85fcf5c50c734420aec61b22e9fa3f06",
+      "ui_user_msgs": 14,
+      "proactive_since_ui": 8
+    },
+    {
+      "session_id": "5bf312d55d6e4e7b894f9780aef3c854",
+      "ui_user_msgs": 11,
+      "proactive_since_ui": 7
+    },
+    {
+      "session_id": "a38c40cef0644992b95bfbab9d866358",
+      "ui_user_msgs": 5,
+      "proactive_since_ui": 7
+    },
+    {
+      "session_id": "f7df2dc3755f4e63ad4223ab46677bb3",
+      "ui_user_msgs": 11,
+      "proactive_since_ui": 6
+    },
+    {
+      "session_id": "c4a9a155749247f489e3acbccee73166",
+      "ui_user_msgs": 42,
+      "proactive_since_ui": 5
+    },
+    {
+      "session_id": "3a2c37c088ca477999eb454a949d803c",
+      "ui_user_msgs": 2,
+      "proactive_since_ui": 5
+    },
+    {
+      "session_id": "3eaa411bb7d148b495c31517fe671e4f",
+      "ui_user_msgs": 9,
+      "proactive_since_ui": 3
+    },
+    {
+      "session_id": "qq-d1d542f3c71045dfb4324058d335cee9",
+      "ui_user_msgs": 2,
+      "proactive_since_ui": 2
+    },
+    {
+      "session_id": "37c1aab01f684f4f99cb6d72d10f72c3",
+      "ui_user_msgs": 1,
+      "proactive_since_ui": 2
+    },
+    {
+      "session_id": "833c3fb6299244859015e4c3042b0442",
+      "ui_user_msgs": 19,
+      "proactive_since_ui": 0
+    },
+    {
+      "session_id": "1201a2515e3649a084bb24ace5f97fe7",
+      "ui_user_msgs": 14,
+      "proactive_since_ui": 0
+    },
+    {
+      "session_id": "254a67faac45455187fd67039c82286b",
+      "ui_user_msgs": 10,
+      "proactive_since_ui": 0
+    },
+    {
+      "session_id": "1a36eba89cc44298867424c02071a9e7",
+      "ui_user_msgs": 3,
+      "proactive_since_ui": 0
+    },
+    {
+      "session_id": "07566263c46e4189a20d63bf61a5d615",
+      "ui_user_msgs": 2,
+      "proactive_since_ui": 0
+    },
+    {
+      "session_id": "43e22d0826514e74a732ae163c8e15e7",
+      "ui_user_msgs": 1,
+      "proactive_since_ui": 0
+    },
+    {
+      "session_id": "cb177a4a64d8421798a7d368b1f090ec",
+      "ui_user_msgs": 1,
+      "proactive_since_ui": 0
+    }
+  ],
+  "episodes_path": "E:\\2026-11-16-19-34-31\\deskpet-server\\eval\\world_model_explore\\episodes_20261218_110149.jsonl",
+  "episodes_sha256": "be6e861be7a03b906b9d36d2fa8cfbd580d7cd217bbf1dcba4ecfe53001b6578",
+  "report_sha256": "ffef927f359113527bd94adaf1535c321fc3a3a7b8b1f7145353a2f5f8f8d402"
+}

@@ -8,6 +8,13 @@
 
 ## 未发布（Unreleased）
 
+### 2026-12-18 世界模型真实数据复核：冷却单位修正与干净子集基线（K244）
+- **Bug修复**：`app/tasks/decision_gate.py` 原写 `COOLDOWN_MIN=90`，却直接拿单位为分钟的 `minutes_since_last` 比较，实际实施的是 **90 分钟冷却**（文档/`proactive.py` 口径是 90 秒，差 60 倍）；改为 `COOLDOWN_SEC=90` 并按 `minutes_since_last*60.0 < 90` 比较。同步修正 `scripts/explore_world_model.py` 场景冷却口径；`scripts/test_world_model_v1.py` 把冷却用例改为 1 分钟并新增“30 分钟不再误判冷却中”检查项，**4/4 PASS**（`eval/world_model_v1/runs/run_20261218_110146/report.json`，SHA256 `1e10119edf162d57d0e1be75282469c6b2c1a4fbb74b2983e00140a94966f91e`）
+- **体验完善 / 世界模型探索**：新增 `scripts/explore_world_model_clean.py`，按前端 `client_id IS NOT NULL` 识别真实 UI 会话，按“连续 proactive 直到下一次 user”聚合回合；真实库 7268 条消息 / 504 条 proactive 中，394 个无 `client_id` 会话含批量测试/压测特征（其中 334 条 proactive），干净 UI 子集为 24 会话 / 17 个含主动会话 / 66 条 proactive / 47 回合。冷却修正后干净子集基线仍 `allow=0/47`：今日预算用完 17、冷却中 16、分数不足 `69.5<70` 12、对方没在等回应 1、分数不足 `57.5<70` 1；阈值 60/65/69.5 放行 12（8 条有用户消息，66.7%），0/55/57.5 放行 13（9 条，69.2%），70 全拦。新增 `scripts/explore_reply_proxy.py` 复核“10 分钟回复”代理：39/47 有下一条 user 消息，但其中 29 条与主动内容 2-gram 重叠为 0（含 0.3s/2.3s 回复），不能当真值
+- **文档**：新增 `eval/world_model_explore/analysis_20261218.md` 与 `F:\deepseek哈尼斯  桌宠开发\待完善\桌宠世界模型-真实数据复核与闸门修正探索-20261218.md`；在 `eval/world_model_shadow/analysis_20261218.md` 文末追加“数据修正 2026-12-18”，订正旧 500 条样本被 `client_id IS NULL` 测试/压测会话污染、`fact` 是 `context_tag` 默认值、旧“冷却中 285”实为 90 分钟单位 Bug、10 分钟回复代理高估接受率、旧 100 条标注 CSV 不建议继续用
+- **讨论决策**：不因 69.5 卡线直接给 `fact/new_topic/nudge` 补权重或下调阈值——`fact` 为旧默认标签、`nudge/new_topic` 缺人工真值；真实库 `affect_events`/`affect_state`/`relationship_ledger` 均为 0 行，6 维 `user_state` 在历史回放中几乎无信号；下一步以 47 个干净 UI 回合做人工 `should_speak/reply_is_to_proactive` 标注，并补线上影子采集与情绪/关系写入，再校准权重/阈值/冷却/预算
+- **打包发布**：本轮未改前端、未重打 `web.pak`、未打安装包，版本仍 2.1.23；`scripts/explore_world_model.py` 与 `explore_world_model_clean.py` 共用 `eval/world_model_explore/` 输出目录，以时间戳文件名区分（本轮最终报告 `report_20261218_110149.json` / `episodes_20261218_110149.jsonl`）
+
 ### 2026-12-18 收尾交付：2.1.23 定版安装 + 迷你窗镜像补丁 + 视频遗留补齐（K243）
 - **Bug修复**：`web/mini.html` 的 `showVid()` 在 `petVid.play()` 被后台标签页/自动播放策略拒绝时，原逻辑会执行 `packVideo = ""; showImg(packCover || builtinPath(curExpr));`，把当前形象包 idle 视频基线清空，导致迷你窗退回静态封面/头像；改为 catch 保留当前素材，新增 `resumeLiveVideo()` 在 focus / visibilitychange 时续播当前镜像视频。新增真实无头 Edge 双页面验收 `scripts/test_mini_mirror_ui.py`：同一 profile 打开 `shell.html?test=1` 与 `mini.html`，断言动作/状态镜像的 URL、`vidOn/imgOff/vidLoop` 一致，且迷你窗切前台后 `currentTime` 正常前进，**2/2 PASS**
 - **Bug修复**：2.1.23 覆盖安装 `D:\DeskPet` 后仍残留旧版 Electron 55 个语言包与 `debug.log`（现象实拍：首轮安装后 `locales=55, debuglog=True`）；`packaging/installer.iss` 的 `[InstallDelete]` 增加 `{app}\electron\locales`、`{app}\electron\app`、`{app}\electron\debug.log`，重编安装包并再次覆盖安装后复查 `locales=2, debuglog=False`

@@ -15,7 +15,9 @@ import time
 import uuid
 
 THRESHOLD = 70.0
-COOLDOWN_MIN = 90
+# 2026-12-18 修：这里原为 COOLDOWN_MIN = 90，但 features["minutes_since_last"] 的单位是「分钟」，
+# 直接比较等于 90 分钟冷却（与报告/设计口径的 90 秒差 60 倍）。改为显式秒，比较时乘 60。
+COOLDOWN_SEC = 90
 DAY_BUDGET = 3
 IGNORED_LIMIT = 2
 _ACTIVE_TRIGGERS = ("contextual", "contextual_followup", "nudge", "thought", "out_switch", "followup")
@@ -92,7 +94,7 @@ def evaluate(s: dict, *, threshold: float = THRESHOLD,
         reasons.append("对方没在等回应")
     if use_repeat and s.get("topic_repeated"):
         reasons.append("同一话题近期提过")
-    if use_cooldown and s.get("minutes_since_last") is not None and _num(s.get("minutes_since_last")) < COOLDOWN_MIN:
+    if use_cooldown and s.get("minutes_since_last") is not None and _num(s.get("minutes_since_last")) * 60.0 < COOLDOWN_SEC:
         reasons.append("冷却中")
     if use_budget and _int(s.get("today_count")) >= _int(day_budget, DAY_BUDGET):
         reasons.append("今日预算用完")

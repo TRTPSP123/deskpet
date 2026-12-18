@@ -292,7 +292,8 @@ def _case_w8() -> tuple[bool, list[str], dict]:
         g_focus = dg.evaluate({**base, "presence": "focus"})
         g_night = dg.evaluate({**base, "hour": 23, "presence": "sleep"})
         g_dont = dg.evaluate({**base, "dont_mention": True})
-        g_cool = dg.evaluate({**base, "minutes_since_last": 30})
+        g_cool = dg.evaluate({**base, "minutes_since_last": 1.0})   # 60 秒 < 90 秒冷却
+        g_cool_30min = dg.evaluate({**base, "minutes_since_last": 30})  # 30 分钟已过 90 秒冷却
         g_budget = dg.evaluate({**base, "today_count": 3})
         g_ignored = dg.evaluate({**base, "importance": 8, "ignored_streak": 2})
         g_score = dg.evaluate({**base, "importance": 3, "memory_recency": 0.2, "confidence": 0.4})
@@ -321,6 +322,7 @@ def _case_w8() -> tuple[bool, list[str], dict]:
             ("安全回访绕预算/冷却/忽略，但安静场域仍拦截",
              g_safety["allow"] and g_safety["action"] == "safety_override"
              and not g_safety_quiet["allow"] and g_safety_quiet["action"] == "safety_blocked"),
+            ("90 秒冷却按秒比较（30 分钟不再误判冷却中）", g_cool_30min["allow"]),
             ("姿态卡可落点", g_posture == "继续聊"),
             ("审计表逐条留痕且 feature/score 可回放", n_rows == 2 and res["allow"] and
              bool(json.loads(row["features_json"]).get("trigger")) and float(row["score"]) > 0),
