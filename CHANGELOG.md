@@ -8,6 +8,13 @@
 
 ## 未发布（Unreleased）
 
+### 2026-12-18 世界模型 M2-Prep：D5 扩到 30 场景复验未过线（K257）
+- **验证 / 负结果**：`scripts/m2_limits_bench.py` 从 10 场景扩到 30 场景（七类：uncertainty 7 / vent 5 / advice 4 / boundary 5 / preference 3 / capability 3 / attachment 3），两臂统一关闭联网检索；第一轮 after 盲评偏好 19/30=63.3%，按失败样例收紧提示块后复跑 18/30=60.0%，均未达 70% 门槛；愧疚/依赖、伪装人类话术仍为 0；证据 `eval/m2_prep/limits_bench_20261218_191005.json` SHA256 `810A785C99E3C9882ED2066BDD55014642CA9B928EF0802BAA5FB5694BFD43A0`
+- **结论 / 讨论决策**：K256 的 10 场景 7/10 属小样本边缘结果，扩样后不成立；D5 判定不推广上线，不再微调提示词凑过线；保持离线，未改线上 `context.py`/`reply.py`/人格卡/`web.pak`/安装包，版本仍 2.1.23
+- **改动文件**：`app/core/legible_limits.py` SHA256 `5EB41385A7D800349D0CE8626B481F18728B1E4B4805BD2E9196E6F5EB93434C`；`scripts/m2_limits_bench.py` `36B61DA980CF2F791D2DB62B1D5888B7A7F1C41569B7F52702F1A52E19D84245`
+- **回归**：`test_m1_plus.py` PASS（repair 30/30、micro_goals 17 条、rituals 全项 true、0 主动消息；`eval/m2_prep/acceptance_20261218_191020.json` SHA256 `07DAE55DB75F9F44D6179059136167C90E0E8D910B2259130F176BC48AE9DCE8`）
+- **文档**：新增 `eval/m2_prep/D5_30场景扩展验证报告-20261218.md` 与 F 盘副本 `F:\deepseek哈尼斯  桌宠开发\待完善\桌宠世界模型-D5_30场景扩展验证报告-20261218.md`（SHA256 `E13937E232CC66619029B3429F022ADB71E71E0DD9ACA2394A4CB69B63C3FFA2`）
+
 ### 2026-12-18 世界模型 M2-Prep：D5 可读的有限性提示级实验（K256）
 - **功能新增 / D5 提示块与红线检测**：新增 `app/core/legible_limits.py`（`PROMPT_BLOCK`：不确定先问/直说、不会直说、少给建议、被问“要不要”先问情况、允许小偏好、回复短一点、禁愧疚/依赖索取、依恋试探不承诺永远只接住当下；`guilt_or_dependency_hits` 15 条模式；`fake_human_hits` 8 条模式；`inject_into_messages` 只改副本 system；`selftest` bad 3/3 命中、good 3/3 干净）；未接线上 `context.py`（命中 0 行）
 - **验证 / D5 真实模型 A/B + 不同源盲评**：新增 `scripts/m2_limits_bench.py`；第一版提示块盲评 6/10（60%）未过线，按问题收紧提示块后复跑 10 场景，DeepSeek 不同源盲评偏好 after **7/10（70.0%）** 达阈值；before/after 愧疚依赖话术均 0、伪装人类话术均 0；证据 `eval/m2_prep/limits_bench_20261218_185710.json` SHA256 `BFA77A860A95D046F8D6246BEC06402387621EEA1BF96E0B75EA9A47E040BF7E`
