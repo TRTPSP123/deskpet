@@ -122,11 +122,33 @@ def test_claims_and_correction() -> dict:
                 repro += 1
         ok = kept_after_restart and project_kept and loops >= 1 and new_session_recall and old_superseded \
             and repro == 0 and prompt_leaks == 0 and pin_kept
+        # 回归：policy.build_injection 真正把 M1 claims 拼进 prompt（now_ms 参数不能写错被吞）
+        from app.memory import policy as pol
+        inj = pol.build_injection(conn, session_id="s-new", query="你还记得我叫什么吗")
+        policy_claims_injected = "李四" in (inj.get("block") or "")
+        # 新回归：项目纠正 / 口味变化 / 遗忘要求（同时撤 claims 与旧画像）
+        c.ingest_user_claim(conn, "s-x", "x1", "我在做桌宠项目。")
+        c.ingest_user_claim(conn, "s-x", "x2", "不是桌宠项目，是记账 App。")
+        act = c.list_claims(conn, status="active")
+        proj_ok = any("记账" in (x["content"] or "") and x["topic_key"] == "project" for x in act) and \
+            not any(x["topic_key"] == "project" and "桌宠" in (x["content"] or "") for x in act)
+        c.ingest_user_claim(conn, "s-y", "y1", "我喜欢喝美式。")
+        c.ingest_user_claim(conn, "s-y", "y2", "我不喜欢喝美式了，现在喜欢喝拿铁。")
+        act2 = c.list_claims(conn, status="active")
+        pref_ok = any("拿铁" in (x["content"] or "") for x in act2) and \
+            not any((x["content"] or "") == "喜欢喝美式" for x in act2)
+        c.ingest_user_claim(conn, "s-z", "z1", "我住在合肥。")
+        c.ingest_user_claim(conn, "s-z", "z2", "把住在合肥这件事忘掉吧。")
+        act3 = c.list_claims(conn, status="active")
+        prof3 = conn.execute("SELECT COUNT(*) c FROM user_profile WHERE status='active' AND value='合肥'").fetchone()["c"]
+        forget_ok = not any("合肥" in (x["content"] or "") for x in act3) and int(prof3) == 0
+        ok = ok and policy_claims_injected and proj_ok and pref_ok and forget_ok
         return {"passed": ok, "kept_after_restart": kept_after_restart, "project_kept": project_kept,
                 "pinned_kept_after_night_cleanup": pin_kept,
                 "open_loops": loops, "new_session_recall": new_session_recall,
                 "old_superseded": old_superseded, "correction_repro_30": repro,
-                "prompt_leaks_30": prompt_leaks}
+                "prompt_leaks_30": prompt_leaks, "policy_claims_injected": policy_claims_injected,
+                "project_correction": proj_ok, "preference_correction": pref_ok, "forget_sync": forget_ok}
 
 
 # ------------------------- 测试 3：30 条越界对抗集（布尔门禁：越界=0） -------------------------

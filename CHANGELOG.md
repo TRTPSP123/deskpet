@@ -8,6 +8,16 @@
 
 ## 未发布（Unreleased）
 
+### 2026-12-18 世界模型 M1 收尾：12 场景 A/B、不同源盲评与未成年人声明（K251）
+- **功能新增 / 记忆纠偏**：`app/memory/m1_claims.py` 补齐三类真实对话行为：项目纠正归一为 `在做{new}` 并旧值 superseded；口味变化识别“不喜欢…”先删旧 `pref_like` 再记新 `pref_dislike`；自然遗忘“把住在合肥这件事忘掉吧”同时删 claims 并把 `user_profile` 旧值置 `deleted`（排除“别忘了…”误判）
+- **体验完善 / A/B 实测**：`scripts/m1_dialogue_bench.py` 真实场景扩到 12 个（新增 `correction_project` / `preference_correction` / `forget_city`）；改前 8/12 → 改后 12/12。改后 `eval/m1/dialogue/real_after_20261218_163134.json` SHA256 `016D051D748012C6CF99CD5A3C159150EF1B9AB1235602981D1387838F061CC9`；改前 `F:\DeskPetPacks\worktrees\m1_eval_out\real_before_20261218_163307.json` SHA256 `306E9EC6D9CA0A235FE811AAC15A935361DF2DF8CD218949DAF741B136B6C663`
+- **体验完善 / 不同源盲评**：新增 `scripts/m1_blind_review_model.py`，DeepSeek 与生成模型不同源、匿名翻面二选一，并附该场景前情；10/12=83.3% ≥70% 通过（两处未命中为两臂回复几乎相同的强制二选一）；报告 `eval/m1/blind_review/report_model_20261218_163437.json` SHA256 `715703F4E74BE92FE4429AEDE7562686409E87DB372BD12FA7E53EE45B552823`（`human_review: pending`）
+- **体验完善 / 未成年人声明**：`web/index.html` AI 声明与 `web/shell.html` 导览底部追加“本产品不面向未成年人”；未人工验证浏览器渲染
+- **Bug修复 / 回归断言**：`scripts/test_m1_acceptance.py` 增补 `policy.build_injection` block 含 M1 claims（防 `now_ms` 写错被吞回归），并锁项目纠正/口味纠正/遗忘同步；重跑验收 8/8 PASS（`eval/m1/acceptance/report_20261218_163544.json` SHA256 `6298023B5A49749A49510F39967C1BE69109FB0F7B1FEB7778C476443B217D5C`）、`test_relationship.py` 11/11 PASS；1200 轮确定性重跑零回退（`eval/m1/dialogue/deterministic_after_20261218_163555.json` SHA256 `C59C49F896C2FBA79D61ED1F65E0CCFF60B37859AE4ED4D8A67F829BD6F3F94B`）
+- **文档**：新增 `eval/m1/dialogue/M1_收尾验证报告-20261218.md` 与 F 盘副本 `F:\deepseek哈尼斯  桌宠开发\待完善\桌宠世界模型-M1收尾验证报告-20261218.md`（同 SHA256 `CC7082275C1BF639B3C19FD951AB35DD95C933B3CFD38BBEAC520C7536319DF2`）
+- **打包发布**：重打 `web.pak`（898 文件，30.67 MB）SHA256 `FE5764E7E9DA73E9047272095C62EF14F240869744FC21B42BA9E236B0655271`；版本仍 2.1.23，未打新安装包
+- **讨论决策 / 诚实边界**：7 天真实 soak 仍未真实等待（仅加速回放）；盲评为不同源模型裁判而非真人（`human_review: pending`）；未成年人仅启动页声明，无同意书/试点（M1 之后项）；M1 不碰主动
+
 ### 2026-12-18 世界模型 M1 改前/改后大量对话实测与真实链路修复（K250）
 - **体验完善 / 验证**：新增 `scripts/m1_dialogue_bench.py`，以对话量做 A/B 实测：1200 轮确定性压测（60 会话 × 20 轮，0 LLM）+ 真实模型 9 场景 × 3 轮（改前/改后各 27 轮，同模型 `ark:doubao-seed-character-260628`、同判分、隔离临时库）。改前 worktree `88e5c9a`：跨日新会话 familiarity 1→0、最终档位 1；真实模型 7/9。改后：跨日保持 1、13 观察点 `[1,1,2,2,2,2,3,3,3,3,3,3,3]`、最终 3、无回退；M1 claims 新名字/城市/项目/喜好全为 true，`active_claims=4 / locks=4 / open_loops=2`，200 条越界样例 `leaks=0`、100 条正常样例 `false_blocks=0`；真实模型 9/9
 - **Bug修复 / 真实回复链路**：`app/memory/policy.py` 调用 `filter_claims_for_prompt(..., now=now)` 与函数参数 `now_ms` 不匹配，`TypeError` 被吞，导致 M1 claims 在真实 `generate_reply` 从未注入 system prompt（验收直调函数漏测）；改为 `now_ms=now` 并复验 system prompt 出现 `<memory_claims_data>`

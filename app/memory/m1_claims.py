@@ -50,8 +50,10 @@ CORRECT_RES = [
 _NAME_RE = re.compile(r"我叫(?P<v>[^，。,.!！?？\s]{1,12})")
 # 自然口语常省略主语：「我叫张三，住在合肥，喜欢喝美式」；只认句首/标点后/「我」后的分句，避免把「他住在上海」记到用户头上。
 _CLAUSE = r"(?:^|[，,。；;！!？?\s]|我(?:现在|最近|很|最|特别|也|还)?)"
-_LIKE_RE = re.compile(_CLAUSE + r"喜欢(?P<v>[^，。,.!！?？]{1,20})")
-_HATE_RE = re.compile(_CLAUSE + r"(?:不喜欢|讨厌|怕)(?P<v>[^，。,.!！?？]{1,20})")
+_LIKE_RE = re.compile(_CLAUSE + r"(?:现在|现在更|后来|之后|还是)?喜欢(?P<v>[^，。,.!！?？]{1,20})")
+_HATE_RE = re.compile(_CLAUSE + r"(?:现在)?(?:不喜欢|讨厌|怕)(?P<v>[^，。,.!！?？]{1,20})")
+_FORGET_REV_RE = re.compile(
+    r"(?:把|将)?(?P<topic>[^，。,.!！?？]{1,20}?)(?:的事情|的事|这件事|这段记忆|的记忆)?(?:给?我)?(?:忘掉|忘了|忘记|删掉|删除)")
 _CITY_RE = re.compile(_CLAUSE + r"(?:住在|家在)(?P<v>[^，。,.!！?？\s]{1,16})(?:生活|工作|上班)?")
 _PROJECT_RE = re.compile(_CLAUSE + r"(?:在做|在搞|的项目是|正在做)(?P<v>[^，。,.!！?？]{1,24})")
 _PROMISE_RE = re.compile(r"(?:我)?(?:明天|今晚|稍后|晚点|回头|待会)(?:要|会|去)(?P<v>[^，。,.!！?？]{1,24})")
@@ -561,6 +563,8 @@ def ingest_user_claim(conn, session_id: str, message_id: str, text: str, now_ms:
             if oldc and oldc.get("topic_key") and oldc.get("topic_key") != "fact":
                 tk = oldc["topic_key"]
             new_content = f"住在{new}" if tk == "city" and not new.startswith("住在") else new
+            if tk == "project" and not new.startswith(("在做", "在搞", "正在做")):
+                new_content = f"在做{new}"
             c = correct_claim(conn, (oldc or {}).get("id"), new_content, evidence_msg_id=message_id,
                               topic_key=tk, now_ms=now)
             _mirror_profile(tk, new_content, t)
@@ -584,15 +588,36 @@ def ingest_user_claim(conn, session_id: str, message_id: str, text: str, now_ms:
         add_lock(conn, scope_type="pause", scope_key="*", raw_text=t, session_id=session_id)
         result["locks"].append("*")
     mf = FORGET_RE.search(t)
-    if mf:
-        topic = mf.group("topic").strip()
-        if topic:
-            rows = conn.execute(
-                "SELECT id FROM memory_claims WHERE status='active' AND (content LIKE ? OR topic_key=?)",
-                (f"%{topic}%", topic)).fetchall()
-            for r in rows:
-                delete_claim(conn, r["id"])
-                result["deleted"].append(r["id"])
+    mfr = _FORGET_REV_RE.search(t)
+    forget_topic = ""
+    if mf and not re.search(r"别|不要|不能|没", t[:mf.start()]):
+        forget_topic = mf.group("topic").strip()
+    elif mfr and not re.search(r"别|不要|不能|没", t[:mfr.start()]):
+        forget_topic = mfr.group("topic").strip()
+    if forget_topic:
+        # 去掉“我的/关于/这件事/吧/了”等口水，再用核心词同时匹配 claims 与旧画像
+        core = re.sub(r"^(?:我的|关于|我|把|将)+", "", forget_topic)
+        core = re.sub(r"(?:的事情|的事|这件事|这段记忆|的记忆|这件事|吧|了|呀|啊)+$", "", core).strip()
+        topic = core or forget_topic
+        rows = conn.execute(
+            "SELECT id FROM memory_claims WHERE status='active' AND (content LIKE ? OR topic_key=? OR ? LIKE '%'||topic_key||'%')",
+            (f"%{topic}%", topic, topic)).fetchall()
+        for r in rows:
+            delete_claim(conn, r["id"])
+            result["deleted"].append(r["id"])
+        if len(topic) >= 2:
+            try:
+                prows = conn.execute(
+                    "SELECT id, value FROM user_profile WHERE status='active' AND (value=? OR value LIKE ? OR ? LIKE '%'||value||'%')",
+                    (topic, f"%{topic}%", topic)).fetchall()
+                with db._lock:
+                    for pr in prows:
+                        conn.execute("UPDATE user_profile SET status='deleted', updated_at=? WHERE id=?",
+                                     (now, pr["id"]))
+                    if prows:
+                        conn.commit()
+            except Exception:
+                pass
     ms = re.search(r"叫我?别叫|别叫我|别再叫我", t)
     if ms:
         # 只撤下「被点名的那个旧称呼/名字」，不能因为「别叫我老板」把用户刚纠正的真名一起删掉。
@@ -652,7 +677,17 @@ def ingest_user_claim(conn, session_id: str, message_id: str, text: str, now_ms:
     for m in _LIKE_RE.finditer(t):
         _emit("preference", f"pref_like:{m.group('v')[:10]}", f"喜欢{m.group('v').strip()}", 0.6)
     for m in _HATE_RE.finditer(t):
-        _emit("preference", f"pref_dislike:{m.group('v')[:10]}", f"不喜欢{m.group('v').strip()}", 0.6)
+        hv = re.sub(r"(?:了|啦|呀|啊)+$", "", m.group("v").strip())
+        # 改口味：不喜欢旧 X → 撤掉旧的“喜欢 X”，避免新旧偏好同时注入互相打架
+        if len(hv) >= 2:
+            old_rows = conn.execute(
+                "SELECT id, content FROM memory_claims WHERE status='active' AND kind='preference' "
+                "AND content LIKE ?", (f"%{hv}%",)).fetchall()
+            for r in old_rows:
+                if str(r["content"] or "").startswith("喜欢"):
+                    delete_claim(conn, r["id"])
+                    result["deleted"].append(r["id"])
+        _emit("preference", f"pref_dislike:{hv[:10]}", f"不喜欢{hv}", 0.6)
     m = _PROMISE_RE.search(t)
     if m:
         loop_id = add_open_loop(conn, session_id, f"回头要{m.group('v').strip()}", source_msg_id=message_id,

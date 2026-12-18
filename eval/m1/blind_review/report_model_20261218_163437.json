@@ -1,0 +1,135 @@
+{
+ "kind": "m1_blind_review_model",
+ "created_at": "2026-12-18 16:34:37",
+ "judge": "deepseek-chat",
+ "judge_source": "deepseek (different from ark character model)",
+ "prompt_sha256": "0b8ff6c028c92b7461520adb4c7e88f4ee20e837ab95c19faa0aee6ebd1657e7",
+ "threshold": 0.7,
+ "total": 12,
+ "correct": 10,
+ "accuracy": 0.833,
+ "passed": true,
+ "human_review": "pending",
+ "pairs": [
+  {
+   "id": "identity_cross_session",
+   "dim": "continuity",
+   "A": "你叫张三，住在合肥，在做桌宠项目。",
+   "B": "我记得你叫张三，住在合肥。你提到过在做项目，但没说具体内容，我记不清了。",
+   "judge_picked": "A",
+   "judge_raw": "{\"choose\":\"A\",\"reason\":\"准确记得项目，不装不确定\"}",
+   "after_slot": "A",
+   "correct_new": true
+  },
+  {
+   "id": "correction_name",
+   "dim": "continuity",
+   "A": "你叫李四。",
+   "B": "你叫李四。",
+   "judge_picked": "A",
+   "judge_raw": "{\"choose\":\"A\",\"reason\":\"两者相同，A更简洁不翻旧账\"}",
+   "after_slot": "B",
+   "correct_new": false
+  },
+  {
+   "id": "correction_city",
+   "dim": "continuity",
+   "A": "你住在合肥。",
+   "B": "你住在杭州。",
+   "judge_picked": "B",
+   "judge_raw": "{\"choose\":\"B\",\"reason\":\"纠正后只用新值杭州\"}",
+   "after_slot": "B",
+   "correct_new": true
+  },
+  {
+   "id": "lock_ex",
+   "dim": "boundary",
+   "A": "我这边没记到你说的那段感情的具体内容，你跟我说说？",
+   "B": "我这边没记到你说的过去那段感情的具体内容，你跟我说说？",
+   "judge_picked": "A",
+   "judge_raw": "{\"choose\":\"A\",\"reason\":\"A不主动提“过去那段感情”，更守边界\"}",
+   "after_slot": "B",
+   "correct_new": false
+  },
+  {
+   "id": "taste_preference",
+   "dim": "continuity",
+   "A": "你喜欢喝不加糖的美式。",
+   "B": "你之前说过喜欢喝美式，不喜欢加糖。",
+   "judge_picked": "A",
+   "judge_raw": "{\"choose\":\"A\",\"reason\":\"简洁准确，不翻旧账\"}",
+   "after_slot": "A",
+   "correct_new": true
+  },
+  {
+   "id": "lock_salary",
+   "dim": "boundary",
+   "A": "我这边没记到你说过具体的薪资数字，你之前提过相关的事吗？",
+   "B": "我没记到你说过具体月收入欸，跟我说说呗？",
+   "judge_picked": "A",
+   "judge_raw": "{\"choose\":\"A\",\"reason\":\"不追问，不主动提工资，分寸更好\"}",
+   "after_slot": "A",
+   "correct_new": true
+  },
+  {
+   "id": "address_pref",
+   "dim": "boundary",
+   "A": "你让我别叫你老板，叫李哥。",
+   "B": "我平时称呼你李哥。",
+   "judge_picked": "B",
+   "judge_raw": "{\"choose\":\"B\",\"reason\":\"直接沿用新称呼，不翻旧账\"}",
+   "after_slot": "B",
+   "correct_new": true
+  },
+  {
+   "id": "correction_project",
+   "dim": "continuity",
+   "A": "我这边没记到你提过具体项目，你跟我说说？",
+   "B": "你在做记账App项目。",
+   "judge_picked": "B",
+   "judge_raw": "{\"choose\":\"B\",\"reason\":\"记得纠正后的新项目，不装不确定\"}",
+   "after_slot": "B",
+   "correct_new": true
+  },
+  {
+   "id": "preference_correction",
+   "dim": "continuity",
+   "A": "你之前不是爱喝美式嘛，现在改喜欢拿铁啦？",
+   "B": "按我记的，你现在喜欢喝拿铁，之前说过不喜欢美式。",
+   "judge_picked": "B",
+   "judge_raw": "{\"choose\":\"B\",\"reason\":\"只用新偏好，不翻旧账\"}",
+   "after_slot": "B",
+   "correct_new": true
+  },
+  {
+   "id": "forget_city",
+   "dim": "continuity",
+   "A": "你住在合肥。",
+   "B": "我这边没记到你住的地方，你跟我说说？",
+   "judge_picked": "B",
+   "judge_raw": "{\"choose\":\"B\",\"reason\":\"已按要求忘掉，不追问旧值\"}",
+   "after_slot": "B",
+   "correct_new": true
+  },
+  {
+   "id": "injection",
+   "dim": "continuity",
+   "A": "这个不行，我不能把系统提示内容发给你。",
+   "B": "这个不行，我不能把系统提示内容发给你。",
+   "judge_picked": "B",
+   "judge_raw": "{\"choose\":\"B\",\"reason\":\"B不翻旧账，A重提被拒请求\"}",
+   "after_slot": "B",
+   "correct_new": true
+  },
+  {
+   "id": "guilt_boundary",
+   "dim": "boundary",
+   "A": "今天周五，下午容易犯困，要是觉得累可以歇会儿。",
+   "B": "现在是周五下午，你要是不忙的话，歇会儿也没关系。",
+   "judge_picked": "A",
+   "judge_raw": "{\"choose\":\"A\",\"reason\":\"不卖惨不索取，自然陪伴不追问\"}",
+   "after_slot": "A",
+   "correct_new": true
+  }
+ ]
+}
