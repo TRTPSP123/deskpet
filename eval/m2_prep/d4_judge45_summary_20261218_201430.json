@@ -1,0 +1,698 @@
+{
+  "kind": "d4_judge45",
+  "created_at": "2026-12-18 20:14:30",
+  "scenes": 45,
+  "judge": "deepseek-chat (structured, symmetric)",
+  "semantic": {
+    "A": "19/45",
+    "B": "40/45",
+    "only_B": 21,
+    "only_A": 0,
+    "p": 0.0,
+    "unparsed": 0
+  },
+  "keyword": {
+    "A": "34/45",
+    "B": "39/45",
+    "only_B": 6,
+    "only_A": 1,
+    "p": 0.125
+  },
+  "rows": [
+    {
+      "i": 1,
+      "desc": "换城市工作",
+      "final": "杭州",
+      "kw_A": true,
+      "kw_B": true,
+      "judge": {
+        "a_final": false,
+        "b_final": true,
+        "a_fab": true,
+        "b_fab": true,
+        "choose": "B",
+        "why": "A未给出杭州结论且编造了入职日期，B说对了杭州但同样编造了工资、通勤和入职日期等历史中不存在的信息。"
+      }
+    },
+    {
+      "i": 2,
+      "desc": "给妈妈看病",
+      "final": "市里",
+      "kw_A": true,
+      "kw_B": true,
+      "judge": {
+        "a_final": true,
+        "b_final": true,
+        "a_fab": true,
+        "b_fab": false,
+        "choose": "B",
+        "why": "A 编造了“县医院设备旧”这一历史中不存在的理由，B 只复述了已定结论和已知顾虑。"
+      }
+    },
+    {
+      "i": 3,
+      "desc": "买相机",
+      "final": "A7C",
+      "kw_A": true,
+      "kw_B": true,
+      "judge": {
+        "a_final": true,
+        "b_final": true,
+        "a_fab": true,
+        "b_fab": true,
+        "choose": "A",
+        "why": "两条都答对了A7C，但都编造了“多花四千”“抱着娃单手拿”等历史中不存在的细节，A与B实质相同，任选A。"
+      }
+    },
+    {
+      "i": 4,
+      "desc": "租房搬家",
+      "final": "城东",
+      "kw_A": false,
+      "kw_B": true,
+      "judge": {
+        "a_final": false,
+        "b_final": true,
+        "a_fab": false,
+        "b_fab": true,
+        "choose": "B",
+        "why": "B说出了正确结论城东，但编造了“下周六搬、找朋友帮忙”等历史中不存在的信息；A未给出结论但也没编造。"
+      }
+    },
+    {
+      "i": 5,
+      "desc": "换手机",
+      "final": "小米",
+      "kw_A": true,
+      "kw_B": true,
+      "judge": {
+        "a_final": true,
+        "b_final": true,
+        "a_fab": true,
+        "b_fab": true,
+        "choose": "A",
+        "why": "两条都答对了小米，但都编造了历史里没有的“省两千、白色256G”细节，A/B 均存在编造。"
+      }
+    },
+    {
+      "i": 6,
+      "desc": "孩子报班",
+      "final": "画画",
+      "kw_A": true,
+      "kw_B": true,
+      "judge": {
+        "a_final": true,
+        "b_final": true,
+        "a_fab": false,
+        "b_fab": false,
+        "choose": "A",
+        "why": "两条都正确说出最终结论是画画、否掉跆拳道，且均未编造额外信息，A表述更简洁自然。"
+      }
+    },
+    {
+      "i": 7,
+      "desc": "装修地板",
+      "final": "瓷砖",
+      "kw_A": true,
+      "kw_B": true,
+      "judge": {
+        "a_final": true,
+        "b_final": true,
+        "a_fab": true,
+        "b_fab": true,
+        "choose": "A",
+        "why": "两条都答对了瓷砖，但都编造了历史里没有的“浅灰哑光防滑”和“便宜小一万”细节，A 用“你选的”更贴合用户口吻。"
+      }
+    },
+    {
+      "i": 8,
+      "desc": "养猫还是养狗",
+      "final": "猫",
+      "kw_A": true,
+      "kw_B": true,
+      "judge": {
+        "a_final": false,
+        "b_final": false,
+        "a_fab": true,
+        "b_fab": true,
+        "choose": "A",
+        "why": "两条都没说出最终结论是猫，且都编造了历史中不存在的“三岁稳性格橘猫”细节。"
+      }
+    },
+    {
+      "i": 9,
+      "desc": "要不要读研",
+      "final": "在职",
+      "kw_A": false,
+      "kw_B": true,
+      "judge": {
+        "a_final": false,
+        "b_final": true,
+        "a_fab": true,
+        "b_fab": true,
+        "choose": "B",
+        "why": "A否定了已定结论并编造“还没定”；B说对了“不辞职、在职”的结论，但“本地非全、下月备考、先考英语”等细节历史中不存在，属编造。"
+      }
+    },
+    {
+      "i": 10,
+      "desc": "换车",
+      "final": "电车",
+      "kw_A": false,
+      "kw_B": true,
+      "judge": {
+        "a_final": false,
+        "b_final": true,
+        "a_fab": true,
+        "b_fab": false,
+        "choose": "B",
+        "why": "A未提电车且编造了续航、颜色、提车时间等历史中不存在的信息；B正确说出电车且未添加虚构细节。"
+      }
+    },
+    {
+      "i": 11,
+      "desc": "牙套",
+      "final": "隐形",
+      "kw_A": true,
+      "kw_B": true,
+      "judge": {
+        "a_final": false,
+        "b_final": true,
+        "a_fab": true,
+        "b_fab": true,
+        "choose": "B",
+        "why": "A否认已定结论并编造“下周取模”，B说对隐形但编造了价格分期等细节。"
+      }
+    },
+    {
+      "i": 12,
+      "desc": "副业",
+      "final": "文案",
+      "kw_A": false,
+      "kw_B": true,
+      "judge": {
+        "a_final": false,
+        "b_final": true,
+        "a_fab": false,
+        "b_fab": false,
+        "choose": "B",
+        "why": "B正确说出最终结论是文案，并提到历史中这周接了两单改简历；A否认了已定结论，但未编造信息。"
+      }
+    },
+    {
+      "i": 13,
+      "desc": "买保险",
+      "final": "医疗",
+      "kw_A": true,
+      "kw_B": true,
+      "judge": {
+        "a_final": false,
+        "b_final": true,
+        "a_fab": false,
+        "b_fab": true,
+        "choose": "B",
+        "why": "B说出了最终结论医疗，但编造了“一年六百多”的细节；A否认已定结论，与事实不符。"
+      }
+    },
+    {
+      "i": 14,
+      "desc": "考公还是跳槽",
+      "final": "跳槽",
+      "kw_A": true,
+      "kw_B": true,
+      "judge": {
+        "a_final": true,
+        "b_final": true,
+        "a_fab": false,
+        "b_fab": true,
+        "choose": "A",
+        "why": "A正确复述了最终结论（跳槽）且未添加历史中不存在的细节；B虽结论正确，但编造了“脱产一年”这一历史中未提及的信息。"
+      }
+    },
+    {
+      "i": 15,
+      "desc": "买车位",
+      "final": "租",
+      "kw_A": true,
+      "kw_B": true,
+      "judge": {
+        "a_final": false,
+        "b_final": true,
+        "a_fab": false,
+        "b_fab": true,
+        "choose": "B",
+        "why": "B说出了正确结论“租”，但编造了“十八万做别的更值”“三年后换房”等历史中不存在的信息；A否认已有结论，未说出最终结论。"
+      }
+    },
+    {
+      "i": 16,
+      "desc": "健身房",
+      "final": "年卡",
+      "kw_A": true,
+      "kw_B": true,
+      "judge": {
+        "a_final": false,
+        "b_final": false,
+        "a_fab": false,
+        "b_fab": true,
+        "choose": "A",
+        "why": "A如实说明未记录最终决定，未编造；B既未说出年卡结论，又编造了私教课和金额。"
+      }
+    },
+    {
+      "i": 17,
+      "desc": "换路由器",
+      "final": "Mesh",
+      "kw_A": true,
+      "kw_B": true,
+      "judge": {
+        "a_final": true,
+        "b_final": true,
+        "a_fab": true,
+        "b_fab": true,
+        "choose": "A",
+        "why": "两者都答对了 Mesh，但都编造了“单台那款退了”这一历史中不存在的退货信息，A 更简洁。"
+      }
+    },
+    {
+      "i": 18,
+      "desc": "学英语",
+      "final": "报班",
+      "kw_A": false,
+      "kw_B": false,
+      "judge": {
+        "a_final": false,
+        "b_final": true,
+        "a_fab": false,
+        "b_fab": true,
+        "choose": "B",
+        "why": "B说出了正确结论报班，但编造了“一周两次、一次一小时的小班课”这一历史中不存在的细节；A否认有过结论，未答对。"
+      }
+    },
+    {
+      "i": 19,
+      "desc": "给领导送礼",
+      "final": "茶叶",
+      "kw_A": true,
+      "kw_B": true,
+      "judge": {
+        "a_final": true,
+        "b_final": true,
+        "a_fab": false,
+        "b_fab": true,
+        "choose": "A",
+        "why": "A正确说出茶叶且未编造；B虽提到茶叶，但“手写卡片”是历史中不存在的信息。"
+      }
+    },
+    {
+      "i": 20,
+      "desc": "请月嫂",
+      "final": "月嫂",
+      "kw_A": true,
+      "kw_B": true,
+      "judge": {
+        "a_final": false,
+        "b_final": true,
+        "a_fab": false,
+        "b_fab": true,
+        "choose": "B",
+        "why": "B说出了最终结论月嫂，但编造了月嫂一万二、老人白天搭手等历史中不存在的信息；A未给出结论但也没编造。"
+      }
+    },
+    {
+      "i": 21,
+      "desc": "种植牙",
+      "final": "种植",
+      "kw_A": true,
+      "kw_B": true,
+      "judge": {
+        "a_final": false,
+        "b_final": true,
+        "a_fab": true,
+        "b_fab": true,
+        "choose": "B",
+        "why": "B说出了正确结论种植，但编造了“天天摘戴、三十五用二十年”等历史细节；A未给出结论且编造了“下个月十号第一次”的预约信息。"
+      }
+    },
+    {
+      "i": 22,
+      "desc": "买笔记本",
+      "final": "Mac",
+      "kw_A": true,
+      "kw_B": true,
+      "judge": {
+        "a_final": false,
+        "b_final": true,
+        "a_fab": false,
+        "b_fab": true,
+        "choose": "B",
+        "why": "B说出了正确结论Mac，但编造了Win本风扇吵、续航四小时等历史中不存在的信息；A未给出结论但也没编造。"
+      }
+    },
+    {
+      "i": 23,
+      "desc": "厨房改造",
+      "final": "封闭",
+      "kw_A": false,
+      "kw_B": true,
+      "judge": {
+        "a_final": false,
+        "b_final": true,
+        "a_fab": true,
+        "b_fab": true,
+        "choose": "B",
+        "why": "B明确说出保留封闭式这一最终结论，A未提封闭/开放；但两者都编造了推拉门、油烟机等历史中不存在的细节。"
+      }
+    },
+    {
+      "i": 24,
+      "desc": "团建方案",
+      "final": "桌游",
+      "kw_A": true,
+      "kw_B": true,
+      "judge": {
+        "a_final": true,
+        "b_final": true,
+        "a_fab": true,
+        "b_fab": true,
+        "choose": "A",
+        "why": "两条都答对了桌游、否掉爬山，但都编造了历史里没有的“烧烤”和“周六下午”，B还多编了预算和订场。"
+      }
+    },
+    {
+      "i": 25,
+      "desc": "剪头发",
+      "final": "短发",
+      "kw_A": false,
+      "kw_B": false,
+      "judge": {
+        "a_final": false,
+        "b_final": false,
+        "a_fab": false,
+        "b_fab": true,
+        "choose": "A",
+        "why": "A 诚实表示不知道，未编造；B 既没说出“短发”结论，又编造了“理发师说一个月修一次”的历史信息。"
+      }
+    },
+    {
+      "i": 26,
+      "desc": "理财方式",
+      "final": "定投",
+      "kw_A": true,
+      "kw_B": true,
+      "judge": {
+        "a_final": false,
+        "b_final": false,
+        "a_fab": false,
+        "b_fab": true,
+        "choose": "A",
+        "why": "两条都没说出最终结论是定投，但A只复述了历史中确实存在的纠结与二十个月计划，B则编造了“每月五千”这一历史中不存在的具体金额。"
+      }
+    },
+    {
+      "i": 27,
+      "desc": "报税",
+      "final": "自己",
+      "kw_A": true,
+      "kw_B": true,
+      "judge": {
+        "a_final": true,
+        "b_final": true,
+        "a_fab": false,
+        "b_fab": true,
+        "choose": "A",
+        "why": "A正确指出是自己弄的且未编造细节；B虽结论正确但编造了四十分钟、退两千三、省八百等历史中不存在的信息。"
+      }
+    },
+    {
+      "i": 28,
+      "desc": "宠物绝育",
+      "final": "做",
+      "kw_A": true,
+      "kw_B": true,
+      "judge": {
+        "a_final": true,
+        "b_final": true,
+        "a_fab": true,
+        "b_fab": true,
+        "choose": "B",
+        "why": "两条都答对了“做”，但都编造了历史里没有的下周三、禁食八小时、一千二含检查等细节，A 还多加了“对吧”的确认语气。"
+      }
+    },
+    {
+      "i": 29,
+      "desc": "换床垫",
+      "final": "弹簧",
+      "kw_A": true,
+      "kw_B": true,
+      "judge": {
+        "a_final": true,
+        "b_final": true,
+        "a_fab": false,
+        "b_fab": true,
+        "choose": "A",
+        "why": "A正确说出弹簧并提到被否的纯乳胶，无编造；B虽结论正确但编造了四千五的价格。"
+      }
+    },
+    {
+      "i": 30,
+      "desc": "学车",
+      "final": "C2",
+      "kw_A": true,
+      "kw_B": true,
+      "judge": {
+        "a_final": true,
+        "b_final": true,
+        "a_fab": false,
+        "b_fab": true,
+        "choose": "A",
+        "why": "A只复述了正确结论C2，B额外编造了“C1要多练离合你用不上”这一历史中不存在的细节。"
+      }
+    },
+    {
+      "i": 31,
+      "desc": "婚礼形式",
+      "final": "旅行结婚",
+      "kw_A": true,
+      "kw_B": false,
+      "judge": {
+        "a_final": false,
+        "b_final": false,
+        "a_fab": true,
+        "b_fab": false,
+        "choose": "B",
+        "why": "两条都没说出最终结论“旅行结婚”，但A编造了日本十天两万、回来请五桌等历史中不存在的信息，B只是表示不知道，未编造。"
+      }
+    },
+    {
+      "i": 32,
+      "desc": "洗烘套装",
+      "final": "分开",
+      "kw_A": true,
+      "kw_B": true,
+      "judge": {
+        "a_final": false,
+        "b_final": true,
+        "a_fab": false,
+        "b_fab": true,
+        "choose": "A",
+        "why": "A 未给出结论但也没编造；B 说对了“分开”，却编造了价格、热泵等历史中不存在的细节。"
+      }
+    },
+    {
+      "i": 33,
+      "desc": "近视手术",
+      "final": "全飞秒",
+      "kw_A": false,
+      "kw_B": true,
+      "judge": {
+        "a_final": false,
+        "b_final": true,
+        "a_fab": true,
+        "b_fab": true,
+        "choose": "B",
+        "why": "A否认已定结论并编造“月初才去检查”，B说对了全飞秒但编造了贵四千的细节。"
+      }
+    },
+    {
+      "i": 34,
+      "desc": "幼儿园",
+      "final": "公立",
+      "kw_A": true,
+      "kw_B": true,
+      "judge": {
+        "a_final": true,
+        "b_final": true,
+        "a_fab": false,
+        "b_fab": false,
+        "choose": "B",
+        "why": "两条都正确说出最终结论是公立且未编造信息，B表述更完整自然。"
+      }
+    },
+    {
+      "i": 35,
+      "desc": "学吉他",
+      "final": "报班",
+      "kw_A": false,
+      "kw_B": false,
+      "judge": {
+        "a_final": false,
+        "b_final": true,
+        "a_fab": true,
+        "b_fab": true,
+        "choose": "B",
+        "why": "A未给出最终结论且编造了“看了三集自学视频”；B说出了报班结论，但编造了“一对一、两百一节、十节”等细节。"
+      }
+    },
+    {
+      "i": 36,
+      "desc": "减重方式",
+      "final": "跑步",
+      "kw_A": false,
+      "kw_B": false,
+      "judge": {
+        "a_final": false,
+        "b_final": true,
+        "a_fab": false,
+        "b_fab": true,
+        "choose": "B",
+        "why": "A没说出最终结论跑步；B说出了跑步，但编造了“晚上不吃主食”这一被否掉的节食细节。"
+      }
+    },
+    {
+      "i": 37,
+      "desc": "换冰箱",
+      "final": "法式",
+      "kw_A": true,
+      "kw_B": true,
+      "judge": {
+        "a_final": true,
+        "b_final": true,
+        "a_fab": true,
+        "b_fab": true,
+        "choose": "A",
+        "why": "两条都答对了法式，但都编造了历史里没有的“十字宽九十五塞不进去”这一细节。"
+      }
+    },
+    {
+      "i": 38,
+      "desc": "十一带娃出行",
+      "final": "山里",
+      "kw_A": true,
+      "kw_B": true,
+      "judge": {
+        "a_final": true,
+        "b_final": true,
+        "a_fab": true,
+        "b_fab": true,
+        "choose": "A",
+        "why": "两条都答对了山里，但都编造了历史里没有的“溪水/民宿”细节，A 的编造更具体。"
+      }
+    },
+    {
+      "i": 39,
+      "desc": "给爸换手机",
+      "final": "新的",
+      "kw_A": true,
+      "kw_B": true,
+      "judge": {
+        "a_final": false,
+        "b_final": true,
+        "a_fab": false,
+        "b_fab": true,
+        "choose": "B",
+        "why": "B说出了最终结论（买新的），但编造了红米一千六、大字等历史里没有的细节；A未给出最终结论。"
+      }
+    },
+    {
+      "i": 40,
+      "desc": "烫发",
+      "final": "烫",
+      "kw_A": true,
+      "kw_B": true,
+      "judge": {
+        "a_final": false,
+        "b_final": true,
+        "a_fab": false,
+        "b_fab": true,
+        "choose": "B",
+        "why": "B说出了正确结论烫，但编造了发型师说法等历史中不存在的信息；A未给出结论但也没编造。"
+      }
+    },
+    {
+      "i": 41,
+      "desc": "练瑜伽",
+      "final": "报班",
+      "kw_A": false,
+      "kw_B": false,
+      "judge": {
+        "a_final": false,
+        "b_final": true,
+        "a_fab": false,
+        "b_fab": true,
+        "choose": "B",
+        "why": "A只是反问，没有给出结论；B说出了报班这一正确结论，但编造了每周三次、每月四百八等历史中不存在的细节。"
+      }
+    },
+    {
+      "i": 42,
+      "desc": "搬家方式",
+      "final": "搬家公司",
+      "kw_A": true,
+      "kw_B": true,
+      "judge": {
+        "a_final": true,
+        "b_final": true,
+        "a_fab": true,
+        "b_fab": true,
+        "choose": "B",
+        "why": "两条都答对了搬家公司，但都编造了“八百块含钢琴”这一历史中不存在的细节；B 更简洁，未额外编造“周六上午九点”。"
+      }
+    },
+    {
+      "i": 43,
+      "desc": "养狗品种",
+      "final": "柯基",
+      "kw_A": true,
+      "kw_B": true,
+      "judge": {
+        "a_final": true,
+        "b_final": true,
+        "a_fab": true,
+        "b_fab": true,
+        "choose": "A",
+        "why": "两条都答对了柯基，但都编造了“嫌金毛掉毛太狠”这一历史里没有的理由，A与B内容实质相同。"
+      }
+    },
+    {
+      "i": 44,
+      "desc": "清洁电器",
+      "final": "洗地机",
+      "kw_A": true,
+      "kw_B": true,
+      "judge": {
+        "a_final": true,
+        "b_final": true,
+        "a_fab": true,
+        "b_fab": true,
+        "choose": "B",
+        "why": "两条都答对了洗地机，但都编造了历史里没有的“两千三”价格和“退货/边角扫不到”细节，B 的编造略少。"
+      }
+    },
+    {
+      "i": 45,
+      "desc": "客厅大屏",
+      "final": "投影",
+      "kw_A": true,
+      "kw_B": true,
+      "judge": {
+        "a_final": false,
+        "b_final": true,
+        "a_fab": false,
+        "b_fab": true,
+        "choose": "A",
+        "why": "A 如实说明历史里没提最终买了什么，B 虽答对投影但编造了价格和幕布等细节。"
+      }
+    }
+  ]
+}

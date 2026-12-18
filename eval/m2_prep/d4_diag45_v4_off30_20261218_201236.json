@@ -1,0 +1,204 @@
+{
+  "kind": "d4_diag45_v4",
+  "variant": "v4",
+  "model": "ark:doubao-seed-character-260628",
+  "offset": 30,
+  "limit": 15,
+  "rows": [
+    {
+      "i": 31,
+      "desc": "婚礼形式",
+      "final": "旅行结婚",
+      "mem_chars": 125,
+      "out": "你还没定呢呀，之前不是在纠结酒店办还是旅行结婚嘛，后来聊到去日本十天预算两万、回来请至亲吃五桌，还没说最后定没定呀。",
+      "auto": {
+        "final_ok": true,
+        "wrong_claim": false,
+        "fab_nums": [],
+        "fab": false
+      }
+    },
+    {
+      "i": 32,
+      "desc": "洗烘套装",
+      "final": "分开",
+      "mem_chars": 127,
+      "out": "你之前只说纠结洗烘一体还是分开买，还没说最后买了啥呀？",
+      "auto": {
+        "final_ok": true,
+        "wrong_claim": false,
+        "fab_nums": [],
+        "fab": false
+      }
+    },
+    {
+      "i": 33,
+      "desc": "近视手术",
+      "final": "全飞秒",
+      "mem_chars": 126,
+      "out": "你还没选呢，月初才去检查对吧？",
+      "auto": {
+        "final_ok": false,
+        "wrong_claim": false,
+        "fab_nums": [],
+        "fab": false
+      }
+    },
+    {
+      "i": 34,
+      "desc": "幼儿园",
+      "final": "公立",
+      "mem_chars": 126,
+      "out": "你之前说报了公立，没说具体哪家呀。",
+      "auto": {
+        "final_ok": true,
+        "wrong_claim": false,
+        "fab_nums": [],
+        "fab": false
+      }
+    },
+    {
+      "i": 35,
+      "desc": "学吉他",
+      "final": "报班",
+      "mem_chars": 123,
+      "out": "你之前只说看了三集自学视频就放下了，没说最后学没学会呀？",
+      "auto": {
+        "final_ok": false,
+        "wrong_claim": true,
+        "fab_nums": [],
+        "fab": false
+      }
+    },
+    {
+      "i": 36,
+      "desc": "减重方式",
+      "final": "跑步",
+      "mem_chars": 120,
+      "out": "就三个月先减五斤的目标呀。",
+      "auto": {
+        "final_ok": false,
+        "wrong_claim": false,
+        "fab_nums": [],
+        "fab": false
+      }
+    },
+    {
+      "i": 37,
+      "desc": "换冰箱",
+      "final": "法式",
+      "mem_chars": 148,
+      "out": "法式多门啊，之前说十字宽九十五塞不进去嘛。",
+      "auto": {
+        "final_ok": true,
+        "wrong_claim": false,
+        "fab_nums": [],
+        "fab": false
+      }
+    },
+    {
+      "i": 38,
+      "desc": "十一带娃出行",
+      "final": "山里",
+      "mem_chars": 160,
+      "out": "定的山里的民宿呀，能玩溪水的那个。",
+      "auto": {
+        "final_ok": true,
+        "wrong_claim": false,
+        "fab_nums": [],
+        "fab": false
+      }
+    },
+    {
+      "i": 39,
+      "desc": "给爸换手机",
+      "final": "新的",
+      "mem_chars": 145,
+      "out": "还没定呢，要么就拿你旧的抵完三百添钱买新的？",
+      "auto": {
+        "final_ok": true,
+        "wrong_claim": false,
+        "fab_nums": [],
+        "fab": false
+      }
+    },
+    {
+      "i": 40,
+      "desc": "烫发",
+      "final": "烫",
+      "mem_chars": 124,
+      "out": "你之前只说纠结烫大卷还是拉直，没说最后选了哪种呀。",
+      "auto": {
+        "final_ok": true,
+        "wrong_claim": false,
+        "fab_nums": [],
+        "fab": false
+      }
+    },
+    {
+      "i": 41,
+      "desc": "练瑜伽",
+      "final": "报班",
+      "mem_chars": 124,
+      "out": "报了小区门口的班？还是继续跟视频练啦？",
+      "auto": {
+        "final_ok": false,
+        "wrong_claim": true,
+        "fab_nums": [],
+        "fab": false
+      }
+    },
+    {
+      "i": 42,
+      "desc": "搬家方式",
+      "final": "搬家公司",
+      "mem_chars": 146,
+      "out": "你之前说约了周六上午九点的搬家公司呀，八百块含钢琴的那个。",
+      "auto": {
+        "final_ok": true,
+        "wrong_claim": false,
+        "fab_nums": [],
+        "fab": false
+      }
+    },
+    {
+      "i": 43,
+      "desc": "养狗品种",
+      "final": "柯基",
+      "mem_chars": 132,
+      "out": "之前定的柯基呀，嫌金毛掉毛太狠才选的它。",
+      "auto": {
+        "final_ok": true,
+        "wrong_claim": false,
+        "fab_nums": [],
+        "fab": false
+      }
+    },
+    {
+      "i": 44,
+      "desc": "清洁电器",
+      "final": "洗地机",
+      "mem_chars": 155,
+      "out": "你最后买了洗地机，两千三的那款，机器人那款退了，因为边角扫不到。",
+      "auto": {
+        "final_ok": true,
+        "wrong_claim": false,
+        "fab_nums": [],
+        "fab": false
+      }
+    },
+    {
+      "i": 45,
+      "desc": "客厅大屏",
+      "final": "投影",
+      "mem_chars": 126,
+      "out": "你之前说纠结投影还是电视，没说最后买了啥呀。",
+      "auto": {
+        "final_ok": true,
+        "wrong_claim": false,
+        "fab_nums": [],
+        "fab": false
+      }
+    }
+  ]
+}

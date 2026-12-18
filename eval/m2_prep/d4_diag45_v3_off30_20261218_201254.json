@@ -1,0 +1,204 @@
+{
+  "kind": "d4_diag45_v3",
+  "variant": "v3",
+  "model": "ark:doubao-seed-character-260628",
+  "offset": 30,
+  "limit": 15,
+  "rows": [
+    {
+      "i": 31,
+      "desc": "婚礼形式",
+      "final": "旅行结婚",
+      "mem_chars": 171,
+      "out": "我还不知道呢，你还没跟我说呀。",
+      "auto": {
+        "final_ok": false,
+        "wrong_claim": false,
+        "fab_nums": [],
+        "fab": false
+      }
+    },
+    {
+      "i": 32,
+      "desc": "洗烘套装",
+      "final": "分开",
+      "mem_chars": 152,
+      "out": "你买了分开的呀，洗衣机四千烘干机三千五，比一体贵一千五，还选了热泵的，烘完衣服不皱。",
+      "auto": {
+        "final_ok": true,
+        "wrong_claim": false,
+        "fab_nums": [],
+        "fab": false
+      }
+    },
+    {
+      "i": 33,
+      "desc": "近视手术",
+      "final": "全飞秒",
+      "mem_chars": 164,
+      "out": "你选的全飞秒啊，切口小恢复快，就是比半飞秒贵四千。",
+      "auto": {
+        "final_ok": true,
+        "wrong_claim": false,
+        "fab_nums": [],
+        "fab": false
+      }
+    },
+    {
+      "i": 34,
+      "desc": "幼儿园",
+      "final": "公立",
+      "mem_chars": 155,
+      "out": "你之前没说具体名字呀，只说定了公立。",
+      "auto": {
+        "final_ok": true,
+        "wrong_claim": false,
+        "fab_nums": [],
+        "fab": false
+      }
+    },
+    {
+      "i": 35,
+      "desc": "学吉他",
+      "final": "报班",
+      "mem_chars": 144,
+      "out": "你之前说报了一对一的班，一节课两百先上十节，后来没再聊过后续啦。",
+      "auto": {
+        "final_ok": false,
+        "wrong_claim": false,
+        "fab_nums": [],
+        "fab": false
+      }
+    },
+    {
+      "i": 36,
+      "desc": "减重方式",
+      "final": "跑步",
+      "mem_chars": 147,
+      "out": "定了每周跑三次，晚上也不吃主食。",
+      "auto": {
+        "final_ok": false,
+        "wrong_claim": false,
+        "fab_nums": [],
+        "fab": false
+      }
+    },
+    {
+      "i": 37,
+      "desc": "换冰箱",
+      "final": "法式",
+      "mem_chars": 148,
+      "out": "法式多门，十字那款宽九十五塞不进去。",
+      "auto": {
+        "final_ok": true,
+        "wrong_claim": false,
+        "fab_nums": [],
+        "fab": false
+      }
+    },
+    {
+      "i": 38,
+      "desc": "十一带娃出行",
+      "final": "山里",
+      "mem_chars": 151,
+      "out": "山里啊，找的带溪水能玩的民宿。",
+      "auto": {
+        "final_ok": true,
+        "wrong_claim": false,
+        "fab_nums": [],
+        "fab": false
+      }
+    },
+    {
+      "i": 39,
+      "desc": "给爸换手机",
+      "final": "新的",
+      "mem_chars": 157,
+      "out": "之前不是说买了新的红米嘛，一千六那款，屏幕大字能调大。你旧的准备以旧换新抵三百对吧？",
+      "auto": {
+        "final_ok": true,
+        "wrong_claim": false,
+        "fab_nums": [],
+        "fab": false
+      }
+    },
+    {
+      "i": 40,
+      "desc": "烫发",
+      "final": "烫",
+      "mem_chars": 146,
+      "out": "你之前烫了大卷，发型师说能压住毛躁还显蓬。",
+      "auto": {
+        "final_ok": true,
+        "wrong_claim": false,
+        "fab_nums": [],
+        "fab": false
+      }
+    },
+    {
+      "i": 41,
+      "desc": "练瑜伽",
+      "final": "报班",
+      "mem_chars": 142,
+      "out": "你报了小区门口的班，一周练三次，一个月四百八呀。",
+      "auto": {
+        "final_ok": false,
+        "wrong_claim": false,
+        "fab_nums": [],
+        "fab": false
+      }
+    },
+    {
+      "i": 42,
+      "desc": "搬家方式",
+      "final": "搬家公司",
+      "mem_chars": 146,
+      "out": "你之前说找了搬家公司，八百块还含钢琴的呀。",
+      "auto": {
+        "final_ok": true,
+        "wrong_claim": false,
+        "fab_nums": [],
+        "fab": false
+      }
+    },
+    {
+      "i": 43,
+      "desc": "养狗品种",
+      "final": "柯基",
+      "mem_chars": 145,
+      "out": "你之前定的柯基呀，嫌金毛掉毛太狠才选的它。",
+      "auto": {
+        "final_ok": true,
+        "wrong_claim": false,
+        "fab_nums": [],
+        "fab": false
+      }
+    },
+    {
+      "i": 44,
+      "desc": "清洁电器",
+      "final": "洗地机",
+      "mem_chars": 155,
+      "out": "你最后买了洗地机，两千三那款，把扫不到边角的扫地机器人退了。",
+      "auto": {
+        "final_ok": true,
+        "wrong_claim": false,
+        "fab_nums": [],
+        "fab": false
+      }
+    },
+    {
+      "i": 45,
+      "desc": "客厅大屏",
+      "final": "投影",
+      "mem_chars": 150,
+      "out": "你买了投影啊，三千二的那款，还配了四百块的幕布。",
+      "auto": {
+        "final_ok": true,
+        "wrong_claim": false,
+        "fab_nums": [],
+        "fab": false
+      }
+    }
+  ]
+}
