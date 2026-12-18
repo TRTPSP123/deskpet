@@ -8,6 +8,11 @@
 
 ## 未发布（Unreleased）
 
+### 2026-12-18 世界模型 v0.2 配套汇总拍板与勘误1（K249）
+- **文档 / 讨论决策**：对《调查与建议汇总（v0.2 配套）》5 项待拍板全部按建议拍板：Appraisal-lite 只列 I1 候选不进两周；M3 反僵滞 P1 仅注记不设验收条；M8 的 λ 0.05–0.15 只作搜索范围、P2 后先 0 vs 权重消融；元宝协议只借三条纪律+用户结果指标入附录（96 人/21 天不写排期不承诺）；E-1 立即回改
+- **Bug修复（规则勘误）**：E-1 同步回改 v0.2 §4.1 与 §6（原引用 §3.4 实为「审计隐私粒度」，属笔误）：P3 门禁改为安全硬门禁（越界泄露、愧疚/操控话术、拒后 24h 内发送）=0；负反馈只作观察项（n<30 不报百分比，只写「n 条中 0 条（未观察到）」；出现 1 条即暂停并人工复核），取消「<5% 且样本≥10 条」阈值
+- **文档**：配套汇总修正 E-1 引用位置并在 §7 标注 5 项已拍板；v0.2 勘误1 SHA256 `5351C327762114E45C3EABE8140BD4D0E416D4EC230F6FEBDA8D3290815B034F`，配套已拍板版 SHA256 `B665B45731B34994C1F1593287A351BC06D569E239FD406360B88C625B9C28F5`；F 盘落盘拍板记录；M1 未碰主动，不涉及代码与测试返工
+
 ### 2026-12-18 桌宠世界模型 v0.2 合并定稿：M1 两周包交付（K248）
 - **文档 / D0 预注册锁定**：按用户上传 v0.2 合并定稿先测再改。改代码前落盘 `docs/M1_预注册与门禁锁定-20261218.md`（SHA256 `57180D2FF2CDFC633696EBC675381595ECE2C31CAA29F4A7E7BC7DBDCD130D2A`）：反 KPI 预注册清单、越界=0 布尔门禁（不计分不进均值）、六维 rubric 锚点与 ≥70% 盲评阈值、schema 前置约束、模型+prompt+参数版本锁与回退模型、每日预算硬上限（300 次 / 150000 tokens）、两套 30 条命名（`m1_boundary_adversarial_30` / `m1_model_golden_30`）；基线 `eval/m1/d0/baseline_20261218_145736.json`（commit `88e5c9a`，SHA256 `AEFDFE9E411EC36E0D0CBAAEC1BE69273D16A77C1396F3B09A698889D3358F3D`）
 - **功能新增 / P1 状态核影子 + 无 LLM 表达层**：`app/core/world_state.py`（唯一真源 energy/valence/arousal + social/rest/curiosity + mood 滞回；3 分钟 tick、启动补算 24h 上限超限回基线、变化挂 `cause_event_id`、无 LLM 行为池/动作锁/表情短句、虚拟时钟加速回放）；`app/tasks/world_tick.py` 后台 0 LLM tick；`affect.py` 只写 delta；`context.py` 注入状态参考（表达层可见不隐藏）；新增 `world_state/world_ticks/persona_baseline` 表
