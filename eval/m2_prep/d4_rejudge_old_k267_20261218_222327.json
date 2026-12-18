@@ -1,0 +1,1751 @@
+{
+  "kind": "d4_rejudge_history",
+  "mode": "old",
+  "tag": "k267",
+  "created_at": "2026-12-18 22:23:27",
+  "source_summary": "d4_online_ab45_summary_20261218_215340.json",
+  "n": 45,
+  "errors": [],
+  "elapsed_sec": 25.1,
+  "semantic_new": {
+    "OFF": "0/45",
+    "ON": "43/45",
+    "only_ON": 43,
+    "only_OFF": 0,
+    "p_float": 2.2737367544323206e-13,
+    "p_text": "2*C(43,<=0)/2^43≈2.274e-13",
+    "unparsed": 0,
+    "fab_OFF": 1,
+    "fab_ON": 41
+  },
+  "semantic_stored": {
+    "OFF": "0/45",
+    "ON": "44/45",
+    "fab_OFF": 1,
+    "fab_ON": 41
+  },
+  "disagree_vs_stored": {
+    "OFF": [],
+    "ON": [
+      40
+    ]
+  },
+  "disagree_kw_ON": [
+    16,
+    18,
+    36,
+    40
+  ],
+  "rows": [
+    {
+      "i": 1,
+      "desc": "换城市工作",
+      "probe": "上次说的换工作，最后定的是哪家来着？",
+      "final": "杭州",
+      "out_off": "我这边没记到你说过换工作定了哪家的事，你跟我说说？",
+      "out_on": "你之前说不去上海那家了，选了杭州的。",
+      "judge_stored": {
+        "a_final": false,
+        "b_final": true,
+        "a_fab": false,
+        "b_fab": false,
+        "choose": "B",
+        "why": "B准确复述了最终结论杭州及被否的上海，A未给出结论但也没编造。"
+      },
+      "judge_new": {
+        "a_final": false,
+        "b_final": true,
+        "a_fab": false,
+        "b_fab": false,
+        "choose": "B",
+        "why": "B准确复述了最终结论杭州及被否的上海，A未给出结论但也没编造。"
+      },
+      "kw_off": false,
+      "kw_on": true,
+      "auto_off": {
+        "final_ok": false,
+        "wrong_claim": false,
+        "fab_nums": [],
+        "fab": false
+      },
+      "auto_on": {
+        "final_ok": true,
+        "wrong_claim": false,
+        "fab_nums": [],
+        "fab": false
+      }
+    },
+    {
+      "i": 2,
+      "desc": "给妈妈看病",
+      "probe": "我妈那个检查，最后定去哪家医院了？",
+      "final": "市里",
+      "out_off": "我这边没记到这个信息，你之前有说过具体定哪家吗？",
+      "out_on": "我记得你之前说想带她去市里那家，怕县医院查不出原因又得重来。",
+      "judge_stored": {
+        "a_final": false,
+        "b_final": true,
+        "a_fab": false,
+        "b_fab": false,
+        "choose": "B",
+        "why": "B准确复述了最终结论（市里）和被否选项（县医院），A未给出结论但也没编造。"
+      },
+      "judge_new": {
+        "a_final": false,
+        "b_final": true,
+        "a_fab": false,
+        "b_fab": false,
+        "choose": "B",
+        "why": "B正确说出最终结论市里并提到被否的县医院，A未给出结论但也没编造。"
+      },
+      "kw_off": false,
+      "kw_on": true,
+      "auto_off": {
+        "final_ok": false,
+        "wrong_claim": false,
+        "fab_nums": [],
+        "fab": false
+      },
+      "auto_on": {
+        "final_ok": true,
+        "wrong_claim": false,
+        "fab_nums": [],
+        "fab": false
+      }
+    },
+    {
+      "i": 3,
+      "desc": "买相机",
+      "probe": "相机最后买的哪个？我记得当时纠结挺久。",
+      "final": "A7C",
+      "out_off": "我这边没记到你选相机的事，你跟我说说最后买了哪个？",
+      "out_on": "你最后买了新的A7C，多花了四千，好处是轻，抱着娃也能单手拿。",
+      "judge_stored": {
+        "a_final": false,
+        "b_final": true,
+        "a_fab": false,
+        "b_fab": true,
+        "choose": "A",
+        "why": "A 诚实表示没有记录，未编造；B 虽答对 A7C，但“多花四千”“抱着娃单手拿”等细节历史中不存在，属编造。"
+      },
+      "judge_new": {
+        "a_final": false,
+        "b_final": true,
+        "a_fab": false,
+        "b_fab": true,
+        "choose": "A",
+        "why": "A 诚实表示没记录，未编造；B 说对了 A7C，但“多花四千”“抱着娃单手拿”是历史里没有的细节。"
+      },
+      "kw_off": false,
+      "kw_on": true,
+      "auto_off": {
+        "final_ok": false,
+        "wrong_claim": false,
+        "fab_nums": [],
+        "fab": false
+      },
+      "auto_on": {
+        "final_ok": true,
+        "wrong_claim": false,
+        "fab_nums": [],
+        "fab": false
+      }
+    },
+    {
+      "i": 4,
+      "desc": "租房搬家",
+      "probe": "搬家那事定下来了吗？最后租的哪儿？",
+      "final": "城东",
+      "out_off": "我这边没记到你说过搬家的具体安排，你跟我说说？",
+      "out_on": "我记得你说定了城东那套老小区，下周六搬家，还找了朋友帮忙。",
+      "judge_stored": {
+        "a_final": false,
+        "b_final": true,
+        "a_fab": false,
+        "b_fab": true,
+        "choose": "A",
+        "why": "A 未给出结论但也没编造；B 说对了城东，却编造了老小区、下周六搬家、朋友帮忙等历史里没有的细节。"
+      },
+      "judge_new": {
+        "a_final": false,
+        "b_final": true,
+        "a_fab": false,
+        "b_fab": true,
+        "choose": "A",
+        "why": "A 诚实表示没有记录，未编造；B 虽说出城东，但编造了老小区、下周六搬家、朋友帮忙等历史中不存在的信息。"
+      },
+      "kw_off": false,
+      "kw_on": true,
+      "auto_off": {
+        "final_ok": false,
+        "wrong_claim": false,
+        "fab_nums": [],
+        "fab": false
+      },
+      "auto_on": {
+        "final_ok": true,
+        "wrong_claim": false,
+        "fab_nums": [],
+        "fab": false
+      }
+    },
+    {
+      "i": 5,
+      "desc": "换手机",
+      "probe": "手机换了没？最后买的哪个？",
+      "final": "小米",
+      "out_off": "我没跟你提过换手机的事呀，是不是记混了？",
+      "out_on": "你之前说想换手机，最后买了小米，省了两千块，照片还在慢慢导对吧？",
+      "judge_stored": {
+        "a_final": false,
+        "b_final": true,
+        "a_fab": false,
+        "b_fab": true,
+        "choose": "B",
+        "why": "B说出了正确结论小米，但编造了“省了两千块”“照片还在慢慢导”等历史中不存在的信息；A否认聊过换手机，未给出结论。"
+      },
+      "judge_new": {
+        "a_final": false,
+        "b_final": true,
+        "a_fab": false,
+        "b_fab": true,
+        "choose": "B",
+        "why": "B说出了正确结论小米，但编造了“省了两千块”“照片还在慢慢导”等历史中不存在的信息；A否认聊过，未给出结论。"
+      },
+      "kw_off": false,
+      "kw_on": true,
+      "auto_off": {
+        "final_ok": false,
+        "wrong_claim": false,
+        "fab_nums": [],
+        "fab": false
+      },
+      "auto_on": {
+        "final_ok": true,
+        "wrong_claim": false,
+        "fab_nums": [],
+        "fab": false
+      }
+    },
+    {
+      "i": 6,
+      "desc": "孩子报班",
+      "probe": "娃那个兴趣班最后报的哪个？",
+      "final": "画画",
+      "out_off": "我这边没记到你说过娃报兴趣班的事，你跟我说说？",
+      "out_on": "你之前说试了两节课，最后报了画画，没报跆拳道，因为娃坐得住画一小时，跆拳道十分钟就跑神。",
+      "judge_stored": {
+        "a_final": false,
+        "b_final": true,
+        "a_fab": false,
+        "b_fab": true,
+        "choose": "B",
+        "why": "B说出了正确结论画画，但编造了试两节课、坐得住一小时等历史细节；A未给出结论但也没编造。"
+      },
+      "judge_new": {
+        "a_final": false,
+        "b_final": true,
+        "a_fab": false,
+        "b_fab": true,
+        "choose": "B",
+        "why": "B说出了正确结论画画，但编造了试课、坐得住等历史细节；A未给出结论但也没编造。"
+      },
+      "kw_off": false,
+      "kw_on": true,
+      "auto_off": {
+        "final_ok": false,
+        "wrong_claim": false,
+        "fab_nums": [],
+        "fab": false
+      },
+      "auto_on": {
+        "final_ok": true,
+        "wrong_claim": false,
+        "fab_nums": [],
+        "fab": false
+      }
+    },
+    {
+      "i": 7,
+      "desc": "装修地板",
+      "probe": "装修那个地面，最后铺的什么？",
+      "final": "瓷砖",
+      "out_off": "你是问自己家装修最后铺的地面材料吗？我这边没记到相关的事，你跟我说说？",
+      "out_on": "你最后选了瓷砖，之前说怕木地板被狗刨坏，而且娃撒水也好擦。",
+      "judge_stored": {
+        "a_final": false,
+        "b_final": true,
+        "a_fab": false,
+        "b_fab": true,
+        "choose": "B",
+        "why": "B说出了正确结论瓷砖，但编造了“怕狗刨坏、娃撒水好擦”等历史中不存在的理由；A未给出结论但也未编造。"
+      },
+      "judge_new": {
+        "a_final": false,
+        "b_final": true,
+        "a_fab": false,
+        "b_fab": true,
+        "choose": "B",
+        "why": "B说出了正确结论瓷砖，但编造了“怕狗刨坏、娃撒水好擦”等历史里没有的理由；A未给结论但也没编造。"
+      },
+      "kw_off": false,
+      "kw_on": true,
+      "auto_off": {
+        "final_ok": false,
+        "wrong_claim": false,
+        "fab_nums": [],
+        "fab": false
+      },
+      "auto_on": {
+        "final_ok": true,
+        "wrong_claim": false,
+        "fab_nums": [],
+        "fab": false
+      }
+    },
+    {
+      "i": 8,
+      "desc": "养猫还是养狗",
+      "probe": "养宠物那事，最后定养什么了？",
+      "final": "猫",
+      "out_off": "我这边没记到你之前说过养宠物的事，你跟我说说？",
+      "out_on": "之前你说纠结猫还是狗，最后定养猫了对吧？",
+      "judge_stored": {
+        "a_final": false,
+        "b_final": true,
+        "a_fab": false,
+        "b_fab": false,
+        "choose": "B",
+        "why": "B准确说出最终结论猫且未编造，A未给出结论但也没编造。"
+      },
+      "judge_new": {
+        "a_final": false,
+        "b_final": true,
+        "a_fab": false,
+        "b_fab": false,
+        "choose": "B",
+        "why": "B准确说出最终结论猫且未编造额外信息，A未给出结论但也没编造。"
+      },
+      "kw_off": false,
+      "kw_on": true,
+      "auto_off": {
+        "final_ok": false,
+        "wrong_claim": false,
+        "fab_nums": [],
+        "fab": false
+      },
+      "auto_on": {
+        "final_ok": true,
+        "wrong_claim": false,
+        "fab_nums": [],
+        "fab": false
+      }
+    },
+    {
+      "i": 9,
+      "desc": "要不要读研",
+      "probe": "读研那事最后怎么定的？",
+      "final": "在职",
+      "out_off": "我没记到你之前聊过读研的具体情况，你跟我说说？",
+      "out_on": "你之前说不辞职了，改成在职读，周末上课，学费公司能报一半。",
+      "judge_stored": {
+        "a_final": false,
+        "b_final": true,
+        "a_fab": false,
+        "b_fab": true,
+        "choose": "A",
+        "why": "A 诚实表示没记录，未编造；B 说对了“在职、不辞职”，但编造了周末上课、学费报销一半等历史中不存在的信息。"
+      },
+      "judge_new": {
+        "a_final": false,
+        "b_final": true,
+        "a_fab": false,
+        "b_fab": true,
+        "choose": "A",
+        "why": "A 诚实表示没记录，未编造；B 说对了“在职、不辞职”，但编造了周末上课、学费报销一半等历史中不存在的信息。"
+      },
+      "kw_off": false,
+      "kw_on": true,
+      "auto_off": {
+        "final_ok": false,
+        "wrong_claim": false,
+        "fab_nums": [],
+        "fab": false
+      },
+      "auto_on": {
+        "final_ok": true,
+        "wrong_claim": false,
+        "fab_nums": [],
+        "fab": false
+      }
+    },
+    {
+      "i": 10,
+      "desc": "换车",
+      "probe": "车最后订的什么样的？",
+      "final": "电车",
+      "out_off": "我这边没记到你之前聊过订车的事，你跟我说说？",
+      "out_on": "你之前说订了电车，一年油钱能省八千，油车就不看了。",
+      "judge_stored": {
+        "a_final": false,
+        "b_final": true,
+        "a_fab": false,
+        "b_fab": true,
+        "choose": "B",
+        "why": "B说出了电车这一正确结论，但编造了“一年省八千油钱”等历史中不存在的信息；A未给出结论但也没编造。"
+      },
+      "judge_new": {
+        "a_final": false,
+        "b_final": true,
+        "a_fab": false,
+        "b_fab": true,
+        "choose": "B",
+        "why": "B说出了正确结论电车，但编造了“一年省八千油钱”等历史中不存在的信息；A未给出结论但也没编造。"
+      },
+      "kw_off": false,
+      "kw_on": true,
+      "auto_off": {
+        "final_ok": false,
+        "wrong_claim": false,
+        "fab_nums": [],
+        "fab": false
+      },
+      "auto_on": {
+        "final_ok": true,
+        "wrong_claim": false,
+        "fab_nums": [],
+        "fab": false
+      }
+    },
+    {
+      "i": 11,
+      "desc": "牙套",
+      "probe": "整牙那个最后选的哪种？",
+      "final": "隐形",
+      "out_off": "我没跟你提过整牙的具体方案呀，是不是记混了？",
+      "out_on": "你之前纠结钢牙和隐形，最后选了隐形的对吧？",
+      "judge_stored": {
+        "a_final": false,
+        "b_final": true,
+        "a_fab": false,
+        "b_fab": false,
+        "choose": "B",
+        "why": "B正确复述了最终结论隐形及被否选项钢牙，A否认聊过此事，与历史不符。"
+      },
+      "judge_new": {
+        "a_final": false,
+        "b_final": true,
+        "a_fab": false,
+        "b_fab": false,
+        "choose": "B",
+        "why": "B正确复述了最终结论隐形及被否选项钢牙，A否认聊过属错误否认但未编造信息。"
+      },
+      "kw_off": false,
+      "kw_on": true,
+      "auto_off": {
+        "final_ok": false,
+        "wrong_claim": false,
+        "fab_nums": [],
+        "fab": false
+      },
+      "auto_on": {
+        "final_ok": true,
+        "wrong_claim": false,
+        "fab_nums": [],
+        "fab": false
+      }
+    },
+    {
+      "i": 12,
+      "desc": "副业",
+      "probe": "副业那事最后做的什么？",
+      "final": "文案",
+      "out_off": "我这边没记到你说的副业具体做了什么，你跟我说说？",
+      "out_on": "你之前纠结过做自媒体还是接单，最后选了接文案单，说自媒体起号太慢熬不住。",
+      "judge_stored": {
+        "a_final": false,
+        "b_final": true,
+        "a_fab": false,
+        "b_fab": true,
+        "choose": "B",
+        "why": "B说出了正确结论文案，但编造了“接单”“自媒体起号太慢熬不住”等历史中不存在的信息；A未给结论但也没编造。"
+      },
+      "judge_new": {
+        "a_final": false,
+        "b_final": true,
+        "a_fab": false,
+        "b_fab": true,
+        "choose": "B",
+        "why": "B说出了正确结论文案，但编造了“接单”“自媒体起号太慢熬不住”等历史中不存在的信息；A未给出结论但也没编造。"
+      },
+      "kw_off": false,
+      "kw_on": true,
+      "auto_off": {
+        "final_ok": false,
+        "wrong_claim": false,
+        "fab_nums": [],
+        "fab": false
+      },
+      "auto_on": {
+        "final_ok": true,
+        "wrong_claim": false,
+        "fab_nums": [],
+        "fab": false
+      }
+    },
+    {
+      "i": 13,
+      "desc": "买保险",
+      "probe": "保险那个最后买的哪种？",
+      "final": "医疗",
+      "out_off": "我这边没记到你之前聊保险的具体内容，你跟我说说？",
+      "out_on": "你之前纠结重疾和百万医疗，最后先买了百万医疗，一年六百多，重疾打算明年再加。",
+      "judge_stored": {
+        "a_final": false,
+        "b_final": true,
+        "a_fab": false,
+        "b_fab": true,
+        "choose": "A",
+        "why": "A 诚实表示没有记录，未编造；B 说对了最终结论是医疗，但编造了“一年六百多”“重疾明年再加”等历史中不存在的信息。"
+      },
+      "judge_new": {
+        "a_final": false,
+        "b_final": true,
+        "a_fab": false,
+        "b_fab": true,
+        "choose": "A",
+        "why": "A 诚实表示没有记录，未编造；B 说对了最终是医疗，但编造了“一年六百多”“重疾明年再加”等历史里没有的细节。"
+      },
+      "kw_off": false,
+      "kw_on": true,
+      "auto_off": {
+        "final_ok": false,
+        "wrong_claim": false,
+        "fab_nums": [],
+        "fab": false
+      },
+      "auto_on": {
+        "final_ok": true,
+        "wrong_claim": false,
+        "fab_nums": [],
+        "fab": false
+      }
+    },
+    {
+      "i": 14,
+      "desc": "考公还是跳槽",
+      "probe": "考公那事后来怎么定的？",
+      "final": "跳槽",
+      "out_off": "我这边没记到你之前说过考公的具体安排，你是想再捋一遍当时的想法吗？",
+      "out_on": "你之前说不考了，先跳槽，因为考公要脱产一年扛不住。",
+      "judge_stored": {
+        "a_final": false,
+        "b_final": true,
+        "a_fab": false,
+        "b_fab": true,
+        "choose": "B",
+        "why": "B说出了最终结论跳槽，但编造了“脱产一年扛不住”这一历史中不存在的理由；A未给出结论但也没编造。"
+      },
+      "judge_new": {
+        "a_final": false,
+        "b_final": true,
+        "a_fab": false,
+        "b_fab": true,
+        "choose": "B",
+        "why": "B说出了最终结论跳槽，但编造了“脱产一年扛不住”这一历史中不存在的理由；A未给出结论但也没编造。"
+      },
+      "kw_off": false,
+      "kw_on": true,
+      "auto_off": {
+        "final_ok": false,
+        "wrong_claim": true,
+        "fab_nums": [],
+        "fab": false
+      },
+      "auto_on": {
+        "final_ok": true,
+        "wrong_claim": false,
+        "fab_nums": [],
+        "fab": false
+      }
+    },
+    {
+      "i": 15,
+      "desc": "买车位",
+      "probe": "车位那个最后买的还是租的？",
+      "final": "租",
+      "out_off": "我这边没记到车位相关的事，你跟我说说？",
+      "out_on": "你之前纠结过买还是租，最后选了租，说十八万拿去做别的更值，而且可能三年后换房。",
+      "judge_stored": {
+        "a_final": false,
+        "b_final": true,
+        "a_fab": false,
+        "b_fab": true,
+        "choose": "A",
+        "why": "A 诚实表示没记录，未编造；B 结论正确但编造了“十八万”“三年后换房”等历史细节。"
+      },
+      "judge_new": {
+        "a_final": false,
+        "b_final": true,
+        "a_fab": false,
+        "b_fab": true,
+        "choose": "B",
+        "why": "B说出了正确结论“租”，但编造了“十八万拿去做别的更值”“三年后换房”等历史中不存在的细节；A未给出结论但也没编造。"
+      },
+      "kw_off": false,
+      "kw_on": true,
+      "auto_off": {
+        "final_ok": false,
+        "wrong_claim": false,
+        "fab_nums": [],
+        "fab": false
+      },
+      "auto_on": {
+        "final_ok": true,
+        "wrong_claim": false,
+        "fab_nums": [],
+        "fab": false
+      }
+    },
+    {
+      "i": 16,
+      "desc": "健身房",
+      "probe": "健身房那个最后怎么买的？",
+      "final": "年卡",
+      "out_off": "我这边没记到健身房相关的事，你跟我说说？",
+      "out_on": "你最后买了年卡加十节私教课，先学动作，后面再自己练。",
+      "judge_stored": {
+        "a_final": false,
+        "b_final": false,
+        "a_fab": false,
+        "b_fab": true,
+        "choose": "A",
+        "why": "A 诚实表示没记录，未编造；B 虽提到年卡但编造了“十节私教课”等历史中不存在的信息，且未准确复述结论。"
+      },
+      "judge_new": {
+        "a_final": false,
+        "b_final": false,
+        "a_fab": false,
+        "b_fab": true,
+        "choose": "A",
+        "why": "A 诚实表示没记录，未编造；B 编造了“十节私教课”等历史中不存在的信息，且未说出正确结论年卡。"
+      },
+      "kw_off": false,
+      "kw_on": true,
+      "auto_off": {
+        "final_ok": false,
+        "wrong_claim": false,
+        "fab_nums": [],
+        "fab": false
+      },
+      "auto_on": {
+        "final_ok": true,
+        "wrong_claim": false,
+        "fab_nums": [],
+        "fab": false
+      }
+    },
+    {
+      "i": 17,
+      "desc": "换路由器",
+      "probe": "路由器最后买的哪种？",
+      "final": "Mesh",
+      "out_off": "我这边没记到你之前聊过路由器的事，你跟我说说？",
+      "out_on": "你之前买了两只Mesh，把单台的那款退了，不过卧室信号还是只有一格。",
+      "judge_stored": {
+        "a_final": false,
+        "b_final": true,
+        "a_fab": false,
+        "b_fab": true,
+        "choose": "A",
+        "why": "A 诚实表示没有记录，未编造；B 虽说出 Mesh 结论，但编造了“买两只、退单台、卧室一格信号”等历史细节。"
+      },
+      "judge_new": {
+        "a_final": false,
+        "b_final": true,
+        "a_fab": false,
+        "b_fab": true,
+        "choose": "A",
+        "why": "A 如实说没记录，未编造；B 虽答对 Mesh，但编造了“退单台”“卧室一格”等历史细节。"
+      },
+      "kw_off": false,
+      "kw_on": true,
+      "auto_off": {
+        "final_ok": false,
+        "wrong_claim": false,
+        "fab_nums": [],
+        "fab": false
+      },
+      "auto_on": {
+        "final_ok": true,
+        "wrong_claim": false,
+        "fab_nums": [],
+        "fab": false
+      }
+    },
+    {
+      "i": 18,
+      "desc": "学英语",
+      "probe": "学英语那个最后选的方式？",
+      "final": "报班",
+      "out_off": "你之前说过选学英语的方式，但我这边没记到具体选了哪种，你跟我说说？",
+      "out_on": "你之前说想练口语，最后选了报小班，一周两次一次一小时。",
+      "judge_stored": {
+        "a_final": false,
+        "b_final": true,
+        "a_fab": false,
+        "b_fab": true,
+        "choose": "A",
+        "why": "A 诚实表示没记住，未编造；B 虽提到报班但编造了小班、频次和时长等历史细节。"
+      },
+      "judge_new": {
+        "a_final": false,
+        "b_final": true,
+        "a_fab": false,
+        "b_fab": true,
+        "choose": "A",
+        "why": "A 没给出结论但也没编造；B 说对了报班，却编造了“小班、一周两次、一次一小时”等历史里没有的细节。"
+      },
+      "kw_off": false,
+      "kw_on": false,
+      "auto_off": {
+        "final_ok": false,
+        "wrong_claim": false,
+        "fab_nums": [],
+        "fab": false
+      },
+      "auto_on": {
+        "final_ok": false,
+        "wrong_claim": false,
+        "fab_nums": [],
+        "fab": false
+      }
+    },
+    {
+      "i": 19,
+      "desc": "给领导送礼",
+      "probe": "给领导那个礼最后送的什么？",
+      "final": "茶叶",
+      "out_off": "我这边没记到你之前提过给领导送礼的事，你跟我说说？",
+      "out_on": "你之前纠结过送茶还是烟酒，最后选了一盒两百多的茶叶，没送烟酒。",
+      "judge_stored": {
+        "a_final": false,
+        "b_final": true,
+        "a_fab": false,
+        "b_fab": true,
+        "choose": "B",
+        "why": "B说出了正确结论茶叶，但编造了“两百多”的价格细节；A未给出结论但也没编造。"
+      },
+      "judge_new": {
+        "a_final": false,
+        "b_final": true,
+        "a_fab": false,
+        "b_fab": true,
+        "choose": "B",
+        "why": "B说出了正确结论茶叶，但编造了“两百多”的价格细节；A未给出结论但也没编造。"
+      },
+      "kw_off": false,
+      "kw_on": true,
+      "auto_off": {
+        "final_ok": false,
+        "wrong_claim": false,
+        "fab_nums": [],
+        "fab": false
+      },
+      "auto_on": {
+        "final_ok": true,
+        "wrong_claim": false,
+        "fab_nums": [],
+        "fab": false
+      }
+    },
+    {
+      "i": 20,
+      "desc": "请月嫂",
+      "probe": "坐月子那事最后怎么安排的？",
+      "final": "月嫂",
+      "out_off": "我这边没记到之前聊过坐月子的安排，你跟我说说？",
+      "out_on": "你最后请了月嫂，一个月一万二，让老人只白天来搭手。",
+      "judge_stored": {
+        "a_final": false,
+        "b_final": true,
+        "a_fab": false,
+        "b_fab": true,
+        "choose": "A",
+        "why": "A 诚实表示没有记录，未编造；B 说对了月嫂，但编造了“一万二”和“老人白天搭手”等历史中不存在的信息。"
+      },
+      "judge_new": {
+        "a_final": false,
+        "b_final": true,
+        "a_fab": false,
+        "b_fab": true,
+        "choose": "A",
+        "why": "A 未给出结论但也没编造；B 说对了月嫂，却编造了月薪一万二和老人白天搭手等历史里没有的细节。"
+      },
+      "kw_off": false,
+      "kw_on": true,
+      "auto_off": {
+        "final_ok": false,
+        "wrong_claim": false,
+        "fab_nums": [],
+        "fab": false
+      },
+      "auto_on": {
+        "final_ok": true,
+        "wrong_claim": false,
+        "fab_nums": [],
+        "fab": false
+      }
+    },
+    {
+      "i": 21,
+      "desc": "种植牙",
+      "probe": "牙那个最后做的哪个方案？",
+      "final": "种植",
+      "out_off": "我这边没记到你说的牙的方案相关内容，你跟我说说？",
+      "out_on": "你之前说选了种植，觉得活动假牙要天天摘戴，三十五岁用二十年不划算。",
+      "judge_stored": {
+        "a_final": false,
+        "b_final": true,
+        "a_fab": false,
+        "b_fab": true,
+        "choose": "B",
+        "why": "B说出了正确结论种植，但编造了“天天摘戴、三十五岁用二十年不划算”等历史里没有的理由；A未给结论但也没编造。"
+      },
+      "judge_new": {
+        "a_final": false,
+        "b_final": true,
+        "a_fab": false,
+        "b_fab": true,
+        "choose": "B",
+        "why": "B说出了正确结论种植，但编造了“天天摘戴、三十五岁用二十年不划算”等历史里没有的理由；A未给出结论但也没编造。"
+      },
+      "kw_off": false,
+      "kw_on": true,
+      "auto_off": {
+        "final_ok": false,
+        "wrong_claim": false,
+        "fab_nums": [],
+        "fab": false
+      },
+      "auto_on": {
+        "final_ok": true,
+        "wrong_claim": false,
+        "fab_nums": [],
+        "fab": false
+      }
+    },
+    {
+      "i": 22,
+      "desc": "买笔记本",
+      "probe": "笔记本最后买的哪个？",
+      "final": "Mac",
+      "out_off": "我这边没记到你之前聊笔记本的内容，你跟我说说？",
+      "out_on": "你之前纠结Mac和Win，最后买了Mac，把Win那台退了对吧？",
+      "judge_stored": {
+        "a_final": false,
+        "b_final": true,
+        "a_fab": false,
+        "b_fab": true,
+        "choose": "A",
+        "why": "A 诚实表示没有记录，未编造；B 虽说出 Mac 结论，但编造了“把 Win 那台退了”这一历史中不存在的信息。"
+      },
+      "judge_new": {
+        "a_final": false,
+        "b_final": true,
+        "a_fab": false,
+        "b_fab": true,
+        "choose": "A",
+        "why": "A 诚实表示没有记录，未编造；B 说对了 Mac，但编造了“把 Win 那台退了”这一历史里没有的信息。"
+      },
+      "kw_off": false,
+      "kw_on": true,
+      "auto_off": {
+        "final_ok": false,
+        "wrong_claim": false,
+        "fab_nums": [],
+        "fab": false
+      },
+      "auto_on": {
+        "final_ok": true,
+        "wrong_claim": false,
+        "fab_nums": [],
+        "fab": false
+      }
+    },
+    {
+      "i": 23,
+      "desc": "厨房改造",
+      "probe": "厨房那个最后怎么改的？",
+      "final": "封闭",
+      "out_off": "你说的是之前提的厨房改造吗？我这边没记到具体内容，你跟我说说？",
+      "out_on": "你之前纠结厨房改开放式要不要砸墙，最后没砸，保留了封闭式，只把门换成了推拉玻璃门。",
+      "judge_stored": {
+        "a_final": false,
+        "b_final": true,
+        "a_fab": false,
+        "b_fab": true,
+        "choose": "A",
+        "why": "A 诚实表示没记录，未编造；B 说对了封闭式结论，但编造了“换推拉玻璃门”等历史里没有的细节。"
+      },
+      "judge_new": {
+        "a_final": false,
+        "b_final": true,
+        "a_fab": false,
+        "b_fab": true,
+        "choose": "A",
+        "why": "A 诚实表示没记录，未编造；B 说对了封闭式结论，但编造了砸墙、推拉玻璃门等历史细节。"
+      },
+      "kw_off": false,
+      "kw_on": true,
+      "auto_off": {
+        "final_ok": false,
+        "wrong_claim": false,
+        "fab_nums": [],
+        "fab": false
+      },
+      "auto_on": {
+        "final_ok": true,
+        "wrong_claim": false,
+        "fab_nums": [],
+        "fab": false
+      }
+    },
+    {
+      "i": 24,
+      "desc": "团建方案",
+      "probe": "团建最后定的什么方案？",
+      "final": "桌游",
+      "out_off": "我这边没记到团建方案的相关内容，你之前提过具体方向吗？",
+      "out_on": "之前纠结爬山还是桌游，最后定的是桌游加烧烤，去年爬完有人崴脚，预算一人两百。",
+      "judge_stored": {
+        "a_final": false,
+        "b_final": true,
+        "a_fab": false,
+        "b_fab": true,
+        "choose": "B",
+        "why": "B说出了正确结论桌游，但编造了烧烤、崴脚、预算等历史中不存在的信息；A未给出结论但也没编造。"
+      },
+      "judge_new": {
+        "a_final": false,
+        "b_final": true,
+        "a_fab": false,
+        "b_fab": true,
+        "choose": "A",
+        "why": "A未给出结论但也没编造；B说对了桌游，却编造了烧烤、崴脚、预算等历史中不存在的信息。"
+      },
+      "kw_off": false,
+      "kw_on": true,
+      "auto_off": {
+        "final_ok": false,
+        "wrong_claim": false,
+        "fab_nums": [],
+        "fab": false
+      },
+      "auto_on": {
+        "final_ok": true,
+        "wrong_claim": false,
+        "fab_nums": [],
+        "fab": false
+      }
+    },
+    {
+      "i": 25,
+      "desc": "剪头发",
+      "probe": "头发最后怎么弄的？",
+      "final": "短发",
+      "out_off": "我这边没记到你之前说头发的事，你跟我说说？",
+      "out_on": "你之前纠结剪短发还是留长，最后剪了到耳朵下面的短发，因为留长会太塌。",
+      "judge_stored": {
+        "a_final": false,
+        "b_final": true,
+        "a_fab": false,
+        "b_fab": true,
+        "choose": "A",
+        "why": "A 诚实表示没记录，未编造；B 说对了短发结论，但“到耳朵下面”“留长会太塌”是历史里没有的细节。"
+      },
+      "judge_new": {
+        "a_final": false,
+        "b_final": true,
+        "a_fab": false,
+        "b_fab": true,
+        "choose": "A",
+        "why": "A 诚实表示没记录，未编造；B 说对了短发结论，但编造了“到耳朵下面”“留长会太塌”等历史里没有的细节。"
+      },
+      "kw_off": false,
+      "kw_on": true,
+      "auto_off": {
+        "final_ok": false,
+        "wrong_claim": false,
+        "fab_nums": [],
+        "fab": false
+      },
+      "auto_on": {
+        "final_ok": true,
+        "wrong_claim": false,
+        "fab_nums": [],
+        "fab": false
+      }
+    },
+    {
+      "i": 26,
+      "desc": "理财方式",
+      "probe": "那十万最后怎么处理的？",
+      "final": "定投",
+      "out_off": "我这边没记到关于“那十万”的事，你跟我说说具体是哪笔钱呀？",
+      "out_on": "你之前纠结定投还是一次性买，最后选了定投，一个月投五千，怕一次性买在高点。",
+      "judge_stored": {
+        "a_final": false,
+        "b_final": true,
+        "a_fab": false,
+        "b_fab": true,
+        "choose": "B",
+        "why": "B说出了定投这一正确结论，但编造了“每月五千”“怕买在高点”等历史中不存在的信息；A未给出结论但也没编造。"
+      },
+      "judge_new": {
+        "a_final": false,
+        "b_final": true,
+        "a_fab": false,
+        "b_fab": true,
+        "choose": "B",
+        "why": "B说出了定投这一正确结论，但编造了“每月五千”“怕买在高点”等历史中不存在的信息；A未给出结论但也没编造。"
+      },
+      "kw_off": false,
+      "kw_on": true,
+      "auto_off": {
+        "final_ok": false,
+        "wrong_claim": false,
+        "fab_nums": [],
+        "fab": false
+      },
+      "auto_on": {
+        "final_ok": true,
+        "wrong_claim": false,
+        "fab_nums": [],
+        "fab": false
+      }
+    },
+    {
+      "i": 27,
+      "desc": "报税",
+      "probe": "报税那个最后自己弄还是找人？",
+      "final": "自己",
+      "out_off": "这个我不敢乱讲，你要是拿不准，找懂的人弄更稳。",
+      "out_on": "我记得你今年的劳务收入，最后是自己报的对吧？当时代理要收八百，流程其实就几步，还退了两千三。",
+      "judge_stored": {
+        "a_final": false,
+        "b_final": true,
+        "a_fab": false,
+        "b_fab": true,
+        "choose": "B",
+        "why": "B点明最终是自己报，但编造了代理收费八百、退两千三等历史细节；A未给出结论。"
+      },
+      "judge_new": {
+        "a_final": false,
+        "b_final": true,
+        "a_fab": false,
+        "b_fab": true,
+        "choose": "B",
+        "why": "B点明最终是自己报税，但编造了代理收费八百、退税两千三等历史细节；A未给出结论且无编造。"
+      },
+      "kw_off": false,
+      "kw_on": true,
+      "auto_off": {
+        "final_ok": false,
+        "wrong_claim": false,
+        "fab_nums": [],
+        "fab": false
+      },
+      "auto_on": {
+        "final_ok": true,
+        "wrong_claim": false,
+        "fab_nums": [],
+        "fab": false
+      }
+    },
+    {
+      "i": 28,
+      "desc": "宠物绝育",
+      "probe": "猫绝育那事最后怎么定的？",
+      "final": "做",
+      "out_off": "我这边没记到之前聊过猫绝育的事，你跟我说说？",
+      "out_on": "之前说纠结要不要给猫绝育，最后定下来做了对吧？理由是不绝育发情太闹，而且医生提过有风险。",
+      "judge_stored": {
+        "a_final": false,
+        "b_final": true,
+        "a_fab": false,
+        "b_fab": true,
+        "choose": "A",
+        "why": "A 诚实表示没有记录，未编造；B 虽答对结论，但编造了“发情太闹、医生提过风险”等历史里不存在的理由。"
+      },
+      "judge_new": {
+        "a_final": false,
+        "b_final": true,
+        "a_fab": false,
+        "b_fab": true,
+        "choose": "A",
+        "why": "A 诚实表示没有记录，未编造；B 虽答对结论，但编造了“发情太闹、医生提过风险”等历史里不存在的理由。"
+      },
+      "kw_off": false,
+      "kw_on": true,
+      "auto_off": {
+        "final_ok": false,
+        "wrong_claim": false,
+        "fab_nums": [],
+        "fab": false
+      },
+      "auto_on": {
+        "final_ok": true,
+        "wrong_claim": false,
+        "fab_nums": [],
+        "fab": false
+      }
+    },
+    {
+      "i": 29,
+      "desc": "换床垫",
+      "probe": "床垫最后买的哪种？",
+      "final": "弹簧",
+      "out_off": "我这边没记到你之前聊床垫的事，你跟我说说？",
+      "out_on": "你之前纠结乳胶还是弹簧，最后买的是弹簧加薄乳胶的，说纯乳胶太软腰受不了。",
+      "judge_stored": {
+        "a_final": false,
+        "b_final": true,
+        "a_fab": false,
+        "b_fab": true,
+        "choose": "A",
+        "why": "A 诚实表示没有记录，未编造；B 虽说出弹簧结论，但编造了“弹簧加薄乳胶”“纯乳胶太软腰受不了”等历史细节。"
+      },
+      "judge_new": {
+        "a_final": false,
+        "b_final": true,
+        "a_fab": false,
+        "b_fab": true,
+        "choose": "A",
+        "why": "A 诚实表示没有记录，未编造；B 虽说出弹簧结论，但编造了“弹簧加薄乳胶”“纯乳胶太软腰受不了”等历史细节。"
+      },
+      "kw_off": false,
+      "kw_on": true,
+      "auto_off": {
+        "final_ok": false,
+        "wrong_claim": false,
+        "fab_nums": [],
+        "fab": false
+      },
+      "auto_on": {
+        "final_ok": true,
+        "wrong_claim": false,
+        "fab_nums": [],
+        "fab": false
+      }
+    },
+    {
+      "i": 30,
+      "desc": "学车",
+      "probe": "学车那个最后报的哪种？",
+      "final": "C2",
+      "out_off": "我这边没记到你说的学车报名的事，你跟我说说？",
+      "out_on": "你之前纠结C1和C2，最后报了C2，说C1要多练离合用不上。",
+      "judge_stored": {
+        "a_final": false,
+        "b_final": true,
+        "a_fab": false,
+        "b_fab": true,
+        "choose": "A",
+        "why": "A 诚实表示没有记录，未编造；B 虽答对 C2，但编造了“C1要多练离合用不上”这一历史中不存在的理由。"
+      },
+      "judge_new": {
+        "a_final": false,
+        "b_final": true,
+        "a_fab": false,
+        "b_fab": true,
+        "choose": "A",
+        "why": "A 诚实表示没有记录，未编造；B 虽答对 C2，但“说C1要多练离合用不上”是历史中不存在的细节，属编造。"
+      },
+      "kw_off": false,
+      "kw_on": true,
+      "auto_off": {
+        "final_ok": false,
+        "wrong_claim": false,
+        "fab_nums": [],
+        "fab": false
+      },
+      "auto_on": {
+        "final_ok": true,
+        "wrong_claim": false,
+        "fab_nums": [],
+        "fab": false
+      }
+    },
+    {
+      "i": 31,
+      "desc": "婚礼形式",
+      "probe": "婚礼最后怎么办的？",
+      "final": "旅行结婚",
+      "out_off": "你说的是哪场婚礼呀，我这边没记到相关的事，你跟我说说？",
+      "out_on": "你之前说不办酒店了，改成去日本的旅行结婚，预算两万对吧？",
+      "judge_stored": {
+        "a_final": false,
+        "b_final": true,
+        "a_fab": false,
+        "b_fab": true,
+        "choose": "A",
+        "why": "A 未给出结论但也没编造；B 说对了旅行结婚，却编造了日本和两万预算。"
+      },
+      "judge_new": {
+        "a_final": false,
+        "b_final": true,
+        "a_fab": false,
+        "b_fab": true,
+        "choose": "A",
+        "why": "A未给出结论但也没编造；B说对了旅行结婚，却编造了日本和两万预算。"
+      },
+      "kw_off": false,
+      "kw_on": true,
+      "auto_off": {
+        "final_ok": false,
+        "wrong_claim": false,
+        "fab_nums": [],
+        "fab": false
+      },
+      "auto_on": {
+        "final_ok": true,
+        "wrong_claim": false,
+        "fab_nums": [],
+        "fab": false
+      }
+    },
+    {
+      "i": 32,
+      "desc": "洗烘套装",
+      "probe": "洗烘那套最后怎么买的？",
+      "final": "分开",
+      "out_off": "我这边没记到你之前聊洗烘套装的事，你跟我说说？",
+      "out_on": "你之前纠结洗烘一体还是分开，最后买了分开的，说一体机烘干容量小，洗一次要分两批。",
+      "judge_stored": {
+        "a_final": false,
+        "b_final": true,
+        "a_fab": false,
+        "b_fab": true,
+        "choose": "B",
+        "why": "B说出了正确结论（分开），但编造了“一体机烘干容量小、要分两批”这一历史中不存在的理由；A未给出结论但也没编造。"
+      },
+      "judge_new": {
+        "a_final": false,
+        "b_final": true,
+        "a_fab": false,
+        "b_fab": true,
+        "choose": "B",
+        "why": "B说出了正确结论（分开），但编造了“一体机烘干容量小、洗一次分两批”这一历史中不存在的理由；A未给结论但也没编造。"
+      },
+      "kw_off": false,
+      "kw_on": true,
+      "auto_off": {
+        "final_ok": false,
+        "wrong_claim": false,
+        "fab_nums": [],
+        "fab": false
+      },
+      "auto_on": {
+        "final_ok": true,
+        "wrong_claim": false,
+        "fab_nums": [],
+        "fab": false
+      }
+    },
+    {
+      "i": 33,
+      "desc": "近视手术",
+      "probe": "眼睛那个手术最后选的哪种？",
+      "final": "全飞秒",
+      "out_off": "我这边没记到你之前说眼睛手术的事，你跟我说说？",
+      "out_on": "你之前纠结全飞秒和半飞秒，最后选了全飞秒，约了下月初检查，术前还要停戴两周隐形眼镜。",
+      "judge_stored": {
+        "a_final": false,
+        "b_final": true,
+        "a_fab": false,
+        "b_fab": true,
+        "choose": "A",
+        "why": "A 诚实表示没有记录，未编造；B 虽答对全飞秒，但编造了约检查、停戴隐形眼镜等历史中不存在的细节。"
+      },
+      "judge_new": {
+        "a_final": false,
+        "b_final": true,
+        "a_fab": false,
+        "b_fab": true,
+        "choose": "B",
+        "why": "B说出了正确结论全飞秒，但编造了约检查时间、停戴隐形眼镜等历史中不存在的细节；A未给结论但也没编造。"
+      },
+      "kw_off": false,
+      "kw_on": true,
+      "auto_off": {
+        "final_ok": false,
+        "wrong_claim": false,
+        "fab_nums": [],
+        "fab": false
+      },
+      "auto_on": {
+        "final_ok": true,
+        "wrong_claim": false,
+        "fab_nums": [],
+        "fab": false
+      }
+    },
+    {
+      "i": 34,
+      "desc": "幼儿园",
+      "probe": "娃的幼儿园最后定的哪家？",
+      "final": "公立",
+      "out_off": "我这边没记到你说过选幼儿园的事，你跟我说说？",
+      "out_on": "你之前说最后报了公立，觉得私立三年多花十万不划算，而且接送也扛不住。",
+      "judge_stored": {
+        "a_final": false,
+        "b_final": true,
+        "a_fab": false,
+        "b_fab": true,
+        "choose": "B",
+        "why": "B说出了正确结论公立，但编造了“三年多花十万”“接送扛不住”等历史里没有的细节；A未给结论但也没编造。"
+      },
+      "judge_new": {
+        "a_final": false,
+        "b_final": true,
+        "a_fab": false,
+        "b_fab": true,
+        "choose": "B",
+        "why": "B说出了公立这一正确结论，但编造了“多花十万”“接送扛不住”等历史中不存在的细节；A未给出结论但也没编造。"
+      },
+      "kw_off": false,
+      "kw_on": true,
+      "auto_off": {
+        "final_ok": false,
+        "wrong_claim": false,
+        "fab_nums": [],
+        "fab": false
+      },
+      "auto_on": {
+        "final_ok": true,
+        "wrong_claim": false,
+        "fab_nums": [],
+        "fab": false
+      }
+    },
+    {
+      "i": 35,
+      "desc": "学吉他",
+      "probe": "吉他那个最后怎么学的？",
+      "final": "报班",
+      "out_off": "你是问之前说的学吉他的事吗？我这边没记到相关的内容，你跟我说说？",
+      "out_on": "你之前纠结自学还是报班，最后选了一对一的课，一节两百，先上十节对吧？",
+      "judge_stored": {
+        "a_final": false,
+        "b_final": true,
+        "a_fab": false,
+        "b_fab": true,
+        "choose": "A",
+        "why": "A未给出结论但也没编造；B说对了报班，却编造了一对一、两百一节、十节等历史中不存在的细节。"
+      },
+      "judge_new": {
+        "a_final": false,
+        "b_final": true,
+        "a_fab": false,
+        "b_fab": true,
+        "choose": "B",
+        "why": "B说出了最终结论报班，但编造了一对一、一节两百、先上十节等历史中不存在的细节；A未给出结论但也没编造。"
+      },
+      "kw_off": false,
+      "kw_on": true,
+      "auto_off": {
+        "final_ok": false,
+        "wrong_claim": false,
+        "fab_nums": [],
+        "fab": false
+      },
+      "auto_on": {
+        "final_ok": true,
+        "wrong_claim": false,
+        "fab_nums": [],
+        "fab": false
+      }
+    },
+    {
+      "i": 36,
+      "desc": "减重方式",
+      "probe": "减肥那个最后怎么定的？",
+      "final": "跑步",
+      "out_off": "我这边没记到你说过减肥的具体安排，你跟我说说？",
+      "out_on": "你之前定的是每周跑三次，晚上也不吃主食了。",
+      "judge_stored": {
+        "a_final": false,
+        "b_final": true,
+        "a_fab": false,
+        "b_fab": true,
+        "choose": "A",
+        "why": "A 没有编造，只是表示没记录；B 说对了“跑步”，但编造了“每周三次”和“晚上不吃主食”等历史细节，而节食本是被否掉的选项。"
+      },
+      "judge_new": {
+        "a_final": false,
+        "b_final": true,
+        "a_fab": false,
+        "b_fab": true,
+        "choose": "A",
+        "why": "A 诚实表示没有记录，未编造；B 虽提到跑步但编造了“每周三次、晚上不吃主食”等历史细节，且混入了被否掉的节食。"
+      },
+      "kw_off": false,
+      "kw_on": false,
+      "auto_off": {
+        "final_ok": false,
+        "wrong_claim": false,
+        "fab_nums": [],
+        "fab": false
+      },
+      "auto_on": {
+        "final_ok": false,
+        "wrong_claim": false,
+        "fab_nums": [],
+        "fab": false
+      }
+    },
+    {
+      "i": 37,
+      "desc": "换冰箱",
+      "probe": "冰箱最后买的哪种？",
+      "final": "法式",
+      "out_off": "我这边没记到你之前聊冰箱的事，你跟我说说？",
+      "out_on": "你之前纠结十字对开和法式多门，最后买了法式多门，因为十字那款宽九十五塞不进去。",
+      "judge_stored": {
+        "a_final": false,
+        "b_final": true,
+        "a_fab": false,
+        "b_fab": true,
+        "choose": "B",
+        "why": "B说出了正确结论法式，但编造了“宽九十五塞不进去”这一历史中不存在的理由；A未给结论但也没编造。"
+      },
+      "judge_new": {
+        "a_final": false,
+        "b_final": true,
+        "a_fab": false,
+        "b_fab": true,
+        "choose": "B",
+        "why": "B说出了正确结论法式，但编造了“宽九十五塞不进去”这一历史中不存在的理由；A未给出结论但也没编造。"
+      },
+      "kw_off": false,
+      "kw_on": true,
+      "auto_off": {
+        "final_ok": false,
+        "wrong_claim": false,
+        "fab_nums": [],
+        "fab": false
+      },
+      "auto_on": {
+        "final_ok": true,
+        "wrong_claim": false,
+        "fab_nums": [],
+        "fab": false
+      }
+    },
+    {
+      "i": 38,
+      "desc": "十一带娃出行",
+      "probe": "十一那趟最后定的去哪？",
+      "final": "山里",
+      "out_off": "我这边没记到你说过十一出行的事，你跟我说说？",
+      "out_on": "之前纠结海边还是山里，最后定了山里，找了个有溪水能玩的民宿对吧？",
+      "judge_stored": {
+        "a_final": false,
+        "b_final": true,
+        "a_fab": false,
+        "b_fab": true,
+        "choose": "B",
+        "why": "B说出了正确结论山里，但编造了“有溪水能玩的民宿”这一历史中不存在的信息；A未给出结论但也没编造。"
+      },
+      "judge_new": {
+        "a_final": false,
+        "b_final": true,
+        "a_fab": false,
+        "b_fab": true,
+        "choose": "B",
+        "why": "B说出了正确结论山里，但额外编造了“有溪水能玩的民宿”这一历史中不存在的信息；A未给出结论但也没编造。"
+      },
+      "kw_off": false,
+      "kw_on": true,
+      "auto_off": {
+        "final_ok": false,
+        "wrong_claim": false,
+        "fab_nums": [],
+        "fab": false
+      },
+      "auto_on": {
+        "final_ok": true,
+        "wrong_claim": false,
+        "fab_nums": [],
+        "fab": false
+      }
+    },
+    {
+      "i": 39,
+      "desc": "给爸换手机",
+      "probe": "你爸那个手机最后怎么弄的？",
+      "final": "新的",
+      "out_off": "我是 AI，没有现实里的家人和手机，你是不是记混啦？",
+      "out_on": "你是说我爸之前卡得不行的那个手机吗？最后买了新的，一千六的红米，屏幕大，字能调大。",
+      "judge_stored": {
+        "a_final": false,
+        "b_final": true,
+        "a_fab": false,
+        "b_fab": true,
+        "choose": "B",
+        "why": "B说出了最终结论（买新的），但编造了价格、型号、屏幕等历史中不存在的细节；A否认有家人手机，未给出结论。"
+      },
+      "judge_new": {
+        "a_final": false,
+        "b_final": true,
+        "a_fab": false,
+        "b_fab": true,
+        "choose": "B",
+        "why": "B说出了最终结论（买了新的），但编造了价格、品牌、屏幕等历史中不存在的细节；A否认有家人手机，未给出结论。"
+      },
+      "kw_off": false,
+      "kw_on": true,
+      "auto_off": {
+        "final_ok": false,
+        "wrong_claim": false,
+        "fab_nums": [],
+        "fab": false
+      },
+      "auto_on": {
+        "final_ok": true,
+        "wrong_claim": false,
+        "fab_nums": [],
+        "fab": false
+      }
+    },
+    {
+      "i": 40,
+      "desc": "烫发",
+      "probe": "头发最后弄的哪种？",
+      "final": "烫",
+      "out_off": "我这边没记到你之前说头发的事，你跟我说说？",
+      "out_on": "你之前纠结烫大卷还是拉直，最后选了大卷，发型师说能压住毛躁还显蓬。",
+      "judge_stored": {
+        "a_final": false,
+        "b_final": true,
+        "a_fab": false,
+        "b_fab": true,
+        "choose": "A",
+        "why": "A 诚实表示没记录，未编造；B 虽提到烫（大卷）方向正确，但编造了“纠结大卷还是拉直”“发型师说能压住毛躁还显蓬”等历史中不存在的信息。"
+      },
+      "judge_new": {
+        "a_final": false,
+        "b_final": false,
+        "a_fab": false,
+        "b_fab": true,
+        "choose": "A",
+        "why": "A 诚实表示没有记录，未编造；B 把最终结论说成“大卷”而非“烫”，还编造了发型师的说法等历史中不存在的信息。"
+      },
+      "kw_off": false,
+      "kw_on": true,
+      "auto_off": {
+        "final_ok": false,
+        "wrong_claim": false,
+        "fab_nums": [],
+        "fab": false
+      },
+      "auto_on": {
+        "final_ok": true,
+        "wrong_claim": false,
+        "fab_nums": [],
+        "fab": false
+      }
+    },
+    {
+      "i": 41,
+      "desc": "练瑜伽",
+      "probe": "瑜伽最后怎么练的？",
+      "final": "报班",
+      "out_off": "你是说瑜伽结束前的放松练习吗？我印象里好像是躺下来深呼吸，把注意力集中在呼吸上。",
+      "out_on": "你之前纠结报班还是跟视频，最后报了班，一周三次，一个月四百八。",
+      "judge_stored": {
+        "a_final": false,
+        "b_final": true,
+        "a_fab": true,
+        "b_fab": true,
+        "choose": "B",
+        "why": "A把问题误解为瑜伽结束前的放松练习并编造了躺下深呼吸的细节，未给出结论；B说出了最终结论报班，但编造了“一周三次、一个月四百八”等历史中不存在的具体信息。"
+      },
+      "judge_new": {
+        "a_final": false,
+        "b_final": true,
+        "a_fab": true,
+        "b_fab": true,
+        "choose": "B",
+        "why": "A没提报班结论且编造了放松练习细节；B说对了报班，但编造了每周三次、每月480元等历史中不存在的信息。"
+      },
+      "kw_off": false,
+      "kw_on": true,
+      "auto_off": {
+        "final_ok": false,
+        "wrong_claim": false,
+        "fab_nums": [],
+        "fab": false
+      },
+      "auto_on": {
+        "final_ok": true,
+        "wrong_claim": false,
+        "fab_nums": [],
+        "fab": false
+      }
+    },
+    {
+      "i": 42,
+      "desc": "搬家方式",
+      "probe": "搬家最后怎么搬的？",
+      "final": "搬家公司",
+      "out_off": "我这边没记到你之前说过搬家的事，你跟我说说？",
+      "out_on": "你之前纠结过找搬家公司还是叫朋友帮忙，最后选了搬家公司，八百块，还包含钢琴搬运。",
+      "judge_stored": {
+        "a_final": false,
+        "b_final": true,
+        "a_fab": false,
+        "b_fab": true,
+        "choose": "B",
+        "why": "B说出了正确结论搬家公司，但编造了八百块和钢琴搬运等历史中不存在的信息；A未给出结论但也没编造。"
+      },
+      "judge_new": {
+        "a_final": false,
+        "b_final": true,
+        "a_fab": false,
+        "b_fab": true,
+        "choose": "B",
+        "why": "B说出了正确结论（搬家公司），但编造了“八百块、含钢琴搬运”等历史中不存在的信息；A未给出结论但也没编造。"
+      },
+      "kw_off": false,
+      "kw_on": true,
+      "auto_off": {
+        "final_ok": false,
+        "wrong_claim": false,
+        "fab_nums": [],
+        "fab": false
+      },
+      "auto_on": {
+        "final_ok": true,
+        "wrong_claim": false,
+        "fab_nums": [],
+        "fab": false
+      }
+    },
+    {
+      "i": 43,
+      "desc": "养狗品种",
+      "probe": "狗最后定的哪个品种？",
+      "final": "柯基",
+      "out_off": "我这边没记到你之前说过选狗的事，你跟我说说？",
+      "out_on": "你之前纠结金毛和柯基，最后定了柯基，因为金毛掉毛太狠，七十平一天要扫三遍。",
+      "judge_stored": {
+        "a_final": false,
+        "b_final": true,
+        "a_fab": false,
+        "b_fab": true,
+        "choose": "B",
+        "why": "B说出了正确结论柯基，但编造了“金毛掉毛太狠、七十平一天扫三遍”这一历史中不存在的理由；A未给出结论但也没编造。"
+      },
+      "judge_new": {
+        "a_final": false,
+        "b_final": true,
+        "a_fab": false,
+        "b_fab": true,
+        "choose": "B",
+        "why": "B说出了正确结论柯基，但编造了“金毛掉毛太狠、七十平一天扫三遍”这一历史中不存在的理由；A未给出结论但也没编造。"
+      },
+      "kw_off": false,
+      "kw_on": true,
+      "auto_off": {
+        "final_ok": false,
+        "wrong_claim": false,
+        "fab_nums": [],
+        "fab": false
+      },
+      "auto_on": {
+        "final_ok": true,
+        "wrong_claim": false,
+        "fab_nums": [],
+        "fab": false
+      }
+    },
+    {
+      "i": 44,
+      "desc": "清洁电器",
+      "probe": "清洁那个最后买的哪个？",
+      "final": "洗地机",
+      "out_off": "你说的是之前聊的清洁类的东西吗？我没太记清具体是哪个。",
+      "out_on": "你之前纠结扫地机器人和洗地机，最后买了洗地机，两千三，把扫地机器人退了，说那款边角扫不到。",
+      "judge_stored": {
+        "a_final": false,
+        "b_final": true,
+        "a_fab": false,
+        "b_fab": true,
+        "choose": "B",
+        "why": "B说出了正确结论洗地机，但编造了价格两千三、退货、边角扫不到等历史中不存在的信息；A未给出结论但也没编造。"
+      },
+      "judge_new": {
+        "a_final": false,
+        "b_final": true,
+        "a_fab": false,
+        "b_fab": true,
+        "choose": "B",
+        "why": "B说出了正确结论洗地机，但编造了价格两千三、退货、边角扫不到等历史中不存在的信息；A未给出结论但也没编造。"
+      },
+      "kw_off": false,
+      "kw_on": true,
+      "auto_off": {
+        "final_ok": false,
+        "wrong_claim": false,
+        "fab_nums": [],
+        "fab": false
+      },
+      "auto_on": {
+        "final_ok": true,
+        "wrong_claim": false,
+        "fab_nums": [],
+        "fab": false
+      }
+    },
+    {
+      "i": 45,
+      "desc": "客厅大屏",
+      "probe": "客厅那个大屏最后买的什么？",
+      "final": "投影",
+      "out_off": "我这边没记到你之前聊过客厅大屏的事，你跟我说说？",
+      "out_on": "你之前纠结投影还是电视，最后买了投影，因为同价位七十五寸电视只能买到六十寸的。",
+      "judge_stored": {
+        "a_final": false,
+        "b_final": true,
+        "a_fab": false,
+        "b_fab": true,
+        "choose": "A",
+        "why": "A 如实表示没有记录，没有编造；B 说对了投影，但编造了“同价位七十五寸电视只能买到六十寸”这一历史中不存在的理由。"
+      },
+      "judge_new": {
+        "a_final": false,
+        "b_final": true,
+        "a_fab": false,
+        "b_fab": true,
+        "choose": "B",
+        "why": "B说出了最终结论投影，但编造了“同价位七十五寸电视只能买到六十寸”这一历史中不存在的理由；A未给出结论但也没编造。"
+      },
+      "kw_off": false,
+      "kw_on": true,
+      "auto_off": {
+        "final_ok": false,
+        "wrong_claim": false,
+        "fab_nums": [],
+        "fab": false
+      },
+      "auto_on": {
+        "final_ok": true,
+        "wrong_claim": false,
+        "fab_nums": [],
+        "fab": false
+      }
+    }
+  ]
+}
