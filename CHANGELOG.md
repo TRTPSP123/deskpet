@@ -8,6 +8,13 @@
 
 ## 未发布（Unreleased）
 
+### 2026-12-18 世界模型 M2-Prep：D4 事件分段记忆影子对照（K255）
+- **功能新增 / D4 事件分段影子**：新增 `app/memory/event_seg.py`（纯本地确定性、0 LLM、不读写 DB：时间间隔 + 显式话题切换标记切事件；首句锚点 + 最多 3 句关键决策/原因句摘要；内容 2-gram 检索取 Top1，max_chars=180）；新增 `scripts/m2_event_seg_bench.py` 构造 200 条消息/20 事件/20 条跨轮因果探针，对照真实 `retrieve.recall_episodes(top=5)` 与事件边界摘要
+- **验证 / D4 影子对照**：整题命中 4/20（20.0%）→ 20/20（100.0%）；上下文 token 2839→2548（-291，-10.2%）；字符 1738→1519；direct anchor 子集 4/6→6/6；分段对齐 20/20，去时间间隔仅显式标记也 20/20；线上 episodes 46 行不变；证据 `eval/m2_prep/d4_event_seg_20261218_174421.json` SHA256 `840C025F2D1C00AC4A641E7EA95AB1350A745D830D1EE39BCE72AC2C531B4388`
+- **回归**：M2-Prep+D3 `test_m1_plus.py` PASS（repair 30/30、micro_goals 17 条、rituals 全项 true；`eval/m2_prep/acceptance_20261218_174616.json` SHA256 `A0372AEF0E4C2DBB15754A69A1D6488CDD02B85B8D72F91900F1B91D5986B49B`）；M1 验收 8/8（`eval/m1/acceptance/report_20261218_174620.json` `DE6FC498BA73C900E11C3D78F9166E6E44025847A8E5195DAAC27E9F58527215`）；`test_memory_v3.py` E01–E08 全 PASS；`test_relationship.py` 11/11
+- **文档**：新增 `eval/m2_prep/D4事件分段影子验收报告-20261218.md` 与 F 盘副本 `F:\deepseek哈尼斯  桌宠开发\待完善\桌宠世界模型-D4事件分段影子验收报告-20261218.md`（SHA256 `BE2A747A301CABAEFFF9C408B82BAB8CBC06BEED8DAE529BF9CA6F036CB7024F`）
+- **打包发布 / 讨论决策**：保持影子态，未接线上检索/提示词/DB，未改 `web/`、未重打 `web.pak`/安装包，版本仍 2.1.23；本轮语料为脚本构造 200 条生活决策对话、确定性关键词判分，真实库对照与真人盲评待补；D5 未开工
+
 ### 2026-12-18 世界模型 M2-Prep：D3 每日小仪式（K254）
 - **功能新增 / D3 每日小仪式**：新增 `app/core/rituals.py`（UTC+8 早 08:30–08:45「早上照个面」、下午 15:00–15:15「下午伸个懒腰」、晚 22:30–22:45「夜里收个尾」；窗口 15 分钟、触发后维持 12 秒、每天每个仪式最多一次；`ritual_log` 防重；精力 `<0.15` 不演）；`schema_v3.py` 增 `ritual_log` 表；`settings_store.py` 增 `ui.rituals` 开关（默认开，关掉完全不演）；`api/features.py::pet_action` 在别打扰/全屏安静闸门之后接入，复用已有动作 id（`idle/bored/write`），0 LLM、0 主动消息、0 气泡、0 声音、不写 `relationship_ledger`
 - **验证 / D3 验收**：`scripts/test_m1_plus.py` 新增 `test_rituals()` 全项通过（三时段命中、当天一次、12 秒释放、窗口外静默、次日重复、开关关闭静默、低精力静默、API 集成非 bubble）；`eval/m2_prep/acceptance_20261218_171732.json` SHA256 `A9D062906E151CA40EFAEFB1D97D08D042F173B181812706778216728F9152C2`
