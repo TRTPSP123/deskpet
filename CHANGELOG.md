@@ -8,6 +8,12 @@
 
 ## 未发布（Unreleased）
 
+### 2026-12-18 世界模型拟人化深度调研与分阶段设计方案 V1（K247）
+- **文档 / 讨论决策**：完成 6 轮以上中英文多来源调研（arXiv/ACM/Nature/SAGE 学术、N.E.K.O./Open-LLM-VTuber/Pet Mochi/AG99 等开源、Nomi/Kindroid/Replika/Character.AI/星野/Grok Ani/Moflin/LOVOT/aibo/Tamagotchi 产品、B 站/抖音/YouTube/X 公开索引、36氪等国内媒体），形成 `eval/world_model_explore/design_humanlikeness_research_20261218.md` 与 F 盘副本 `F:\deepseek哈尼斯  桌宠开发\待完善\桌宠世界模型-拟人化深度调研与分阶段设计方案-20261218.md`（同 SHA256 `9FAAE0D91C0B8D7855F702EAF70B85239EC65A16B960B9D2AB19FB0034113EF3`）
+- **方案要点**：拟人感拆为 6 维（连续感/一致感/分寸感/自主感/自传体/身体表达）；提出“确定性内在状态核（energy/valence/arousal + 动机 + 衰减/惯性/启动补算）+ 记忆来源与权限（user_stated/user_corrected/model_inferred）+ Reconsider 5 检查×4 处理 + 自己的时间/主动门 + 自传体日记/慢人格漂移”的分层架构；坚持安全/边界/频率/隐私由代码强制，语气/理解/表达由 LLM 在约束内自由
+- **路线与测试**：P0 基线 Rubric → P1 活着的底座（含修 familiarity 跨会话回落）→ P2 记忆分寸与用户模型 → P3 自主性与自己的时间 → P4 自传体/关系修复/人格演化 → P5 表达联动；定义 T1–T11 测试矩阵、连续性/分寸/情绪/主动克制/人格盲评指标与 A/B/C/D 消融实验；明确反黑暗模式红线（不制造愧疚、不索取照料、不把黏人/成瘾当 KPI）
+- **范围**：本轮仅调研与设计，未改运行时代码、未改前端/`web.pak`/安装包，版本仍 2.1.23；下一刀建议先做 P1 状态核影子模式 + P2 记忆权限门最小组合，不急着开主动
+
 ### 2026-12-18 世界模型测试聊天回填、闭环验收与自然语言边界补修（K246）
 - **Bug修复 / 用户边界**：`app/core/intents.py` 的短句叫停原只认全串锚定（为保护危机检测），“别说了，让我自己待会儿”“你先别老催我，我就想安静一会儿”这类带从句的自然叫停识别不到，`boundaries.user_stopped=False` 导致主动闸门放行；“别跟我说报表了…”也未进 `dont_mention`。新增 `is_stop_boundary()`（按标点拆从句复用 `is_stop_command` + “让我/我想安静、别催我、别打扰我”等自然边界），`_B` 增补“别/不要/不用（再）（老）跟我说/讲/提…”→`forget=True`；`user_state._boundaries` 改调 `is_stop_command or is_stop_boundary`。**不放宽 `is_stop_command` 原有短句锚定语义**，长句“我不想活了别说了”仍不误判普通叫停。`test_world_model_v2.py` 新增 **S9** 锁住四类边界断言，v2 **8/8 PASS**（`eval/world_model_v2/runs/run_20261218_130455/report.json`，SHA256 `BF0DA6CDEFA4E50BAE008A978E502680CA49A37D44176513A4491D90776A50A0`）
 - **体验完善 / 测试数据回填**：新增 `scripts/seed_world_model_eval_data.py`，按“5 个历史时段场景（工作日上午压力、午休好消息、晚间信任、深夜焦虑、傍晚冲突边界，12-15~12-17 回填）+ 今天 8 轮实时主线”混合方案，向真实库写入 6 会话 / 25 轮 / 50 条消息，统一归属 `eval-wm-20261218-` 前缀与 `client_id='eval-wm-20261218'`；历史轮用真实 Ark 模型（`ark:doubao-seed-character-260628`）生成并 `apply_reply(..., now=回填时刻)` 回填状态机，实时主线走完整 `reply.generate_reply` 并按其产品路径补存 assistant 回复。脚本修了 3 个自身问题：实时轮漏存 assistant 导致上下文断档、`llm_affect` 只数历史轮、`messages`/`affect_events` 断言过死（允许中性句无情绪信号）；`low_confidence` 不再重复走本地兜底。最终真实库 `messages=50`、`affect_events=23`（全部 `model_inferred`，`outside=0`）、`affect_state=1`（calm 0.3999）、`emotion_transitions=2`、`relationship_ledger=1`（warmth 0.78 / trust 0.73 / tension 0.05）；**8/8 硬检查 PASS**，报告 `eval/world_model_explore/seed_20261218/seed_20261218_130346.json`，SHA256 `7C71360FCF09AC25040A0C4D5E06F0C68189B961731DB6E53EA2BAFFC4730A73`
