@@ -1,0 +1,438 @@
+{
+  "ok": true,
+  "run": "run_20261218_130508",
+  "at": "2026-12-18T13:05:18",
+  "elapsed_ms": 10419,
+  "passed": 25,
+  "total": 25,
+  "results": [
+    {
+      "id": "A01",
+      "name": "情绪2.0 线上LLM标注→剥离JSON→状态机→提示词",
+      "status": "PASS",
+      "ms": 979,
+      "detail": {
+        "reply": "我在呢，先别急着否定自己。",
+        "fsm_state": "calm",
+        "target": "low",
+        "guide": "- 刚才这句话里听出低落很强烈，因为你刚说「特别难受」；接下来慢一点、先接住情绪，不急着讲道理或打鸡血。\n当前状态：整体",
+        "intensity": 0.2,
+        "prompt_has_guide": true,
+        "system_has_instruction": true
+      }
+    },
+    {
+      "id": "A02",
+      "name": "情绪2.0 主模型不输出格式时本地兜底",
+      "status": "PASS",
+      "ms": 47,
+      "detail": {
+        "reply": "真替你高兴，这一步你熬了很久。",
+        "fsm_state": "calm",
+        "target": "joy",
+        "intensity": 0.2
+      }
+    },
+    {
+      "id": "A03",
+      "name": "玩笑反转快车道（线上本地兜底路径）",
+      "status": "PASS",
+      "ms": 43,
+      "detail": {
+        "before": "low",
+        "after": "joy",
+        "reason": "reappraisal",
+        "route": [
+          "joy"
+        ]
+      }
+    },
+    {
+      "id": "J8",
+      "name": "今日小签确定性/差异性/非法输入",
+      "status": "PASS",
+      "ms": 18,
+      "detail": {
+        "day": "2026-12-17",
+        "line": "我偶尔也会发呆，你也一样，没什么不好。",
+        "ask": "今天脑子里有没有哪一刻是空空的？",
+        "next_line": "今天也可以只做六十分，剩下的力气留着过日子。"
+      }
+    },
+    {
+      "id": "J6",
+      "name": "心情日历聚合/日记/排除助手消息",
+      "status": "PASS",
+      "ms": 70,
+      "detail": {
+        "days": {
+          "2026-12-10": {
+            "mood": "happy",
+            "label": "开心",
+            "count": 1,
+            "source": "rule"
+          },
+          "2026-12-11": {
+            "mood": "low",
+            "label": "有点低落",
+            "count": 1,
+            "source": "rule"
+          }
+        },
+        "diaries": {
+          "2026-12-10": "开心的一天"
+        }
+      }
+    },
+    {
+      "id": "J6b",
+      "name": "心情日历优先用大模型情绪标注（隐含情绪）",
+      "status": "PASS",
+      "ms": 41,
+      "detail": {
+        "days": {
+          "2026-12-12": {
+            "mood": "happy",
+            "label": "开心",
+            "count": 1,
+            "source": "llm"
+          },
+          "2026-12-13": {
+            "mood": "low",
+            "label": "有点低落",
+            "count": 1,
+            "source": "rule"
+          }
+        }
+      }
+    },
+    {
+      "id": "J7",
+      "name": "往年今天事件/日记/原话/归档过滤",
+      "status": "PASS",
+      "ms": 160,
+      "detail": {
+        "count": 1,
+        "year": 2025,
+        "events": [
+          "去年今天搬家"
+        ],
+        "diary": "去年今日"
+      }
+    },
+    {
+      "id": "I7",
+      "name": "日期识别与事件到期提醒命中",
+      "status": "PASS",
+      "ms": 187,
+      "detail": {
+        "date_cases": {
+          "明天": "2026-12-18",
+          "后天": "2026-12-19",
+          "大后天": "2026-12-20",
+          "12月20号": "2026-12-20",
+          "2026年12月25日": "2026-12-25",
+          "2026-12-01": "",
+          "下周三": ""
+        },
+        "due_event": {
+          "id": "e-due-1",
+          "what": "上午去医院复查",
+          "due": "2026-12-18",
+          "tag": "",
+          "when": "明天"
+        },
+        "template_ok": true
+      }
+    },
+    {
+      "id": "J3",
+      "name": "互动记录写入→上下文块→一次性消费",
+      "status": "PASS",
+      "ms": 12,
+      "detail": {
+        "snapshot": {
+          "counts": {
+            "pet": 2
+          },
+          "last": 1797570309813
+        },
+        "block": "\n\n【刚才的互动】主人刚才在桌宠卡片上做了这些动作：摸头×2。这是真的发生的（不是聊天里说的）。如果这一轮话题自然，可以在开头顺口带一句（比如「刚才你摸了我好几下」），只说一次、别展开、别每轮都提；如果他在说正事或情绪很重，就先不提。别编造这里没有的互动。"
+      }
+    },
+    {
+      "id": "I6",
+      "name": "周报统计/隐私/空周/非法周期",
+      "status": "PASS",
+      "ms": 163,
+      "detail": {
+        "stats": {
+          "chat_days": 1,
+          "messages": 4,
+          "memories": 1,
+          "diaries": 1
+        },
+        "n_paragraphs": 4,
+        "title": "12月11日 — 12月17日 · 周报"
+      }
+    },
+    {
+      "id": "J4",
+      "name": "听歌陪伴读取（本机空态+字段契约）",
+      "status": "PASS",
+      "ms": 929,
+      "detail": {
+        "live": {
+          "ok": true,
+          "supported": true,
+          "has_session": true,
+          "playing": false,
+          "status": "paused",
+          "title": "生成素材内容对话 - 豆包",
+          "artist": "",
+          "app": "Doubao.exe",
+          "at": 1797570310915,
+          "cached": false
+        },
+        "note": "真机当前无正在播放会话时验证空态；字段与降级安全"
+      }
+    },
+    {
+      "id": "CALL",
+      "name": "手机通话态胶囊状态/超时自动结束",
+      "status": "PASS",
+      "ms": 3396,
+      "detail": {
+        "before": {
+          "ok": true,
+          "active": false,
+          "started_at": 0,
+          "elapsed_ms": 0,
+          "session_id": ""
+        },
+        "active": {
+          "ok": true,
+          "active": true,
+          "started_at": 1797570312313,
+          "elapsed_ms": 2000,
+          "session_id": "s-call"
+        },
+        "expired": {
+          "ok": true,
+          "active": false,
+          "started_at": 0,
+          "elapsed_ms": 0,
+          "session_id": ""
+        }
+      }
+    },
+    {
+      "id": "I8",
+      "name": "声音方位声像纯函数（Node）",
+      "status": "PASS",
+      "ms": 139,
+      "detail": {
+        "left": -0.4,
+        "center": 0,
+        "right": 0.4,
+        "small": -0.01,
+        "disabled": 0
+      }
+    },
+    {
+      "id": "UI",
+      "name": "前端接线契约 + JS 语法检查",
+      "status": "PASS",
+      "ms": 527,
+      "detail": {
+        "contract": {
+          "shell.html": true,
+          "diary.html": true,
+          "report.html": true,
+          "overlay.html": true,
+          "main.js": true
+        },
+        "syntax": {
+          "web/sound_pan.js": true,
+          "electron/app/main.js": true
+        },
+        "shell_inline_blocks_ok": 1
+      }
+    },
+    {
+      "id": "I6b",
+      "name": "周报只进设置、主窗口无信封入口",
+      "status": "PASS",
+      "ms": 2,
+      "detail": {
+        "main_shell_report_entries": 0
+      }
+    },
+    {
+      "id": "M3",
+      "name": "记忆3.0 P0 隔离验证 + 线上调用方扫描",
+      "status": "PASS",
+      "ms": 3352,
+      "detail": {
+        "ensure_schema_idempotent": true,
+        "written_episodes": 1,
+        "online_callers": [
+          "app\\memory\\annotator_runner.py"
+        ],
+        "wired": true,
+        "verdict": "已接线"
+      }
+    },
+    {
+      "id": "M3b",
+      "name": "记忆3.0 线上标注器：20秒合并→校验落库→失败降级",
+      "status": "PASS",
+      "ms": 47,
+      "detail": {
+        "model_calls_for_two_msgs": 1,
+        "written": 3,
+        "events": [
+          "我明天去医院复查",
+          "永远别提前任"
+        ],
+        "bad_out": "error:RuntimeError"
+      }
+    },
+    {
+      "id": "M3c",
+      "name": "候选记忆30天自过期（等待室自维护）",
+      "status": "PASS",
+      "ms": 40,
+      "detail": {
+        "expired": 1,
+        "statuses": {
+          "c-old": "expired",
+          "c-new": "pending",
+          "c-quar": "quarantined"
+        }
+      }
+    },
+    {
+      "id": "M3d",
+      "name": "记忆3.0 策略注入接入上下文主路径（隔离模型推断+写审计）",
+      "status": "PASS",
+      "ms": 101,
+      "detail": {
+        "injected": [
+          "ep-owner"
+        ],
+        "audit": true
+      }
+    },
+    {
+      "id": "M3e",
+      "name": "候选记忆确认/拒绝闭环（带 facet 落生效画像）",
+      "status": "PASS",
+      "ms": 40,
+      "detail": {
+        "statuses": {
+          "e3911e008b614c059f8a4b1f6ffb3990": "approved",
+          "294cf7c87a994e379000d1907f0833dc": "rejected",
+          "5ebc3776496444799e0060a4a86b3a77": "pending"
+        }
+      }
+    },
+    {
+      "id": "M3g",
+      "name": "候选确认真正落记忆（画像/旧嵌套/补facet/情节/承诺）",
+      "status": "PASS",
+      "ms": 69,
+      "detail": {
+        "profile": "拿铁",
+        "legacy": "approved",
+        "episode": "4b69d7f10fc44385b97082e4c087e41e",
+        "commitment": "9e5530ab2b9849ee8365731d72d95fe3"
+      }
+    },
+    {
+      "id": "M3h",
+      "name": "退出前冲刷待标注记忆（lifespan + exit_now 路径）",
+      "status": "PASS",
+      "ms": 2,
+      "detail": {
+        "pending": 1,
+        "flushed": true,
+        "called": [
+          [
+            "s-quit",
+            1
+          ]
+        ]
+      }
+    },
+    {
+      "id": "M3f",
+      "name": "情绪×记忆联动：情节写入情绪快照 + 当前情绪影响召回排序",
+      "status": "PASS",
+      "ms": 42,
+      "detail": {
+        "episode_emotion": "low",
+        "matched": 1.0
+      }
+    },
+    {
+      "id": "CHAR",
+      "name": "角色性格内核与 prompt 接线",
+      "status": "PASS",
+      "ms": 0,
+      "detail": {
+        "witty": 470,
+        "silly": 498,
+        "spicy": 648
+      }
+    },
+    {
+      "id": "WIRE",
+      "name": "今日功能主链路接线静态扫描",
+      "status": "PASS",
+      "ms": 2,
+      "detail": {
+        "daily_note.daily_note": true,
+        "mood_calendar.calendar": true,
+        "then_day.then_today": true,
+        "music_listen.read_now": true,
+        "report.build_report": true,
+        "proactive._due_event": true,
+        "interaction_notes.take_block": true,
+        "affect.apply_reply": true,
+        "affect.apply_local_text": true,
+        "character.kernel": true
+      }
+    }
+  ],
+  "code_sha256": {
+    "app/persona/emotion_fsm.py": "49A29AE79E41B071BC4C279587B2CE559F80D6806C0C9F11E511EEC3922CD047",
+    "app/persona/affect.py": "60C1D76208BF071136C3634F6E344078E615F12A976E842D5675ABEAD7A6734F",
+    "app/persona/character.py": "7B1494F8B71007C92CC887141441BD2384D307133FCF98E06429BC4570CA4566",
+    "app/llm/prompt.py": "413F048B62486BF99B4015770AD5714F8F61BE541269079CF2EC45B32336E718",
+    "app/llm/reply.py": "D0F18C12761AC9FD298D457B958255A2A466CB425310DA3C435509AB4BF71912",
+    "app/core/context.py": "7191D000DA681DA0B7461EF7500F70FC8BACADC46729FADA9769C3D2AFD1DE0B",
+    "app/core/daily_note.py": "D280A3419C37D402D67E52DDF04BACAB846D9179E5D6160651E11DC72C14CC8C",
+    "app/memory/mood_calendar.py": "95703144FA3FBE6B6FBA4F6AFDE5E048E591B6D9256FC9AF7AADCFB2A2A0742D",
+    "app/memory/then_day.py": "11AF626449BB277F0EDF33E3D8206EDA210309B7562A61306052C8B6476D2A4E",
+    "app/core/music_listen.py": "143790D0948A9C3D65430E81AA491F6BA0ADD51AF07E3B8EDA7C22F485753CAD",
+    "app/core/report.py": "9FA039C83E7694908207FA87AC33F905A15A09EACFB0D83CEED418A59C02AEE5",
+    "app/core/due_date.py": "2D3D44CA25C8F5E9564721EB1D33B48623A4174CACB4E218F75238FC9091F0D2",
+    "app/core/interaction_notes.py": "A1A893E01CB4B864441D214B93E4C8183FC03E8EA6A9148592E47E704B8C4CE3",
+    "app/tasks/proactive.py": "D2A2C5CAAB28E310D30B3D57F205C538F2AFD1A927D456DF4E6ECB832654ACC1",
+    "app/api/features.py": "D7CC4FB482E33BD65A7D63ECEB62C3AFD78305374C18AA35A2F9FCBFD5CEC462",
+    "app/api/memory.py": "DCE066C8F531E017C1CCEFCF900CF9E0BE16E689A63425F3AC039F1CBE8EE8CD",
+    "app/memory/schema_v3.py": "F3717C213712F62702B8F9CCE1A55A7C4165E898105B14D337DB061AF370DCA6",
+    "app/memory/annotator.py": "880DC4A0B042B1EF1AC2C5779C0B5DCE788DEC9114A8BB743507971EF3257945",
+    "app/memory/candidates.py": "773EA9FDF6B5373E479067671B6C8300BACA9B6B4506A57E99E435A99C27C3B9",
+    "app/core/lifecycle.py": "635F118D58943D08D88AC631D6432CD2E6EBF90CD3995F938A2A48DF579F2C7E",
+    "app/main.py": "B3284184F1E45361EA4C09C77E0E6D7A85740CB282EF6EF931CECDBE9D1E453F",
+    "web/memory.html": "B8A8BCCCD0851FBDCEC75266C9798412A3E78357AD019BA7C447C3EA0DEE3DD1",
+    "web/shell.html": "084E2255EC13F6537466C3C43ACD410857C0AB184F65987C1436FD2403FF820B",
+    "web/diary.html": "D27BCCB637C3FD35D79468EAA608618632AE48319BB5E39ADE635E4585A22F4F",
+    "web/report.html": "2AA86BB628C2E32C4726D455E53E27BCD37193B0350059B480D8109438CD4ED3",
+    "web/overlay.html": "81515A41E00F8A5FDAA5B6706A980B2C8B725F2CD887D2E85F85E17DD8B1440C",
+    "web/sound_pan.js": "04E82A10563A4E7C4DBCB187B7533EE399B129FC991E29FA26A0EA39CBAB6D27",
+    "electron/app/main.js": "90F2B946B6B595B6B68AE1AE8E748F4EB04016421C10DA28279B4A52A66049C2"
+  }
+}

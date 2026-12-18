@@ -193,7 +193,7 @@ def _boundaries(conn, session_id: str, presence_state: str, text: str = "", now:
     try:
         from . import intents as _intents
         if text:
-            user_stopped = bool(_intents.is_stop_command(text))
+            user_stopped = bool(_intents.is_stop_command(text) or _intents.is_stop_boundary(text))
             j = _intents.judge(text) or {}
             if j.get("forget"):
                 # 「别提…」类指令优先视为边界：本轮别追这个话头

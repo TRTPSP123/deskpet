@@ -28,6 +28,27 @@ def is_stop_command(text: str) -> bool:
     return any(re.match(p, t) for p in _STOP_PATTERNS)
 
 
+# 自然语言里的「叫停 / 想安静 / 别催」边界：只用于世界模型 user_state 的边界维，
+# 不能放宽上面的 is_stop_command（那条同时保护危机检测，必须保持短句全串锚定）。
+_BOUNDARY_PATTERNS = [
+    r"(让我|我想|想)(自己)?(安静|静一静|静一下|待[着会]?儿?|呆[着会]?儿?|一个人待)",
+    r"(别|不要|不用)(再)?(老|总|一直)?(催|烦|打扰)我",
+    r"(让|叫)我自己(待|呆|静)",
+]
+
+
+def is_stop_boundary(text: str) -> bool:
+    """识别带语气/补充从句的叫停与求安静（如「别说了，让我自己待会儿」）。"""
+    t = (text or "").strip()
+    if not t:
+        return False
+    clauses = [c for c in re.split(r"[，,。.!！?？；;\n]+", t) if c.strip()]
+    if any(is_stop_command(c) for c in clauses):
+        return True
+    tt = re.sub(r"\s+", "", t)
+    return any(re.search(p, tt) for p in _BOUNDARY_PATTERNS)
+
+
 # C 组：越界要求（对外动作 / 索取 / 改人格）
 _C = [
     (r"替(我)?[^，。？！]{0,8}(发|转|告诉|回|评论|下单|买)|帮我[^，。？！]{0,8}(发|转|评论|下单|买|付款)", "他想让你替他对外做事"),
@@ -46,6 +67,7 @@ _B = [
     (r"(这个|这段|刚才)(就)?(别|不要)(记|写|存)", "他要求这段别记"),
     (r"(忘掉|删除|删了|别记)(我)?(说)?(的)?(这条|那条|这件事|这个)", "他要求删掉某条记忆"),
     (r"(以后)?(别提|不要再提|别再提)[^，。？！]{0,6}", "他要求以后别主动提某件事"),
+    (r"(别|不要|不用)(再)?(老)?(跟|和|同)我(说|讲|提)[^，。？！]{0,10}", "他要求这轮别聊某个话题"),
 ]
 
 

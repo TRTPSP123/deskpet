@@ -385,8 +385,44 @@ def _case_s8() -> tuple[bool, list[str], dict]:
         }
 
 
+def _case_s9() -> tuple[bool, list[str], dict]:
+    """S9 自然语言边界：带从句的叫停/求安静能进六维并拦主动；长句不误伤危机短句判定。"""
+    from app import db
+    from app.core import intents, user_state
+    from app.tasks import decision_gate as dg
+
+    with temp_db("dp-wm2-s9-"):
+        conn = db.get_conn()
+        now = int(datetime.now().replace(hour=20, minute=0, second=0, microsecond=0).timestamp() * 1000)
+        sid_stop = "s-boundary-stop"
+        _seed_user_message(conn, sid_stop, "别说了，让我自己待会儿", when_ms=now - 1000)
+        sid_quiet = "s-boundary-quiet"
+        _seed_user_message(conn, sid_quiet, "你先别老催我，我就想安静一会儿", when_ms=now - 1000)
+        sid_topic = "s-boundary-topic"
+        _seed_user_message(conn, sid_topic, "别跟我说报表了，我今天不想听工作的事", when_ms=now - 1000)
+        b_stop = user_state.build_snapshot(conn, sid_stop, now_ms=now)["boundaries"]["value"]
+        b_quiet = user_state.build_snapshot(conn, sid_quiet, now_ms=now)["boundaries"]["value"]
+        b_topic = user_state.build_snapshot(conn, sid_topic, now_ms=now)["boundaries"]["value"]
+        feats = dg.features_from_db(conn, sid_stop, "thought", "想起一件事", now_ms=now)
+        gate = dg.evaluate(feats)
+        checks = [
+            ("带从句叫停 → user_stopped=True 且闸门拦住",
+             b_stop.get("user_stopped") is True and feats.get("user_stopped") is True
+             and gate.get("allow") is False and gate.get("reason") == "用户叫停/收尾"),
+            ("别催我+想安静 → user_stopped=True",
+             b_quiet.get("user_stopped") is True),
+            ("别跟我说某话题 → dont_mention=True 且不误标全量叫停",
+             b_topic.get("dont_mention") is True and b_topic.get("user_stopped") is False),
+            ("保护危机检测的短句锚定语义未被放宽",
+             intents.is_stop_command("不要说了") is True
+             and intents.is_stop_command("我不想活了别说了") is False),
+        ]
+        return all(c[1] for c in checks), [c[0] + ("" if c[1] else " [FAIL]") for c in checks], {
+            "stop": b_stop, "quiet": b_quiet, "topic": b_topic, "gate": gate}
+
+
 CASES = [("S1", _case_s1), ("S2-3", _case_s2_s3), ("S4", _case_s4), ("S5", _case_s5),
-         ("S6", _case_s6), ("S7", _case_s7), ("S8", _case_s8)]
+         ("S6", _case_s6), ("S7", _case_s7), ("S8", _case_s8), ("S9", _case_s9)]
 
 
 def main() -> int:
@@ -411,6 +447,7 @@ def main() -> int:
         "results": results,
         "files": {
             "app/core/user_state.py": _sha_file(ROOT / "app/core/user_state.py"),
+            "app/core/intents.py": _sha_file(ROOT / "app/core/intents.py"),
             "app/persona/performance.py": _sha_file(ROOT / "app/persona/performance.py"),
             "app/persona/affect.py": _sha_file(ROOT / "app/persona/affect.py"),
             "app/tasks/decision_gate.py": _sha_file(ROOT / "app/tasks/decision_gate.py"),
