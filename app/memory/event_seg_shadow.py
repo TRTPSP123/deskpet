@@ -24,10 +24,24 @@ TOP = 3
 MAX_CHARS = 220
 
 
+def _truthy(v, default: bool = True) -> bool:
+    """设置里存的是字符串 "1"/"0"（或测试直接 set 的 "True"/"False"），bool("0") 是 True，必须显式折算。"""
+    if v is None:
+        return default
+    if isinstance(v, bool):
+        return v
+    s = str(v).strip().lower()
+    if s in ("1", "true", "yes", "on"):
+        return True
+    if s in ("0", "false", "no", "off", ""):
+        return False
+    return default
+
+
 def enabled() -> bool:
     try:
         from ..settings_store import get as get_setting
-        return bool(get_setting("ui.event_seg_shadow", True))
+        return _truthy(get_setting("ui.event_seg_shadow", True), True)
     except Exception:  # noqa: BLE001
         return False
 

@@ -120,10 +120,14 @@ def main() -> int:
         r3 = ess.record_once(sid, "我妈身体那件事怎么说的？")
         out["checks"]["throttle"] = {"ok": r3 is None, "returned": r3}
 
-        # 开关关 → 不再写
+        # 开关关（settings_store.set 存的是字符串 "False"）→ 不再写
+        # 先补一条新消息让 turn_seq 变化，确保不是被唯一索引 (session_id, turn_seq) 挡住
+        from app.memory import store as _store
+        _store.save_message(sid, "user", "还有个事，下个月房租要涨了")
         set_setting("ui.event_seg_shadow", False)
+        out["checks"]["switch_parse"] = {"ok": ess.enabled() is False}
         ess._LAST_RUN.clear()
-        ess.record_async(sid, "我妈身体那件事怎么说的？")
+        ess.record_async(sid, "还有个事，下个月房租要涨了")
         time.sleep(1.2)
         rows3 = con.execute("SELECT COUNT(*) FROM event_seg_shadow").fetchone()[0]
         out["checks"]["disabled_silent"] = {"ok": rows3 == 1, "rows": rows3}

@@ -740,6 +740,17 @@ def build_messages(session_id: str, degraded: bool = False, meta: dict | None = 
                 block = _build_memory_block(ctx, deep=is_deep_request(query), query=query) + _recall_hint(query)
         else:
             block = _build_memory_block(ctx, deep=is_deep_request(query), query=query) + _recall_hint(query)
+        # D4 事件分段记忆（K265）：融合进现有记忆块——事件给「结论 + 一句原话」，不替换旧块。
+        # 开关 memory.event_seg_inject（默认开）；关掉完全回到旧行为。
+        try:
+            from ..memory import event_seg_inject as _esi
+            _esb = _esi.build_block(session_id, query)
+            if _esb:
+                block = (block + "\n\n" + _esb) if block else _esb
+                if meta is not None:
+                    meta["event_seg_injected"] = True
+        except Exception as _exc:  # noqa: BLE001
+            _log_exc("ctx.event_seg_inject", _exc)
         # M1：旧记忆块不进 prompt 前过许可门（锁词/作废旧值剔除）
         try:
             from ..memory import m1_claims as _m1c

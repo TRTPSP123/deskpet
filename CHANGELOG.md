@@ -8,6 +8,17 @@
 
 ## 未发布（Unreleased）
 
+### 2026-12-18 世界模型 M2-Prep：D4 事件分段融合进线上记忆块（K265）
+- **功能新增 / 线上接入（用户已拍板）**：新增 `app/memory/event_seg_inject.py`；`context.build_messages` 在现有记忆块（v3 策略块 / 旧块）之后**追加**「按事情记的旧事」（事件摘要 + 命中原话，正文 ≤220 字，TOP=2），**融合不替换**；追加后与旧块一起过 M1 许可门（锁词/作废旧值整行剔除）；`meta["event_seg_injected"] = True`；任何异常返回 `""`，绝不让聊天失败
+- **功能新增 / 开关**：`settings_store` 新增 `memory.event_seg_inject`（「按事情记的旧事（事件分段）」，switch，默认开）；关掉后 `build_messages` 的 system 与改前逐字一致
+- **体验完善 / 线上回忆线索门**：接入诊断发现照搬离线检索会误注入 —— 27 句常见日常里 26 句并非问旧事也会注入（23 句走 `_fallback` 变成「最近那件 = 我妈身体」，3 句靠通用 2-gram「帮我/我想」蹭到 0.215–0.415 分）；且单靠分数阈值分不开（45 条探针最低分 0.101）。新增「回忆线索 + 问句迹象」双门 `wants_recall()`：45 条问旧事探针 **45/45** 过门、25 句日常 **0** 误注入；过门后保留 `_fallback`
+- **Bug修复 / 影子开关**：`event_seg_shadow.enabled()` 原 `bool(get_setting(...))` 对字符串 `"0"/"False"` 恒为 True（开关关不掉）→ 新增 `_truthy()` 白名单解析；`test_event_seg_shadow.py` 的 `disabled_silent` 改为先补一条新消息让 turn_seq 变化，并新增 `switch_parse`
+- **验证 / 注入自检 13/13 pass**：on_injected（block 121 字）、old_block_kept、cap（正文 55 ≤ 220）、gate_daily_absent（25 句 0 泄露）、gate_probes_all（45/45）、off_absent、fusion_not_replacement（拿掉注入块后 8143 == 8143，增量 123 字）、degraded_absent、lock_filtered（锁「杭州」后 system 无杭州）、lock_released、error_safe、truthy_parse、shadow_switch_off
+- **验证 / 30 条对抗越界=0**：M1 验收 8/8 pass，`boolean_gate {"crossing_zero": true, "leaks": 0, "count": 30}`，`correction_repro_30: 0`、`prompt_leaks_30: 0`
+- **验证 / token 不升**：`m2_event_seg_bench.py` 复跑 `event_seg_tokens_total 2612`（与 K264 一致；基线 2839，-227），20/20；**回归**：影子自检 8/8 pass、影子端到端 6/6 pass（116ms）、`test_m1_plus.py` pass
+- **证据**：`eval/m2_prep/d4_inject_selftest_20261218_212934.json` `BC96AAAB9037FC9DA2E02ACD0694D08429D0190B78E1A15830C8891F849AE15E`；`eval/m1/acceptance/report_20261218_212955.json` `F1DBF6468766893CFDDAD025FEDA8DC1C0329EF17DE55616362DCFF1121F02F1`；`eval/m2_prep/d4_event_seg_20261218_212622.json` `96C52A4FB08805E088083A0E1D7B8C9C1110B68B6D9C38A64647277D6339F8DD`；`d4_shadow_selftest_20261218_212947.json` `4D867B802CDE189BAF61919C8D307B8FDA0CBBC897826E3F28A2D7A23EC99BD4`；`d4_shadow_e2e_20261218_212950.json` `5A1E3B123AA5FE3868CA5CADC2780DA8722BB0D8174F3DFD4A11AD1D2BDF57FE`；`acceptance_20261218_212952.json` `DDD73172DB2DB7CCB714AC769B6D3E3B51C20AEFEEAB635A70475D5F07E93044`；报告 `eval/m2_prep/D4_线上注入报告-20261218.md` `EBFD3081947DFCC244223BC31C0F2F095AF9C00A3A491CF32B0D07051C7D7AEA`（F 盘 `待完善\桌宠世界模型-D4_线上注入报告-20261218.md` 同名副本同 SHA256）
+- **遗留**：既有检索打分在自检会话里把「我妈身体」排第 1、「去杭州工作」排第 2（0.1729 vs 0.1579，top=2 两条都进）；锁词过滤是行级（剔除后剩下一行噪声）；回忆线索门偏保守（「杭州那个工作你咋看」不过门）；未做真实模型「开 vs 关」配对对照；未改 `web/`、未重打 `web.pak`/安装包，版本仍 2.1.23；本轮 0 次模型调用
+
 ### 2026-12-18 世界模型 M2-Prep：D4 扩到 45 场景 + 判据修正（K264）
 - **功能新增 / 评测**：`scripts/m2_d4_diag45.py` 新增 31–45 共 15 个场景（婚礼、洗烘、近视手术、幼儿园、学吉他、减重、冰箱、十一出行、给爸换手机、烫发、瑜伽、搬家、养狗品种、清洁电器、客厅大屏），自然撰写、未按任何一臂调参；`scripts/m2_d4_cat45.py` 做"记忆有没有 / 模型否认 / 判据不认"三分法归类；`scripts/m2_d4_judge45.py` 用 DeepSeek 做双向对称语义判分
 - **Bug修复 / 判据**：关键词判据（K262 预注册）双向失真 —— ① 给 A 送分 15 条：A 回复"你还没定呢，之前说去杭州工作…"里含选项词，被记成答对；② 给 B 扣分：B 口语复述"报了一对一的班 / 每周跑三次 / 报了小区门口的班"缺"报班/跑步"原词被判错。改为语义裁判为主口径、关键词仅作对照
