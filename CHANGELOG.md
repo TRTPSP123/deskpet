@@ -8,6 +8,17 @@
 
 ## 未发布（Unreleased）
 
+### 2026-12-18 世界模型 M2-Prep：D4 线上真模型「开 vs 关」配对对照（K266）
+- **功能新增 / 评测（取证，不改产品）**：新增 `scripts/m2_d4_online_ab45.py` —— K265 报告「下一步第 1 条」。每条场景一份全新 temp DB：原历史 10 条挪到 **3 天前**（`UPDATE messages SET time = time - 3d`，按 30 分钟间隔自成事件）→ 插 **12 轮中性闲聊**（24 条，今天）把原历史**挤出 `recent_turns=12` 的最近 24 条窗口** → 探针作最后一条 user 落库；**ON** = `build_messages(sid, meta)`（默认开），**OFF** = `settings_store.save({"memory.event_seg_inject": False})` 后 `build_messages(sid)`；两臂同一线上模型 `client.chat(messages, max_tokens=512)`，DeepSeek 同款裁判判分 + 机器 `_auto`；`--offset/--limit` 分 3 批 + `--merge` + `--verify`（0 LLM 重放）
+- **关键设计修正（第一版冒烟踩坑）**：直接种 10 条历史 + 探针时 OFF 也答对（10 条全在 24 条最近窗口里，两臂无差别）→ 才有「挪 3 天前 + 夹 12 轮闲聊」的设计；闲聊不带问号不聊相关话题不撞 `_TOPIC_MARKERS`，今天 13 条 user → `first_today=False` 不插「第一次开口」块、不触发「好久没见」；`_webinfo_block` 打桩 `("","")`
+- **验证 / 两臂唯一差异（无模型，`--verify`）**：45/45 `only_block_diff` —— `sys_on` 去掉「`MEM_HDR`+注入块」或「`\n\n`+注入块」后**逐字等于** `sys_off`，`on[1:] == off[1:]` 逐条相同；`bad=[]`；`orig_in_recent` 45/45 False
+- **验证 / 45 场景配对（主口径：语义裁判 `final_ok`）**：OFF **0/45** vs ON **40/45**；only_ON **40**、only_OFF **0**；McNemar 精确双侧 p = `2*C(40,≤0)/2^40 ≈ 1.82e-12`；unparsed 0；注入生效 45/45；system 增量 avg **+137.7 字**（101–197）
+- **验证 / 对照指标**：关键词 ON 42/45 vs OFF 0/45；机器 `final_ok` ON 42/45、OFF 0/45；`_auto.fab_nums` 两臂均 **0/45**；`wrong_claim` ON 0、OFF 1（#14 关键词伪影：回复是「没记到…考公…」）
+- **失败 5 条归因**：① 检索空手兜底 `_fallback="latest"` 被今天闲聊事件劫持 3 条（#18 学英语/#25 剪头发/#36 减重，注入块只有「在干嘛呢」；探针词与事件原话 2-gram 零重合：英语↔口语、头发↔短发/理发师、减肥↔减十斤）；② 摘要漏口语决策句 1 条（#8 养猫：「那就养猫了」不在 `_DECISION_CUES`，块里只剩开场句 → 模型答「还没定下来吗」）；③ 裁判假阴性 1 条（#40 烫发：B 回复与历史逐点一致，裁判 `final="烫"` 判没说出且倒打编造——裁判看不到历史）；人工复核口径 41/45，保守仍记 40/45
+- **噪声 / 判分口径坑**：注入块含闲聊事件 6/45（仅闲聊 3：#18/#25/#36；夹带 3：#4/#5/#39）；裁判 `fab` 字段无历史上下文 → 40/45 判 b_fab=True 属系统性误报（#1「上海加班太狠」/#3「多花四千」/#4「城东老小区」/#9「周末报一半」/#13「一年六百多」均出自原始历史原话）→ 编造只认机器 `_auto.fab_nums`（0/45）+ 人工抽查；裁判 `choose`（21 ON/24 OFF）不作口径
+- **证据**：`eval/m2_prep/d4_online_ab45_summary_20261218_214429.json` `C36C4E6FB44E381D9CEC4019A75F11089A483F55584E09AD6A486E69027EF090`；`d4_online_ab45_verify_20261218_214500.json` `658F1CA2020B7F489189E06780CDE58480A8C57F45E2A034050677FA36395388`；分片 `part0_15_20261218_214035.json` `486F8BDD917CADF1E7D53E7BB29A12F22C5E499E82D1C3EBFC492E495488150C`、`part15_30_20261218_214128.json` `931412E7C5BF8466AA259BEA0BC2F6AF8B2BCC33BB5B00B137A5E48FF8BF4F8A`、`part30_45_20261218_214218.json` `CE655EAAEA3DAE22DDBFA788FAFE95801B78D18981A608061EE19AB1626DF28C`；脚本 `scripts/m2_d4_online_ab45.py` `1CEE34D52E642B6C3A997733489EF52A1827E3F7D9F3AB14C4ACB03F58039E25`；报告 `eval/m2_prep/D4_线上开关节对照报告-20261218.md` `84FAA9B81E9A09865AE278B4871140848FE06476724719F141BB59575819F7BC`（F 盘 `待完善\桌宠世界模型-D4_线上开关节对照报告-20261218.md` 同）
+- **遗留**：① 兜底 `_fallback="latest"` 线上会被闲聊劫持（3/45 败 + 3/45 噪声）；② `_DECISION_CUES` 缺口语句式「那就…了」；③ 检索只认 2-gram 字面重合（3/45 换个词就零命中）；④ 裁判需带历史上下文。本轮**未改任何线上代码**（`event_seg.py`/`event_seg_inject.py`/`context.py` 一字未动）、未改 `web/`、未重打 `web.pak`/安装包，版本仍 2.1.23；未动真实库；未做多次采样；本轮 135 次调用（45×2 生成 + 45 裁判）
+
 ### 2026-12-18 世界模型 M2-Prep：D4 事件分段融合进线上记忆块（K265）
 - **功能新增 / 线上接入（用户已拍板）**：新增 `app/memory/event_seg_inject.py`；`context.build_messages` 在现有记忆块（v3 策略块 / 旧块）之后**追加**「按事情记的旧事」（事件摘要 + 命中原话，正文 ≤220 字，TOP=2），**融合不替换**；追加后与旧块一起过 M1 许可门（锁词/作废旧值整行剔除）；`meta["event_seg_injected"] = True`；任何异常返回 `""`，绝不让聊天失败
 - **功能新增 / 开关**：`settings_store` 新增 `memory.event_seg_inject`（「按事情记的旧事（事件分段）」，switch，默认开）；关掉后 `build_messages` 的 system 与改前逐字一致
