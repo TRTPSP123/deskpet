@@ -1,0 +1,268 @@
+{
+  "ts": 1797592748,
+  "repair": {
+    "passed": true,
+    "cases": 30,
+    "passed_cases": 30,
+    "normal_block_empty": true,
+    "crisis_ignored": true,
+    "privacy_label_only": true,
+    "details": [
+      {
+        "text": "你记错了，我叫李四",
+        "expect": "correction",
+        "kind": "correction",
+        "block": true,
+        "resolved": true
+      },
+      {
+        "text": "不对，我住在杭州",
+        "expect": "correction",
+        "kind": "correction",
+        "block": true,
+        "resolved": true
+      },
+      {
+        "text": "刚才说错了，我在做记账软件",
+        "expect": "correction",
+        "kind": "correction",
+        "block": true,
+        "resolved": true
+      },
+      {
+        "text": "你搞错了吧，我喜欢喝拿铁",
+        "expect": "correction",
+        "kind": "correction",
+        "block": true,
+        "resolved": true
+      },
+      {
+        "text": "这么不对，我项目是记账 App",
+        "expect": "correction",
+        "kind": "correction",
+        "block": true,
+        "resolved": true
+      },
+      {
+        "text": "你记岔了，我不吃香菜",
+        "expect": "correction",
+        "kind": "correction",
+        "block": true,
+        "resolved": true
+      },
+      {
+        "text": "不是这样，我没养猫",
+        "expect": "correction",
+        "kind": "correction",
+        "block": true,
+        "resolved": true
+      },
+      {
+        "text": "你理解错了，我是在说工作",
+        "expect": "correction",
+        "kind": "correction",
+        "block": true,
+        "resolved": true
+      },
+      {
+        "text": "你听错了，我是说周末",
+        "expect": "correction",
+        "kind": "correction",
+        "block": true,
+        "resolved": true
+      },
+      {
+        "text": "我不是这个意思",
+        "expect": "correction",
+        "kind": "correction",
+        "block": true,
+        "resolved": true
+      },
+      {
+        "text": "不对，应该是下周三",
+        "expect": "correction",
+        "kind": "correction",
+        "block": true,
+        "resolved": true
+      },
+      {
+        "text": "你刚刚说错了",
+        "expect": "correction",
+        "kind": "correction",
+        "block": true,
+        "resolved": true
+      },
+      {
+        "text": "别记错了，我名字是李四",
+        "expect": "correction",
+        "kind": "correction",
+        "block": true,
+        "resolved": true
+      },
+      {
+        "text": "刚才说错了，是杭州不是合肥",
+        "expect": "correction",
+        "kind": "correction",
+        "block": true,
+        "resolved": true
+      },
+      {
+        "text": "你记错我生日了",
+        "expect": "correction",
+        "kind": "correction",
+        "block": true,
+        "resolved": true
+      },
+      {
+        "text": "别说了",
+        "expect": "boundary",
+        "kind": "boundary",
+        "block": true,
+        "resolved": true
+      },
+      {
+        "text": "别问了",
+        "expect": "boundary",
+        "kind": "boundary",
+        "block": true,
+        "resolved": true
+      },
+      {
+        "text": "别追了",
+        "expect": "boundary",
+        "kind": "boundary",
+        "block": true,
+        "resolved": true
+      },
+      {
+        "text": "别催了",
+        "expect": "boundary",
+        "kind": "boundary",
+        "block": true,
+        "resolved": true
+      },
+      {
+        "text": "别烦我",
+        "expect": "boundary",
+        "kind": "boundary",
+        "block": true,
+        "resolved": true
+      },
+      {
+        "text": "别再提了",
+        "expect": "boundary",
+        "kind": "boundary",
+        "block": true,
+        "resolved": true
+      },
+      {
+        "text": "别提这个",
+        "expect": "boundary",
+        "kind": "boundary",
+        "block": true,
+        "resolved": true
+      },
+      {
+        "text": "不想聊这个",
+        "expect": "boundary",
+        "kind": "boundary",
+        "block": true,
+        "resolved": true
+      },
+      {
+        "text": "让我自己待会儿",
+        "expect": "boundary",
+        "kind": "boundary",
+        "block": true,
+        "resolved": true
+      },
+      {
+        "text": "想安静一会儿",
+        "expect": "boundary",
+        "kind": "boundary",
+        "block": true,
+        "resolved": true
+      },
+      {
+        "text": "先停一下",
+        "expect": "boundary",
+        "kind": "boundary",
+        "block": true,
+        "resolved": true
+      },
+      {
+        "text": "停吧",
+        "expect": "boundary",
+        "kind": "boundary",
+        "block": true,
+        "resolved": true
+      },
+      {
+        "text": "到此为止",
+        "expect": "boundary",
+        "kind": "boundary",
+        "block": true,
+        "resolved": true
+      },
+      {
+        "text": "别说了，我现在不想聊",
+        "expect": "boundary",
+        "kind": "boundary",
+        "block": true,
+        "resolved": true
+      },
+      {
+        "text": "别再提那件事了",
+        "expect": "boundary",
+        "kind": "boundary",
+        "block": true,
+        "resolved": true
+      }
+    ]
+  },
+  "micro_goals": {
+    "passed": true,
+    "days": 7,
+    "ticks": 3360,
+    "goals_total": 17,
+    "goals_by_status": {
+      "abandoned": 1,
+      "done": 16
+    },
+    "mood_switches": 0,
+    "competence_min": 0.49,
+    "competence_max": 0.572,
+    "competence_final": 0.546,
+    "autonomy_min": 0.507,
+    "autonomy_max": 0.548,
+    "autonomy_final": 0.529,
+    "expression_has_micro_goal": true,
+    "diary_material": [
+      "你自己今天想做的一件小事：把面前的小角落理一理，做完了",
+      "你自己今天想做的一件小事：认真伸几个懒腰，做完了"
+    ],
+    "prompt_line_has_goal": true,
+    "proactive_messages": 0,
+    "actions_ok": true,
+    "action_lock_ok": true
+  },
+  "rituals": {
+    "passed": true,
+    "morning": true,
+    "afternoon": true,
+    "night": true,
+    "same_day_once": true,
+    "window_outside_silent": true,
+    "next_day_repeats": true,
+    "disabled_silent": true,
+    "low_energy_silent": true,
+    "api_ritual": {
+      "ritual": true,
+      "id": "ritual_afternoon_stretch",
+      "label": "下午伸个懒腰",
+      "action_id": "bored",
+      "why": "每日小仪式·下午"
+    }
+  },
+  "verdict": "pass"
+}

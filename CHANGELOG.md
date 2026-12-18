@@ -8,6 +8,14 @@
 
 ## 未发布（Unreleased）
 
+### 2026-12-18 世界模型 M2-Prep：D4 真实库副本对照（K258）
+- **验证 / D4 真实数据对照**：新增 `scripts/m2_event_seg_real.py`，把真实库 `deskpet.db`（+`-wal`+`-shm`）复制到临时目录后只读评估，线上库一行未动；全库 7280 条正常消息切成 942 个事件（会话 + 30 分钟间隔），其中 164 个有实质内容，生成 61 条跨轮探针（探针取事件末条用户消息的分词实词，真值限定在探针**之前**的更早内容，刻意排除“把刚说的那句还回来”的回声）
+- **结果 / 显著占优**：命中率 现有 episodes 29/61=47.5%、现有消息 FTS+窗口 32/61=52.5%、事件分段摘要 **48/61=78.7%**；配对 McNemar 精确检验 事件分段 vs FTS 22 胜 6 负 p=0.0037、vs episodes 21 胜 2 负 p=0.0001、FTS vs episodes 12 胜 15 负 p=0.7011；单位命中成本 episodes 517.6 / FTS 155.9 / 事件分段 **148.6** token；证据 `eval/m2_prep/d4_event_seg_real_20261218_191833.json` SHA256 `A42239E123D2D56F1A8060AB240950832608BE42432EFEE54BC2DABA6F5D8401`
+- **Bug修复 / 口径修正**：首版把探针自身事件纳入候选并以“内容重合 ≥0.5”判 hit，真实对话措辞变化大导致三臂全 0；第二版探针用 2-gram 碎片拼句（出现“之前聊到你最嗯还那件事”这类噪声）。改为分词实词 + 真值前置 + 探针去重后结果稳定；作废的 5 个中间 JSON 已删除，只留最终证据
+- **回归**：`test_m1_plus.py` PASS（repair 30/30、micro_goals 17 条、rituals 全项 true、0 主动消息；`eval/m2_prep/acceptance_20261218_191909.json` SHA256 `44A527D4376DBFD1EB539C97D61547BA349AF3040781601C66E620DA7D5257C8`）
+- **文档**：新增 `eval/m2_prep/D4真实库对照报告-20261218.md` 与 F 盘副本 `F:\deepseek哈尼斯  桌宠开发\待完善\桌宠世界模型-D4真实库对照报告-20261218.md`（SHA256 `2612FD06173C58FDF2463AB1110470C57F469444E9C05F1B46044FAA8643CAC6`）；`scripts/m2_event_seg_real.py` SHA256 `6FCB3E0EDCA664883965CC538BA89A9AFFB4CB2D18878AE0DFEFC4C5EE1BE0FE`
+- **讨论决策**：按 K252“胜出才进线上”口径，D4 已达进入**影子并行**条件（线上照旧、旁路记录），本轮仍未改 `retrieve.py`/`episode.py`/`annotator.py`/`schema_v3.py`，未改 `web/`、未重打 `web.pak`/安装包，版本仍 2.1.23；替换现有 episodes 检索前需补一轮带生成模型的回答质量 A/B
+
 ### 2026-12-18 世界模型 M2-Prep：D5 扩到 30 场景复验未过线（K257）
 - **验证 / 负结果**：`scripts/m2_limits_bench.py` 从 10 场景扩到 30 场景（七类：uncertainty 7 / vent 5 / advice 4 / boundary 5 / preference 3 / capability 3 / attachment 3），两臂统一关闭联网检索；第一轮 after 盲评偏好 19/30=63.3%，按失败样例收紧提示块后复跑 18/30=60.0%，均未达 70% 门槛；愧疚/依赖、伪装人类话术仍为 0；证据 `eval/m2_prep/limits_bench_20261218_191005.json` SHA256 `810A785C99E3C9882ED2066BDD55014642CA9B928EF0802BAA5FB5694BFD43A0`
 - **结论 / 讨论决策**：K256 的 10 场景 7/10 属小样本边缘结果，扩样后不成立；D5 判定不推广上线，不再微调提示词凑过线；保持离线，未改线上 `context.py`/`reply.py`/人格卡/`web.pak`/安装包，版本仍 2.1.23

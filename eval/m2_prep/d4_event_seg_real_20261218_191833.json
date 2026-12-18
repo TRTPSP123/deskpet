@@ -1,0 +1,2698 @@
+{
+  "kind": "d4_event_seg_real",
+  "created_at": "2026-12-18 19:18:33",
+  "source": "real db copy (read-only); live file untouched",
+  "real_db_sha256": "79C3AF43D624849F943B5018489FA1C0F924FCB13240BB0C7642102F7A8AF821",
+  "real_db": {
+    "messages_normal": 7280,
+    "sessions": 499,
+    "active_episodes": 116
+  },
+  "scope": {
+    "recent_messages": 20000,
+    "gap_minutes": 30,
+    "char_budget": 220,
+    "top": 3
+  },
+  "segmentation": {
+    "events": 942,
+    "usable_events": 164,
+    "probes": 61
+  },
+  "aggregate": {
+    "total": 61,
+    "episodes_hit_rate": 0.4754,
+    "fts_hit_rate": 0.5246,
+    "event_seg_hit_rate": 0.7869,
+    "episodes_tokens": 15011,
+    "fts_tokens": 4989,
+    "event_seg_tokens": 7131
+  },
+  "probes": [
+    {
+      "event": "rev-002",
+      "session": "85fcf5c50c73",
+      "seq_range": [
+        3,
+        22
+      ],
+      "probe": "之前聊到再聊和明天的事，后来是怎么定的？",
+      "user_turns": 11,
+      "episodes": {
+        "items": 2,
+        "seqs": [
+          1,
+          9
+        ],
+        "chars": 220,
+        "tokens": 312,
+        "coverage": 0.0,
+        "hit": true
+      },
+      "fts": {
+        "items": 3,
+        "seqs": [
+          23,
+          24,
+          8
+        ],
+        "chars": 44,
+        "tokens": 80,
+        "coverage": 0.154,
+        "hit": true
+      },
+      "event_seg": {
+        "items": 3,
+        "ids": [
+          "rev-883",
+          "rev-881",
+          "rev-397"
+        ],
+        "chars": 64,
+        "tokens": 106,
+        "coverage": 0.154,
+        "hit": true
+      }
+    },
+    {
+      "event": "rev-011",
+      "session": "4f8f7998fe68",
+      "seq_range": [
+        50,
+        61
+      ],
+      "probe": "之前聊到今天和新闻的事，后来是怎么定的？",
+      "user_turns": 7,
+      "episodes": {
+        "items": 2,
+        "seqs": [
+          1,
+          -1
+        ],
+        "chars": 220,
+        "tokens": 312,
+        "coverage": 0.0,
+        "hit": false
+      },
+      "fts": {
+        "items": 3,
+        "seqs": [
+          62,
+          56,
+          32
+        ],
+        "chars": 44,
+        "tokens": 73,
+        "coverage": 0.231,
+        "hit": true
+      },
+      "event_seg": {
+        "items": 3,
+        "ids": [
+          "rev-054",
+          "rev-381",
+          "rev-380"
+        ],
+        "chars": 17,
+        "tokens": 27,
+        "coverage": 0.154,
+        "hit": false
+      }
+    },
+    {
+      "event": "rev-035",
+      "session": "c02110e36ba3",
+      "seq_range": [
+        1,
+        22
+      ],
+      "probe": "之前聊到真的假和这些的事，后来是怎么定的？",
+      "user_turns": 12,
+      "episodes": {
+        "items": 0,
+        "seqs": [],
+        "chars": 0,
+        "tokens": 0,
+        "coverage": 0.0,
+        "hit": false
+      },
+      "fts": {
+        "items": 3,
+        "seqs": [
+          23,
+          107,
+          12
+        ],
+        "chars": 90,
+        "tokens": 159,
+        "coverage": 0.231,
+        "hit": true
+      },
+      "event_seg": {
+        "items": 3,
+        "ids": [
+          "rev-075",
+          "rev-039",
+          "rev-038"
+        ],
+        "chars": 26,
+        "tokens": 42,
+        "coverage": 0.154,
+        "hit": true
+      }
+    },
+    {
+      "event": "rev-039",
+      "session": "da876b1a3e35",
+      "seq_range": [
+        1,
+        4
+      ],
+      "probe": "之前聊到没意思和话题的事，后来是怎么定的？",
+      "user_turns": 3,
+      "episodes": {
+        "items": 0,
+        "seqs": [],
+        "chars": 0,
+        "tokens": 0,
+        "coverage": 0.0,
+        "hit": false
+      },
+      "fts": {
+        "items": 3,
+        "seqs": [
+          5,
+          6,
+          8
+        ],
+        "chars": 102,
+        "tokens": 172,
+        "coverage": 0.286,
+        "hit": false
+      },
+      "event_seg": {
+        "items": 3,
+        "ids": [
+          "rev-679",
+          "rev-646",
+          "rev-588"
+        ],
+        "chars": 44,
+        "tokens": 73,
+        "coverage": 0.143,
+        "hit": true
+      }
+    },
+    {
+      "event": "rev-067",
+      "session": "775181a8fde4",
+      "seq_range": [
+        15,
+        26
+      ],
+      "probe": "之前聊到喜欢和电视剧的事，后来是怎么定的？",
+      "user_turns": 6,
+      "episodes": {
+        "items": 2,
+        "seqs": [
+          -1,
+          -1
+        ],
+        "chars": 26,
+        "tokens": 43,
+        "coverage": 0.071,
+        "hit": false
+      },
+      "fts": {
+        "items": 3,
+        "seqs": [
+          27,
+          28,
+          32
+        ],
+        "chars": 29,
+        "tokens": 45,
+        "coverage": 0.214,
+        "hit": false
+      },
+      "event_seg": {
+        "items": 3,
+        "ids": [
+          "rev-410",
+          "rev-084",
+          "rev-076"
+        ],
+        "chars": 100,
+        "tokens": 164,
+        "coverage": 0.143,
+        "hit": false
+      }
+    },
+    {
+      "event": "rev-076",
+      "session": "775181a8fde4",
+      "seq_range": [
+        37,
+        40
+      ],
+      "probe": "之前聊到共同和喜欢的事，后来是怎么定的？",
+      "user_turns": 3,
+      "episodes": {
+        "items": 2,
+        "seqs": [
+          -1,
+          -1
+        ],
+        "chars": 26,
+        "tokens": 43,
+        "coverage": 0.154,
+        "hit": false
+      },
+      "fts": {
+        "items": 3,
+        "seqs": [
+          41,
+          27,
+          25
+        ],
+        "chars": 29,
+        "tokens": 48,
+        "coverage": 0.154,
+        "hit": false
+      },
+      "event_seg": {
+        "items": 3,
+        "ids": [
+          "rev-089",
+          "rev-076",
+          "rev-075"
+        ],
+        "chars": 102,
+        "tokens": 172,
+        "coverage": 0.231,
+        "hit": true
+      }
+    },
+    {
+      "event": "rev-089",
+      "session": "5ec9546c33cf",
+      "seq_range": [
+        9,
+        18
+      ],
+      "probe": "之前聊到沉默和前进的事，后来是怎么定的？",
+      "user_turns": 6,
+      "episodes": {
+        "items": 0,
+        "seqs": [],
+        "chars": 0,
+        "tokens": 0,
+        "coverage": 0.0,
+        "hit": false
+      },
+      "fts": {
+        "items": 3,
+        "seqs": [
+          19,
+          22,
+          20
+        ],
+        "chars": 111,
+        "tokens": 189,
+        "coverage": 0.231,
+        "hit": false
+      },
+      "event_seg": {
+        "items": 3,
+        "ids": [
+          "rev-089",
+          "rev-075",
+          "rev-622"
+        ],
+        "chars": 94,
+        "tokens": 158,
+        "coverage": 0.231,
+        "hit": true
+      }
+    },
+    {
+      "event": "rev-096",
+      "session": "5ec9546c33cf",
+      "seq_range": [
+        24,
+        38
+      ],
+      "probe": "之前聊到一些和以前的事，后来是怎么定的？",
+      "user_turns": 5,
+      "episodes": {
+        "items": 0,
+        "seqs": [],
+        "chars": 0,
+        "tokens": 0,
+        "coverage": 0.0,
+        "hit": false
+      },
+      "fts": {
+        "items": 3,
+        "seqs": [
+          39,
+          1,
+          2
+        ],
+        "chars": 59,
+        "tokens": 104,
+        "coverage": 0.231,
+        "hit": false
+      },
+      "event_seg": {
+        "items": 3,
+        "ids": [
+          "rev-813",
+          "rev-465",
+          "rev-096"
+        ],
+        "chars": 36,
+        "tokens": 60,
+        "coverage": 0.154,
+        "hit": true
+      }
+    },
+    {
+      "event": "rev-105",
+      "session": "c4a9a1557492",
+      "seq_range": [
+        57,
+        125
+      ],
+      "probe": "之前聊到一本和各找的事，后来是怎么定的？",
+      "user_turns": 24,
+      "episodes": {
+        "items": 1,
+        "seqs": [
+          1
+        ],
+        "chars": 220,
+        "tokens": 312,
+        "coverage": 0.0,
+        "hit": false
+      },
+      "fts": {
+        "items": 3,
+        "seqs": [
+          126,
+          90,
+          78
+        ],
+        "chars": 22,
+        "tokens": 38,
+        "coverage": 0.154,
+        "hit": true
+      },
+      "event_seg": {
+        "items": 3,
+        "ids": [
+          "rev-813",
+          "rev-465",
+          "rev-331"
+        ],
+        "chars": 64,
+        "tokens": 109,
+        "coverage": 0.231,
+        "hit": false
+      }
+    },
+    {
+      "event": "rev-372",
+      "session": "53a8f0db8323",
+      "seq_range": [
+        10,
+        34
+      ],
+      "probe": "之前聊到为主和口碑的事，后来是怎么定的？",
+      "user_turns": 9,
+      "episodes": {
+        "items": 2,
+        "seqs": [
+          1,
+          -1
+        ],
+        "chars": 220,
+        "tokens": 312,
+        "coverage": 0.0,
+        "hit": false
+      },
+      "fts": {
+        "items": 3,
+        "seqs": [
+          35,
+          36,
+          500
+        ],
+        "chars": 117,
+        "tokens": 192,
+        "coverage": 0.154,
+        "hit": false
+      },
+      "event_seg": {
+        "items": 3,
+        "ids": [
+          "rev-089",
+          "rev-075",
+          "rev-622"
+        ],
+        "chars": 94,
+        "tokens": 158,
+        "coverage": 0.231,
+        "hit": true
+      }
+    },
+    {
+      "event": "rev-382",
+      "session": "53a8f0db8323",
+      "seq_range": [
+        171,
+        227
+      ],
+      "probe": "之前聊到权限和浏览器的事，后来是怎么定的？",
+      "user_turns": 12,
+      "episodes": {
+        "items": 1,
+        "seqs": [
+          1
+        ],
+        "chars": 220,
+        "tokens": 312,
+        "coverage": 0.0,
+        "hit": false
+      },
+      "fts": {
+        "items": 3,
+        "seqs": [
+          228,
+          229,
+          500
+        ],
+        "chars": 135,
+        "tokens": 228,
+        "coverage": 0.286,
+        "hit": false
+      },
+      "event_seg": {
+        "items": 3,
+        "ids": [
+          "rev-089",
+          "rev-075",
+          "rev-622"
+        ],
+        "chars": 94,
+        "tokens": 158,
+        "coverage": 0.214,
+        "hit": false
+      }
+    },
+    {
+      "event": "rev-386",
+      "session": "53a8f0db8323",
+      "seq_range": [
+        235,
+        278
+      ],
+      "probe": "之前聊到其他和剧看的事，后来是怎么定的？",
+      "user_turns": 12,
+      "episodes": {
+        "items": 1,
+        "seqs": [
+          1
+        ],
+        "chars": 220,
+        "tokens": 312,
+        "coverage": 0.0,
+        "hit": false
+      },
+      "fts": {
+        "items": 3,
+        "seqs": [
+          279,
+          4,
+          206
+        ],
+        "chars": 72,
+        "tokens": 120,
+        "coverage": 0.154,
+        "hit": false
+      },
+      "event_seg": {
+        "items": 3,
+        "ids": [
+          "rev-089",
+          "rev-075",
+          "rev-622"
+        ],
+        "chars": 94,
+        "tokens": 158,
+        "coverage": 0.231,
+        "hit": false
+      }
+    },
+    {
+      "event": "rev-392",
+      "session": "53a8f0db8323",
+      "seq_range": [
+        301,
+        313
+      ],
+      "probe": "之前聊到排骨和猪蹄的事，后来是怎么定的？",
+      "user_turns": 5,
+      "episodes": {
+        "items": 1,
+        "seqs": [
+          1
+        ],
+        "chars": 220,
+        "tokens": 312,
+        "coverage": 0.0,
+        "hit": false
+      },
+      "fts": {
+        "items": 3,
+        "seqs": [
+          314,
+          315,
+          324
+        ],
+        "chars": 76,
+        "tokens": 129,
+        "coverage": 0.308,
+        "hit": false
+      },
+      "event_seg": {
+        "items": 3,
+        "ids": [
+          "rev-089",
+          "rev-075",
+          "rev-622"
+        ],
+        "chars": 94,
+        "tokens": 158,
+        "coverage": 0.231,
+        "hit": false
+      }
+    },
+    {
+      "event": "rev-394",
+      "session": "53a8f0db8323",
+      "seq_range": [
+        317,
+        377
+      ],
+      "probe": "之前聊到东西和之后的事，后来是怎么定的？",
+      "user_turns": 20,
+      "episodes": {
+        "items": 1,
+        "seqs": [
+          1
+        ],
+        "chars": 220,
+        "tokens": 312,
+        "coverage": 0.077,
+        "hit": false
+      },
+      "fts": {
+        "items": 3,
+        "seqs": [
+          378,
+          424,
+          347
+        ],
+        "chars": 68,
+        "tokens": 117,
+        "coverage": 0.154,
+        "hit": true
+      },
+      "event_seg": {
+        "items": 3,
+        "ids": [
+          "rev-396",
+          "rev-089",
+          "rev-075"
+        ],
+        "chars": 153,
+        "tokens": 260,
+        "coverage": 0.385,
+        "hit": false
+      }
+    },
+    {
+      "event": "rev-396",
+      "session": "53a8f0db8323",
+      "seq_range": [
+        381,
+        502
+      ],
+      "probe": "之前聊到主动和回答的事，后来是怎么定的？",
+      "user_turns": 43,
+      "episodes": {
+        "items": 1,
+        "seqs": [
+          1
+        ],
+        "chars": 220,
+        "tokens": 312,
+        "coverage": 0.0,
+        "hit": false
+      },
+      "fts": {
+        "items": 3,
+        "seqs": [
+          503,
+          344,
+          339
+        ],
+        "chars": 59,
+        "tokens": 102,
+        "coverage": 0.154,
+        "hit": false
+      },
+      "event_seg": {
+        "items": 3,
+        "ids": [
+          "rev-089",
+          "rev-075",
+          "rev-622"
+        ],
+        "chars": 94,
+        "tokens": 158,
+        "coverage": 0.231,
+        "hit": false
+      }
+    },
+    {
+      "event": "rev-397",
+      "session": "8c6979efe298",
+      "seq_range": [
+        5,
+        33
+      ],
+      "probe": "之前聊到再聊和后面的事，后来是怎么定的？",
+      "user_turns": 13,
+      "episodes": {
+        "items": 1,
+        "seqs": [
+          1
+        ],
+        "chars": 220,
+        "tokens": 312,
+        "coverage": 0.077,
+        "hit": false
+      },
+      "fts": {
+        "items": 3,
+        "seqs": [
+          34,
+          35,
+          12
+        ],
+        "chars": 54,
+        "tokens": 95,
+        "coverage": 0.231,
+        "hit": true
+      },
+      "event_seg": {
+        "items": 3,
+        "ids": [
+          "rev-397",
+          "rev-152",
+          "rev-089"
+        ],
+        "chars": 109,
+        "tokens": 184,
+        "coverage": 0.154,
+        "hit": true
+      }
+    },
+    {
+      "event": "rev-430",
+      "session": "bec956678e05",
+      "seq_range": [
+        88,
+        210
+      ],
+      "probe": "之前聊到出现和及时的事，后来是怎么定的？",
+      "user_turns": 57,
+      "episodes": {
+        "items": 1,
+        "seqs": [
+          1
+        ],
+        "chars": 220,
+        "tokens": 312,
+        "coverage": 0.0,
+        "hit": false
+      },
+      "fts": {
+        "items": 3,
+        "seqs": [
+          211,
+          2,
+          216
+        ],
+        "chars": 89,
+        "tokens": 150,
+        "coverage": 0.308,
+        "hit": false
+      },
+      "event_seg": {
+        "items": 3,
+        "ids": [
+          "rev-089",
+          "rev-075",
+          "rev-622"
+        ],
+        "chars": 94,
+        "tokens": 158,
+        "coverage": 0.231,
+        "hit": false
+      }
+    },
+    {
+      "event": "rev-483",
+      "session": "a6addf677704",
+      "seq_range": [
+        1,
+        22
+      ],
+      "probe": "之前聊到刚才和力气的事，后来是怎么定的？",
+      "user_turns": 12,
+      "episodes": {
+        "items": 2,
+        "seqs": [
+          1,
+          23
+        ],
+        "chars": 220,
+        "tokens": 312,
+        "coverage": 0.0,
+        "hit": true
+      },
+      "fts": {
+        "items": 3,
+        "seqs": [
+          23,
+          9,
+          10
+        ],
+        "chars": 50,
+        "tokens": 88,
+        "coverage": 0.231,
+        "hit": true
+      },
+      "event_seg": {
+        "items": 3,
+        "ids": [
+          "rev-089",
+          "rev-075",
+          "rev-622"
+        ],
+        "chars": 94,
+        "tokens": 158,
+        "coverage": 0.231,
+        "hit": true
+      }
+    },
+    {
+      "event": "rev-493",
+      "session": "c404921779a3",
+      "seq_range": [
+        1,
+        28
+      ],
+      "probe": "之前聊到不好和刚才的事，后来是怎么定的？",
+      "user_turns": 15,
+      "episodes": {
+        "items": 0,
+        "seqs": [],
+        "chars": 0,
+        "tokens": 0,
+        "coverage": 0.0,
+        "hit": false
+      },
+      "fts": {
+        "items": 3,
+        "seqs": [
+          29,
+          16,
+          10
+        ],
+        "chars": 49,
+        "tokens": 87,
+        "coverage": 0.154,
+        "hit": true
+      },
+      "event_seg": {
+        "items": 3,
+        "ids": [
+          "rev-724",
+          "rev-721",
+          "rev-674"
+        ],
+        "chars": 23,
+        "tokens": 38,
+        "coverage": 0.154,
+        "hit": true
+      }
+    },
+    {
+      "event": "rev-495",
+      "session": "efccee20d6f8",
+      "seq_range": [
+        1,
+        4
+      ],
+      "probe": "之前聊到别的和聊点的事，后来是怎么定的？",
+      "user_turns": 3,
+      "episodes": {
+        "items": 1,
+        "seqs": [
+          1
+        ],
+        "chars": 220,
+        "tokens": 312,
+        "coverage": 0.0,
+        "hit": true
+      },
+      "fts": {
+        "items": 2,
+        "seqs": [
+          5,
+          6
+        ],
+        "chars": 36,
+        "tokens": 61,
+        "coverage": 0.154,
+        "hit": false
+      },
+      "event_seg": {
+        "items": 3,
+        "ids": [
+          "rev-089",
+          "rev-075",
+          "rev-040"
+        ],
+        "chars": 94,
+        "tokens": 158,
+        "coverage": 0.231,
+        "hit": true
+      }
+    },
+    {
+      "event": "rev-497",
+      "session": "550b191b51fc",
+      "seq_range": [
+        1,
+        4
+      ],
+      "probe": "之前聊到拍森和最近的事，后来是怎么定的？",
+      "user_turns": 3,
+      "episodes": {
+        "items": 0,
+        "seqs": [],
+        "chars": 0,
+        "tokens": 0,
+        "coverage": 0.0,
+        "hit": false
+      },
+      "fts": {
+        "items": 1,
+        "seqs": [
+          5
+        ],
+        "chars": 13,
+        "tokens": 22,
+        "coverage": 0.154,
+        "hit": false
+      },
+      "event_seg": {
+        "items": 3,
+        "ids": [
+          "rev-831",
+          "rev-903",
+          "rev-841"
+        ],
+        "chars": 39,
+        "tokens": 66,
+        "coverage": 0.077,
+        "hit": true
+      }
+    },
+    {
+      "event": "rev-499",
+      "session": "9d0ac63d2219",
+      "seq_range": [
+        1,
+        44
+      ],
+      "probe": "之前聊到怎么样和戒得的事，后来是怎么定的？",
+      "user_turns": 23,
+      "episodes": {
+        "items": 2,
+        "seqs": [
+          1,
+          -1
+        ],
+        "chars": 220,
+        "tokens": 312,
+        "coverage": 0.0,
+        "hit": true
+      },
+      "fts": {
+        "items": 1,
+        "seqs": [
+          44
+        ],
+        "chars": 23,
+        "tokens": 40,
+        "coverage": 0.0,
+        "hit": true
+      },
+      "event_seg": {
+        "items": 3,
+        "ids": [
+          "rev-622",
+          "rev-564",
+          "rev-524"
+        ],
+        "chars": 17,
+        "tokens": 25,
+        "coverage": 0.077,
+        "hit": true
+      }
+    },
+    {
+      "event": "rev-502",
+      "session": "1340932d0cb9",
+      "seq_range": [
+        1,
+        6
+      ],
+      "probe": "之前聊到今天和有点累的事，后来是怎么定的？",
+      "user_turns": 4,
+      "episodes": {
+        "items": 3,
+        "seqs": [
+          -1,
+          9,
+          -1
+        ],
+        "chars": 220,
+        "tokens": 368,
+        "coverage": 0.077,
+        "hit": false
+      },
+      "fts": {
+        "items": 2,
+        "seqs": [
+          7,
+          8
+        ],
+        "chars": 19,
+        "tokens": 31,
+        "coverage": 0.154,
+        "hit": false
+      },
+      "event_seg": {
+        "items": 3,
+        "ids": [
+          "rev-381",
+          "rev-380",
+          "rev-004"
+        ],
+        "chars": 19,
+        "tokens": 30,
+        "coverage": 0.154,
+        "hit": true
+      }
+    },
+    {
+      "event": "rev-503",
+      "session": "19d4767262b5",
+      "seq_range": [
+        1,
+        22
+      ],
+      "probe": "之前聊到不敢和为啥的事，后来是怎么定的？",
+      "user_turns": 12,
+      "episodes": {
+        "items": 0,
+        "seqs": [],
+        "chars": 0,
+        "tokens": 0,
+        "coverage": 0.0,
+        "hit": false
+      },
+      "fts": {
+        "items": 3,
+        "seqs": [
+          23,
+          7,
+          6
+        ],
+        "chars": 52,
+        "tokens": 88,
+        "coverage": 0.154,
+        "hit": true
+      },
+      "event_seg": {
+        "items": 3,
+        "ids": [
+          "rev-089",
+          "rev-075",
+          "rev-622"
+        ],
+        "chars": 94,
+        "tokens": 158,
+        "coverage": 0.231,
+        "hit": true
+      }
+    },
+    {
+      "event": "rev-504",
+      "session": "fa558f7c41ba",
+      "seq_range": [
+        1,
+        4
+      ],
+      "probe": "之前聊到怎么样和身体的事，后来是怎么定的？",
+      "user_turns": 3,
+      "episodes": {
+        "items": 2,
+        "seqs": [
+          -1,
+          1
+        ],
+        "chars": 220,
+        "tokens": 315,
+        "coverage": 0.077,
+        "hit": true
+      },
+      "fts": {
+        "items": 2,
+        "seqs": [
+          5,
+          6
+        ],
+        "chars": 36,
+        "tokens": 60,
+        "coverage": 0.154,
+        "hit": false
+      },
+      "event_seg": {
+        "items": 3,
+        "ids": [
+          "rev-622",
+          "rev-850",
+          "rev-564"
+        ],
+        "chars": 22,
+        "tokens": 33,
+        "coverage": 0.154,
+        "hit": true
+      }
+    },
+    {
+      "event": "rev-536",
+      "session": "b387e1ef35d0",
+      "seq_range": [
+        1,
+        4
+      ],
+      "probe": "之前聊到橘子和还好的事，后来是怎么定的？",
+      "user_turns": 3,
+      "episodes": {
+        "items": 1,
+        "seqs": [
+          1
+        ],
+        "chars": 220,
+        "tokens": 312,
+        "coverage": 0.0,
+        "hit": true
+      },
+      "fts": {
+        "items": 3,
+        "seqs": [
+          5,
+          1,
+          3
+        ],
+        "chars": 35,
+        "tokens": 59,
+        "coverage": 0.167,
+        "hit": true
+      },
+      "event_seg": {
+        "items": 3,
+        "ids": [
+          "rev-089",
+          "rev-075",
+          "rev-622"
+        ],
+        "chars": 94,
+        "tokens": 158,
+        "coverage": 0.25,
+        "hit": true
+      }
+    },
+    {
+      "event": "rev-694",
+      "session": "d772c3232f37",
+      "seq_range": [
+        1,
+        4
+      ],
+      "probe": "之前聊到三百和二十的事，后来是怎么定的？",
+      "user_turns": 3,
+      "episodes": {
+        "items": 1,
+        "seqs": [
+          1
+        ],
+        "chars": 220,
+        "tokens": 312,
+        "coverage": 0.0,
+        "hit": true
+      },
+      "fts": {
+        "items": 1,
+        "seqs": [
+          5
+        ],
+        "chars": 7,
+        "tokens": 10,
+        "coverage": 0.154,
+        "hit": false
+      },
+      "event_seg": {
+        "items": 3,
+        "ids": [
+          "rev-701",
+          "rev-694",
+          "rev-089"
+        ],
+        "chars": 103,
+        "tokens": 174,
+        "coverage": 0.077,
+        "hit": true
+      }
+    },
+    {
+      "event": "rev-695",
+      "session": "89c9d88925a4",
+      "seq_range": [
+        1,
+        4
+      ],
+      "probe": "之前聊到当年和明月的事，后来是怎么定的？",
+      "user_turns": 3,
+      "episodes": {
+        "items": 1,
+        "seqs": [
+          1
+        ],
+        "chars": 220,
+        "tokens": 312,
+        "coverage": 0.0,
+        "hit": true
+      },
+      "fts": {
+        "items": 2,
+        "seqs": [
+          5,
+          6
+        ],
+        "chars": 39,
+        "tokens": 62,
+        "coverage": 0.154,
+        "hit": false
+      },
+      "event_seg": {
+        "items": 3,
+        "ids": [
+          "rev-089",
+          "rev-075",
+          "rev-622"
+        ],
+        "chars": 94,
+        "tokens": 158,
+        "coverage": 0.231,
+        "hit": true
+      }
+    },
+    {
+      "event": "rev-696",
+      "session": "9780ab8f3cc5",
+      "seq_range": [
+        1,
+        4
+      ],
+      "probe": "之前聊到打个和电话的事，后来是怎么定的？",
+      "user_turns": 3,
+      "episodes": {
+        "items": 3,
+        "seqs": [
+          1,
+          33,
+          27
+        ],
+        "chars": 220,
+        "tokens": 312,
+        "coverage": 0.0,
+        "hit": true
+      },
+      "fts": {
+        "items": 2,
+        "seqs": [
+          1,
+          5
+        ],
+        "chars": 27,
+        "tokens": 46,
+        "coverage": 0.154,
+        "hit": true
+      },
+      "event_seg": {
+        "items": 3,
+        "ids": [
+          "rev-703",
+          "rev-696",
+          "rev-089"
+        ],
+        "chars": 97,
+        "tokens": 166,
+        "coverage": 0.231,
+        "hit": true
+      }
+    },
+    {
+      "event": "rev-700",
+      "session": "153dd3560676",
+      "seq_range": [
+        1,
+        4
+      ],
+      "probe": "之前聊到想套和是不是的事，后来是怎么定的？",
+      "user_turns": 3,
+      "episodes": {
+        "items": 0,
+        "seqs": [],
+        "chars": 0,
+        "tokens": 0,
+        "coverage": 0.0,
+        "hit": false
+      },
+      "fts": {
+        "items": 2,
+        "seqs": [
+          5,
+          4
+        ],
+        "chars": 35,
+        "tokens": 58,
+        "coverage": 0.154,
+        "hit": true
+      },
+      "event_seg": {
+        "items": 3,
+        "ids": [
+          "rev-397",
+          "rev-089",
+          "rev-075"
+        ],
+        "chars": 91,
+        "tokens": 154,
+        "coverage": 0.231,
+        "hit": true
+      }
+    },
+    {
+      "event": "rev-708",
+      "session": "12c42cafb8b0",
+      "seq_range": [
+        1,
+        6
+      ],
+      "probe": "之前聊到到底和多大的事，后来是怎么定的？",
+      "user_turns": 4,
+      "episodes": {
+        "items": 2,
+        "seqs": [
+          1,
+          -1
+        ],
+        "chars": 220,
+        "tokens": 312,
+        "coverage": 0.0,
+        "hit": true
+      },
+      "fts": {
+        "items": 3,
+        "seqs": [
+          7,
+          6,
+          8
+        ],
+        "chars": 53,
+        "tokens": 90,
+        "coverage": 0.154,
+        "hit": true
+      },
+      "event_seg": {
+        "items": 3,
+        "ids": [
+          "rev-708",
+          "rev-089",
+          "rev-075"
+        ],
+        "chars": 94,
+        "tokens": 159,
+        "coverage": 0.231,
+        "hit": true
+      }
+    },
+    {
+      "event": "rev-711",
+      "session": "ccbcff00d86c",
+      "seq_range": [
+        1,
+        118
+      ],
+      "probe": "之前聊到几件和告诉的事，后来是怎么定的？",
+      "user_turns": 60,
+      "episodes": {
+        "items": 2,
+        "seqs": [
+          1,
+          3
+        ],
+        "chars": 220,
+        "tokens": 312,
+        "coverage": 0.0,
+        "hit": true
+      },
+      "fts": {
+        "items": 3,
+        "seqs": [
+          119,
+          15,
+          108
+        ],
+        "chars": 60,
+        "tokens": 105,
+        "coverage": 0.231,
+        "hit": true
+      },
+      "event_seg": {
+        "items": 3,
+        "ids": [
+          "rev-089",
+          "rev-075",
+          "rev-622"
+        ],
+        "chars": 94,
+        "tokens": 158,
+        "coverage": 0.231,
+        "hit": true
+      }
+    },
+    {
+      "event": "rev-714",
+      "session": "5b0241ed2656",
+      "seq_range": [
+        1,
+        4
+      ],
+      "probe": "之前聊到剧情和扎实的事，后来是怎么定的？",
+      "user_turns": 3,
+      "episodes": {
+        "items": 2,
+        "seqs": [
+          -1,
+          1
+        ],
+        "chars": 220,
+        "tokens": 324,
+        "coverage": 0.077,
+        "hit": true
+      },
+      "fts": {
+        "items": 3,
+        "seqs": [
+          5,
+          6,
+          2
+        ],
+        "chars": 52,
+        "tokens": 87,
+        "coverage": 0.231,
+        "hit": true
+      },
+      "event_seg": {
+        "items": 3,
+        "ids": [
+          "rev-714",
+          "rev-089",
+          "rev-075"
+        ],
+        "chars": 100,
+        "tokens": 168,
+        "coverage": 0.231,
+        "hit": true
+      }
+    },
+    {
+      "event": "rev-718",
+      "session": "9b3edb1a3376",
+      "seq_range": [
+        1,
+        10
+      ],
+      "probe": "之前聊到我来和称呼的事，后来是怎么定的？",
+      "user_turns": 6,
+      "episodes": {
+        "items": 0,
+        "seqs": [],
+        "chars": 0,
+        "tokens": 0,
+        "coverage": 0.0,
+        "hit": false
+      },
+      "fts": {
+        "items": 1,
+        "seqs": [
+          11
+        ],
+        "chars": 7,
+        "tokens": 11,
+        "coverage": 0.154,
+        "hit": false
+      },
+      "event_seg": {
+        "items": 3,
+        "ids": [
+          "rev-718",
+          "rev-089",
+          "rev-075"
+        ],
+        "chars": 96,
+        "tokens": 161,
+        "coverage": 0.231,
+        "hit": true
+      }
+    },
+    {
+      "event": "rev-721",
+      "session": "6eae2c8b2b90",
+      "seq_range": [
+        1,
+        58
+      ],
+      "probe": "之前聊到机会和看待的事，后来是怎么定的？",
+      "user_turns": 30,
+      "episodes": {
+        "items": 2,
+        "seqs": [
+          1,
+          -1
+        ],
+        "chars": 220,
+        "tokens": 312,
+        "coverage": 0.0,
+        "hit": true
+      },
+      "fts": {
+        "items": 3,
+        "seqs": [
+          59,
+          35,
+          60
+        ],
+        "chars": 36,
+        "tokens": 62,
+        "coverage": 0.154,
+        "hit": true
+      },
+      "event_seg": {
+        "items": 3,
+        "ids": [
+          "rev-724",
+          "rev-721",
+          "rev-089"
+        ],
+        "chars": 83,
+        "tokens": 142,
+        "coverage": 0.077,
+        "hit": true
+      }
+    },
+    {
+      "event": "rev-725",
+      "session": "cbb2ed3dce1f",
+      "seq_range": [
+        1,
+        6
+      ],
+      "probe": "之前聊到哪座和城市的事，后来是怎么定的？",
+      "user_turns": 4,
+      "episodes": {
+        "items": 2,
+        "seqs": [
+          1,
+          -1
+        ],
+        "chars": 220,
+        "tokens": 312,
+        "coverage": 0.0,
+        "hit": true
+      },
+      "fts": {
+        "items": 1,
+        "seqs": [
+          7
+        ],
+        "chars": 8,
+        "tokens": 13,
+        "coverage": 0.154,
+        "hit": false
+      },
+      "event_seg": {
+        "items": 1,
+        "ids": [
+          "rev-012"
+        ],
+        "chars": 4,
+        "tokens": 8,
+        "coverage": 0.077,
+        "hit": true
+      }
+    },
+    {
+      "event": "rev-728",
+      "session": "cac1c6f2ab79",
+      "seq_range": [
+        1,
+        8
+      ],
+      "probe": "之前聊到还算和那些的事，后来是怎么定的？",
+      "user_turns": 5,
+      "episodes": {
+        "items": 2,
+        "seqs": [
+          1,
+          -1
+        ],
+        "chars": 220,
+        "tokens": 312,
+        "coverage": 0.0,
+        "hit": true
+      },
+      "fts": {
+        "items": 3,
+        "seqs": [
+          9,
+          8,
+          10
+        ],
+        "chars": 42,
+        "tokens": 73,
+        "coverage": 0.154,
+        "hit": true
+      },
+      "event_seg": {
+        "items": 3,
+        "ids": [
+          "rev-349",
+          "rev-117",
+          "rev-089"
+        ],
+        "chars": 134,
+        "tokens": 226,
+        "coverage": 0.231,
+        "hit": false
+      }
+    },
+    {
+      "event": "rev-730",
+      "session": "2bea3c65b1b3",
+      "seq_range": [
+        1,
+        6
+      ],
+      "probe": "之前聊到我养和猫叫的事，后来是怎么定的？",
+      "user_turns": 4,
+      "episodes": {
+        "items": 3,
+        "seqs": [
+          1,
+          1,
+          1
+        ],
+        "chars": 220,
+        "tokens": 312,
+        "coverage": 0.0,
+        "hit": true
+      },
+      "fts": {
+        "items": 2,
+        "seqs": [
+          7,
+          8
+        ],
+        "chars": 19,
+        "tokens": 32,
+        "coverage": 0.154,
+        "hit": false
+      },
+      "event_seg": {
+        "items": 3,
+        "ids": [
+          "rev-620",
+          "rev-562",
+          "rev-844"
+        ],
+        "chars": 31,
+        "tokens": 54,
+        "coverage": 0.154,
+        "hit": true
+      }
+    },
+    {
+      "event": "rev-748",
+      "session": "781d7e9672a9",
+      "seq_range": [
+        1,
+        8
+      ],
+      "probe": "之前聊到哪个和城市的事，后来是怎么定的？",
+      "user_turns": 5,
+      "episodes": {
+        "items": 2,
+        "seqs": [
+          1,
+          -1
+        ],
+        "chars": 220,
+        "tokens": 312,
+        "coverage": 0.0,
+        "hit": true
+      },
+      "fts": {
+        "items": 3,
+        "seqs": [
+          9,
+          10,
+          6
+        ],
+        "chars": 64,
+        "tokens": 112,
+        "coverage": 0.154,
+        "hit": true
+      },
+      "event_seg": {
+        "items": 1,
+        "ids": [
+          "rev-012"
+        ],
+        "chars": 4,
+        "tokens": 8,
+        "coverage": 0.077,
+        "hit": true
+      }
+    },
+    {
+      "event": "rev-750",
+      "session": "90a6bd0b1aa7",
+      "seq_range": [
+        1,
+        8
+      ],
+      "probe": "之前聊到口味和我能的事，后来是怎么定的？",
+      "user_turns": 5,
+      "episodes": {
+        "items": 0,
+        "seqs": [],
+        "chars": 0,
+        "tokens": 0,
+        "coverage": 0.0,
+        "hit": false
+      },
+      "fts": {
+        "items": 1,
+        "seqs": [
+          9
+        ],
+        "chars": 7,
+        "tokens": 11,
+        "coverage": 0.154,
+        "hit": false
+      },
+      "event_seg": {
+        "items": 3,
+        "ids": [
+          "rev-089",
+          "rev-075",
+          "rev-622"
+        ],
+        "chars": 94,
+        "tokens": 158,
+        "coverage": 0.231,
+        "hit": true
+      }
+    },
+    {
+      "event": "rev-754",
+      "session": "987977ddf93a",
+      "seq_range": [
+        1,
+        8
+      ],
+      "probe": "之前聊到到底和周末的事，后来是怎么定的？",
+      "user_turns": 5,
+      "episodes": {
+        "items": 2,
+        "seqs": [
+          -1,
+          1
+        ],
+        "chars": 220,
+        "tokens": 328,
+        "coverage": 0.077,
+        "hit": true
+      },
+      "fts": {
+        "items": 3,
+        "seqs": [
+          9,
+          10,
+          1
+        ],
+        "chars": 45,
+        "tokens": 75,
+        "coverage": 0.154,
+        "hit": true
+      },
+      "event_seg": {
+        "items": 3,
+        "ids": [
+          "rev-855",
+          "rev-765",
+          "rev-762"
+        ],
+        "chars": 25,
+        "tokens": 40,
+        "coverage": 0.077,
+        "hit": true
+      }
+    },
+    {
+      "event": "rev-755",
+      "session": "daa038e41104",
+      "seq_range": [
+        1,
+        6
+      ],
+      "probe": "之前聊到怎样和膝盖的事，后来是怎么定的？",
+      "user_turns": 4,
+      "episodes": {
+        "items": 3,
+        "seqs": [
+          1,
+          85,
+          97
+        ],
+        "chars": 220,
+        "tokens": 312,
+        "coverage": 0.0,
+        "hit": true
+      },
+      "fts": {
+        "items": 3,
+        "seqs": [
+          7,
+          1,
+          2
+        ],
+        "chars": 27,
+        "tokens": 46,
+        "coverage": 0.154,
+        "hit": true
+      },
+      "event_seg": {
+        "items": 3,
+        "ids": [
+          "rev-075",
+          "rev-830",
+          "rev-934"
+        ],
+        "chars": 26,
+        "tokens": 44,
+        "coverage": 0.308,
+        "hit": true
+      }
+    },
+    {
+      "event": "rev-780",
+      "session": "572d72e1e7f0",
+      "seq_range": [
+        68,
+        242
+      ],
+      "probe": "之前聊到最近和问题的事，后来是怎么定的？",
+      "user_turns": 88,
+      "episodes": {
+        "items": 1,
+        "seqs": [
+          1
+        ],
+        "chars": 220,
+        "tokens": 312,
+        "coverage": 0.0,
+        "hit": false
+      },
+      "fts": {
+        "items": 3,
+        "seqs": [
+          243,
+          111,
+          112
+        ],
+        "chars": 26,
+        "tokens": 44,
+        "coverage": 0.154,
+        "hit": true
+      },
+      "event_seg": {
+        "items": 3,
+        "ids": [
+          "rev-831",
+          "rev-903",
+          "rev-841"
+        ],
+        "chars": 39,
+        "tokens": 66,
+        "coverage": 0.077,
+        "hit": false
+      }
+    },
+    {
+      "event": "rev-791",
+      "session": "58492abdb3e4",
+      "seq_range": [
+        1,
+        6
+      ],
+      "probe": "之前聊到作息和睡得的事，后来是怎么定的？",
+      "user_turns": 4,
+      "episodes": {
+        "items": 1,
+        "seqs": [
+          1
+        ],
+        "chars": 220,
+        "tokens": 312,
+        "coverage": 0.0,
+        "hit": true
+      },
+      "fts": {
+        "items": 3,
+        "seqs": [
+          7,
+          8,
+          6
+        ],
+        "chars": 50,
+        "tokens": 84,
+        "coverage": 0.154,
+        "hit": true
+      },
+      "event_seg": {
+        "items": 3,
+        "ids": [
+          "rev-089",
+          "rev-075",
+          "rev-034"
+        ],
+        "chars": 100,
+        "tokens": 168,
+        "coverage": 0.231,
+        "hit": true
+      }
+    },
+    {
+      "event": "rev-797",
+      "session": "742ce4fdc05a",
+      "seq_range": [
+        1,
+        8
+      ],
+      "probe": "之前聊到成都和这边的事，后来是怎么定的？",
+      "user_turns": 5,
+      "episodes": {
+        "items": 3,
+        "seqs": [
+          1,
+          75,
+          13
+        ],
+        "chars": 220,
+        "tokens": 312,
+        "coverage": 0.0,
+        "hit": true
+      },
+      "fts": {
+        "items": 3,
+        "seqs": [
+          9,
+          215,
+          80
+        ],
+        "chars": 39,
+        "tokens": 66,
+        "coverage": 0.154,
+        "hit": false
+      },
+      "event_seg": {
+        "items": 3,
+        "ids": [
+          "rev-089",
+          "rev-075",
+          "rev-622"
+        ],
+        "chars": 94,
+        "tokens": 158,
+        "coverage": 0.231,
+        "hit": true
+      }
+    },
+    {
+      "event": "rev-799",
+      "session": "742ce4fdc05a",
+      "seq_range": [
+        10,
+        72
+      ],
+      "probe": "之前聊到人家和较真的事，后来是怎么定的？",
+      "user_turns": 32,
+      "episodes": {
+        "items": 2,
+        "seqs": [
+          1,
+          39
+        ],
+        "chars": 220,
+        "tokens": 312,
+        "coverage": 0.0,
+        "hit": true
+      },
+      "fts": {
+        "items": 3,
+        "seqs": [
+          73,
+          215,
+          217
+        ],
+        "chars": 32,
+        "tokens": 56,
+        "coverage": 0.25,
+        "hit": false
+      },
+      "event_seg": {
+        "items": 3,
+        "ids": [
+          "rev-637",
+          "rev-579",
+          "rev-538"
+        ],
+        "chars": 29,
+        "tokens": 49,
+        "coverage": 0.083,
+        "hit": false
+      }
+    },
+    {
+      "event": "rev-808",
+      "session": "26a126742dc8",
+      "seq_range": [
+        1,
+        14
+      ],
+      "probe": "之前聊到今天和加班的事，后来是怎么定的？",
+      "user_turns": 8,
+      "episodes": {
+        "items": 2,
+        "seqs": [
+          1,
+          9
+        ],
+        "chars": 220,
+        "tokens": 368,
+        "coverage": 0.154,
+        "hit": true
+      },
+      "fts": {
+        "items": 3,
+        "seqs": [
+          3,
+          7,
+          11
+        ],
+        "chars": 35,
+        "tokens": 58,
+        "coverage": 0.154,
+        "hit": true
+      },
+      "event_seg": {
+        "items": 3,
+        "ids": [
+          "rev-381",
+          "rev-380",
+          "rev-085"
+        ],
+        "chars": 15,
+        "tokens": 24,
+        "coverage": 0.077,
+        "hit": true
+      }
+    },
+    {
+      "event": "rev-842",
+      "session": "388b35a496dd",
+      "seq_range": [
+        104,
+        110
+      ],
+      "probe": "之前聊到不要和之间的事，后来是怎么定的？",
+      "user_turns": 4,
+      "episodes": {
+        "items": 2,
+        "seqs": [
+          1,
+          17
+        ],
+        "chars": 220,
+        "tokens": 312,
+        "coverage": 0.0,
+        "hit": false
+      },
+      "fts": {
+        "items": 3,
+        "seqs": [
+          111,
+          129,
+          139
+        ],
+        "chars": 121,
+        "tokens": 204,
+        "coverage": 0.231,
+        "hit": false
+      },
+      "event_seg": {
+        "items": 3,
+        "ids": [
+          "rev-842",
+          "rev-089",
+          "rev-075"
+        ],
+        "chars": 94,
+        "tokens": 160,
+        "coverage": 0.231,
+        "hit": true
+      }
+    },
+    {
+      "event": "rev-845",
+      "session": "388b35a496dd",
+      "seq_range": [
+        115,
+        139
+      ],
+      "probe": "之前聊到溜达和房间的事，后来是怎么定的？",
+      "user_turns": 12,
+      "episodes": {
+        "items": 1,
+        "seqs": [
+          1
+        ],
+        "chars": 220,
+        "tokens": 312,
+        "coverage": 0.0,
+        "hit": false
+      },
+      "fts": {
+        "items": 3,
+        "seqs": [
+          140,
+          139,
+          125
+        ],
+        "chars": 117,
+        "tokens": 197,
+        "coverage": 0.231,
+        "hit": true
+      },
+      "event_seg": {
+        "items": 3,
+        "ids": [
+          "rev-089",
+          "rev-075",
+          "rev-622"
+        ],
+        "chars": 94,
+        "tokens": 158,
+        "coverage": 0.231,
+        "hit": false
+      }
+    },
+    {
+      "event": "rev-849",
+      "session": "05afe252b586",
+      "seq_range": [
+        1,
+        6
+      ],
+      "probe": "之前聊到今天天气和怎么样的事，后来是怎么定的？",
+      "user_turns": 4,
+      "episodes": {
+        "items": 2,
+        "seqs": [
+          9,
+          27
+        ],
+        "chars": 220,
+        "tokens": 366,
+        "coverage": 0.067,
+        "hit": false
+      },
+      "fts": {
+        "items": 2,
+        "seqs": [
+          7,
+          4
+        ],
+        "chars": 43,
+        "tokens": 70,
+        "coverage": 0.267,
+        "hit": true
+      },
+      "event_seg": {
+        "items": 3,
+        "ids": [
+          "rev-381",
+          "rev-380",
+          "rev-849"
+        ],
+        "chars": 22,
+        "tokens": 38,
+        "coverage": 0.133,
+        "hit": true
+      }
+    },
+    {
+      "event": "rev-850",
+      "session": "df00b0033712",
+      "seq_range": [
+        1,
+        4
+      ],
+      "probe": "之前聊到记得和青岛的事，后来是怎么定的？",
+      "user_turns": 3,
+      "episodes": {
+        "items": 3,
+        "seqs": [
+          1,
+          3,
+          -1
+        ],
+        "chars": 220,
+        "tokens": 312,
+        "coverage": 0.0,
+        "hit": true
+      },
+      "fts": {
+        "items": 3,
+        "seqs": [
+          5,
+          6,
+          7
+        ],
+        "chars": 60,
+        "tokens": 104,
+        "coverage": 0.308,
+        "hit": false
+      },
+      "event_seg": {
+        "items": 3,
+        "ids": [
+          "rev-849",
+          "rev-848",
+          "rev-847"
+        ],
+        "chars": 38,
+        "tokens": 70,
+        "coverage": 0.308,
+        "hit": true
+      }
+    },
+    {
+      "event": "rev-872",
+      "session": "1dfe4fee5993",
+      "seq_range": [
+        1,
+        14
+      ],
+      "probe": "之前聊到断网和测试的事，后来是怎么定的？",
+      "user_turns": 8,
+      "episodes": {
+        "items": 2,
+        "seqs": [
+          1,
+          9
+        ],
+        "chars": 220,
+        "tokens": 312,
+        "coverage": 0.0,
+        "hit": true
+      },
+      "fts": {
+        "items": 3,
+        "seqs": [
+          15,
+          16,
+          6
+        ],
+        "chars": 55,
+        "tokens": 95,
+        "coverage": 0.154,
+        "hit": true
+      },
+      "event_seg": {
+        "items": 3,
+        "ids": [
+          "rev-839",
+          "rev-089",
+          "rev-075"
+        ],
+        "chars": 97,
+        "tokens": 165,
+        "coverage": 0.308,
+        "hit": true
+      }
+    },
+    {
+      "event": "rev-890",
+      "session": "483623f72ae2",
+      "seq_range": [
+        1,
+        4
+      ],
+      "probe": "之前聊到一路和今天的事，后来是怎么定的？",
+      "user_turns": 3,
+      "episodes": {
+        "items": 2,
+        "seqs": [
+          9,
+          -1
+        ],
+        "chars": 220,
+        "tokens": 366,
+        "coverage": 0.077,
+        "hit": false
+      },
+      "fts": {
+        "items": 2,
+        "seqs": [
+          5,
+          2
+        ],
+        "chars": 40,
+        "tokens": 69,
+        "coverage": 0.154,
+        "hit": true
+      },
+      "event_seg": {
+        "items": 3,
+        "ids": [
+          "rev-381",
+          "rev-380",
+          "rev-085"
+        ],
+        "chars": 15,
+        "tokens": 24,
+        "coverage": 0.077,
+        "hit": true
+      }
+    },
+    {
+      "event": "rev-895",
+      "session": "qq-4e60f75e6",
+      "seq_range": [
+        1,
+        14
+      ],
+      "probe": "之前聊到我查和查看的事，后来是怎么定的？",
+      "user_turns": 8,
+      "episodes": {
+        "items": 0,
+        "seqs": [],
+        "chars": 0,
+        "tokens": 0,
+        "coverage": 0.0,
+        "hit": false
+      },
+      "fts": {
+        "items": 3,
+        "seqs": [
+          15,
+          3,
+          4
+        ],
+        "chars": 51,
+        "tokens": 83,
+        "coverage": 0.154,
+        "hit": true
+      },
+      "event_seg": {
+        "items": 3,
+        "ids": [
+          "rev-089",
+          "rev-075",
+          "rev-622"
+        ],
+        "chars": 94,
+        "tokens": 158,
+        "coverage": 0.231,
+        "hit": true
+      }
+    },
+    {
+      "event": "rev-928",
+      "session": "43e22d082651",
+      "seq_range": [
+        25,
+        48
+      ],
+      "probe": "之前聊到便利店和有冰的事，后来是怎么定的？",
+      "user_turns": 13,
+      "episodes": {
+        "items": 1,
+        "seqs": [
+          1
+        ],
+        "chars": 220,
+        "tokens": 312,
+        "coverage": 0.0,
+        "hit": false
+      },
+      "fts": {
+        "items": 3,
+        "seqs": [
+          41,
+          49,
+          42
+        ],
+        "chars": 43,
+        "tokens": 70,
+        "coverage": 0.214,
+        "hit": true
+      },
+      "event_seg": {
+        "items": 3,
+        "ids": [
+          "rev-928",
+          "rev-089",
+          "rev-075"
+        ],
+        "chars": 100,
+        "tokens": 169,
+        "coverage": 0.214,
+        "hit": true
+      }
+    },
+    {
+      "event": "rev-932",
+      "session": "7f0a67d6254c",
+      "seq_range": [
+        1,
+        6
+      ],
+      "probe": "之前聊到收费和自驾的事，后来是怎么定的？",
+      "user_turns": 4,
+      "episodes": {
+        "items": 1,
+        "seqs": [
+          1
+        ],
+        "chars": 220,
+        "tokens": 312,
+        "coverage": 0.0,
+        "hit": true
+      },
+      "fts": {
+        "items": 3,
+        "seqs": [
+          7,
+          8,
+          6
+        ],
+        "chars": 99,
+        "tokens": 158,
+        "coverage": 0.154,
+        "hit": true
+      },
+      "event_seg": {
+        "items": 3,
+        "ids": [
+          "rev-089",
+          "rev-075",
+          "rev-622"
+        ],
+        "chars": 94,
+        "tokens": 158,
+        "coverage": 0.231,
+        "hit": true
+      }
+    },
+    {
+      "event": "rev-938",
+      "session": "eval-wm-2026",
+      "seq_range": [
+        1,
+        4
+      ],
+      "probe": "之前聊到下午和会儿的事，后来是怎么定的？",
+      "user_turns": 3,
+      "episodes": {
+        "items": 2,
+        "seqs": [
+          -1,
+          -1
+        ],
+        "chars": 94,
+        "tokens": 153,
+        "coverage": 0.077,
+        "hit": false
+      },
+      "fts": {
+        "items": 2,
+        "seqs": [
+          5,
+          3
+        ],
+        "chars": 27,
+        "tokens": 48,
+        "coverage": 0.154,
+        "hit": true
+      },
+      "event_seg": {
+        "items": 1,
+        "ids": [
+          "rev-924"
+        ],
+        "chars": 0,
+        "tokens": 0,
+        "coverage": 0.0,
+        "hit": true
+      }
+    },
+    {
+      "event": "rev-939",
+      "session": "eval-wm-2026",
+      "seq_range": [
+        1,
+        6
+      ],
+      "probe": "之前聊到今晚和早点的事，后来是怎么定的？",
+      "user_turns": 4,
+      "episodes": {
+        "items": 2,
+        "seqs": [
+          1,
+          9
+        ],
+        "chars": 220,
+        "tokens": 312,
+        "coverage": 0.0,
+        "hit": true
+      },
+      "fts": {
+        "items": 1,
+        "seqs": [
+          7
+        ],
+        "chars": 10,
+        "tokens": 17,
+        "coverage": 0.154,
+        "hit": false
+      },
+      "event_seg": {
+        "items": 3,
+        "ids": [
+          "rev-501",
+          "rev-500",
+          "rev-499"
+        ],
+        "chars": 35,
+        "tokens": 61,
+        "coverage": 0.077,
+        "hit": true
+      }
+    },
+    {
+      "event": "rev-940",
+      "session": "eval-wm-2026",
+      "seq_range": [
+        1,
+        4
+      ],
+      "probe": "之前聊到两句和大道理的事，后来是怎么定的？",
+      "user_turns": 3,
+      "episodes": {
+        "items": 1,
+        "seqs": [
+          1
+        ],
+        "chars": 220,
+        "tokens": 312,
+        "coverage": 0.0,
+        "hit": true
+      },
+      "fts": {
+        "items": 1,
+        "seqs": [
+          5
+        ],
+        "chars": 13,
+        "tokens": 23,
+        "coverage": 0.214,
+        "hit": false
+      },
+      "event_seg": {
+        "items": 3,
+        "ids": [
+          "rev-048",
+          "rev-940",
+          "rev-089"
+        ],
+        "chars": 95,
+        "tokens": 160,
+        "coverage": 0.143,
+        "hit": true
+      }
+    },
+    {
+      "event": "rev-941",
+      "session": "eval-wm-2026",
+      "seq_range": [
+        1,
+        4
+      ],
+      "probe": "之前聊到别说和待会儿的事，后来是怎么定的？",
+      "user_turns": 3,
+      "episodes": {
+        "items": 2,
+        "seqs": [
+          -1,
+          -1
+        ],
+        "chars": 94,
+        "tokens": 153,
+        "coverage": 0.071,
+        "hit": false
+      },
+      "fts": {
+        "items": 1,
+        "seqs": [
+          5
+        ],
+        "chars": 11,
+        "tokens": 18,
+        "coverage": 0.214,
+        "hit": false
+      },
+      "event_seg": {
+        "items": 3,
+        "ids": [
+          "rev-941",
+          "rev-089",
+          "rev-075"
+        ],
+        "chars": 100,
+        "tokens": 169,
+        "coverage": 0.214,
+        "hit": true
+      }
+    },
+    {
+      "event": "rev-942",
+      "session": "eval-wm-2026",
+      "seq_range": [
+        1,
+        14
+      ],
+      "probe": "之前聊到列个和周末的事，后来是怎么定的？",
+      "user_turns": 8,
+      "episodes": {
+        "items": 2,
+        "seqs": [
+          -1,
+          1
+        ],
+        "chars": 220,
+        "tokens": 328,
+        "coverage": 0.077,
+        "hit": true
+      },
+      "fts": {
+        "items": 2,
+        "seqs": [
+          15,
+          16
+        ],
+        "chars": 32,
+        "tokens": 55,
+        "coverage": 0.154,
+        "hit": false
+      },
+      "event_seg": {
+        "items": 3,
+        "ids": [
+          "rev-855",
+          "rev-724",
+          "rev-723"
+        ],
+        "chars": 41,
+        "tokens": 71,
+        "coverage": 0.077,
+        "hit": true
+      }
+    }
+  ]
+}
