@@ -196,6 +196,9 @@ SCHEMA: list[dict] = [
               "desc": "开了以后气泡弹出、符号跳动、切换页面这些动画都会停掉，只保留必要的状态变化。晕动、或者觉得屏幕太晃的时候用。"},
             {"key": "ui.rituals", "label": "每日小仪式", "type": "switch", "default": True,
               "desc": "早上、下午、晚上各一个窗口里的小动作，不弹气泡、不出声、不主动发消息；关掉就完全不演。"},
+            {"key": "ui.event_seg_shadow", "label": "记事件分段（影子对照）", "type": "switch", "default": True,
+              "desc": "每轮在后台按「一件事」把聊天切段并做一次检索对照，只写本地记录、不影响回复也不外发；"
+                      "用来攒数据看这种切法是不是比你现在的记忆找回更准。关掉就完全不跑。"},
             {"key": "ui.focus_auto", "label": "全屏时自动安静", "type": "switch", "default": True,
              "desc": "你看视频、开会、打游戏（前台窗口铺满屏幕）时，它自动不主动开口、不出声；退出全屏就恢复。只判断窗口有没有铺满屏幕，不读取窗口内容。"},
             {"key": "ui.font_size", "label": "字大小", "type": "select", "default": "标准",

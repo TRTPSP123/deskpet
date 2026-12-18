@@ -379,6 +379,22 @@ CREATE TABLE IF NOT EXISTS ritual_log (
   fired_at INTEGER NOT NULL,
   PRIMARY KEY (day_key, ritual_id)
 )""",
+    # D4：事件分段影子并行对照记录（只落盘，不参与回复）
+    "event_seg_shadow": """
+CREATE TABLE IF NOT EXISTS event_seg_shadow (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  session_id TEXT NOT NULL,
+  turn_seq INTEGER NOT NULL,
+  query TEXT NOT NULL,
+  events_seen INTEGER NOT NULL DEFAULT 0,
+  picked_ids TEXT,
+  chars INTEGER NOT NULL DEFAULT 0,
+  tokens INTEGER NOT NULL DEFAULT 0,
+  latency_ms INTEGER NOT NULL DEFAULT 0,
+  baseline_ids TEXT,
+  overlap INTEGER NOT NULL DEFAULT 0,
+  created_at INTEGER NOT NULL
+)""",
 }
 
 V3_INDEXES = [

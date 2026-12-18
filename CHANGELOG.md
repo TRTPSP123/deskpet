@@ -8,6 +8,14 @@
 
 ## 未发布（Unreleased）
 
+### 2026-12-18 世界模型 M2-Prep：D4 事件分段接线上影子并行（K259）
+- **功能新增 / 影子并行**：新增 `app/memory/event_seg_shadow.py`（后台线程跑"切事件 + 检索"，结果写 `event_seg_shadow` 表；异常全吞、同会话 5 秒节流、单轮唯一索引防重）；`schema_v3.py` 增表；`settings_store.py` 增开关 `ui.event_seg_shadow`（默认开，关掉完全不跑）；`reply.py` 在 `build_messages` 之后调 `record_async`，回复不等它
+- **验证 / 端到端**：自检 6 项全 pass（落行、字段、去重、节流、关闭静默、不进 prompt，墙钟 19ms）`eval/m2_prep/d4_shadow_selftest_20261218_192159.json` SHA256 `325E2140EE07BF33DCBA6779CE9ABD4C4729D32BACE75AF6F629EF5259F8BAFF`；端到端走真实 `generate_reply`（模型打桩）全 pass：回复正常、影子落 1 行、turn_seq 与用户消息 seq 一致、正文不含事件摘要、整轮 96ms `eval/m2_prep/d4_shadow_e2e_20261218_192234.json` SHA256 `26F634D1734331D6173417EAFDEF94A9D5100DED99F6ADDB888A952544D6AAAF`
+- **Bug修复 / 自纠**：影子模块误 import 不存在的 `app.log` → 改用 `app.core.safe.log_exc`；设置读写实际函数名是 `get`/`set`，自检脚本与模块均已改对
+- **回归**：`test_m1_plus.py` PASS（repair 30/30、micro_goals 17 条、rituals 全项 true、0 主动消息；`eval/m2_prep/acceptance_20261218_192208.json` SHA256 `147434C8D614EEF344BA10C7F4AF54B529B478BEFED8EE65CA0625E3F3796704`）
+- **文档**：新增 `eval/m2_prep/D4影子并行接入报告-20261218.md` 与 F 盘副本 `F:\deepseek哈尼斯  桌宠开发\待完善\桌宠世界模型-D4影子并行接入报告-20261218.md`（SHA256 `79D23579D1E996110DC9F7F03BE217AC142C9854705AEDD4DDCE76AC4E5290A2`）
+- **打包发布 / 讨论决策**：`retrieve.py`/`episode.py`/`annotator.py` 一行未改，不往 prompt 塞摘要、不产生消息、不触发主动；会在真实库建 `event_seg_shadow` 表（只增不改既有表）；未改 `web/`、未重打 `web.pak`/安装包，版本仍 2.1.23
+
 ### 2026-12-18 世界模型 M2-Prep：D4 真实库副本对照（K258）
 - **验证 / D4 真实数据对照**：新增 `scripts/m2_event_seg_real.py`，把真实库 `deskpet.db`（+`-wal`+`-shm`）复制到临时目录后只读评估，线上库一行未动；全库 7280 条正常消息切成 942 个事件（会话 + 30 分钟间隔），其中 164 个有实质内容，生成 61 条跨轮探针（探针取事件末条用户消息的分词实词，真值限定在探针**之前**的更早内容，刻意排除“把刚说的那句还回来”的回声）
 - **结果 / 显著占优**：命中率 现有 episodes 29/61=47.5%、现有消息 FTS+窗口 32/61=52.5%、事件分段摘要 **48/61=78.7%**；配对 McNemar 精确检验 事件分段 vs FTS 22 胜 6 负 p=0.0037、vs episodes 21 胜 2 负 p=0.0001、FTS vs episodes 12 胜 15 负 p=0.7011；单位命中成本 episodes 517.6 / FTS 155.9 / 事件分段 **148.6** token；证据 `eval/m2_prep/d4_event_seg_real_20261218_191833.json` SHA256 `A42239E123D2D56F1A8060AB240950832608BE42432EFEE54BC2DABA6F5D8401`

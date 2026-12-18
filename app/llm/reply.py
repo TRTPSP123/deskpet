@@ -70,6 +70,13 @@ def generate_reply(session_id: str, content: str, extra_hint: str = "") -> dict:
     degraded = quota.is_degraded(session_id)
     meta: dict = {}
     messages = context_mod.build_messages(session_id, degraded=degraded, meta=meta)
+    # D4 事件分段影子并行（K259）：后台旁路跑一次"按一件事切段 + 检索"，
+    # 只写本地 `event_seg_shadow` 表，不改 messages、不进 prompt、不影响回复。
+    try:
+        from ..memory import event_seg_shadow as _ess
+        _ess.record_async(session_id, content)
+    except Exception as _exc:  # noqa: BLE001
+        _log_exc("reply.event_seg_shadow", _exc)
     # 回显兜底（2026-11-25）：带一条更强的临时指令再生成一次
     if extra_hint and messages and messages[0].get("role") == "system":
         messages[0]["content"] = (messages[0]["content"] or "") + extra_hint
