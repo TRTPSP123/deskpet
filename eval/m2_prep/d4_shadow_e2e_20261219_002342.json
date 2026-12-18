@@ -1,0 +1,34 @@
+{
+  "checks": {
+    "table_created": {
+      "ok": true,
+      "before": 1
+    },
+    "reply_ok": {
+      "ok": true,
+      "reply": "嗯，我在，你说。"
+    },
+    "shadow_row": {
+      "ok": true,
+      "rows": 1
+    },
+    "turn_seq_match": {
+      "ok": true,
+      "shadow": 6,
+      "last_user": 6
+    },
+    "content_ok": {
+      "ok": true,
+      "picked": "ev-002",
+      "tokens": 34,
+      "events_seen": 2,
+      "latency_ms": 2,
+      "overlap": 0
+    },
+    "not_leaked": {
+      "ok": true,
+      "wall_ms": 162
+    }
+  },
+  "verdict": "pass"
+}

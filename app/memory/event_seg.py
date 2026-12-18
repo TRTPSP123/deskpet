@@ -195,6 +195,9 @@ _GENERIC = (
     # K271：回忆问句的模板词（怎么/什么/来着/记得/上次…）不算内容重合——否则「怎么称呼我来着」
     # 会靠「怎么」蹭到 assistant 的「…怎么样？」被当成命中句。
     "怎么什么来着记得还记上次说的"
+    # K272：第一人称转述模板（我说/说过…）同样不算内容重合——「我说过我妈身体怎么样吗」
+    # 不能再靠「我说过」蹭到另一件事的「我说过我今年多大吗」。
+    "我说过"
 )
 _STOP_GRAMS = _bigrams(_GENERIC)
 
@@ -253,23 +256,37 @@ def _is_echo_line(text: str, query: str) -> bool:
     return len(tg & qg) / len(tg) >= 0.6
 
 
+def _looks_question(text: str) -> bool:
+    """K272：句子像问句（含问号/疑问词）——命中句优先要陈述句（答案），问句只作降级备选。"""
+    return any(w in (text or "") for w in _QUESTIONISH)
+
+
 def _best_line(e: dict, q: set[str], q_chars: set[str] | None = None, clip: int = 60,
                query: str = "") -> str:
     """在事件内挑与查询最相关的那一句（钉住决策句，别被摘要压掉）。
 
-    2-gram 命中优先（×10），单字内容重合作次级排序（K267）；K271 跳过与 query 近乎逐字重复的旧问句（回声）。
+    2-gram 命中优先（×10），单字内容重合作次级排序（K267）；K271 跳过与 query 近乎逐字重复的旧问句（回声）；
+    K272 陈述句优先于问句（如「我不喝咖啡」优先于助手的「…一般喝什么？」），没有陈述句候选才退回问句。
     """
     qc = q_chars or set()
     best, best_hit = "", 0
+    best_q, best_q_hit = "", 0
     for ln in (e.get("lines") or []):
         text = str(ln.get("text") or "")
         if _is_echo_line(text, query):
             continue
         g = _content_grams(text)
         hit = len(q & g) * 10 + (len(qc & _content_chars(text)) if qc else 0)
-        if hit > best_hit:
+        if hit <= 0:
+            continue
+        if _looks_question(text):
+            if hit > best_q_hit:
+                best_q, best_q_hit = text, hit
+        elif hit > best_hit:
             best, best_hit = text, hit
-    return best[:clip] if best else ""
+    if best:
+        return best[:clip]
+    return best_q[:clip] if best_q else ""
 
 
 _CHAR_BONUS = 0.05       # 每个单字内容重合的加分，最多算 3 个（≤0.15）

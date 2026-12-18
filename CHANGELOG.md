@@ -8,6 +8,15 @@
 
 ## 未发布（Unreleased）
 
+### 2026-12-19 世界模型 M2-Prep：D4 命中句「陈述句优先」+ 转述模板词补齐（K272）
+- **Bug修复 / 命中句问句降级**：`app/memory/event_seg.py` 新增 `_looks_question`（含问号/疑问词）；`_best_line` 候选分「陈述句 / 问句」两组各自择优，有陈述句候选就返回陈述句、没有才退回问句——`我不喝什么来着` 不再命中助手反问「…一般喝什么？」，改为陈述句「别以为我喝咖啡」
+- **Bug修复 / 模板停用 2-gram 扩充**：`_GENERIC` 追加「我说过」（`我说`、`说过` 不再算内容重合）
+- **验证 / 真实库只读副本审计（同库同脚本，真库 SHA 不变）**：门禁 116 / 非空块 82 / 空块 34 / 兜底 0 / 垃圾特征块 0 / 回声 0 全部保持；命中句为问句的 got 条数 48/106 → **17/106**；平均块字数 126.1→127.5；弱重合（query 与 top1 summary 2-gram ≤1）34/82→39/82——该粗信号因回声问句被换成换词陈述句而字面重合下降，非答案变差证据（如实记录）
+- **验证 / 45 条离线扫描**：`has_final 45/45`、junk/empty 全空；与 K271 的 45 条注入块逐条对比 **changed = 0（逐字一致）** → K271 线上 45 条带历史裁判结论（语义 OFF 0/45 vs ON 45/45 等）直接沿用，本轮 0 次真模型调用
+- **验证 / 回归（全部 0 LLM，全 pass）**：`test_event_seg_inject.py` 13/13；`m2_event_seg_bench.py` 20/20，`event_seg_tokens_total 2422`（baseline 2839，-417）；`test_event_seg_shadow.py` 8/8；`test_d4_shadow_e2e.py` 6/6；`test_m1_plus.py` pass；`test_m1_acceptance.py` 8/8
+- **证据**：`eval/m2_prep/d4_real_gate_audit_20261219_002255.json` `8AA153F5500D86369081BBD8EFBC61B634EDCEB92E22DD063287C78A40271702`（117560B）；`d4_online_ab45_scan_20261219_002324.json` `0D5316C53864E84424DCDB901F6F8E9307708213C850ABA72A90E028CBA36994`；回归 `d4_inject_selftest_20261219_002331.json` `90924D7D933EC49155D9DA800D0E5F1BE26632E9DDBD5DC0B73D8FD31D995EB3`、`d4_event_seg_20261219_002332.json` `49DDAAC9B2CC369702B2BBF26549E2CB1635A7D795D1CC565D88D900D9A805D7`、`d4_shadow_selftest_20261219_002339.json` `22930AFCF17658A604CA8665563D7132992D95B36F644C8268E4DB93D83CF350`、`d4_shadow_e2e_20261219_002342.json` `DB901E89BFA13EE4A801EAF7BC1C54270A2C25447C3727BF3BD7C7FA17E2CA49`、`acceptance_20261219_002344.json` `38555EC3F79A178783803B35C39543B47C1314ECD1518A035FD60A88F2017AD2`、`eval/m1/acceptance/report_20261219_002348.json` `94E2D596E3B38BE21DE9185A5CEC409DCBE9B22B54ADD3091FA0FD560AFFE5E2`；`app/memory/event_seg.py` `7A96781ADC51CFF8A5D7DA33E93E50B6178D86EB042D301723DEF9A3FEF3091E`（17743B）；报告 `eval/m2_prep/D4_命中句陈述句优先与模板词补齐报告-20261219.md` `4C016E1EE188FAD4BCC377FE2FA73B37A1E272862705793EAEE9C7DA3B80FAF7`（5031B，F 盘同名同 SHA）
+- **遗留**：① 部分命中句仍是相关的助手陈述句，未按角色加权；② 「我说过我妈身体怎么样吗」→「我说过我今年多大吗」（0.1729）属语义歧义（该会话事件别处有「身体」字样），未解；③ 长闲聊事件 summary 骨架句问题未动；空块 34 条真模型回复未测；④ 未改 `web/`、`web.pak`/安装包（版本仍 2.1.23）；未写真实库；未碰主动开口
+
 ### 2026-12-19 世界模型 M2-Prep：D4 真实库块质量修复（寒暄过滤/去回声/关兜底/门禁小修）+ 45 条复测（K271）
 - **Bug修复（摘要选句）**：`app/memory/event_seg.py` ①「算了」从 `_DECISION_CUES` 移除，改 `_SUANLE_DECISION` 只在「算了，还是/算了不+动作/算了…吧」转折选择时算决策线索（「算了不气」不再拿 2 分）；② 新增 `_FILLER_LINES`/`_norm_line`/`_is_filler`，`summarize_event` 首句锚点取第一条非寒暄 user 消息，寒暄/单字句不参与打分与尾句（真实会话开头「在吗」、尾句「随便」不再进摘要）；③ `_GENERIC` 加回忆问句模板停用 2-gram「怎么什么来着记得还记上次说的」
 - **Bug修复（命中句回声）**：新增 `_is_echo_line`（带问句特征且 ≥60% 2-gram 被 query 覆盖判为旧问句回声），`_best_line(..., query=...)` 跳过——「我养的猫叫什么来着」不再命中旧问句「我养的猫叫什么」，改命中答案句「我养的猫叫糯米」
