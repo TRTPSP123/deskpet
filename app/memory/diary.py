@@ -483,6 +483,12 @@ def build(session_id: str, day: Optional[str] = None) -> Dict[str, Any]:
         act_lines = _activity.material_for_diary(d)
     except Exception as e:  # noqa: BLE001
         log.warning("activity material failed: %s", e)
+    # D2 / E2：它自己今天小目标的影子素材（不通知用户，日记可写可不写）
+    try:
+        from ..core import micro_goals as _micro_goals
+        act_lines = list(act_lines or []) + _micro_goals.material_for_diary(d)
+    except Exception as e:  # noqa: BLE001
+        log.warning("micro_goals material failed: %s", e)
 
     # 想法是日记的素材：先把这一天的想法取出来（没有就让它在后台想一次）
     thought_lines: List[str] = []

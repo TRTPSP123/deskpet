@@ -302,11 +302,14 @@ def generate_reply(session_id: str, content: str, extra_hint: str = "") -> dict:
     if reply and not crisis:
         try:
             from ..memory import m1_claims as _m1c
-            _g = _m1c.guard_output(meta.get("_conn") or __import__("app.db", fromlist=["db"]).get_conn(),
-                                    session_id, reply, content)
+            from ..memory import m1_repair as _m1r
+            _gconn = meta.get("_conn") or __import__("app.db", fromlist=["db"]).get_conn()
+            _g = _m1c.guard_output(_gconn, session_id, reply, content)
             if _g.get("blocked"):
                 reply = _g["reply"]
             _guard = {"blocked": bool(_g.get("blocked")), "violations": _g.get("violations") or []}
+            # D1 / E1：把本轮修复触发回填 resolved；只记状态标签
+            _m1r.mark_resolved(_gconn, session_id, blocked=bool(_g.get("blocked")))
         except Exception as _exc:
             _log_exc('reply.m1_guard', _exc)
     _world = None

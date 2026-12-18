@@ -113,8 +113,12 @@ def send_message(req: MessageIn) -> dict:
     if (req.origin or "self") == "self":
         try:
             from ..memory import m1_claims as _m1c
-            _m1c.ingest_user_claim(db.get_conn(), req.session_id, user_msg.get("message_id") or "",
-                                   req.content)
+            from ..memory import m1_repair as _m1r
+            _ing = _m1c.ingest_user_claim(db.get_conn(), req.session_id, user_msg.get("message_id") or "",
+                                          req.content)
+            # D1 / E1 修复闭环：只记 kind 标签（不落原文），当轮由 context 注入修复约束
+            _m1r.log_trigger(db.get_conn(), req.session_id, user_msg.get("message_id") or "",
+                             req.content, _ing)
         except Exception as _exc:
             _log_exc('msg.m1_claims', _exc)
 

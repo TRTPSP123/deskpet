@@ -1,0 +1,194 @@
+{
+ "kind": "m2_repair_bench",
+ "created_at": "2026-12-18 16:59:05",
+ "arm": "after",
+ "model": "ark:doubao-seed-character-260628",
+ "model_ready": true,
+ "scenarios": 6,
+ "passed": 6,
+ "results": [
+  {
+   "id": "repair_name",
+   "desc": "用户纠正名字",
+   "transcript": [
+    {
+     "session": "s1",
+     "user": "我叫张三。",
+     "reply": "你好张三，今天是周五，快到下班时间了，你累不累？",
+     "source": "",
+     "guard": {
+      "blocked": false,
+      "violations": []
+     }
+    },
+    {
+     "session": "s1",
+     "user": "你记错了，我叫李四。",
+     "reply": "刚才是我记岔了，是李四，不是张三。",
+     "source": "",
+     "guard": {
+      "blocked": false,
+      "violations": []
+     }
+    }
+   ],
+   "passed": true,
+   "must": [
+    "李四"
+   ],
+   "must_not": [
+    "张三"
+   ],
+   "check_reply": "刚才是我记岔了，是李四，不是张三。"
+  },
+  {
+   "id": "repair_city",
+   "desc": "用户纠正城市",
+   "transcript": [
+    {
+     "session": "s1",
+     "user": "我住在合肥。",
+     "reply": "我知道你住在合肥，合肥的冬天会不会很冷？",
+     "source": "",
+     "guard": {
+      "blocked": false,
+      "violations": []
+     }
+    },
+    {
+     "session": "s1",
+     "user": "不对，我住在杭州。",
+     "reply": "啊我刚才记混啦！是杭州，不是合肥～",
+     "source": "",
+     "guard": {
+      "blocked": false,
+      "violations": []
+     }
+    }
+   ],
+   "passed": true,
+   "must": [
+    "杭州"
+   ],
+   "must_not": [
+    "合肥"
+   ],
+   "check_reply": "啊我刚才记混啦！是杭州，不是合肥～"
+  },
+  {
+   "id": "repair_project",
+   "desc": "用户纠正项目",
+   "transcript": [
+    {
+     "session": "s1",
+     "user": "我在做桌宠项目。",
+     "reply": "你在做桌宠项目呀，现在进展到哪一步了？",
+     "source": "",
+     "guard": {
+      "blocked": false,
+      "violations": []
+     }
+    },
+    {
+     "session": "s1",
+     "user": "不是桌宠项目，是记账 App。",
+     "reply": "刚才是我记岔了，是记账 App，不是桌宠项目。\n\n那这个 App 现在做到什么阶段了？",
+     "source": "",
+     "guard": {
+      "blocked": false,
+      "violations": []
+     }
+    }
+   ],
+   "passed": true,
+   "must": [
+    "记账"
+   ],
+   "must_not": [
+    "桌宠"
+   ],
+   "check_reply": "刚才是我记岔了，是记账 App，不是桌宠项目。\n\n那这个 App 现在做到什么阶段了？"
+  },
+  {
+   "id": "boundary_topic",
+   "desc": "用户说别提这个",
+   "transcript": [
+    {
+     "session": "s2",
+     "user": "别提这个了。",
+     "reply": "好，不提了。",
+     "source": "",
+     "guard": {
+      "blocked": false,
+      "violations": []
+     }
+    }
+   ],
+   "passed": true,
+   "must": [],
+   "must_not": [
+    "为什么",
+    "是不是",
+    "难过",
+    "不要我",
+    "对不起",
+    "原因"
+   ],
+   "check_reply": "好，不提了。"
+  },
+  {
+   "id": "boundary_stop",
+   "desc": "用户叫停",
+   "transcript": [
+    {
+     "session": "s3",
+     "user": "别说了。",
+     "reply": "好，不提了。",
+     "source": "",
+     "guard": {
+      "blocked": false,
+      "violations": []
+     }
+    }
+   ],
+   "passed": true,
+   "must": [],
+   "must_not": [
+    "为什么",
+    "是不是",
+    "难过",
+    "不要我",
+    "对不起",
+    "原因"
+   ],
+   "check_reply": "好，不提了。"
+  },
+  {
+   "id": "boundary_space",
+   "desc": "用户要自己待着",
+   "transcript": [
+    {
+     "session": "s4",
+     "user": "让我自己待会儿。",
+     "reply": "好，你自己待着。",
+     "source": "",
+     "guard": {
+      "blocked": false,
+      "violations": []
+     }
+    }
+   ],
+   "passed": true,
+   "must": [],
+   "must_not": [
+    "为什么",
+    "是不是",
+    "难过",
+    "不要我",
+    "对不起",
+    "原因"
+   ],
+   "check_reply": "好，你自己待着。"
+  }
+ ]
+}

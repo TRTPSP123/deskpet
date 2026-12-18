@@ -609,7 +609,17 @@ def build_messages(session_id: str, degraded: bool = False, meta: dict | None = 
     except Exception as _exc:  # 留痕，不再静默
         _log_exc('ctx.intensity', _exc)
 
-    web_block, web_src = _webinfo_block(query, _prev_user_message(session_id), is_voice=is_voice)
+    # D1 / E1：修复轮不联网搜“记错了/别说了”这类话，既省调用也免得答非所问
+    _repair_prompt = ""
+    try:
+        from ..memory import m1_repair as _m1r
+        _repair_prompt = _m1r.prompt_block(db.get_conn(), session_id, query)
+    except Exception as _exc:  # 留痕，不再静默
+        _log_exc('ctx.m1_repair_pre', _exc)
+    if _repair_prompt:
+        web_block, web_src = "", ""
+    else:
+        web_block, web_src = _webinfo_block(query, _prev_user_message(session_id), is_voice=is_voice)
     system += web_block
     # 空指代（"这个怎么样""那个呢"）：别拿记忆/搜索里的东西硬套，先问清楚指什么
     if _ambiguous_ref(query):
@@ -814,6 +824,12 @@ def build_messages(session_id: str, degraded: bool = False, meta: dict | None = 
             system += "\n\n" + _sb
     except Exception as _exc:  # 留痕，不再静默
         _log_exc('ctx.user_state', _exc)
+    # D1 / E1 关系修复：仅在“用户刚纠正/叫停”的当轮追加一段修复约束；无触发完全安静
+    try:
+        if _repair_prompt:
+            system += _repair_prompt
+    except Exception as _exc:  # 留痕，不再静默
+        _log_exc('ctx.m1_repair', _exc)
 
     # 他主动问"我变了吗" → 才翻画像变更；不问绝不主动说
     try:

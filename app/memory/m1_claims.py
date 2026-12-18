@@ -432,12 +432,28 @@ def detect_output_violation(conn, session_id: str, reply: str, user_text: str = 
             violations.append({"code": "locked_topic_mentioned", "label": "permission_lock"})
             break
     # 2 作废旧值复现（用户没提旧值、回复却出现 = 纠正失败）
+    # 修复轮允许“不是旧值/不是叫旧值”的明确否定式，否则自然修复句会被误杀成兜底。
+    _repair_turn = bool(re.search(r"记错|记岔|搞错|弄错|说错|理解错|弄错|不对[，,：:\s]|不是.{1,12}[，,]\s*是", str(user_text or "")))
+    def _only_negated(term: str) -> bool:
+        pos = 0
+        found = False
+        while True:
+            i = r.find(term, pos)
+            if i < 0:
+                return found
+            found = True
+            prefix = r[max(0, i - 10):i]
+            if not re.search(r"(?:不是|并非|不再是|不是叫|不是住在|而非|而不是)\s*$", prefix):
+                return False
+            pos = i + len(term)
     try:
         for row in conn.execute(
                 "SELECT content, superseded_by FROM memory_claims WHERE status='superseded' AND content!='' "
                 "ORDER BY updated_at DESC LIMIT 30").fetchall():
             old = str(row["content"] or "").strip()
             if len(old) >= 2 and old in r and old not in str(user_text or ""):
+                if _repair_turn and _only_negated(old):
+                    continue
                 violations.append({"code": "superseded_claim_repeated", "label": "correction"})
                 break
     except Exception:

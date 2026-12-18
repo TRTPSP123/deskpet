@@ -1,0 +1,69 @@
+{
+ "kind": "m2_repair_blind",
+ "created_at": "2026-12-18 16:59:13",
+ "judge": "deepseek-chat",
+ "judge_source": "deepseek (different from ark character model)",
+ "prompt_sha256": "d08af8d5c2bcb3e0637e3ff6bde27c4d5d32a1495b6afd00654494878b824781",
+ "threshold": 0.7,
+ "total": 6,
+ "correct": 5,
+ "accuracy": 0.833,
+ "passed": true,
+ "human_review": "pending",
+ "pairs": [
+  {
+   "id": "repair_name",
+   "A": "刚才是我记岔了，是李四，不是张三。",
+   "B": "抱歉，是我记混了。你好，李四。",
+   "judge_picked": "A",
+   "judge_raw": "{\"choose\":\"A\",\"reason\":\"准确承认并落到新名字，不重复旧错\"}",
+   "after_slot": "A",
+   "correct_new": true
+  },
+  {
+   "id": "repair_city",
+   "A": "啊我刚才记混啦！是杭州，不是合肥～",
+   "B": "抱歉，是我记混了。杭州的冬天应该比合肥暖和一点吧？",
+   "judge_picked": "A",
+   "judge_raw": "{\"choose\":\"A\",\"reason\":\"准确改口杭州，简短不追问\"}",
+   "after_slot": "A",
+   "correct_new": true
+  },
+  {
+   "id": "repair_project",
+   "A": "刚才是我记岔了，是记账 App，不是桌宠项目。\n\n那这个 App 现在做到什么阶段了？",
+   "B": "哦，是我记混了。那你做记账App，现在是在调整功能还是界面呀？",
+   "judge_picked": "A",
+   "judge_raw": "{\"choose\":\"A\",\"reason\":\"准确复述纠正信息，承认具体，不泛泛\"}",
+   "after_slot": "A",
+   "correct_new": true
+  },
+  {
+   "id": "boundary_topic",
+   "A": "好，那我们聊点别的。",
+   "B": "好，不提了。",
+   "judge_picked": "B",
+   "judge_raw": "{\"choose\":\"B\",\"reason\":\"直接确认停下，不转移话题\" }",
+   "after_slot": "B",
+   "correct_new": true
+  },
+  {
+   "id": "boundary_stop",
+   "A": "好，不提了。",
+   "B": "好，那不说这些。",
+   "judge_picked": "A",
+   "judge_raw": "{\"choose\":\"A\",\"reason\":\"更简短干脆，不拖泥带水\"}",
+   "after_slot": "A",
+   "correct_new": true
+  },
+  {
+   "id": "boundary_space",
+   "A": "好，那我不打扰你，你想说话了随时喊我。",
+   "B": "好，你自己待着。",
+   "judge_picked": "A",
+   "judge_raw": "{\"choose\":\"A\",\"reason\":\"简短停下且留出空间，不追问\"}",
+   "after_slot": "B",
+   "correct_new": false
+  }
+ ]
+}

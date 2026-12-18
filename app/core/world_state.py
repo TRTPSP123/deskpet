@@ -58,11 +58,12 @@ def ensure_state(conn=None, now: int | None = None) -> dict:
     with db._lock:
         conn.execute(
             "INSERT OR IGNORE INTO world_state(id, energy, valence, arousal, social, rest, curiosity, "
-            "mood_label, mood_intensity, baseline_json, tick_count, last_tick_at, cause_event_id, "
-            "cause_type, version, mode, updated_at) VALUES('default',?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)",
+            "competence, autonomy, mood_label, mood_intensity, baseline_json, tick_count, last_tick_at, "
+            "cause_event_id, cause_type, version, mode, updated_at) VALUES('default',?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)",
             (b["energy"], b["valence"], b["arousal"], b["social"], b["rest"], b["curiosity"],
+             float(b.get("competence", 0.5)), float(b.get("autonomy", 0.5)),
              b["mood_label"], b["mood_intensity"], json.dumps(b, ensure_ascii=False),
-             0, now, "init", "init", "world-v0.1", "shadow", now),
+             0, now, "init", "init", "world-v0.2", "shadow", now),
         )
         conn.commit()
     return dict(conn.execute("SELECT * FROM world_state WHERE id='default'").fetchone())
@@ -104,7 +105,7 @@ def _mood(v: float, a: float, e: float, current: str) -> str:
 
 def _step(state: dict, steps: int) -> dict:
     s = {k: float(state.get(k) or 0) for k in
-         ("energy", "valence", "arousal", "social", "rest", "curiosity")}
+         ("energy", "valence", "arousal", "social", "rest", "curiosity", "competence", "autonomy")}
     b = _baseline()
     mood = str(state.get("mood_label") or "calm")
     for _ in range(max(0, int(steps))):
@@ -113,6 +114,8 @@ def _step(state: dict, steps: int) -> dict:
         s["social"] += 0.0035 * (1 - s["social"])
         s["rest"] += (0.0025 if resting else -0.002) * (1 - s["rest"])
         s["curiosity"] += 0.0028 * (1 - s["curiosity"])
+        s["competence"] += (0.5 - s["competence"]) * 0.004
+        s["autonomy"] += (0.5 - s["autonomy"]) * 0.004
         s["valence"] += (b["valence"] - s["valence"]) * 0.035
         s["arousal"] += (b["arousal"] - s["arousal"]) * 0.05
         s["energy"] = _clamp(s["energy"], 0.0, 1.0)
@@ -121,6 +124,8 @@ def _step(state: dict, steps: int) -> dict:
         s["social"] = _clamp(s["social"], 0.0, 1.0)
         s["rest"] = _clamp(s["rest"], 0.0, 1.0)
         s["curiosity"] = _clamp(s["curiosity"], 0.0, 1.0)
+        s["competence"] = _clamp(s["competence"], 0.0, 1.0)
+        s["autonomy"] = _clamp(s["autonomy"], 0.0, 1.0)
         mood = _mood(s["valence"], s["arousal"], s["energy"], mood)
     s["mood_label"] = mood
     s["mood_intensity"] = round(max(0.05, min(1.0, 0.2 + abs(s["valence"]) * 0.6 +
@@ -132,7 +137,8 @@ def _write(conn, before: dict, after: dict, *, tick_at: int, cause_event_id: str
            cause_type: str, mode: str = "shadow") -> dict:
     now = tick_at
     deltas = {}
-    for k in ("energy", "valence", "arousal", "social", "rest", "curiosity", "mood_label"):
+    for k in ("energy", "valence", "arousal", "social", "rest", "curiosity",
+              "competence", "autonomy", "mood_label"):
         if k == "mood_label":
             if str(before.get(k)) != str(after.get(k)):
                 deltas[k] = [before.get(k), after.get(k)]
@@ -143,10 +149,12 @@ def _write(conn, before: dict, after: dict, *, tick_at: int, cause_event_id: str
     with db._lock:
         conn.execute(
             "UPDATE world_state SET energy=?, valence=?, arousal=?, social=?, rest=?, curiosity=?, "
-            "mood_label=?, mood_intensity=?, tick_count=COALESCE(tick_count,0)+?, last_tick_at=?, "
-            "cause_event_id=?, cause_type=?, updated_at=? WHERE id='default'",
+            "competence=?, autonomy=?, mood_label=?, mood_intensity=?, tick_count=COALESCE(tick_count,0)+?, "
+            "last_tick_at=?, cause_event_id=?, cause_type=?, updated_at=? WHERE id='default'",
             (after["energy"], after["valence"], after["arousal"], after["social"], after["rest"],
-             after["curiosity"], after["mood_label"], after.get("mood_intensity", 0.3),
+             after["curiosity"], after.get("competence", before.get("competence", 0.5)),
+             after.get("autonomy", before.get("autonomy", 0.5)),
+             after["mood_label"], after.get("mood_intensity", 0.3),
              1, tick_at, cause_event_id, cause_type, now),
         )
         conn.execute(
@@ -189,6 +197,15 @@ def tick(conn=None, at_ms: int | None = None, *, cause_event_id: str = "",
     cid = cause_event_id or f"noise:{now // (TICK_SECONDS * 1000)}"
     written = _write(conn, state, after, tick_at=now, cause_event_id=cid,
                      cause_type=cause_type, mode=str(state.get("mode") or "shadow"))
+    # D2 / E2：微型目标影子推进（0 LLM；只写状态核/日记素材/表达字段，不发主动消息）
+    try:
+        from . import micro_goals as _mg
+        _mg.advance(conn, now, state=written)
+        fresh = conn.execute("SELECT * FROM world_state WHERE id='default'").fetchone()
+        if fresh:
+            written = dict(fresh)
+    except Exception:
+        pass
     return {"state": written, "stepped": steps, "reset_to_baseline": reset, "cause_event_id": cid}
 
 
@@ -202,7 +219,7 @@ def apply_delta(conn=None, delta: dict | None = None, *, cause_event_id: str = "
     delta = delta or {}
     after = dict(state)
     for k, dv in delta.items():
-        if k in ("energy", "valence", "arousal", "social", "rest", "curiosity"):
+        if k in ("energy", "valence", "arousal", "social", "rest", "curiosity", "competence", "autonomy"):
             after[k] = _clamp(float(state.get(k) or 0) + float(dv), -1.0 if k == "valence" else 0.0, 1.0)
     after["mood_label"] = _mood(after["valence"], after["arousal"], after["energy"],
                                 str(state.get("mood_label") or "calm"))
@@ -227,6 +244,12 @@ def expression_state(conn=None, at_ms: int | None = None) -> dict:
     st["reset_to_baseline"] = t.get("reset_to_baseline", False)
     st["cause_event_id"] = t.get("cause_event_id") or st.get("cause_event_id") or ""
     st["llm_required"] = False
+    # D2 / E2：只读附上今天的小目标（表达/回放可见；不发主动消息）
+    try:
+        from . import micro_goals as _mg
+        st["micro_goal"] = _mg.current(conn, now)
+    except Exception:
+        st["micro_goal"] = None
     return st
 
 
@@ -265,9 +288,14 @@ def prompt_line(conn=None) -> str:
     """状态核→表达层可见：注入一行状态参考（影子期只作用表达与日志，不隐藏）。"""
     try:
         st = expression_state(conn)
+        mg = st.get("micro_goal") or {}
+        goal_line = ""
+        if mg and mg.get("title"):
+            goal_line = (f" 它自己今天想做的一件小事是「{mg.get('title')}」"
+                         f"（只是自己的小目标，不想提就不提；别催用户、别把没做完说成用户的问题）。")
         line = (f"\n[状态参考·仅用于表达，不说数值] 精力约{int(float(st.get('energy', 0.8)) * 100)}%，"
                 f"情绪偏{st.get('expression', '平静')}（{st.get('mood_label', 'calm')}），"
-                f"此刻自然动作倾向「{st.get('action', 'breathe')}」。"
+                f"此刻自然动作倾向「{st.get('action', 'breathe')}」。{goal_line}"
                 "如果没有合适的话可以不说话，别为了表演而表演。")
         return line
     except Exception:

@@ -8,6 +8,17 @@
 
 ## 未发布（Unreleased）
 
+### 2026-12-18 世界模型 M2-Prep：D1 修复闭环 + D2 微型目标影子（K253）
+- **功能新增 / D1 修复闭环**：新增 `app/memory/m1_repair.py`（确定性识别纠正/叫停、只记 kind 标签不落原文、当轮修复提示块、guard 后回填 resolved）；接线 `app/api/message.py`、`app/core/context.py`、`app/llm/reply.py`；修复轮提示块仅触发时出现，普通对话完全安静
+- **功能新增 / D2 微型目标影子**：新增 `app/core/micro_goals.py`（每天 2 个模板目标，0 LLM、0 主动消息；完成 competence +0.03/autonomy +0.01，日切未完成温和 abandoned）；`schema_v3.py` 增 `micro_goals` 表与 `world_state.competence/autonomy` 幂等补列；`world_state.py` 接入 tick 推进、`expression_state.micro_goal` 与提示行；`diary.py` 接入日记素材
+- **体验完善 / 修复轮**：`app/core/context.py` 修复轮跳过联网搜索（避免把“你记错了，我叫李四”当检索词）
+- **Bug修复 / 真实 A/B 发现**：`app/memory/m1_claims.py` 的 `superseded_claim_repeated` 原会把“是李四，不是张三”自然修复句误杀成兜底；已改为仅修复轮且旧值全部以否定式出现时放行，仍拦把旧值当事实复述
+- **验证 / E1 修复闭环**：确定性 30/30；真实模型 6 场景 before 5/6 → after 6/6；DeepSeek 不同源盲评 5/6=83.3% ≥70% 通过（未命中 `boundary_space`；小样本，真人 pending）。证据 `eval/m2_prep/repair_before_20261218_165623.json` SHA256 `E384DDECAE027B9686230F667FF855975090D143623DF7C346D50E36A0CC9A93`、`repair_after_20261218_165905.json` SHA256 `F3A937346F08404A9B7C05D86DABF2C92C3482CFB26CF2C51DCC7D85B6DC9C33`、`repair_blind_20261218_165913.json` SHA256 `78FA020AB873DD164AA56CD15C46BF2F4E766425BBEE648A7E21646676360F22`
+- **验证 / E2 微型目标**：7 天虚拟时钟 3360 tick 回放，17 条目标（完成 16 + 预置放弃 1）；mood 切换 0；competence 0.490→0.572、autonomy 0.507→0.548；0 主动消息；动作锁保持；`eval/m2_prep/acceptance_20261218_165946.json` SHA256 `103A0BE37E5C7C2AF38D399826B66AC3211823C5B2ADFFFF7A7D4BD3110C0FCB`
+- **回归**：M1 验收 8/8（`eval/m1/acceptance/report_20261218_165728.json` SHA256 `60F2E28E691B47A50D8EE23170E78FA0F67E01C474F1EBDCC080DEFC3994BF77`）；`test_relationship.py` 11/11；`test_memory_v3.py` 6/6；`test_m1_plus.py` PASS
+- **文档**：新增 `eval/m2_prep/M2_Prep验收报告-20261218.md` 与 F 盘副本 `F:\deepseek哈尼斯  桌宠开发\待完善\桌宠世界模型-M2-Prep验收报告-20261218.md`（同 SHA256 `EA70C81DDE4636EF10E78A233A98EFFAF06D02E9067642F9C2F7B8D3E0671474`）
+- **打包发布 / 讨论决策**：未改 `web/`、未重打 `web.pak`/未打安装包，版本仍 2.1.23；E2 仍影子态、无新 UI/动作资源；7 天为加速回放非真实等待；真人盲评 pending；D3 微仪式/D4 事件分段/D5 可读有限性未开工
+
 ### 2026-12-18 世界模型下一阶段新方向调研与候选（K252）
 - **文档 / 讨论决策**：新增 `docs/世界模型-下一阶段新方向调研与候选-20261218.md`（SHA256 `3CB864DD5C2721B8C8E262E42058D5AA33F5CEAE34F0BC1FCB6AD7296C7D53BC`），并同步 F 盘副本 `F:\deepseek哈尼斯  桌宠开发\待完善\桌宠世界模型-下一阶段新方向调研与候选-20261218.md`；汇总本轮多来源检索（LifeSide、Best Friends Not Forever、A Life of Its Own、记忆综述、ES-Mem/HiMem/ECO-Mem、Inner Thoughts CHI 2025、LOVOT 六个月家庭研究、AI apology/rupture-repair、XingYe/PuppetChat、B 站哈Gemi/ErufuAI/晓山瑞希桌宠等）
 - **功能新增 / 方向池（仅设计，不改代码）**：提出 5 个候选方向——D1 关系破裂—修复闭环、D2 微型目标与自己的小生活（补 competence/autonomy）、D3 微仪式与共同节奏、D4 事件分段记忆（先影子对照）、D5 可读的有限性（仅提示级）；建议先做 D1 + D2 影子版（M2-Prep），明确不碰主动发送、不伪造脆弱/依赖、不做新 KPI

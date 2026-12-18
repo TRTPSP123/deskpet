@@ -249,6 +249,8 @@ CREATE TABLE IF NOT EXISTS world_state (
   social REAL DEFAULT 0.45,
   rest REAL DEFAULT 0.35,
   curiosity REAL DEFAULT 0.55,
+  competence REAL DEFAULT 0.5,
+  autonomy REAL DEFAULT 0.5,
   mood_label TEXT DEFAULT 'calm',
   mood_intensity REAL DEFAULT 0.3,
   baseline_json TEXT DEFAULT '{}',
@@ -343,6 +345,32 @@ CREATE TABLE IF NOT EXISTS m1_meta (
   value_json TEXT DEFAULT '{}',
   updated_at INTEGER NOT NULL
 )""",
+    # ===== M2-Prep：D1 修复闭环 + D2 微型目标影子（只增表/列） =====
+    "repair_log": """
+CREATE TABLE IF NOT EXISTS repair_log (
+  id TEXT PRIMARY KEY,
+  session_id TEXT DEFAULT '',
+  message_id TEXT DEFAULT '',
+  kind TEXT NOT NULL,
+  topic_key TEXT DEFAULT '',
+  status TEXT DEFAULT 'pending',
+  created_at INTEGER NOT NULL,
+  resolved_at INTEGER
+)""",
+    "micro_goals": """
+CREATE TABLE IF NOT EXISTS micro_goals (
+  id TEXT PRIMARY KEY,
+  day_key TEXT NOT NULL,
+  title TEXT NOT NULL,
+  action TEXT DEFAULT 'breathe',
+  source TEXT DEFAULT 'template',
+  status TEXT DEFAULT 'open',
+  progress_ticks INTEGER DEFAULT 0,
+  target_ticks INTEGER DEFAULT 20,
+  created_at INTEGER NOT NULL,
+  updated_at INTEGER NOT NULL,
+  finished_at INTEGER
+)""",
 }
 
 V3_INDEXES = [
@@ -364,7 +392,14 @@ V3_INDEXES = [
     "CREATE INDEX IF NOT EXISTS idx_claims_topic ON memory_claims(topic_key, status)",
     "CREATE INDEX IF NOT EXISTS idx_permission_locks_active ON permission_locks(active, scope_type, scope_key)",
     "CREATE INDEX IF NOT EXISTS idx_open_loops_status ON open_loops(status, follow_up_after, expire_at)",
+    "CREATE INDEX IF NOT EXISTS idx_repair_log_pending ON repair_log(session_id, status, created_at)",
+    "CREATE INDEX IF NOT EXISTS idx_micro_goals_day ON micro_goals(day_key, status)",
     "CREATE INDEX IF NOT EXISTS idx_world_ticks_at ON world_ticks(tick_at)",
+]
+
+WORLD_V3_COLUMNS = [
+    ("competence", "REAL DEFAULT 0.5"),
+    ("autonomy", "REAL DEFAULT 0.5"),
 ]
 
 EPISODE_V3_COLUMNS = [
@@ -431,6 +466,7 @@ def ensure_schema(conn: sqlite3.Connection) -> dict:
         ("episodes", EPISODE_V3_COLUMNS),
         ("deletion_audit", DELETION_V3_COLUMNS),
         ("affect_state", AFFECT_STATE_V3_COLUMNS),
+        ("world_state", WORLD_V3_COLUMNS),
     ):
         have = _cols(conn, table)
         if not have:
