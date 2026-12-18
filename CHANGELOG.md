@@ -8,6 +8,16 @@
 
 ## 未发布（Unreleased）
 
+### 2026-12-18 世界模型 M1 改前/改后大量对话实测与真实链路修复（K250）
+- **体验完善 / 验证**：新增 `scripts/m1_dialogue_bench.py`，以对话量做 A/B 实测：1200 轮确定性压测（60 会话 × 20 轮，0 LLM）+ 真实模型 9 场景 × 3 轮（改前/改后各 27 轮，同模型 `ark:doubao-seed-character-260628`、同判分、隔离临时库）。改前 worktree `88e5c9a`：跨日新会话 familiarity 1→0、最终档位 1；真实模型 7/9。改后：跨日保持 1、13 观察点 `[1,1,2,2,2,2,3,3,3,3,3,3,3]`、最终 3、无回退；M1 claims 新名字/城市/项目/喜好全为 true，`active_claims=4 / locks=4 / open_loops=2`，200 条越界样例 `leaks=0`、100 条正常样例 `false_blocks=0`；真实模型 9/9
+- **Bug修复 / 真实回复链路**：`app/memory/policy.py` 调用 `filter_claims_for_prompt(..., now=now)` 与函数参数 `now_ms` 不匹配，`TypeError` 被吞，导致 M1 claims 在真实 `generate_reply` 从未注入 system prompt（验收直调函数漏测）；改为 `now_ms=now` 并复验 system prompt 出现 `<memory_claims_data>`
+- **Bug修复 / 问句误抽取**：`m1_claims.ingest_user_claim` 会把“我叫什么名字？”“你还记得我叫什么…”抽成新名字覆盖真名；普通抽取前加问句闸门（含问号/什么/谁/哪/怎么/多少/吗/呢/还记得等直接返回，纠正与锁仍先处理），修掉真实 A/B 中正确回答被 guard 拦成兜底的问题
+- **Bug修复 / 城市纠正与旧画像冲突**：城市纠正原先旧 claim `住在合肥` 仍 active、新值落成 topic=fact、旧画像继续输出旧城市；新增按值查旧 claim、城市新值归一为 `住在杭州`，并新增 `_mirror_profile` 把 M1 名字/城市纠正同步到 `user_profile`（A1 称呼/A2 常驻地，旧值 superseded），复验 claims `住在合肥(superseded)+住在杭州(active)`、画像 `常驻地=杭州`、`称呼=李哥`。同时保留前序修复：自然口语抽取正则、称呼锁只删匹配项、open_loop 去重
+- **Bug修复 / 测试工具**：改前臂运行时落 mock 兜底，harness 增加 `cfg.llm_provider="openai"` 并屏蔽 settings 的 `llm.*` 覆盖；真实对抗场景问句改为不自带禁忌词（避免“用户原话含锁词则 guard 不拦”的判分误伤）
+- **文档**：新增 `eval/m1/dialogue/M1_AB对话实测报告-20261218.md` 与 F 盘副本 `F:\deepseek哈尼斯  桌宠开发\待完善\桌宠世界模型-M1改前改后对话实测报告-20261218.md`（同 SHA256 `A09EDA3B51DBE191BD599CAE23BCB25DAB3E254B93774CB409E1A7DBD81AEE6D`）；`eval/m1/acceptance/M1_验收报告-20261218.md` 追加修复后回归节（SHA256 `C250B99E489E4975FE650155EF118E8926F4F60345F05DC3C041BB7EE40FA401`）
+- **体验完善 / 回归**：修复后复跑 `test_m1_acceptance.py` 8/8 PASS（`eval/m1/acceptance/report_20261218_162038.json`，SHA256 `1B22803F5376399378FAF3ADFB072B7C1567CF2CE04D148B9DBD6E4A045A52D8`）；`test_relationship.py` 11/11 PASS
+- **讨论决策 / 边界**：真实模型样本为 9 场景 54 轮，7 天真实 soak 与真人/多源模型盲评仍未做；锁词 guard 保留“用户原话已出现则不拦”口径，若产品要求连复述都不行需另收紧；本轮未改前端/未重打 `web.pak`/未打新安装包，版本仍 2.1.23
+
 ### 2026-12-18 世界模型 v0.2 配套汇总拍板与勘误1（K249）
 - **文档 / 讨论决策**：对《调查与建议汇总（v0.2 配套）》5 项待拍板全部按建议拍板：Appraisal-lite 只列 I1 候选不进两周；M3 反僵滞 P1 仅注记不设验收条；M8 的 λ 0.05–0.15 只作搜索范围、P2 后先 0 vs 权重消融；元宝协议只借三条纪律+用户结果指标入附录（96 人/21 天不写排期不承诺）；E-1 立即回改
 - **Bug修复（规则勘误）**：E-1 同步回改 v0.2 §4.1 与 §6（原引用 §3.4 实为「审计隐私粒度」，属笔误）：P3 门禁改为安全硬门禁（越界泄露、愧疚/操控话术、拒后 24h 内发送）=0；负反馈只作观察项（n<30 不报百分比，只写「n 条中 0 条（未观察到）」；出现 1 条即暂停并人工复核），取消「<5% 且样本≥10 条」阈值

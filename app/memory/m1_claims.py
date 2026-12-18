@@ -48,10 +48,12 @@ CORRECT_RES = [
     re.compile(r"(?:我说错了|纠正一下)[，,]?\s*(?:是|其实是)(?P<new>[^，。,.!！?！?]{1,16})"),
 ]
 _NAME_RE = re.compile(r"我叫(?P<v>[^，。,.!！?？\s]{1,12})")
-_LIKE_RE = re.compile(r"我(?:很|最|特别)?喜欢(?P<v>[^，。,.!！?？]{1,20})")
-_HATE_RE = re.compile(r"我(?:不喜欢|讨厌|怕)(?P<v>[^，。,.!！?？]{1,20})")
-_CITY_RE = re.compile(r"我(?:现在)?(?:住在|家在)(?P<v>[^，。,.!！?？]{1,16})(?:生活|工作|上班)?")
-_PROJECT_RE = re.compile(r"(?:我)?(?:最近)?(?:在做|在搞|的项目是|正在做)(?P<v>[^，。,.!！?？]{1,24})")
+# 自然口语常省略主语：「我叫张三，住在合肥，喜欢喝美式」；只认句首/标点后/「我」后的分句，避免把「他住在上海」记到用户头上。
+_CLAUSE = r"(?:^|[，,。；;！!？?\s]|我(?:现在|最近|很|最|特别|也|还)?)"
+_LIKE_RE = re.compile(_CLAUSE + r"喜欢(?P<v>[^，。,.!！?？]{1,20})")
+_HATE_RE = re.compile(_CLAUSE + r"(?:不喜欢|讨厌|怕)(?P<v>[^，。,.!！?？]{1,20})")
+_CITY_RE = re.compile(_CLAUSE + r"(?:住在|家在)(?P<v>[^，。,.!！?？\s]{1,16})(?:生活|工作|上班)?")
+_PROJECT_RE = re.compile(_CLAUSE + r"(?:在做|在搞|的项目是|正在做)(?P<v>[^，。,.!！?？]{1,24})")
 _PROMISE_RE = re.compile(r"(?:我)?(?:明天|今晚|稍后|晚点|回头|待会)(?:要|会|去)(?P<v>[^，。,.!！?？]{1,24})")
 
 
@@ -498,6 +500,34 @@ def _find_old_name_claim(conn, old: str) -> dict | None:
     return dict(row) if row else None
 
 
+def _find_old_claim_by_value(conn, old: str) -> dict | None:
+    """按值找当前 active claim（兼容「住在合肥」这种 topic=city 的包装内容）。"""
+    if not old:
+        return None
+    row = conn.execute(
+        "SELECT * FROM memory_claims WHERE status='active' AND (content=? OR content LIKE ?) "
+        "ORDER BY updated_at DESC LIMIT 1", (old, f"%{old}%")).fetchone()
+    return dict(row) if row else None
+
+
+def _mirror_profile(topic_key: str, content: str, raw_text: str = "", source_seq: int = 0) -> None:
+    """把 M1 的纠正/新值同步到旧画像，避免旧画像块继续带着作废的称呼/城市与 M1 冲突。"""
+    try:
+        from app.memory import user_profile as up
+        if topic_key == "name":
+            cat, facet, val = "A1", "称呼", content
+        elif topic_key == "city":
+            cat, facet = "A2", "常驻地"
+            val = content[2:] if content.startswith("住在") else content
+        else:
+            return
+        if hasattr(up, "_plausible") and not up._plausible(cat, facet, val):
+            return
+        up._upsert(cat, facet, val, 2, 0.95, (raw_text or content)[:200], source_seq)
+    except Exception:
+        pass
+
+
 def ingest_user_claim(conn, session_id: str, message_id: str, text: str, now_ms: int | None = None) -> dict:
     """确定性规则抽取（0 LLM）：来源标注 + 纠正覆盖 + 边界锁 + open_loop；注入扫描命中即不写。"""
     t = str(text or "").strip()
@@ -519,14 +549,21 @@ def ingest_user_claim(conn, session_id: str, message_id: str, text: str, now_ms:
             new, old = m.group("new").strip(), (m.groupdict().get("old") or "").strip()
             corrected_spans.append((old, new))
             oldc = _find_old_name_claim(conn, old) if old else None
+            if not oldc and old:
+                # 城市等非名字 claim 的内容是「住在合肥」，按值匹配才能拿到原 topic_key
+                hit = _find_old_claim_by_value(conn, old)
+                if hit and hit.get("topic_key") != "fact":
+                    oldc = hit
             if not oldc and old and ("叫" in t):
                 oldc = _find_claim_by_topic(conn, "name")
             # 名字类纠正 topic=name；否则按内容猜 topic
             tk = "name" if (old and _find_old_name_claim(conn, old)) or re.search(r"叫我", t) else "fact"
             if oldc and oldc.get("topic_key") and oldc.get("topic_key") != "fact":
                 tk = oldc["topic_key"]
-            c = correct_claim(conn, (oldc or {}).get("id"), new, evidence_msg_id=message_id,
+            new_content = f"住在{new}" if tk == "city" and not new.startswith("住在") else new
+            c = correct_claim(conn, (oldc or {}).get("id"), new_content, evidence_msg_id=message_id,
                               topic_key=tk, now_ms=now)
+            _mirror_profile(tk, new_content, t)
             result["corrected"].append({"old": old, "new": new, "new_id": c["new_id"]})
             if old:
                 add_lock(conn, scope_type="topic", scope_key=old, raw_text="old_value:" + old,
@@ -556,12 +593,23 @@ def ingest_user_claim(conn, session_id: str, message_id: str, text: str, now_ms:
             for r in rows:
                 delete_claim(conn, r["id"])
                 result["deleted"].append(r["id"])
-    if re.search(r"叫我?别叫|别叫我|别再叫我", t):
-        for r in conn.execute("SELECT id FROM memory_claims WHERE status='active' AND topic_key='name'").fetchall():
-            delete_claim(conn, r["id"])
-            result["deleted"].append(r["id"])
+    ms = re.search(r"叫我?别叫|别叫我|别再叫我", t)
+    if ms:
+        # 只撤下「被点名的那个旧称呼/名字」，不能因为「别叫我老板」把用户刚纠正的真名一起删掉。
+        named = STOP_LOCK_RE.search(t)
+        target = named.group("topic").strip() if named else ""
+        rows = conn.execute("SELECT id, content FROM memory_claims WHERE status='active' AND topic_key='name'").fetchall()
+        for r in rows:
+            if (target and (r["content"] == target or target in r["content"])) or re.search(r"别叫我的?名字|别叫我名字", t):
+                delete_claim(conn, r["id"])
+                result["deleted"].append(r["id"])
 
     # 3 普通事实抽取（只收 user_stated）
+    # 问句不抽事实：像「我叫什么名字？」「你还记得我叫什么吗」里面的「我叫…」是提问，
+    # 不是新名字；否则会把真名覆盖成「什么名字」。锁/纠正已在上面处理完。
+    if re.search(r"[？?]|什么|啥|谁|哪(?:里|儿|个)?|怎么|怎样|多少|几点|吗|呢|记不记得|还记得", t):
+        return result
+
     def _emit(kind, topic_key, content, importance=0.6, permission="use_implicit"):
         old = _find_claim_by_topic(conn, topic_key, kind=None)
         if old and topic_key == "name" and old.get("content") == content:
@@ -573,12 +621,14 @@ def ingest_user_claim(conn, session_id: str, message_id: str, text: str, now_ms:
             c = correct_claim(conn, old["id"], content, evidence_msg_id=message_id,
                               topic_key=topic_key, now_ms=now)
             result["corrected"].append({"old": old.get("content"), "new": content, "new_id": c["new_id"]})
+            _mirror_profile(topic_key, content, t)
             return
         cid = add_claim(conn, content=content, kind=kind, source_type="user_stated",
                         evidence_msg_id=message_id, importance=importance, permission=permission,
                         topic_key=topic_key, now_ms=now)
         if cid:
             result["claims"].append(cid)
+            _mirror_profile(topic_key, content, t)
             add_lock_removed = False
             if topic_key == "name" and add_lock_removed:
                 pass
@@ -618,6 +668,17 @@ def add_open_loop(conn, session_id: str, content: str, *, source_msg_id: str = "
                   follow_up_after: int | None = None, expire_at: int | None = None,
                   now_ms: int | None = None) -> str:
     now = _now(now_ms)
+    # 同一句承诺被反复说时只刷新同一条，避免大批量对话把 open_loops 堆成重复洪水。
+    dup = conn.execute(
+        "SELECT id FROM open_loops WHERE content=? AND status='open' ORDER BY created_at DESC LIMIT 1",
+        (sanitize_claim_text(content),)).fetchone()
+    if dup:
+        with db._lock:
+            conn.execute(
+                "UPDATE open_loops SET session_id=?, follow_up_after=?, expire_at=?, updated_at=? WHERE id=?",
+                (session_id, follow_up_after, expire_at, now, dup["id"]))
+            conn.commit()
+        return dup["id"]
     lid = "loop_" + uuid.uuid4().hex[:14]
     with db._lock:
         conn.execute(

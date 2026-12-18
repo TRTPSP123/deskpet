@@ -262,7 +262,7 @@ def build_injection(conn, *, session_id: str, query: str, message_id: str = "",
     try:
         from . import m1_claims as _m1c
         block = _m1c.filter_text_for_prompt(conn, block, query)
-        _cb = _m1c.filter_claims_for_prompt(conn, session_id, query, now=now)
+        _cb = _m1c.filter_claims_for_prompt(conn, session_id, query, now_ms=now)
         if _cb.get("block"):
             block = (block + "\n" + _cb["block"]) if block else _cb["block"]
         claims_ids = list(_cb.get("injected_ids") or [])
