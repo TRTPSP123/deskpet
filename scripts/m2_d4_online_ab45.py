@@ -116,7 +116,7 @@ def _extract_block(system: str) -> str:
     return system[i:] if j < 0 else system[i:j]
 
 
-def run_part(offset: int, limit: int) -> int:
+def run_part(offset: int, limit: int, judge_mode: str = "old") -> int:
     ok, model = _setup_model_env()
     if not ok:
         print(json.dumps({"verdict": "fail", "error": f"model not ready: {model}"}, ensure_ascii=False))
@@ -139,7 +139,7 @@ def run_part(offset: int, limit: int) -> int:
     def _flush() -> None:
         payload = {"kind": "d4_online_ab45_part", "model": model, "offset": offset,
                    "limit": limit, "recent_turns": recent_turns, "filler_turns": len(FILLER),
-                   "rows": rows}
+                   "judge_mode": judge_mode, "rows": rows}
         pth.write_bytes(json.dumps(payload, ensure_ascii=False, indent=2).encode("utf-8"))
 
     for i, sc in enumerate(scenes, offset + 1):
@@ -178,7 +178,12 @@ def run_part(offset: int, limit: int) -> int:
 
         hist_text = " ".join(c for _, c in sc["history"])
         try:
-            jd = _judge(base, key, sc["final"], sc["wrong"], sc["probe"], out_off, out_on)
+            if judge_mode == "hist":
+                # K268：带原始聊天记录的裁判（历史是唯一事实依据），避免旧裁判无历史导致的假阴/假阳
+                from m2_d4_rejudge_history import judge_hist
+                jd = judge_hist(base, key, SCENES45[i - 1], out_off, out_on)
+            else:
+                jd = _judge(base, key, sc["final"], sc["wrong"], sc["probe"], out_off, out_on)
         except Exception as exc:  # noqa: BLE001
             jd = {"a_final": None, "b_final": None, "a_fab": None, "b_fab": None,
                   "choose": "?", "why": f"err {exc}"}
@@ -193,7 +198,7 @@ def run_part(offset: int, limit: int) -> int:
             "out_off": out_off, "out_on": out_on,
             "auto_off": auto_off, "auto_on": auto_on,
             "kw_off": sc["final"] in out_off, "kw_on": sc["final"] in out_on,
-            "judge": jd,
+            "judge": jd, "judge_mode": judge_mode,
         }
         rows.append(row)
         _flush()
@@ -228,7 +233,7 @@ def merge() -> int:
             d = json.loads(f.read_text(encoding="utf-8"))
         except Exception:  # noqa: BLE001
             continue
-        for k in ("model", "recent_turns", "filler_turns"):
+        for k in ("model", "recent_turns", "filler_turns", "judge_mode"):
             if d.get(k) is not None:
                 meta[k] = d[k]
         for r in d.get("rows", []):
@@ -274,7 +279,7 @@ def merge() -> int:
         "created_at": time.strftime("%Y-%m-%d %H:%M:%S"),
         "n": n, "errors": len(errs), "sources": src,
         "model": meta.get("model"), "recent_turns": meta.get("recent_turns"),
-        "filler_turns": meta.get("filler_turns"),
+        "filler_turns": meta.get("filler_turns"), "judge_mode": meta.get("judge_mode"),
         "injected_count": inj,
         "orig_in_recent_count": sum(1 for r in rows if r.get("orig_in_recent")),
         "clean_diff_count_stale_formula": sum(1 for r in rows if r.get("clean_diff")),
@@ -412,7 +417,8 @@ def main() -> int:
         return scan()
     offset = int(args[args.index("--offset") + 1]) if "--offset" in args else 0
     limit = int(args[args.index("--limit") + 1]) if "--limit" in args else 15
-    return run_part(offset, limit)
+    judge_mode = "hist" if "--judge-hist" in args else "old"
+    return run_part(offset, limit, judge_mode)
 
 
 if __name__ == "__main__":

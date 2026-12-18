@@ -89,6 +89,15 @@ def summarize_event(msgs: list[dict], max_lines: int = 3, line_clip: int = 32) -
         sc = _score_line(text)
         if sc > 0:
             scored.append((sc, idx, m))
+    # K269：事件最后一句 user 消息通常是「最新状态 / 结果」（如「装完测了下，卧室从一格到三格」）。
+    # 它没有决策/原因线索、得 0 分 → 摘要只停在「买的时候…只有一格」这种中间态，模型照旧状态说，
+    # 与后文矛盾（K268 带历史裁判在 #17 换路由器 发现）。给尾句 1 分底分（低于决策/原因句的 2 分）：
+    # 有空位时才进摘要，不挤掉 ≥2 分的关键句。
+    if rest:
+        last = rest[-1]
+        last_text = (last.get("content") or "").strip()
+        if last_text and all(m is not last for _, _, m in scored):
+            scored.append((max(_score_line(last_text), 1), len(rest) - 1, last))
     # 取得分最高的至多 max_lines-1 句，再按原顺序排回去（保持因果顺序）
     picked = sorted(scored, key=lambda x: (-x[0], x[1]))[: max(0, max_lines - 1)]
     picked.sort(key=lambda x: x[1])
