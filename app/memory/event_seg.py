@@ -133,6 +133,14 @@ def _pack(msgs: list[dict], reason: str) -> dict:
         "time_start": int(msgs[0].get("time") or 0),
         "time_end": int(msgs[-1].get("time") or 0),
         "message_count": len(msgs),
+        # 原句留一手：检索命中事件后要能把"最相关的那一句"带出来，
+        # 只靠压缩摘要会把决策细节压掉（K260 A/B 实测的短板）
+        "lines": [
+            {"seq": int(m.get("seq") or 0),
+             "role": str(m.get("role") or ""),
+             "text": _clip(m.get("content") or "", 60), "full": (m.get("content") or "")}
+            for m in msgs if (m.get("content") or "").strip()
+        ],
         **info,
     }
 
@@ -156,8 +164,20 @@ def _content_grams(text: str) -> set[str]:
     return _bigrams(text) - _STOP_GRAMS
 
 
+def _best_line(e: dict, q: set[str], clip: int = 60) -> str:
+    """在事件内挑与查询最相关的那一句（钉住决策句，别被摘要压掉）。"""
+    best, best_hit = "", 0
+    for ln in (e.get("lines") or []):
+        g = _content_grams(ln.get("text") or "")
+        hit = len(q & g)
+        if hit > best_hit:
+            best, best_hit = str(ln.get("text") or ""), hit
+    return best[:clip] if best else ""
+
+
 def retrieve_events(events: list[dict], query: str, top: int = 2,
-                    min_score: float = 0.05, max_chars: int = 220) -> list[dict]:
+                    min_score: float = 0.05, max_chars: int = 220,
+                    with_line: bool = True) -> list[dict]:
     """离线事件检索：查询与事件摘要/关键词的内容 2-gram 重合度 + 近期小加权。"""
     q = _content_grams(query)
     if not q:
@@ -190,9 +210,14 @@ def retrieve_events(events: list[dict], query: str, top: int = 2,
         if room <= 10:
             break
         text = e.get("summary") or ""
+        hit = _best_line(e, q) if with_line else ""
+        # 摘要 + 命中句：命中句不在摘要里才补，避免重复占字数
+        if hit and hit not in text:
+            text = f"{text}（原话：{hit}）"
         piece = text if len(text) <= room else text[: room - 1] + "…"
         item = dict(e)
         item["summary"] = piece
+        item["hit_line"] = hit
         item["_score"] = round(score, 4)
         out.append(item)
         used += len(piece) + 1
