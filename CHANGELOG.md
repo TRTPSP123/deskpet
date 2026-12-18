@@ -8,6 +8,11 @@
 
 ## 未发布（Unreleased）
 
+### 2026-12-18 世界模型下一阶段新方向调研与候选（K252）
+- **文档 / 讨论决策**：新增 `docs/世界模型-下一阶段新方向调研与候选-20261218.md`（SHA256 `3CB864DD5C2721B8C8E262E42058D5AA33F5CEAE34F0BC1FCB6AD7296C7D53BC`），并同步 F 盘副本 `F:\deepseek哈尼斯  桌宠开发\待完善\桌宠世界模型-下一阶段新方向调研与候选-20261218.md`；汇总本轮多来源检索（LifeSide、Best Friends Not Forever、A Life of Its Own、记忆综述、ES-Mem/HiMem/ECO-Mem、Inner Thoughts CHI 2025、LOVOT 六个月家庭研究、AI apology/rupture-repair、XingYe/PuppetChat、B 站哈Gemi/ErufuAI/晓山瑞希桌宠等）
+- **功能新增 / 方向池（仅设计，不改代码）**：提出 5 个候选方向——D1 关系破裂—修复闭环、D2 微型目标与自己的小生活（补 competence/autonomy）、D3 微仪式与共同节奏、D4 事件分段记忆（先影子对照）、D5 可读的有限性（仅提示级）；建议先做 D1 + D2 影子版（M2-Prep），明确不碰主动发送、不伪造脆弱/依赖、不做新 KPI
+- **讨论决策 / 边界**：本轮只调研与设计，未改运行时代码、未重打 `web.pak`/未打安装包、版本仍 2.1.23；下一批试验 E1 修复闭环 / E2 微型目标影子 / E3 事件分段影子对照 待拍板后开工
+
 ### 2026-12-18 世界模型 M1 收尾：12 场景 A/B、不同源盲评与未成年人声明（K251）
 - **功能新增 / 记忆纠偏**：`app/memory/m1_claims.py` 补齐三类真实对话行为：项目纠正归一为 `在做{new}` 并旧值 superseded；口味变化识别“不喜欢…”先删旧 `pref_like` 再记新 `pref_dislike`；自然遗忘“把住在合肥这件事忘掉吧”同时删 claims 并把 `user_profile` 旧值置 `deleted`（排除“别忘了…”误判）
 - **体验完善 / A/B 实测**：`scripts/m1_dialogue_bench.py` 真实场景扩到 12 个（新增 `correction_project` / `preference_correction` / `forget_city`）；改前 8/12 → 改后 12/12。改后 `eval/m1/dialogue/real_after_20261218_163134.json` SHA256 `016D051D748012C6CF99CD5A3C159150EF1B9AB1235602981D1387838F061CC9`；改前 `F:\DeskPetPacks\worktrees\m1_eval_out\real_before_20261218_163307.json` SHA256 `306E9EC6D9CA0A235FE811AAC15A935361DF2DF8CD218949DAF741B136B6C663`
