@@ -6,11 +6,19 @@
 用法：python scripts/test_relationship.py
 """
 from __future__ import annotations
-import sys, time
+import sys, time, tempfile, shutil
+from pathlib import Path
 sys.path.insert(0, ".")
 from app import db
 from app.memory import store
 from app.core import familiarity as F, stage as S
+
+# 本脚本是逻辑回归测试，用隔离临时库，别读/写用户真实库，也别被当天别的会话留痕干扰
+from app.config import config as _config
+_tmp = tempfile.mkdtemp(prefix="dp-rel-")
+_config.data_dir = Path(_tmp)
+_config.db_path = Path(_tmp) / "deskpet.db"
+db._inited = False
 
 conn = db.get_conn()
 DAY = 86400 * 1000
@@ -102,5 +110,8 @@ for sid in (SID, SID2):
     try: conn.execute("UPDATE sessions SET relationship_stage='stranger' WHERE id=?", (sid,))
     except Exception: pass
 conn.commit()
+try: db.close_conn()
+except Exception: pass
+shutil.rmtree(_tmp, ignore_errors=True)
 print(f"\n结果：{sum(results)}/{len(results)} 通过")
 if not all(results): sys.exit(1)

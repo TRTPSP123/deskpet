@@ -1,0 +1,97 @@
+{
+  "suite": "emotion_closure_real",
+  "created_at": 1797566991033,
+  "model": "ark:doubao-seed-character-260628",
+  "pass": true,
+  "checks": [
+    "真实模型探活成功",
+    "3 轮均走真模型（非本地兜底）",
+    "affect_events 落 3 条且 source=llm",
+    "普通好消息关系增量=0，信任表达才动关系（ledger 有 1 行）",
+    "affect_state 落 1 行",
+    "六维 recent_3_tone 读到 happy（confidence>0）",
+    "六维 relationship_warmth 读到台账值且 confidence=0.8"
+  ],
+  "turns": [
+    {
+      "i": 1,
+      "user": "今天被老板狠狠骂了一顿，我特别难受，觉得自己很没用",
+      "llm_failed": false,
+      "reply": "我懂这种被骂完揪着自己错处不放的难受。你不是没用，只是这次没顺老板的意。",
+      "affect_tail": "{\"warmth\":0,\"trust\":0,\"tension\":0}}}"
+    },
+    {
+      "i": 2,
+      "user": "我考上研究生了！真的太开心了，努力没白费",
+      "llm_failed": false,
+      "reply": "太好啦，这段时间的努力总算有结果，真的特别棒。",
+      "affect_tail": "{\"warmth\":0,\"trust\":0,\"tension\":0}}}"
+    },
+    {
+      "i": 3,
+      "user": "谢谢你一直陪着我，真的很信任你",
+      "llm_failed": false,
+      "reply": "这段时间你熬过来，真的不容易。能被你信任，我也觉得踏实。",
+      "affect_tail": "{\"warmth\":0.06,\"trust\":0.06,\"tension\":0}}}"
+    }
+  ],
+  "probe": true,
+  "affect_events": [
+    {
+      "emotion": "low",
+      "intensity": 0.8,
+      "confidence": 0.9,
+      "source": "llm",
+      "source_kind": "model_inferred",
+      "cause": "今天被老板狠狠骂了一顿，我特别难受，觉得自己很没"
+    },
+    {
+      "emotion": "joy",
+      "intensity": 0.9,
+      "confidence": 0.9,
+      "source": "llm",
+      "source_kind": "model_inferred",
+      "cause": "我考上研究生了！真的太开心了，努力没白费"
+    },
+    {
+      "emotion": "warm",
+      "intensity": 0.7,
+      "confidence": 0.9,
+      "source": "llm",
+      "source_kind": "model_inferred",
+      "cause": "谢谢你一直陪着我，真的很信任你"
+    }
+  ],
+  "affect_event_count": 3,
+  "relationship_ledger": [
+    {
+      "id": "00bd410333c748bf920dfa3d03a5243f",
+      "person": "user",
+      "topic": "general",
+      "warmth": 0.56,
+      "trust": 0.56,
+      "tension": 0.0,
+      "evidence_event_id": "1f362b7bf2c04cce9b8809e474097205",
+      "updated_at": 1797567000528
+    }
+  ],
+  "affect_state_count": 1,
+  "fsm_state": "joy",
+  "fsm_intensity": 0.7,
+  "world_model_tone": {
+    "value": {
+      "label": "happy",
+      "base_state": "joy"
+    },
+    "confidence": 0.8
+  },
+  "world_model_warmth": {
+    "value": 0.56,
+    "confidence": 0.8
+  },
+  "code_hashes": {
+    "app/persona/affect.py": "60c1d76208bf071136c3634f6e344078e615f12a976e842d5675abead7a6734f",
+    "app/core/user_state.py": "1add8bbdc7d46c456168e075d79da83af8e27f093a9af27b06983e1344f4751b",
+    "scripts/eval_affect_online.py": "cdedc506aa6fd77cac51e9ba39810548aef7bb486f2f9c47563be19a695025e6"
+  }
+}

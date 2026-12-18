@@ -16,6 +16,9 @@ def post(path, data):
 # 直连安装版库设置 stage（服务端和脚本共用 APPDATA 库）
 DB = os.path.join(os.environ.get("APPDATA",""), "DeskPet", "data", "deskpet.db")
 conn = sqlite3.connect(DB)
+_aff_cols = [r[1] for r in conn.execute("PRAGMA table_info(affect_state)")]
+_aff_row = conn.execute("SELECT * FROM affect_state WHERE id='default'").fetchone()
+_aff_bak = dict(zip(_aff_cols, _aff_row)) if _aff_row else None
 sids = {}
 for stage_name in ("stranger", "familiar", "close"):
     sid = f"t-tone-{stage_name}"
@@ -56,9 +59,17 @@ tease = ["哈哈","逗你","损你","行了你","得了吧","少来"]
 print(f"close打趣词: {[w for w in tease if w in alltext['close']]}")
 print(f"stranger打趣词: {[w for w in tease if w in alltext['stranger']]}")
 
-# 清理
-for sid in sids.values():
-    with conn:
-        conn.execute("DELETE FROM messages WHERE session_id=?", (sid,))
-        conn.execute("DELETE FROM sessions WHERE id=?", (sid,))
+# 清理：不只删 messages/sessions，测试经主链路产生的情绪/摘要/注入审计等带 session_id 的残留也一并清
+_tables = [r[0] for r in conn.execute("SELECT name FROM sqlite_master WHERE type='table'")]
+with conn:
+    for _t in _tables:
+        _cols = [r[1] for r in conn.execute(f"PRAGMA table_info({_t})")]
+        if "session_id" in _cols:
+            conn.execute(f"DELETE FROM {_t} WHERE session_id LIKE 't-tone-%'")
+    # affect_state 是全局单行：测试前有就原样恢复，没有就删掉测试新建的
+    conn.execute("DELETE FROM affect_state WHERE id='default'")
+    if _aff_bak:
+        _ph = ",".join("?" for _ in _aff_cols)
+        conn.execute(f"INSERT INTO affect_state({','.join(_aff_cols)}) VALUES({_ph})",
+                     tuple(_aff_bak[c] for c in _aff_cols))
 conn.close()

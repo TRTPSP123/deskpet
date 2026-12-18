@@ -181,7 +181,7 @@ def validate_affect(affect: dict, user_text: str, assistant_prev: str = "") -> d
 
     rdelta_raw = affect.get("relationship_delta") if isinstance(affect.get("relationship_delta"), dict) else {}
     rdelta = {
-        k: round(_clamp(rdelta_raw.get(k, 0.0), -0.2, 0.2), 3)
+        k: round(_clamp(rdelta_raw.get(k, 0.0), -0.1, 0.1), 3)
         for k in ("warmth", "trust", "tension")
     }
     return {
@@ -306,6 +306,8 @@ def _guide_sentence(affect: dict) -> str:
 def _log_event(conn, affect: dict, *, user_key: str, session_id: str, message_id: str,
                event_memory_id: str, trigger_text: str, source: str) -> str:
     eid = uuid.uuid4().hex
+    src_kind = ("model_inferred" if source == "llm"
+                else "rule_inferred" if source in ("rule", "local") else "user_stated")
     conn.execute(
         "INSERT INTO affect_events(id, session_id, message_id, event_memory_id, trigger_text, "
         "cause_span, emotion, intensity, valence, arousal, dominance, appraisal_json, "
@@ -319,7 +321,7 @@ def _log_event(conn, affect: dict, *, user_key: str, session_id: str, message_id
                         **({"shift": affect.get("shift", "")} if affect.get("shift") else {})},
                        ensure_ascii=False),
             json.dumps(affect.get("relationship_delta") or {}, ensure_ascii=False),
-            affect["confidence"], source, "model_inferred" if source == "llm" else "user_stated",
+            affect["confidence"], source, src_kind,
             1 if affect.get("crisis") else 0, _now_ms(),
         ),
     )
@@ -335,14 +337,14 @@ def _write_fsm(conn, user_key: str, fsm: dict) -> None:
 
 def apply_affect(user_key: str, affect: dict, *, session_id: str = "", message_id: str = "",
                  event_memory_id: str = "", user_text: str = "", now: int | None = None,
-                 temperament: str | None = None) -> dict:
+                 temperament: str | None = None, source: str = "llm") -> dict:
     """把已校验的 affect 应用到持久状态，并滚动情绪提示词。"""
     now = now or _now_ms()
     temp = temperament or current_temperament()
     conn = db.get_conn()
     if affect["confidence"] < 0.55:
         _log_event(conn, affect, user_key=user_key, session_id=session_id, message_id=message_id,
-                   event_memory_id=event_memory_id, trigger_text=user_text, source="llm")
+                   event_memory_id=event_memory_id, trigger_text=user_text, source=source)
         conn.commit()
         return {"applied": False, "reason": "low_confidence", "crisis": False}
 
@@ -351,7 +353,7 @@ def apply_affect(user_key: str, affect: dict, *, session_id: str = "", message_i
         vals = _decayed_values(row, now)
         eid = _log_event(conn, affect, user_key=user_key, session_id=session_id,
                          message_id=message_id, event_memory_id=event_memory_id,
-                         trigger_text=user_text, source="llm")
+                         trigger_text=user_text, source=source)
         fsm = emotion_fsm.from_row(row)
 
         if affect.get("crisis"):
@@ -484,6 +486,14 @@ _LOCAL_DIMS = {
     "irritated": (-0.40, 0.70, 0.50), "hurt": (-0.55, 0.30, 0.25),
     "excited": (0.70, 0.80, 0.60),
 }
+# 本地兜底也小幅记关系：只有明显正/负情绪才动，宁小勿大（模型有合法 JSON 时以模型为准）
+_LOCAL_REL = {
+    "joy": {"warmth": 0.02, "trust": 0.01, "tension": 0.0},
+    "excited": {"warmth": 0.02, "trust": 0.01, "tension": 0.0},
+    "warm": {"warmth": 0.03, "trust": 0.03, "tension": 0.0},
+    "hurt": {"warmth": -0.01, "trust": -0.02, "tension": 0.02},
+    "irritated": {"warmth": -0.02, "trust": -0.01, "tension": 0.04},
+}
 
 AFFECT_INSTRUCTION = (
     "\n\n【情绪标注（隐藏给程序读，不是给用户看）】"
@@ -491,10 +501,15 @@ AFFECT_INSTRUCTION = (
     '{"affect":{"emotion":"joy|warm|calm|low|anxious|irritated|hurt|excited",'
     '"intensity":0到1,"confidence":0到1,"cause_span":"用户原话中能逐字找到的触发短语",'
     '"valence":-1到1,"arousal":0到1,"dominance":0到1,'
-    '"shift":"normal|joke|reveal","crisis":false}}。'
+    '"shift":"normal|joke|reveal","crisis":false,'
+    '"relationship_delta":{"warmth":0,"trust":0,"tension":0}}}。'
     "你只需依据用户这句话的真实情绪标注：开心/兴奋→joy/excited，被暖到→warm，"
     "难过/失落/累→low，不安/害怕/担心→anxious，生气/窝火→irritated，受委屈/心寒→hurt，"
     "平静或听不出明显情绪→calm（低强度、低置信）。"
+    "relationship_delta 只在用户这句话直接关系到你们的关系时给小幅变化"
+    "（每项 -0.1 到 0.1）：被陪伴/道谢/说信任→warmth 或 trust 给 0.02 到 0.08；"
+    "明确疏远/不信任→负数；争执/冒犯→tension 给 0.02 到 0.08。"
+    "普通闲聊、普通好消息（如考上、吃到好吃的）三项都给 0，不要每轮硬凑关系变化。"
     "如果用户是在开玩笑/反转（比如先说伤心的事，又说“骗你的/开玩笑的”），shift 填 joke 或 reveal，"
     "emotion 填反转后的真实情绪。cause_span 必须从用户原话里原样截取，不能自己改写。"
     "这个代码块会被程序自动剥离，用户看不到；不要在正文里提到标注这件事。"
@@ -516,6 +531,7 @@ def local_affect(text: str, label: str = "", intensity: float = 0.0) -> dict | N
             "emotion": "joy", "intensity": 0.72, "confidence": 0.80,
             "valence": v, "arousal": a, "dominance": d,
             "cause_span": m.group(0), "shift": "joke", "crisis": False,
+            "relationship_delta": {"warmth": 0.02, "trust": 0.02, "tension": -0.01},
         }
     try:
         inten = float(intensity or 0.0)
@@ -529,6 +545,7 @@ def local_affect(text: str, label: str = "", intensity: float = 0.0) -> dict | N
         "emotion": emo, "intensity": max(0.4, min(1.0, inten)), "confidence": 0.62,
         "valence": v, "arousal": a, "dominance": d,
         "cause_span": t.strip()[:40], "shift": "normal", "crisis": False,
+        "relationship_delta": dict(_LOCAL_REL.get(emo, {"warmth": 0.0, "trust": 0.0, "tension": 0.0})),
     }
 
 
@@ -542,7 +559,7 @@ def apply_local_text(user_key: str, text: str, label: str = "", intensity: float
     if affect is None:
         return {"applied": False, "reason": "invalid_local", "crisis": False}
     res = apply_affect(user_key, affect, session_id=session_id, message_id=message_id,
-                       user_text=text, now=now)
+                       user_text=text, now=now, source="rule")
     return {**res, "affect": affect}
 
 def reset_state(user_key: str = DEFAULT_KEY) -> None:

@@ -146,13 +146,15 @@ def _scene(presence: dict, last_user_ms: int | None, now: int) -> dict:
 
 
 def _relationship_warmth(conn, session_id: str, now: int) -> dict:
-    scores: list[tuple[float, str]] = []
+    """关系温度：优先用情绪标注累积的 relationship_ledger；没有台账才退回熟悉度档位（6 档→0..1）。"""
     try:
         row = conn.execute(
             "SELECT id, warmth FROM relationship_ledger ORDER BY updated_at DESC LIMIT 1"
         ).fetchone()
         if row and row["warmth"] is not None:
-            scores.append((max(0.0, min(1.0, float(row["warmth"]))), "relationship:" + str(row["id"])))
+            val = max(0.0, min(1.0, float(row["warmth"])))
+            return _dim(round(val, 3), 0.8, ["relationship:" + str(row["id"])], now,
+                        source="relationship_ledger")
     except Exception:
         pass
     try:
@@ -160,15 +162,13 @@ def _relationship_warmth(conn, session_id: str, now: int) -> dict:
             "SELECT id, to_level, day FROM familiarity_log ORDER BY created_at DESC LIMIT 1"
         ).fetchone()
         if row:
-            lvl = max(0.0, min(1.0, float(row["to_level"] or 0) / 4.0))
-            scores.append((lvl, "familiarity:" + str(row["id"])))
+            # LEVELS 共 6 档（0..5），不是 5 档；按最高档 5 归一化
+            lvl = max(0.0, min(1.0, float(row["to_level"] or 0) / 5.0))
+            return _dim(round(lvl, 3), 0.5, ["familiarity:" + str(row["id"])], now,
+                        source="familiarity_log")
     except Exception:
         pass
-    if not scores:
-        return _dim(None, 0.0, [], now)
-    avg = sum(s for s, _ in scores) / len(scores)
-    return _dim(round(avg, 3), min(0.8, 0.5 + 0.1 * len(scores)),
-                [eid for _, eid in scores], now)
+    return _dim(None, 0.0, [], now)
 
 
 def _boundaries(conn, session_id: str, presence_state: str, text: str = "", now: int = 0) -> dict:

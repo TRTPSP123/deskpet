@@ -87,7 +87,8 @@ def _case_s1() -> tuple[bool, list[str], dict]:
     with temp_db("dp-wm2-s1-"):
         conn = db.get_conn()
         sid = "s-state"
-        now = _now_ms()
+        # 固定到当天晚间再断言“晚间/深夜”，否则上午跑测试会因真实时钟是 afternoon 误报
+        now = int(datetime.now().replace(hour=20, minute=0, second=0, microsecond=0).timestamp() * 1000)
         m1 = _seed_user_message(conn, sid, "今天有点累", when_ms=now - 20_000)
         m2 = _seed_user_message(conn, sid, "不过我考上啦", when_ms=now - 10_000)
         m3 = _seed_user_message(conn, sid, "别说了", when_ms=now - 1_000)
@@ -339,8 +340,53 @@ def _case_s7() -> tuple[bool, list[str], dict]:
             "reply": reply, "performance": res.get("performance")}
 
 
+def _case_s8() -> tuple[bool, list[str], dict]:
+    """S8 关系台账与来源：模型 relationship_delta 落 relationship_ledger；本地兜底标 source=rule；六维关系优先读台账。"""
+    from app import db
+    from app.core import user_state
+    from app.persona import affect
+
+    with temp_db("dp-wm2-s8-"):
+        conn = db.get_conn()
+        sid = "s-rel-ledger"
+        user_text = "谢谢你一直陪着我，真的很信任你"
+        raw = ('''能陪着你我也踏实。\n\n```json\n{"affect":{"emotion":"warm","intensity":0.7,"confidence":0.9,'''
+               '''"cause_span":"真的很信任你","valence":0.7,"arousal":0.5,"dominance":0.5,'''
+               '''"shift":"normal","crisis":false,'''
+               '''"relationship_delta":{"warmth":0.08,"trust":0.06,"tension":0.0}}}\n```''')
+        r1 = affect.apply_reply(affect.DEFAULT_KEY, user_text, raw, session_id=sid)
+        led1 = conn.execute("SELECT * FROM relationship_ledger WHERE person='user' AND topic='general'").fetchone()
+        r2 = affect.apply_local_text(affect.DEFAULT_KEY, "烦死了，别惹我", "irritated", 0.8, session_id=sid)
+        led2 = conn.execute("SELECT * FROM relationship_ledger WHERE person='user' AND topic='general'").fetchone()
+        srcs = [dict(x) for x in conn.execute(
+            "SELECT source, source_kind, emotion FROM affect_events ORDER BY created_at, rowid").fetchall()]
+        snap = user_state.build_snapshot(conn, sid, now_ms=_now_ms())
+        rw = snap["relationship_warmth"]
+        checks = [
+            ("模型 relationship_delta 新建台账 0.58/0.56/0.0",
+             bool(led1) and abs(float(led1["warmth"]) - 0.58) < 1e-6
+             and abs(float(led1["trust"]) - 0.56) < 1e-6 and abs(float(led1["tension"])) < 1e-6
+             and bool(r1.get("applied"))),
+            ("本地兜底也小幅更新关系台账 0.56/0.55/0.04",
+             bool(led2) and abs(float(led2["warmth"]) - 0.56) < 1e-6
+             and abs(float(led2["trust"]) - 0.55) < 1e-6 and abs(float(led2["tension"]) - 0.04) < 1e-6
+             and bool(r2.get("applied"))),
+            ("来源不混：模型=llm/model_inferred，本地兜底=rule/rule_inferred",
+             len(srcs) == 2 and srcs[0]["source"] == "llm" and srcs[0]["source_kind"] == "model_inferred"
+             and srcs[1]["source"] == "rule" and srcs[1]["source_kind"] == "rule_inferred"),
+            ("六维关系温度优先读台账 0.56 且 confidence=0.8",
+             abs(float(rw.get("value") or -1) - 0.56) < 1e-6 and abs(float(rw.get("confidence") or 0) - 0.8) < 1e-6
+             and any(str(x).startswith("relationship:") for x in (rw.get("evidence_ids") or []))),
+        ]
+        return all(c[1] for c in checks), [c[0] + ("" if c[1] else " [FAIL]") for c in checks], {
+            "ledger_after_model": dict(led1) if led1 else None,
+            "ledger_after_local": dict(led2) if led2 else None,
+            "sources": srcs, "relationship_warmth": rw,
+        }
+
+
 CASES = [("S1", _case_s1), ("S2-3", _case_s2_s3), ("S4", _case_s4), ("S5", _case_s5),
-         ("S6", _case_s6), ("S7", _case_s7)]
+         ("S6", _case_s6), ("S7", _case_s7), ("S8", _case_s8)]
 
 
 def main() -> int:
@@ -366,6 +412,7 @@ def main() -> int:
         "files": {
             "app/core/user_state.py": _sha_file(ROOT / "app/core/user_state.py"),
             "app/persona/performance.py": _sha_file(ROOT / "app/persona/performance.py"),
+            "app/persona/affect.py": _sha_file(ROOT / "app/persona/affect.py"),
             "app/tasks/decision_gate.py": _sha_file(ROOT / "app/tasks/decision_gate.py"),
             "scripts/test_world_model_v2.py": _sha_file(Path(__file__)),
         },
