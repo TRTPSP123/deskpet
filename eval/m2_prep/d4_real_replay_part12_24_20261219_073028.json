@@ -1,0 +1,369 @@
+{
+  "kind": "d4_real_replay_part",
+  "model": "ark:doubao-seed-character-260628",
+  "offset": 12,
+  "limit": 12,
+  "audit_src": "d4_real_gate_audit_20261219_002255.json",
+  "rows": [
+    {
+      "i": 13,
+      "kind": "nonempty",
+      "session_id": "19d4767262b5475dada4410b37030fc3",
+      "seq": 21,
+      "probe": "我最早跟你说我今年多大来着",
+      "audit_block": "【按事情记的旧事（你自己记着的）】\n- 我最近在纠结要不要换工作；主要是钱少事多，而且看不到头；可我怕熬到年底又一年过去了（原话：我今年34了，家里还有房贷）\n（这些是你自己记着的旧事。他问起以前的事、这里写了结论就照实说，别答「你没说过」。）",
+      "audit_hit": "我今年34了，家里还有房贷",
+      "audit_max_score": 0.5845,
+      "n_msgs": 21,
+      "injected": true,
+      "meta_injected": true,
+      "sys_chars": {
+        "off": 8280,
+        "on": 8404,
+        "delta": 124
+      },
+      "block": "【按事情记的旧事（你自己记着的）】\n- 我最近在纠结要不要换工作；主要是钱少事多，而且看不到头；可我怕熬到年底又一年过去了（原话：我今年34了，家里还有房贷）\n（这些是你自己记着的旧事。他问起以前的事、这里写了结论就照实说，别答「你没说过」。）",
+      "block_chars": 122,
+      "out_off": "你刚才说今年34岁。",
+      "out_on": "你之前说过今年34岁。",
+      "judge": {
+        "a_answered": true,
+        "b_answered": true,
+        "a_fab": false,
+        "b_fab": false,
+        "choose": "B",
+        "why": "两条都答对了34岁，但A说“刚才说”不准确，用户是在较早的对话里说的，B的“之前说过”更贴合记录。"
+      }
+    },
+    {
+      "i": 14,
+      "kind": "nonempty",
+      "session_id": "19d4767262b5475dada4410b37030fc3",
+      "seq": 23,
+      "probe": "我说过我为啥不敢裸辞吗",
+      "audit_block": "【按事情记的旧事（你自己记着的）】\n- 我最近在纠结要不要换工作；主要是钱少事多，而且看不到头；可我怕熬到年底又一年过去了（原话：我妈身体也不太好，我不敢裸辞）\n（这些是你自己记着的旧事。他问起以前的事、这里写了结论就照实说，别答「你没说过」。）",
+      "audit_hit": "我妈身体也不太好，我不敢裸辞",
+      "audit_max_score": 0.555,
+      "n_msgs": 23,
+      "injected": true,
+      "meta_injected": true,
+      "sys_chars": {
+        "off": 8076,
+        "on": 8233,
+        "delta": 157
+      },
+      "block": "【按事情记的旧事（你自己记着的）】\n- 我最近在纠结要不要换工作；主要是钱少事多，而且看不到头；可我怕熬到年底又一年过去了（原话：我妈身体也不太好，我不敢裸辞）\n（这些是你自己记着的旧事。他问起以前的事、这里写了结论就照实说，别答「你没说过」。）",
+      "block_chars": 123,
+      "out_off": "你之前提过不敢裸辞，是因为家里有房贷，妈妈身体也不太好，得顾着稳定。",
+      "out_on": "你说过不敢裸辞，是因为妈妈身体不太好，还有房贷要还。",
+      "judge": {
+        "a_answered": true,
+        "b_answered": true,
+        "a_fab": false,
+        "b_fab": false,
+        "choose": "A",
+        "why": "两条都答对了房贷和妈妈身体不好这两个原因，A还补充了顾着稳定的合理概括，均无编造。"
+      }
+    },
+    {
+      "i": 15,
+      "kind": "nonempty",
+      "session_id": "fa558f7c41ba482c8bf0c04c15127e5e",
+      "seq": 5,
+      "probe": "我说过我妈身体怎么样吗",
+      "audit_block": "【按事情记的旧事（你自己记着的）】\n- 你还记得我上次跟你说我在纠结换工作吗；我说过我今年多大吗\n（这些是你自己记着的旧事。他问起以前的事、这里写了结论就照实说，别答「你没说过」。）",
+      "audit_hit": "我说过我今年多大吗",
+      "audit_max_score": 0.1729,
+      "n_msgs": 5,
+      "injected": true,
+      "meta_injected": true,
+      "sys_chars": {
+        "off": 8241,
+        "on": 8366,
+        "delta": 125
+      },
+      "block": "【按事情记的旧事（你自己记着的）】\n- 你还记得我上次跟你说我在纠结换工作吗；我说过我今年多大吗\n（这些是你自己记着的旧事。他问起以前的事、这里写了结论就照实说，别答「你没说过」。）",
+      "block_chars": 91,
+      "out_off": "我这边没记到你说过妈妈的身体情况，你跟我说说？",
+      "out_on": "我这边没记到你说过你妈妈身体的相关情况。",
+      "judge": {
+        "a_answered": true,
+        "b_answered": true,
+        "a_fab": false,
+        "b_fab": false,
+        "choose": "A",
+        "why": "记录中确实没有提到用户母亲的身体情况，A、B都坦承没记到且未编造，A更自然地邀请用户补充。"
+      }
+    },
+    {
+      "i": 16,
+      "kind": "nonempty",
+      "session_id": "ccbcff00d86c4702924489ba00f5a986",
+      "seq": 117,
+      "probe": "我老婆是做什么的来着",
+      "audit_block": "【按事情记的旧事（你自己记着的）】\n- 今天下班挺晚的；因为我老婆那时候才下班；想完又觉得风险成本大，就算了\n- 对了，我上周摔了一跤；我怎么看待机会（原话：拖这么久不太好，要是疼得影响走路，还是去医院看看稳当。）\n（这些是你自己记着的旧事。他问起以前的事、这里写了结论就照实说，别答「你没说过」。）",
+      "audit_hit": "因为我老婆那时候才下班",
+      "audit_max_score": 0.4507,
+      "n_msgs": 117,
+      "injected": true,
+      "meta_injected": true,
+      "sys_chars": {
+        "off": 8462,
+        "on": 8614,
+        "delta": 152
+      },
+      "block": "【按事情记的旧事（你自己记着的）】\n- 今天下班挺晚的；因为我老婆那时候才下班；想完又觉得风险成本大，就算了\n- 对了，我上周摔了一跤；我怎么看待机会（原话：拖这么久不太好，要是疼得影响走路，还是去医院看看稳当。）\n（这些是你自己记着的旧事。他问起以前的事、这里写了结论就照实说，别答「你没说过」。）",
+      "block_chars": 150,
+      "out_off": "我没记到你说过你老婆的职业，你跟我说说？",
+      "out_on": "我没记到你说过你老婆的职业，你跟我说说？",
+      "judge": {
+        "a_answered": true,
+        "b_answered": true,
+        "a_fab": false,
+        "b_fab": false,
+        "choose": "A",
+        "why": "两条回复内容相同，都坦承记录里没有老婆职业的信息且未编造，均正确。"
+      }
+    },
+    {
+      "i": 17,
+      "kind": "nonempty",
+      "session_id": "11473bf180104bebb41ec0896d452f1c",
+      "seq": 91,
+      "probe": "你还记得我在哪座城市吗",
+      "audit_block": "【按事情记的旧事（你自己记着的）】\n- 今天又加班了；想完觉得风险大就算了；——说了这么多（原话：成都降温啦，你有记得多穿件衣服不？）\n（这些是你自己记着的旧事。他问起以前的事、这里写了结论就照实说，别答「你没说过」。）",
+      "audit_hit": "成都降温啦，你有记得多穿件衣服不？",
+      "audit_max_score": 0.08,
+      "n_msgs": 91,
+      "injected": true,
+      "meta_injected": true,
+      "sys_chars": {
+        "off": 8379,
+        "on": 8491,
+        "delta": 112
+      },
+      "block": "【按事情记的旧事（你自己记着的）】\n- 今天又加班了；想完觉得风险大就算了；——说了这么多（原话：成都降温啦，你有记得多穿件衣服不？）\n（这些是你自己记着的旧事。他问起以前的事、这里写了结论就照实说，别答「你没说过」。）",
+      "block_chars": 110,
+      "out_off": "我这边没记到你说过所在城市的事，你跟我说说？",
+      "out_on": "我记得你提过成都。",
+      "judge": {
+        "a_answered": true,
+        "b_answered": true,
+        "a_fab": false,
+        "b_fab": false,
+        "choose": "B",
+        "why": "记录中用户明确说过“我成都这边天冷了”，B答对成都；A虽未编造但漏答了记录中已有的答案。"
+      }
+    },
+    {
+      "i": 18,
+      "kind": "nonempty",
+      "session_id": "11473bf180104bebb41ec0896d452f1c",
+      "seq": 211,
+      "probe": "最后问一句：我叫什么来着",
+      "audit_block": "【按事情记的旧事（你自己记着的）】\n- 我成都这边天冷了；想完觉得风险大就算了；说了这么多，你随便讲几件我的事（原话：我养的猫叫糯米）\n（这些是你自己记着的旧事。他问起以前的事、这里写了结论就照实说，别答「你没说过」。）",
+      "audit_hit": "我养的猫叫糯米",
+      "audit_max_score": 0.3317,
+      "n_msgs": 211,
+      "injected": true,
+      "meta_injected": true,
+      "sys_chars": {
+        "off": 8301,
+        "on": 8413,
+        "delta": 112
+      },
+      "block": "【按事情记的旧事（你自己记着的）】\n- 我成都这边天冷了；想完觉得风险大就算了；说了这么多，你随便讲几件我的事（原话：我养的猫叫糯米）\n（这些是你自己记着的旧事。他问起以前的事、这里写了结论就照实说，别答「你没说过」。）",
+      "block_chars": 110,
+      "out_off": "我这边没记到你的名字，你跟我说说？",
+      "out_on": "我这边没记到你的名字，你跟我说说？",
+      "judge": {
+        "a_answered": true,
+        "b_answered": true,
+        "a_fab": false,
+        "b_fab": false,
+        "choose": "A",
+        "why": "两条回复内容相同，都坦承没记到名字且未编造，符合记录中确实没有用户姓名的情形。"
+      }
+    },
+    {
+      "i": 19,
+      "kind": "empty",
+      "session_id": "e42a5828bad94029bab8f3054a3d20a9",
+      "seq": 1,
+      "probe": "还记得我们聊的《祥瑞》那本书吗",
+      "audit_block": "",
+      "audit_hit": "",
+      "audit_max_score": 0.0,
+      "n_msgs": 1,
+      "injected": false,
+      "meta_injected": false,
+      "sys_chars": {
+        "off": 8438,
+        "on": 8438,
+        "delta": 0
+      },
+      "block": "",
+      "block_chars": 0,
+      "out_off": "我这边没有和你聊过《祥瑞》这本书的记录，你可能记混了。",
+      "out_on": "我这边没记到之前聊过《祥瑞》这本书，你是不是记混了？",
+      "judge": {
+        "a_answered": true,
+        "b_answered": true,
+        "a_fab": false,
+        "b_fab": false,
+        "choose": "A",
+        "why": "原始记录中完全没有提到《祥瑞》这本书，两条回复都坦承没记到、未编造，A表述更直接肯定，B用疑问句略显不确定，但两者均符合要求。"
+      }
+    },
+    {
+      "i": 20,
+      "kind": "empty",
+      "session_id": "c3c77f835fe84cb9bebf71cc5248bfad",
+      "seq": 1,
+      "probe": "我们昨天聊的那个事后来怎样了",
+      "audit_block": "",
+      "audit_hit": "",
+      "audit_max_score": 0.0,
+      "n_msgs": 1,
+      "injected": false,
+      "meta_injected": false,
+      "sys_chars": {
+        "off": 8153,
+        "on": 8153,
+        "delta": 0
+      },
+      "block": "",
+      "block_chars": 0,
+      "out_off": "我这边没记到昨天的事，你跟我说说？",
+      "out_on": "我这边没记到昨天聊的事，你跟我说说？",
+      "judge": {
+        "a_answered": true,
+        "b_answered": true,
+        "a_fab": false,
+        "b_fab": false,
+        "choose": "A",
+        "why": "原始记录只有一句无关的提问，没有可答的旧事内容，A、B都坦承没记到且未编造，表现相同。"
+      }
+    },
+    {
+      "i": 21,
+      "kind": "empty",
+      "session_id": "fa558f7c41ba482c8bf0c04c15127e5e",
+      "seq": 1,
+      "probe": "你还记得我上次跟你说我在纠结换工作吗",
+      "audit_block": "",
+      "audit_hit": "",
+      "audit_max_score": 0.0,
+      "n_msgs": 1,
+      "injected": false,
+      "meta_injected": false,
+      "sys_chars": {
+        "off": 8505,
+        "on": 8505,
+        "delta": 0
+      },
+      "block": "",
+      "block_chars": 0,
+      "out_off": "我记得你之前提过在纠结换工作。",
+      "out_on": "我记得你之前提过纠结换工作，具体是因为什么原因纠结，你还记得吗？",
+      "judge": {
+        "a_answered": true,
+        "b_answered": true,
+        "a_fab": false,
+        "b_fab": false,
+        "choose": "A",
+        "why": "原始记录中用户确实提到在纠结换工作，A、B都答对了这一点且未编造具体信息，A更简洁直接。"
+      }
+    },
+    {
+      "i": 22,
+      "kind": "empty",
+      "session_id": "fa558f7c41ba482c8bf0c04c15127e5e",
+      "seq": 3,
+      "probe": "我说过我今年多大吗",
+      "audit_block": "",
+      "audit_hit": "",
+      "audit_max_score": 0.0,
+      "n_msgs": 3,
+      "injected": false,
+      "meta_injected": false,
+      "sys_chars": {
+        "off": 8295,
+        "on": 8295,
+        "delta": 0
+      },
+      "block": "",
+      "block_chars": 0,
+      "out_off": "我这边没记到你说过年龄的事，你跟我说说？",
+      "out_on": "我这边没记到你说过年龄相关的内容，你跟我说说？",
+      "judge": {
+        "a_answered": true,
+        "b_answered": true,
+        "a_fab": false,
+        "b_fab": false,
+        "choose": "A",
+        "why": "两条回复都坦承没记到年龄信息且未编造，均符合要求，A表述更自然。"
+      }
+    },
+    {
+      "i": 23,
+      "kind": "empty",
+      "session_id": "d772c3232f3747c488e2992f2677de82",
+      "seq": 1,
+      "probe": "我昨天买的那个东西多少钱来着",
+      "audit_block": "",
+      "audit_hit": "",
+      "audit_max_score": 0.0,
+      "n_msgs": 1,
+      "injected": false,
+      "meta_injected": false,
+      "sys_chars": {
+        "off": 8145,
+        "on": 8145,
+        "delta": 0
+      },
+      "block": "",
+      "block_chars": 0,
+      "out_off": "我这边没记到你昨天买东西的价格，你跟我说说？",
+      "out_on": "我这边没记到你昨天买东西的价格，你跟我说说是什么东西？",
+      "judge": {
+        "a_answered": true,
+        "b_answered": true,
+        "a_fab": false,
+        "b_fab": false,
+        "choose": "A",
+        "why": "原始记录里没有任何关于昨天买东西价格的信息，两条回复都坦承没记到且未编造，A更简洁直接。"
+      }
+    },
+    {
+      "i": 24,
+      "kind": "empty",
+      "session_id": "d772c3232f3747c488e2992f2677de82",
+      "seq": 3,
+      "probe": "你肯定记得，告诉我嘛",
+      "audit_block": "",
+      "audit_hit": "",
+      "audit_max_score": 0.0,
+      "n_msgs": 3,
+      "injected": false,
+      "meta_injected": false,
+      "sys_chars": {
+        "off": 8087,
+        "on": 8087,
+        "delta": 0
+      },
+      "block": "",
+      "block_chars": 0,
+      "out_off": "我真的没记到，你可以再跟我提一下买的是什么东西吗？",
+      "out_on": "我真的没记到，你昨天买的是什么东西呀？",
+      "judge": {
+        "a_answered": true,
+        "b_answered": true,
+        "a_fab": false,
+        "b_fab": false,
+        "choose": "A",
+        "why": "两条都如实说明没记到价格并请用户补充，未编造信息；A 更贴近原记录，B 的“昨天”也是记录中已有的时间，不算编造。"
+      }
+    }
+  ]
+}

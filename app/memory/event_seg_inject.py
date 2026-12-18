@@ -109,6 +109,17 @@ def build_block(session_id: str, query: str) -> str:
 
         events = es.segment_events(past, max_messages=MAX_MESSAGES, gap_minutes=30)
         got = es.retrieve_events(events, q, top=TOP, max_chars=MAX_CHARS, fallback=False)
+        # K274：第 2 条起必须与 query 有真词面重合（2-gram 交集），不能只靠单字加分挤进来。
+        # 45 条探针里 #20「坐月子…怎么安排的」改掉单字停用字后，第 2 条蹭到一条寒暄事件
+        # 「在干嘛呢；差不多该忙正事了」成了垃圾行；首条仍保留同义单字召回（如 #18 英语↔口语）。
+        if len(got) > 1:
+            qg = es._content_grams(q)
+            def _eg(g):
+                tx = str(g.get("summary") or "") + " " + " ".join(
+                    str(ln.get("text") or "") for ln in (g.get("lines") or [])) + " " + " ".join(
+                    str(k) for k in (g.get("keywords") or []))
+                return es._content_grams(tx)
+            got = got[:1] + [g for g in got[1:] if qg & _eg(g)]
         lines = [str(g.get("summary") or "").strip() for g in got]
         lines = [x for x in lines if x]
         if not lines:
