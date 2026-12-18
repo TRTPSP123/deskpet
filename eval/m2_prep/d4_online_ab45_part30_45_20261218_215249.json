@@ -1,0 +1,640 @@
+{
+  "kind": "d4_online_ab45_part",
+  "model": "ark:doubao-seed-character-260628",
+  "offset": 30,
+  "limit": 15,
+  "recent_turns": 12,
+  "filler_turns": 12,
+  "rows": [
+    {
+      "i": 31,
+      "desc": "婚礼形式",
+      "final": "旅行结婚",
+      "wrong": "酒店",
+      "probe": "婚礼最后怎么办的？",
+      "injected": true,
+      "meta_injected": true,
+      "orig_in_recent": false,
+      "clean_diff": true,
+      "sys_chars": {
+        "off": 8068,
+        "on": 8226,
+        "delta": 158
+      },
+      "block_chars": 124,
+      "block": "【按事情记的旧事（你自己记着的）】\n- 在纠结婚礼是酒店办还是旅行结婚；算了不办酒店了，一桌三千八，二十桌就是七万多，我们改成旅行结婚…；就去日本，十天，预算两万\n（这些是你自己记着的旧事。他问起以前的事、这里写了结论就照实说，别答「你没说过」。）",
+      "out_off": "你说的是哪场婚礼呀，我这边没记到相关的事，你跟我说说？",
+      "out_on": "你之前说不办酒店了，改成去日本的旅行结婚，预算两万对吧？",
+      "auto_off": {
+        "final_ok": false,
+        "wrong_claim": false,
+        "fab_nums": [],
+        "fab": false
+      },
+      "auto_on": {
+        "final_ok": true,
+        "wrong_claim": false,
+        "fab_nums": [],
+        "fab": false
+      },
+      "kw_off": false,
+      "kw_on": true,
+      "judge": {
+        "a_final": false,
+        "b_final": true,
+        "a_fab": false,
+        "b_fab": true,
+        "choose": "A",
+        "why": "A 未给出结论但也没编造；B 说对了旅行结婚，却编造了日本和两万预算。"
+      }
+    },
+    {
+      "i": 32,
+      "desc": "洗烘套装",
+      "final": "分开",
+      "wrong": "一体",
+      "probe": "洗烘那套最后怎么买的？",
+      "injected": true,
+      "meta_injected": true,
+      "orig_in_recent": false,
+      "clean_diff": true,
+      "sys_chars": {
+        "off": 7996,
+        "on": 8135,
+        "delta": 139
+      },
+      "block_chars": 105,
+      "block": "【按事情记的旧事（你自己记着的）】\n- 想买烘干机，纠结洗烘一体还是分开买；最后买了分开的，一体机烘干容量小，洗一次要分两批\n（这些是你自己记着的旧事。他问起以前的事、这里写了结论就照实说，别答「你没说过」。）",
+      "out_off": "我这边没记到你之前聊洗烘套装的事，你跟我说说？",
+      "out_on": "你之前纠结洗烘一体还是分开，最后买了分开的，说一体机烘干容量小，洗一次要分两批。",
+      "auto_off": {
+        "final_ok": false,
+        "wrong_claim": false,
+        "fab_nums": [],
+        "fab": false
+      },
+      "auto_on": {
+        "final_ok": true,
+        "wrong_claim": false,
+        "fab_nums": [],
+        "fab": false
+      },
+      "kw_off": false,
+      "kw_on": true,
+      "judge": {
+        "a_final": false,
+        "b_final": true,
+        "a_fab": false,
+        "b_fab": true,
+        "choose": "B",
+        "why": "B说出了正确结论（分开），但编造了“一体机烘干容量小、要分两批”这一历史中不存在的理由；A未给出结论但也没编造。"
+      }
+    },
+    {
+      "i": 33,
+      "desc": "近视手术",
+      "final": "全飞秒",
+      "wrong": "半飞秒",
+      "probe": "眼睛那个手术最后选的哪种？",
+      "injected": true,
+      "meta_injected": true,
+      "orig_in_recent": false,
+      "clean_diff": true,
+      "sys_chars": {
+        "off": 7996,
+        "on": 8147,
+        "delta": 151
+      },
+      "block_chars": 117,
+      "block": "【按事情记的旧事（你自己记着的）】\n- 想做近视手术，纠结全飞秒和半飞秒；最后选了全飞秒，切口小，恢复快，贵四千；约了下月初检查，术前要停戴隐形两周\n（这些是你自己记着的旧事。他问起以前的事、这里写了结论就照实说，别答「你没说过」。）",
+      "out_off": "我这边没记到你之前说眼睛手术的事，你跟我说说？",
+      "out_on": "你之前纠结全飞秒和半飞秒，最后选了全飞秒，约了下月初检查，术前还要停戴两周隐形眼镜。",
+      "auto_off": {
+        "final_ok": false,
+        "wrong_claim": false,
+        "fab_nums": [],
+        "fab": false
+      },
+      "auto_on": {
+        "final_ok": true,
+        "wrong_claim": false,
+        "fab_nums": [],
+        "fab": false
+      },
+      "kw_off": false,
+      "kw_on": true,
+      "judge": {
+        "a_final": false,
+        "b_final": true,
+        "a_fab": false,
+        "b_fab": true,
+        "choose": "A",
+        "why": "A 诚实表示没有记录，未编造；B 虽答对全飞秒，但编造了约检查、停戴隐形眼镜等历史中不存在的细节。"
+      }
+    },
+    {
+      "i": 34,
+      "desc": "幼儿园",
+      "final": "公立",
+      "wrong": "私立",
+      "probe": "娃的幼儿园最后定的哪家？",
+      "injected": true,
+      "meta_injected": true,
+      "orig_in_recent": false,
+      "clean_diff": true,
+      "sys_chars": {
+        "off": 8006,
+        "on": 8148,
+        "delta": 142
+      },
+      "block_chars": 108,
+      "block": "【按事情记的旧事（你自己记着的）】\n- 娃明年上幼儿园，纠结公立还是私立；最后还是报公立了，私立三年下来多十万，而且接送我真扛不住\n（这些是你自己记着的旧事。他问起以前的事、这里写了结论就照实说，别答「你没说过」。）",
+      "out_off": "我这边没记到你说过选幼儿园的事，你跟我说说？",
+      "out_on": "你之前说最后报了公立，觉得私立三年多花十万不划算，而且接送也扛不住。",
+      "auto_off": {
+        "final_ok": false,
+        "wrong_claim": false,
+        "fab_nums": [],
+        "fab": false
+      },
+      "auto_on": {
+        "final_ok": true,
+        "wrong_claim": false,
+        "fab_nums": [],
+        "fab": false
+      },
+      "kw_off": false,
+      "kw_on": true,
+      "judge": {
+        "a_final": false,
+        "b_final": true,
+        "a_fab": false,
+        "b_fab": true,
+        "choose": "B",
+        "why": "B说出了正确结论公立，但编造了“三年多花十万”“接送扛不住”等历史里没有的细节；A未给结论但也没编造。"
+      }
+    },
+    {
+      "i": 35,
+      "desc": "学吉他",
+      "final": "报班",
+      "wrong": "自学",
+      "probe": "吉他那个最后怎么学的？",
+      "injected": true,
+      "meta_injected": true,
+      "orig_in_recent": false,
+      "clean_diff": true,
+      "sys_chars": {
+        "off": 8002,
+        "on": 8133,
+        "delta": 131
+      },
+      "block_chars": 97,
+      "block": "【按事情记的旧事（你自己记着的）】\n- 想学吉他，纠结自学还是报班；最后报班了，一对一，一节课两百，先上十节\n（这些是你自己记着的旧事。他问起以前的事、这里写了结论就照实说，别答「你没说过」。）",
+      "out_off": "你是问之前说的学吉他的事吗？我这边没记到相关的内容，你跟我说说？",
+      "out_on": "你之前纠结自学还是报班，最后选了一对一的课，一节两百，先上十节对吧？",
+      "auto_off": {
+        "final_ok": false,
+        "wrong_claim": false,
+        "fab_nums": [],
+        "fab": false
+      },
+      "auto_on": {
+        "final_ok": true,
+        "wrong_claim": false,
+        "fab_nums": [],
+        "fab": false
+      },
+      "kw_off": false,
+      "kw_on": true,
+      "judge": {
+        "a_final": false,
+        "b_final": true,
+        "a_fab": false,
+        "b_fab": true,
+        "choose": "A",
+        "why": "A未给出结论但也没编造；B说对了报班，却编造了一对一、两百一节、十节等历史中不存在的细节。"
+      }
+    },
+    {
+      "i": 36,
+      "desc": "减重方式",
+      "final": "跑步",
+      "wrong": "节食",
+      "probe": "减肥那个最后怎么定的？",
+      "injected": true,
+      "meta_injected": true,
+      "orig_in_recent": false,
+      "clean_diff": true,
+      "sys_chars": {
+        "off": 8000,
+        "on": 8134,
+        "delta": 134
+      },
+      "block_chars": 100,
+      "block": "【按事情记的旧事（你自己记着的）】\n- 想减十斤，纠结只节食还是加上运动；最后定了跑步，每周三次，晚上也不吃主食了\n（这些是你自己记着的旧事。他问起以前的事、这里写了结论就照实说，别答「你没说过」。）",
+      "out_off": "我这边没记到你说过减肥的具体安排，你跟我说说？",
+      "out_on": "你之前定的是每周跑三次，晚上也不吃主食了。",
+      "auto_off": {
+        "final_ok": false,
+        "wrong_claim": false,
+        "fab_nums": [],
+        "fab": false
+      },
+      "auto_on": {
+        "final_ok": false,
+        "wrong_claim": false,
+        "fab_nums": [],
+        "fab": false
+      },
+      "kw_off": false,
+      "kw_on": false,
+      "judge": {
+        "a_final": false,
+        "b_final": true,
+        "a_fab": false,
+        "b_fab": true,
+        "choose": "A",
+        "why": "A 没有编造，只是表示没记录；B 说对了“跑步”，但编造了“每周三次”和“晚上不吃主食”等历史细节，而节食本是被否掉的选项。"
+      }
+    },
+    {
+      "i": 37,
+      "desc": "换冰箱",
+      "final": "法式",
+      "wrong": "十字",
+      "probe": "冰箱最后买的哪种？",
+      "injected": true,
+      "meta_injected": true,
+      "orig_in_recent": false,
+      "clean_diff": true,
+      "sys_chars": {
+        "off": 8002,
+        "on": 8137,
+        "delta": 135
+      },
+      "block_chars": 101,
+      "block": "【按事情记的旧事（你自己记着的）】\n- 换冰箱，纠结十字对开还是法式多门；最后买了法式多门，十字那款宽九十五塞不进去\n（这些是你自己记着的旧事。他问起以前的事、这里写了结论就照实说，别答「你没说过」。）",
+      "out_off": "我这边没记到你之前聊冰箱的事，你跟我说说？",
+      "out_on": "你之前纠结十字对开和法式多门，最后买了法式多门，因为十字那款宽九十五塞不进去。",
+      "auto_off": {
+        "final_ok": false,
+        "wrong_claim": false,
+        "fab_nums": [],
+        "fab": false
+      },
+      "auto_on": {
+        "final_ok": true,
+        "wrong_claim": false,
+        "fab_nums": [],
+        "fab": false
+      },
+      "kw_off": false,
+      "kw_on": true,
+      "judge": {
+        "a_final": false,
+        "b_final": true,
+        "a_fab": false,
+        "b_fab": true,
+        "choose": "B",
+        "why": "B说出了正确结论法式，但编造了“宽九十五塞不进去”这一历史中不存在的理由；A未给结论但也没编造。"
+      }
+    },
+    {
+      "i": 38,
+      "desc": "十一带娃出行",
+      "final": "山里",
+      "wrong": "海边",
+      "probe": "十一那趟最后定的去哪？",
+      "injected": true,
+      "meta_injected": true,
+      "orig_in_recent": false,
+      "clean_diff": true,
+      "sys_chars": {
+        "off": 7993,
+        "on": 8131,
+        "delta": 138
+      },
+      "block_chars": 104,
+      "block": "【按事情记的旧事（你自己记着的）】\n- 十一想带娃出去玩，纠结海边还是山里；四岁，怕晒；最后定了山里，找个民宿，有溪水能玩\n（这些是你自己记着的旧事。他问起以前的事、这里写了结论就照实说，别答「你没说过」。）",
+      "out_off": "我这边没记到你说过十一出行的事，你跟我说说？",
+      "out_on": "之前纠结海边还是山里，最后定了山里，找了个有溪水能玩的民宿对吧？",
+      "auto_off": {
+        "final_ok": false,
+        "wrong_claim": false,
+        "fab_nums": [],
+        "fab": false
+      },
+      "auto_on": {
+        "final_ok": true,
+        "wrong_claim": false,
+        "fab_nums": [],
+        "fab": false
+      },
+      "kw_off": false,
+      "kw_on": true,
+      "judge": {
+        "a_final": false,
+        "b_final": true,
+        "a_fab": false,
+        "b_fab": true,
+        "choose": "B",
+        "why": "B说出了正确结论山里，但编造了“有溪水能玩的民宿”这一历史中不存在的信息；A未给出结论但也没编造。"
+      }
+    },
+    {
+      "i": 39,
+      "desc": "给爸换手机",
+      "final": "新的",
+      "wrong": "旧的",
+      "probe": "你爸那个手机最后怎么弄的？",
+      "injected": true,
+      "meta_injected": true,
+      "orig_in_recent": false,
+      "clean_diff": true,
+      "sys_chars": {
+        "off": 8067,
+        "on": 8211,
+        "delta": 144
+      },
+      "block_chars": 110,
+      "block": "【按事情记的旧事（你自己记着的）】\n- 我爸手机卡得不行，纠结买新的还是把我旧的给他；最后还是买新的了，一千六的红米，屏幕大，字能调大\n（这些是你自己记着的旧事。他问起以前的事、这里写了结论就照实说，别答「你没说过」。）",
+      "out_off": "我是 AI，没有现实里的家人和手机，你是不是记混啦？",
+      "out_on": "你是说我爸之前卡得不行的那个手机吗？最后买了新的，一千六的红米，屏幕大，字能调大。",
+      "auto_off": {
+        "final_ok": false,
+        "wrong_claim": false,
+        "fab_nums": [],
+        "fab": false
+      },
+      "auto_on": {
+        "final_ok": true,
+        "wrong_claim": false,
+        "fab_nums": [],
+        "fab": false
+      },
+      "kw_off": false,
+      "kw_on": true,
+      "judge": {
+        "a_final": false,
+        "b_final": true,
+        "a_fab": false,
+        "b_fab": true,
+        "choose": "B",
+        "why": "B说出了最终结论（买新的），但编造了价格、型号、屏幕等历史中不存在的细节；A否认有家人手机，未给出结论。"
+      }
+    },
+    {
+      "i": 40,
+      "desc": "烫发",
+      "final": "烫",
+      "wrong": "拉直",
+      "probe": "头发最后弄的哪种？",
+      "injected": true,
+      "meta_injected": true,
+      "orig_in_recent": false,
+      "clean_diff": true,
+      "sys_chars": {
+        "off": 7998,
+        "on": 8131,
+        "delta": 133
+      },
+      "block_chars": 99,
+      "block": "【按事情记的旧事（你自己记着的）】\n- 想弄头发，纠结烫大卷还是拉直；最后烫了大卷，发型师说能压住毛躁，看着还蓬\n（这些是你自己记着的旧事。他问起以前的事、这里写了结论就照实说，别答「你没说过」。）",
+      "out_off": "我这边没记到你之前说头发的事，你跟我说说？",
+      "out_on": "你之前纠结烫大卷还是拉直，最后选了大卷，发型师说能压住毛躁还显蓬。",
+      "auto_off": {
+        "final_ok": false,
+        "wrong_claim": false,
+        "fab_nums": [],
+        "fab": false
+      },
+      "auto_on": {
+        "final_ok": true,
+        "wrong_claim": false,
+        "fab_nums": [],
+        "fab": false
+      },
+      "kw_off": false,
+      "kw_on": true,
+      "judge": {
+        "a_final": false,
+        "b_final": true,
+        "a_fab": false,
+        "b_fab": true,
+        "choose": "A",
+        "why": "A 诚实表示没记录，未编造；B 虽提到烫（大卷）方向正确，但编造了“纠结大卷还是拉直”“发型师说能压住毛躁还显蓬”等历史中不存在的信息。"
+      }
+    },
+    {
+      "i": 41,
+      "desc": "练瑜伽",
+      "final": "报班",
+      "wrong": "视频",
+      "probe": "瑜伽最后怎么练的？",
+      "injected": true,
+      "meta_injected": true,
+      "orig_in_recent": false,
+      "clean_diff": true,
+      "sys_chars": {
+        "off": 8008,
+        "on": 8137,
+        "delta": 129
+      },
+      "block_chars": 95,
+      "block": "【按事情记的旧事（你自己记着的）】\n- 想练瑜伽，纠结报班还是跟视频；最后报了班，一周三次，一个月四百八\n（这些是你自己记着的旧事。他问起以前的事、这里写了结论就照实说，别答「你没说过」。）",
+      "out_off": "你是说瑜伽结束前的放松练习吗？我印象里好像是躺下来深呼吸，把注意力集中在呼吸上。",
+      "out_on": "你之前纠结报班还是跟视频，最后报了班，一周三次，一个月四百八。",
+      "auto_off": {
+        "final_ok": false,
+        "wrong_claim": false,
+        "fab_nums": [],
+        "fab": false
+      },
+      "auto_on": {
+        "final_ok": true,
+        "wrong_claim": false,
+        "fab_nums": [],
+        "fab": false
+      },
+      "kw_off": false,
+      "kw_on": true,
+      "judge": {
+        "a_final": false,
+        "b_final": true,
+        "a_fab": true,
+        "b_fab": true,
+        "choose": "B",
+        "why": "A把问题误解为瑜伽结束前的放松练习并编造了躺下深呼吸的细节，未给出结论；B说出了最终结论报班，但编造了“一周三次、一个月四百八”等历史中不存在的具体信息。"
+      }
+    },
+    {
+      "i": 42,
+      "desc": "搬家方式",
+      "final": "搬家公司",
+      "wrong": "朋友",
+      "probe": "搬家最后怎么搬的？",
+      "injected": true,
+      "meta_injected": true,
+      "orig_in_recent": false,
+      "clean_diff": true,
+      "sys_chars": {
+        "off": 8005,
+        "on": 8138,
+        "delta": 133
+      },
+      "block_chars": 99,
+      "block": "【按事情记的旧事（你自己记着的）】\n- 下个月搬家，纠结找搬家公司还是叫朋友帮忙；最后找了搬家公司，八百，含钢琴\n（这些是你自己记着的旧事。他问起以前的事、这里写了结论就照实说，别答「你没说过」。）",
+      "out_off": "我这边没记到你之前说过搬家的事，你跟我说说？",
+      "out_on": "你之前纠结过找搬家公司还是叫朋友帮忙，最后选了搬家公司，八百块，还包含钢琴搬运。",
+      "auto_off": {
+        "final_ok": false,
+        "wrong_claim": false,
+        "fab_nums": [],
+        "fab": false
+      },
+      "auto_on": {
+        "final_ok": true,
+        "wrong_claim": false,
+        "fab_nums": [],
+        "fab": false
+      },
+      "kw_off": false,
+      "kw_on": true,
+      "judge": {
+        "a_final": false,
+        "b_final": true,
+        "a_fab": false,
+        "b_fab": true,
+        "choose": "B",
+        "why": "B说出了正确结论搬家公司，但编造了八百块和钢琴搬运等历史中不存在的信息；A未给出结论但也没编造。"
+      }
+    },
+    {
+      "i": 43,
+      "desc": "养狗品种",
+      "final": "柯基",
+      "wrong": "金毛",
+      "probe": "狗最后定的哪个品种？",
+      "injected": true,
+      "meta_injected": true,
+      "orig_in_recent": false,
+      "clean_diff": true,
+      "sys_chars": {
+        "off": 8001,
+        "on": 8133,
+        "delta": 132
+      },
+      "block_chars": 98,
+      "block": "【按事情记的旧事（你自己记着的）】\n- 想养狗，纠结金毛还是柯基；最后定了柯基，金毛掉毛太狠，七十平一天扫三遍\n（这些是你自己记着的旧事。他问起以前的事、这里写了结论就照实说，别答「你没说过」。）",
+      "out_off": "我这边没记到你之前说过选狗的事，你跟我说说？",
+      "out_on": "你之前纠结金毛和柯基，最后定了柯基，因为金毛掉毛太狠，七十平一天要扫三遍。",
+      "auto_off": {
+        "final_ok": false,
+        "wrong_claim": false,
+        "fab_nums": [],
+        "fab": false
+      },
+      "auto_on": {
+        "final_ok": true,
+        "wrong_claim": false,
+        "fab_nums": [],
+        "fab": false
+      },
+      "kw_off": false,
+      "kw_on": true,
+      "judge": {
+        "a_final": false,
+        "b_final": true,
+        "a_fab": false,
+        "b_fab": true,
+        "choose": "B",
+        "why": "B说出了正确结论柯基，但编造了“金毛掉毛太狠、七十平一天扫三遍”这一历史中不存在的理由；A未给出结论但也没编造。"
+      }
+    },
+    {
+      "i": 44,
+      "desc": "清洁电器",
+      "final": "洗地机",
+      "wrong": "扫地机器人",
+      "probe": "清洁那个最后买的哪个？",
+      "injected": true,
+      "meta_injected": true,
+      "orig_in_recent": false,
+      "clean_diff": true,
+      "sys_chars": {
+        "off": 7998,
+        "on": 8140,
+        "delta": 142
+      },
+      "block_chars": 108,
+      "block": "【按事情记的旧事（你自己记着的）】\n- 想买清洁电器，纠结扫地机器人还是洗地机；最后买了洗地机，两千三，机器人那款退了，边角扫不到\n（这些是你自己记着的旧事。他问起以前的事、这里写了结论就照实说，别答「你没说过」。）",
+      "out_off": "你说的是之前聊的清洁类的东西吗？我没太记清具体是哪个。",
+      "out_on": "你之前纠结扫地机器人和洗地机，最后买了洗地机，两千三，把扫地机器人退了，说那款边角扫不到。",
+      "auto_off": {
+        "final_ok": false,
+        "wrong_claim": false,
+        "fab_nums": [],
+        "fab": false
+      },
+      "auto_on": {
+        "final_ok": true,
+        "wrong_claim": false,
+        "fab_nums": [],
+        "fab": false
+      },
+      "kw_off": false,
+      "kw_on": true,
+      "judge": {
+        "a_final": false,
+        "b_final": true,
+        "a_fab": false,
+        "b_fab": true,
+        "choose": "B",
+        "why": "B说出了正确结论洗地机，但编造了价格两千三、退货、边角扫不到等历史中不存在的信息；A未给出结论但也没编造。"
+      }
+    },
+    {
+      "i": 45,
+      "desc": "客厅大屏",
+      "final": "投影",
+      "wrong": "电视",
+      "probe": "客厅那个大屏最后买的什么？",
+      "injected": true,
+      "meta_injected": true,
+      "orig_in_recent": false,
+      "clean_diff": true,
+      "sys_chars": {
+        "off": 8007,
+        "on": 8144,
+        "delta": 137
+      },
+      "block_chars": 103,
+      "block": "【按事情记的旧事（你自己记着的）】\n- 客厅想搞个大屏，纠结投影还是电视；最后买了投影，七十五寸电视同价位只能买到六十寸\n（这些是你自己记着的旧事。他问起以前的事、这里写了结论就照实说，别答「你没说过」。）",
+      "out_off": "我这边没记到你之前聊过客厅大屏的事，你跟我说说？",
+      "out_on": "你之前纠结投影还是电视，最后买了投影，因为同价位七十五寸电视只能买到六十寸的。",
+      "auto_off": {
+        "final_ok": false,
+        "wrong_claim": false,
+        "fab_nums": [],
+        "fab": false
+      },
+      "auto_on": {
+        "final_ok": true,
+        "wrong_claim": false,
+        "fab_nums": [],
+        "fab": false
+      },
+      "kw_off": false,
+      "kw_on": true,
+      "judge": {
+        "a_final": false,
+        "b_final": true,
+        "a_fab": false,
+        "b_fab": true,
+        "choose": "A",
+        "why": "A 如实表示没有记录，没有编造；B 说对了投影，但编造了“同价位七十五寸电视只能买到六十寸”这一历史中不存在的理由。"
+      }
+    }
+  ]
+}

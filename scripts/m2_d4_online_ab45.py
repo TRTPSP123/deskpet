@@ -159,8 +159,9 @@ def run_part(offset: int, limit: int) -> int:
                 orig_in_recent = any(c in recent_txt for _, c in sc["history"] if len(c) >= 6)
                 clean_diff = False
                 if block:
-                    rest = sys_on.replace(block, "", 1)
-                    clean_diff = (rest == sys_off) or (rest.replace(MEM_HDR, "", 1) == sys_off)
+                    # 与 --verify 同口径：从 ON 的 system 里去掉「头部+块 / \n\n+块 / 块」后 exact 等于 OFF
+                    clean_diff = any(sys_on.replace(c, "", 1) == sys_off
+                                     for c in (MEM_HDR + block, "\n\n" + block, block))
                 try:
                     out_off = str(client.chat(msgs_off, max_tokens=512) or "").strip()
                 except Exception as exc:  # noqa: BLE001
@@ -359,6 +360,47 @@ def verify() -> int:
     return 0 if ok_n == len(SCENES45) else 1
 
 
+def scan() -> int:
+    """离线扫描（0 LLM）：45 条场景按 run_part 同一套种子，直接跑 event_seg_inject.build_block，
+    看注入块里有没有包含「最终结论关键词」、有没有混进今天的闲聊事件（在干嘛呢）。"""
+    from app.core import context as context_mod
+    from app.memory import event_seg_inject as esi
+
+    context_mod._webinfo_block = lambda *a, **k: ("", "")
+    rows = []
+    for i, sc in enumerate(SCENES45, 1):
+        sid = f"d4-online-ab-{i}"
+        with temp_db():
+            _seed_scene(sid, sc["history"], sc["probe"])
+            blk = esi.build_block(sid, sc["probe"]) or ""
+        lines = [x[2:] for x in blk.splitlines() if x.startswith("- ")]
+        junk = [x for x in lines if "在干嘛呢" in x]
+        rows.append({
+            "i": i, "desc": sc["desc"], "final": sc["final"],
+            "block": blk, "block_chars": len(blk),
+            "has_final": bool(sc["final"] in blk),
+            "junk_lines": len(junk), "only_junk": bool(lines) and len(junk) == len(lines),
+            "line_count": len(lines),
+        })
+    n = len(rows)
+    out = {
+        "kind": "d4_online_ab45_scan", "created_at": time.strftime("%Y-%m-%d %H:%M:%S"), "n": n,
+        "empty_block": [r["i"] for r in rows if not r["block"]],
+        "has_final": sum(1 for r in rows if r["has_final"]),
+        "no_final": [r["i"] for r in rows if not r["has_final"]],
+        "junk_only": [r["i"] for r in rows if r["only_junk"]],
+        "junk_any": [r["i"] for r in rows if r["junk_lines"]],
+        "rows": rows,
+    }
+    p = OUTDIR / f"d4_online_ab45_scan_{time.strftime('%Y%m%d_%H%M%S')}.json"
+    raw = json.dumps(out, ensure_ascii=False, indent=2).encode("utf-8")
+    p.write_bytes(raw)
+    print(json.dumps({k: v for k, v in out.items() if k != "rows"}, ensure_ascii=False))
+    print("report=" + str(p))
+    print("sha256=" + hashlib.sha256(raw).hexdigest().upper())
+    return 0
+
+
 def main() -> int:
     args = sys.argv[1:]
     OUTDIR.mkdir(parents=True, exist_ok=True)
@@ -366,6 +408,8 @@ def main() -> int:
         return merge()
     if "--verify" in args:
         return verify()
+    if "--scan" in args:
+        return scan()
     offset = int(args[args.index("--offset") + 1]) if "--offset" in args else 0
     limit = int(args[args.index("--limit") + 1]) if "--limit" in args else 15
     return run_part(offset, limit)
