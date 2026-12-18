@@ -236,6 +236,26 @@ def pet_action() -> dict:
                     "asset": "", "emotion": "calm", "temp_emotion": {}}
     except Exception:
         pass
+    # D3 / E3：每日小仪式（窗口内单次，无气泡无主动消息；安静/别打扰/全屏已在上面先拦截）
+    try:
+        from ..core import rituals as _rituals
+        _r = _rituals.current(db.get_conn(), _now_ms())
+        if _r:
+            from ..tasks import action as _action
+            aid = str(_r.get("action_id") or "idle")
+            try:
+                from ..core import action_assets as _aa
+                _asset = _aa.path(aid, key=str(_now_ms() // 60000))
+            except Exception:
+                _asset = ""
+            return {"id": _r["id"], "ritual_id": _r.get("ritual_id"), "action_id": aid,
+                    "name": _r["name"], "label": _r["label"],
+                    "why": _r.get("why", ""), "asset": _asset,
+                    "state": _r.get("state", aid), "anim": _r.get("anim", aid),
+                    "emotion": _action.emotion_now(aid),
+                    "temp_emotion": _action.temp_emotion(), "ritual": True}
+    except Exception:
+        pass
     try:
         from ..tasks import action as _action
 

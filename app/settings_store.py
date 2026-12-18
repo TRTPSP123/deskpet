@@ -194,6 +194,8 @@ SCHEMA: list[dict] = [
              "desc": "它思考的时候显示三个点。关掉就只有空白等待。"},
              {"key": "ui.reduce_motion", "label": "少动一点（减少动画）", "type": "switch", "default": False,
               "desc": "开了以后气泡弹出、符号跳动、切换页面这些动画都会停掉，只保留必要的状态变化。晕动、或者觉得屏幕太晃的时候用。"},
+            {"key": "ui.rituals", "label": "每日小仪式", "type": "switch", "default": True,
+              "desc": "早上、下午、晚上各一个窗口里的小动作，不弹气泡、不出声、不主动发消息；关掉就完全不演。"},
             {"key": "ui.focus_auto", "label": "全屏时自动安静", "type": "switch", "default": True,
              "desc": "你看视频、开会、打游戏（前台窗口铺满屏幕）时，它自动不主动开口、不出声；退出全屏就恢复。只判断窗口有没有铺满屏幕，不读取窗口内容。"},
             {"key": "ui.font_size", "label": "字大小", "type": "select", "default": "标准",

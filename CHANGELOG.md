@@ -8,6 +8,13 @@
 
 ## 未发布（Unreleased）
 
+### 2026-12-18 世界模型 M2-Prep：D3 每日小仪式（K254）
+- **功能新增 / D3 每日小仪式**：新增 `app/core/rituals.py`（UTC+8 早 08:30–08:45「早上照个面」、下午 15:00–15:15「下午伸个懒腰」、晚 22:30–22:45「夜里收个尾」；窗口 15 分钟、触发后维持 12 秒、每天每个仪式最多一次；`ritual_log` 防重；精力 `<0.15` 不演）；`schema_v3.py` 增 `ritual_log` 表；`settings_store.py` 增 `ui.rituals` 开关（默认开，关掉完全不演）；`api/features.py::pet_action` 在别打扰/全屏安静闸门之后接入，复用已有动作 id（`idle/bored/write`），0 LLM、0 主动消息、0 气泡、0 声音、不写 `relationship_ledger`
+- **验证 / D3 验收**：`scripts/test_m1_plus.py` 新增 `test_rituals()` 全项通过（三时段命中、当天一次、12 秒释放、窗口外静默、次日重复、开关关闭静默、低精力静默、API 集成非 bubble）；`eval/m2_prep/acceptance_20261218_171732.json` SHA256 `A9D062906E151CA40EFAEFB1D97D08D042F173B181812706778216728F9152C2`
+- **回归**：M1 验收 8/8（`eval/m1/acceptance/report_20261218_171745.json` SHA256 `BD25C847DC9751FEAE5C4D3B0952D924EF22E6128496DE1975246F849860E961`）；`test_memory_v3.py` E01–E08 全 PASS；`test_relationship.py` 11/11
+- **文档**：新增 `eval/m2_prep/D3小仪式验收报告-20261218.md` 与 F 盘副本 `F:\deepseek哈尼斯  桌宠开发\待完善\桌宠世界模型-D3小仪式验收报告-20261218.md`（SHA256 `9A938A1285251872E75402D24190D1D80BDFE9E1808B70D1BC69463D375D3225`）
+- **打包发布 / 讨论决策**：仅后端与设置项变更，设置 schema 动态下发，未改 `web/`、未重打 `web.pak`/安装包，版本仍 2.1.23；D4 事件分段影子 / D5 可读有限性未开工
+
 ### 2026-12-18 世界模型 M2-Prep：D1 修复闭环 + D2 微型目标影子（K253）
 - **功能新增 / D1 修复闭环**：新增 `app/memory/m1_repair.py`（确定性识别纠正/叫停、只记 kind 标签不落原文、当轮修复提示块、guard 后回填 resolved）；接线 `app/api/message.py`、`app/core/context.py`、`app/llm/reply.py`；修复轮提示块仅触发时出现，普通对话完全安静
 - **功能新增 / D2 微型目标影子**：新增 `app/core/micro_goals.py`（每天 2 个模板目标，0 LLM、0 主动消息；完成 competence +0.03/autonomy +0.01，日切未完成温和 abandoned）；`schema_v3.py` 增 `micro_goals` 表与 `world_state.competence/autonomy` 幂等补列；`world_state.py` 接入 tick 推进、`expression_state.micro_goal` 与提示行；`diary.py` 接入日记素材

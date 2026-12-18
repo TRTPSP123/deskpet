@@ -371,6 +371,14 @@ CREATE TABLE IF NOT EXISTS micro_goals (
   updated_at INTEGER NOT NULL,
   finished_at INTEGER
 )""",
+    # D3：每日小仪式触发记录（每天每个仪式最多一次，窗口内只维持 12 秒）
+    "ritual_log": """
+CREATE TABLE IF NOT EXISTS ritual_log (
+  day_key TEXT NOT NULL,
+  ritual_id TEXT NOT NULL,
+  fired_at INTEGER NOT NULL,
+  PRIMARY KEY (day_key, ritual_id)
+)""",
 }
 
 V3_INDEXES = [

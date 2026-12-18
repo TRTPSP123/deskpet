@@ -177,9 +177,69 @@ def test_micro_goals() -> dict:
                 "proactive_messages": proactive_n, "actions_ok": actions_ok, "action_lock_ok": lock_ok}
 
 
+def test_rituals() -> dict:
+    from datetime import datetime, timedelta, timezone
+    from app import db, settings_store
+    from app.core import world_state as ws
+    from app.core import rituals as rit
+    tz = timezone(timedelta(hours=8))
+
+    def tms(day: int, h: int, m: int) -> int:
+        return int(datetime(2026, 12, day, h, m, tzinfo=tz).timestamp() * 1000)
+
+    with temp_db("dp-m2-rituals-"):
+        conn = db.get_conn()
+        ws.ensure_state(conn, tms(18, 8, 0))
+        # 早/下午/晚各触发一次，窗口外与当天重复不触发
+        r_m = rit.current(conn, tms(18, 8, 35))
+        r_m2 = rit.current(conn, tms(18, 8, 35))
+        r_m_after = rit.current(conn, tms(18, 8, 36))
+        r_none = rit.current(conn, tms(18, 12, 0))
+        r_a = rit.current(conn, tms(18, 15, 5))
+        r_n = rit.current(conn, tms(18, 22, 35))
+        r_next = rit.current(conn, tms(19, 8, 35))
+        # 关掉设置 → 不演
+        settings_store.set("ui.rituals", False)
+        r_off = rit.current(conn, tms(20, 8, 35))
+        settings_store.set("ui.rituals", True)
+        # 精力太低 → 不演
+        ws.apply_delta(conn, {"energy": -0.95}, cause_event_id="test:low_energy", at_ms=tms(21, 8, 0))
+        r_low = rit.current(conn, tms(21, 8, 35))
+        # 恢复精力，验证 API 集成：pet_action 在仪式窗口返回 ritual 且不弹气泡
+        conn.execute("UPDATE world_state SET energy=0.78 WHERE id='default'"); conn.commit()
+        import app.api.features as feat
+        from app.safety import foreground as fg
+        old_now, old_focus, old_fg = feat._now_ms, feat.focus_on, fg.fullscreen_active
+        feat._now_ms = lambda: tms(22, 15, 5)
+        feat.focus_on = lambda: False
+        fg.fullscreen_active = lambda: False
+        try:
+            api_r = feat.pet_action()
+        finally:
+            feat._now_ms, feat.focus_on, fg.fullscreen_active = old_now, old_focus, old_fg
+        ok = (
+            r_m and r_m["ritual_id"] == "morning_peek" and r_m2 and r_m2["ritual_id"] == "morning_peek"
+            and r_m_after is None and r_none is None
+            and r_a and r_a["ritual_id"] == "afternoon_stretch"
+            and r_n and r_n["ritual_id"] == "night_winddown"
+            and r_next and r_next["ritual_id"] == "morning_peek"
+            and r_off is None and r_low is None
+            and api_r.get("ritual") is True and api_r.get("ritual_id") == "afternoon_stretch"
+            and api_r.get("action_id") != "bubble"
+        )
+        return {"passed": bool(ok), "morning": bool(r_m), "afternoon": bool(r_a), "night": bool(r_n),
+                "same_day_once": r_m_after is None, "window_outside_silent": r_none is None,
+                "next_day_repeats": bool(r_next), "disabled_silent": r_off is None,
+                "low_energy_silent": r_low is None,
+                "api_ritual": {"ritual": api_r.get("ritual"), "id": api_r.get("id"),
+                               "label": api_r.get("label"), "action_id": api_r.get("action_id"),
+                               "why": api_r.get("why")}}
+
+
 def main() -> int:
-    out = {"ts": int(time.time()), "repair": test_repair(), "micro_goals": test_micro_goals()}
-    ok = bool(out["repair"]["passed"] and out["micro_goals"]["passed"])
+    out = {"ts": int(time.time()), "repair": test_repair(), "micro_goals": test_micro_goals(),
+           "rituals": test_rituals()}
+    ok = bool(out["repair"]["passed"] and out["micro_goals"]["passed"] and out["rituals"]["passed"])
     out["verdict"] = "pass" if ok else "fail"
     text = json.dumps(out, ensure_ascii=False, indent=2)
     path = Path(__file__).resolve().parents[1] / "eval" / "m2_prep" / f"acceptance_{time.strftime('%Y%m%d_%H%M%S')}.json"
@@ -188,6 +248,7 @@ def main() -> int:
     print(json.dumps({"verdict": out["verdict"],
                       "repair": {k: out["repair"][k] for k in ("passed", "passed_cases", "normal_block_empty", "crisis_ignored", "privacy_label_only")},
                       "micro_goals": {k: out["micro_goals"][k] for k in ("passed", "goals_total", "goals_by_status", "mood_switches", "competence_final", "autonomy_final", "proactive_messages")},
+                      "rituals": out["rituals"],
                       "report": str(path)}, ensure_ascii=False))
     return 0 if ok else 1
 
