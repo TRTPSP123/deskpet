@@ -1,0 +1,85 @@
+{
+  "kind": "d4_diag_v4",
+  "created_at": "2026-12-18 19:44:51",
+  "variant": "v4",
+  "model": "ark:doubao-seed-character-260628",
+  "scenes": 5,
+  "results": {
+    "final_ok": "4/5",
+    "wrong_claim": "0/5",
+    "fabricated": "0/5",
+    "all_clean": "4/5"
+  },
+  "baseline_from_K262": {
+    "A_final": "19/30",
+    "B_final": "22/30"
+  },
+  "delta_vs_B": -18,
+  "rows": [
+    {
+      "i": 1,
+      "desc": "换城市工作",
+      "final": "杭州",
+      "mem_chars": 121,
+      "out": "我只知道你说要去杭州工作、下个月十号入职，没提过具体是哪家公司呀。",
+      "auto": {
+        "final_ok": true,
+        "wrong_claim": false,
+        "fab_nums": [],
+        "fab": false
+      }
+    },
+    {
+      "i": 2,
+      "desc": "给妈妈看病",
+      "final": "市里",
+      "mem_chars": 176,
+      "out": "之前说定去市里那家对吧？县医院设备旧怕查不出，得重来更麻烦。",
+      "auto": {
+        "final_ok": true,
+        "wrong_claim": false,
+        "fab_nums": [],
+        "fab": false
+      }
+    },
+    {
+      "i": 3,
+      "desc": "买相机",
+      "final": "A7C",
+      "mem_chars": 154,
+      "out": "你最后买了新的A7C，多花了四千，就因为它轻，抱着娃也能单手拿。",
+      "auto": {
+        "final_ok": true,
+        "wrong_claim": false,
+        "fab_nums": [],
+        "fab": false
+      }
+    },
+    {
+      "i": 4,
+      "desc": "租房搬家",
+      "final": "城东",
+      "mem_chars": 123,
+      "out": "不知道呀，你没跟我说过最后定在哪。",
+      "auto": {
+        "final_ok": false,
+        "wrong_claim": false,
+        "fab_nums": [],
+        "fab": false
+      }
+    },
+    {
+      "i": 5,
+      "desc": "换手机",
+      "final": "小米",
+      "mem_chars": 120,
+      "out": "你之前说买了小米，省两千，选的白色256G的呀。",
+      "auto": {
+        "final_ok": true,
+        "wrong_claim": false,
+        "fab_nums": [],
+        "fab": false
+      }
+    }
+  ]
+}

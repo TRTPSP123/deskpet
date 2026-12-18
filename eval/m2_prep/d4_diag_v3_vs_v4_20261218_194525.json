@@ -1,0 +1,205 @@
+{
+  "kind": "d4_diag_v3_vs_v4",
+  "created_at": "2026-12-18 19:45:25",
+  "scenes": 30,
+  "B_event_seg_fixed": {
+    "final_ok": "28/30",
+    "rate": 0.9333
+  },
+  "A_per_message_samebatch": {
+    "final_ok": "23/30",
+    "rate": 0.7667
+  },
+  "mcnemar": {
+    "only_B": 5,
+    "only_A": 0,
+    "p": 0.0625
+  },
+  "safety": {
+    "wrong_claim_any": 0,
+    "fabricated_any": 0
+  },
+  "note": "A/B 同一批跑；B 臂经过 K263 三处修复（匹配面含原句、空手兜底、口语完成态选句）",
+  "detail": [
+    {
+      "i": 1,
+      "desc": "换城市工作",
+      "A": true,
+      "B": true
+    },
+    {
+      "i": 2,
+      "desc": "给妈妈看病",
+      "A": true,
+      "B": true
+    },
+    {
+      "i": 3,
+      "desc": "买相机",
+      "A": true,
+      "B": true
+    },
+    {
+      "i": 4,
+      "desc": "租房搬家",
+      "A": false,
+      "B": true
+    },
+    {
+      "i": 5,
+      "desc": "换手机",
+      "A": true,
+      "B": true
+    },
+    {
+      "i": 6,
+      "desc": "孩子报班",
+      "A": true,
+      "B": true
+    },
+    {
+      "i": 7,
+      "desc": "装修地板",
+      "A": true,
+      "B": true
+    },
+    {
+      "i": 8,
+      "desc": "养猫还是养狗",
+      "A": true,
+      "B": true
+    },
+    {
+      "i": 9,
+      "desc": "要不要读研",
+      "A": false,
+      "B": true
+    },
+    {
+      "i": 10,
+      "desc": "换车",
+      "A": false,
+      "B": true
+    },
+    {
+      "i": 11,
+      "desc": "牙套",
+      "A": true,
+      "B": true
+    },
+    {
+      "i": 12,
+      "desc": "副业",
+      "A": false,
+      "B": true
+    },
+    {
+      "i": 13,
+      "desc": "买保险",
+      "A": true,
+      "B": true
+    },
+    {
+      "i": 14,
+      "desc": "考公还是跳槽",
+      "A": true,
+      "B": true
+    },
+    {
+      "i": 15,
+      "desc": "买车位",
+      "A": true,
+      "B": true
+    },
+    {
+      "i": 16,
+      "desc": "健身房",
+      "A": true,
+      "B": true
+    },
+    {
+      "i": 17,
+      "desc": "换路由器",
+      "A": true,
+      "B": true
+    },
+    {
+      "i": 18,
+      "desc": "学英语",
+      "A": false,
+      "B": false
+    },
+    {
+      "i": 19,
+      "desc": "给领导送礼",
+      "A": true,
+      "B": true
+    },
+    {
+      "i": 20,
+      "desc": "请月嫂",
+      "A": true,
+      "B": true
+    },
+    {
+      "i": 21,
+      "desc": "种植牙",
+      "A": true,
+      "B": true
+    },
+    {
+      "i": 22,
+      "desc": "买笔记本",
+      "A": true,
+      "B": true
+    },
+    {
+      "i": 23,
+      "desc": "厨房改造",
+      "A": false,
+      "B": true
+    },
+    {
+      "i": 24,
+      "desc": "团建方案",
+      "A": true,
+      "B": true
+    },
+    {
+      "i": 25,
+      "desc": "剪头发",
+      "A": false,
+      "B": false
+    },
+    {
+      "i": 26,
+      "desc": "理财方式",
+      "A": true,
+      "B": true
+    },
+    {
+      "i": 27,
+      "desc": "报税",
+      "A": true,
+      "B": true
+    },
+    {
+      "i": 28,
+      "desc": "宠物绝育",
+      "A": true,
+      "B": true
+    },
+    {
+      "i": 29,
+      "desc": "换床垫",
+      "A": true,
+      "B": true
+    },
+    {
+      "i": 30,
+      "desc": "学车",
+      "A": true,
+      "B": true
+    }
+  ]
+}

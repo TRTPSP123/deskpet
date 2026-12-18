@@ -1,0 +1,57 @@
+{
+  "checks": {
+    "first_run_rows": {
+      "ok": true,
+      "rows": 1
+    },
+    "fields": {
+      "ok": true,
+      "turn_seq": 16,
+      "events_seen": 2,
+      "picked": "ev-002,ev-001",
+      "tokens": 93,
+      "overlap": 0
+    },
+    "latency": {
+      "ok": true,
+      "wall_ms": 21,
+      "inner_ms": 0
+    },
+    "dedup": {
+      "ok": true,
+      "rows": 1
+    },
+    "throttle": {
+      "ok": true,
+      "returned": null
+    },
+    "disabled_silent": {
+      "ok": true,
+      "rows": 1
+    },
+    "not_in_prompt": {
+      "ok": true,
+      "system_chars": 8276
+    }
+  },
+  "verdict": "pass",
+  "stats": {
+    "rows": 1,
+    "overlap_gt0": 0,
+    "overlap_0": 1,
+    "avg_tokens": 93.0,
+    "avg_latency_ms": 0.0,
+    "avg_events": 2.0,
+    "recent": [
+      {
+        "session_id": "sess-d4-shadow",
+        "turn_seq": 16,
+        "picked_ids": "ev-002,ev-001",
+        "tokens": 93,
+        "latency_ms": 0,
+        "overlap": 0
+      }
+    ]
+  },
+  "db": "D:\\Personal\\Temp\\dp-d4shadow-z1cnfr5y"
+}

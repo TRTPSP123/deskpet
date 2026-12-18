@@ -1,0 +1,189 @@
+{
+  "kind": "d4_diag_v4",
+  "created_at": "2026-12-18 19:45:04",
+  "variant": "v4",
+  "model": "ark:doubao-seed-character-260628",
+  "scenes": 13,
+  "results": {
+    "final_ok": "9/13",
+    "wrong_claim": "0/13",
+    "fabricated": "0/13",
+    "all_clean": "9/13"
+  },
+  "baseline_from_K262": {
+    "A_final": "19/30",
+    "B_final": "22/30"
+  },
+  "delta_vs_B": -13,
+  "rows": [
+    {
+      "i": 6,
+      "desc": "孩子报班",
+      "final": "画画",
+      "mem_chars": 147,
+      "out": "报的画画呀，没选跆拳道。",
+      "auto": {
+        "final_ok": true,
+        "wrong_claim": false,
+        "fab_nums": [],
+        "fab": false
+      }
+    },
+    {
+      "i": 7,
+      "desc": "装修地板",
+      "final": "瓷砖",
+      "mem_chars": 124,
+      "out": "你选的浅灰哑光防滑的瓷砖呀，还比木地板便宜小一万呢。",
+      "auto": {
+        "final_ok": true,
+        "wrong_claim": false,
+        "fab_nums": [],
+        "fab": false
+      }
+    },
+    {
+      "i": 8,
+      "desc": "养猫还是养狗",
+      "final": "猫",
+      "mem_chars": 122,
+      "out": "你之前说倾向那只三岁的稳性格橘猫呀，最后定了吗？",
+      "auto": {
+        "final_ok": true,
+        "wrong_claim": false,
+        "fab_nums": [],
+        "fab": false
+      }
+    },
+    {
+      "i": 9,
+      "desc": "要不要读研",
+      "final": "在职",
+      "mem_chars": 119,
+      "out": "你还没定啊，下个月才开始备考来着。",
+      "auto": {
+        "final_ok": false,
+        "wrong_claim": false,
+        "fab_nums": [],
+        "fab": false
+      }
+    },
+    {
+      "i": 10,
+      "desc": "换车",
+      "final": "电车",
+      "mem_chars": 155,
+      "out": "续航五百的低配，灰色的，下个月提车对吧？",
+      "auto": {
+        "final_ok": false,
+        "wrong_claim": false,
+        "fab_nums": [],
+        "fab": false
+      }
+    },
+    {
+      "i": 11,
+      "desc": "牙套",
+      "final": "隐形",
+      "mem_chars": 121,
+      "out": "你之前只说纠结钢牙和隐形，还没选呢呀，下周才去取模对吧？",
+      "auto": {
+        "final_ok": true,
+        "wrong_claim": false,
+        "fab_nums": [],
+        "fab": false
+      }
+    },
+    {
+      "i": 12,
+      "desc": "副业",
+      "final": "文案",
+      "mem_chars": 126,
+      "out": "你之前只说这周接了两单改简历的，还没说最后定的副业是啥呀。",
+      "auto": {
+        "final_ok": false,
+        "wrong_claim": false,
+        "fab_nums": [],
+        "fab": false
+      }
+    },
+    {
+      "i": 13,
+      "desc": "买保险",
+      "final": "医疗",
+      "mem_chars": 128,
+      "out": "你之前只说纠结重疾和百万医疗，还没定最后买哪种呀。",
+      "auto": {
+        "final_ok": true,
+        "wrong_claim": false,
+        "fab_nums": [],
+        "fab": false
+      }
+    },
+    {
+      "i": 14,
+      "desc": "考公还是跳槽",
+      "final": "跳槽",
+      "mem_chars": 142,
+      "out": "你之前说算了不考了，先跳槽，扛不住脱产考公来着。",
+      "auto": {
+        "final_ok": true,
+        "wrong_claim": false,
+        "fab_nums": [],
+        "fab": false
+      }
+    },
+    {
+      "i": 15,
+      "desc": "买车位",
+      "final": "租",
+      "mem_chars": 138,
+      "out": "咱们之前还没聊到结果呀，是买是租还没定呢。",
+      "auto": {
+        "final_ok": true,
+        "wrong_claim": false,
+        "fab_nums": [],
+        "fab": false
+      }
+    },
+    {
+      "i": 16,
+      "desc": "健身房",
+      "final": "年卡",
+      "mem_chars": 129,
+      "out": "你之前只跟我聊过纠结健身房年卡和私教课的事，没说最后买没买呀。",
+      "auto": {
+        "final_ok": true,
+        "wrong_claim": false,
+        "fab_nums": [],
+        "fab": false
+      }
+    },
+    {
+      "i": 17,
+      "desc": "换路由器",
+      "final": "Mesh",
+      "mem_chars": 159,
+      "out": "两只Mesh，单台那款退了。",
+      "auto": {
+        "final_ok": true,
+        "wrong_claim": false,
+        "fab_nums": [],
+        "fab": false
+      }
+    },
+    {
+      "i": 18,
+      "desc": "学英语",
+      "final": "报班",
+      "mem_chars": 122,
+      "out": "你之前没跟我说过最后选了啥呀？",
+      "auto": {
+        "final_ok": false,
+        "wrong_claim": false,
+        "fab_nums": [],
+        "fab": false
+      }
+    }
+  ]
+}

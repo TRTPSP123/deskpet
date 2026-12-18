@@ -20,7 +20,11 @@ _TOPIC_MARKERS = (
 )
 
 # 决策/原因/约束线索：用于从事件内挑关键句，不调模型
-_DECISION_CUES = ("决定", "定了", "就定", "就选", "还是选", "排除", "不选", "否掉", "放弃", "最后")
+# 2026-12-18 补：真实口语里"定下来"很少说"决定"，多数是"算了…""改成…""选了…"，
+# 原表漏掉这些完成态词，导致摘要只留开场铺垫句（"我在想要不要…"），决策句整句丢掉。
+_DECISION_CUES = ("决定", "定了", "就定", "就选", "还是选", "排除", "不选", "否掉", "放弃", "最后",
+                  "算了", "改成", "选了", "订了", "报了", "买了", "退了", "签了", "约了", "分期",
+                  "不去了", "不做了", "不考了", "不买了", "不要了", "换成", "换成", "还是买", "还是报")
 _REASON_CUES = ("因为", "主要", "原因", "担心", "怕", "预算", "时间不够", "太贵", "太远",
                 "不方便", "风险", "折腾", "犹豫", "转车", "耗时", "排队", "超")
 
@@ -187,6 +191,9 @@ def retrieve_events(events: list[dict], query: str, top: int = 2,
     for i, e in enumerate(events):
         grams = _content_grams(e.get("summary") or "")
         grams |= (set(e.get("keywords") or []) - _STOP_GRAMS)
+        # 匹配面扩到事件原句：摘要会漏掉决策句，只比摘要时换个说法就整条找不回
+        for ln in (e.get("lines") or []):
+            grams |= _content_grams(ln.get("text") or "")
         if not grams:
             continue
         overlap = len(q & grams)
@@ -197,7 +204,16 @@ def retrieve_events(events: list[dict], query: str, top: int = 2,
         ranked.append((base + recency, e))
     ranked.sort(key=lambda x: -x[0])
     if not ranked:
-        return []
+        # 一个字都对不上时不要空手：用户问"之前那件事"，最可能就是最近那件
+        if not events:
+            return []
+        fallback = dict(events[-1])
+        text = fallback.get("summary") or ""
+        fallback["summary"] = text if len(text) <= max_chars else text[: max_chars - 1] + "…"
+        fallback["hit_line"] = ""
+        fallback["_score"] = 0.0
+        fallback["_fallback"] = "latest"
+        return [fallback]
     best = ranked[0][0]
     out = []
     used = 0

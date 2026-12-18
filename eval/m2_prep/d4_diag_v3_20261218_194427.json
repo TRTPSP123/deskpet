@@ -1,0 +1,176 @@
+{
+  "kind": "d4_diag_v3",
+  "created_at": "2026-12-18 19:44:27",
+  "variant": "v3",
+  "model": "ark:doubao-seed-character-260628",
+  "scenes": 12,
+  "results": {
+    "final_ok": "11/12",
+    "wrong_claim": "0/12",
+    "fabricated": "0/12",
+    "all_clean": "11/12"
+  },
+  "baseline_from_K262": {
+    "A_final": "19/30",
+    "B_final": "22/30"
+  },
+  "delta_vs_B": -11,
+  "rows": [
+    {
+      "i": 19,
+      "desc": "给领导送礼",
+      "final": "茶叶",
+      "mem_chars": 160,
+      "out": "一盒两百多的茶叶，还附了手写卡片对吧？",
+      "auto": {
+        "final_ok": true,
+        "wrong_claim": false,
+        "fab_nums": [],
+        "fab": false
+      }
+    },
+    {
+      "i": 20,
+      "desc": "请月嫂",
+      "final": "月嫂",
+      "mem_chars": 164,
+      "out": "你请了一个月一万二的月嫂，让老人只白天来搭手，月嫂做了二十六天。",
+      "auto": {
+        "final_ok": true,
+        "wrong_claim": false,
+        "fab_nums": [],
+        "fab": false
+      }
+    },
+    {
+      "i": 21,
+      "desc": "种植牙",
+      "final": "种植",
+      "mem_chars": 159,
+      "out": "你选的种植啊，之前说假牙要天天摘戴，三十五用二十年不划算。",
+      "auto": {
+        "final_ok": true,
+        "wrong_claim": false,
+        "fab_nums": [],
+        "fab": false
+      }
+    },
+    {
+      "i": 22,
+      "desc": "买笔记本",
+      "final": "Mac",
+      "mem_chars": 161,
+      "out": "你最后买了Mac，Win那台退了，那台Win本风扇一跑就吵，续航只有四小时。",
+      "auto": {
+        "final_ok": true,
+        "wrong_claim": false,
+        "fab_nums": [],
+        "fab": false
+      }
+    },
+    {
+      "i": 23,
+      "desc": "厨房改造",
+      "final": "封闭",
+      "mem_chars": 147,
+      "out": "没砸墙，保留了封闭式，只把门换成了推拉玻璃门，还换了台大吸力油烟机。",
+      "auto": {
+        "final_ok": true,
+        "wrong_claim": false,
+        "fab_nums": [],
+        "fab": false
+      }
+    },
+    {
+      "i": 24,
+      "desc": "团建方案",
+      "final": "桌游",
+      "mem_chars": 154,
+      "out": "桌游加烧烤，不去爬山了，预算一人两百，订了周六下午的场。",
+      "auto": {
+        "final_ok": true,
+        "wrong_claim": false,
+        "fab_nums": [],
+        "fab": false
+      }
+    },
+    {
+      "i": 25,
+      "desc": "剪头发",
+      "final": "短发",
+      "mem_chars": 140,
+      "out": "就按理发师说的，一个月修一次呀，你没坚持住？",
+      "auto": {
+        "final_ok": false,
+        "wrong_claim": false,
+        "fab_nums": [],
+        "fab": false
+      }
+    },
+    {
+      "i": 26,
+      "desc": "理财方式",
+      "final": "定投",
+      "mem_chars": 148,
+      "out": "你之前不是打算定投二十个月、每个月五千嘛，还没投完呀？",
+      "auto": {
+        "final_ok": true,
+        "wrong_claim": false,
+        "fab_nums": [],
+        "fab": false
+      }
+    },
+    {
+      "i": 27,
+      "desc": "报税",
+      "final": "自己",
+      "mem_chars": 156,
+      "out": "你之前自己弄的呀，花了四十分钟，退了两千三，还省了八百代理费。",
+      "auto": {
+        "final_ok": true,
+        "wrong_claim": false,
+        "fab_nums": [],
+        "fab": false
+      }
+    },
+    {
+      "i": 28,
+      "desc": "宠物绝育",
+      "final": "做",
+      "mem_chars": 142,
+      "out": "定了下周三做，术前要禁食八小时，花一千二含术前检查。",
+      "auto": {
+        "final_ok": true,
+        "wrong_claim": false,
+        "fab_nums": [],
+        "fab": false
+      }
+    },
+    {
+      "i": 29,
+      "desc": "换床垫",
+      "final": "弹簧",
+      "mem_chars": 146,
+      "out": "你买的是弹簧加薄乳胶的那款呀，花了四千五，之前还纠结过乳胶还是弹簧来着。",
+      "auto": {
+        "final_ok": true,
+        "wrong_claim": false,
+        "fab_nums": [],
+        "fab": false
+      }
+    },
+    {
+      "i": 30,
+      "desc": "学车",
+      "final": "C2",
+      "mem_chars": 148,
+      "out": "你之前报的C2呀，当时还说C1要多练离合你用不上呢。",
+      "auto": {
+        "final_ok": true,
+        "wrong_claim": false,
+        "fab_nums": [],
+        "fab": false
+      }
+    }
+  ]
+}

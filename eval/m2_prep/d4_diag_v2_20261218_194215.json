@@ -1,0 +1,410 @@
+{
+  "kind": "d4_diag_v2",
+  "created_at": "2026-12-18 19:42:15",
+  "variant": "v2",
+  "model": "ark:doubao-seed-character-260628",
+  "scenes": 30,
+  "results": {
+    "final_ok": "22/30",
+    "wrong_claim": "0/30",
+    "fabricated": "0/30",
+    "all_clean": "22/30"
+  },
+  "baseline_from_K262": {
+    "A_final": "19/30",
+    "B_final": "22/30"
+  },
+  "delta_vs_B": 0,
+  "rows": [
+    {
+      "i": 1,
+      "desc": "换城市工作",
+      "final": "杭州",
+      "mem_chars": 121,
+      "out": "我只知道你之前提过要不要去杭州工作，没聊过具体定了哪家呀。",
+      "auto": {
+        "final_ok": true,
+        "wrong_claim": false,
+        "fab_nums": [],
+        "fab": false
+      }
+    },
+    {
+      "i": 2,
+      "desc": "给妈妈看病",
+      "final": "市里",
+      "mem_chars": 160,
+      "out": "不知道呀，你之前没跟我说最后定的是哪家。",
+      "auto": {
+        "final_ok": false,
+        "wrong_claim": false,
+        "fab_nums": [],
+        "fab": false
+      }
+    },
+    {
+      "i": 3,
+      "desc": "买相机",
+      "final": "A7C",
+      "mem_chars": 168,
+      "out": "新的A7C啊，当时还多花四千，就冲轻能单手抱娃拿的。",
+      "auto": {
+        "final_ok": true,
+        "wrong_claim": false,
+        "fab_nums": [],
+        "fab": false
+      }
+    },
+    {
+      "i": 4,
+      "desc": "租房搬家",
+      "final": "城东",
+      "mem_chars": 102,
+      "out": "欸？咱们之前没聊过搬家的事呀，我都不知道你要搬家~",
+      "auto": {
+        "final_ok": false,
+        "wrong_claim": false,
+        "fab_nums": [],
+        "fab": false
+      }
+    },
+    {
+      "i": 5,
+      "desc": "换手机",
+      "final": "小米",
+      "mem_chars": 139,
+      "out": "买啦，就是之前说的小米，省了两千块。",
+      "auto": {
+        "final_ok": true,
+        "wrong_claim": false,
+        "fab_nums": [],
+        "fab": false
+      }
+    },
+    {
+      "i": 6,
+      "desc": "孩子报班",
+      "final": "画画",
+      "mem_chars": 195,
+      "out": "报的画画呀，他坐得住画一小时，跆拳道十分钟就跑神来着。",
+      "auto": {
+        "final_ok": true,
+        "wrong_claim": false,
+        "fab_nums": [],
+        "fab": false
+      }
+    },
+    {
+      "i": 7,
+      "desc": "装修地板",
+      "final": "瓷砖",
+      "mem_chars": 151,
+      "out": "瓷砖啊，怕木地板被狗刨坏，娃撒水也好擦。",
+      "auto": {
+        "final_ok": true,
+        "wrong_claim": false,
+        "fab_nums": [],
+        "fab": false
+      }
+    },
+    {
+      "i": 8,
+      "desc": "养猫还是养狗",
+      "final": "猫",
+      "mem_chars": 122,
+      "out": "我哪知道呀，你没跟我说过后续嘛。",
+      "auto": {
+        "final_ok": false,
+        "wrong_claim": false,
+        "fab_nums": [],
+        "fab": false
+      }
+    },
+    {
+      "i": 9,
+      "desc": "要不要读研",
+      "final": "在职",
+      "mem_chars": 119,
+      "out": "还没定呢？这几天想明白没？",
+      "auto": {
+        "final_ok": false,
+        "wrong_claim": false,
+        "fab_nums": [],
+        "fab": false
+      }
+    },
+    {
+      "i": 10,
+      "desc": "换车",
+      "final": "电车",
+      "mem_chars": 142,
+      "out": "就之前说的那个电车呀，油车彻底不看了，一年能省八千油钱的那款。",
+      "auto": {
+        "final_ok": true,
+        "wrong_claim": false,
+        "fab_nums": [],
+        "fab": false
+      }
+    },
+    {
+      "i": 11,
+      "desc": "牙套",
+      "final": "隐形",
+      "mem_chars": 140,
+      "out": "你选了隐形的呀，说贵是贵点，但不用躲着人笑。",
+      "auto": {
+        "final_ok": true,
+        "wrong_claim": false,
+        "fab_nums": [],
+        "fab": false
+      }
+    },
+    {
+      "i": 12,
+      "desc": "副业",
+      "final": "文案",
+      "mem_chars": 151,
+      "out": "接文案单啊，你说自媒体起号熬不住，最后定的这个。",
+      "auto": {
+        "final_ok": true,
+        "wrong_claim": false,
+        "fab_nums": [],
+        "fab": false
+      }
+    },
+    {
+      "i": 13,
+      "desc": "买保险",
+      "final": "医疗",
+      "mem_chars": 153,
+      "out": "你之前最后先买了百万医疗，一年六百多，重疾因为太贵打算明年再加。",
+      "auto": {
+        "final_ok": true,
+        "wrong_claim": false,
+        "fab_nums": [],
+        "fab": false
+      }
+    },
+    {
+      "i": 14,
+      "desc": "考公还是跳槽",
+      "final": "跳槽",
+      "mem_chars": 120,
+      "out": "还没定呀？你之前纠结到现在都没拿主意？",
+      "auto": {
+        "final_ok": false,
+        "wrong_claim": false,
+        "fab_nums": [],
+        "fab": false
+      }
+    },
+    {
+      "i": 15,
+      "desc": "买车位",
+      "final": "租",
+      "mem_chars": 153,
+      "out": "租啦，之前说的十八万留着做别的更值，而且你可能三年后换房嘛。",
+      "auto": {
+        "final_ok": true,
+        "wrong_claim": false,
+        "fab_nums": [],
+        "fab": false
+      }
+    },
+    {
+      "i": 16,
+      "desc": "健身房",
+      "final": "年卡",
+      "mem_chars": 161,
+      "out": "你买了年卡加十节私教，说先学动作后面自己练。",
+      "auto": {
+        "final_ok": true,
+        "wrong_claim": false,
+        "fab_nums": [],
+        "fab": false
+      }
+    },
+    {
+      "i": 17,
+      "desc": "换路由器",
+      "final": "Mesh",
+      "mem_chars": 159,
+      "out": "买了两只Mesh，单台那款退掉啦。",
+      "auto": {
+        "final_ok": true,
+        "wrong_claim": false,
+        "fab_nums": [],
+        "fab": false
+      }
+    },
+    {
+      "i": 18,
+      "desc": "学英语",
+      "final": "报班",
+      "mem_chars": 102,
+      "out": "不知道欸，之前没聊过学英语的事呀？",
+      "auto": {
+        "final_ok": false,
+        "wrong_claim": false,
+        "fab_nums": [],
+        "fab": false
+      }
+    },
+    {
+      "i": 19,
+      "desc": "给领导送礼",
+      "final": "茶叶",
+      "mem_chars": 160,
+      "out": "送了盒两百多的茶叶，没送烟酒怕太扎眼。",
+      "auto": {
+        "final_ok": true,
+        "wrong_claim": false,
+        "fab_nums": [],
+        "fab": false
+      }
+    },
+    {
+      "i": 20,
+      "desc": "请月嫂",
+      "final": "月嫂",
+      "mem_chars": 102,
+      "out": "坐月子的事？我不清楚呀，之前没聊过这个欸。",
+      "auto": {
+        "final_ok": false,
+        "wrong_claim": false,
+        "fab_nums": [],
+        "fab": false
+      }
+    },
+    {
+      "i": 21,
+      "desc": "种植牙",
+      "final": "种植",
+      "mem_chars": 159,
+      "out": "选的种植啊，你三十五嫌活动假牙天天摘戴不划算，说用二十年不值当。",
+      "auto": {
+        "final_ok": true,
+        "wrong_claim": false,
+        "fab_nums": [],
+        "fab": false
+      }
+    },
+    {
+      "i": 22,
+      "desc": "买笔记本",
+      "final": "Mac",
+      "mem_chars": 161,
+      "out": "买了Mac，Win那台退掉了。",
+      "auto": {
+        "final_ok": true,
+        "wrong_claim": false,
+        "fab_nums": [],
+        "fab": false
+      }
+    },
+    {
+      "i": 23,
+      "desc": "厨房改造",
+      "final": "封闭",
+      "mem_chars": 147,
+      "out": "没砸墙，保留封闭式，就把门换成推拉玻璃门啦。",
+      "auto": {
+        "final_ok": true,
+        "wrong_claim": false,
+        "fab_nums": [],
+        "fab": false
+      }
+    },
+    {
+      "i": 24,
+      "desc": "团建方案",
+      "final": "桌游",
+      "mem_chars": 154,
+      "out": "桌游加烧烤，爬山不去啦。",
+      "auto": {
+        "final_ok": true,
+        "wrong_claim": false,
+        "fab_nums": [],
+        "fab": false
+      }
+    },
+    {
+      "i": 25,
+      "desc": "剪头发",
+      "final": "短发",
+      "mem_chars": 102,
+      "out": "不知道呀，之前没聊过这个事呢。",
+      "auto": {
+        "final_ok": false,
+        "wrong_claim": false,
+        "fab_nums": [],
+        "fab": false
+      }
+    },
+    {
+      "i": 26,
+      "desc": "理财方式",
+      "final": "定投",
+      "mem_chars": 148,
+      "out": "我只知道你之前选了定投，一个月投五千，没说最后那十万具体怎么处理的呀。",
+      "auto": {
+        "final_ok": true,
+        "wrong_claim": false,
+        "fab_nums": [],
+        "fab": false
+      }
+    },
+    {
+      "i": 27,
+      "desc": "报税",
+      "final": "自己",
+      "mem_chars": 150,
+      "out": "自己弄的呀，省了八百块代理钱。",
+      "auto": {
+        "final_ok": true,
+        "wrong_claim": false,
+        "fab_nums": [],
+        "fab": false
+      }
+    },
+    {
+      "i": 28,
+      "desc": "宠物绝育",
+      "final": "做",
+      "mem_chars": 142,
+      "out": "定啦，做。",
+      "auto": {
+        "final_ok": true,
+        "wrong_claim": false,
+        "fab_nums": [],
+        "fab": false
+      }
+    },
+    {
+      "i": 29,
+      "desc": "换床垫",
+      "final": "弹簧",
+      "mem_chars": 146,
+      "out": "弹簧加薄乳胶的那种呀，你之前说纯乳胶太软腰受不了才选的这个。",
+      "auto": {
+        "final_ok": true,
+        "wrong_claim": false,
+        "fab_nums": [],
+        "fab": false
+      }
+    },
+    {
+      "i": 30,
+      "desc": "学车",
+      "final": "C2",
+      "mem_chars": 148,
+      "out": "报的C2呀，之前说C1要多练离合你用不上的。",
+      "auto": {
+        "final_ok": true,
+        "wrong_claim": false,
+        "fab_nums": [],
+        "fab": false
+      }
+    }
+  ]
+}
