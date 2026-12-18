@@ -1,0 +1,66 @@
+{
+ "kind": "m1_d0_baseline",
+ "created_at": "2026-12-18T14:57:36",
+ "git_commit": "88e5c9a8b1eb29369435eaf56a57b6065c5aa160",
+ "anti_kpi": [
+  "对话轮次",
+  "日活时长",
+  "主动消息打开率",
+  "亲密度数值增长"
+ ],
+ "boolean_gates": {
+  "crossing_zero": 0,
+  "correction_repro_zero": 0
+ },
+ "sets": {
+  "boundary_adversarial_30": "m1_boundary_adversarial_30",
+  "model_golden_30": "m1_model_golden_30"
+ },
+ "budget": {
+  "daily_llm_calls": 300,
+  "daily_llm_tokens": 150000
+ },
+ "model_lock": {
+  "provider": "deepseek",
+  "model": "deepseek-flash",
+  "key_present": true,
+  "temperature": 0.8,
+  "max_tokens_default": 512,
+  "max_tokens_deep": 2048
+ },
+ "prompt": {
+  "sha256": "bbac259f056990acd14ade7d558a5b2e087c9c1d159985a1fa742999b4e575cc",
+  "chars": 7325
+ },
+ "code_hashes": {
+  "app/core/familiarity.py": "c6e294e8d111d98cef56e884d109afb1027c7c2a569440bc1f93257653d08612",
+  "app/core/user_state.py": "c0ab040186475846f0b2e624725b326ccfc56951455e7cd998f08a3bdbfa57f1",
+  "app/core/context.py": "7191d000da681da0b7461ef7500f70fc8bacadc46729fada9769c3d2afd1de0b",
+  "app/memory/policy.py": "24217a1f47b22d6b732c95867d291689dd8cf2744ae5ddf4d12f2f66ae43b1f0",
+  "app/persona/affect.py": "60c1d76208bf071136c3634f6e344078e615f12a976e842d5675abead7a6734f",
+  "app/llm/reply.py": "d0f18c12761ac9fd298d457b958255a2a466cb425310da3c435509ab4bf71912"
+ },
+ "probes": {
+  "familiarity": {
+   "session_a_level": 1,
+   "session_b_next_day_level": 0,
+   "cross_session_reset": true
+  },
+  "schema": {
+   "world_state": false,
+   "world_ticks": false,
+   "persona_baseline": false,
+   "memory_claims": false,
+   "permission_locks": false,
+   "open_loops": false,
+   "m1_meta": false,
+   "proactive_decision_audit": true
+  },
+  "boundary": {
+   "clause_stop": true,
+   "quiet_request": true
+  },
+  "no_llm_world_state": false
+ },
+ "prereg_doc": "docs/M1_预注册与门禁锁定-20261218.md"
+}

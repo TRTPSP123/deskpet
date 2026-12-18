@@ -246,6 +246,16 @@ async def _handle_user_message(
         speaker=speaker,
     )
 
+    # 1.5 M1：确定性 claim 抽取/纠正/边界锁（只认本人；0 LLM）
+    if origin == "self":
+        try:
+            from .memory import m1_claims as _m1c
+            from . import db as _db
+            _m1c.ingest_user_claim(_db.get_conn(), session_id,
+                                   user_msg.get("message_id") or "", content)
+        except Exception as _exc:
+            _log_exc('ws.m1_claims', _exc)
+
     # 2. 回 ack
     await _send(
         websocket,

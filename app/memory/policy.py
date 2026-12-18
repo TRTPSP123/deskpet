@@ -257,6 +257,24 @@ def build_injection(conn, *, session_id: str, query: str, message_id: str = "",
             )
     # 没有相关记忆时也返回空块，避免硬塞
     block = build_memory_data_block(injected) if injected else ""
+    # M1：进 prompt 前再过一遍许可/边界/来源过滤（锁词/作废旧值整行剔除），并追加 memory_claims 受控块
+    claims_ids: list[str] = []
+    try:
+        from . import m1_claims as _m1c
+        block = _m1c.filter_text_for_prompt(conn, block, query)
+        _cb = _m1c.filter_claims_for_prompt(conn, session_id, query, now=now)
+        if _cb.get("block"):
+            block = (block + "\n" + _cb["block"]) if block else _cb["block"]
+        claims_ids = list(_cb.get("injected_ids") or [])
+        for _d in (_cb.get("decisions") or []):
+            if _d.get("action") in ("ignore", "ask_first"):
+                filtered.append({"id": _d.get("id"), "reason": "reconsider:" + str(_d.get("reason") or "")})
+    except Exception as _exc:  # noqa: BLE001
+        try:
+            from ..core.safe import log_exc as _le
+            _le("policy.m1_reconsider", _exc)
+        except Exception:
+            pass
     ph = _sha(block) if block else ""
     audit_id = uuid.uuid4().hex
     conn.execute(
@@ -265,7 +283,7 @@ def build_injection(conn, *, session_id: str, query: str, message_id: str = "",
         "VALUES(?,?,?,?,?,?,?,?,?,?,?)",
         (
             audit_id, turn_id, session_id, message_id,
-            json.dumps([it.get("id") for it in injected], ensure_ascii=False),
+            json.dumps([it.get("id") for it in injected] + claims_ids, ensure_ascii=False),
             json.dumps({"episodes": sum(1 for x in injected if x["_type"] in ("episode", "boundary")),
                         "profiles": sum(1 for x in injected if x["_type"] == "profile"),
                         "schemas": sum(1 for x in injected if x["_type"] == "schema"),

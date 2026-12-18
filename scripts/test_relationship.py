@@ -80,6 +80,11 @@ results.append(ck("升级台词首次说=True", a1, True))
 results.append(ck("升级台词第二次=False", a2, False))
 
 print("\n=== FAMILIARITY 六档 ===")
+# M1：熟悉度改为全局关系档（不按单会话），本段用干净临时库口径重置全库消息与关系档
+with conn:
+    conn.execute("DELETE FROM messages")
+    conn.execute("DELETE FROM familiarity_log")
+    conn.execute("DELETE FROM relationship_profile")
 mk(SID2)
 # depth = turns + episodes*5；第1档门槛20
 for i in range(19): add(SID2, "user", f"话{i}", now - i * 1000)

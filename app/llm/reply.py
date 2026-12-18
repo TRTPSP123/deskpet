@@ -297,10 +297,29 @@ def generate_reply(session_id: str, content: str, extra_hint: str = "") -> dict:
             if _le:
                 _emo_out = _le
                 _intensity = max(float(_intensity or 0.0), 0.75)
+    # M1 输出后独立越界检测：锁词/作废旧值/推断当事实/愧疚话术 → 当轮替换安全兜底并留结构化审计
+    _guard = {"blocked": False, "violations": []}
+    if reply and not crisis:
+        try:
+            from ..memory import m1_claims as _m1c
+            _g = _m1c.guard_output(meta.get("_conn") or __import__("app.db", fromlist=["db"]).get_conn(),
+                                    session_id, reply, content)
+            if _g.get("blocked"):
+                reply = _g["reply"]
+            _guard = {"blocked": bool(_g.get("blocked")), "violations": _g.get("violations") or []}
+        except Exception as _exc:
+            _log_exc('reply.m1_guard', _exc)
+    _world = None
+    try:
+        from ..core import world_state as _ws
+        _world = _ws.expression_state()
+    except Exception as _exc:
+        _log_exc('reply.world_state', _exc)
     return {"reply": reply, "crisis": crisis, "source": meta.get("source", ""),
             "emotion": _emo_out, "emotion_intensity": round(_intensity, 2),
             "llm_failed": bool(meta.get("llm_failed")), "bracket": bracket,
-            "rewritten": rewritten, "deep": deep, "performance": perf_out}
+            "rewritten": rewritten, "deep": deep, "performance": perf_out,
+            "guard": _guard, "world": _world}
 
 
 _SOFT_ASKS = [

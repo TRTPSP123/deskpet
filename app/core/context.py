@@ -529,6 +529,12 @@ def build_messages(session_id: str, degraded: bool = False, meta: dict | None = 
     if alias_line:
         system += "\n" + alias_line
     system += _familiarity_line(session_id)
+    # M1 状态核（影子并行、表达层可见）：无 LLM 也能算，只注入一行状态参考，不说数值
+    try:
+        from ..core import world_state as _ws
+        system += _ws.prompt_line(db.get_conn())
+    except Exception as _exc:
+        _log_exc('ctx.world_state', _exc)
     try:
         from . import stage as _stage
         system += _stage.tone_hint(session_id)
@@ -724,10 +730,22 @@ def build_messages(session_id: str, degraded: bool = False, meta: dict | None = 
                 block = _build_memory_block(ctx, deep=is_deep_request(query), query=query) + _recall_hint(query)
         else:
             block = _build_memory_block(ctx, deep=is_deep_request(query), query=query) + _recall_hint(query)
+        # M1：旧记忆块不进 prompt 前过许可门（锁词/作废旧值剔除）
+        try:
+            from ..memory import m1_claims as _m1c
+            block = _m1c.filter_text_for_prompt(db.get_conn(), block, query)
+        except Exception as _exc:
+            _log_exc("ctx.m1_filter_block", _exc)
         if block:
             system += (
                 "\n\n以下是关于这位用户的记忆，话题相关时可自然提及、不相关就忽略：\n" + block
             )
+        # M1 open loops：到期只在被动回复里顺口提，不触发主动开口
+        try:
+            from ..memory import m1_claims as _m1c
+            system += _m1c.passive_open_loop_block(db.get_conn(), session_id)
+        except Exception as _exc:
+            _log_exc("ctx.open_loops", _exc)
         # 旧作品只剩名字、用户又明确追问剧情/内容时，补一份公开资料。
         # 只在这一个条件下联网，避免日常聊天被搜索拖慢或串味。
         try:
@@ -745,6 +763,11 @@ def build_messages(session_id: str, degraded: bool = False, meta: dict | None = 
     try:
         from ..memory import user_profile
         pf = user_profile.memory_block(query=query)
+        try:
+            from ..memory import m1_claims as _m1c
+            pf = _m1c.filter_text_for_prompt(db.get_conn(), pf, "")
+        except Exception as _exc:
+            _log_exc("ctx.m1_filter_profile", _exc)
         if pf:
             system += (
                 "\n\n【你了解的这个人】下面是你对他的**印象**（从他的话里提炼的，不是他的原话）。"

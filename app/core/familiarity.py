@@ -35,7 +35,7 @@ THRESHOLDS = [20, 80, 200, 400, 800]
 
 # 规则版本：改门槛/档位文案/幅度上限时**必须**改这个号，
 # 否则历史留痕里分不清"哪次是旧规则算的"（对应 08 章版本链那条）。
-RULES_VER = "fam-2026-11-21-1"
+RULES_VER = "fam-2026-12-18-m1"
 
 
 def _scope() -> tuple[str, str]:
@@ -48,18 +48,16 @@ def _scope() -> tuple[str, str]:
 
 
 def _depth(session_id: str) -> int:
+    """M1：熟悉度厚度按全局历史计算，不再只看当前会话。
+
+    修复前 `_depth(session_id)` 只数当前会话消息，隔天在新会话打开会把档位退回去。
+    现在由 user_state 持有全局关系档（relationship_profile），这里只读它。
+    """
+    from . import user_state
     conn = db.get_conn()
-    turns = conn.execute(
-        "SELECT COUNT(*) c FROM messages WHERE session_id=? AND role='user' AND status='normal'",
-        (session_id,),
-    ).fetchone()["c"]
-    try:
-        events = conn.execute(
-            "SELECT COUNT(*) c FROM episodes WHERE session_id=?", (session_id,)
-        ).fetchone()["c"]
-    except Exception:
-        events = 0
-    return int(turns + events * 5)
+    uid, pid = _scope()
+    prof = user_state.ensure_relationship_profile(conn, uid, pid)
+    return int(prof.get("familiarity_depth") or 0)
 
 
 def _target_level(depth: int) -> int:
@@ -71,9 +69,15 @@ def _target_level(depth: int) -> int:
 
 
 def _current(session_id: str) -> tuple[int, str]:
-    """当前档位（按「这一对」取最新一条）。没有记录就是第 0 档。"""
+    """当前档位：唯一读全局关系档 relationship_profile（user_state 持有）。"""
     conn = db.get_conn()
     uid, pid = _scope()
+    try:
+        from . import user_state
+        prof = user_state.ensure_relationship_profile(conn, uid, pid)
+        return int(prof.get("familiarity_level") or 0), str(prof.get("last_eval_day") or "")
+    except Exception:
+        pass
     row = conn.execute(
         "SELECT to_level, day FROM familiarity_log "
         "WHERE COALESCE(user_id,'')=? AND COALESCE(pet_id,'')=? "
@@ -90,32 +94,45 @@ def today() -> str:
 
 
 def evaluate(session_id: str) -> int:
-    """评估一次（一天最多一次，一次最多动一档）。返回当前档位。"""
-    conn = db.get_conn()
-    cur, last_day = _current(session_id)
-    d = _depth(session_id)
-    target = _target_level(d)
+    """评估一次（一天最多一次，一次最多动一档）。返回当前档位。
 
+    M1：厚度永远读全局历史；档位与厚度存 user_state.relationship_profile（唯一归属），
+    不再因换会话/隔天重开而退回旧档。
+    """
+    from . import user_state
+    conn = db.get_conn()
+    uid, pid = _scope()
+    cur, last_day = _current(session_id)
+    prof = user_state.ensure_relationship_profile(conn, uid, pid, seed_level=cur, seed_day=last_day)
+    global_depth = user_state.global_dimensional_depth(conn)
+    # 厚度变化先写回全局关系档（即使今天已评过，也让快照读到最新厚度）
+    if int(prof.get("familiarity_depth") or 0) != global_depth:
+        user_state.save_relationship_profile(
+            conn, uid, pid, int(prof.get("familiarity_level") or cur), global_depth,
+            str(prof.get("last_eval_day") or last_day))
+        prof = user_state.get_relationship_profile(conn, uid, pid) or prof
+    cur = int(prof.get("familiarity_level") or cur)
+    last_day = str(prof.get("last_eval_day") or last_day)
     if last_day == today():
         return cur                      # 今天已经评过，不再动
+    target = _target_level(global_depth)
     if target == cur:
+        # 档位未变不写 last_eval_day：同一天稍后厚度过线仍可正常升一档
+        user_state.save_relationship_profile(conn, uid, pid, cur, global_depth, last_day)
         return cur
-
     # 幅度上限：一次只走一档
     nxt = cur + 1 if target > cur else cur - 1
     nxt = max(0, min(len(LEVELS) - 1, nxt))
-
-    uid, pid = _scope()
     with db._lock:
         conn.execute(
             "INSERT INTO familiarity_log(id, session_id, day, from_level, to_level, depth, reason, created_at,"
             " user_id, pet_id) VALUES(?,?,?,?,?,?,?,?,?,?)",
-            (uuid.uuid4().hex, session_id,
-             today(), cur, nxt, d,
+            (uuid.uuid4().hex, session_id, today(), cur, nxt, global_depth,
              ("厚度到门槛，升一档" if nxt > cur else "厚度回落，退一档") + f" [{RULES_VER}]",
              int(time.time() * 1000), uid, pid),
         )
         conn.commit()
+    user_state.save_relationship_profile(conn, uid, pid, nxt, global_depth, today())
     return nxt
 
 

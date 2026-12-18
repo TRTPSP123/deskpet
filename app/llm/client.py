@@ -132,6 +132,12 @@ def chat(messages: list[dict], max_tokens: int = 512) -> str:
         return out
     except Exception as e:  # 调用失败不丢消息，降级 mock 并注明
         mark_down(f"{type(e).__name__}: {str(e)[:100]}")
+        try:
+            from ..core.m1 import BudgetExceeded as _BE
+            if isinstance(e, _BE):
+                return _mock_reply(messages, note="（今天模型调用预算到上限了，先用本地兜底）")
+        except Exception:
+            pass
         return _mock_reply(messages, note=f"（大模型调用失败：{type(e).__name__}）")
 
 
@@ -147,6 +153,9 @@ def audit_chat(messages: list[dict], max_tokens: int = 64) -> str:
     key = str(cur.get("api_key") or "")
     if not base or not key:
         raise RuntimeError("没配 base_url 或 api_key")
+    # M1 每日预算硬上限：审核/抽取调用也计数，超限抛 BudgetExceeded 由上层降级
+    from ..core.m1 import consume_llm_call as _budget_call
+    _budget_call(1, 0)
     # 豆包思考模型的 reasoning 也算 completion token，max_tokens 太小时
     # 会被思考占满、正文为空——所以给足 64，支持关闭思考的就直接关。
     payload = chat_payload(cur, messages, max_tokens=max(int(max_tokens or 64), 16), temperature=0)
@@ -163,7 +172,12 @@ def audit_chat(messages: list[dict], max_tokens: int = 64) -> str:
     try:
         from ..core import billing
 
-        billing.record(cur["model"], data.get("usage") or {})
+        usage = data.get("usage") or {}
+        billing.record(cur["model"], usage)
+        _tok = int(usage.get("total_tokens") or
+                   (int(usage.get("prompt_tokens") or 0) + int(usage.get("completion_tokens") or 0)))
+        if _tok:
+            _budget_call(0, _tok)
     except Exception as _exc:  # 留痕，不再静默
         _log_exc('client.py.L124', _exc)
     return (data["choices"][0]["message"]["content"] or "").strip()
@@ -316,6 +330,9 @@ def _openai_chat(messages: list[dict], max_tokens: int = 512) -> str:
         """发一次请求、记一次账。失败抛异常，由调用方决定要不要兜底。"""
         _t0 = time.monotonic()
         try:
+            # M1 预算预检：调用前先占 1 次额度，超限直接阻断，不发请求
+            from ..core.m1 import consume_llm_call as _budget_call
+            _budget_call(1, 0)
             resp = httpx.post(url, json=payload, headers=headers,
                               timeout=timeout or config.llm_timeout)
             resp.raise_for_status()
@@ -332,7 +349,12 @@ def _openai_chat(messages: list[dict], max_tokens: int = 512) -> str:
         try:
             from ..core import billing
 
-            billing.record(cur["model"], data.get("usage") or {})
+            usage = data.get("usage") or {}
+            billing.record(cur["model"], usage)
+            _tok = int(usage.get("total_tokens") or
+                       (int(usage.get("prompt_tokens") or 0) + int(usage.get("completion_tokens") or 0)))
+            if _tok:
+                _budget_call(0, _tok)
         except Exception as _exc:  # 留痕，不再静默
             _log_exc('client.py.L254', _exc)
         return data, int((time.monotonic() - _t0) * 1000), resp

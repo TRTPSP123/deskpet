@@ -13,6 +13,8 @@ import json
 import time
 from datetime import datetime
 
+from .. import db as _dbmod
+
 _TONE_MAP = {
     "joy": "happy", "excited": "happy", "warm": "happy", "happy": "happy",
     "low": "low", "hurt": "low", "sad": "low",
@@ -158,6 +160,15 @@ def _relationship_warmth(conn, session_id: str, now: int) -> dict:
     except Exception:
         pass
     try:
+        # M1：全局关系档是唯一归属，先读它（跨会话不再回落）
+        prof = get_relationship_profile(conn)
+        if prof:
+            lvl = max(0.0, min(1.0, float(prof.get("familiarity_level") or 0) / 5.0))
+            return _dim(round(lvl, 3), 0.55, ["relationship_profile:global"], now,
+                        source="relationship_profile")
+    except Exception:
+        pass
+    try:
         row = conn.execute(
             "SELECT id, to_level, day FROM familiarity_log ORDER BY created_at DESC LIMIT 1"
         ).fetchone()
@@ -298,6 +309,104 @@ def prompt_block(snapshot: dict) -> str:
     if bl:
         lines.append("【边界】" + "；".join(bl) + "。")
     return "\n".join(lines)
+
+
+def global_dimensional_depth(conn=None) -> int:
+    """全局共享历史厚度：所有会话的本人正常消息 + 共同事件×5（M1 跨会话修复）。
+
+    换宠物由调用方用 (user_id, pet_id) 做关系档隔离；桌宠本体只有一份全局聊天库。
+    """
+    if conn is None:
+        from .. import db
+        conn = db.get_conn()
+    try:
+        turns = conn.execute(
+            "SELECT COUNT(*) c FROM messages WHERE role='user' AND status='normal'"
+        ).fetchone()["c"]
+    except Exception:
+        turns = 0
+    try:
+        events = conn.execute("SELECT COUNT(*) c FROM episodes").fetchone()["c"]
+    except Exception:
+        events = 0
+    return int(turns + events * 5)
+
+
+def get_relationship_profile(conn=None, uid: str | None = None, pid: str | None = None) -> dict | None:
+    if conn is None:
+        from .. import db
+        conn = db.get_conn()
+    if uid is None or pid is None:
+        try:
+            from . import identity
+            uid, pid = identity.current()
+        except Exception:
+            uid, pid = "", ""
+    try:
+        row = conn.execute(
+            "SELECT * FROM relationship_profile WHERE user_id=? AND pet_id=?",
+            (uid or "", pid or ""),
+        ).fetchone()
+    except Exception:
+        row = None
+    return dict(row) if row else None
+
+
+def ensure_relationship_profile(conn=None, uid: str | None = None, pid: str | None = None,
+                               seed_level: int = 0, seed_day: str = "") -> dict:
+    """唯一归属：全局关系档由 user_state 持有；familiarity 只读它。老库从 familiarity_log 迁移一次。"""
+    if conn is None:
+        conn = _dbmod.get_conn()
+    if uid is None or pid is None:
+        try:
+            from . import identity
+            uid, pid = identity.current()
+        except Exception:
+            uid, pid = "", ""
+    prof = get_relationship_profile(conn, uid, pid)
+    if prof:
+        return prof
+    # 老数据迁移：优先沿用 familiarity_log 最新档级，厚度按全局历史重算并落盘
+    lv, day = int(seed_level or 0), seed_day or ""
+    if not lv:
+        try:
+            row = conn.execute(
+                "SELECT to_level, day FROM familiarity_log "
+                "WHERE COALESCE(user_id,'')=? AND COALESCE(pet_id,'')=? "
+                "ORDER BY created_at DESC LIMIT 1", (uid or "", pid or ""),
+            ).fetchone()
+            if row:
+                lv, day = int(row["to_level"] or 0), str(row["day"] or "")
+        except Exception:
+            pass
+    depth = global_dimensional_depth(conn)
+    now = _now_ms()
+    with _dbmod._lock:
+        conn.execute(
+            "INSERT OR IGNORE INTO relationship_profile(user_id, pet_id, familiarity_level, "
+            "familiarity_depth, last_eval_day, updated_at, source) VALUES(?,?,?,?,?,?,?)",
+            (uid or "", pid or "", max(0, min(5, lv)), depth, day, now, "global_messages_v1"),
+        )
+        conn.commit()
+    return get_relationship_profile(conn, uid, pid) or {
+        "user_id": uid or "", "pet_id": pid or "", "familiarity_level": lv,
+        "familiarity_depth": depth, "last_eval_day": day, "updated_at": now,
+    }
+
+
+def save_relationship_profile(conn, uid: str, pid: str, level: int, depth: int,
+                              day: str) -> None:
+    now = _now_ms()
+    with _dbmod._lock:
+        conn.execute(
+            "INSERT INTO relationship_profile(user_id, pet_id, familiarity_level, familiarity_depth, "
+            "last_eval_day, updated_at, source) VALUES(?,?,?,?,?,?,?) "
+            "ON CONFLICT(user_id, pet_id) DO UPDATE SET familiarity_level=excluded.familiarity_level, "
+            "familiarity_depth=excluded.familiarity_depth, last_eval_day=excluded.last_eval_day, "
+            "updated_at=excluded.updated_at",
+            (uid or "", pid or "", int(level), int(depth), day or "", now, "global_messages_v1"),
+        )
+        conn.commit()
 
 
 def compact(snapshot: dict) -> dict:

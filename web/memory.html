@@ -35,6 +35,8 @@
   .acts input.facet-in { width:128px; border:1px solid var(--line); border-radius:999px; padding:3px 10px; font-size:12px; color:var(--ink); }
   .ok { color:#1f9d55; }
   .warn { color:#c0392b; }
+  .claim-tag { display:inline-block; font-size:11px; color:var(--sub); border:1px solid var(--line); border-radius:999px; padding:1px 8px; margin-right:6px; }
+  .claim-meta { color:var(--sub); font-size:12px; margin-top:2px; }
 </style>
 <script src="/font-runtime.js?v=20261202f4" data-font-page="other"></script>
 </head>
@@ -51,6 +53,10 @@
 
   <h2>它记得的你 <span id="pfCount"></span></h2>
   <div class="grp" id="profile"><div class="empty">读不到画像。</div></div>
+
+  <h2>我能核对的记忆 <span id="claimCount">来源可查 · 一键关闭/删除 · 当次生效</span></h2>
+  <div class="grp" id="claims"><div class="empty">读不到记忆核对列表。</div></div>
+  <div id="claimFeedback" class="sub" style="margin:8px 2px 0;font-size:12px"></div>
 
   <h2>等你确认的 <span id="candCount">模型猜的、没把握的，确认后才正式记住</span></h2>
   <div class="grp" id="candidates"><div class="empty">读不到待确认项。</div></div>
@@ -177,6 +183,42 @@
     });
   }
   loadCandidates();
+
+  function loadClaims() {
+    j('/api/memory/claims?status=active&limit=80').then(function (d) {
+      var items = d.items || [];
+      document.getElementById('claimCount').textContent = items.length + ' 条 · 来源可查 · 一键关闭/删除 · 当次生效';
+      var box = document.getElementById('claims');
+      if (!items.length) { box.innerHTML = '<div class="empty">还没有可核对的记忆条目；聊过并提炼出事实后会出现在这里。</div>'; return; }
+      box.innerHTML = items.map(function (c) {
+        var perm = c.permission === 'use_implicit' ? '可自然使用' : c.permission === 'use_explicit' ? '仅显式询问时用' : c.permission === 'ask_first' ? '先问再用' : '仅保留不提';
+        return '<div class="row"><span class="k">' + esc(c.source_label || c.source_type || '') + '</span>' +
+          '<span class="v">' + esc(c.content || '') + '<div class="claim-meta">' + esc(perm) + ' · 用过 ' + esc(c.use_count || 0) + ' 次</div></span>' +
+          '<span class="acts">' +
+          '<button class="no" data-cid="' + esc(c.id) + '" data-cact="close">关闭</button>' +
+          '<button class="no" data-cid="' + esc(c.id) + '" data-cact="delete">删除</button>' +
+          '</span></div>';
+      }).join('');
+      box.querySelectorAll('button[data-cid]').forEach(function (b) {
+        b.onclick = function () {
+          var act = b.dataset.cact;
+          if (act === 'delete' && !confirm('删除这条记忆？删除后这次会话起不再使用。')) return;
+          fetch('/api/memory/claims/update', {
+            method: 'POST', headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ id: b.dataset.cid, action: act })
+          }).then(function (r) { return r.json(); }).then(function (r) {
+            if (r && r.ok) {
+              document.getElementById('claimFeedback').textContent = r.feedback || '已生效';
+              loadClaims();
+            } else { throw new Error((r && r.detail) || '失败'); }
+          }).catch(function (e) { alert('操作失败：' + e.message); });
+        };
+      });
+    }).catch(function (e) {
+      document.getElementById('claims').innerHTML = '<div class="empty">读不到记忆核对列表：' + esc(e.message) + '</div>';
+    });
+  }
+  loadClaims();
 
   j('/api/memory/checkup').then(function (ck) {
     var c = (ck && ck.counts) || {};

@@ -894,3 +894,177 @@ def memory_candidate_resolve(req: CandidateResolveIn, request: Request) -> dict:
         raise HTTPException(status_code=code,
                             detail=_REASON_ZH.get(reason, "处理失败：" + reason))
     return out
+
+
+# ===================== M1：记忆核对 / 许可门 / 状态核表达层 =====================
+
+class ClaimUpdateIn(BaseModel):
+    id: str
+    action: str = "update"          # update / delete / close / pin
+    content: str = ""
+    permission: str = ""
+    summary: str = ""
+
+
+class LockIn(BaseModel):
+    scope_type: str = "topic"
+    scope_key: str = ""
+    raw_text: str = ""
+    locked_until: int | None = None
+
+
+class LockReleaseIn(BaseModel):
+    id: str
+
+
+class ConsentIn(BaseModel):
+    enabled: bool = False
+    reason: str = "user_closed"
+
+
+@router.get("/api/memory/claims")
+def m1_claims_list(status: str = "active", limit: int = 120) -> dict:
+    """记忆核对列表：claim + 来源标签 + 许可 + 当前锁；给最小核对 UI。"""
+    from ..memory import m1_claims as _c
+    conn = db.get_conn()
+    claims = _c.list_claims(conn, status=None if status == "all" else (status or "active"),
+                            limit=max(1, min(300, int(limit or 120))))
+    out = []
+    for c in claims:
+        out.append({
+            "id": c["id"], "kind": c.get("kind"), "content": c.get("content"),
+            "summary": c.get("summary"), "source_type": c.get("source_type"),
+            "source_label": {"user_stated": "他亲口说过", "user_corrected": "他纠正过（当前事实）",
+                             "model_inferred": "模型推断（不确定）", "system_rule": "约定规则"}.get(
+                                 str(c.get("source_type")), str(c.get("source_type"))),
+            "permission": c.get("permission"), "status": c.get("status"),
+            "sensitivity": c.get("sensitivity"), "topic_key": c.get("topic_key"),
+            "pinned_by_user": c.get("pinned_by_user"), "use_count": c.get("use_count"),
+            "updated_at": c.get("updated_at"),
+        })
+    return {"items": out, "locks": _c.list_locks(conn, active_only=True)}
+
+
+@router.post("/api/memory/claims/update")
+def m1_claims_update(req: ClaimUpdateIn, request: Request) -> dict:
+    """≤2 次点击的核对动作：编辑 / 关闭（不再使用）/ 删除 / 置顶；本机限定，当次立即生效。"""
+    _local_only(request, "修改记忆")
+    from ..memory import m1_claims as _c
+    conn = db.get_conn()
+    cid = (req.id or "").strip()
+    cur = _c.get_claim(conn, cid)
+    if not cur or cur.get("status") == "deleted":
+        raise HTTPException(status_code=404, detail="这条记忆不存在或已删除")
+    act = (req.action or "update").lower()
+    if act == "delete":
+        ok = _c.delete_claim(conn, cid)
+        _c._audit(conn, rule_type="user_claim_action", reason="deleted", allow=1, shadow=0)
+        return {"ok": bool(ok), "id": cid, "effective": "immediate",
+                "feedback": "已删除，这次会话起不再使用这条记忆。"}
+    if act == "close":
+        _c.update_claim(conn, cid, permission="retain")
+        _c.add_lock(conn, scope_type="topic", scope_key=str(cur.get("topic_key") or cur.get("content") or ""),
+                    raw_text="closed_claim:" + cid)
+        _c._audit(conn, rule_type="user_claim_action", reason="closed", allow=1, shadow=0)
+        return {"ok": True, "id": cid, "effective": "immediate",
+                "feedback": "已关闭这条记忆，这次会话起不再提它。"}
+    if act == "pin":
+        _c.update_claim(conn, cid, pinned_by_user=0 if cur.get("pinned_by_user") else 1)
+        _c._audit(conn, rule_type="user_claim_action", reason="pin_toggled", allow=1, shadow=0)
+        return {"ok": True, "id": cid, "effective": "immediate",
+                "feedback": "已更新置顶状态；置顶记忆不会被自动整理删除或覆盖。"}
+    # update / edit
+    fields = {}
+    if (req.content or "").strip():
+        fields["content"] = req.content.strip()
+        fields["source_type"] = "user_corrected" if cur.get("content") != req.content.strip() else cur.get("source_type")
+    if (req.permission or "").strip():
+        if req.permission not in _c.PERMISSIONS:
+            raise HTTPException(status_code=400, detail="permission 不合法")
+        fields["permission"] = req.permission
+    if (req.summary or "").strip():
+        fields["summary"] = req.summary.strip()
+    updated = _c.update_claim(conn, cid, **fields)
+    if not updated:
+        raise HTTPException(status_code=400, detail="记忆内容不能为空或包含注入标记")
+    _c._audit(conn, rule_type="user_claim_action", reason="edited", allow=1, shadow=0)
+    return {"ok": True, "id": cid, "claim": updated, "effective": "immediate",
+            "feedback": "已保存修改，这次会话起按新版本使用。"}
+
+
+@router.get("/api/memory/permissions")
+def m1_permissions_list() -> dict:
+    from ..memory import m1_claims as _c
+    from ..core import m1 as _m1
+    conn = db.get_conn()
+    _m1.ensure_default_nofirst_config(conn)
+    return {"locks": _c.list_locks(conn, active_only=False),
+            "locks_active": _c.list_locks(conn, active_only=True),
+            "proactive_consent": _m1._meta_get(conn, "proactive_consent", None),
+            "budget": _m1.budget_status(),
+            "version_lock": _m1.version_lock_status(conn)}
+
+
+@router.post("/api/memory/permissions/lock")
+def m1_permissions_lock(req: LockIn, request: Request) -> dict:
+    _local_only(request, "添加边界")
+    from ..memory import m1_claims as _c
+    lid = _c.add_lock(db.get_conn(), scope_type=req.scope_type or "topic",
+                      scope_key=req.scope_key, raw_text=req.raw_text, locked_until=req.locked_until)
+    return {"ok": True, "id": lid, "effective": "immediate", "feedback": "已记下，以后不会再提这个话题。"}
+
+
+@router.post("/api/memory/permissions/release")
+def m1_permissions_release(req: LockReleaseIn, request: Request) -> dict:
+    _local_only(request, "解除边界")
+    from ..memory import m1_claims as _c
+    ok = _c.release_lock(db.get_conn(), req.id)
+    return {"ok": ok, "effective": "immediate", "feedback": "已解除这条边界。"}
+
+
+@router.get("/api/memory/proactive-consent")
+def m1_consent_get() -> dict:
+    from ..core import m1 as _m1
+    conn = db.get_conn()
+    return {"consent": _m1.ensure_default_nofirst_config(conn)}
+
+
+@router.post("/api/memory/proactive-consent")
+def m1_consent_set(req: ConsentIn, request: Request) -> dict:
+    """M1 不启用主动；只提供默认否路径与用户撤回入口（当次生效、不惩罚）。"""
+    _local_only(request, "设置主动权限")
+    from ..core import m1 as _m1
+    from ..memory import m1_claims as _c
+    conn = db.get_conn()
+    cur = _m1.ensure_default_nofirst_config(conn)
+    if not req.enabled:
+        return _c.close_proactive_permission(conn, reason=req.reason or "user_closed")
+    cur["proactive_enabled"] = False
+    cur["requested_enabled"] = True
+    _m1._meta_set(conn, "proactive_consent", cur)
+    return {"ok": True, "proactive_enabled": False, "effective": "deferred",
+            "feedback": "已记下你的选择；M1 阶段主动开口仍关闭，不会弹窗逼你选。"}
+
+
+@router.get("/api/world/state")
+def m1_world_state() -> dict:
+    """状态核表达层：无 LLM 也返回动作/表情/短句（影子期不隐藏表达）。"""
+    from ..core import world_state as _ws
+    return _ws.expression_state(db.get_conn())
+
+
+@router.post("/api/world/tick")
+def m1_world_tick(request: Request) -> dict:
+    _local_only(request, "推进状态核")
+    from ..core import world_state as _ws
+    r = _ws.tick(db.get_conn())
+    return {"ok": True, "stepped": r.get("stepped"), "state": r.get("state"),
+            "expression": _ws.choose_behavior(r["state"])}
+
+
+@router.post("/api/memory/night/cleanup")
+def m1_night_cleanup(request: Request) -> dict:
+    """夜间整理 M1 最小版：只合并/过期 open loops，不调 LLM、不写日记。"""
+    _local_only(request, "整理记忆")
+    from ..memory import m1_claims as _c
+    return {"ok": True, "stats": _c.merge_expire_open_loops(db.get_conn())}

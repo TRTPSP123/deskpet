@@ -412,6 +412,15 @@ def apply_affect(user_key: str, affect: dict, *, session_id: str = "", message_i
         )
         _write_fsm(conn, user_key, new_fsm)
         _log_transition(conn, user_key, session_id, fsm_tr, affect, eid, now)
+        # M1：affect 只写 delta 到状态核（world_state 唯一真源，挂 cause_event_id）
+        try:
+            from ..core import world_state as _ws
+            _ws.apply_delta(conn, {
+                "valence": round(new_vals["valence"] - vals["valence"], 4),
+                "arousal": round(new_vals["arousal"] - vals["arousal"], 4),
+            }, cause_event_id=eid, cause_type="affect_event", at_ms=now)
+        except Exception as _exc:
+            _log_exc('affect.world_delta', _exc)
 
         # 关系台账：只按小步增量夹紧，永不展示数值
         rd = affect.get("relationship_delta") or {}

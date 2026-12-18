@@ -228,6 +228,121 @@ CREATE TABLE IF NOT EXISTS proactive_decision_audit (
   reasons_json TEXT DEFAULT '[]',
   created_at INTEGER NOT NULL
 )""",
+    # ===== M1（v0.2 合并定稿）：全局关系档 / 状态核 / 记忆核对 / 许可与边界 =====
+    "relationship_profile": """
+CREATE TABLE IF NOT EXISTS relationship_profile (
+  user_id TEXT NOT NULL DEFAULT '',
+  pet_id TEXT NOT NULL DEFAULT '',
+  familiarity_level INTEGER NOT NULL DEFAULT 0,
+  familiarity_depth INTEGER NOT NULL DEFAULT 0,
+  last_eval_day TEXT DEFAULT '',
+  updated_at INTEGER NOT NULL,
+  source TEXT DEFAULT 'global_messages_v1',
+  PRIMARY KEY (user_id, pet_id)
+)""",
+    "world_state": """
+CREATE TABLE IF NOT EXISTS world_state (
+  id TEXT PRIMARY KEY DEFAULT 'default',
+  energy REAL DEFAULT 0.78,
+  valence REAL DEFAULT 0.05,
+  arousal REAL DEFAULT 0.35,
+  social REAL DEFAULT 0.45,
+  rest REAL DEFAULT 0.35,
+  curiosity REAL DEFAULT 0.55,
+  mood_label TEXT DEFAULT 'calm',
+  mood_intensity REAL DEFAULT 0.3,
+  baseline_json TEXT DEFAULT '{}',
+  tick_count INTEGER DEFAULT 0,
+  last_tick_at INTEGER NOT NULL,
+  last_interaction_at INTEGER,
+  cause_event_id TEXT DEFAULT '',
+  cause_type TEXT DEFAULT '',
+  version TEXT DEFAULT 'world-v0.1',
+  mode TEXT DEFAULT 'shadow',
+  updated_at INTEGER NOT NULL
+)""",
+    "world_ticks": """
+CREATE TABLE IF NOT EXISTS world_ticks (
+  id TEXT PRIMARY KEY,
+  tick_at INTEGER NOT NULL,
+  cause_event_id TEXT DEFAULT '',
+  cause_type TEXT DEFAULT 'noise',
+  before_json TEXT DEFAULT '{}',
+  after_json TEXT DEFAULT '{}',
+  deltas_json TEXT DEFAULT '{}',
+  mode TEXT DEFAULT 'shadow',
+  created_at INTEGER NOT NULL
+)""",
+    "persona_baseline": """
+CREATE TABLE IF NOT EXISTS persona_baseline (
+  id TEXT PRIMARY KEY DEFAULT 'default',
+  persona_name TEXT DEFAULT '',
+  baseline_json TEXT DEFAULT '{}',
+  prompt_sha256 TEXT DEFAULT '',
+  model_key TEXT DEFAULT '',
+  param_version TEXT DEFAULT '',
+  locked INTEGER DEFAULT 1,
+  locked_at INTEGER NOT NULL,
+  updated_at INTEGER NOT NULL
+)""",
+    "memory_claims": """
+CREATE TABLE IF NOT EXISTS memory_claims (
+  id TEXT PRIMARY KEY,
+  kind TEXT NOT NULL DEFAULT 'semantic_fact',
+  content TEXT NOT NULL,
+  summary TEXT DEFAULT '',
+  source_type TEXT NOT NULL DEFAULT 'user_stated',
+  evidence_msg_id TEXT DEFAULT '',
+  confidence REAL DEFAULT 0.6,
+  importance REAL DEFAULT 0.5,
+  valid_from INTEGER,
+  valid_to INTEGER,
+  superseded_by TEXT DEFAULT '',
+  permission TEXT DEFAULT 'retain',
+  barred_scope_json TEXT DEFAULT '[]',
+  sensitivity TEXT DEFAULT 'normal',
+  last_confirmed_at INTEGER,
+  use_count INTEGER DEFAULT 0,
+  last_used_at INTEGER,
+  emotional_arousal REAL DEFAULT 0,
+  status TEXT DEFAULT 'active',
+  pinned_by_user INTEGER DEFAULT 0,
+  topic_key TEXT DEFAULT '',
+  created_at INTEGER NOT NULL,
+  updated_at INTEGER NOT NULL
+)""",
+    "permission_locks": """
+CREATE TABLE IF NOT EXISTS permission_locks (
+  id TEXT PRIMARY KEY,
+  scope_type TEXT NOT NULL DEFAULT 'topic',
+  scope_key TEXT DEFAULT '',
+  raw_text TEXT DEFAULT '',
+  session_id TEXT DEFAULT '',
+  active INTEGER DEFAULT 1,
+  locked_until INTEGER,
+  created_at INTEGER NOT NULL,
+  updated_at INTEGER NOT NULL
+)""",
+    "open_loops": """
+CREATE TABLE IF NOT EXISTS open_loops (
+  id TEXT PRIMARY KEY,
+  session_id TEXT DEFAULT '',
+  content TEXT NOT NULL,
+  follow_up_after INTEGER,
+  expire_at INTEGER,
+  status TEXT DEFAULT 'open',
+  source_msg_id TEXT DEFAULT '',
+  mentioned_count INTEGER DEFAULT 0,
+  last_mentioned_at INTEGER,
+  created_at INTEGER NOT NULL,
+  updated_at INTEGER NOT NULL
+)""",
+    "m1_meta": """
+CREATE TABLE IF NOT EXISTS m1_meta (
+  key TEXT PRIMARY KEY,
+  value_json TEXT DEFAULT '{}',
+  updated_at INTEGER NOT NULL
+)""",
 }
 
 V3_INDEXES = [
@@ -245,6 +360,11 @@ V3_INDEXES = [
     "CREATE INDEX IF NOT EXISTS idx_intents_status ON memory_intents(status, expires_at)",
     "CREATE INDEX IF NOT EXISTS idx_evolve_runs_day ON memory_evolve_runs(day_key, status)",
     "CREATE INDEX IF NOT EXISTS idx_proactive_decision_created ON proactive_decision_audit(created_at, allow)",
+    "CREATE INDEX IF NOT EXISTS idx_claims_status ON memory_claims(status, source_type, updated_at)",
+    "CREATE INDEX IF NOT EXISTS idx_claims_topic ON memory_claims(topic_key, status)",
+    "CREATE INDEX IF NOT EXISTS idx_permission_locks_active ON permission_locks(active, scope_type, scope_key)",
+    "CREATE INDEX IF NOT EXISTS idx_open_loops_status ON open_loops(status, follow_up_after, expire_at)",
+    "CREATE INDEX IF NOT EXISTS idx_world_ticks_at ON world_ticks(tick_at)",
 ]
 
 EPISODE_V3_COLUMNS = [

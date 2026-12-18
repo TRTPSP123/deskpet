@@ -255,6 +255,15 @@ async def lifespan(app: FastAPI):
         from .core.safe import log_exc as _log_exc
 
         _log_exc("selfcheck.run", _exc)
+    # M1：D0 版本锁（人格基线 G / prompt / 模型 / 参数；已锁只校验不覆盖）+ 默认否配置路径
+    try:
+        from .core import m1 as _m1
+        from . import db as _db
+        _m1.lock_versions(_db.get_conn())
+        _m1.ensure_default_nofirst_config(_db.get_conn())
+    except Exception as _exc:
+        from .core.safe import log_exc as _log_exc
+        _log_exc("m1.lock_versions", _exc)
     # 启动快照（防更新丢数据，对应文档 13.2）
     from .core import backup
 
@@ -286,6 +295,9 @@ async def lifespan(app: FastAPI):
     from .tasks import retry_queue
 
     proactive.start_scheduler()
+    # M1 状态核后台 tick（3 分钟一次，0 LLM；启动补算上限在 world_state 内）
+    from .tasks import world_tick as _world_tick
+    _world_tick.start_scheduler()
     retry_queue.start_worker()
     # 小桌的朋友圈：早中晚随机发真实动态
     from .tasks import moment_scheduler

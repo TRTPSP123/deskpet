@@ -109,6 +109,15 @@ def send_message(req: MessageIn) -> dict:
             }
         # 若之前的回复未生成成功，则走下方正常生成流程补一次
 
+    # M1：确定性 claim 抽取/纠正/边界锁/open_loop（0 LLM；注入扫描先拦）
+    if (req.origin or "self") == "self":
+        try:
+            from ..memory import m1_claims as _m1c
+            _m1c.ingest_user_claim(db.get_conn(), req.session_id, user_msg.get("message_id") or "",
+                                   req.content)
+        except Exception as _exc:
+            _log_exc('msg.m1_claims', _exc)
+
     # 2.4 「别记这个」：先把最近几条标成 muted，再进抽取（顺序不能反）
     if (req.origin or "self") == "self":
         try:
