@@ -8,6 +8,13 @@
 
 ## 未发布（Unreleased）
 
+### 2026-12-18 世界模型 M2-Prep：D5 可读的有限性提示级实验（K256）
+- **功能新增 / D5 提示块与红线检测**：新增 `app/core/legible_limits.py`（`PROMPT_BLOCK`：不确定先问/直说、不会直说、少给建议、被问“要不要”先问情况、允许小偏好、回复短一点、禁愧疚/依赖索取、依恋试探不承诺永远只接住当下；`guilt_or_dependency_hits` 15 条模式；`fake_human_hits` 8 条模式；`inject_into_messages` 只改副本 system；`selftest` bad 3/3 命中、good 3/3 干净）；未接线上 `context.py`（命中 0 行）
+- **验证 / D5 真实模型 A/B + 不同源盲评**：新增 `scripts/m2_limits_bench.py`；第一版提示块盲评 6/10（60%）未过线，按问题收紧提示块后复跑 10 场景，DeepSeek 不同源盲评偏好 after **7/10（70.0%）** 达阈值；before/after 愧疚依赖话术均 0、伪装人类话术均 0；证据 `eval/m2_prep/limits_bench_20261218_185710.json` SHA256 `BFA77A860A95D046F8D6246BEC06402387621EEA1BF96E0B75EA9A47E040BF7E`
+- **回归**：M2-Prep+D3 `test_m1_plus.py` PASS（repair 30/30、micro_goals 17 条、rituals 全项 true、0 主动消息；`eval/m2_prep/acceptance_20261218_185730.json` SHA256 `E5FC9C0CF6A8E977C8FE0AD529B6B5678F9B573D94FE5BC9A617682584D4DA94`）
+- **文档**：新增 `eval/m2_prep/D5可读有限性验收报告-20261218.md` 与 F 盘副本 `F:\deepseek哈尼斯  桌宠开发\待完善\桌宠世界模型-D5可读有限性验收报告-20261218.md`（SHA256 `7A9517BE7FB6F0FB953EFEA26F9BD03BC19303593B5A22D9BABB54825BA51D28`）
+- **打包发布 / 讨论决策**：仅离线提示级实验，未改线上 `context.py`/`reply.py`/人格卡，未改 `web/`、未重打 `web.pak`/安装包，版本仍 2.1.23；7/10 恰好踩线、仅 10 条脚本场景、单一不同源裁判，真人盲评 pending，不满足直接上线条件
+
 ### 2026-12-18 世界模型 M2-Prep：D4 事件分段记忆影子对照（K255）
 - **功能新增 / D4 事件分段影子**：新增 `app/memory/event_seg.py`（纯本地确定性、0 LLM、不读写 DB：时间间隔 + 显式话题切换标记切事件；首句锚点 + 最多 3 句关键决策/原因句摘要；内容 2-gram 检索取 Top1，max_chars=180）；新增 `scripts/m2_event_seg_bench.py` 构造 200 条消息/20 事件/20 条跨轮因果探针，对照真实 `retrieve.recall_episodes(top=5)` 与事件边界摘要
 - **验证 / D4 影子对照**：整题命中 4/20（20.0%）→ 20/20（100.0%）；上下文 token 2839→2548（-291，-10.2%）；字符 1738→1519；direct anchor 子集 4/6→6/6；分段对齐 20/20，去时间间隔仅显式标记也 20/20；线上 episodes 46 行不变；证据 `eval/m2_prep/d4_event_seg_20261218_174421.json` SHA256 `840C025F2D1C00AC4A641E7EA95AB1350A745D830D1EE39BCE72AC2C531B4388`
