@@ -1,0 +1,70 @@
+{
+  "checks": {
+    "on_injected": {
+      "ok": true,
+      "block_chars": 132,
+      "has_header": true,
+      "has_hangzhou": true
+    },
+    "old_block_kept": {
+      "ok": true,
+      "has_latte": true
+    },
+    "cap": {
+      "ok": true,
+      "body_chars": 66,
+      "max": 220
+    },
+    "gate_daily_absent": {
+      "ok": true,
+      "daily_n": 25,
+      "leaked": []
+    },
+    "gate_probes_all": {
+      "ok": true,
+      "probes": 45,
+      "missed": []
+    },
+    "off_absent": {
+      "ok": true,
+      "still_has_header": false
+    },
+    "fusion_not_replacement": {
+      "ok": true,
+      "rest_len": 8159,
+      "off_len": 8159,
+      "len_delta": 134,
+      "old_block_in_both": true,
+      "removed_exactly_one_block": true
+    },
+    "degraded_absent": {
+      "ok": true
+    },
+    "lock_filtered": {
+      "ok": true,
+      "hangzhou_in_system": false,
+      "header_alive": true,
+      "raw_block_still_has_hangzhou": true,
+      "block_after_lock": "【按事情记的旧事（你自己记着的）】\n- 我想换个工作，纠结要不要去杭州；主要是工资差挺多，能多三成；那我还是先不动了，等明年再看\n- 对了，我妈最近身体不太好；"
+    },
+    "lock_released": {
+      "ok": true
+    },
+    "error_safe": {
+      "ok": true
+    },
+    "truthy_parse": {
+      "ok": true
+    },
+    "shadow_switch_off": {
+      "ok": true
+    }
+  },
+  "verdict": "pass",
+  "system_chars": {
+    "on": 8293,
+    "off": 8159,
+    "injected": 134
+  },
+  "db": "D:\\Personal\\Temp\\dp-d4inject-r4qmzby9"
+}

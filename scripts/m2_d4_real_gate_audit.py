@@ -10,8 +10,8 @@
 - 取全部 status='normal' 消息，按 session 分组；
 - 对每条 **user** 消息（该会话它之前 ≥3 条消息）问一遍 `wants_recall(content)`；
 - 对过门的消息，**按当时时点**（该会话 ≤ 当前 seq 的最近 200 条，以当前句为界）复算
-  `segment_events` + `retrieve_events(top=2,max_chars=220)`，得到「如果线上就在这时收到这句，
-  会注入的块」——与 `event_seg_inject.build_block` 同逻辑（build_block 直接从库里取
+  `segment_events` + `retrieve_events(top=2,max_chars=220,fallback=False)`，得到「如果线上就在这时收到这句，
+  会注入的块」——与 `event_seg_inject.build_block` 同逻辑（K271 起线上注入关掉兜底，审计同步 fallback=False；build_block 直接从库里取
   “最后一条 user 消息”，回放历史时点只能按当时切片复算，故在这里复算而不是调 build_block）；
 - 不调用任何模型；不做标注结论，只落盘可复核的原文 + 机器可统计量（过门数、空块、兜底、
   检索分、2-gram/单字重合）。
@@ -119,7 +119,7 @@ def main() -> int:
                    "block": "", "got": [], "fallback": False, "max_score": 0.0}
             if len(win) >= 4 and len(past) >= 3:
                 events = es.segment_events(past, max_messages=MAX_MESSAGES, gap_minutes=30)
-                got = es.retrieve_events(events, q, top=TOP, max_chars=MAX_CHARS)
+                got = es.retrieve_events(events, q, top=TOP, max_chars=MAX_CHARS, fallback=False)
                 rec["n_events"] = len(events)
                 rec["n_got"] = len(got)
                 lines = [str(g.get("summary") or "").strip() for g in got]
@@ -157,6 +157,8 @@ def main() -> int:
         "real_db": str(REAL), "real_db_sha256": real_sha, "copy_sha256": copy_sha,
         "db_unchanged_by_copy": real_sha == copy_sha,
         "corpus": {"normal_messages": n_msgs, "user_messages": n_user, "sessions": n_sessions},
+        "params": {"top": TOP, "max_chars": MAX_CHARS, "max_messages": MAX_MESSAGES,
+                   "gap_minutes": 30, "fallback": False},
         "gate": {
             "passed": len(gate_hits),
             "rate_of_user_msgs": round(len(gate_hits) / max(1, n_user), 4),

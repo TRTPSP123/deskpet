@@ -37,7 +37,9 @@ _RECALL_CUE = re.compile(
     r"(之前|以前|上次|上回|那次|那件|那事|那件事|那个事|"
     r"后来.{0,6}(怎么|怎样|咋样|如何|呢|结果|定|选|去|弄)|"
     r"最后.{0,4}(定|买|选|报|弄|办|做|租|铺|送|改|练|搬|订|处理|安排|学|去|"
-    r"怎么|怎样|咋样|如何|哪|什么|谁|几|的|了没|得|还是)|"
+    # K271：去掉裸「的」——真实库审计里「…最后到目的地的时候只有七八千人」这种叙述句靠「最后…的」
+    # 蹭中门禁；「最后买的是哪个」仍能被句内的「哪」接住（.{0,4} 内），不影响回忆问句。
+    r"怎么|怎样|咋样|如何|哪|什么|谁|几|了没|得|还是)|"
     r"记得|记不记得|说过|聊过|来着|定下来|说好)"
 )
 # 问句/追问迹象（语音转写可能没标点，所以不只看问号）
@@ -106,7 +108,7 @@ def build_block(session_id: str, query: str) -> str:
             return ""
 
         events = es.segment_events(past, max_messages=MAX_MESSAGES, gap_minutes=30)
-        got = es.retrieve_events(events, q, top=TOP, max_chars=MAX_CHARS)
+        got = es.retrieve_events(events, q, top=TOP, max_chars=MAX_CHARS, fallback=False)
         lines = [str(g.get("summary") or "").strip() for g in got]
         lines = [x for x in lines if x]
         if not lines:

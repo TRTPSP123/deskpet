@@ -1,0 +1,324 @@
+{
+  "kind": "d4_online_ab45_verify",
+  "created_at": "2026-12-19 00:15:12",
+  "n": 45,
+  "only_block_diff": 45,
+  "bad": [],
+  "rows": [
+    {
+      "i": 1,
+      "blk_chars": 115,
+      "delta": 117,
+      "only_insert": true,
+      "same_msgs": true
+    },
+    {
+      "i": 2,
+      "blk_chars": 113,
+      "delta": 147,
+      "only_insert": true,
+      "same_msgs": true
+    },
+    {
+      "i": 3,
+      "blk_chars": 121,
+      "delta": 155,
+      "only_insert": true,
+      "same_msgs": true
+    },
+    {
+      "i": 4,
+      "blk_chars": 142,
+      "delta": 176,
+      "only_insert": true,
+      "same_msgs": true
+    },
+    {
+      "i": 5,
+      "blk_chars": 103,
+      "delta": 137,
+      "only_insert": true,
+      "same_msgs": true
+    },
+    {
+      "i": 6,
+      "blk_chars": 163,
+      "delta": 197,
+      "only_insert": true,
+      "same_msgs": true
+    },
+    {
+      "i": 7,
+      "blk_chars": 114,
+      "delta": 148,
+      "only_insert": true,
+      "same_msgs": true
+    },
+    {
+      "i": 8,
+      "blk_chars": 108,
+      "delta": 142,
+      "only_insert": true,
+      "same_msgs": true
+    },
+    {
+      "i": 9,
+      "blk_chars": 113,
+      "delta": 147,
+      "only_insert": true,
+      "same_msgs": true
+    },
+    {
+      "i": 10,
+      "blk_chars": 107,
+      "delta": 141,
+      "only_insert": true,
+      "same_msgs": true
+    },
+    {
+      "i": 11,
+      "blk_chars": 99,
+      "delta": 133,
+      "only_insert": true,
+      "same_msgs": true
+    },
+    {
+      "i": 12,
+      "blk_chars": 118,
+      "delta": 152,
+      "only_insert": true,
+      "same_msgs": true
+    },
+    {
+      "i": 13,
+      "blk_chars": 114,
+      "delta": 148,
+      "only_insert": true,
+      "same_msgs": true
+    },
+    {
+      "i": 14,
+      "blk_chars": 106,
+      "delta": 140,
+      "only_insert": true,
+      "same_msgs": true
+    },
+    {
+      "i": 15,
+      "blk_chars": 116,
+      "delta": 150,
+      "only_insert": true,
+      "same_msgs": true
+    },
+    {
+      "i": 16,
+      "blk_chars": 114,
+      "delta": 148,
+      "only_insert": true,
+      "same_msgs": true
+    },
+    {
+      "i": 17,
+      "blk_chars": 127,
+      "delta": 161,
+      "only_insert": true,
+      "same_msgs": true
+    },
+    {
+      "i": 18,
+      "blk_chars": 109,
+      "delta": 143,
+      "only_insert": true,
+      "same_msgs": true
+    },
+    {
+      "i": 19,
+      "blk_chars": 113,
+      "delta": 147,
+      "only_insert": true,
+      "same_msgs": true
+    },
+    {
+      "i": 20,
+      "blk_chars": 114,
+      "delta": 148,
+      "only_insert": true,
+      "same_msgs": true
+    },
+    {
+      "i": 21,
+      "blk_chars": 123,
+      "delta": 157,
+      "only_insert": true,
+      "same_msgs": true
+    },
+    {
+      "i": 22,
+      "blk_chars": 125,
+      "delta": 159,
+      "only_insert": true,
+      "same_msgs": true
+    },
+    {
+      "i": 23,
+      "blk_chars": 110,
+      "delta": 144,
+      "only_insert": true,
+      "same_msgs": true
+    },
+    {
+      "i": 24,
+      "blk_chars": 107,
+      "delta": 141,
+      "only_insert": true,
+      "same_msgs": true
+    },
+    {
+      "i": 25,
+      "blk_chars": 104,
+      "delta": 138,
+      "only_insert": true,
+      "same_msgs": true
+    },
+    {
+      "i": 26,
+      "blk_chars": 109,
+      "delta": 111,
+      "only_insert": true,
+      "same_msgs": true
+    },
+    {
+      "i": 27,
+      "blk_chars": 109,
+      "delta": 143,
+      "only_insert": true,
+      "same_msgs": true
+    },
+    {
+      "i": 28,
+      "blk_chars": 107,
+      "delta": 141,
+      "only_insert": true,
+      "same_msgs": true
+    },
+    {
+      "i": 29,
+      "blk_chars": 107,
+      "delta": 141,
+      "only_insert": true,
+      "same_msgs": true
+    },
+    {
+      "i": 30,
+      "blk_chars": 108,
+      "delta": 142,
+      "only_insert": true,
+      "same_msgs": true
+    },
+    {
+      "i": 31,
+      "blk_chars": 124,
+      "delta": 158,
+      "only_insert": true,
+      "same_msgs": true
+    },
+    {
+      "i": 32,
+      "blk_chars": 116,
+      "delta": 150,
+      "only_insert": true,
+      "same_msgs": true
+    },
+    {
+      "i": 33,
+      "blk_chars": 117,
+      "delta": 151,
+      "only_insert": true,
+      "same_msgs": true
+    },
+    {
+      "i": 34,
+      "blk_chars": 121,
+      "delta": 155,
+      "only_insert": true,
+      "same_msgs": true
+    },
+    {
+      "i": 35,
+      "blk_chars": 112,
+      "delta": 146,
+      "only_insert": true,
+      "same_msgs": true
+    },
+    {
+      "i": 36,
+      "blk_chars": 111,
+      "delta": 145,
+      "only_insert": true,
+      "same_msgs": true
+    },
+    {
+      "i": 37,
+      "blk_chars": 112,
+      "delta": 146,
+      "only_insert": true,
+      "same_msgs": true
+    },
+    {
+      "i": 38,
+      "blk_chars": 104,
+      "delta": 138,
+      "only_insert": true,
+      "same_msgs": true
+    },
+    {
+      "i": 39,
+      "blk_chars": 123,
+      "delta": 157,
+      "only_insert": true,
+      "same_msgs": true
+    },
+    {
+      "i": 40,
+      "blk_chars": 108,
+      "delta": 142,
+      "only_insert": true,
+      "same_msgs": true
+    },
+    {
+      "i": 41,
+      "blk_chars": 108,
+      "delta": 142,
+      "only_insert": true,
+      "same_msgs": true
+    },
+    {
+      "i": 42,
+      "blk_chars": 108,
+      "delta": 142,
+      "only_insert": true,
+      "same_msgs": true
+    },
+    {
+      "i": 43,
+      "blk_chars": 108,
+      "delta": 142,
+      "only_insert": true,
+      "same_msgs": true
+    },
+    {
+      "i": 44,
+      "blk_chars": 117,
+      "delta": 151,
+      "only_insert": true,
+      "same_msgs": true
+    },
+    {
+      "i": 45,
+      "blk_chars": 117,
+      "delta": 151,
+      "only_insert": true,
+      "same_msgs": true
+    }
+  ]
+}
