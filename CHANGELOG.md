@@ -8,7 +8,12 @@
 
 ## 未发布（Unreleased）
 
-（暂无）
+### 2026-12-19 世界模型 M2 主动开口：D0 预注册与基线锁定（K294）
+- **文档（K294a）**：新增 `docs/M2_主动开口方向方案-20261219.md`（3856 B / SHA256 `0B18AD0930E8E7E380E5099BB71689533FA7B699FD0F151F077ACD028EC83D28`）——M2.0 D0 → M2.1 影子采集+人工真值 → M2.2 闸门校准 → M2.3 P3 准入 → M2.4 灰度路线；红线与既有线关系写明
+- **文档（K294b）**：新增 `docs/M2_主动开口_预注册与门禁锁定-20261219.md`（9008 B / SHA256 `F979B470AFA0455E2025F10141D76FA5E32580575A4A3D4F915096864AC29531`）——反 KPI 4 条、成功指标 5 条、越界=0 布尔门禁 5 条、P3 准入（一次不通过整月重来）、schema 前置（复用 `proactive_decision_audit` 等）、模型+prompt+参数版本锁（THRESHOLD 70 / COOLDOWN 90s / DAY_BUDGET 3 / IGNORED 2 冻结）、LLM 预算 300 次/150000 tokens、两套 30 条命名
+- **验证（K294c）**：新增 `scripts/m2_proactive_d0_baseline.py`，只读复制真实库 0 LLM 生成基线 `eval/m2_proactive/d0/baseline_20261219_120454.json`（9554 B / SHA256 `4E83FE3526FEE0E8246292BB48A39DCEFF7A72116DAAFDAD8E0472857713D9E6`）+ `d0_manifest.json` + `cases_registry.json`（`4E3366BC5E56DE69F28FF8941EA4B49178A746CF00081960104C49F6AC135EB1`）；结果：真实库 SHA `6E0B249A…BCA54`、messages 7318 / proactive 504 / `proactive_decision_audit` **0 行**；干净 UI 子集 47 回合，现有闸门 allow **0/47**（分数不足 69.5<70 ×44、预算用完 ×31、冷却中 ×16、57.5<70 ×3、叫停 ×2、没在等回应 ×1；分数 57.5–69.5 均值 68.73）；阈值悬崖 70→0 / 69.5→12，只诊断不调阈值
+- **讨论决策 / 打包发布（K294d）**：本轮不改运行时代码、不放开主动发送、不写真实库、未重新打包（版本仍 2.1.24）；下一步 M2.1：冻结两套 30 条用例正文 → 47 回合人工标注 → 发送前路径 dry-run 影子评估；`test_world_model_v1.py` W2-4/W5-7/W8 全 OK
+
 
 ## v2.1.24 — 2026-12-19
 

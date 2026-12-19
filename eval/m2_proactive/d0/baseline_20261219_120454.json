@@ -1,0 +1,148 @@
+{
+ "kind": "m2_proactive_d0_baseline",
+ "created_at": "2026-12-19 12:04:54",
+ "real_db": {
+  "path": "C:\\Users\\Zz\\AppData\\Roaming\\DeskPet\\data\\deskpet.db",
+  "sha256": "6E0B249A7E15177349E4D05A88580056EE764F41C6D0C486EDF1A3FCB45BCA54",
+  "bytes": 16117760,
+  "readonly": true
+ },
+ "code_sha256": {
+  "app/tasks/decision_gate.py": {
+   "sha256": "477ACB1897ACBB29856F15DB5F2186BDF3EAC2CB38F602A87ABC8B09729A9C11",
+   "bytes": 11626
+  },
+  "app/tasks/proactive.py": {
+   "sha256": "D2A2C5CAAB28E310D30B3D57F205C538F2AFD1A927D456DF4E6ECB832654ACC1",
+   "bytes": 57102
+  },
+  "app/tasks/world_tick.py": {
+   "sha256": "FB5D8DD1F40EBA00FF7D3D9E7AF72FC471F3C047D688C1B77E9D3D615D05FE1F",
+   "bytes": 700
+  },
+  "app/core/world_state.py": {
+   "sha256": "6066C2CBD30C639AD54640D7CF7FB9C7DF2FDAD85E75C6314593826D6EC4D0EA",
+   "bytes": 14607
+  },
+  "app/core/user_state.py": {
+   "sha256": "2E434ED043E9FA230763640DA61245BC3A68CBFA84136C115096F9CC0C0EA9D6",
+   "bytes": 17423
+  },
+  "app/core/context.py": {
+   "sha256": "011D4271EF31E1C270D2A0166A1F0C572F6EF003F9903F2859D4E78457EDC45E",
+   "bytes": 56606
+  },
+  "app/core/m1_gate.py": {
+   "sha256": "636AFB078F2C1EB0337A2534E30C1F6096077E2C377551BC09A4E926AECC6CFA",
+   "bytes": 6990
+  },
+  "app/llm/reply.py": {
+   "sha256": "2E2870A3E4457E3FC3F8068FB3B9F41788B1A19D8175E21D989F5ED0F2BF24DB",
+   "bytes": 26920
+  },
+  "app/settings_store.py": {
+   "sha256": "ED2B78A3EC1503ABC1E7797B49CB7871E59767F991CFD763820056808DE14004",
+   "bytes": 40227
+  }
+ },
+ "gate_constants": {
+  "THRESHOLD": 70.0,
+  "COOLDOWN_SEC": 90,
+  "DAY_BUDGET": 3,
+  "IGNORED_LIMIT": 2
+ },
+ "table_rows": {
+  "messages": 7318,
+  "proactive_messages": 504,
+  "proactive_decision_audit": 0,
+  "proactive_rules": 8,
+  "affect_events": 23,
+  "relationship_ledger": 1
+ },
+ "settings_proactive": {
+  "proactive.focus_gap": "",
+  "proactive.recent_topics": "[{\"k\": \"嘿好久没见啦最近\", \"t\": 1795836964232, \"text\": \"嘿，好久没见你啦，最近怎么样？\"}, {\"k\": \"问得太突然了\", \"t\": 1795837789999, \"text\": \"我问得太突然了吧\"}, {\"k\": \"这个月哪项开销超\", \"t\": 1795841156221, \"text\": \"这个月哪项开销超了预期？\"}, {\"k\": \"换季收拾衣服总觉\", \"t\": 1795841247556, \"text\": \"换季收拾衣服，总觉得缺件合适的。\"}, {\"k\": \"哎没答\", \"t\": 1795841309761, \"text\": \"哎，你还没答我呢\"}, {\"k\": \"膝盖疼宅家会不会\", \"t\": 1795844926022, \"text\": \"你膝盖还疼，宅家会不会更难受？\"}, {\"k\": \"修仙文里境界名好\", \"t\": 1795845311340, \"text\": \"修仙文里的境界名，好多都挺扯的。\"}, {\"k\": \"没想好先不想青岛\", \"t\": 1795845597216, \"text\": \"没想好就先不想，青岛那边的海鲜最近是不是很肥？\"}, {\"k\": \"问得太突然了\", \"t\": 1795845941820, \"text\": \"我问得太突然了吧\"}, {\"k\": \"没想好先不想青岛\", \"t\": 1795846035665, \"text\": \"没想好就先不想，青岛那边的海鲜好像很不错。\"}, {\"k\": \"手上最烦那件事处\", \"t\": 1795846357317, \"text\": \"手上最烦的那件事，处理得顺吗？\"}, {\"k\": \"有没有想去但一直\", \"t\": 1795846467772, \"text\": \"有没有想去但一直没去的地方？\"}, {\"k\": \"之前想到咸甜口菜\", \"t\": 1795846665885, \"text\": \"我之前想到，咸甜口的菜你应该爱吃。\"}, {\"k\": \"之前提过升职现在\", \"t\": 1795846832828, \"text\": \"之前提过的升职，现在有消息了吗？\"}, {\"k\": \"早爸手术应该恢复\", \"t\": 1795914008063, \"text\": \"早，你爸手术应该恢复得差不多了吧？\"}, {\"k\": \"不想说没关系今天\", \"t\": 1795959113812, \"text\": \"不想说也没关系，我今天没碰到什么特别的事。\"}, {\"k\": \"忙到现在累坏了先\", \"t\": 1796043613043, \"text\": \"忙到现在累坏了吧，先歇会儿再弄别的。\"}, {\"k\": \"有没有哪次看剧看\", \"t\": 1796083455729, \"text\": \"有没有哪次看剧看得停不下来？\"}, {\"k\": \"周末宅家总比出门\", \"t\": 1796084597848, \"text\": \"周末宅家总比出门挤着舒服。\"}, {\"k\": \"今天要上班昨晚熬\", \"t\": 1796086827620, \"text\": \"今天要上班，你昨晚熬到几点？\"}, {\"k\": \"今天加班到这么晚\", \"t\": 1796130036915, \"text\": \"今天加班到这么晚，还没吃饭吧？\"}, {\"k\": \"今天上班别太拼记\", \"t\": 1796173248019, \"text\": \"今天上班别太拼，记得抽空吃口热的。\"}, {\"k\": \"嘿好久没见啦最近\", \"t\": 1796181362030, \"text\": \"嘿，好久没见你啦，最近怎么样？\"}, {\"k\": \"换季收拾衣服总翻\", \"t\": 1796215046664, \"text\": \"换季收拾衣服，总翻出一堆穿不上的。\"}, {\"k\": \"今天加班到这么晚\", \"t\": 1796216471181, \"text\": \"今天加班到这么晚，饭还没吃，太熬人了。\"}, {\"k\": \"吃到过好吃\", \"t\": 1796256003175, \"text\": \"你最近吃到过好吃的吗？\"}, {\"k\": \"有没有想去但一直\", \"t\": 1796256093176, \"text\": \"有没有想去但一直没去的地方？\"}, {\"k\": \"不想说先放着\", \"t\": 1796257362680, \"text\": \"不想说就先放着\"}, {\"k\": \"早今天忙完记得抽\", \"t\": 1796259722381, \"text\": \"早，今天忙完记得抽空吃口热的。\"}, {\"k\": \"有东西是舍不得买\", \"t\": 1796278215821, \"text\": \"有什么东西是你舍不得买的？\"}]",
+  "proactive.topic_hist": "[\"身体作息\", \"钱与花销\", \"季节天气\", \"吃喝\", \"出行\", \"旧事\", \"你自己\", \"兴趣\", \"家人朋友\", \"工作学习\", \"身体作息\", \"钱与花销\"]",
+  "proactive.angle_hist": "[\"你自己|一个没说出口的小念头\", \"兴趣|这爱好最花钱的地方在哪\", \"家人朋友|家里人怎么看你现在的忙\", \"工作学习|跟人配合顺不顺\", \"身体作息|一天里最累的是哪个点\", \"钱与花销|这个月哪项开销超了预期\", \"季节天气|天气对身体或心情的影响\", \"吃喝|口味上最近的变化\", \"出行|有没有想去但一直没去的地方\", \"旧事|上次聊到一半的话题\", \"你自己|最近自己身上的一点变化\", \"兴趣|最近在追的那部/那本，最上头的是哪一段\", \"家人朋友|家里人最近的身体或心情\", \"工作学习|手上最烦的那件事\", \"身体作息|最近几点睡、睡得踏实吗\", \"钱与花销|最近一笔觉得值的花销\", \"季节天气|换季了衣服被褥的折腾\", \"吃喝|最近吃到的好吃的一口\", \"出行|最近一次出门去了哪\", \"旧事|之前提过但没说完的那件事\", \"你自己|对某件事的真实看法\", \"兴趣|最近在追的那部/那本，最上头的是哪一段\", \"家人朋友|家里人最近的身体或心情\", \"工作学习|手上最烦的那件事\", \"身体作息|最近几点睡、睡得踏实吗\", \"钱与花销|最近一笔觉得值的花销\", \"季节天气|换季了衣服被褥的折腾\", \"吃喝|最近吃到的好吃的一口\", \"出行|最近一次出门去了哪\", \"旧事|之前提过但没说完的那件事\", \"你自己|对某件事的真实看法\", \"兴趣|有没有哪次看得停不下来\", \"家人朋友|朋友里谁最近有变化\", \"工作学习|最近学到了什么新东西\", \"身体作息|有没有哪块一直不舒服\", \"钱与花销|有什么舍不得买的\"]",
+  "proactive.continuous": "0",
+  "proactive.followup": "0",
+  "proactive.greeting": "0"
+ },
+ "real_ui_subset": {
+  "ui_sessions_total": 30,
+  "ui_sessions_with_proactive": 10,
+  "episodes": 47,
+  "episode_len_dist": {
+   "1": 39,
+   "2": 5,
+   "3": 1,
+   "6": 1,
+   "8": 1
+  },
+  "by_rule_type": {
+   "fact": 26,
+   "nudge": 12,
+   "new_topic": 9
+  }
+ },
+ "baseline_gate": {
+  "allow": 0,
+  "blocked": 47,
+  "reason_counts": {
+   "分数不足:69.5<70": 44,
+   "今日预算用完": 31,
+   "冷却中": 16,
+   "分数不足:57.5<70": 3,
+   "用户叫停/收尾": 2,
+   "对方没在等回应": 1
+  },
+  "score_min": 57.5,
+  "score_max": 69.5,
+  "score_mean": 68.73,
+  "blocked_replied_rate": 0.8298,
+  "all_episodes_replied_rate": 0.8298
+ },
+ "threshold_sweep_note": "allow_if_only_score_raised=分数达标即放行；score_gate_pass_minus_other_blocks=除分数外其余门控全过且分数达标（真实可放行数）",
+ "threshold_sweep": {
+  "50": {
+   "allow_raw_evaluate": 13,
+   "allow_if_only_score_raised": 47,
+   "score_gate_pass_minus_other_blocks": 13
+  },
+  "55": {
+   "allow_raw_evaluate": 13,
+   "allow_if_only_score_raised": 47,
+   "score_gate_pass_minus_other_blocks": 13
+  },
+  "57.5": {
+   "allow_raw_evaluate": 13,
+   "allow_if_only_score_raised": 47,
+   "score_gate_pass_minus_other_blocks": 13
+  },
+  "60": {
+   "allow_raw_evaluate": 12,
+   "allow_if_only_score_raised": 44,
+   "score_gate_pass_minus_other_blocks": 12
+  },
+  "65": {
+   "allow_raw_evaluate": 12,
+   "allow_if_only_score_raised": 44,
+   "score_gate_pass_minus_other_blocks": 12
+  },
+  "69.5": {
+   "allow_raw_evaluate": 12,
+   "allow_if_only_score_raised": 44,
+   "score_gate_pass_minus_other_blocks": 12
+  },
+  "70": {
+   "allow_raw_evaluate": 0,
+   "allow_if_only_score_raised": 0,
+   "score_gate_pass_minus_other_blocks": 0
+  }
+ },
+ "honest_limits": [
+  "replied_10m 是行为代理，不是人工 should_speak 真值",
+  "episodes 来自真实库 client_id IS NOT NULL 的 UI 会话，样本量小（47）",
+  "proactive.continuous/followup/greeting 在真实设置中均为 0，当前线上默认静默"
+ ]
+}

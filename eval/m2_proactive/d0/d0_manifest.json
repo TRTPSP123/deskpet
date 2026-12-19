@@ -1,0 +1,11 @@
+{
+ "kind": "m2_proactive_d0_manifest",
+ "baselines": [
+  {
+   "file": "baseline_20261219_120454.json",
+   "sha256": "4E83FE3526FEE0E8246292BB48A39DCEFF7A72116DAAFDAD8E0472857713D9E6",
+   "bytes": 9554,
+   "created_at": "2026-12-19 12:04:54"
+  }
+ ]
+}
