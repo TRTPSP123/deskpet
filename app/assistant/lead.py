@@ -82,6 +82,30 @@ def doubao_exe() -> Path:
     return Path(os.environ.get("DESKPET_ASSISTANT_DOUBAO_EXE") or DEFAULT_DOUBAO)
 
 
+def _acp_env_defaults() -> dict[str, str]:
+    """ACP 的 mcpServers.env 只传显式列出的变量（不会继承完整父进程环境）。
+
+    豆包 ACP 拉起 MCP Server 时只保留配置里的 env，连 SystemRoot/PATH/TEMP 都没有；
+    Windows 下缺 SystemRoot 会让 Playwright/Node 子进程 Winsock 初始化报 WinError 10106。
+    这里只补 Windows 运行必需的系统变量（不透传任何密钥/令牌），MCP 配置显式项优先。
+    """
+    src = build_cli_env()
+    lower_map = {str(k).lower(): str(v) for k, v in src.items() if v is not None}
+    keys = (
+        "SystemRoot", "windir", "SystemDrive", "ComSpec", "PATH", "PATHEXT",
+        "TEMP", "TMP", "USERPROFILE", "APPDATA", "LOCALAPPDATA", "HOMEDRIVE", "HOMEPATH",
+        "USERNAME", "USERDOMAIN", "ProgramFiles", "ProgramFiles(x86)", "ProgramW6432",
+        "ProgramData", "CommonProgramFiles", "CommonProgramFiles(x86)",
+        "NUMBER_OF_PROCESSORS", "PROCESSOR_ARCHITECTURE", "OS",
+    )
+    out: dict[str, str] = {}
+    for k in keys:
+        v = lower_map.get(k.lower())
+        if v:
+            out[k] = v
+    return out
+
+
 def acp_mcp_servers() -> tuple[list[dict], list[str]]:
     """把 Hub 的 MCP 配置（mcpServers 对象）转成 ACP `mcpServers` 数组（env 用 [{name,value}]）。"""
     cfg = hub_config_path()
@@ -89,6 +113,7 @@ def acp_mcp_servers() -> tuple[list[dict], list[str]]:
     raw = data.get("mcpServers") or {}
     if not isinstance(raw, dict):
         return [], []
+    defaults = _acp_env_defaults()
     out: list[dict] = []
     names: list[str] = []
     for name, c in raw.items():
@@ -102,6 +127,10 @@ def acp_mcp_servers() -> tuple[list[dict], list[str]]:
                         for e in env if isinstance(e, dict) and e.get("name")]
         else:
             env_list = []
+        existing = {e["name"].lower() for e in env_list}
+        for k, v in defaults.items():
+            if k.lower() not in existing:
+                env_list.append({"name": k, "value": v})
         out.append({"name": str(name), "command": str(c["command"]),
                     "args": [str(a) for a in (c.get("args") or [])], "env": env_list})
         names.append(str(name))

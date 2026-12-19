@@ -1,0 +1,98 @@
+{
+  "tag": "20261219_envfix_retry1",
+  "at": "2026-12-20T00:06:43",
+  "env_note": "isolated temp Hub DB/workspace + real xiaohuanxiong web (dedicated logged-in Edge profile) + deskpet deterministic approval",
+  "profile": "F:\\AITools\\playwright-profiles\\xiaohuanxiong",
+  "total": 9,
+  "passed": 7,
+  "failed": 2,
+  "verdict": "FAIL",
+  "results": [
+    {
+      "name": "R1_bridge_available_real_profile",
+      "ok": true,
+      "detail": "{'ok': True, 'missing': [], 'profile': 'F:\\\\AITools\\\\playwright-profiles\\\\xiaohuanxiong', 'headless': True, 'note': 'Playwright Web 桥接（专用 Edge profile；访客模式可用；支持附件≤5个/80MB）'}"
+    },
+    {
+      "name": "R2_hub_dispatch_xhx_real_accepted",
+      "ok": true,
+      "detail": "{'task_id': 'task_3f56fb7755b5', 'status': 'running', 'platform': 'xiaohuanxiong', 'session_id': 'sess_9070023725', 'requires_approval': False, 'executor': 'real', 'mock': False}"
+    },
+    {
+      "name": "R3_hub_xhx_real_done_with_reply",
+      "ok": true,
+      "detail": "{'elapsed': 21.1, 'status': 'done', 'error': '', 'result': {'ok': True, 'reply': 'XHX_REAL_OK', 'bridge': 'web', 'remote_session_id': '722c09cb-9cc0-4c3c-a991-49c0010adcf7', 'chat_url': 'https://xiaohuanxiong.com/work/chat/722c09cb-9cc0-4c3c-a991-49c0010adcf7?source=analysis', 'elapsed_s': None}}"
+    },
+    {
+      "name": "R4_hub_xhx_events_and_remote_session",
+      "ok": true,
+      "detail": "{'events': ['created', 'task.started', 'task.completed'], 'session': {'session_id': 'sess_9070023725', 'remote_session_id': '722c09cb-9cc0-4c3c-a991-49c0010adcf7'}, 'remote': '722c09cb-9cc0-4c3c-a991-49c0010adcf7'}"
+    },
+    {
+      "name": "R5_hub_resume_xhx_real_same_session",
+      "ok": true,
+      "detail": "{'elapsed': 17.6, 'status': 'done', 'error': '', 'result': {'ok': True, 'reply': 'XHX_REAL_RESUME_OK', 'remote_session_id': '722c09cb-9cc0-4c3c-a991-49c0010adcf7', 'chat_url': 'https://xiaohuanxiong.com/work/chat/722c09cb-9cc0-4c3c-a991-49c0010adcf7', 'resumed_remote_session': True, 'elapsed_s': None}}"
+    },
+    {
+      "name": "R6_high_task_waits_approval",
+      "ok": true,
+      "detail": "{'task_id': 'task_9ca6adabc9ef', 'status': 'waiting_approval', 'platform': 'xiaohuanxiong', 'session_id': 'sess_be05ba4012', 'requires_approval': True, 'executor': 'real', 'mock': False}"
+    },
+    {
+      "name": "R7_deskpet_approve_queued",
+      "ok": true,
+      "detail": "{'ok': True, 'task_id': 'task_9ca6adabc9ef', 'decision': 'approve', 'status': 'queued'}"
+    },
+    {
+      "name": "R8_approved_xhx_real_done",
+      "ok": false,
+      "detail": "{'elapsed': 2.0, 'status': 'failed', 'error': 'Error: Page.goto: net::ERR_HTTP_RESPONSE_CODE_FAILURE at https://xiaohuanxiong.com/work/home\\nCall log:\\n  - navigating to \"https://xiaohuanxiong.com/work/home\", waiting until \"domcontentloaded\"\\n', 'result': {'ok': False, 'reply': '', 'bridge': 'web', 'remote_session_id': '', 'chat_url': '', 'elapsed_s': None}}"
+    },
+    {
+      "name": "R9_approved_event_chain_complete",
+      "ok": false,
+      "detail": "['created', 'approval.required', 'task.approved', 'task.started', 'task.failed']"
+    }
+  ],
+  "tasks": [
+    {
+      "id": "task_3f56fb7755b5",
+      "platform": "xiaohuanxiong",
+      "session_id": "sess_9070023725",
+      "status": "done",
+      "requires_approval": 0,
+      "exit_code": 0,
+      "remote_session_id": "722c09cb-9cc0-4c3c-a991-49c0010adcf7",
+      "created_at": 1797696362428,
+      "updated_at": 1797696383408,
+      "result": "{\"ok\": true, \"platform\": \"xiaohuanxiong\", \"executor\": \"real\", \"bridge\": \"web\", \"reply\": \"XHX_REAL_OK\", \"remote_session_id\": \"722c09cb-9cc0-4c3c-a991-49c0010adcf7\", \"chat_url\": \"https://xiaohuanxiong.com/work/chat/722c09cb-9cc0-4c3c-a991-49c0010adcf7?source=analysis\", \"login_required\": false, \"resumed_remote_session\": false, \"attached_files\": 0, \"exit_code\": 0, \"subtype\": \"web_chat\", \"parse_failed\": false, \"raw_tail\": \"{\\\"chat_url\\\": \\\"https://xiaohuanxiong.com/work/chat/722c09cb-9cc0-4c3c-a991-49c0010adcf7?source=analysis\\\", \\\"elapsed_s\\\": 21.0, \\\"attached_files\\\": 0, \\\"screenshot\\\": \\\"\\\"}\", \"stderr_tail\": \"\", \"timed_out\": false}",
+      "error": ""
+    },
+    {
+      "id": "task_4090952d0f3b",
+      "platform": "xiaohuanxiong",
+      "session_id": "sess_9070023725",
+      "status": "done",
+      "requires_approval": 0,
+      "exit_code": 0,
+      "remote_session_id": "722c09cb-9cc0-4c3c-a991-49c0010adcf7",
+      "created_at": 1797696383517,
+      "updated_at": 1797696401043,
+      "result": "{\"ok\": true, \"platform\": \"xiaohuanxiong\", \"executor\": \"real\", \"bridge\": \"web\", \"reply\": \"XHX_REAL_RESUME_OK\", \"remote_session_id\": \"722c09cb-9cc0-4c3c-a991-49c0010adcf7\", \"chat_url\": \"https://xiaohuanxiong.com/work/chat/722c09cb-9cc0-4c3c-a991-49c0010adcf7\", \"login_required\": false, \"resumed_remote_session\": true, \"attached_files\": 0, \"exit_code\": 0, \"subtype\": \"web_chat\", \"parse_failed\": false, \"raw_tail\": \"{\\\"chat_url\\\": \\\"https://xiaohuanxiong.com/work/chat/722c09cb-9cc0-4c3c-a991-49c0010adcf7\\\", \\\"elapsed_s\\\": 17.5, \\\"attached_files\\\": 0, \\\"screenshot\\\": \\\"\\\"}\", \"stderr_tail\": \"\", \"timed_out\": false}",
+      "error": ""
+    },
+    {
+      "id": "task_9ca6adabc9ef",
+      "platform": "xiaohuanxiong",
+      "session_id": "sess_be05ba4012",
+      "status": "failed",
+      "requires_approval": 1,
+      "exit_code": 1,
+      "remote_session_id": "",
+      "created_at": 1797696401080,
+      "updated_at": 1797696402854,
+      "result": "{\"ok\": false, \"platform\": \"xiaohuanxiong\", \"executor\": \"real\", \"bridge\": \"web\", \"reply\": \"\", \"remote_session_id\": \"\", \"chat_url\": \"\", \"login_required\": false, \"resumed_remote_session\": false, \"attached_files\": 0, \"exit_code\": 1, \"subtype\": \"\", \"parse_failed\": false, \"raw_tail\": \"{\\\"chat_url\\\": \\\"\\\", \\\"elapsed_s\\\": 1.8, \\\"attached_files\\\": 0, \\\"screenshot\\\": \\\"\\\"}\", \"stderr_tail\": \"Error: Page.goto: net::ERR_HTTP_RESPONSE_CODE_FAILURE at https://xiaohuanxiong.com/work/home\\nCall log:\\n  - navigating to \\\"https://xiaohuanxiong.com/work/home\\\", waiting until \\\"domcontentloaded\\\"\\n\", \"timed_out\": false}",
+      "error": "Error: Page.goto: net::ERR_HTTP_RESPONSE_CODE_FAILURE at https://xiaohuanxiong.com/work/home\nCall log:\n  - navigating to \"https://xiaohuanxiong.com/work/home\", waiting until \"domcontentloaded\"\n"
+    }
+  ]
+}

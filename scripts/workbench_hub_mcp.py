@@ -882,7 +882,8 @@ TOOL_DEFS = [
                 "prompt": {"type": "string", "description": "给下级工作台的完整任务描述"},
                 "session": {"type": "string", "default": "new", "description": "new 或已有 session_id/alias"},
                 "cwd": {"type": "string", "default": ""},
-                "files": {"type": "array", "items": {"type": "string"}, "default": []},
+                "files": {"type": "array", "items": {"type": "string"}, "default": [],
+                          "description": "本地附件路径列表（可选，传绝对路径）；小浣熊 Web 单任务≤5个、总大小≤80MB，会真实上传附件"},
                 "risk": {"type": "string", "enum": ["low", "medium", "high", "critical"], "default": "low"},
             },
             "required": ["platform", "prompt"], "additionalProperties": False},
@@ -905,7 +906,8 @@ TOOL_DEFS = [
         "description": "在同一托管/远程会话里追加指令（“继续/改一下”），成功后使用上一任务的远程 session_id；可附带本地文件（小浣熊 Web 单任务≤5个/80MB）。",
         "inputSchema": {"type": "object", "properties": {
             "task_id": {"type": "string"}, "prompt": {"type": "string"},
-            "files": {"type": "array", "items": {"type": "string"}, "default": []}},
+            "files": {"type": "array", "items": {"type": "string"}, "default": [],
+                          "description": "本地附件路径列表（可选，传绝对路径）；小浣熊 Web 单任务≤5个、总大小≤80MB"}},
             "required": ["task_id", "prompt"], "additionalProperties": False},
     },
     {

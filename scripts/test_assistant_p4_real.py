@@ -49,7 +49,8 @@ MCP_CFG.write_text(json.dumps({
         "workbench_hub": {
             "command": PY,
             "args": [str(ROOT / "scripts" / "workbench_hub_mcp.py")],
-            "env": {"WORKBENCH_HUB_DB": str(HUB_DB), "WORKBENCH_HUB_MODE": "real", "PYTHONUTF8": "1"},
+            "env": {"WORKBENCH_HUB_DB": str(HUB_DB), "WORKBENCH_HUB_WORKSPACE": str(HUB_WS),
+                    "WORKBENCH_HUB_MODE": "real", "PYTHONUTF8": "1"},
         }
     }
 }, ensure_ascii=False, indent=2), encoding="utf-8")

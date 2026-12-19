@@ -1,0 +1,88 @@
+{
+  "tag": "20261219_retry2",
+  "at": "2026-12-20T00:01:02",
+  "mode": "real Doubao ACP lead + temp Hub DB/workspace + real xhx web bridge with file upload",
+  "token": "P6_DOUBAO_UPLOAD_OK_20261219",
+  "total": 6,
+  "passed": 6,
+  "failed": 0,
+  "verdict": "PASS",
+  "results": [
+    {
+      "name": "P6R1_doubao_lead_reply_nonempty",
+      "ok": true,
+      "detail": "elapsed=71.5s reply=任务状态：**done（成功）**\n\n小浣熊回复：`P6_DOUBAO_UPLOAD_OK_20261219`"
+    },
+    {
+      "name": "P6R2_hub_xhx_task_done",
+      "ok": true,
+      "detail": "{\"x_tasks\": [[\"task_b810fd4416a1\", \"done\", \"\"]]}"
+    },
+    {
+      "name": "P6R3_real_file_uploaded_and_reply_token",
+      "ok": true,
+      "detail": "{\"ok\": true, \"bridge\": \"web\", \"attached_files\": 1, \"reply\": \"P6_DOUBAO_UPLOAD_OK_20261219\", \"login_required\": false, \"remote_session_id\": \"eef97a5a-b556-4cb1-9d25-f113a2df0fc5\"}"
+    },
+    {
+      "name": "P6R4_task_workspace_isolated_in_temp",
+      "ok": true,
+      "detail": "{\"cwd\": \"D:\\\\Personal\\\\Temp\\\\dp-assistant-p6-real-l6f4249k\\\\hub-workspaces\\\\xiaohuanxiong\", \"expected_prefix\": \"D:\\\\Personal\\\\Temp\\\\dp-assistant-p6-real-l6f4249k\\\\hub-workspaces\"}"
+    },
+    {
+      "name": "P6R5_lead_reply_mentions_result",
+      "ok": true,
+      "detail": "任务状态：**done（成功）**\n\n小浣熊回复：`P6_DOUBAO_UPLOAD_OK_20261219`"
+    },
+    {
+      "name": "P6R6_prod_hub_db_untouched",
+      "ok": true,
+      "detail": "{\"before\": {\"size\": 61440, \"mtime_ns\": 1797688126271277100}, \"after\": {\"size\": 61440, \"mtime_ns\": 1797688126271277100}}"
+    }
+  ],
+  "real": {
+    "elapsed_s": 71.5,
+    "lead_reply": "任务状态：**done（成功）**\n\n小浣熊回复：`P6_DOUBAO_UPLOAD_OK_20261219`",
+    "tasks": [
+      {
+        "id": "task_b810fd4416a1",
+        "platform": "xiaohuanxiong",
+        "status": "done",
+        "cwd": "D:\\Personal\\Temp\\dp-assistant-p6-real-l6f4249k\\hub-workspaces\\xiaohuanxiong",
+        "exit_code": 0,
+        "remote_session_id": "eef97a5a-b556-4cb1-9d25-f113a2df0fc5",
+        "error": ""
+      }
+    ],
+    "x_tasks_count": 1,
+    "result": {
+      "ok": true,
+      "bridge": "web",
+      "reply": "P6_DOUBAO_UPLOAD_OK_20261219",
+      "attached_files": 1,
+      "remote_session_id": "eef97a5a-b556-4cb1-9d25-f113a2df0fc5",
+      "chat_url": "https://xiaohuanxiong.com/work/chat/eef97a5a-b556-4cb1-9d25-f113a2df0fc5?source=analysis",
+      "login_required": false,
+      "resumed_remote_session": false
+    },
+    "task_cwd": "D:\\Personal\\Temp\\dp-assistant-p6-real-l6f4249k\\hub-workspaces\\xiaohuanxiong",
+    "task_prompt": "读取附件文件 p6_attachment.txt 的内容，只回复文件里的那一行口令，不要解释，也不要添加任何其他文字。\n\nReference files:\n- D:\\Personal\\Temp\\dp-assistant-p6-real-l6f4249k\\p6_attachment.txt",
+    "full_result": {
+      "ok": true,
+      "platform": "xiaohuanxiong",
+      "executor": "real",
+      "bridge": "web",
+      "reply": "P6_DOUBAO_UPLOAD_OK_20261219",
+      "remote_session_id": "eef97a5a-b556-4cb1-9d25-f113a2df0fc5",
+      "chat_url": "https://xiaohuanxiong.com/work/chat/eef97a5a-b556-4cb1-9d25-f113a2df0fc5?source=analysis",
+      "login_required": false,
+      "resumed_remote_session": false,
+      "attached_files": 1,
+      "exit_code": 0,
+      "subtype": "web_chat",
+      "parse_failed": false,
+      "raw_tail": "{\"chat_url\": \"https://xiaohuanxiong.com/work/chat/eef97a5a-b556-4cb1-9d25-f113a2df0fc5?source=analysis\", \"elapsed_s\": 33.7, \"attached_files\": 1, \"screenshot\": \"\"}",
+      "stderr_tail": "",
+      "timed_out": false
+    }
+  }
+}

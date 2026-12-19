@@ -1,0 +1,52 @@
+{
+  "tag": "20261219_retry1",
+  "at": "2026-12-19T23:57:57",
+  "mode": "real Doubao ACP lead + temp Hub DB/workspace + real xhx web bridge with file upload",
+  "token": "P6_DOUBAO_UPLOAD_OK_20261219",
+  "total": 3,
+  "passed": 2,
+  "failed": 1,
+  "verdict": "FAIL",
+  "results": [
+    {
+      "name": "P6R1_doubao_lead_reply_nonempty",
+      "ok": true,
+      "detail": "elapsed=43.9s reply=任务状态：**失败**。\n\n小浣熊回复：**无，未返回口令**。\n\n失败原因：Web 桥接初始化时报错“OSError: [WinError 10106] 无法加载或初始化请求的服务提供程序”，附件未能上传。"
+    },
+    {
+      "name": "P6R2_hub_xhx_task_done",
+      "ok": false,
+      "detail": "{\"x_tasks\": [[\"task_f9ed1ef54fb3\", \"failed\", \"OSError: [WinError 10106] 无法加载或初始化请求的服务提供程序。\"]]}"
+    },
+    {
+      "name": "P6R6_prod_hub_db_untouched",
+      "ok": true,
+      "detail": "{\"before\": {\"size\": 61440, \"mtime_ns\": 1797688126271277100}, \"after\": {\"size\": 61440, \"mtime_ns\": 1797688126271277100}}"
+    }
+  ],
+  "real": {
+    "elapsed_s": 43.9,
+    "lead_reply": "任务状态：**失败**。\n\n小浣熊回复：**无，未返回口令**。\n\n失败原因：Web 桥接初始化时报错“OSError: [WinError 10106] 无法加载或初始化请求的服务提供程序”，附件未能上传。",
+    "tasks": [
+      {
+        "id": "task_f9ed1ef54fb3",
+        "platform": "xiaohuanxiong",
+        "status": "failed",
+        "cwd": "D:\\Personal\\Temp\\dp-assistant-p6-real-4tp71t2m\\hub-workspaces\\xiaohuanxiong",
+        "exit_code": 1,
+        "remote_session_id": "",
+        "error": "OSError: [WinError 10106] 无法加载或初始化请求的服务提供程序。"
+      }
+    ],
+    "x_tasks_count": 1,
+    "failed_tasks": [
+      {
+        "id": "task_f9ed1ef54fb3",
+        "status": "failed",
+        "error": "OSError: [WinError 10106] 无法加载或初始化请求的服务提供程序。",
+        "result": "{\"ok\": false, \"platform\": \"xiaohuanxiong\", \"executor\": \"real\", \"bridge\": \"web\", \"reply\": \"\", \"remote_session_id\": \"\", \"chat_url\": \"\", \"login_required\": false, \"resumed_remote_session\": false, \"attached_files\": 0, \"exit_code\": 1, \"subtype\": \"\", \"parse_failed\": false, \"raw_tail\": \"{\\\"chat_url\\\": \\\"\\\", \\\"elapsed_s\\\": null, \\\"attached_files\\\": 0, \\\"screenshot\\\": \\\"\\\"}\", \"stderr_tail\": \"OSError: [WinError 10106] 无法加载或初始化请求的服务提供程序。\", \"timed_out\": false}",
+        "prompt": "请读取附件 p6_attachment.txt 的内容，只回复文件里的那一行口令，不要解释，也不要添加任何其他内容。\n\nReference files:\n- D:\\Personal\\Temp\\dp-assistant-p6-real-4tp71t2m\\p6_attachment.txt"
+      }
+    ]
+  }
+}

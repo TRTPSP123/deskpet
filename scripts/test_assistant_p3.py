@@ -54,7 +54,8 @@ def _write_cfg(mode: str) -> None:
             "workbench_hub": {
                 "command": PY,
                 "args": [str(ROOT / "scripts" / "workbench_hub_mcp.py")],
-                "env": {"WORKBENCH_HUB_DB": str(HUB_DB), "WORKBENCH_HUB_MODE": mode, "PYTHONUTF8": "1"},
+                "env": {"WORKBENCH_HUB_DB": str(HUB_DB), "WORKBENCH_HUB_WORKSPACE": str(HUB_WS),
+                        "WORKBENCH_HUB_MODE": mode, "PYTHONUTF8": "1"},
             }
         }
     }, ensure_ascii=False, indent=2), encoding="utf-8")
@@ -94,6 +95,13 @@ def main() -> int:
        and servers[0]["command"] == PY and servers[0]["args"][0].endswith("workbench_hub_mcp.py")
        and any(e["name"] == "WORKBENCH_HUB_DB" and e["value"] == str(HUB_DB) for e in servers[0]["env"]),
        servers)
+    env_map = {str(e["name"]).lower(): str(e["value"]) for e in (servers[0].get("env") or [])}
+    ck("U1b_acp_env_injects_windows_system_defaults",
+       env_map.get("workbench_hub_db", "").lower() == str(HUB_DB).lower()
+       and all(env_map.get(k.lower()) for k in ("SystemRoot", "windir", "PATH", "TEMP", "TMP",
+                                                  "APPDATA", "LOCALAPPDATA", "USERPROFILE", "ComSpec"))
+       and not any(k.startswith(("openai_", "anthropic_", "github_token", "gh_token")) for k in env_map),
+       {"env_keys": sorted(env_map), "explicit_db_kept": env_map.get("workbench_hub_db")})
 
     # ---------- U2. 可用性检查（豆包 vs WorkBuddy 各自要求） ----------
     settings_store.set("assistant.lead", "doubao")
@@ -315,8 +323,23 @@ def main() -> int:
         remote1 = lead.get_remote_session(sid, "doubao")
         ck("R3_doubao_remote_session_saved", bool(remote1), remote1)
         q_tasks = [t for t in _rows(HUB_DB, "SELECT id,platform,status,result,error,cwd FROM tasks ORDER BY created_at") if t["platform"] == "qoder_cn"]
-        ok_task = next((t for t in q_tasks if t["status"] == "done" and "P3_DOUBAO_OK" in (t["result"] or "")), None)
-        ck("R4_hub_qoder_task_done_with_token", bool(ok_task), [(t["id"], t["status"], (t["error"] or "")[:100]) for t in q_tasks])
+
+        def _task_result_obj(t: dict) -> dict:
+            try:
+                return json.loads(t.get("result") or "{}")
+            except Exception:
+                return {}
+
+        # 不要求 Qoder 最终文字里复述口令（它可能只汇报“已创建文件”）；改为校验任务 done + result.ok + 产物登记，文件内容由 R5 校验
+        ok_task = next((t for t in q_tasks if t["status"] == "done" and _task_result_obj(t).get("ok") is True), None)
+        art_paths = []
+        if ok_task:
+            art_paths = [r["path"] for r in _rows(HUB_DB, "SELECT path FROM artifacts WHERE task_id=?", (ok_task["id"],))]
+        ck("R4_hub_qoder_task_done_with_artifact",
+           bool(ok_task and any(str(p).replace("\\", "/").endswith("p3_doubao_real.txt") for p in art_paths)),
+           {"tasks": [(t["id"], t["status"], (t["error"] or "")[:100]) for t in q_tasks],
+            "ok_task_reply": (_task_result_obj(ok_task).get("reply") or "")[:200] if ok_task else "",
+            "artifacts": art_paths})
         target = None
         for _root in TMP.parent.glob(TMP.name + "*"):
             target = next(iter(_root.rglob("p3_doubao_real.txt")), None)

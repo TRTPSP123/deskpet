@@ -1,0 +1,43 @@
+{
+  "tag": "20261219",
+  "at": "2026-12-19T23:51:09",
+  "mode": "real Doubao ACP lead + temp Hub DB/workspace + real xhx web bridge with file upload",
+  "token": "P6_DOUBAO_UPLOAD_OK_20261219",
+  "total": 3,
+  "passed": 2,
+  "failed": 1,
+  "verdict": "FAIL",
+  "results": [
+    {
+      "name": "P6R1_doubao_lead_reply_nonempty",
+      "ok": true,
+      "detail": "elapsed=36.2s reply=- **任务状态**：`failed`（失败）\n- **小浣熊回复**：无，未返回口令\n- **失败原因**：`OSError: [WinError 10106] 无法加载或初始化请求的服务提供程序`。附件实际上传数为 0，任务未能读取文件。"
+    },
+    {
+      "name": "P6R2_hub_xhx_task_done",
+      "ok": false,
+      "detail": "{\"x_tasks\": [[\"task_819b3b2b10c7\", \"failed\", \"OSError: [WinError 10106] 无法加载或初始化请求的服务提供程序。\"]]}"
+    },
+    {
+      "name": "P6R6_prod_hub_db_untouched",
+      "ok": true,
+      "detail": "{\"before\": {\"size\": 61440, \"mtime_ns\": 1797688126271277100}, \"after\": {\"size\": 61440, \"mtime_ns\": 1797688126271277100}}"
+    }
+  ],
+  "real": {
+    "elapsed_s": 36.2,
+    "lead_reply": "- **任务状态**：`failed`（失败）\n- **小浣熊回复**：无，未返回口令\n- **失败原因**：`OSError: [WinError 10106] 无法加载或初始化请求的服务提供程序`。附件实际上传数为 0，任务未能读取文件。",
+    "tasks": [
+      {
+        "id": "task_819b3b2b10c7",
+        "platform": "xiaohuanxiong",
+        "status": "failed",
+        "cwd": "D:\\Personal\\Temp\\dp-assistant-p6-real-awgyalgv\\hub-workspaces\\xiaohuanxiong",
+        "exit_code": 1,
+        "remote_session_id": "",
+        "error": "OSError: [WinError 10106] 无法加载或初始化请求的服务提供程序。"
+      }
+    ],
+    "x_tasks_count": 1
+  }
+}

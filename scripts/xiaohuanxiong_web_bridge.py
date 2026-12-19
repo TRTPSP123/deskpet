@@ -287,6 +287,24 @@ def _attach_files(page, file_paths: list[Path], timeout_s: float,
     return False, f"UPLOAD_TIMEOUT: 附件在 {int(wait_s)}s 内未完成上传（{', '.join(p.name for p in file_paths)}）"
 
 
+def _goto_with_retry(page, url: str, timeout_ms: int = 30000, attempts: int = 3) -> None:
+    """真实站点偶发返回 HTTP 错误页/短暂不可达时重试导航，避免单次抖动直接把任务判失败。"""
+    last_exc = None
+    for i in range(max(1, attempts)):
+        try:
+            page.goto(url, wait_until="domcontentloaded", timeout=timeout_ms)
+            return
+        except Exception as exc:  # noqa: BLE001
+            last_exc = exc
+            if i + 1 < attempts:
+                try:
+                    page.wait_for_timeout(1500 + i * 1500)
+                except Exception:
+                    time.sleep(1.5 + i * 1.5)
+    if last_exc is not None:
+        raise last_exc
+
+
 def run_task(prompt: str, timeout_s: float = 180.0, resume_session_id: str = "",
              cancel_event: threading.Event | None = None, screenshot_dir: str | None = None,
              files: list[str] | None = None) -> dict:
@@ -325,7 +343,7 @@ def run_task(prompt: str, timeout_s: float = 180.0, resume_session_id: str = "",
                         page = ctx.pages[0] if ctx.pages else ctx.new_page()
                         page.set_default_timeout(20000)
                         start_url = chat_url_for(resume_session_id) if resume_session_id else home_url()
-                        page.goto(start_url, wait_until="domcontentloaded", timeout=30000)
+                        _goto_with_retry(page, start_url, timeout_ms=30000)
                         page.wait_for_selector(".ProseMirror", state="visible", timeout=25000)
                         page.wait_for_timeout(800 if not resume_session_id else 1500)
                         editor = page.locator(".ProseMirror").first
