@@ -212,7 +212,10 @@ _CHAR_STOP = set("的了呢吗吧啊呀嘛哦哈嗯噢是我你他她它们这�
                  "与跟才又再已经说着过地得之其于为以也还不没最后来着呢啥咋怎哪谁几多少些点"
                  # K274：回忆问句模板字/话语标记字——「王莽记得了吗」靠「记」蹭到“是我记串了”的事件、
                  # 「对了，…」靠「对」蹭到别的事件（真实库回放 24 条里 4 个 0.08 分低质块全是这么来的）。
-                 "记对么")
+                 "记对么"
+                 # K277：「叫」高歧义——既是“名字/称呼/叫做”也是“猫叫/鸟叫”，「我叫什么来着」靠它
+                 # 蹭到“我养的猫叫糯米”（跨域误召，K276 #18）；名字类真事改用 query 扩展「称呼/名字」2-gram 召回。
+                 "叫")
 _SMALLTALK_MAX_LEN = 10
 
 
@@ -259,9 +262,17 @@ def _is_echo_line(text: str, query: str) -> bool:
     return len(tg & qg) / len(tg) >= 0.6
 
 
+_LEADING_LAIZHE = re.compile(r"^\s*(?:来着|嗯|呃|啊|哦)[，,、。\s]*")
+
+
 def _looks_question(text: str) -> bool:
-    """K272：句子像问句（含问号/疑问词）——命中句优先要陈述句（答案），问句只作降级备选。"""
-    return any(w in (text or "") for w in _QUESTIONISH)
+    """K272：句子像问句（含问号/疑问词）——命中句优先要陈述句（答案），问句只作降级备选。
+
+    K277：先剥掉句首口头禅（「来着，」「嗯，」…）再判断——语音回复常以「来着，…」开头
+    （如「来着，你让我称呼你阿美。」），原来见「来着」就当成问句，把带答案的陈述句压给了旧问句。
+    """
+    t = _LEADING_LAIZHE.sub("", text or "")
+    return any(w in t for w in _QUESTIONISH)
 
 
 def _best_line(e: dict, q: set[str], q_chars: set[str] | None = None, clip: int = 60,
@@ -270,6 +281,8 @@ def _best_line(e: dict, q: set[str], q_chars: set[str] | None = None, clip: int 
 
     2-gram 命中优先（×10），单字内容重合作次级排序（K267）；K271 跳过与 query 近乎逐字重复的旧问句（回声）；
     K272 陈述句优先于问句（如「我不喝咖啡」优先于助手的「…一般喝什么？」），没有陈述句候选才退回问句。
+    K277 否决记录：试过改成“问句 2-gram 命中更强就压过陈述句”，真实库 15 行里会把「我不喝咖啡」
+    「先说膝盖，上周摔了一跤到现在还疼」换回问句——K272 陈述优先保持原样，只修口头禅前缀的误判。
     """
     qc = q_chars or set()
     best, best_hit = "", 0

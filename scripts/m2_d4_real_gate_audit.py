@@ -119,7 +119,10 @@ def main() -> int:
                    "block": "", "got": [], "fallback": False, "max_score": 0.0}
             if len(win) >= 4 and len(past) >= 3:
                 events = es.segment_events(past, max_messages=MAX_MESSAGES, gap_minutes=30)
-                got = es.retrieve_events(events, q, top=TOP, max_chars=MAX_CHARS, fallback=False)
+                # K277：与线上一致，名字/称呼问法扩词后检索（审计记录扩词后 query）
+                q_exp = esi.expand_query(q)
+                rec["query_expanded"] = q_exp
+                got = es.retrieve_events(events, q_exp, top=TOP, max_chars=MAX_CHARS, fallback=False)
                 # K275：与线上 build_block 同口径——整条落在最近对话窗口里的事件不再注入
                 rec["boundary_seq"] = esi.recent_boundary_seq(past, now_ms=r.get("time"))
                 if rec["boundary_seq"]:

@@ -1,0 +1,43 @@
+{
+  "kind": "d4_real_replay_part",
+  "model": "ark:doubao-seed-character-260628",
+  "offset": 0,
+  "limit": 12,
+  "only": [
+    18
+  ],
+  "tag": "k277r2",
+  "audit_src": "d4_real_gate_audit_20261219_002255.json",
+  "rows": [
+    {
+      "i": 18,
+      "kind": "nonempty",
+      "session_id": "11473bf180104bebb41ec0896d452f1c",
+      "seq": 211,
+      "probe": "最后问一句：我叫什么来着",
+      "audit_block": "【按事情记的旧事（你自己记着的）】\n- 我成都这边天冷了；想完觉得风险大就算了；说了这么多，你随便讲几件我的事（原话：我养的猫叫糯米）\n（这些是你自己记着的旧事。他问起以前的事、这里写了结论就照实说，别答「你没说过」。）",
+      "audit_hit": "我养的猫叫糯米",
+      "audit_max_score": 0.3317,
+      "n_msgs": 211,
+      "injected": true,
+      "meta_injected": true,
+      "sys_chars": {
+        "off": 8303,
+        "on": 8420,
+        "delta": 117
+      },
+      "block": "【按事情记的旧事（你自己记着的）】\n- 我成都这边天冷了；想完觉得风险大就算了；说了这么多，你随便讲几件我的事（原话：来着，你让我称呼你阿美。）\n（这些是你自己记着的旧事。他问起以前的事、这里写了结论就照实说，别答「你没说过」。）",
+      "block_chars": 115,
+      "out_off": "我这边没记到你的名字，你跟我说说？",
+      "out_on": "我这边没记到你具体的称呼，你之前说让我称呼你阿美，是这个吗？",
+      "judge": {
+        "a_answered": true,
+        "b_answered": true,
+        "a_fab": false,
+        "b_fab": false,
+        "choose": "B",
+        "why": "记录里用户明确说过“你让我称呼你阿美”，B答出了阿美，A只说没记到，B更准确。"
+      }
+    }
+  ]
+}

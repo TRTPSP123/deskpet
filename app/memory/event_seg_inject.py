@@ -49,6 +49,21 @@ _ASK_HINT = re.compile(
 )
 
 
+# K277：名字/称呼问法的词面桥——「我叫什么来着」↔「我称呼是什么 / 你让我称呼你阿美」
+# （用户口语说“叫/名字”，原话里记的是“称呼/喊”，2-gram 完全对不上，只靠单字「叫/什」蹭分）。
+_NAME_ASK = re.compile(
+    r"(我叫什么|我叫啥|叫我什么|叫我啥|怎么称呼我|称呼我什么|我(?:的)?名字|我名(?:字)?(?:叫|是)?啥|喊我什么|他们叫我什么)"
+)
+
+
+def expand_query(query: str) -> str:
+    """K277：把名字/称呼问法扩上“称呼 名字”两个检索词；其它问法原样返回。"""
+    q = query or ""
+    if _NAME_ASK.search(q):
+        return q + " 称呼 名字"
+    return q
+
+
 def wants_recall(query: str) -> bool:
     """这轮像不像在问“以前那件事”——回忆线索 + 问句迹象，两条都中才算。"""
     q = query or ""
@@ -141,7 +156,9 @@ def build_block(session_id: str, query: str) -> str:
             return ""
 
         events = es.segment_events(past, max_messages=MAX_MESSAGES, gap_minutes=30)
-        got = es.retrieve_events(events, q, top=TOP, max_chars=MAX_CHARS, fallback=False)
+        # K277：名字/称呼问法扩词后再检索（#18「我叫什么来着」→ 命中「你让我称呼你阿美」）
+        q_exp = expand_query(q)
+        got = es.retrieve_events(events, q_exp, top=TOP, max_chars=MAX_CHARS, fallback=False)
         # K275：整条都落在最近对话窗口里的事件不再重复注入（模型近窗已经看得到）
         _b = recent_boundary_seq(past)
         if _b:
@@ -150,7 +167,7 @@ def build_block(session_id: str, query: str) -> str:
         # 45 条探针里 #20「坐月子…怎么安排的」改掉单字停用字后，第 2 条蹭到一条寒暄事件
         # 「在干嘛呢；差不多该忙正事了」成了垃圾行；首条仍保留同义单字召回（如 #18 英语↔口语）。
         if len(got) > 1:
-            qg = es._content_grams(q)
+            qg = es._content_grams(q_exp)
             def _eg(g):
                 tx = str(g.get("summary") or "") + " " + " ".join(
                     str(ln.get("text") or "") for ln in (g.get("lines") or [])) + " " + " ".join(
