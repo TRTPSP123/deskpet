@@ -51,7 +51,7 @@ _DEPTH_BLOCK = (
 
 
 def generate_reply(session_id: str, content: str, extra_hint: str = "",
-                   origin: str = "self") -> dict:
+                   origin: str = "self", attachments: list[dict] | None = None) -> dict:
     """生成回复。返回 {"reply": str, "crisis": str|None}。"""
     # 1. 安全检测（两层模型 + 上下文，2026-11-19 二次改）。
     #    关键：危机只决定"要不要额外附一条风险提示"，**绝不拦正常回复**。
@@ -70,7 +70,10 @@ def generate_reply(session_id: str, content: str, extra_hint: str = "",
     if crisis is None and origin == "self":
         try:
             from ..assistant import lead as _assistant_lead
-            _lead_result = _assistant_lead.generate_reply(session_id, content)
+            if attachments:
+                _lead_result = _assistant_lead.generate_reply(session_id, content, attachments=attachments)
+            else:
+                _lead_result = _assistant_lead.generate_reply(session_id, content)
             if _lead_result is not None:
                 return _lead_result
         except Exception as _exc:  # noqa: BLE001

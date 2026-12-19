@@ -56,7 +56,7 @@
   .pref-search-empty { padding: 18px 4px; color: var(--muted); font-size: 13.5px; }
   .pref-row.search-hidden, .pref-group.search-hidden { display: none !important; }
 </style>
-  <link rel="stylesheet" href="/app.css?v=20261219a">
+  <link rel="stylesheet" href="/app.css?v=20261220a">
   <style>:root{color-scheme:light}</style>
 
 <style>
@@ -140,6 +140,7 @@
     </div>
     <div id="asstApprovals"></div>
     <div id="asstProgress" class="asst-progress"></div>
+    <div id="asstArtifacts" class="asst-artifacts" hidden></div>
   </section>
 
   <main id="messages" class="messages"></main>
@@ -180,6 +181,14 @@
         <circle cx="15" cy="9.6" r="1.05" fill="currentColor" stroke="none"></circle>
       </svg>
     </button>
+    <!-- AI 工作台总管：窗口附件上传（K314） -->
+    <button class="icon-btn" id="asstAttachBtn" title="添加附件（AI 工作台总管）" aria-label="添加附件" hidden>
+      <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M21.4 11.1l-8.9 8.9a5.2 5.2 0 0 1-7.4-7.4l9.2-9.2a3.5 3.5 0 0 1 5 5l-9.2 9.2a1.8 1.8 0 0 1-2.6-2.6l8.5-8.5"></path>
+      </svg>
+    </button>
+    <input type="file" id="asstFileInput" multiple hidden>
+    <div class="asst-pending" id="asstPending" hidden></div>
     <!-- 手机端：输入框太窄，三个次要按钮收进这里，点⋯才展开（2026-12-01 主人要求） -->
     <button class="icon-btn more-btn" id="moreBtn" title="更多" aria-label="更多" aria-expanded="false">
       <svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor" aria-hidden="true">
@@ -880,7 +889,7 @@ fetch('/api/settings',{cache:'no-store'}).then(function(r){return r.json();}).th
 
   <script src="/sym.js"></script>
   <script src="/sound_pan.js"></script>
-  <script src="/app.js?v=20261220a"></script>
+  <script src="/app.js?v=20261220b"></script>
   <script src="/onboarding.js?v=20261121art"></script>
   <link rel="stylesheet" href="/mobile.css?v=20261204full1">
 

@@ -215,3 +215,87 @@ def model_catalog(platform: str = "", refresh: bool = False) -> dict:
     """K313：返回 Hub 提供的各工作台可用模型/推理强度目录（不读写任务库）。"""
     mod = _load_hub_module()
     return mod.get_model_catalog(platform=platform, refresh=refresh)
+
+
+def _has_artifacts_table(conn) -> bool:
+    try:
+        row = conn.execute(
+            "SELECT 1 FROM sqlite_master WHERE type='table' AND name='artifacts'").fetchone()
+        return row is not None
+    except Exception:
+        return False
+
+
+def _artifact_dict(row) -> dict:
+    return {
+        "id": row["id"], "task_id": row["task_id"], "path": row["path"],
+        "kind": row["kind"], "title": row["title"], "created_at": row["created_at"],
+        "platform": (row["platform"] if "platform" in row.keys() else "") or "",
+        "task_status": (row["task_status"] if "task_status" in row.keys() else "") or "",
+    }
+
+
+def list_task_artifacts(task_id: str) -> list[dict]:
+    """K314：只读列出某任务登记的产物（路径/标题/大小由 API 层补齐）。"""
+    task_id = (task_id or "").strip()
+    if not task_id:
+        return []
+    dbp = _db_path()
+    if not dbp.exists():
+        return []
+    conn = _connect()
+    try:
+        if not _has_artifacts_table(conn):
+            return []
+        rows = conn.execute(
+            "SELECT a.id, a.task_id, a.path, a.kind, a.title, a.created_at, "
+            "t.platform, t.status AS task_status FROM artifacts a "
+            "LEFT JOIN tasks t ON t.id=a.task_id WHERE a.task_id=? "
+            "ORDER BY a.created_at ASC, a.rowid ASC", (task_id,)).fetchall()
+        return [_artifact_dict(r) for r in rows]
+    finally:
+        conn.close()
+
+
+def recent_artifacts(limit: int = 20) -> list[dict]:
+    """K314：最近登记的产物（默认 20 条，最多 100）。"""
+    try:
+        limit = max(1, min(int(limit), 100))
+    except Exception:
+        limit = 20
+    dbp = _db_path()
+    if not dbp.exists():
+        return []
+    conn = _connect()
+    try:
+        if not _has_artifacts_table(conn):
+            return []
+        rows = conn.execute(
+            "SELECT a.id, a.task_id, a.path, a.kind, a.title, a.created_at, "
+            "t.platform, t.status AS task_status FROM artifacts a "
+            "LEFT JOIN tasks t ON t.id=a.task_id ORDER BY a.created_at DESC, a.rowid DESC LIMIT ?",
+            (limit,)).fetchall()
+        return [_artifact_dict(r) for r in rows]
+    finally:
+        conn.close()
+
+
+def get_artifact(artifact_id: str) -> dict | None:
+    """按 artifact id 查产物记录，供下载/打开位置使用（不接受客户端任意路径）。"""
+    artifact_id = (artifact_id or "").strip()
+    if not artifact_id:
+        return None
+    dbp = _db_path()
+    if not dbp.exists():
+        return None
+    conn = _connect()
+    try:
+        if not _has_artifacts_table(conn):
+            return None
+        row = conn.execute(
+            "SELECT a.id, a.task_id, a.path, a.kind, a.title, a.created_at, "
+            "t.platform, t.status AS task_status FROM artifacts a "
+            "LEFT JOIN tasks t ON t.id=a.task_id WHERE a.id=?", (artifact_id,)).fetchone()
+        return _artifact_dict(row) if row else None
+    finally:
+        conn.close()

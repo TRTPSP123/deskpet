@@ -140,6 +140,7 @@ CREATE TABLE IF NOT EXISTS messages (
   origin TEXT DEFAULT 'self',   -- self=本人发的；peer=别人借这台机器发的（2026-11-19）
   context_tag TEXT DEFAULT 'fact',
   bracket TEXT DEFAULT '',   -- 气泡上方状态栏（不进正文，不朗读）
+  attachments TEXT DEFAULT '', -- K314：用户消息附件 JSON（[{name,path,size}]）
   status TEXT NOT NULL DEFAULT 'normal',
   FOREIGN KEY(session_id) REFERENCES sessions(id)
 );
@@ -677,6 +678,7 @@ def _migrate(conn: sqlite3.Connection) -> None:
         ("messages", "source TEXT DEFAULT ''"),
         ("messages", "origin TEXT DEFAULT 'self'"),
         ("messages", "bracket TEXT DEFAULT ''"),
+        ("messages", "attachments TEXT DEFAULT ''"),
         ("familiarity_log", "session_id TEXT DEFAULT ''"),
         ("familiarity_log", "user_id TEXT DEFAULT ''"),
         ("familiarity_log", "pet_id TEXT DEFAULT ''"),

@@ -5,6 +5,7 @@
 """
 from __future__ import annotations
 
+import json
 import sqlite3
 import time
 import uuid
@@ -49,13 +50,31 @@ def _ensure_audio_cols(conn) -> None:
     （测试也会切临时库），新库同样可能缺列。这里按连接内实际列集合判断，幂等且很轻。
     """
     cols = {r[1] for r in conn.execute("PRAGMA table_info(messages)").fetchall()}
-    if {"audio", "audio_ms", "speaker", "bracket"}.issubset(cols):
+    if {"audio", "audio_ms", "speaker", "bracket", "attachments"}.issubset(cols):
         return
-    for col in ("audio TEXT", "audio_ms INTEGER", "speaker TEXT", "bracket TEXT DEFAULT ''"):
+    for col in ("audio TEXT", "audio_ms INTEGER", "speaker TEXT", "bracket TEXT DEFAULT ''",
+                "attachments TEXT DEFAULT ''"):
         try:
             conn.execute("ALTER TABLE messages ADD COLUMN " + col)
         except Exception:
             pass
+
+
+def _attachments_of(raw) -> list:
+    """把 messages.attachments 的 JSON 文本转回列表；老消息/坏数据回退空列表。"""
+    if isinstance(raw, list):
+        return raw
+    try:
+        data = json.loads(raw or "[]")
+        return data if isinstance(data, list) else []
+    except Exception:
+        return []
+
+
+def _with_attachments(rows: list[dict]) -> list[dict]:
+    for row in rows:
+        row["attachments"] = _attachments_of(row.get("attachments"))
+    return rows
 
 
 def save_message(
@@ -75,6 +94,7 @@ def save_message(
     audio_ms: int = 0,
     speaker: str = "",
     bracket: str = "",
+    attachments: list[dict] | None = None,
 ) -> dict:
     """保存一条消息，返回 {message_id, seq}。
 
@@ -104,11 +124,12 @@ def save_message(
             try:
                 conn.execute(
                     "INSERT INTO messages(id, session_id, seq, role, content, content_type, "
-                    "input_mode, client_msg_id, client_id, client_ts, time, source, origin, context_tag, audio, audio_ms, speaker, bracket) "
-                    "VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)",
+                    "input_mode, client_msg_id, client_id, client_ts, time, source, origin, context_tag, audio, audio_ms, speaker, bracket, attachments) "
+                    "VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)",
                     (message_id, session_id, s, role, content, content_type,
                      input_mode, client_msg_id, client_id, client_ts, now, source, origin, context_tag,
-                     audio or "", int(audio_ms or 0), speaker or "", bracket or ""),
+                     audio or "", int(audio_ms or 0), speaker or "", bracket or "",
+                     json.dumps(attachments or [], ensure_ascii=False)),
                 )
                 conn.execute(
                     "UPDATE sessions SET last_active_at=? WHERE id=?", (now, session_id)
@@ -175,11 +196,11 @@ def get_messages(session_id: str, after_seq: int = 0, limit: int = 100) -> list[
     conn = db.get_conn()
     _ensure_audio_cols(conn)
     cur = conn.execute(
-        "SELECT id, seq, role, content, content_type, input_mode, time, source, audio, audio_ms, speaker, bracket FROM messages "
+        "SELECT id, seq, role, content, content_type, input_mode, time, source, audio, audio_ms, speaker, bracket, attachments FROM messages "
         "WHERE session_id=? AND seq>? AND status='normal' ORDER BY seq ASC LIMIT ?",
         (session_id, after_seq, limit),
     )
-    return [dict(r) for r in cur.fetchall()]
+    return _with_attachments([dict(r) for r in cur.fetchall()])
 
 
 def get_recent_messages(session_id: str, limit: int = 200) -> list[dict]:
@@ -195,11 +216,11 @@ def get_recent_messages(session_id: str, limit: int = 200) -> list[dict]:
     conn = db.get_conn()
     _ensure_audio_cols(conn)
     cur = conn.execute(
-        "SELECT id, seq, role, content, content_type, input_mode, time, source, audio, audio_ms, speaker, bracket FROM messages "
+        "SELECT id, seq, role, content, content_type, input_mode, time, source, audio, audio_ms, speaker, bracket, attachments FROM messages "
         "WHERE session_id=? AND status='normal' ORDER BY seq DESC LIMIT ?",
         (session_id, limit),
     )
-    return [dict(r) for r in reversed(cur.fetchall())]
+    return _with_attachments([dict(r) for r in reversed(cur.fetchall())])
 
 
 def get_messages_before(session_id: str, before_seq: int, limit: int = 100) -> list[dict]:
@@ -210,11 +231,11 @@ def get_messages_before(session_id: str, before_seq: int, limit: int = 100) -> l
     conn = db.get_conn()
     _ensure_audio_cols(conn)
     cur = conn.execute(
-        "SELECT id, seq, role, content, content_type, input_mode, time, source, audio, audio_ms, speaker, bracket FROM messages "
+        "SELECT id, seq, role, content, content_type, input_mode, time, source, audio, audio_ms, speaker, bracket, attachments FROM messages "
         "WHERE session_id=? AND seq<? AND status='normal' ORDER BY seq DESC LIMIT ?",
         (session_id, int(before_seq), limit),
     )
-    return [dict(r) for r in reversed(cur.fetchall())]
+    return _with_attachments([dict(r) for r in reversed(cur.fetchall())])
 
 
 def search_messages(session_id: str, q: str, limit: int = 200) -> list[dict]:
@@ -226,11 +247,11 @@ def search_messages(session_id: str, q: str, limit: int = 200) -> list[dict]:
     conn = db.get_conn()
     _ensure_audio_cols(conn)
     cur = conn.execute(
-        "SELECT id, seq, role, content, content_type, input_mode, time, source, audio, audio_ms, speaker FROM messages "
+        "SELECT id, seq, role, content, content_type, input_mode, time, source, audio, audio_ms, speaker, attachments FROM messages "
         "WHERE session_id=? AND status='normal' AND content LIKE ? ORDER BY seq ASC LIMIT ?",
         (session_id, "%" + q + "%", limit),
     )
-    return [dict(r) for r in cur.fetchall()]
+    return _with_attachments([dict(r) for r in cur.fetchall()])
 
 
 def attach_audio(session_id: str, seq: int, name: str, ms: int = 0) -> bool:

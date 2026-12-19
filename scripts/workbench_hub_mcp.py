@@ -19,6 +19,7 @@ import importlib.util
 import json
 import os
 import re
+import shutil
 import sqlite3
 import subprocess
 import sys
@@ -598,6 +599,57 @@ def scan_files(root: str, max_depth: int = 3) -> dict:
     return out
 
 
+def _safe_stage_name(name: str) -> str:
+    base = Path(str(name or "file")).name.strip() or "file"
+    clean = "".join("_" if (ch in '<>:"/\\|?*' or ord(ch) < 32) else ch for ch in base).strip(" .") or "file"
+    if len(clean) > 120:
+        stem, dot, ext = clean.rpartition(".")
+        if dot and ext and len(ext) <= 16:
+            clean = stem[: 120 - len(ext) - 1] + "." + ext
+        else:
+            clean = clean[:120]
+    return clean
+
+
+def _stage_cli_files(platform: str, files: list | None, cwd: str, task_id: str) -> list[str]:
+    """K314：CLI 工作台不吃附件上传接口，把窗口附件复制进任务工作区的隐藏暂存目录。
+
+    用隐藏目录 `.hub_attachments`（scan_files 会跳过点目录）避免把输入附件登记成任务产物；
+    小浣熊走 Web 真上传，保持原路径（仍支持相对路径按 cwd 解析）。
+    """
+    raw_files = [str(f or "").strip() for f in (files or []) if str(f or "").strip()]
+    if not raw_files or platform == "xiaohuanxiong":
+        return raw_files
+    cwd_path = Path(cwd)
+    stage_dir = cwd_path / ".hub_attachments" / task_id
+    out: list[str] = []
+    total = 0
+    for raw in raw_files:
+        p = Path(raw)
+        if not p.is_absolute():
+            p = (cwd_path / p).resolve()
+        if not p.is_file():
+            raise ValueError(f"FILE_NOT_FOUND: {p}")
+        try:
+            size = p.stat().st_size
+        except OSError as exc:
+            raise ValueError(f"FILE_UNREADABLE: {p.name}") from exc
+        if size > 100 * 1024 * 1024:
+            raise ValueError(f"FILE_TOO_LARGE: {p.name} (>100MB)")
+        total += size
+        if total > 200 * 1024 * 1024:
+            raise ValueError("FILES_TOO_LARGE: total >200MB")
+        stage_dir.mkdir(parents=True, exist_ok=True)
+        target = stage_dir / _safe_stage_name(p.name)
+        n = 1
+        while target.exists():
+            target = stage_dir / f"{target.stem}_{n}{target.suffix}"
+            n += 1
+        shutil.copy2(p, target)
+        out.append(str(target.resolve()))
+    return out
+
+
 def _kill_proc_tree(proc: subprocess.Popen):
     try:
         if os.name == "nt":
@@ -811,11 +863,11 @@ def _run_real_task(db_path: str, task_id: str):
         cwd = row["cwd"] or str(WORKSPACE_ROOT / row["platform"])
         Path(cwd).mkdir(parents=True, exist_ok=True)
         before = scan_files(cwd)
+        try:
+            _nfiles = len(json.loads(row["files_json"] or "[]"))
+        except Exception:
+            _nfiles = 0
         if row["platform"] == "xiaohuanxiong":
-            try:
-                _nfiles = len(json.loads(row["files_json"] or "[]"))
-            except Exception:
-                _nfiles = 0
             conn.execute("INSERT INTO events(task_id,type,detail,at) VALUES(?,?,?,?)",
                          (task_id, "task.started",
                           f"executor=web platform=xiaohuanxiong resume={bool(remote_id)} files={_nfiles}", now_ms()))
@@ -828,7 +880,7 @@ def _run_real_task(db_path: str, task_id: str):
                                 model=model, reasoning_effort=effort)
         conn.execute("INSERT INTO events(task_id,type,detail,at) VALUES(?,?,?,?)",
                      (task_id, "task.started",
-                      f"executor=real platform={row['platform']} resume={bool(remote_id)} "
+                      f"executor=real platform={row['platform']} resume={bool(remote_id)} files={_nfiles} "
                       f"model={model or 'default'} effort={effort or 'default'}", now_ms()))
         conn.commit()
         creationflags = getattr(subprocess, "CREATE_NO_WINDOW", 0)
@@ -984,11 +1036,13 @@ class Hub:
         mode = hub_mode()
         effective_cwd = cwd.strip() if cwd else str(WORKSPACE_ROOT / platform)
         Path(effective_cwd).mkdir(parents=True, exist_ok=True)
+        # 先发任务 ID，再把 CLI 附件复制到任务工作区（失败即拒绝，不入库）
+        tid = "task_" + short_hash(f"{platform}|{effective_cwd}|{time.time_ns()}|{os.urandom(6).hex()}", 12)
+        files_used = _stage_cli_files(platform, files, effective_cwd, tid)
         full_prompt = prompt
-        if files:
-            full_prompt = prompt + "\n\nReference files:\n" + "\n".join(f"- {f}" for f in files)
+        if files_used:
+            full_prompt = prompt + "\n\nReference files:\n" + "\n".join(f"- {f}" for f in files_used)
         sid = self._get_session(platform, session, effective_cwd)
-        tid = "task_" + short_hash(f"{platform}|{sid}|{time.time_ns()}|{os.urandom(6).hex()}", 12)
         approval = 1 if needs_approval(prompt, risk) else 0
         if approval:
             status = "waiting_approval"
@@ -1002,7 +1056,7 @@ class Hub:
             "executor,model,reasoning_effort,result,error,exit_code,remote_session_id,created_at,updated_at) "
             "VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)",
             (tid, platform, sid, parent_task_id, full_prompt, effective_cwd,
-             json.dumps(files, ensure_ascii=False), status, approval, mode,
+             json.dumps(files_used, ensure_ascii=False), status, approval, mode,
              model_v, effort_v, "", "", 0, "", now, now))
         self.conn.execute(
             "UPDATE sessions SET updated_at=?, cwd=CASE WHEN cwd='' THEN ? ELSE cwd END, "
@@ -1031,7 +1085,8 @@ class Hub:
             threading.Thread(target=_run_real_task, args=(str(self.db_path), tid), daemon=True).start()
         res = {"task_id": tid, "status": status, "platform": platform, "session_id": sid,
                "requires_approval": bool(approval), "executor": mode, "mock": mode == "mock",
-               "model": model_v, "reasoning_effort": effort_v}
+               "model": model_v, "reasoning_effort": effort_v,
+               "files": len(files_used)}
         self._audit("dispatch_task", {"platform": platform, "prompt": prompt, "session": session,
                                       "risk": risk, "model": model_v, "reasoning_effort": effort_v}, res)
         return res

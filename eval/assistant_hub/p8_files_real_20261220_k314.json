@@ -1,0 +1,59 @@
+{
+  "tag": "20261220_k314",
+  "at": "2026-12-20T07:54:30",
+  "mode": "real Qoder CN CLI + temp Hub DB/workspace",
+  "total": 3,
+  "passed": 3,
+  "failed": 0,
+  "verdict": "PASS",
+  "results": [
+    {
+      "name": "R1_real_qoder_task_done",
+      "ok": true,
+      "detail": "{\"elapsed_s\": 17.3, \"status\": \"done\", \"error\": \"\", \"result\": \"{\\\"ok\\\": true, \\\"platform\\\": \\\"qoder_cn\\\", \\\"executor\\\": \\\"real\\\", \\\"bridge\\\": \\\"\\\", \\\"reply\\\": \\\"DONE\\\", \\\"remote_session_id\\\": \\\"4470effd-b160-4b6a-805f-f7e5674c5352\\\", \\\"chat_url\\\": \\\"\\\", \\\"login_required\\\": false, \\\"resumed_remote_session\\\": false, \\\"attached_files\\\": 0, \\\"model\\\": \\\"DeepSeek-V4-Pro\\\", \\\"reasoning_effort\\\": \\\"low\\\", \\\"exit_code\\\": 0, \\\"subtype\\\": \\\"success\\\", \\\"parse_failed\\\": false, \\\"raw_tail\\\": \\\"{\\\\\\\"type\\\\\\\":\\\\\\\"result\\\\\\\",\\\\\\\"subt\"}"
+    },
+    {
+      "name": "R2_real_attachment_staged_copy_used",
+      "ok": true,
+      "detail": "[\"D:\\\\Personal\\\\Temp\\\\dp-assistant-p8real-__9x26q_\\\\qoder-ws\\\\.hub_attachments\\\\task_ad1ae94215bc\\\\src-note.txt\"]"
+    },
+    {
+      "name": "R3_real_output_file_registered_as_artifact",
+      "ok": true,
+      "detail": "{\"artifact\": {\"id\": \"art_99ba48933c62\", \"task_id\": \"task_ad1ae94215bc\", \"path\": \"D:\\\\Personal\\\\Temp\\\\dp-assistant-p8real-__9x26q_\\\\qoder-ws\\\\k314_result.txt\", \"kind\": \"txt\", \"title\": \"k314_result.txt\", \"created_at\": 1797724470174}, \"path\": \"D:\\\\Personal\\\\Temp\\\\dp-assistant-p8real-__9x26q_\\\\qoder-ws\\\\k314_result.txt\", \"text\": \"43\"}"
+    }
+  ],
+  "info": {
+    "tmp": "D:\\Personal\\Temp\\dp-assistant-p8real-__9x26q_",
+    "cwd": "D:\\Personal\\Temp\\dp-assistant-p8real-__9x26q_\\qoder-ws",
+    "source": "D:\\Personal\\Temp\\dp-assistant-p8real-__9x26q_\\src-note.txt",
+    "dispatch": {
+      "task_id": "task_ad1ae94215bc",
+      "status": "running",
+      "platform": "qoder_cn",
+      "session_id": "sess_1eb6a56e50",
+      "requires_approval": false,
+      "executor": "real",
+      "mock": false,
+      "model": "DeepSeek-V4-Pro",
+      "reasoning_effort": "low",
+      "files": 1
+    },
+    "elapsed_s": 17.3,
+    "status": "done",
+    "error": "",
+    "result": "{\"ok\": true, \"platform\": \"qoder_cn\", \"executor\": \"real\", \"bridge\": \"\", \"reply\": \"DONE\", \"remote_session_id\": \"4470effd-b160-4b6a-805f-f7e5674c5352\", \"chat_url\": \"\", \"login_required\": false, \"resumed_remote_session\": false, \"attached_files\": 0, \"model\": \"DeepSeek-V4-Pro\", \"reasoning_effort\": \"low\", \"exit_code\": 0, \"subtype\": \"success\", \"parse_failed\": false, \"raw_tail\": \"{\\\"type\\\":\\\"result\\\",\\\"subt",
+    "artifacts": [
+      {
+        "id": "art_99ba48933c62",
+        "task_id": "task_ad1ae94215bc",
+        "path": "D:\\Personal\\Temp\\dp-assistant-p8real-__9x26q_\\qoder-ws\\k314_result.txt",
+        "kind": "txt",
+        "title": "k314_result.txt",
+        "created_at": 1797724470174
+      }
+    ],
+    "output_path": "D:\\Personal\\Temp\\dp-assistant-p8real-__9x26q_\\qoder-ws\\k314_result.txt",
+    "output_text": "43"
+  }
+}

@@ -9,7 +9,7 @@ from ..core.safe import log_exc as _log_exc  # 静默异常留痕
 import re
 
 from fastapi import APIRouter, HTTPException
-from pydantic import BaseModel
+from pydantic import BaseModel, Field
 
 from .. import db
 from ..core import seq as seq_mod
@@ -35,6 +35,41 @@ class MessageIn(BaseModel):
     audio: str = ""               # 语音消息：音频文件名（/api/voice/clip/{audio}）
     audio_ms: int = 0
     speaker: str = ""             # 声纹判定：self / other / enroll（2026-12-01）
+    attachments: list[dict] = Field(default_factory=list)  # K314：窗口上传的附件 [{name,path,size}]
+
+
+MAX_MESSAGE_ATTACHMENTS = 8
+
+
+def _normalize_attachments(raw: list) -> list[dict]:
+    """校验并规范化消息附件：必须是本机存在的绝对路径文件，最多 8 个。"""
+    from pathlib import Path
+
+    out: list[dict] = []
+    for item in raw or []:
+        if isinstance(item, str):
+            path_s = item.strip()
+            name_s = ""
+        elif isinstance(item, dict):
+            path_s = str(item.get("path") or "").strip()
+            name_s = str(item.get("name") or "").strip()
+        else:
+            raise HTTPException(status_code=400, detail="附件格式不正确")
+        if not path_s:
+            raise HTTPException(status_code=400, detail="附件缺少本地路径")
+        p = Path(path_s)
+        if not p.is_absolute():
+            raise HTTPException(status_code=400, detail="附件路径必须是绝对路径")
+        if not p.is_file():
+            raise HTTPException(status_code=400, detail=f"附件不存在：{name_s or p.name}")
+        try:
+            size = p.stat().st_size
+        except OSError as exc:
+            raise HTTPException(status_code=400, detail=f"附件无法读取：{name_s or p.name}") from exc
+        out.append({"name": name_s or p.name, "path": str(p), "size": int(size)})
+        if len(out) > MAX_MESSAGE_ATTACHMENTS:
+            raise HTTPException(status_code=400, detail=f"单条消息最多带 {MAX_MESSAGE_ATTACHMENTS} 个附件")
+    return out
 
 
 @router.post("/api/message")
@@ -43,9 +78,19 @@ def send_message(req: MessageIn) -> dict:
         raise HTTPException(status_code=404, detail="session not found")
 
     # 空文本直接拒（2026-12-01 压测 L2-6）：原来会把空字符串落库还让模型回一句，
-    # 库里留下空气泡、上下文也脏。图片/语音这类非文本消息 content 可以为空，放行。
-    if (req.content_type or "text") == "text" and not (req.content or "").strip():
+    # 库里留下空气泡、上下文也脏。图片/语音/纯附件消息 content 可以为空，放行。
+    attachments = _normalize_attachments(req.attachments)
+    if (req.content_type or "text") == "text" and not (req.content or "").strip() and not attachments:
         raise HTTPException(status_code=400, detail="content 不能为空")
+    if attachments:
+        try:
+            from ..assistant import lead as _assistant_lead
+            if not _assistant_lead.is_enabled():
+                raise HTTPException(status_code=400, detail="附件目前只支持 AI 工作台总管模式，请先在设置里开启 AI 工作台助理")
+        except HTTPException:
+            raise
+        except Exception as _exc:
+            _log_exc("msg.attachments.assistant_check", _exc)
 
     # 安全回访停止条件
     followup.check_stop(req.session_id, req.content)
@@ -64,6 +109,7 @@ def send_message(req: MessageIn) -> dict:
         audio=(req.audio or ""),
         audio_ms=int(req.audio_ms or 0),
         speaker=(req.speaker or ""),
+        attachments=attachments,
     )
 
     # 1.5 监护人暂停：比一切生成逻辑靠前（安全闸门 0.4）
@@ -172,7 +218,8 @@ def send_message(req: MessageIn) -> dict:
     except Exception as _exc:  # 留痕，不再静默
         _log_exc('msg.L136', _exc)
 
-    result = reply_mod.generate_reply(req.session_id, req.content, origin=(req.origin or "self"))
+    result = reply_mod.generate_reply(req.session_id, req.content, origin=(req.origin or "self"),
+                                      attachments=attachments)
     reply = result["reply"]
 
     # 具体名词回显兜底（2026-11-25，用户 m22710 批准）：

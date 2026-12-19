@@ -1,17 +1,87 @@
-"""AI 工作台总管 API：状态、只读 SSE 遥测、桌宠端确定性审批。"""
+"""AI 工作台总管 API：状态、只读 SSE 遥测、桌宠端确定性审批、附件上传与产物回传。"""  # noqa: E501
 from __future__ import annotations
 
 import asyncio
 import json
+import os
+import subprocess
+import sys
 import time
+import uuid
+from pathlib import Path
 
-from fastapi import APIRouter, HTTPException, Request
-from fastapi.responses import StreamingResponse
+from fastapi import APIRouter, File, HTTPException, Request, UploadFile
+from fastapi.responses import FileResponse, StreamingResponse
 from pydantic import BaseModel
 
 from ..assistant import hub_bridge, lead
+from ..core.safe import log_exc as _log_exc
 
 router = APIRouter()
+
+UPLOAD_MAX_BYTES = 100 * 1024 * 1024  # 单文件 100MB
+UPLOAD_MAX_FILES = 8                  # 单条消息最多 8 个附件（前端与消息校验共用）
+
+
+def upload_root() -> Path:
+    raw = os.environ.get("DESKPET_ASSISTANT_UPLOAD_DIR") or r"F:\AITools\hub-data\uploads"
+    return Path(raw)
+
+
+def _safe_upload_name(name: str) -> str:
+    base = Path(str(name or "file")).name.strip() or "file"
+    chars = []
+    for ch in base:
+        if ch in '<>:"/\\|?*' or ord(ch) < 32:
+            chars.append("_")
+        else:
+            chars.append(ch)
+    clean = "".join(chars).strip(" .") or "file"
+    if len(clean) > 120:
+        stem, dot, ext = clean.rpartition(".")
+        if dot and ext and len(ext) <= 16:
+            clean = stem[: 120 - len(ext) - 1] + "." + ext
+        else:
+            clean = clean[:120]
+    return clean
+
+
+def _reveal_in_explorer(path: Path) -> None:
+    """在系统文件管理器里定位产物（测试可 monkeypatch 本函数）。"""
+    if os.name == "nt":
+        # explorer 不吃标准 argv 转义：带空格的路径要把 /select, 后面的整段路径单独加引号
+        subprocess.Popen(f'explorer /select,"{path}"',
+                         creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0))
+    elif sys.platform == "darwin":
+        subprocess.Popen(["open", "-R", str(path)])
+    else:
+        subprocess.Popen(["xdg-open", str(path.parent)])
+
+
+def _artifact_payload(art: dict) -> dict:
+    p = Path(str(art.get("path") or ""))
+    exists = False
+    size = 0
+    try:
+        exists = p.is_file()
+        if exists:
+            size = p.stat().st_size
+    except OSError:
+        exists = False
+    aid = str(art.get("id") or "")
+    return {
+        "id": aid,
+        "task_id": art.get("task_id") or "",
+        "title": art.get("title") or p.name,
+        "path": str(p),
+        "kind": art.get("kind") or "file",
+        "created_at": art.get("created_at") or 0,
+        "platform": art.get("platform") or "",
+        "task_status": art.get("task_status") or "",
+        "exists": exists,
+        "size": size,
+        "download_url": f"/api/assistant/artifacts/{aid}/download",
+    }
 
 
 class ApprovalIn(BaseModel):
@@ -56,6 +126,98 @@ def assistant_decide_approval(task_id: str, req: ApprovalIn) -> dict:
         raise HTTPException(status_code=status, detail={"code": exc.code, "message": str(exc)}) from exc
     except Exception as exc:  # noqa: BLE001
         raise HTTPException(status_code=500, detail={"code": "internal_error", "message": str(exc)}) from exc
+
+
+@router.post("/api/assistant/upload")
+async def assistant_upload(file: UploadFile = File(...)) -> dict:
+    """K314：把桌宠窗口选择的文件复制到受管上传目录，返回绝对路径交给总管。"""
+    name = _safe_upload_name(file.filename or "file")
+    day = time.strftime("%Y%m%d")
+    dest_dir = upload_root() / day
+    try:
+        dest_dir.mkdir(parents=True, exist_ok=True)
+    except Exception as exc:  # noqa: BLE001
+        raise HTTPException(status_code=500, detail=f"上传目录不可写：{type(exc).__name__}: {exc}") from exc
+    dest = dest_dir / f"{uuid.uuid4().hex[:10]}_{name}"
+    written = 0
+    try:
+        with open(dest, "wb") as out:
+            while True:
+                chunk = await file.read(1024 * 1024)
+                if not chunk:
+                    break
+                written += len(chunk)
+                if written > UPLOAD_MAX_BYTES:
+                    raise HTTPException(status_code=413, detail="单个附件不能超过 100MB")
+                out.write(chunk)
+    except HTTPException:
+        try:
+            dest.unlink(missing_ok=True)
+        except OSError:
+            pass
+        raise
+    except Exception as exc:  # noqa: BLE001
+        try:
+            dest.unlink(missing_ok=True)
+        except OSError:
+            pass
+        raise HTTPException(status_code=500, detail=f"保存附件失败：{type(exc).__name__}") from exc
+    finally:
+        await file.close()
+    if written <= 0:
+        try:
+            dest.unlink(missing_ok=True)
+        except OSError:
+            pass
+        raise HTTPException(status_code=400, detail="附件是空文件")
+    return {"ok": True, "file": {"name": name, "path": str(dest.resolve()), "size": written}}
+
+
+@router.get("/api/assistant/artifacts")
+def assistant_recent_artifacts(limit: int = 20) -> dict:
+    """最近产物列表（刷新窗口后也能找回产出文件卡片）。"""
+    try:
+        rows = hub_bridge.recent_artifacts(limit)
+    except Exception as exc:  # noqa: BLE001
+        _log_exc("assistant.api.recent_artifacts", exc)
+        rows = []
+    return {"artifacts": [_artifact_payload(a) for a in rows]}
+
+
+@router.get("/api/assistant/tasks/{task_id}/artifacts")
+def assistant_task_artifacts(task_id: str) -> dict:
+    try:
+        rows = hub_bridge.list_task_artifacts(task_id)
+    except Exception as exc:  # noqa: BLE001
+        _log_exc("assistant.api.task_artifacts", exc)
+        rows = []
+    return {"task_id": task_id, "artifacts": [_artifact_payload(a) for a in rows]}
+
+
+def _artifact_or_404(artifact_id: str) -> tuple[dict, Path]:
+    art = hub_bridge.get_artifact(artifact_id)
+    if not art:
+        raise HTTPException(status_code=404, detail="产物不存在")
+    p = Path(str(art.get("path") or ""))
+    if not p.is_file():
+        raise HTTPException(status_code=404, detail="产物文件已不存在或已移动")
+    return art, p
+
+
+@router.get("/api/assistant/artifacts/{artifact_id}/download")
+def assistant_artifact_download(artifact_id: str):
+    art, p = _artifact_or_404(artifact_id)
+    return FileResponse(str(p), filename=art.get("title") or p.name)
+
+
+@router.post("/api/assistant/artifacts/{artifact_id}/open")
+def assistant_artifact_open(artifact_id: str) -> dict:
+    art, p = _artifact_or_404(artifact_id)
+    try:
+        _reveal_in_explorer(p)
+    except Exception as exc:  # noqa: BLE001
+        raise HTTPException(status_code=500, detail=f"打开文件位置失败：{type(exc).__name__}") from exc
+    return {"ok": True, "artifact_id": artifact_id, "path": str(p)}
 
 
 def _sse(payload: dict, event_id: int | None = None) -> str:

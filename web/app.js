@@ -406,6 +406,9 @@
       bubble.appendChild(linkify(text));
     }
     bd.appendChild(bubble);
+    if (isUser && i === 0 && m.attachments && m.attachments.length) {
+      bd.appendChild(asstChatFiles(m.attachments));
+    }
     if (voiceTextEl) bd.appendChild(voiceTextEl);   // 「转文字」展开后的文字泡，落在语音气泡下面
     // 声纹判定（2026-12-01）：只给用户自己的语音挂一句，自己看得到、不打扰对方
     if (isUser && isVoiceMsg && m.speaker) {
@@ -559,7 +562,7 @@
     } catch (e) {}
   }
     if (m.role === "assistant") removeTyping();
-    if (!String(m.content || "").trim()) return;      // 危机空回复不画气泡
+    if (!String(m.content || "").trim() && !(m.attachments && m.attachments.length)) return;      // 危机空回复不画气泡；K314 纯附件消息要画
 
     // 历史 / 重连补发：一次性铺开，不排队
     if (immediate || suppressAutoPlay) {
@@ -877,7 +880,7 @@ function linkify(text) {
     return frag;
   }
 
-  function renderTemp(content, tempId) {
+  function renderTemp(content, tempId, attachments) {
     var wrap = document.createElement("div");
     wrap.className = "msg user";
     wrap.setAttribute("data-temp", tempId);
@@ -895,6 +898,7 @@ function linkify(text) {
     st.className = "msg-state";
     st.textContent = "发送中…";
     bd.appendChild(bubble);
+    if (attachments && attachments.length) bd.appendChild(asstChatFiles(attachments));
     bd.appendChild(st);
     // 用户消息：气泡在前、头像在后（靠右），跟 appendSegment 一致
     wrap.appendChild(bd);
@@ -919,11 +923,11 @@ function linkify(text) {
     if (st) st.remove();
   }
 
-  function markFailed(clientMsgId) {
+  function markFailed(clientMsgId, text) {
     var el = document.querySelector('[data-temp="' + clientMsgId + '"]');
     if (!el) return;
     var st = el.querySelector(".msg-state");
-    if (st) { st.textContent = "未发送，重连后自动补发"; st.className = "msg-state failed"; }
+    if (st) { st.textContent = text || "未发送，重连后自动补发"; st.className = "msg-state failed"; }
   }
 
   function renderSystemWarning(m) {
@@ -1049,7 +1053,7 @@ function linkify(text) {
   /* ---------- AI 工作台总管（K305）：只读 SSE 遥测 + 确定性审批卡 ----------
      子任务进度与审批直接来自本地 Workbench Hub，不经过总管 LLM；
      审批必须在这里由人点按钮，总管没有任何批准工具。 */
-  var asst = { started: false, enabled: false, lead: "workbuddy", leadModel: "", leadEffort: "", avail: null, approvals: {}, progress: [], es: null, statusTimer: null, lastEventId: 0 };
+  var asst = { started: false, enabled: false, lead: "workbuddy", leadModel: "", leadEffort: "", avail: null, approvals: {}, progress: [], es: null, statusTimer: null, lastEventId: 0, pendingFiles: [], uploading: 0, uploadErr: "", artifacts: {}, artifactsLoaded: false };
 
   function asstPlatformName(p) {
     return ({ workbuddy: "WorkBuddy", qoder_cn: "Qoder CN", doubao: "豆包", xiaohuanxiong: "小浣熊" })[p] || (p || "工作台");
@@ -1063,6 +1067,222 @@ function linkify(text) {
     return parts.length ? " · " + parts.join(" / ") : "";
   }
 
+  function asstFmtSize(n) {
+    n = Number(n || 0);
+    if (n < 1024) return n + " B";
+    if (n < 1024 * 1024) return (n / 1024).toFixed(1) + " KB";
+    if (n < 1024 * 1024 * 1024) return (n / 1024 / 1024).toFixed(1) + " MB";
+    return (n / 1024 / 1024 / 1024).toFixed(2) + " GB";
+  }
+
+  function asstChatFiles(list) {
+    var box = document.createElement("div");
+    box.className = "msg-files";
+    (list || []).forEach(function (f) {
+      if (!f) return;
+      var chip = document.createElement("span");
+      chip.className = "msg-file";
+      if (f.path) chip.title = f.path;
+      var nm = document.createElement("span");
+      nm.className = "msg-file-name";
+      nm.textContent = f.name || (f.path ? String(f.path).split(/[\\/]/).pop() : "附件");
+      chip.appendChild(nm);
+      if (f.size) {
+        var sz = document.createElement("span");
+        sz.className = "msg-file-size";
+        sz.textContent = asstFmtSize(f.size);
+        chip.appendChild(sz);
+      }
+      box.appendChild(chip);
+    });
+    return box;
+  }
+
+  function asstRenderPending() {
+    var box = document.getElementById("asstPending");
+    if (!box) return;
+    var show = !!(asst.enabled && (asst.pendingFiles.length || asst.uploading > 0 || asst.uploadErr));
+    box.hidden = !show;
+    box.innerHTML = "";
+    if (!show) return;
+    asst.pendingFiles.forEach(function (f, idx) {
+      var chip = document.createElement("span");
+      chip.className = "asst-file-chip";
+      chip.title = f.path || "";
+      var nm = document.createElement("span");
+      nm.className = "nm";
+      nm.textContent = f.name || "附件";
+      var sz = document.createElement("span");
+      sz.className = "sz";
+      sz.textContent = asstFmtSize(f.size);
+      var x = document.createElement("button");
+      x.type = "button";
+      x.className = "asst-file-x";
+      x.title = "移除附件";
+      x.textContent = "×";
+      x.onclick = function () { asst.pendingFiles.splice(idx, 1); asstRenderPending(); };
+      chip.appendChild(nm); chip.appendChild(sz); chip.appendChild(x);
+      box.appendChild(chip);
+    });
+    if (asst.uploading > 0) {
+      var up = document.createElement("span");
+      up.className = "asst-uploading";
+      up.textContent = "附件上传中…";
+      box.appendChild(up);
+    }
+    if (asst.uploadErr) {
+      var err = document.createElement("div");
+      err.className = "asst-upload-err";
+      err.textContent = asst.uploadErr;
+      box.appendChild(err);
+    }
+  }
+
+  function asstUploadFiles(fileList) {
+    if (!asst.enabled) return;
+    var arr = Array.prototype.slice.call(fileList || []);
+    if (!arr.length) return;
+    asst.uploadErr = "";
+    if (asst.pendingFiles.length + arr.length > 8) {
+      asst.uploadErr = "单条消息最多带 8 个附件";
+      asstRenderPending();
+      return;
+    }
+    arr.forEach(function (file) {
+      if (!file) return;
+      if (file.size > 100 * 1024 * 1024) {
+        asst.uploadErr = "「" + (file.name || "附件") + "」超过 100MB，先压小一点再传";
+        asstRenderPending();
+        return;
+      }
+      asst.uploading += 1;
+      asstRenderPending();
+      var fd = new FormData();
+      fd.append("file", file, file.name || "file");
+      var headers = {};
+      if (state.accessToken) headers["X-Access-Token"] = state.accessToken;
+      fetch("/api/assistant/upload", { method: "POST", headers: headers, body: fd })
+        .then(function (res) {
+          if (res.status === 401) { openSettings(); throw new Error("unauthorized"); }
+          return res.json().catch(function () { return {}; }).then(function (d) {
+            if (!res.ok) throw new Error((d && d.detail) || ("HTTP " + res.status));
+            return d;
+          });
+        })
+        .then(function (d) {
+          if (d && d.file && d.file.path) {
+            asst.pendingFiles.push({ name: d.file.name, path: d.file.path, size: d.file.size });
+          } else {
+            throw new Error("服务端没有返回附件路径");
+          }
+        })
+        .catch(function (e) {
+          asst.uploadErr = "上传失败：" + ((e && e.message) || "网络错误");
+        })
+        .then(function () {
+          asst.uploading = Math.max(0, asst.uploading - 1);
+          asstRenderPending();
+        });
+    });
+  }
+
+  function asstMergeArtifacts(rows) {
+    (rows || []).forEach(function (a) {
+      if (a && a.id) asst.artifacts[a.id] = a;
+    });
+    asstRenderArtifacts();
+  }
+
+  function asstLoadRecentArtifacts() {
+    api("/api/assistant/artifacts?limit=12").then(function (d) {
+      asst.artifactsLoaded = true;
+      asstMergeArtifacts((d && d.artifacts) || []);
+    }).catch(function () {});
+  }
+
+  function asstLoadTaskArtifacts(taskId) {
+    if (!taskId) return;
+    api("/api/assistant/tasks/" + encodeURIComponent(taskId) + "/artifacts").then(function (d) {
+      asstMergeArtifacts((d && d.artifacts) || []);
+    }).catch(function () {});
+  }
+
+  function asstOpenArtifact(a) {
+    if (!a || !a.id) return;
+    api("/api/assistant/artifacts/" + encodeURIComponent(a.id) + "/open", {
+      method: "POST", headers: reqHeaders()
+    }).catch(function (e) {
+      alert("打开文件位置失败：" + ((e && e.message) || "网络错误"));
+    });
+  }
+
+  function asstDownloadArtifact(a) {
+    if (!a || !a.id) return;
+    var headers = {};
+    if (state.accessToken) headers["X-Access-Token"] = state.accessToken;
+    fetch(a.download_url || ("/api/assistant/artifacts/" + encodeURIComponent(a.id) + "/download"), { headers: headers })
+      .then(function (res) {
+        if (!res.ok) throw new Error("HTTP " + res.status);
+        return res.blob();
+      })
+      .then(function (blob) {
+        var url = URL.createObjectURL(blob);
+        var el = document.createElement("a");
+        el.href = url;
+        el.download = a.title || "file";
+        document.body.appendChild(el);
+        el.click();
+        el.remove();
+        setTimeout(function () { URL.revokeObjectURL(url); }, 5000);
+      })
+      .catch(function (e) {
+        alert("下载文件失败：" + ((e && e.message) || "网络错误"));
+      });
+  }
+
+  function asstRenderArtifacts() {
+    var box = document.getElementById("asstArtifacts");
+    if (!box) return;
+    var list = Object.keys(asst.artifacts).map(function (k) { return asst.artifacts[k]; });
+    list.sort(function (a, b) { return Number(b.created_at || 0) - Number(a.created_at || 0); });
+    list = list.slice(0, 12);
+    box.hidden = !list.length;
+    box.innerHTML = "";
+    if (!list.length) return;
+    var title = document.createElement("div");
+    title.className = "asst-art-title";
+    title.textContent = "最近产出文件（" + list.length + "）";
+    box.appendChild(title);
+    list.forEach(function (a) {
+      var item = document.createElement("div");
+      item.className = "asst-art-item" + (a.exists ? "" : " missing");
+      var nm = document.createElement("span");
+      nm.className = "asst-art-name";
+      nm.textContent = a.title || "产物文件";
+      nm.title = a.path || "";
+      var meta = document.createElement("span");
+      meta.className = "asst-art-meta";
+      meta.textContent = (a.exists ? asstFmtSize(a.size) : "文件已不存在") + (a.platform ? " · " + asstPlatformName(a.platform) : "");
+      var actions = document.createElement("span");
+      actions.className = "asst-art-actions";
+      var openBtn = document.createElement("button");
+      openBtn.type = "button";
+      openBtn.textContent = "打开位置";
+      openBtn.disabled = !a.exists;
+      if (!a.exists) openBtn.className = "disabled";
+      openBtn.onclick = function () { asstOpenArtifact(a); };
+      var dlBtn = document.createElement("button");
+      dlBtn.type = "button";
+      dlBtn.textContent = "下载";
+      dlBtn.disabled = !a.exists;
+      if (!a.exists) dlBtn.className = "disabled";
+      dlBtn.onclick = function () { asstDownloadArtifact(a); };
+      actions.appendChild(openBtn); actions.appendChild(dlBtn);
+      item.appendChild(nm); item.appendChild(meta); item.appendChild(actions);
+      box.appendChild(item);
+    });
+  }
+
   function asstPushProgress(text) {
     if (!text) return;
     var now = new Date();
@@ -1072,6 +1292,10 @@ function linkify(text) {
   }
 
   function asstRender() {
+    var ab = document.getElementById("asstAttachBtn");
+    if (ab) ab.hidden = !asst.enabled;
+    asstRenderPending();
+    asstRenderArtifacts();
     var bar = document.getElementById("assistantBar");
     if (!bar) return;
     var ids = Object.keys(asst.approvals);
@@ -1164,6 +1388,7 @@ function linkify(text) {
     var next = {};
     list.forEach(function (a) { if (a && a.task_id) next[a.task_id] = a; });
     asst.approvals = next;
+    asstLoadRecentArtifacts();   // 每次连上/重连都刷新一次，补齐断线期间的新产物
     asstRender();
   }
 
@@ -1188,7 +1413,8 @@ function linkify(text) {
     else if (ev === "task.completed") asstPushProgress(p + " 任务完成：" + tid);
     else if (ev === "task.failed") asstPushProgress(p + " 任务失败：" + tid + (d.detail ? "（" + d.detail.slice(0, 80) + "）" : ""));
     else if (ev === "task.cancelled") asstPushProgress(p + " 任务已取消：" + tid);
-    else if (ev === "artifact.created") asstPushProgress(p + " 产出文件：" + (d.detail || tid));
+    else if (ev === "artifact.created") asstPushProgress(p + " 产出文件：" + (d.detail || tid) + "（见下方文件卡片）");
+    if ((ev === "artifact.created" || ev === "task.completed") && tid) asstLoadTaskArtifacts(tid);
     asstRender();
   }
 
@@ -1255,11 +1481,17 @@ function linkify(text) {
   /* ---------- 发送 ---------- */
   function send() {
     var content = inputEl.value.trim();
-    if (!content || !state.sessionId) return;
+    var atts = (asst.enabled ? asst.pendingFiles.slice() : []);
+    if ((!content && !atts.length) || !state.sessionId) return;
+    if (asst.enabled && asst.uploading > 0) {
+      asst.uploadErr = "附件还在上传，稍等一下再发";
+      asstRenderPending();
+      return;
+    }
     // 他一开口，后面没露面的段落就作废（2026-11-19 用户定）：
     // 已经显示的留着，没发的全丢，包括已经生成好但还排队的
     cancelReplyQueue();
-    window.__lastSent = content;   // ↑ 捞回上一句用（2026-11-22）
+    if (content) window.__lastSent = content;   // ↑ 捞回上一句用（2026-11-22）
     inputEl.value = "";
     autoResize();
 
@@ -1273,7 +1505,13 @@ function linkify(text) {
       input_mode: "text",
       content_type: "text",
     };
-    renderTemp(content, clientMsgId);
+    if (atts.length) {
+      msg.attachments = atts;
+      asst.pendingFiles = [];
+      asst.uploadErr = "";
+      asstRenderPending();
+    }
+    renderTemp(content, clientMsgId, atts);
     if (pref("chat.typing_indicator", true)) showTyping();
     setStatus("thinking");
     // 2026-11-27：机器人模式情绪连续性——用户说完→它"想一想"（思考眼），
@@ -1281,7 +1519,7 @@ function linkify(text) {
     var _rm = document.getElementById("robotMode");
     if (window.robotSetMood && _rm && !_rm.hidden) window.robotSetMood("think", 6000);
 
-    if (ws && ws.readyState === WebSocket.OPEN) {
+    if (!atts.length && ws && ws.readyState === WebSocket.OPEN) {
       try {
         ws.send(JSON.stringify({
           type: "user_message", session_id: msg.session_id, client_id: msg.client_id,
@@ -1334,8 +1572,19 @@ function linkify(text) {
       })
       .catch(function () {
         removeTyping();
-        markFailed(msg.client_msg_id);
-        enqueue(msg);
+        if (msg.attachments && msg.attachments.length) {
+          markFailed(msg.client_msg_id, "未发送：附件已放回输入框上方，可再点发送");
+          if (asst.enabled) {
+            msg.attachments.forEach(function (f) {
+              var dup = asst.pendingFiles.some(function (x) { return x && x.path === f.path; });
+              if (!dup) asst.pendingFiles.push(f);
+            });
+            asstRenderPending();
+          }
+        } else {
+          markFailed(msg.client_msg_id);
+          enqueue(msg);
+        }
         setStatus("offline");
       });
   }
@@ -6532,6 +6781,50 @@ function linkify(text) {
     if (closed) e.preventDefault();
   });
   inputEl.addEventListener("input", autoResize);
+
+  /* K314：AI 工作台总管的窗口附件（选文件 / 拖拽上传） */
+  (function bindAsstAttachments() {
+    var btn = document.getElementById("asstAttachBtn");
+    var fi = document.getElementById("asstFileInput");
+    var bar = document.querySelector(".inputbar");
+    if (btn && fi) {
+      btn.addEventListener("click", function () {
+        if (asst.enabled && asst.uploading === 0) fi.click();
+      });
+      fi.addEventListener("change", function () {
+        if (fi.files && fi.files.length) asstUploadFiles(fi.files);
+        fi.value = "";
+      });
+    }
+    if (bar) {
+      var hasFiles = function (e) {
+        var dt = e.dataTransfer;
+        if (!dt) return false;
+        if (dt.types && Array.prototype.indexOf.call(dt.types, "Files") >= 0) return true;
+        return !!(dt.files && dt.files.length);
+      };
+      var stop = function (e) { e.preventDefault(); e.stopPropagation(); };
+      bar.addEventListener("dragenter", function (e) {
+        if (!hasFiles(e)) return;
+        stop(e);
+        if (asst.enabled) bar.classList.add("dragging");
+      });
+      bar.addEventListener("dragover", function (e) {
+        if (!hasFiles(e)) return;
+        stop(e);
+        if (asst.enabled) bar.classList.add("dragging");
+      });
+      bar.addEventListener("dragleave", function (e) {
+        if (!bar.contains(e.relatedTarget)) bar.classList.remove("dragging");
+      });
+      bar.addEventListener("drop", function (e) {
+        if (!hasFiles(e)) return;
+        stop(e);
+        bar.classList.remove("dragging");
+        if (asst.enabled) asstUploadFiles(e.dataTransfer.files);
+      });
+    }
+  })();
 
   boot();
 

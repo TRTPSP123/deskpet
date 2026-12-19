@@ -52,14 +52,16 @@ ORCHESTRATOR_PROMPT = (
     "2. 派活方式：先调用 list_workbenches 确认平台可用；再 dispatch_task(platform=..., prompt=..., "
     "session=\"new\" 或现有 session_id, cwd=..., files=[本地文件绝对路径]（可选）, risk=\"low\"|\"high\")；"
     "然后用 wait_task(task_id, timeout_s=120) 等终态；后续修改用 resume_task(task_id, prompt, files=[...])。"
-    "用户给出文件路径时放进 files（不要只写在 prompt 里）；小浣熊 Web 单任务最多 5 个附件、总大小 ≤80MB。\n"
+    "用户给出文件路径时放进 files（不要只写在 prompt 里）；小浣熊 Web 单任务最多 5 个附件、总大小 ≤80MB。"
+    "如果用户消息末尾带【本轮窗口附件】列表，必须把对应绝对路径放进 files（Hub 对 CLI 工作台会复制到任务工作区，对小浣熊会真上传）。\n"
     "3. 平台名只能是 workbuddy / qoder_cn / doubao / xiaohuanxiong。用户点名哪个就派哪个；没点名时按任务性质选："
     "代码/仓库/改文件→qoder_cn；办公文档/中文调研/综合整理→doubao 或 workbuddy；"
     "表格/数据分析/PPT→xiaohuanxiong（Web 桥接）。若 list_workbenches 显示目标平台 available=false，"
     "如实告诉用户原因（如登录过期/依赖缺失），不要假装已派。\n"
     "4. 涉及发邮件、发布、付款、删除、提交表单、下单、转账、授权等高风险动作，risk 传 \"high\"；"
     "任务会停在 waiting_approval，等用户在桌宠界面点击确认，你不能替用户批准，也不能绕过。\n"
-    "5. 只有 wait_task 返回终态且成功时才能说完成；失败要如实说失败原因。不要编造任务 ID、产物或完成状态。\n"
+    "5. 只有 wait_task 返回终态且成功时才能说完成；失败要如实说失败原因。不要编造任务 ID、产物或完成状态。"
+    "任务完成且产生了文件时，报完成前调用 list_artifacts(task_id) 核对产物，把关键产物的文件名和完整路径写进回复（最多列 6 个，其余说明数量）。\n"
     "6. 回复要短、用中文，只给结果摘要和产物路径；不要倾倒子会话原文。\n"
     "7. 模型与推理强度：用户点名模型或推理强度（如「用 DeepSeek V4 Pro」「高强度」「低推理」）时，"
     "先调用 list_models 查当前可用项，再把 model / reasoning_effort 传给 dispatch_task 或 resume_task；"
@@ -576,7 +578,28 @@ def _error_reply(text: str) -> dict:
             "emotion": "calm", "emotion_intensity": 0.0, "bracket": ""}
 
 
-def generate_reply(session_id: str, content: str) -> dict | None:
+def _attachment_block(attachments: list[dict] | None) -> str:
+    """K314：把桌宠窗口上传的附件绝对路径整理成总管能直接放进 files 的清单。"""
+    items: list[str] = []
+    for a in attachments or []:
+        if isinstance(a, dict):
+            p = str(a.get("path") or "").strip()
+            n = str(a.get("name") or "").strip()
+        else:
+            p = str(a or "").strip()
+            n = ""
+        if not p:
+            continue
+        items.append(f"- {n}: {p}" if n else f"- {p}")
+    if not items:
+        return ""
+    return ("\n\n【本轮窗口附件】（本地绝对路径）\n" + "\n".join(items)
+            + "\n派活时必须把这些绝对路径原样放进 dispatch_task/resume_task 的 files 参数（不要只写文件名）；"
+              "普通问答可直接按路径读取。")
+
+
+def generate_reply(session_id: str, content: str,
+                   attachments: list[dict] | None = None) -> dict | None:
     """总管模式开启时生成回复；未开启返回 None 让原桌宠链路继续。"""
     if not is_enabled():
         return None
@@ -602,7 +625,11 @@ def generate_reply(session_id: str, content: str) -> dict | None:
             return _error_reply(f"总管工作目录建不了（{ws}）：{type(exc).__name__}: {exc}")
 
         remote = get_remote_session(session_id, lead)
-        prompt = (HUB_REMINDER if remote else ORCHESTRATOR_PROMPT + "\n用户说：") + (content or "")
+        att_block = _attachment_block(attachments)
+        user_text = (content or "").strip()
+        if not user_text and att_block:
+            user_text = "（用户只发了附件，没有文字说明）"
+        prompt = (HUB_REMINDER if remote else ORCHESTRATOR_PROMPT + "\n用户说：") + user_text + att_block
         parsed = _run(prompt, remote)
         # 续写失败（远程会话丢失 / 豆包 session/load 或续写报错）：清记录，自动用新会话重试一次
         if remote and parsed.get("is_error") and not parsed.get("timed_out"):
@@ -610,7 +637,7 @@ def generate_reply(session_id: str, content: str) -> dict | None:
             if should_retry:
                 _clear_remote_session(session_id, lead)
                 remote = ""
-                prompt = ORCHESTRATOR_PROMPT + "\n用户说：" + (content or "")
+                prompt = ORCHESTRATOR_PROMPT + "\n用户说：" + user_text + att_block
                 parsed = _run(prompt, "")
         # 新会话成功建出来就保存（即便本轮没拿到文本，也保留 sid 供下一轮续写/重开判断）
         new_sid = str(parsed.get("session_id") or "")
