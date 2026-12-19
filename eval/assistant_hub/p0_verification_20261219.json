@@ -1,0 +1,230 @@
+{
+  "k": "K303",
+  "date": "2026-12-19",
+  "stage": "P0 single-lead + Workbench Hub MCP (mock executor)",
+  "result": "PASS_MOCK_ONLY",
+  "executor_mode": "mock",
+  "real_subworkbench_dispatch_verified": false,
+  "deskpet_runtime_version": "2.1.29",
+  "deskpet_runtime_changed": false,
+  "login_and_smoke": {
+    "doubao": {
+      "logged_in": true,
+      "smoke_has_DOUBAO_OK": true,
+      "evidence": "K302d"
+    },
+    "workbuddy": {
+      "logged_in": true,
+      "smoke_has_CODEBUDDY_OK": true,
+      "log": "E:\\2026-11-16-19-34-31\\deskpet-server\\eval\\assistant_hub\\smoke_workbuddy_20261219.log"
+    },
+    "qoder_cn": {
+      "logged_in": true,
+      "smoke_has_QODER_OK": true,
+      "log": "E:\\2026-11-16-19-34-31\\deskpet-server\\eval\\assistant_hub\\smoke_qoder_20261219.log"
+    },
+    "xiaohuanxiong": {
+      "logged_in": false,
+      "note": "web bridge not implemented"
+    }
+  },
+  "hub_mcp_selftest": {
+    "server": "E:\\2026-11-16-19-34-31\\deskpet-server\\scripts\\workbench_hub_mcp.py",
+    "tool_count": 9,
+    "tool_names": [
+      "list_workbenches",
+      "list_sessions",
+      "dispatch_task",
+      "get_task",
+      "wait_task",
+      "resume_task",
+      "cancel_task",
+      "list_artifacts",
+      "get_recent_tasks"
+    ],
+    "db": {
+      "tasks": [
+        {
+          "id": "task_429c43482c24",
+          "platform": "qoder_cn",
+          "session_id": "sess_d22779ced9",
+          "parent_task_id": "",
+          "prompt": "把 scripts 里的 bug 修掉并跑测试",
+          "status": "done",
+          "requires_approval": 0,
+          "executor": "mock"
+        },
+        {
+          "id": "task_08f851110749",
+          "platform": "qoder_cn",
+          "session_id": "sess_d22779ced9",
+          "parent_task_id": "task_429c43482c24",
+          "prompt": "继续，补一个测试",
+          "status": "done",
+          "requires_approval": 0,
+          "executor": "mock"
+        },
+        {
+          "id": "task_7035c5b0bcfa",
+          "platform": "workbuddy",
+          "session_id": "sess_40f948a39f",
+          "parent_task_id": "",
+          "prompt": "帮我发送邮件给老板并提交表单",
+          "status": "waiting_approval",
+          "requires_approval": 1,
+          "executor": "mock"
+        }
+      ],
+      "sessions_count": 2,
+      "events_count": 8,
+      "events": [
+        {
+          "task_id": "task_429c43482c24",
+          "type": "created",
+          "detail": "platform=qoder_cn session=sess_d22779ced9 approval=0 risk=low"
+        },
+        {
+          "task_id": "task_429c43482c24",
+          "type": "task.started",
+          "detail": "executor=mock"
+        },
+        {
+          "task_id": "task_429c43482c24",
+          "type": "task.completed",
+          "detail": "mock"
+        },
+        {
+          "task_id": "task_08f851110749",
+          "type": "created",
+          "detail": "platform=qoder_cn session=sess_d22779ced9 approval=0 risk=low"
+        },
+        {
+          "task_id": "task_08f851110749",
+          "type": "task.started",
+          "detail": "executor=mock"
+        },
+        {
+          "task_id": "task_08f851110749",
+          "type": "task.completed",
+          "detail": "mock"
+        },
+        {
+          "task_id": "task_7035c5b0bcfa",
+          "type": "created",
+          "detail": "platform=workbuddy session=sess_40f948a39f approval=1 risk=high"
+        },
+        {
+          "task_id": "task_7035c5b0bcfa",
+          "type": "approval.required",
+          "detail": "需要用户在桌宠 UI 明确确认后才能执行"
+        }
+      ],
+      "audit_count": 9,
+      "audit_tools": [
+        "list_workbenches",
+        "dispatch_task",
+        "get_task",
+        "dispatch_task",
+        "resume_task",
+        "dispatch_task",
+        "list_artifacts",
+        "list_sessions",
+        "get_recent_tasks"
+      ]
+    },
+    "checks": {
+      "dispatch_done": true,
+      "resume_same_session": true,
+      "high_risk_waiting_approval": true,
+      "xiaohuanxiong_is_error": true,
+      "server_exit": 0
+    }
+  },
+  "workbuddy_mcp": {
+    "config": "F:\\AITools\\hub-data\\workbench-hub.mcp.json",
+    "tool_discovered": "mcp__workbench_hub__list_workbenches",
+    "list_workbenches_mode": "mock",
+    "list_workbenches_count": 4,
+    "dispatch_task_id": "task_12fbfe3634d5",
+    "get_task_status": "done",
+    "recent_task_recovered": "task_12fbfe3634d5",
+    "log_has_dispatch": true,
+    "log_has_get_task": true,
+    "log_has_task_id": true,
+    "db": {
+      "tasks": [
+        {
+          "id": "task_12fbfe3634d5",
+          "platform": "qoder_cn",
+          "session_id": "sess_232c383c4e",
+          "parent_task_id": "",
+          "prompt": "P0 MCP dispatch test",
+          "status": "done",
+          "requires_approval": 0,
+          "executor": "mock"
+        }
+      ],
+      "sessions_count": 1,
+      "events_count": 3,
+      "events": [
+        {
+          "task_id": "task_12fbfe3634d5",
+          "type": "created",
+          "detail": "platform=qoder_cn session=sess_232c383c4e approval=0 risk=low"
+        },
+        {
+          "task_id": "task_12fbfe3634d5",
+          "type": "task.started",
+          "detail": "executor=mock"
+        },
+        {
+          "task_id": "task_12fbfe3634d5",
+          "type": "task.completed",
+          "detail": "mock"
+        }
+      ],
+      "audit_count": 4,
+      "audit_tools": [
+        "list_workbenches",
+        "dispatch_task",
+        "get_task",
+        "get_recent_tasks"
+      ]
+    }
+  },
+  "doubao_acp_mcp": {
+    "initialize_ok": true,
+    "session_new_ok": true,
+    "prompt_result": "DOUBAO_MCP_OK count=4 mode=mock",
+    "tool_called": "mcp__acp_*__list_workbenches",
+    "permission_mode_used": "bypass_permissions (test only)",
+    "db": {
+      "tasks": [],
+      "sessions_count": 0,
+      "events_count": 0,
+      "events": [],
+      "audit_count": 1,
+      "audit_tools": [
+        "list_workbenches"
+      ]
+    }
+  },
+  "not_done": [
+    "Hub executor is mock; no real dispatch to lower workbenches yet",
+    "WorkBuddy SDK canUseTool callback not separately verified (CLI -y used)",
+    "Xiaohuanxiong web bridge not implemented",
+    "Read-only SSE telemetry and DeskPet approval UI not implemented",
+    "No DeskPet runtime code change or packaging"
+  ],
+  "files": {
+    "scripts/workbench_hub_mcp.py": "8DA4E91C62AD1E7B4B7E027D15A25A5C32B7225AFCA1B9EC399C01F927A854D0",
+    "eval/assistant_hub/P0-总管挂载Hub-MCP验证报告-20261219.md": "3F7AD1EDDDEAE150B1E32BCD676884D862459BF6D17A212D26A86235E81CF743",
+    "eval/assistant_hub/p0_workbuddy_mcp_dispatch_20261219.log": "D4757C6D75F0011CF594CE72325FEBFAFA19F16AADC5D0D88E1000657C086B09",
+    "eval/assistant_hub/smoke_workbuddy_20261219.log": "2AE09FA68ACD440A0D2306E92D6FD20B322D776D51054812D21C3A45BB8C3879",
+    "eval/assistant_hub/smoke_qoder_20261219.log": "2FBC182BFCA482289EEDD12E3123AFB41F59ECE9BC965023E2A7079E4501F674",
+    "F:/AITools/hub-data/workbench-hub.mcp.json": "E87157127880B46CE2A2FCDDB2DF3464AA3F0B2F4FF6989C8FF77E2CC62E228B",
+    "F:/AITools/hub-data/hub_selftest.sqlite3": "AAB5F4EE5510D03CE74DD599EE8EDAE5DD919FAF6261A5E92E4AA8487978C708",
+    "F:/AITools/hub-data/hub_mcp_test.sqlite3": "AB0C03EDB2C9B64CA680A9295C7E146815BF92672BF292B6136E88E4B6D57BD4",
+    "F:/AITools/hub-data/hub_doubao_acp.sqlite3": "6086F14933D5D57177EA55757273582F01F2A9B12298A643070EC47744416131"
+  }
+}

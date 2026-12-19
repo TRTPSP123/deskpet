@@ -8,6 +8,17 @@
 
 ## 未发布（Unreleased）
 
+### 2026-12-19 AI 工作台助理：WorkBuddy / Qoder CN CLI 登录 + 无害冒烟（K302e，仅环境与登录辅助脚本）
+- **功能新增 / 验证（K302e）**：修正 `F:\AITools\cli\login-codebuddy.ps1`，改调 `codebuddy.cmd` 进入交互 TUI，浏览器打开 `codebuddy.cn/login` 完成微信扫码；`codebuddy -p ... --output-format json` 冒烟返回 `CODEBUDDY_OK`。`qodercn login` 经浏览器 Aliyun SSO 完成身份验证，`qodercn status` 显示已登录；`qodercn -p ... -o json` 冒烟返回 `QODER_OK`。加上此前已通过的豆包（`DOUBAO_OK`），三个官方 CLI 均已登录可用，均安装在 `F:\AITools\cli`
+
+### 2026-12-19 单总管 P0：Workbench Hub MCP 与 WorkBuddy / 豆包 ACP 挂载验证（K303，仅脚本/eval，无运行时改动）
+- **功能新增（K303a）**：新增 `scripts/workbench_hub_mcp.py`（最小 stdio MCP Server，兼容换行 JSON 与 Content-Length 帧；SQLite 账本默认 `F:\AITools\hub-data\hub.sqlite3`，可用 `WORKBENCH_HUB_DB` 覆盖），提供 9 个工具：`list_workbenches / list_sessions / dispatch_task / get_task / wait_task / resume_task / cancel_task / list_artifacts / get_recent_tasks`；P0 执行器明确标记 `executor=mock`，不伪装真实派发；小浣熊明确 `available=false`；高风险提示词进 `waiting_approval`；所有工具调用写 `tool_audit`
+- **验证（K303b）**：本地协议自测通过——9 个工具可发现；`dispatch_task(qoder_cn)`→`done`；`resume_task` 同会话父子任务；高风险“发送邮件/提交表单”进入 `waiting_approval`；向小浣熊派发返回 `isError=true`；服务退出码 0（`hub_selftest.sqlite3`）
+- **验证（K303c）**：WorkBuddy CLI 通过 `--mcp-config F:\AITools\hub-data\workbench-hub.mcp.json --strict-mcp-config -y` 成功发现并调用 `mcp__workbench_hub__list_workbenches`（返回 `mode=mock`、4 个工作台）；再调 `dispatch_task` 得 `task_12fbfe3634d5`、`get_task` 返回 `done`；新进程/新会话调 `get_recent_tasks` 找回同一任务（`p0_workbuddy_mcp_dispatch_20261219.log`）
+- **验证（K303d）**：豆包 ACP（`doubao.exe acp serve`）在 `session/new` 的 `mcpServers` 中挂载同一 Hub；`session/prompt` 实际调用 `list_workbenches`，最终回复 `DOUBAO_MCP_OK count=4 mode=mock`（测试中为排除权限弹窗使用 `--permission-mode bypass_permissions`，正式接入不得默认 bypass）
+- **验证 / 现状（K303e）**：小浣熊仍为 `available=false`（Web 桥接未接入）；Hub 仍是 mock 执行器，`real_subworkbench_dispatch_verified=false`；WorkBuddy SDK `canUseTool` 回调未单独验证；只读 SSE 与审批卡未实现；DeskPet 运行时未改、版本仍 2.1.29、未重打包
+- **文档（K303f）**：报告 `eval/assistant_hub/P0-总管挂载Hub-MCP验证报告-20261219.md`（SHA256 `3F7AD1EDDDEAE150B1E32BCD676884D862459BF6D17A212D26A86235E81CF743`）与机器证据 `p0_verification_20261219.json`（SHA256 `13013D6824DBCA7AEED3C172B0C45A50B708247CD75F398271E12D52DBB686FB`）已落盘，报告同步到 F 盘待完善副本
+
 ### 2026-12-19 桌宠 AI 工作台助理：能力探测与最小链路验证（K301，仅脚本/eval，无运行时改动）
 - **调研 / 探测（K301a）**：新增只读探测脚本 `scripts/assistant_hub_probe.py`，实测 WorkBuddy / 豆包 / Qoder CN / 商汤小浣熊 四家均已安装且运行；本机监听端口实测记录；PATH 上 `codebuddy/cbc/qodercn/qoder` 均未安装；官方文档确认 WorkBuddy 有 `codebuddy --serve` HTTP API（`/api/v1/runs`、`/api/v1/jobs` 等）与 `-p --output-format json`，Qoder CN 有 `qodercn -p -o json`，豆包与小浣熊未找到外部任务 API（其 MCP 是让自身调用外部工具）
 - **原型 / 验证（K301b）**：新增 `scripts/assistant_hub_mvp.py` 隔离任务中心原型（临时 SQLite，不碰真实库）：一条指令→TaskSpec→关键词路由（workbuddy/xiaohuanxiong/qoder_cn/doubao）→适配器接口→状态机+task_events 账本；危险动作（发送邮件/发布/付款/删除/提交表单）进入 `waiting_approval` 等人工确认。自测 **5/5 PASS**（`mvp_selftest_20261219.json`）；真实模式点验未装 CLI 时如实 `failed / CLI_NOT_INSTALLED`，`real_task_dispatch_verified=false`（Mock 不等同真实打通）
