@@ -30,11 +30,14 @@ class AcpTimeout(AcpError):
 
 class AcpClient:
     def __init__(self, exe: str, cwd: str, timeout_s: int = 240,
-                 allowed_tool_names: tuple[str, ...] | list[str] = ("workbench_hub",)):
+                 allowed_tool_names: tuple[str, ...] | list[str] = ("workbench_hub",),
+                 model: str = "", effort: str = ""):
         self.exe = str(exe)
         self.cwd = str(cwd)
         self.timeout_s = max(10, int(timeout_s))
         self.allowed_tool_names = [str(x).lower() for x in (allowed_tool_names or ()) if str(x).strip()]
+        self.model = str(model or "").strip()
+        self.effort = str(effort or "").strip().lower()
         self._proc: subprocess.Popen | None = None
         self._q: queue.Queue = queue.Queue()
         self._next_id = 0
@@ -46,13 +49,21 @@ class AcpClient:
         self.agent_info: dict = {}
 
     # ---------- 进程 / IO ----------
+    def serve_command(self) -> list[str]:
+        cmd = [self.exe, "acp", "serve"]
+        if self.model:
+            cmd += ["--model", self.model]
+        if self.effort:
+            cmd += ["--effort", self.effort]
+        return cmd
+
     def start(self) -> None:
         if self._proc is not None:
             return
         env = dict(os.environ)
         env.setdefault("PYTHONUTF8", "1")
         self._proc = subprocess.Popen(
-            [self.exe, "acp", "serve"],
+            self.serve_command(),
             cwd=self.cwd,
             env=env,
             stdin=subprocess.PIPE,

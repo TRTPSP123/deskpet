@@ -52,6 +52,30 @@ PLATFORMS = {
 DANGEROUS = ("发送邮件", "发邮件", "发送消息", "发布", "付款", "支付", "删除", "提交表单", "下单", "转账", "授权", "购买")
 TERMINAL = ("done", "failed", "cancelled")
 
+# K313 模型/推理强度透传：各下级 CLI 支持档位（实测 help；小浣熊 Web 桥接不支持指定）
+EFFORT_LEVELS = {
+    "workbuddy": ("minimal", "low", "medium", "high", "xhigh", "max"),
+    "qoder_cn": ("low", "medium", "high", "xhigh", "max"),
+    "doubao": ("low", "medium", "high", "xhigh", "max"),
+    "xiaohuanxiong": (),
+}
+FALLBACK_MODELS = {
+    "workbuddy": [
+        ("hy4std", "HY4 Standard"), ("hy4flash", "HY4 Flash"),
+        ("deepseek-v4-pro", "DeepSeek V4 Pro"), ("glm-5.4", "GLM 5.4"),
+        ("kimi-k3.1-pro", "Kimi K3.1 Pro"), ("minimax-m4", "MiniMax M4"),
+    ],
+    "qoder_cn": [
+        ("Auto", "Auto"), ("Qwen4-Max", "Qwen4-Max"), ("DeepSeek-V4-Pro", "DeepSeek-V4-Pro"),
+        ("GLM-5.4", "GLM-5.4"), ("Kimi-K3.1-Pro", "Kimi-K3.1-Pro"), ("MiniMax-M4", "MiniMax-M4"),
+    ],
+    "doubao": [
+        ("9", "Auto（豆包）"), ("seed-2-2-preview", "豆包 2.2 Turbo"),
+        ("person-deepseek-v4-pro-ga-260813", "DeepSeek V4 Pro"),
+        ("person-kimi-k3-1-pro-261111", "Kimi K3.1 Pro"),
+    ],
+}
+
 # 审计/日志脱敏（K306）：审计表里不落明文密钥、Bearer token、手机号、身份证号
 _REDACT_PATTERNS = [
     (re.compile(r"\bsk-[A-Za-z0-9_-]{6,}\b"), "sk-***"),
@@ -137,6 +161,8 @@ CREATE TABLE IF NOT EXISTS tasks (
   status TEXT NOT NULL,
   requires_approval INTEGER DEFAULT 0,
   executor TEXT DEFAULT 'real',
+  model TEXT DEFAULT '',
+  reasoning_effort TEXT DEFAULT '',
   result TEXT DEFAULT '',
   error TEXT DEFAULT '',
   exit_code INTEGER DEFAULT 0,
@@ -194,16 +220,55 @@ def _ensure_column(conn: sqlite3.Connection, table: str, col: str, decl: str):
         conn.execute(f"ALTER TABLE {table} ADD COLUMN {col} {decl}")
 
 
-def build_cli_command(platform: str, prompt: str, cwd: str, remote_session_id: str = "") -> list[str]:
+def _default_model_effort(platform: str) -> tuple[str, str]:
+    """桌宠设置经 MCP env 注入的该工作台默认模型/推理强度（空=工作台 CLI 默认）。"""
+    key = platform.upper()
+    model = os.environ.get(f"WORKBENCH_HUB_DEFAULT_MODEL_{key}", "").strip()
+    effort = os.environ.get(f"WORKBENCH_HUB_DEFAULT_EFFORT_{key}", "").strip().lower()
+    return model, effort
+
+
+def _normalize_model_effort(platform: str, model, reasoning_effort) -> tuple[str, str]:
+    """None=采用桌宠注入的默认值；空字符串=强制用该工作台 CLI 默认；非空=校验后透传。"""
+    if platform not in PLATFORMS:
+        raise ValueError(f"UNKNOWN_PLATFORM: {platform}")
+    default_model, default_effort = _default_model_effort(platform)
+    model_v = default_model if model is None else str(model)
+    effort_v = default_effort if reasoning_effort is None else str(reasoning_effort)
+    model_v = model_v.strip()
+    effort_v = effort_v.strip().lower()
+    if platform == "xiaohuanxiong":
+        if model_v or effort_v:
+            raise ValueError("MODEL_NOT_SUPPORTED: xiaohuanxiong 使用网页默认模型/强度，不支持指定 model/reasoning_effort")
+        return "", ""
+    if len(model_v) > 120 or any(ord(ch) < 32 for ch in model_v):
+        raise ValueError("BAD_MODEL: 模型 ID 过长或包含控制字符")
+    allowed = EFFORT_LEVELS.get(platform, ())
+    if effort_v and effort_v not in allowed:
+        raise ValueError(
+            f"BAD_REASONING_EFFORT: platform={platform} effort={effort_v} allowed={','.join(allowed) or 'none'}")
+    return model_v, effort_v
+
+
+def build_cli_command(platform: str, prompt: str, cwd: str, remote_session_id: str = "",
+                      model: str = "", reasoning_effort: str = "") -> list[str]:
     base = list(CLI_ENTRIES[platform])
     if platform == "qoder_cn":
         cmd = base + ["-w", cwd, "--permission-mode", "accept_edits"]
+        if model:
+            cmd += ["--model", model]
+        if reasoning_effort:
+            cmd += ["--reasoning-effort", reasoning_effort]
         if remote_session_id:
             cmd += ["-r", remote_session_id]
         cmd += ["-p", prompt, "-o", "json"]
         return cmd
     if platform == "workbuddy":
         cmd = base + ["--permission-mode", "acceptEdits"]
+        if model:
+            cmd += ["--model", model]
+        if reasoning_effort:
+            cmd += ["--effort", reasoning_effort]
         if remote_session_id:
             cmd += ["--resume", remote_session_id]
         cmd += ["-p", prompt, "--output-format", "json"]
@@ -211,6 +276,10 @@ def build_cli_command(platform: str, prompt: str, cwd: str, remote_session_id: s
     if platform == "doubao":
         mode = os.environ.get("WORKBENCH_HUB_DOUBAO_PERMISSION_MODE", "ask_risky")
         cmd = base + ["-C", cwd, "--permission-mode", mode]
+        if model:
+            cmd += ["--model", model]
+        if reasoning_effort:
+            cmd += ["--effort", reasoning_effort]
         if remote_session_id:
             cmd += ["--resume", remote_session_id]
         cmd += ["-p", prompt, "--output-format", "json"]
@@ -266,6 +335,165 @@ def build_cli_env() -> dict:
     env["CODEBUDDY_SKIP_GIT_BASH_CHECK"] = "1"
     env["NO_COLOR"] = "1"
     return env
+
+
+# K313 动态模型目录：设置页/总管可用 list_models 查当前账号真实可用模型与各模型支持档位
+_MODEL_CATALOG_CACHE: dict[str, dict] = {}
+_MODEL_CATALOG_LOCK = threading.Lock()
+_MODEL_CATALOG_TTL_S = 300
+
+
+def _parse_workbuddy_models(text: str) -> list[dict]:
+    m = re.search(r"Currently supported:\s*\(([^)]*)\)", text or "")
+    if not m:
+        return []
+    out, seen = [], set()
+    for raw in m.group(1).split(","):
+        mid = re.sub(r"\s+", "", raw or "").strip()
+        if not mid or mid in seen:
+            continue
+        seen.add(mid)
+        out.append({"id": mid, "label": mid,
+                    "efforts": list(EFFORT_LEVELS["workbuddy"]), "default_effort": ""})
+    return out
+
+
+def _parse_qoder_models(text: str) -> list[dict]:
+    clean = re.sub(r"\x1b\[[0-9;]*m", "", text or "")
+    out, seen = [], set()
+    for line in clean.splitlines():
+        s = line.strip()
+        if not s or s.upper() == "MODEL" or any(ch.isspace() for ch in s) or len(s) > 80:
+            continue
+        if s in seen:
+            continue
+        seen.add(s)
+        out.append({"id": s, "label": s,
+                    "efforts": list(EFFORT_LEVELS["qoder_cn"]), "default_effort": ""})
+    return out
+
+
+def _parse_doubao_models(text: str) -> list[dict]:
+    for line in (text or "").splitlines():
+        s = line.strip()
+        if not s.startswith("{"):
+            continue
+        try:
+            obj = json.loads(s)
+        except Exception:
+            continue
+        res = obj.get("result") if isinstance(obj, dict) else None
+        raw_models = res.get("models") if isinstance(res, dict) else None
+        if not isinstance(raw_models, list):
+            continue
+        out = []
+        for m in raw_models:
+            if not isinstance(m, dict):
+                continue
+            mid = str(m.get("id") or "").strip()
+            if not mid:
+                continue
+            effs = [str(x).strip().lower() for x in (m.get("efforts") or []) if str(x).strip()]
+            out.append({
+                "id": mid, "label": str(m.get("name") or mid),
+                "efforts": effs or list(EFFORT_LEVELS["doubao"]),
+                "default_effort": str(m.get("default_effort") or "").strip().lower(),
+                "default": bool(m.get("is_default")),
+            })
+        if out:
+            return out
+    return []
+
+
+def _query_cli_models(platform: str) -> list[dict]:
+    """调用当前 CLI 获取可用模型；失败/超时返回空列表由调用方走内置候选。"""
+    if platform == "workbuddy":
+        cmd, parser = CLI_ENTRIES["workbuddy"] + ["--help"], _parse_workbuddy_models
+    elif platform == "qoder_cn":
+        cmd, parser = CLI_ENTRIES["qoder_cn"] + ["--list-models"], _parse_qoder_models
+    elif platform == "doubao":
+        cmd, parser = CLI_ENTRIES["doubao"] + ["model", "list", "--json"], _parse_doubao_models
+    else:
+        return []
+    creationflags = getattr(subprocess, "CREATE_NO_WINDOW", 0)
+    try:
+        proc = subprocess.run(
+            cmd, cwd=str(CLI_ROOT) if CLI_ROOT.exists() else None, env=build_cli_env(),
+            stdin=subprocess.DEVNULL, stdout=subprocess.PIPE, stderr=subprocess.PIPE,
+            text=True, encoding="utf-8", errors="replace", timeout=20, creationflags=creationflags)
+        out = parser(proc.stdout or "")
+        if not out and proc.stderr:
+            out = parser(proc.stderr or "")
+        return out
+    except Exception:
+        return []
+
+
+def _fallback_models(platform: str) -> list[dict]:
+    efforts = list(EFFORT_LEVELS.get(platform, ()))
+    return [{"id": mid, "label": label, "efforts": list(efforts), "default_effort": ""}
+            for mid, label in FALLBACK_MODELS.get(platform, [])]
+
+
+def _models_for_platform(platform: str, refresh: bool = False) -> tuple[list[dict], str, str]:
+    now = time.time()
+    with _MODEL_CATALOG_LOCK:
+        cached = _MODEL_CATALOG_CACHE.get(platform)
+        if cached and not refresh and now - float(cached.get("at") or 0) < _MODEL_CATALOG_TTL_S:
+            return list(cached["models"]), cached["source"], cached.get("note", "")
+    try:
+        models = _query_cli_models(platform)
+    except Exception as exc:  # noqa: BLE001
+        models = []
+        err = f"{type(exc).__name__}: {exc}"
+    else:
+        err = ""
+    if models:
+        source, note = "cli", ""
+    else:
+        models = _fallback_models(platform)
+        source = "fallback"
+        note = "CLI 查询失败或返回空列表，使用内置候选列表" + (f"（{err}）" if err else "")
+    with _MODEL_CATALOG_LOCK:
+        _MODEL_CATALOG_CACHE[platform] = {"at": time.time(), "models": list(models),
+                                         "source": source, "note": note}
+    return models, source, note
+
+
+def get_model_catalog(platform: str = "", refresh: bool = False) -> dict:
+    """返回各工作台可用模型/推理强度目录；platform 留空=全部。"""
+    platform = (platform or "").strip()
+    if platform and platform not in PLATFORMS:
+        raise ValueError(f"UNKNOWN_PLATFORM: {platform}")
+    targets = [platform] if platform else list(PLATFORMS)
+    out: dict[str, dict] = {}
+    for p in targets:
+        meta = PLATFORMS[p]
+        if p == "xiaohuanxiong":
+            out[p] = {
+                "platform": p, "label": meta["label"],
+                "supports_model": False, "supports_effort": False,
+                "models": [], "efforts": [], "source": "web-default",
+                "note": "小浣熊 Web 桥接当前固定使用网页默认模型/强度，暂不支持参数指定",
+            }
+            continue
+        models, source, note = _models_for_platform(p, refresh=refresh)
+        efforts: list[str] = []
+        for m in models:
+            for e in (m.get("efforts") or []):
+                if e not in efforts:
+                    efforts.append(e)
+        if not efforts:
+            efforts = list(EFFORT_LEVELS.get(p, ()))
+        item = {
+            "platform": p, "label": meta["label"],
+            "supports_model": True, "supports_effort": True,
+            "models": models, "efforts": efforts, "source": source,
+        }
+        if note:
+            item["note"] = note
+        out[p] = item
+    return {"ok": True, "platforms": out, "cache_ttl_s": _MODEL_CATALOG_TTL_S}
 
 
 def _extract_result_obj(parsed):
@@ -384,6 +612,13 @@ def _kill_proc_tree(proc: subprocess.Popen):
             pass
 
 
+def _row_get(row, key: str, default=""):
+    try:
+        return row[key] if key in row.keys() else default
+    except Exception:
+        return default
+
+
 def _finalize_real_task(conn, task_id: str, row, cwd: str, before: dict, parsed: dict,
                         ok: bool, timed_out: bool, returncode: int, err_override: str = ""):
     """把真实执行结果统一回写 tasks/sessions/events/artifacts（CLI 与 Web 桥接共用）。"""
@@ -408,6 +643,8 @@ def _finalize_real_task(conn, task_id: str, row, cwd: str, before: dict, parsed:
         "login_required": bool(parsed.get("login_required", False)),
         "resumed_remote_session": bool(parsed.get("resumed_remote_session", False)),
         "attached_files": int(parsed.get("attached_files", 0) or 0),
+        "model": _row_get(row, "model", "") or "",
+        "reasoning_effort": _row_get(row, "reasoning_effort", "") or "",
         "exit_code": returncode,
         "subtype": parsed.get("subtype", ""),
         "parse_failed": parsed.get("parse_failed", False),
@@ -585,9 +822,14 @@ def _run_real_task(db_path: str, task_id: str):
             conn.commit()
             _run_xhx_web_task(conn, task_id, row, cwd, before, remote_id)
             return
-        cmd = build_cli_command(row["platform"], row["prompt"], cwd, remote_id)
+        model = (_row_get(row, "model", "") or "").strip()
+        effort = (_row_get(row, "reasoning_effort", "") or "").strip()
+        cmd = build_cli_command(row["platform"], row["prompt"], cwd, remote_id,
+                                model=model, reasoning_effort=effort)
         conn.execute("INSERT INTO events(task_id,type,detail,at) VALUES(?,?,?,?)",
-                     (task_id, "task.started", f"executor=real platform={row['platform']} resume={bool(remote_id)}", now_ms()))
+                     (task_id, "task.started",
+                      f"executor=real platform={row['platform']} resume={bool(remote_id)} "
+                      f"model={model or 'default'} effort={effort or 'default'}", now_ms()))
         conn.commit()
         creationflags = getattr(subprocess, "CREATE_NO_WINDOW", 0)
         proc = subprocess.Popen(cmd, cwd=cwd, env=build_cli_env(), stdin=subprocess.DEVNULL,
@@ -643,6 +885,8 @@ class Hub:
         _ensure_column(self.conn, "sessions", "remote_session_id", "TEXT DEFAULT ''")
         _ensure_column(self.conn, "tasks", "exit_code", "INTEGER DEFAULT 0")
         _ensure_column(self.conn, "tasks", "remote_session_id", "TEXT DEFAULT ''")
+        _ensure_column(self.conn, "tasks", "model", "TEXT DEFAULT ''")
+        _ensure_column(self.conn, "tasks", "reasoning_effort", "TEXT DEFAULT ''")
         self.conn.commit()
         self.lock = threading.RLock()
 
@@ -694,10 +938,19 @@ class Hub:
                 "available": available,
                 "executor": (mode if available else "unavailable"),
                 "capabilities": meta["capabilities"],
+                "supports_model": platform != "xiaohuanxiong",
+                "supports_effort": platform != "xiaohuanxiong",
+                "effort_levels": list(EFFORT_LEVELS.get(platform, ())),
                 **({"note": note} if note else {}),
             })
         res = {"mode": mode, "workbenches": items}
         self._audit("list_workbenches", {}, res)
+        return res
+
+    def list_models(self, platform: str = "", refresh: bool = False) -> dict:
+        res = get_model_catalog(platform, refresh=refresh)
+        self._audit("list_models", {"platform": platform, "refresh": refresh},
+                    {"platforms": list(res.get("platforms", {}))})
         return res
 
     def list_sessions(self, platform: str, query: str = "") -> dict:
@@ -713,7 +966,8 @@ class Hub:
         return res
 
     def dispatch_task(self, platform: str, prompt: str, session: str = "new", cwd: str = "",
-                      files: list | None = None, risk: str = "low", parent_task_id: str = "") -> dict:
+                      files: list | None = None, risk: str = "low", parent_task_id: str = "",
+                      model: str | None = None, reasoning_effort: str | None = None) -> dict:
         if platform not in PLATFORMS:
             raise ValueError(f"UNKNOWN_PLATFORM: {platform}")
         meta = PLATFORMS[platform]
@@ -726,6 +980,7 @@ class Hub:
         files = files or []
         if not isinstance(files, list):
             raise ValueError("FILES_MUST_BE_LIST")
+        model_v, effort_v = _normalize_model_effort(platform, model, reasoning_effort)
         mode = hub_mode()
         effective_cwd = cwd.strip() if cwd else str(WORKSPACE_ROOT / platform)
         Path(effective_cwd).mkdir(parents=True, exist_ok=True)
@@ -744,14 +999,17 @@ class Hub:
         now = now_ms()
         self.conn.execute(
             "INSERT INTO tasks(id,platform,session_id,parent_task_id,prompt,cwd,files_json,status,requires_approval,"
-            "executor,result,error,exit_code,remote_session_id,created_at,updated_at) VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)",
+            "executor,model,reasoning_effort,result,error,exit_code,remote_session_id,created_at,updated_at) "
+            "VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)",
             (tid, platform, sid, parent_task_id, full_prompt, effective_cwd,
-             json.dumps(files, ensure_ascii=False), status, approval, mode, "", "", 0, "", now, now))
+             json.dumps(files, ensure_ascii=False), status, approval, mode,
+             model_v, effort_v, "", "", 0, "", now, now))
         self.conn.execute(
             "UPDATE sessions SET updated_at=?, cwd=CASE WHEN cwd='' THEN ? ELSE cwd END, "
             "title=CASE WHEN title='' THEN ? ELSE title END WHERE session_id=?",
             (now, effective_cwd, prompt[:60], sid))
-        self._event(tid, "created", f"platform={platform} session={sid} approval={approval} risk={risk} mode={mode}")
+        self._event(tid, "created", f"platform={platform} session={sid} approval={approval} risk={risk} mode={mode} "
+                                    f"model={model_v or 'default'} effort={effort_v or 'default'}")
         if approval:
             self._event(tid, "approval.required", "需要用户在桌宠 UI 明确确认后才能执行")
             self.conn.commit()
@@ -761,6 +1019,8 @@ class Hub:
                 "mock": True,
                 "platform": platform,
                 "session_id": sid,
+                "model": model_v,
+                "reasoning_effort": effort_v,
                 "reply": f"[MOCK:{platform}] 已收到任务（mock 模式）：{prompt[:200]}",
             }, ensure_ascii=False)
             self.conn.execute("UPDATE tasks SET result=?, updated_at=? WHERE id=?", (result, now_ms(), tid))
@@ -770,9 +1030,10 @@ class Hub:
             self.conn.commit()
             threading.Thread(target=_run_real_task, args=(str(self.db_path), tid), daemon=True).start()
         res = {"task_id": tid, "status": status, "platform": platform, "session_id": sid,
-               "requires_approval": bool(approval), "executor": mode, "mock": mode == "mock"}
+               "requires_approval": bool(approval), "executor": mode, "mock": mode == "mock",
+               "model": model_v, "reasoning_effort": effort_v}
         self._audit("dispatch_task", {"platform": platform, "prompt": prompt, "session": session,
-                                      "risk": risk}, res)
+                                      "risk": risk, "model": model_v, "reasoning_effort": effort_v}, res)
         return res
 
     def get_task(self, task_id: str) -> dict:
@@ -801,7 +1062,8 @@ class Hub:
                     {"status": task["status"] if task else "", "timed_out": res["timed_out"]})
         return res
 
-    def resume_task(self, task_id: str, prompt: str, files: list | None = None) -> dict:
+    def resume_task(self, task_id: str, prompt: str, files: list | None = None,
+                    model: str | None = None, reasoning_effort: str | None = None) -> dict:
         old = self._row_task(task_id)
         if not old:
             raise ValueError(f"TASK_NOT_FOUND: {task_id}")
@@ -809,10 +1071,15 @@ class Hub:
             raise ValueError("EMPTY_PROMPT")
         if old["status"] not in TERMINAL:
             raise ValueError(f"TASK_NOT_TERMINAL: status={old['status']}")
+        # 不传模型/强度=继承上一任务的显式值；传空字符串=恢复该工作台 CLI 默认
+        use_model = old.get("model", "") if model is None else model
+        use_effort = old.get("reasoning_effort", "") if reasoning_effort is None else reasoning_effort
         res = self.dispatch_task(old["platform"], prompt, session=old["session_id"],
-                                 cwd=old["cwd"], files=files or [], parent_task_id=task_id)
+                                 cwd=old["cwd"], files=files or [], parent_task_id=task_id,
+                                 model=use_model, reasoning_effort=use_effort)
         res["resumed_from"] = task_id
-        self._audit("resume_task", {"task_id": task_id, "prompt": prompt, "files": files or []}, res)
+        self._audit("resume_task", {"task_id": task_id, "prompt": prompt, "files": files or [],
+                                    "model": use_model, "reasoning_effort": use_effort}, res)
         return res
 
     def cancel_task(self, task_id: str) -> dict:
@@ -849,7 +1116,8 @@ class Hub:
     def get_recent_tasks(self, limit: int = 10) -> dict:
         limit = max(1, min(int(limit), 50))
         rows = self.conn.execute(
-            "SELECT id, platform, session_id, parent_task_id, status, requires_approval, executor, result, error, "
+            "SELECT id, platform, session_id, parent_task_id, status, requires_approval, executor, "
+            "model, reasoning_effort, result, error, "
             "exit_code, remote_session_id, created_at, updated_at FROM tasks ORDER BY created_at DESC LIMIT ?",
             (limit,)).fetchall()
         res = {"tasks": [dict(r) for r in rows]}
@@ -860,8 +1128,19 @@ class Hub:
 TOOL_DEFS = [
     {
         "name": "list_workbenches",
-        "description": "列出所有下级工作台的在线/可用状态、能力标签和执行器模式（real/mock）。派发任务前先调用。",
+        "description": "列出所有下级工作台的在线/可用状态、能力标签、模型（model）/推理强度（reasoning_effort）支持情况与执行器模式（real/mock）。派发任务前先调用。",
         "inputSchema": {"type": "object", "properties": {}, "additionalProperties": False},
+    },
+    {
+        "name": "list_models",
+        "description": "列出各下级工作台当前可用的模型及推理强度档位（来自各 CLI 实时列表，带 5 分钟缓存）。用户点名模型/推理强度，或询问有哪些模型时先调用；小浣熊固定用网页默认模型，不支持指定。",
+        "inputSchema": {
+            "type": "object",
+            "properties": {"platform": {"type": "string", "default": "",
+                                        "description": "留空列出全部；可选 workbuddy / qoder_cn / doubao / xiaohuanxiong"},
+                           "refresh": {"type": "boolean", "default": False,
+                                       "description": "true=跳过缓存重新查询 CLI"}},
+            "additionalProperties": False},
     },
     {
         "name": "list_sessions",
@@ -885,6 +1164,10 @@ TOOL_DEFS = [
                 "files": {"type": "array", "items": {"type": "string"}, "default": [],
                           "description": "本地附件路径列表（可选，传绝对路径）；小浣熊 Web 单任务≤5个、总大小≤80MB，会真实上传附件"},
                 "risk": {"type": "string", "enum": ["low", "medium", "high", "critical"], "default": "low"},
+                "model": {"type": "string", "default": "",
+                          "description": "可选：目标工作台使用的模型 ID/名称（先调 list_models 查可用项）。不传=使用桌宠设置里该工作台的默认模型；传空字符串=强制用该工作台 CLI 默认。小浣熊不支持。"},
+                "reasoning_effort": {"type": "string", "default": "",
+                                     "description": "可选：推理强度（如 low/medium/high/xhigh/max；WorkBuddy 还支持 minimal）。不传=使用桌宠设置默认；传空字符串=用 CLI 默认。小浣熊不支持。"},
             },
             "required": ["platform", "prompt"], "additionalProperties": False},
     },
@@ -907,7 +1190,12 @@ TOOL_DEFS = [
         "inputSchema": {"type": "object", "properties": {
             "task_id": {"type": "string"}, "prompt": {"type": "string"},
             "files": {"type": "array", "items": {"type": "string"}, "default": [],
-                          "description": "本地附件路径列表（可选，传绝对路径）；小浣熊 Web 单任务≤5个、总大小≤80MB"}},
+                          "description": "本地附件路径列表（可选，传绝对路径）；小浣熊 Web 单任务≤5个、总大小≤80MB"},
+            "model": {"type": "string",
+                      "description": "可选：续写时换用的模型 ID/名称。不传=继承上一任务；传空字符串=恢复该工作台 CLI 默认；小浣熊不支持。"},
+            "reasoning_effort": {"type": "string",
+                                 "description": "可选：续写时换用的推理强度。不传=继承上一任务；传空字符串=恢复 CLI 默认；小浣熊不支持。"},
+        },
             "required": ["task_id", "prompt"], "additionalProperties": False},
     },
     {
@@ -934,18 +1222,22 @@ TOOL_DEFS = [
 def call_tool(hub: Hub, name: str, args: dict) -> dict:
     if name == "list_workbenches":
         return hub.list_workbenches()
+    if name == "list_models":
+        return hub.list_models(args.get("platform", ""), bool(args.get("refresh", False)))
     if name == "list_sessions":
         return hub.list_sessions(args.get("platform", ""), args.get("query", ""))
     if name == "dispatch_task":
         return hub.dispatch_task(args.get("platform", ""), args.get("prompt", ""),
                                  args.get("session", "new"), args.get("cwd", ""),
-                                 args.get("files", []), args.get("risk", "low"))
+                                 args.get("files", []), args.get("risk", "low"),
+                                 model=args.get("model"), reasoning_effort=args.get("reasoning_effort"))
     if name == "get_task":
         return hub.get_task(args.get("task_id", ""))
     if name == "wait_task":
         return hub.wait_task(args.get("task_id", ""), float(args.get("timeout_s", 30)))
     if name == "resume_task":
-        return hub.resume_task(args.get("task_id", ""), args.get("prompt", ""), args.get("files", []))
+        return hub.resume_task(args.get("task_id", ""), args.get("prompt", ""), args.get("files", []),
+                               model=args.get("model"), reasoning_effort=args.get("reasoning_effort"))
     if name == "cancel_task":
         return hub.cancel_task(args.get("task_id", ""))
     if name == "list_artifacts":

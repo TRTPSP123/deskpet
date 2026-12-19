@@ -12,6 +12,70 @@ import json
 
 from . import db
 
+# K313 AI 工作台助理：各工作台当前可用模型/推理强度（实测 CLI 列表；对话里也可让总管调 list_models 实时查）
+_ASST_EFFORT_LABELS = {
+    "minimal": "最低（minimal）", "low": "低（low）", "medium": "中（medium）",
+    "high": "高（high）", "xhigh": "很高（xhigh）", "max": "最高（max）",
+}
+_ASST_WB_MODELS = [
+    ("hy4std", "HY4 Standard"), ("hy4flash-free", "HY4 Flash Free"), ("hy4flash", "HY4 Flash"),
+    ("minimax-m4", "MiniMax M4"), ("minimax-m4-highspeed", "MiniMax M4 高速"),
+    ("deepseek-v4.1-flash", "DeepSeek V4.1 Flash"), ("glm-5.4", "GLM 5.4"), ("glm-5.3", "GLM 5.3"),
+    ("glm-5.3-flash", "GLM 5.3 Flash"), ("glm-5.3-flashx", "GLM 5.3 FlashX"), ("glm-5.2", "GLM 5.2"),
+    ("space-bunny", "Space Bunny"), ("minimax-m3.1-flash", "MiniMax M3.1 Flash"),
+    ("minimax-m3-pay", "MiniMax M3 Pay"), ("kimi-k3.1-pro-highspeed", "Kimi K3.1 Pro 高速"),
+    ("kimi-k3.1-pro", "Kimi K3.1 Pro"), ("kimi-k3-2", "Kimi K3.2"),
+    ("kimi-k2.8-preview", "Kimi K2.8 Preview"), ("deepseek-v4-pro", "DeepSeek V4 Pro"),
+    ("step-5", "Step 5"), ("mimo-v2.6-pro", "MiMo V2.6 Pro"),
+]
+_ASST_QODER_MODELS = [
+    ("Auto", "Auto"), ("Fast", "Fast"), ("Qwen4-Max", "Qwen4-Max"), ("Qwen3.8-Max", "Qwen3.8-Max"),
+    ("Qwen3.8-Flash", "Qwen3.8-Flash"), ("MiniMax-M4", "MiniMax-M4"), ("Step-5", "Step-5"),
+    ("DeepSeek-V4-Pro", "DeepSeek-V4-Pro"), ("DeepSeek-Flash", "DeepSeek-Flash"),
+    ("GLM-5.4", "GLM-5.4"), ("GLM-5.3", "GLM-5.3"), ("GLM-5.3-Flash", "GLM-5.3-Flash"),
+    ("Kimi-K3.1-Pro", "Kimi-K3.1-Pro"), ("MiniMax-M3.1-Flash", "MiniMax-M3.1-Flash"),
+    ("MiMo-V2.6-Pro", "MiMo-V2.6-Pro"),
+]
+_ASST_DOUBAO_MODELS = [
+    ("9", "Auto（豆包）"), ("seed-2-2-preview", "豆包 2.2 Turbo"), ("5", "Doubao 2.1 Pro"),
+    ("4", "Doubao 2.1 Turbo"), ("seed-lite-7b", "豆包 2.1 Lite"),
+    ("person-deepseek-v4-pro-ga-260813", "DeepSeek V4 Pro"),
+    ("person-kimi-k3-1-pro-261111", "Kimi K3.1 Pro（默认）"),
+    ("person-kimi-k3-1-pro-highspeed-261111", "Kimi K3.1 Pro 高速"),
+    ("person-kimi-k3-261111", "Kimi K3"), ("person-qwen4-max", "Qwen 4 Max"),
+    ("person-qwen3-8-max", "Qwen 3.8 Max"), ("person-qwen3-8-flash", "Qwen 3.8 Flash"),
+    ("person-glm-5-4", "GLM 5.4"), ("person-glm-5-3-261111", "GLM 5.3"),
+    ("person-glm-5-3-flash-261111", "GLM 5.3 Flash"), ("person-minimax-m4", "MiniMax M4"),
+    ("person-minimax-m4-highspeed", "MiniMax M4 高速"),
+    ("person-mimo-v2-6-pro", "MiMo V2.6 Pro"), ("person-mimo-v2-6-flash", "MiMo V2.6 Flash"),
+    ("person-step-5", "Step 5"), ("person-deepseek-v4-1-flash-261017", "DeepSeek V4.1 Flash"),
+]
+
+
+def _asst_model_options(models: list[tuple[str, str]]) -> list[tuple[str, str]]:
+    return [("", "跟随工作台默认")] + list(models) + [("__custom__", "自定义模型 ID…")]
+
+
+def _asst_effort_options(levels: tuple[str, ...]) -> list[tuple[str, str]]:
+    return [("", "跟随工作台默认")] + [(x, _ASST_EFFORT_LABELS.get(x, x)) for x in levels]
+
+
+_ASST_ITEM_DESC_COMMON = (
+    "留空=使用该工作台自己的默认；选了就由总管在派任务时透传给对应 CLI。"
+    "也可以在桌宠聊天里点名本次任务用哪个模型/推理强度（临时覆盖这里）。"
+)
+_ASST_LEAD_WB_DESC = (
+    "WorkBuddy 作为总管时自己用的模型。留空=WorkBuddy 默认；改完下一轮对话生效，原远程会话保留。"
+    "可选项来自当前 CLI 实测列表，新模型可选「自定义模型 ID…」手动填。"
+)
+_ASST_LEAD_DB_DESC = (
+    "豆包作为总管（ACP 模式）时自己用的模型。留空=豆包 CLI 默认；启动 doubao acp serve 时加 --model。"
+    "改完下一轮生效，原远程会话保留。"
+)
+_ASST_LEAD_EFFORT_DESC = (
+    "总管自己的推理强度。留空=默认；改完下一轮生效。不同模型支持的档位可能不同，以 CLI 为准。"
+)
+
 # 分组顺序即界面顺序
 SCHEMA: list[dict] = [
     {
@@ -299,6 +363,36 @@ SCHEMA: list[dict] = [
             {"key": "assistant.lead", "label": "总管工作台", "type": "select", "default": "workbuddy",
              "options": [("workbuddy", "WorkBuddy"), ("doubao", "豆包（ACP）")],
              "desc": "可热切换：WorkBuddy 走下边这份 MCP 配置；豆包走 ACP 模式，只自动放行 workbench_hub 工具，高风险仍回桌宠审批。切换后按各自总管分别记忆远程会话。"},
+            {"key": "assistant.lead_workbuddy_model", "label": "总管模型（WorkBuddy 总管）", "type": "select",
+             "default": "", "options": _asst_model_options(_ASST_WB_MODELS), "allow_custom": True,
+             "desc": _ASST_LEAD_WB_DESC},
+            {"key": "assistant.lead_workbuddy_effort", "label": "总管推理强度（WorkBuddy 总管）", "type": "select",
+             "default": "", "options": _asst_effort_options(("minimal", "low", "medium", "high", "xhigh", "max")),
+             "desc": _ASST_LEAD_EFFORT_DESC},
+            {"key": "assistant.lead_doubao_model", "label": "总管模型（豆包 ACP 总管）", "type": "select",
+             "default": "", "options": _asst_model_options(_ASST_DOUBAO_MODELS), "allow_custom": True,
+             "desc": _ASST_LEAD_DB_DESC},
+            {"key": "assistant.lead_doubao_effort", "label": "总管推理强度（豆包 ACP 总管）", "type": "select",
+             "default": "", "options": _asst_effort_options(("low", "medium", "high", "xhigh", "max")),
+             "desc": _ASST_LEAD_EFFORT_DESC},
+            {"key": "assistant.workbuddy_model", "label": "下级默认 · WorkBuddy 模型", "type": "select",
+             "default": "", "options": _asst_model_options(_ASST_WB_MODELS), "allow_custom": True,
+             "desc": "派给 WorkBuddy 的任务默认用哪个模型。" + _ASST_ITEM_DESC_COMMON},
+            {"key": "assistant.workbuddy_effort", "label": "下级默认 · WorkBuddy 推理强度", "type": "select",
+             "default": "", "options": _asst_effort_options(("minimal", "low", "medium", "high", "xhigh", "max")),
+             "desc": "派给 WorkBuddy 的任务默认推理强度。" + _ASST_ITEM_DESC_COMMON},
+            {"key": "assistant.qoder_cn_model", "label": "下级默认 · Qoder CN 模型", "type": "select",
+             "default": "", "options": _asst_model_options(_ASST_QODER_MODELS), "allow_custom": True,
+             "desc": "派给 Qoder CN 的任务默认用哪个模型；自定义/BYOK 模型可选「自定义模型 ID…」填模型ID。" + _ASST_ITEM_DESC_COMMON},
+            {"key": "assistant.qoder_cn_effort", "label": "下级默认 · Qoder CN 推理强度", "type": "select",
+             "default": "", "options": _asst_effort_options(("low", "medium", "high", "xhigh", "max")),
+             "desc": "派给 Qoder CN 的任务默认思考强度（--reasoning-effort）。" + _ASST_ITEM_DESC_COMMON},
+            {"key": "assistant.doubao_model", "label": "下级默认 · 豆包 CLI 模型", "type": "select",
+             "default": "", "options": _asst_model_options(_ASST_DOUBAO_MODELS), "allow_custom": True,
+             "desc": "派给豆包 CLI 的任务默认用哪个模型。" + _ASST_ITEM_DESC_COMMON},
+            {"key": "assistant.doubao_effort", "label": "下级默认 · 豆包 CLI 推理强度", "type": "select",
+             "default": "", "options": _asst_effort_options(("low", "medium", "high", "xhigh", "max")),
+             "desc": "派给豆包 CLI 的任务默认推理强度。" + _ASST_ITEM_DESC_COMMON + "小浣熊 Web 固定使用网页默认模型/强度，暂不支持指定。"},
             {"key": "assistant.hub_config", "label": "Hub MCP 配置", "type": "text",
              "default": "F:\\AITools\\hub-data\\workbench-hub.mcp.json",
              "desc": "WorkBuddy 启动时通过 --mcp-config 挂载、豆包 ACP 通过 mcpServers 挂载的 Workbench Hub 配置文件。改这里等于换 Hub 账本或执行模式。"},

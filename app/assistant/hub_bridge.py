@@ -58,6 +58,13 @@ def _load_hub_module():
         return mod
 
 
+def _task_columns(conn) -> set[str]:
+    try:
+        return {str(r[1]) for r in conn.execute("PRAGMA table_info(tasks)").fetchall()}
+    except Exception:
+        return set()
+
+
 def list_pending_approvals() -> list[dict]:
     dbp = _db_path()
     if not dbp.exists():
@@ -65,11 +72,16 @@ def list_pending_approvals() -> list[dict]:
     try:
         conn = _connect()
         try:
+            cols = _task_columns(conn)
+            model_sel = "model" if "model" in cols else "'' AS model"
+            effort_sel = "reasoning_effort" if "reasoning_effort" in cols else "'' AS reasoning_effort"
             rows = conn.execute(
-                "SELECT id, platform, prompt, cwd, created_at, updated_at FROM tasks "
-                "WHERE status='waiting_approval' ORDER BY created_at ASC").fetchall()
+                f"SELECT id, platform, prompt, cwd, created_at, updated_at, {model_sel}, {effort_sel} "
+                "FROM tasks WHERE status='waiting_approval' ORDER BY created_at ASC").fetchall()
             return [{"task_id": r["id"], "platform": r["platform"], "prompt": r["prompt"],
-                     "cwd": r["cwd"], "created_at": r["created_at"]} for r in rows]
+                     "cwd": r["cwd"], "created_at": r["created_at"],
+                     "model": r["model"] or "", "reasoning_effort": r["reasoning_effort"] or ""}
+                    for r in rows]
         finally:
             conn.close()
     except Exception as exc:  # noqa: BLE001
@@ -173,9 +185,13 @@ def fetch_events_after(last_id: int, limit: int = 100) -> list[dict]:
         conn = sqlite3.connect(str(dbp), timeout=10)
         conn.row_factory = sqlite3.Row
         try:
+            cols = _task_columns(conn)
+            model_sel = "t.model" if "model" in cols else "'' AS model"
+            effort_sel = "t.reasoning_effort" if "reasoning_effort" in cols else "'' AS reasoning_effort"
             rows = conn.execute(
                 "SELECT e.id, e.task_id, e.type, e.detail, e.at, t.platform, t.status AS task_status, "
-                "t.prompt, t.cwd, t.requires_approval FROM events e LEFT JOIN tasks t ON t.id=e.task_id "
+                "t.prompt, t.cwd, t.requires_approval, "
+                f"{model_sel}, {effort_sel} FROM events e LEFT JOIN tasks t ON t.id=e.task_id "
                 "WHERE e.id>? ORDER BY e.id ASC LIMIT ?", (int(last_id), int(limit))).fetchall()
             out = []
             for r in rows:
@@ -185,6 +201,7 @@ def fetch_events_after(last_id: int, limit: int = 100) -> list[dict]:
                     "platform": r["platform"] or "", "task_status": r["task_status"] or "",
                     "prompt": (r["prompt"] or "")[:600], "cwd": r["cwd"] or "",
                     "requires_approval": bool(r["requires_approval"]),
+                    "model": r["model"] or "", "reasoning_effort": r["reasoning_effort"] or "",
                 })
             return out
         finally:
@@ -192,3 +209,9 @@ def fetch_events_after(last_id: int, limit: int = 100) -> list[dict]:
     except Exception as exc:  # noqa: BLE001
         _log_exc("assistant.hub_bridge.fetch_events", exc)
         return []
+
+
+def model_catalog(platform: str = "", refresh: bool = False) -> dict:
+    """K313：返回 Hub 提供的各工作台可用模型/推理强度目录（不读写任务库）。"""
+    mod = _load_hub_module()
+    return mod.get_model_catalog(platform=platform, refresh=refresh)

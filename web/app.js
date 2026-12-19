@@ -1049,10 +1049,18 @@ function linkify(text) {
   /* ---------- AI 工作台总管（K305）：只读 SSE 遥测 + 确定性审批卡 ----------
      子任务进度与审批直接来自本地 Workbench Hub，不经过总管 LLM；
      审批必须在这里由人点按钮，总管没有任何批准工具。 */
-  var asst = { started: false, enabled: false, lead: "workbuddy", avail: null, approvals: {}, progress: [], es: null, statusTimer: null, lastEventId: 0 };
+  var asst = { started: false, enabled: false, lead: "workbuddy", leadModel: "", leadEffort: "", avail: null, approvals: {}, progress: [], es: null, statusTimer: null, lastEventId: 0 };
 
   function asstPlatformName(p) {
     return ({ workbuddy: "WorkBuddy", qoder_cn: "Qoder CN", doubao: "豆包", xiaohuanxiong: "小浣熊" })[p] || (p || "工作台");
+  }
+
+  function asstModelTag(d) {
+    if (!d) return "";
+    var parts = [];
+    if (d.model) parts.push(d.model);
+    if (d.reasoning_effort) parts.push("强度 " + d.reasoning_effort);
+    return parts.length ? " · " + parts.join(" / ") : "";
   }
 
   function asstPushProgress(text) {
@@ -1078,7 +1086,10 @@ function linkify(text) {
       if (!asst.enabled) sub.textContent = "在设置里开启后可让总管派活";
       else if (asst.lead !== "workbuddy" && asst.lead !== "doubao") sub.textContent = asst.lead + " 暂未接入";
       else if (asst.avail && asst.avail.ok === false) sub.textContent = "启动条件不满足：" + ((asst.avail.missing || []).join("；") || "请检查配置");
-      else sub.textContent = ({ workbuddy: "WorkBuddy", doubao: "豆包" }[asst.lead] || asst.lead) + " 总管在线，可派活给下级工作台";
+      else {
+        var leadTag = asst.leadModel ? " · " + asst.leadModel + (asst.leadEffort ? " / " + asst.leadEffort : "") : "";
+        sub.textContent = ({ workbuddy: "WorkBuddy", doubao: "豆包" }[asst.lead] || asst.lead) + " 总管在线" + leadTag + "，可派活给下级工作台";
+      }
     }
     var box = document.getElementById("asstApprovals");
     if (box) {
@@ -1090,7 +1101,7 @@ function linkify(text) {
         card.setAttribute("data-task-id", tid);
         var meta = document.createElement("div");
         meta.className = "ap-meta";
-        meta.textContent = "需要你确认 · " + asstPlatformName(a.platform) + " · " + tid + (a._busy ? " · 提交中…" : "") + (a._err ? " · " + a._err : "");
+        meta.textContent = "需要你确认 · " + asstPlatformName(a.platform) + asstModelTag(a) + " · " + tid + (a._busy ? " · 提交中…" : "") + (a._err ? " · " + a._err : "");
         var prompt = document.createElement("div");
         prompt.className = "ap-prompt";
         prompt.textContent = a.prompt || "（无任务说明）";
@@ -1146,6 +1157,8 @@ function linkify(text) {
   function asstApplyHello(d) {
     asst.enabled = !!(d && d.enabled);
     asst.lead = (d && d.lead) || "workbuddy";
+    asst.leadModel = (d && d.lead_model) || "";
+    asst.leadEffort = (d && d.lead_effort) || "";
     asst.avail = (d && d.available) || null;
     var list = (d && d.approvals) || [];
     var next = {};
@@ -1160,14 +1173,16 @@ function linkify(text) {
     var tid = d.task_id || "";
     var p = asstPlatformName(d.platform);
     if (ev === "approval.required") {
-      asst.approvals[tid] = { task_id: tid, platform: d.platform || "", prompt: d.prompt || "", cwd: d.cwd || "" };
+      asst.approvals[tid] = { task_id: tid, platform: d.platform || "", prompt: d.prompt || "", cwd: d.cwd || "",
+        model: d.model || "", reasoning_effort: d.reasoning_effort || "" };
     } else if (ev === "task.approved" || ev === "task.rejected" || ev === "task.cancelled" || ev === "task.completed" || ev === "task.failed") {
       delete asst.approvals[tid];
     }
-    if (ev === "created") asstPushProgress(p + " 任务已创建：" + tid);
-    else if (ev === "session.started") asstPushProgress(p + " 已接单，正在处理…");
-    else if (ev === "task.started") asstPushProgress(p + " 正在执行：" + tid);
-    else if (ev === "approval.required") asstPushProgress("⚠ " + p + " 任务需要你在上方确认：" + (d.prompt || tid).slice(0, 80));
+    var mtag = asstModelTag(d);
+    if (ev === "created") asstPushProgress(p + " 任务已创建：" + tid + mtag);
+    else if (ev === "session.started") asstPushProgress(p + " 已接单，正在处理…" + mtag);
+    else if (ev === "task.started") asstPushProgress(p + " 正在执行：" + tid + mtag);
+    else if (ev === "approval.required") asstPushProgress("⚠ " + p + " 任务需要你在上方确认：" + (d.prompt || tid).slice(0, 80) + mtag);
     else if (ev === "task.approved") asstPushProgress(p + " 已获批准，开始执行：" + tid);
     else if (ev === "task.rejected") asstPushProgress(p + " 已拒绝执行：" + tid);
     else if (ev === "task.completed") asstPushProgress(p + " 任务完成：" + tid);
@@ -1187,11 +1202,14 @@ function linkify(text) {
           if (!a || !a.task_id) return;
           var old = asst.approvals[a.task_id] || {};
           next[a.task_id] = { task_id: a.task_id, platform: a.platform || "", prompt: a.prompt || "", cwd: a.cwd || "",
+            model: a.model || "", reasoning_effort: a.reasoning_effort || "",
             _busy: old._busy || false, _err: old._err || "" };
         });
         asst.approvals = next;
         asst.enabled = !!(d && d.enabled);
         asst.lead = (d && d.lead) || "workbuddy";
+        asst.leadModel = (d && d.lead_model) || "";
+        asst.leadEffort = (d && d.lead_effort) || "";
         asst.avail = (d && d.available) || null;
         asstRender();
       }).catch(function () {});
@@ -5743,6 +5761,8 @@ function linkify(text) {
     } else if (it.type === "select") {
       var sel = document.createElement("select");
       sel.className = "pref-select";
+      var curVal = String(pref(it.key, it.default));
+      var seenVals = {};
       (it.options || []).forEach(function (o) {
         // 选项三种写法都要吃：纯字符串 / [value, label] / {value, label}。
         // 纯字符串曾经被当成数组取 o[0]，"标准" 被截成 "标"（#68 踩到）。
@@ -5753,13 +5773,39 @@ function linkify(text) {
           v = (o.value !== undefined) ? o.value : o[0];
           t2 = (o.label !== undefined) ? o.label : (o[1] !== undefined ? o[1] : v);
         } else { v = o; t2 = o; }
+        seenVals[String(v)] = true;
         var op = document.createElement("option");
         op.value = String(v);
         op.textContent = String(t2 === undefined ? v : t2);
-        if (String(pref(it.key, it.default)) === String(v)) op.selected = true;
+        if (curVal === String(v)) op.selected = true;
         sel.appendChild(op);
       });
-      sel.addEventListener("change", function () { savePref(it.key, sel.value); });
+      if (it.allow_custom) {
+        if (curVal && !seenVals[curVal]) {
+          var opCur = document.createElement("option");
+          opCur.value = curVal;
+          opCur.textContent = curVal + "（自定义）";
+          opCur.selected = true;
+          sel.appendChild(opCur);
+        }
+        var opCustom = document.createElement("option");
+        opCustom.value = "__custom__";
+        opCustom.textContent = "自定义模型 ID…";
+        sel.appendChild(opCustom);
+      }
+      sel.addEventListener("change", function () {
+        if (it.allow_custom && sel.value === "__custom__") {
+          var custom = window.prompt("输入模型 ID / 名称：", "");
+          if (!custom || !custom.trim()) {
+            sel.value = curVal;
+            return;
+          }
+          savePref(it.key, custom.trim());
+          if (prefsSchema) renderPrefs(prefsSchema);
+          return;
+        }
+        savePref(it.key, sel.value);
+      });
       row.appendChild(sel);
     } else if (it.type === "slider") {
       if (it.key === "llm.thinking_budget" && !currentModelSupportsThinking()) {

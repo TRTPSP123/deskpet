@@ -26,6 +26,21 @@ def assistant_status(session_id: str = "") -> dict:
     return st
 
 
+@router.get("/api/assistant/models")
+def assistant_models(platform: str = "", refresh: bool = False) -> dict:
+    """K313：实时列出各工作台可用模型/推理强度（带 5 分钟缓存），供前端/调试查询。"""
+    try:
+        res = hub_bridge.model_catalog(platform, refresh=refresh)
+    except ValueError as exc:
+        raise HTTPException(status_code=400, detail={"code": "bad_platform", "message": str(exc)}) from exc
+    except Exception as exc:  # noqa: BLE001
+        raise HTTPException(status_code=500, detail={
+            "code": "model_catalog_failed", "message": f"{type(exc).__name__}: {exc}"}) from exc
+    res["lead"] = {"name": lead.lead_name(), "model": lead.lead_model(), "effort": lead.lead_effort()}
+    res["configured"] = lead.platform_model_defaults()
+    return res
+
+
 @router.get("/api/assistant/approvals")
 def assistant_approvals() -> dict:
     return {"approvals": hub_bridge.list_pending_approvals()}
@@ -75,6 +90,9 @@ async def assistant_events(request: Request):
                 "type": "hello",
                 "enabled": lead.is_enabled(),
                 "lead": lead.lead_name(),
+                "lead_model": lead.lead_model(),
+                "lead_effort": lead.lead_effort(),
+                "platform_models": lead.platform_model_defaults(),
                 "available": lead.check_available(),
                 "hub_db": str(lead.hub_db_path()),
                 "approvals": await asyncio.to_thread(hub_bridge.list_pending_approvals),

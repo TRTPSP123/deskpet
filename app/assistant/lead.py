@@ -7,10 +7,12 @@
 """
 from __future__ import annotations
 
+import hashlib
 import json
 import os
 import subprocess
 import sys
+import tempfile
 import threading
 import time
 from pathlib import Path
@@ -24,6 +26,23 @@ DEFAULT_DOUBAO = r"C:\Users\Zz\AppData\Local\doubao_cli\app\current\doubao.exe"
 DEFAULT_HUB_CONFIG = r"F:\AITools\hub-data\workbench-hub.mcp.json"
 DEFAULT_HUB_DB = r"F:\AITools\hub-data\hub.sqlite3"
 DEFAULT_WORKSPACE = r"F:\AITools\hub-workspaces\deskpet"
+
+# K313 模型/推理强度：与 scripts/workbench_hub_mcp.py 的 EFFORT_LEVELS 保持一致
+EFFORT_LEVELS = {
+    "workbuddy": ("minimal", "low", "medium", "high", "xhigh", "max"),
+    "qoder_cn": ("low", "medium", "high", "xhigh", "max"),
+    "doubao": ("low", "medium", "high", "xhigh", "max"),
+    "xiaohuanxiong": (),
+}
+_PLATFORM_MODEL_SETTING_KEYS = {
+    "workbuddy": ("assistant.workbuddy_model", "assistant.workbuddy_effort"),
+    "qoder_cn": ("assistant.qoder_cn_model", "assistant.qoder_cn_effort"),
+    "doubao": ("assistant.doubao_model", "assistant.doubao_effort"),
+}
+_LEAD_MODEL_SETTING_KEYS = {
+    "workbuddy": ("assistant.lead_workbuddy_model", "assistant.lead_workbuddy_effort"),
+    "doubao": ("assistant.lead_doubao_model", "assistant.lead_doubao_effort"),
+}
 
 ORCHESTRATOR_PROMPT = (
     "你是「小桌」背后的 AI 工作台总管，用户只通过桌宠跟你说话。\n"
@@ -42,8 +61,13 @@ ORCHESTRATOR_PROMPT = (
     "任务会停在 waiting_approval，等用户在桌宠界面点击确认，你不能替用户批准，也不能绕过。\n"
     "5. 只有 wait_task 返回终态且成功时才能说完成；失败要如实说失败原因。不要编造任务 ID、产物或完成状态。\n"
     "6. 回复要短、用中文，只给结果摘要和产物路径；不要倾倒子会话原文。\n"
+    "7. 模型与推理强度：用户点名模型或推理强度（如「用 DeepSeek V4 Pro」「高强度」「低推理」）时，"
+    "先调用 list_models 查当前可用项，再把 model / reasoning_effort 传给 dispatch_task 或 resume_task；"
+    "用户没点名就不要自行填，让 Hub 使用桌宠设置里的默认值。小浣熊 Web 不支持指定模型/强度，"
+    "若用户点名要设，如实说明并按网页默认执行。只有用户提到模型、推理强度或问有哪些模型时才调用 list_models。\n"
 )
-HUB_REMINDER = "（提醒：需要工作台干活必须调用 workbench_hub MCP 工具；高风险走 waiting_approval；不能编造完成。）\n用户说："
+HUB_REMINDER = ("（提醒：需要工作台干活必须调用 workbench_hub MCP 工具；高风险走 waiting_approval；"
+                "用户点名模型/强度要传 model/reasoning_effort；不能编造完成。）\n用户说：")
 
 _SESSION_LOCKS: dict[str, threading.Lock] = {}
 _SESSION_LOCKS_GUARD = threading.Lock()
@@ -62,6 +86,64 @@ def is_enabled() -> bool:
 
 def lead_name() -> str:
     return str(_cfg().get("assistant.lead") or "workbuddy").strip() or "workbuddy"
+
+
+def _clean_model_value(raw) -> str:
+    s = str(raw or "").strip()
+    if len(s) > 120 or any(ord(ch) < 32 for ch in s):
+        return ""
+    return s
+
+
+def _clean_effort_value(raw, lead: str) -> str:
+    s = str(raw or "").strip().lower()
+    return s if s in EFFORT_LEVELS.get(lead, ()) else ""
+
+
+def lead_model(lead: str | None = None) -> str:
+    """总管自己用的模型；按 lead 分开存，切换总管不会串模型。"""
+    key = _LEAD_MODEL_SETTING_KEYS.get(lead or lead_name(), ("", ""))[0]
+    return _clean_model_value(_cfg().get(key)) if key else ""
+
+
+def lead_effort(lead: str | None = None) -> str:
+    which = lead or lead_name()
+    key = _LEAD_MODEL_SETTING_KEYS.get(which, ("", ""))[1]
+    return _clean_effort_value(_cfg().get(key), which) if key else ""
+
+
+def platform_model_defaults() -> dict:
+    """各下级工作台默认模型/推理强度（空字符串=CLI 默认），供状态展示与测试。"""
+    cfg = _cfg()
+    out = {}
+    for platform, (mk, ek) in _PLATFORM_MODEL_SETTING_KEYS.items():
+        out[platform] = {"model": _clean_model_value(cfg.get(mk)),
+                         "effort": _clean_effort_value(cfg.get(ek), platform)}
+    out["xiaohuanxiong"] = {"model": "", "effort": ""}
+    return out
+
+
+def _hub_defaults_env() -> dict[str, str]:
+    """把桌宠设置里的下级默认模型/强度转成 Hub MCP 进程环境变量。"""
+    out: dict[str, str] = {}
+    for platform, vals in platform_model_defaults().items():
+        if platform == "xiaohuanxiong":
+            continue
+        key = platform.upper()
+        if vals["model"]:
+            out[f"WORKBENCH_HUB_DEFAULT_MODEL_{key}"] = vals["model"]
+        if vals["effort"]:
+            out[f"WORKBENCH_HUB_DEFAULT_EFFORT_{key}"] = vals["effort"]
+    return out
+
+
+def _is_hub_server(name: str, spec: dict) -> bool:
+    if "workbench_hub" in str(name or "").lower() or "workbench-hub" in str(name or "").lower():
+        return True
+    args = spec.get("args") if isinstance(spec, dict) else None
+    if isinstance(args, list):
+        return any("workbench_hub" in str(a).lower() for a in args)
+    return False
 
 
 def node_exe() -> Path:
@@ -114,6 +196,7 @@ def acp_mcp_servers() -> tuple[list[dict], list[str]]:
     if not isinstance(raw, dict):
         return [], []
     defaults = _acp_env_defaults()
+    hub_env = _hub_defaults_env()
     out: list[dict] = []
     names: list[str] = []
     for name, c in raw.items():
@@ -127,6 +210,11 @@ def acp_mcp_servers() -> tuple[list[dict], list[str]]:
                         for e in env if isinstance(e, dict) and e.get("name")]
         else:
             env_list = []
+        if hub_env and _is_hub_server(str(name), c):
+            # 桌宠设置里的默认模型/强度覆盖配置文件同名项，避免旧值串入
+            override_lower = {k.lower() for k in hub_env}
+            env_list = [e for e in env_list if e["name"].lower() not in override_lower]
+            env_list += [{"name": k, "value": v} for k, v in hub_env.items()]
         existing = {e["name"].lower() for e in env_list}
         for k, v in defaults.items():
             if k.lower() not in existing:
@@ -140,6 +228,56 @@ def acp_mcp_servers() -> tuple[list[dict], list[str]]:
 def hub_config_path() -> Path:
     return Path(os.environ.get("DESKPET_ASSISTANT_HUB_CONFIG")
                 or _cfg().get("assistant.hub_config") or DEFAULT_HUB_CONFIG)
+
+
+def runtime_mcp_config_path() -> Path:
+    """WorkBuddy 总管用 `--mcp-config` 读文件，没有 ACP 那种按 server 注入 env 的入口。
+
+    当设置了低级工作台默认模型/强度时，在系统临时目录生成一份只多几个默认 env 的
+    runtime 配置并复用（按内容哈希命名，旧的清理掉）；设置全空时原样返回原配置。
+    """
+    cfg = hub_config_path()
+    hub_env = _hub_defaults_env()
+    if not hub_env or not cfg.exists():
+        return cfg
+    try:
+        data = json.loads(cfg.read_text(encoding="utf-8-sig"))
+        servers = data.get("mcpServers") if isinstance(data, dict) else None
+        if not isinstance(servers, dict):
+            return cfg
+        changed = False
+        for name, c in servers.items():
+            if not isinstance(c, dict) or not _is_hub_server(str(name), c):
+                continue
+            env = c.get("env")
+            if isinstance(env, dict):
+                env.update(hub_env)
+                changed = True
+            elif isinstance(env, list):
+                override_lower = {k.lower() for k in hub_env}
+                env = [e for e in env if not (isinstance(e, dict)
+                                              and str(e.get("name", "")).lower() in override_lower)]
+                env += [{"name": k, "value": v} for k, v in hub_env.items()]
+                c["env"] = env
+                changed = True
+        if not changed:
+            return cfg
+        content = json.dumps(data, ensure_ascii=False, indent=2)
+        tmpdir = Path(tempfile.gettempdir()) / "deskpet-assistant"
+        tmpdir.mkdir(parents=True, exist_ok=True)
+        digest = hashlib.sha256(content.encode("utf-8")).hexdigest()[:12]
+        path = tmpdir / f"workbench-hub-mcp-{digest}.json"
+        if not path.exists():
+            path.write_text(content, encoding="utf-8")
+        for old in tmpdir.glob("workbench-hub-mcp-*.json"):
+            if old != path:
+                try:
+                    old.unlink()
+                except OSError:
+                    pass
+        return path
+    except Exception:
+        return cfg
 
 
 def hub_db_path() -> Path:
@@ -338,13 +476,24 @@ def _parse_cli_result(stdout: str, stderr: str, returncode: int) -> dict:
             "parse_failed": False, "stderr": (stderr or "")[-1000:]}
 
 
-def _run_workbuddy(prompt: str, cwd: Path, remote_session_id: str) -> dict:
-    cfg = hub_config_path()
+def workbuddy_lead_command(prompt: str, remote_session_id: str) -> list[str]:
+    cfg = runtime_mcp_config_path()
     cmd = [str(node_exe()), str(workbuddy_entry()),
            "--mcp-config", str(cfg), "--strict-mcp-config", "-y"]
+    model = lead_model("workbuddy")
+    effort = lead_effort("workbuddy")
+    if model:
+        cmd += ["--model", model]
+    if effort:
+        cmd += ["--effort", effort]
     if remote_session_id:
         cmd += ["--resume", remote_session_id]
     cmd += ["-p", prompt, "--output-format", "json"]
+    return cmd
+
+
+def _run_workbuddy(prompt: str, cwd: Path, remote_session_id: str) -> dict:
+    cmd = workbuddy_lead_command(prompt, remote_session_id)
     creationflags = getattr(subprocess, "CREATE_NO_WINDOW", 0)
     proc = subprocess.Popen(
         cmd, cwd=str(cwd), env=build_cli_env(), stdin=subprocess.DEVNULL,
@@ -370,6 +519,8 @@ def _run_workbuddy(prompt: str, cwd: Path, remote_session_id: str) -> dict:
     parsed = _parse_cli_result(stdout or "", stderr or "", proc.returncode)
     parsed["timed_out"] = timed_out
     parsed["exit_code"] = proc.returncode
+    parsed["lead_model"] = lead_model("workbuddy")
+    parsed["lead_effort"] = lead_effort("workbuddy")
     return parsed
 
 
@@ -378,11 +529,18 @@ def _run_doubao(prompt: str, cwd: Path, remote_session_id: str) -> dict:
     from .acp_client import AcpClient, AcpTimeout
 
     servers, names = acp_mcp_servers()
-    client = AcpClient(str(doubao_exe()), str(cwd), timeout_s=timeout_s(),
-                       allowed_tool_names=tuple(names) or ("workbench_hub",))
+    lm, le = lead_model("doubao"), lead_effort("doubao")
+    acp_kwargs = {"timeout_s": timeout_s(),
+                  "allowed_tool_names": tuple(names) or ("workbench_hub",)}
+    if lm:
+        acp_kwargs["model"] = lm
+    if le:
+        acp_kwargs["effort"] = le
+    client = AcpClient(str(doubao_exe()), str(cwd), **acp_kwargs)
     res: dict = {"reply": "", "session_id": remote_session_id or "", "is_error": False,
                  "parse_failed": False, "timed_out": False, "resumed": False,
-                 "permission_events": [], "tools": []}
+                 "permission_events": [], "tools": [],
+                 "lead_model": lm, "lead_effort": le}
     try:
         client.start()
         client.initialize()
@@ -480,5 +638,8 @@ def status(session_id: str = "") -> dict:
         "hub_db_exists": hub_db_path().exists(),
         "timeout_s": timeout_s(),
         "remote_session_id": get_remote_session(session_id, lead_name()) if session_id else "",
+        "lead_model": lead_model(),
+        "lead_effort": lead_effort(),
+        "platform_models": platform_model_defaults(),
     }
     return out
