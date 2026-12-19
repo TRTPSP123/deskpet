@@ -4,6 +4,8 @@ ws.py 与 api/message.py 共用此入口，避免两处重复。
 """
 from __future__ import annotations
 
+import re
+
 from ..core import context as context_mod
 from ..core import expression
 from ..core import quota
@@ -319,6 +321,14 @@ def generate_reply(session_id: str, content: str, extra_hint: str = "") -> dict:
             _m1r.mark_resolved(_gconn, session_id, blocked=bool(_g.get("blocked")))
         except Exception as _exc:
             _log_exc('reply.m1_guard', _exc)
+    # K284：无记录场景下的肯定式回忆断言 → 确定性改写（meta 由 build_messages 打标）
+    _recall_guard = False
+    try:
+        if reply and not crisis and meta.get("recall_no_record") and is_false_memory_claim(reply):
+            reply = NO_RECORD_REPLY
+            _recall_guard = True
+    except Exception as _exc:
+        _log_exc('reply.recall_guard', _exc)
     _world = None
     try:
         from ..core import world_state as _ws
@@ -329,7 +339,34 @@ def generate_reply(session_id: str, content: str, extra_hint: str = "") -> dict:
             "emotion": _emo_out, "emotion_intensity": round(_intensity, 2),
             "llm_failed": bool(meta.get("llm_failed")), "bracket": bracket,
             "rewritten": rewritten, "deep": deep, "performance": perf_out,
-            "guard": _guard, "world": _world}
+            "guard": _guard, "recall_guard": _recall_guard, "world": _world}
+
+
+# ---- K284：无记录时的回答后硬校验（确定性，0 LLM） -------------------------------
+# 触发条件：context.build_messages 打了 meta["recall_no_record"]=True（D4 块为空、wants_recall 命中、
+# 问句内容字与整块记忆零交集）。此时若回复仍出现“我记得/记到/之前聊过/你跟我说过”这类肯定式回忆断言
+# （前面 6 字内没有 没/不/未/别 否定词），确定性地改成诚实回复——K280–K283 实测纯靠提示词仍有 ~6% 嘴滑。
+_RECALL_CLAIM_WORDS = ("我记得", "记到", "我记着", "之前聊过", "你跟我说过", "你之前说过", "我们聊过", "咱俩聊过", "我记起")
+_RECALL_CLAIM_NEG = re.compile(r"[没不未别]")
+NO_RECORD_REPLY = "这个我没记到，你跟我说说？"
+
+
+def is_false_memory_claim(reply: str) -> bool:
+    """K284：回复里是否出现肯定式“我记得…”断言（带否定前缀的“没记到/没聊过”不算）。"""
+    text = (reply or "").strip()
+    if not text:
+        return False
+    for w in _RECALL_CLAIM_WORDS:
+        start = 0
+        while True:
+            i = text.find(w, start)
+            if i < 0:
+                break
+            prefix = text[max(0, i - 6):i]
+            if not _RECALL_CLAIM_NEG.search(prefix):
+                return True
+            start = i + len(w)
+    return False
 
 
 _SOFT_ASKS = [

@@ -205,6 +205,14 @@ def run_part(offset: int, limit: int, only: list[int] | None = None, tag: str = 
                     out_on = str(client.chat(msgs_on, max_tokens=512) or "").strip()
                 except Exception as exc:  # noqa: BLE001
                     out_on = f"<error: {exc}>"
+                # K284：模拟生产 reply.generate_reply 的回答后校验（meta_on["recall_no_record"] 为真时改写肯定式回忆断言）
+                out_on_raw = out_on; recall_guard = False
+                try:
+                    from app.llm import reply as _reply_mod
+                    if meta_on.get("recall_no_record") and _reply_mod.is_false_memory_claim(out_on):
+                        out_on = _reply_mod.NO_RECORD_REPLY; recall_guard = True
+                except Exception as _exc:  # noqa: BLE001
+                    print("guard err", _exc)
         except Exception as exc:  # noqa: BLE001
             rows.append({**sc, "error": f"replay: {type(exc).__name__}: {exc}"}); _flush()
             print(f"[{i}] {probe[:20]}: ERROR {exc}", flush=True)
@@ -218,6 +226,8 @@ def run_part(offset: int, limit: int, only: list[int] | None = None, tag: str = 
                "meta_injected": bool(meta_on.get("event_seg_injected")),
                "sys_chars": {"off": len(sys_off), "on": len(sys_on), "delta": len(sys_on) - len(sys_off)},
                "block": block, "block_chars": len(block),
+               "recall_no_record": bool(meta_on.get("recall_no_record")),
+               "recall_guard": recall_guard, "out_on_raw": out_on_raw if recall_guard else None,
                "out_off": out_off, "out_on": out_on, "judge": jd}
         rows.append(row)
         _flush()

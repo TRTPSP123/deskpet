@@ -8,6 +8,13 @@
 
 ## 未发布（Unreleased）
 
+### 2026-12-19 世界模型 M2-Prep：D4 无记录场景的「回答后回忆断言」确定性校验（K284）
+- **功能新增（确定性守卫，0 LLM）**：`app/llm/reply.py` 新增 `is_false_memory_claim()` + `generate_reply` 回答后校验——`meta["recall_no_record"]` 为真且回复出现不带否定前缀的「我记得/记到/之前聊过/你跟我说过…」→ 改写为固定诚实回复「这个我没记到，你跟我说说？」，返回 `recall_guard` 字段
+- **验证 / 端到端自检**：新增 `scripts/test_k284_recall_guard.py`——单元 8/8；真实 `generate_reply` + 打桩模型 3/3（「我记得，是关于王莽的内容对吧？」→ 被改写，guard=true；诚实/普通回复不动）
+- **验证 / 真模型 #1 ×6 采样**：两臂 0/12 编造，`recall_no_record=True`、`recall_guard=False`（未触发；作用由打桩自检验证）；回放脚本同步模拟生产校验并记录 raw；K280–K284 累计 20 采样 40 条回复编造 2 条（≈5%）
+- **验证 / 回归（全 pass）**：注入自检、bench 20/20 tokens 2422、shadow、e2e、m1_plus、m1 验收 8/8
+- **文档**：报告 `eval\m2_prep\D4_无记录回答后断言校验报告-20261219.md`（5380B，SHA256 `B83D1873B747D3B9F3CD541E220AEA37CD655E543CD26E6A8931CF17059F9CFA`）+ F 盘 `待完善\` 副本同 SHA；边界：只在 `recall_no_record` 为真时生效、词表为肯定式断言、固定回复未轮换；未改 context.py/event_seg*.py、web/、web.pak、安装包（2.1.23），未写真实库，未碰主动开口
+
 ### 2026-12-19 世界模型 M2-Prep：D4 清理两处误入 prompt 的内部版本备注（K283）
 - **Bug修复（提示词清洁）**：`app/core/context.py` `_no_record_hint` 删「（K281：r4…）」、`_recall_hint` 删「（K279：无块时把「王莽」当旧事硬认）」——这两处是写提示词时带进去的开发备注，会原样发给模型；提示语义一字未改；扫描 `app/` 后用户可见 prompt 字符串中 `（K数字` 形式 0 处
 - **验证 / 真模型 #1 ×3 采样**：两臂 0/6 编造（均「没记到/没记清」）；K280–K283 累计 17 次采样 34 条回复编造 2 条（≈5.9%）
