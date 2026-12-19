@@ -8,6 +8,14 @@
 
 ## 未发布（Unreleased）
 
+### 2026-12-19 世界模型 M2-Prep：D4 命中句前置（K278）
+- **体验完善 / `app/memory/event_seg_inject.py`**：`build_block` 命中句前置——命中句（`hit_line`）不在摘要正文里时，行改成 `命中句（摘要正文）` 并去掉「（原话：…）」壳（总字数不涨）；`scripts/m2_d4_real_gate_audit.py` 块拼装同口径同步
+- **验证 / 45 条离线扫描（0 LLM）**：has_final **45/45**、junk 0；changed 2 条（4,6，仅命中句前置/去壳，final 仍在）
+- **验证 / 真实库只读副本审计（0 LLM）**：门禁 116 / 非空 49 / 空块 67 / 唯一 query 19 不变；均字数 118.1→114.9；48/49 非空行变化（统一前置，#18 变 `来着，你让我称呼你阿美。（我成都这边天冷了；…）`）
+- **验证 / 真模型复核（#7、#18 ×2 采样）**：#18 ON **2/2 答出「你让我称呼你阿美。」**（K277 1/2、K276 0/2），OFF 0/2，编造 0/2；#7 两臂都正确复述《伟大的长征》
+- **验证 / 回归（全 pass）**：`test_event_seg_inject.py` 14/14；`m2_event_seg_bench.py` 20/20 tokens 2422；`test_event_seg_shadow.py` 8/8；`test_d4_shadow_e2e.py` 6/6；`test_m1_plus.py` pass；`test_m1_acceptance.py` 8/8
+- **文档**：报告 `eval\m2_prep\D4_命中句前置报告-20261219.md`（5325B，SHA256 `1945293CDE1B8179DD2C64607711F6F14C1272050DF15FDD03D214936938AEB5`）+ F 盘 `待完善\桌宠世界模型-D4_命中句前置报告-20261219.md` 同 SHA；遗留：低质 hit_line 也会被前置（如「哎，你还没答我呢」），下一步可对低质命中句降级/门控；未改 event_seg.py、web/、web.pak、安装包（2.1.23），未写真实库，未碰主动开口
+
 ### 2026-12-19 世界模型 M2-Prep：D4 名字/称呼问法召回修复（K277）
 - **Bug修复 / `app/memory/event_seg.py`**：① `_CHAR_STOP` 加「叫」（高歧义：名字/称呼/叫做 vs 猫叫/鸟叫，「我叫什么来着」靠它跨域蹭到「我养的猫叫糯米」）；② `_looks_question` 先剥句首口头禅（`来着/嗯/呃/啊/哦`+标点）再判问句——语音回复常以「来着，…」开头，答案句「来着，你让我称呼你阿美。」原来被当问句、被 K272 陈述优先压给旧问句；`_best_line` 保持 K272 原文（**否决**「问句 2-gram 更强就压过陈述句」：真实库 15 行块会被改，把「我不喝咖啡」「先说膝盖，上周摔了一跤」换回问句，已还原、中间 JSON 已删）
 - **体验完善 / `app/memory/event_seg_inject.py`**：新增 `_NAME_ASK` + `expand_query(q)`——名字/称呼问法（我叫什么/叫我啥/我名字/怎么称呼我…）追加检索词「称呼 名字」，`build_block` 用扩词后 query 检索且 K274 第 2 条 2-gram 过滤同用扩词 query；`scripts/m2_d4_real_gate_audit.py` 同口径并记 `query_expanded`

@@ -129,8 +129,16 @@ def main() -> int:
                     got = [g for g in got if int(g.get("seq_start") or 0) < rec["boundary_seq"]]
                 rec["n_events"] = len(events)
                 rec["n_got"] = len(got)
-                lines = [str(g.get("summary") or "").strip() for g in got]
-                lines = [x for x in lines if x]
+                # K278：与线上 build_block 同口径——命中句不在摘要正文里时前置到行首
+                lines = []
+                for g in got:
+                    _sm = str(g.get("summary") or "").strip()
+                    _hit = str(g.get("hit_line") or "").strip()
+                    _orig = _sm.split("（原话：", 1)[0].strip()
+                    if _hit and _hit not in _orig and _orig:
+                        _sm = f"{_hit}（{_orig}）"
+                    if _sm:
+                        lines.append(_sm)
                 if lines:
                     rec["block"] = esi.HEADER + "\n" + "\n".join("- " + x for x in lines) + "\n" + esi.FOOTER
                 for g in got:

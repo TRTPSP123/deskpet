@@ -174,8 +174,18 @@ def build_block(session_id: str, query: str) -> str:
                     str(k) for k in (g.get("keywords") or []))
                 return es._content_grams(tx)
             got = got[:1] + [g for g in got[1:] if qg & _eg(g)]
-        lines = [str(g.get("summary") or "").strip() for g in got]
-        lines = [x for x in lines if x]
+        # K278：命中句前置——命中句原来只在摘要末尾的「（原话：…）」里，大事件摘要行常与问题无关
+        # （#18 块首是「成都天冷了；想完觉得风险大就算了…」，答案「你让我称呼你阿美」藏在原话里，
+        # 真模型 2 次采样有 1 次直接忽略块答"没记到"）。命中句不在摘要正文里时，把它挪到行首、摘要正文放括号里。
+        lines = []
+        for g in got:
+            sm = str(g.get("summary") or "").strip()
+            hit = str(g.get("hit_line") or "").strip()
+            orig = sm.split("（原话：", 1)[0].strip()
+            if hit and hit not in orig and orig:
+                sm = f"{hit}（{orig}）"
+            if sm:
+                lines.append(sm)
         if not lines:
             return ""
         body = "\n".join("- " + x for x in lines)
