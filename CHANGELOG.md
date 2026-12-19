@@ -8,6 +8,14 @@
 
 ## 未发布（Unreleased）
 
+### 2026-12-19 单总管 P1：Workbench Hub 真实下级 Adapter 与总管端到端验证（K304，仅脚本/eval，无运行时改动）
+- **功能新增（K304a）**：`scripts/workbench_hub_mcp.py` 升级 v0.2 真实执行器（默认 `WORKBENCH_HUB_MODE=real`，`mock` 可回退）：用 `node.exe` 直跑 WorkBuddy / Qoder CN / 豆包三个包入口；后台线程调用、SQLite WAL、状态 `queued/running/waiting_approval/done/failed/cancelled`、事件 `task.started/completed/failed`；任务前后扫描工作区登记 artifacts；`resume_task` 用保存的远程会话续写（仅终态任务）；`cancel_task` 用 `taskkill /T /F` 杀进程树；豆包新增可选 `WORKBENCH_HUB_DOUBAO_PERMISSION_MODE`（默认 `ask_risky`）
+- **验证（K304b）**：真实 Qoder CN 首轮写文件 `task_9f11614f3e6b`（`done`/`DONE`/`HUB_QODER_OK`）与续写 `task_ee7cf46d4db0`（`done`/`DONE2`/`resumed_remote_session=true`/追加 `HUB_QODER_RESUME_OK`）；真实 WorkBuddy 首轮 `task_cf2bd76240ab`（`done`/`DONE`/`HUB_WORKBUDDY_OK`）与续写 `task_4298d07b0f8a`（`done`/`DONE2`/同远程会话/追加 `HUB_WORKBUDDY_RESUME_OK`）；真实豆包文本 `task_9fb14f12159c`（`done`/`HUB_DOUBAO_OK`）
+- **Bug修复（K304c）**：豆包 ACP 总管启动 Hub 后再拉起 Qoder 时 node 崩 `exit 134: ncrypto::CSPRNG(nullptr, 0)`（`task_b376d4d38e60`、`task_05604a749c73`、`task_4dfaff8e48a6`）。定位为豆包 ACP 启动 MCP 子进程只传显式 env（实测仅 5 键，缺 `SystemRoot/USERPROFILE/TEMP` 等）；`build_cli_env()` 补齐 Windows 基础环境，极简环境回归 `node --version` exit 0，复测通过
+- **验证（K304d）**：总管端到端——WorkBuddy 总管经 Hub 调 Qoder 写文件 `task_1dfd785016ad` → 最终回复 `task=task_1dfd785016ad;status=done;reply=QODER_DONE`，文件 `lead_qoder_check.txt`=`LEAD_TO_QODER_OK`；修复环境后豆包 ACP 总管经 Hub 调 Qoder 写文件 `task_afa0fd598168` → `task=task_afa0fd598168;status=done;reply=QODER2_DONE`，文件 `lead_doubao_check.txt`=`LEAD_DOUBAO_TO_QODER_OK`（ACP 测试用 `bypass_permissions` 仅排除弹窗，生产不默认 bypass）
+- **验证（K304e）**：豆包默认 `ask_risky` 下写文件任务 `task_0aa5091f0437` 被拒（exit 0 但回复 sandbox failed / write-permission declined、文件未生成）；显式 `WORKBENCH_HUB_DOUBAO_PERMISSION_MODE=always_allow` 写文件 `task_2fdab6829c6e` 成功（`DONE_FILE`、`HUB_DOUBAO_FILE_OK`、artifact 已登记）；真实运行中 Qoder 任务 `task_43657f4c16da` 派发 2s 后 `cancel_task` → `cancelled`、事件含 `cancelled_by_hub`/`worker_stopped_after_cancel`、无残留进程；mock 回归低风险 `done`/高风险 `waiting_approval`
+- **文档 / 讨论决策（K304f）**：报告 `eval/assistant_hub/P1-真实下级Adapter与总管端到端验证报告-20261219.md`（10,631 B / SHA256 `9C1E51B72A3C26FB8BC5822F748FFF63CA746E768BE9834C1DD9BE08DD2AF20B`，F 盘副本同哈希）与机器证据 `p1_verification_20261219.json`（19,688 B / SHA256 `49DE0A4E1DA1AF436F0241570DB98490D3318697F9370C9A06161DB746C76EEA`）；结论 `PASS_REAL_ADAPTERS_PARTIAL`；小浣熊 Web 桥接、只读 SSE、审批 UI/确定性放行、DeskPet 运行时接入未做；运行版本仍 2.1.29，未重打包
+
 ### 2026-12-19 AI 工作台助理：WorkBuddy / Qoder CN CLI 登录 + 无害冒烟（K302e，仅环境与登录辅助脚本）
 - **功能新增 / 验证（K302e）**：修正 `F:\AITools\cli\login-codebuddy.ps1`，改调 `codebuddy.cmd` 进入交互 TUI，浏览器打开 `codebuddy.cn/login` 完成微信扫码；`codebuddy -p ... --output-format json` 冒烟返回 `CODEBUDDY_OK`。`qodercn login` 经浏览器 Aliyun SSO 完成身份验证，`qodercn status` 显示已登录；`qodercn -p ... -o json` 冒烟返回 `QODER_OK`。加上此前已通过的豆包（`DOUBAO_OK`），三个官方 CLI 均已登录可用，均安装在 `F:\AITools\cli`
 

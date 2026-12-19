@@ -1,0 +1,512 @@
+{
+  "k": "K304",
+  "date": "2026-12-19",
+  "phase": "P1_real_adapters",
+  "result": "PASS_REAL_ADAPTERS_PARTIAL",
+  "summary": "WorkBuddy / Qoder CN / 豆包 三个官方 CLI 真实执行器均经 Workbench Hub MCP 调度成功；WorkBuddy 总管与豆包 ACP 总管均完成真实派发 Qoder 写文件的端到端；小浣熊 Web 桥接、只读 SSE、审批 UI/确定性放行、DeskPet 运行时接入仍未实现",
+  "runtime_unchanged": {
+    "deskpet_version": "2.1.29",
+    "package_repacked": false,
+    "deskpet_runtime_modified": false
+  },
+  "files": {
+    "hub_script": {
+      "path": "E:\\2026-11-16-19-34-31\\deskpet-server\\scripts\\workbench_hub_mcp.py",
+      "bytes": 37405,
+      "sha256": "B88E87C6249D9757E304A4382535270ED6745C42F9439096AABE16293B7E01BB"
+    },
+    "production_mcp_config": {
+      "path": "F:\\AITools\\hub-data\\workbench-hub.mcp.json",
+      "bytes": 375,
+      "sha256": "36C2A898AF8C891B6820899C06896B7E495E92D15B71C407326CB28D455468E7"
+    },
+    "production_db": {
+      "path": "F:\\AITools\\hub-data\\hub.sqlite3",
+      "bytes": 61440,
+      "sha256": "6A6CFC1731C76B93B5D77B4042E2B146860754A227704DD52E238D7FDE0A5DE1"
+    },
+    "qoder_test_db": {
+      "path": "F:\\AITools\\hub-data\\hub_real_qoder_test.sqlite3",
+      "bytes": 40960,
+      "sha256": "B2B6244C7734AD4AC8E9EC96DC0F6232EF95C17AD364CFFF27153027FCAF4BA2"
+    },
+    "adapters_test_db": {
+      "path": "F:\\AITools\\hub-data\\hub_real_adapters_test.sqlite3",
+      "bytes": 61440,
+      "sha256": "AC745BD4E7456BCF303F5DBD80475A1F54AD261EA7507EB628C84957D294C441"
+    },
+    "artifact_e2e_qoder": {
+      "path": "F:\\AITools\\hub-workspaces\\e2e_qoder\\lead_qoder_check.txt",
+      "bytes": 17,
+      "sha256": "43A6ADB5627FC990CEA14393F6D54B9F9F375CA43D7EFD87F0F797EB425C0FD0"
+    },
+    "artifact_qoder_resume": {
+      "path": "F:\\AITools\\hub-workspaces\\qoder_cn_test\\hub_qoder_check.txt",
+      "bytes": 33,
+      "sha256": "761064061A4DBD5F53B877DA9568BFECCBD5CD3C6383AD6F5618BB1704ACE784"
+    },
+    "artifact_workbuddy_resume": {
+      "path": "F:\\AITools\\hub-workspaces\\workbuddy_test\\hub_workbuddy_check.txt",
+      "bytes": 40,
+      "sha256": "5E2DE66AD1648B0CD609DAAD397415D98C361862C4022F2DE3A40E9ABAE07528"
+    },
+    "artifact_doubao_file": {
+      "path": "F:\\AITools\\hub-workspaces\\doubao_test\\hub_doubao_check.txt",
+      "bytes": 18,
+      "sha256": "901110D6B5B5218A5B0022E4A758DCBFCAF1FF7D0FBA01BE66AB1BBA5A54FA8F"
+    },
+    "artifact_e2e_doubao_qoder": {
+      "path": "F:\\AITools\\hub-workspaces\\e2e_doubao_qoder\\lead_doubao_check.txt",
+      "bytes": 24,
+      "sha256": "D376C34CE226B1F76D097EAFDB510881A07328F51DBEA8F507D76A439B28B370"
+    },
+    "log_workbuddy_lead_qoder": {
+      "path": "E:\\2026-11-16-19-34-31\\deskpet-server\\eval\\assistant_hub\\p1_workbuddy_lead_qoder_e2e_20261219.log",
+      "bytes": 41863,
+      "sha256": "783643D91373389DB3E5B9C901166728F5764154720E6107E20DCE57D391E3D5"
+    },
+    "log_doubao_acp_lead_qoder": {
+      "path": "E:\\2026-11-16-19-34-31\\deskpet-server\\eval\\assistant_hub\\p1_doubao_acp_lead_qoder_e2e_20261219.log",
+      "bytes": 503,
+      "sha256": "0CB83DAEEA799D2B04E548C9193557801BE4FC6A335DF293833ADF5FA6014151"
+    },
+    "log_workbuddy_resume": {
+      "path": "E:\\2026-11-16-19-34-31\\deskpet-server\\eval\\assistant_hub\\p1_workbuddy_resume_probe_20261219.log",
+      "bytes": 300,
+      "sha256": "55158C2D9B2599DDD458385DEF7EE179788863CAC09496C80CE461A3D1104DDC"
+    },
+    "log_doubao_default_permission": {
+      "path": "E:\\2026-11-16-19-34-31\\deskpet-server\\eval\\assistant_hub\\p1_doubao_file_probe_20261219.log",
+      "bytes": 281,
+      "sha256": "543E962572069629CEC8E7E967777B43CA5B74E1873F70C3B59E1E62843B3A10"
+    },
+    "log_doubao_always_allow": {
+      "path": "E:\\2026-11-16-19-34-31\\deskpet-server\\eval\\assistant_hub\\p1_doubao_file_always_allow_probe_20261219.log",
+      "bytes": 175,
+      "sha256": "A2A2BB21997BE1F3D25BB64AD00093E74447F4D2FD7448218BBF69D118F7457C"
+    },
+    "log_cancel_probe": {
+      "path": "E:\\2026-11-16-19-34-31\\deskpet-server\\eval\\assistant_hub\\p1_cancel_probe_20261219.log",
+      "bytes": 515,
+      "sha256": "4FE958E4B51464508132794ADB2AA7F280CE1F586C6112DD710D0E3BE2839A57"
+    },
+    "log_env_mock_regression": {
+      "path": "E:\\2026-11-16-19-34-31\\deskpet-server\\eval\\assistant_hub\\p1_env_and_mock_regression_20261219.log",
+      "bytes": 412,
+      "sha256": "891BC892BD2750285A329CA6518F5B4E2C76F0C3300FCA36FA7992B657170F38"
+    }
+  },
+  "tests": {
+    "qoder_first_write": {
+      "pass": true,
+      "task": {
+        "id": "task_9f11614f3e6b",
+        "platform": "qoder_cn",
+        "status": "done",
+        "exit_code": 0,
+        "cwd": "F:\\AITools\\hub-workspaces\\qoder_cn_test",
+        "reply": "DONE",
+        "remote_session_id": "a8004649-5988-4b43-95d8-bbfde507b2b4",
+        "resumed_remote_session": false,
+        "events": [
+          {
+            "type": "created",
+            "detail": "platform=qoder_cn session=sess_48160bc8f7 approval=0 risk=low mode=real"
+          },
+          {
+            "type": "task.started",
+            "detail": "executor=real platform=qoder_cn resume=False"
+          },
+          {
+            "type": "task.completed",
+            "detail": "exit=0 session=a8004649-5988-4b43-95d8-bbfde507b2b4"
+          },
+          {
+            "type": "artifact.created",
+            "detail": "1 file(s)"
+          }
+        ],
+        "artifacts": [
+          {
+            "path": "F:\\AITools\\hub-workspaces\\qoder_cn_test\\hub_qoder_check.txt",
+            "kind": "txt",
+            "title": "hub_qoder_check.txt"
+          }
+        ]
+      },
+      "artifact_file": "F:\\AITools\\hub-workspaces\\qoder_cn_test\\hub_qoder_check.txt"
+    },
+    "qoder_resume_write": {
+      "pass": true,
+      "task": {
+        "id": "task_ee7cf46d4db0",
+        "platform": "qoder_cn",
+        "status": "done",
+        "exit_code": 0,
+        "cwd": "F:\\AITools\\hub-workspaces\\qoder_cn_test",
+        "reply": "DONE2",
+        "remote_session_id": "a8004649-5988-4b43-95d8-bbfde507b2b4",
+        "resumed_remote_session": true,
+        "events": [
+          {
+            "type": "created",
+            "detail": "platform=qoder_cn session=sess_48160bc8f7 approval=0 risk=low mode=real"
+          },
+          {
+            "type": "task.started",
+            "detail": "executor=real platform=qoder_cn resume=True"
+          },
+          {
+            "type": "task.completed",
+            "detail": "exit=0 session=a8004649-5988-4b43-95d8-bbfde507b2b4"
+          },
+          {
+            "type": "artifact.created",
+            "detail": "1 file(s)"
+          }
+        ],
+        "artifacts": [
+          {
+            "path": "F:\\AITools\\hub-workspaces\\qoder_cn_test\\hub_qoder_check.txt",
+            "kind": "txt",
+            "title": "hub_qoder_check.txt"
+          }
+        ]
+      },
+      "artifact_file": "F:\\AITools\\hub-workspaces\\qoder_cn_test\\hub_qoder_check.txt"
+    },
+    "workbuddy_first_write": {
+      "pass": true,
+      "task": {
+        "id": "task_cf2bd76240ab",
+        "platform": "workbuddy",
+        "status": "done",
+        "exit_code": 0,
+        "cwd": "F:\\AITools\\hub-workspaces\\workbuddy_test",
+        "reply": "DONE",
+        "remote_session_id": "01a28e8a-2977-7a1f-81ed-1d88567aa85a",
+        "resumed_remote_session": false,
+        "events": [
+          {
+            "type": "created",
+            "detail": "platform=workbuddy session=sess_aaee59a7b2 approval=0 risk=low mode=real"
+          },
+          {
+            "type": "task.started",
+            "detail": "executor=real platform=workbuddy resume=False"
+          },
+          {
+            "type": "task.completed",
+            "detail": "exit=0 session=01a28e8a-2977-7a1f-81ed-1d88567aa85a"
+          },
+          {
+            "type": "artifact.created",
+            "detail": "1 file(s)"
+          }
+        ],
+        "artifacts": [
+          {
+            "path": "F:\\AITools\\hub-workspaces\\workbuddy_test\\hub_workbuddy_check.txt",
+            "kind": "txt",
+            "title": "hub_workbuddy_check.txt"
+          }
+        ]
+      },
+      "artifact_file": "F:\\AITools\\hub-workspaces\\workbuddy_test\\hub_workbuddy_check.txt"
+    },
+    "workbuddy_resume_write": {
+      "pass": true,
+      "task": {
+        "id": "task_4298d07b0f8a",
+        "platform": "workbuddy",
+        "status": "done",
+        "exit_code": 0,
+        "cwd": "F:\\AITools\\hub-workspaces\\workbuddy_test",
+        "reply": "DONE2",
+        "remote_session_id": "01a28e8a-2977-7a1f-81ed-1d88567aa85a",
+        "resumed_remote_session": true,
+        "events": [
+          {
+            "type": "created",
+            "detail": "platform=workbuddy session=sess_aaee59a7b2 approval=0 risk=low mode=real"
+          },
+          {
+            "type": "task.started",
+            "detail": "executor=real platform=workbuddy resume=True"
+          },
+          {
+            "type": "task.completed",
+            "detail": "exit=0 session=01a28e8a-2977-7a1f-81ed-1d88567aa85a"
+          },
+          {
+            "type": "artifact.created",
+            "detail": "1 file(s)"
+          }
+        ],
+        "artifacts": [
+          {
+            "path": "F:\\AITools\\hub-workspaces\\workbuddy_test\\hub_workbuddy_check.txt",
+            "kind": "txt",
+            "title": "hub_workbuddy_check.txt"
+          }
+        ]
+      },
+      "artifact_file": "F:\\AITools\\hub-workspaces\\workbuddy_test\\hub_workbuddy_check.txt"
+    },
+    "doubao_text": {
+      "pass": true,
+      "task": {
+        "id": "task_9fb14f12159c",
+        "platform": "doubao",
+        "status": "done",
+        "exit_code": 0,
+        "cwd": "F:\\AITools\\hub-workspaces\\doubao_test",
+        "reply": "HUB_DOUBAO_OK",
+        "remote_session_id": "38461196868700674",
+        "resumed_remote_session": false,
+        "events": [
+          {
+            "type": "created",
+            "detail": "platform=doubao session=sess_3ccde60d0e approval=0 risk=low mode=real"
+          },
+          {
+            "type": "task.started",
+            "detail": "executor=real platform=doubao resume=False"
+          },
+          {
+            "type": "task.completed",
+            "detail": "exit=0 session=38461196868700674"
+          }
+        ],
+        "artifacts": []
+      }
+    },
+    "doubao_default_ask_risky_write": {
+      "pass": false,
+      "observed": "CLI exit 0 但回复：sandbox failed to initialize / required write-permission request was declined；Hub 记为 done（仅按进程与 is_error），文件未生成",
+      "task": {
+        "id": "task_0aa5091f0437",
+        "platform": "doubao",
+        "status": "done",
+        "exit_code": 0,
+        "cwd": "F:\\AITools\\hub-workspaces\\doubao_test",
+        "reply": "Couldn’t create the file because the sandbox failed to initialize and the required write-permission request was declined.",
+        "remote_session_id": "38461179858992642",
+        "resumed_remote_session": false,
+        "events": [
+          {
+            "type": "created",
+            "detail": "platform=doubao session=sess_d255fff61c approval=0 risk=low mode=real"
+          },
+          {
+            "type": "task.started",
+            "detail": "executor=real platform=doubao resume=False"
+          },
+          {
+            "type": "task.completed",
+            "detail": "exit=0 session=38461179858992642"
+          }
+        ],
+        "artifacts": []
+      }
+    },
+    "doubao_always_allow_write": {
+      "pass": true,
+      "note": "通过环境变量 WORKBENCH_HUB_DOUBAO_PERMISSION_MODE=always_allow 显式启用；默认不启用",
+      "task": {
+        "id": "task_2fdab6829c6e",
+        "platform": "doubao",
+        "status": "done",
+        "exit_code": 0,
+        "cwd": "F:\\AITools\\hub-workspaces\\doubao_test",
+        "reply": "DONE_FILE",
+        "remote_session_id": "38461179620606722",
+        "resumed_remote_session": false,
+        "events": [
+          {
+            "type": "created",
+            "detail": "platform=doubao session=sess_bef2b62c1c approval=0 risk=low mode=real"
+          },
+          {
+            "type": "task.started",
+            "detail": "executor=real platform=doubao resume=False"
+          },
+          {
+            "type": "task.completed",
+            "detail": "exit=0 session=38461179620606722"
+          },
+          {
+            "type": "artifact.created",
+            "detail": "1 file(s)"
+          }
+        ],
+        "artifacts": [
+          {
+            "path": "F:\\AITools\\hub-workspaces\\doubao_test\\hub_doubao_check.txt",
+            "kind": "txt",
+            "title": "hub_doubao_check.txt"
+          }
+        ]
+      },
+      "artifact_file": "F:\\AITools\\hub-workspaces\\doubao_test\\hub_doubao_check.txt"
+    },
+    "cancel_running_qoder": {
+      "pass": true,
+      "note": "派发 2s 后 cancel_task；状态 cancelled，事件含 cancelled_by_hub 与 worker_stopped_after_cancel，无残留进程匹配 cancel_test",
+      "task": {
+        "id": "task_43657f4c16da",
+        "platform": "qoder_cn",
+        "status": "cancelled",
+        "exit_code": 0,
+        "cwd": "F:\\AITools\\hub-workspaces\\cancel_test",
+        "reply": null,
+        "remote_session_id": null,
+        "resumed_remote_session": null,
+        "events": [
+          {
+            "type": "created",
+            "detail": "platform=qoder_cn session=sess_f908282b42 approval=0 risk=low mode=real"
+          },
+          {
+            "type": "task.started",
+            "detail": "executor=real platform=qoder_cn resume=False"
+          },
+          {
+            "type": "task.cancelled",
+            "detail": "cancelled_by_hub"
+          },
+          {
+            "type": "task.cancelled",
+            "detail": "worker_stopped_after_cancel"
+          }
+        ],
+        "artifacts": []
+      }
+    },
+    "workbuddy_lead_to_qoder_e2e": {
+      "pass": true,
+      "task": {
+        "id": "task_1dfd785016ad",
+        "platform": "qoder_cn",
+        "status": "done",
+        "exit_code": 0,
+        "cwd": "F:\\AITools\\hub-workspaces\\e2e_qoder",
+        "reply": "QODER_DONE",
+        "remote_session_id": "bf7f44a0-7ffa-4d01-bc0f-4829df1423bc",
+        "resumed_remote_session": false,
+        "events": [
+          {
+            "type": "created",
+            "detail": "platform=qoder_cn session=sess_ff338c4ef9 approval=0 risk=low mode=real"
+          },
+          {
+            "type": "task.started",
+            "detail": "executor=real platform=qoder_cn resume=False"
+          },
+          {
+            "type": "task.completed",
+            "detail": "exit=0 session=bf7f44a0-7ffa-4d01-bc0f-4829df1423bc"
+          },
+          {
+            "type": "artifact.created",
+            "detail": "1 file(s)"
+          }
+        ],
+        "artifacts": [
+          {
+            "path": "F:\\AITools\\hub-workspaces\\e2e_qoder\\lead_qoder_check.txt",
+            "kind": "txt",
+            "title": "lead_qoder_check.txt"
+          }
+        ]
+      },
+      "artifact_file": "F:\\AITools\\hub-workspaces\\e2e_qoder\\lead_qoder_check.txt"
+    },
+    "doubao_acp_lead_to_qoder_e2e": {
+      "pass": true,
+      "task": {
+        "id": "task_afa0fd598168",
+        "platform": "qoder_cn",
+        "status": "done",
+        "exit_code": 0,
+        "cwd": "F:\\AITools\\hub-workspaces\\e2e_doubao_qoder",
+        "reply": "QODER2_DONE",
+        "remote_session_id": "53ad6bd1-f448-4fa0-86c4-8b25178874de",
+        "resumed_remote_session": false,
+        "events": [
+          {
+            "type": "created",
+            "detail": "platform=qoder_cn session=sess_d3d36e287e approval=0 risk=low mode=real"
+          },
+          {
+            "type": "task.started",
+            "detail": "executor=real platform=qoder_cn resume=False"
+          },
+          {
+            "type": "task.completed",
+            "detail": "exit=0 session=53ad6bd1-f448-4fa0-86c4-8b25178874de"
+          },
+          {
+            "type": "artifact.created",
+            "detail": "1 file(s)"
+          }
+        ],
+        "artifacts": [
+          {
+            "path": "F:\\AITools\\hub-workspaces\\e2e_doubao_qoder\\lead_doubao_check.txt",
+            "kind": "txt",
+            "title": "lead_doubao_check.txt"
+          }
+        ]
+      },
+      "artifact_file": "F:\\AITools\\hub-workspaces\\e2e_doubao_qoder\\lead_doubao_check.txt",
+      "note": "测试用 --permission-mode bypass_permissions 仅用于排除 ACP 端权限弹窗，生产不得默认 bypass"
+    },
+    "minimal_env_node_startup": {
+      "pass": true,
+      "result": {
+        "missing_keys": [],
+        "node_exit": 0,
+        "node_out": "v22.23.4",
+        "userprofile": "C:\\Users\\Zz",
+        "systemroot": "C:\\Windows"
+      }
+    },
+    "mock_regression": {
+      "pass": true,
+      "result": {
+        "low": "done",
+        "high": "waiting_approval"
+      }
+    }
+  },
+  "bug_found_and_fixed": [
+    {
+      "id": "BUG-P1-01",
+      "symptom": "豆包 ACP 作为总管启动 Hub 后，Hub 再拉起 Qoder CN 时 node.exe 立即崩溃 exit 134: Assertion failed: ncrypto::CSPRNG(nullptr, 0)",
+      "root_cause": "豆包 ACP 启动 MCP 子进程时只传入显式 env 列表（实测仅 5 个键：3 个 WORKBENCH_HUB_* + PATH + PYTHONUTF8），缺少 SystemRoot/USERPROFILE/TEMP 等 Windows 基础环境，外部 node.exe 启动初始化失败",
+      "fix": "build_cli_env() 为子 CLI 补齐 SystemRoot/windir/USERPROFILE/APPDATA/LOCALAPPDATA/TEMP/TMP/ComSpec/PATHEXT/核心 PATH 等；极简环境回归 node --version exit 0，豆包 ACP 端到端复测通过",
+      "failed_tasks_before_fix": [
+        "task_b376d4d38e60",
+        "task_05604a749c73",
+        "task_4dfaff8e48a6"
+      ]
+    },
+    {
+      "id": "BUG-P1-02",
+      "symptom": "豆包 Adapter 默认 ask_risky 下写文件任务无报错但文件未生成（exit 0）",
+      "root_cause": "豆包 CLI headless -p 下写权限请求被拒：sandbox failed to initialize / write-permission request declined",
+      "fix": "不默认放宽权限；新增可选环境变量 WORKBENCH_HUB_DOUBAO_PERMISSION_MODE（默认 ask_risky，显式设为 always_allow 可写文件，已实测）",
+      "default_remains": "ask_risky"
+    }
+  ],
+  "not_done": [
+    "商汤小浣熊 Web 桥接（专用 Playwright profile）未实现，list_workbenches 中仍 available=false",
+    "只读 SSE 遥测旁路未实现",
+    "桌宠端审批卡与确定性放行/拒绝入口未实现（高风险任务停在 waiting_approval；按方案审批必须由桌宠 UI 发起，不向总管 LLM 暴露放行工具）",
+    "DeskPet 运行时未接入 LeadAdapter、未改版本、未重打包（仍 2.1.29）",
+    "WorkBuddy SDK canUseTool 回调未单独验证",
+    "timeout 超时真实长任务路径未单独实测（cancel_task 真实运行中任务已实测）"
+  ],
+  "supersedes_note": "P0 证据 p0_verification_20261219.json 中记录的 workbench-hub.mcp.json SHA E8715712… 为 mock 配置；现生产配置已改为 hub.sqlite3 + WORKBENCH_HUB_MODE=real，新 SHA 见 files.production_mcp_config"
+}
