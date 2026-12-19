@@ -17,6 +17,7 @@ from __future__ import annotations
 import hashlib
 import json
 import os
+import re
 import sqlite3
 import subprocess
 import sys
@@ -49,6 +50,23 @@ PLATFORMS = {
 
 DANGEROUS = ("发送邮件", "发邮件", "发送消息", "发布", "付款", "支付", "删除", "提交表单", "下单", "转账", "授权", "购买")
 TERMINAL = ("done", "failed", "cancelled")
+
+# 审计/日志脱敏（K306）：审计表里不落明文密钥、Bearer token、手机号、身份证号
+_REDACT_PATTERNS = [
+    (re.compile(r"\bsk-[A-Za-z0-9_-]{6,}\b"), "sk-***"),
+    (re.compile(r"(?i)\b(Bearer\s+)[A-Za-z0-9._\-]{6,}"), r"\1***"),
+    (re.compile(r"(?i)((?:password|passwd|pwd|api[_-]?key|secret|access[_-]?token|refresh[_-]?token|token|密码|密钥)\s*[:=：]\s*)([^\s,;，；\"']+)"),
+     r"\1***"),
+    (re.compile(r"(?<!\d)(1[3-9]\d)\d{4}(\d{4})(?!\d)"), r"\1****\2"),
+    (re.compile(r"(?<![0-9A-Za-z])\d{17}[\dXx](?![0-9A-Za-z])"), "***ID***"),
+]
+
+
+def redact_text(text) -> str:
+    out = "" if text is None else str(text)
+    for pat, repl in _REDACT_PATTERNS:
+        out = pat.sub(repl, out)
+    return out
 
 RUNNING: dict[str, subprocess.Popen] = {}
 RUNNING_LOCK = threading.Lock()
@@ -440,11 +458,11 @@ class Hub:
 
     def _event(self, task_id: str, event_type: str, detail: str = ""):
         self.conn.execute("INSERT INTO events(task_id,type,detail,at) VALUES(?,?,?,?)",
-                          (task_id, event_type, detail, now_ms()))
+                          (task_id, event_type, redact_text(detail)[:500], now_ms()))
 
     def _audit(self, tool: str, args: dict, result: dict):
-        args_summary = json.dumps(args, ensure_ascii=False)[:500]
-        result_summary = json.dumps(result, ensure_ascii=False)[:500]
+        args_summary = redact_text(json.dumps(args, ensure_ascii=False))[:500]
+        result_summary = redact_text(json.dumps(result, ensure_ascii=False))[:500]
         self.conn.execute("INSERT INTO tool_audit(tool,args_summary,result_summary,at) VALUES(?,?,?,?)",
                           (tool, args_summary, result_summary, now_ms()))
         self.conn.commit()

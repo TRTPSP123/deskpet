@@ -1049,7 +1049,7 @@ function linkify(text) {
   /* ---------- AI 工作台总管（K305）：只读 SSE 遥测 + 确定性审批卡 ----------
      子任务进度与审批直接来自本地 Workbench Hub，不经过总管 LLM；
      审批必须在这里由人点按钮，总管没有任何批准工具。 */
-  var asst = { started: false, enabled: false, lead: "workbuddy", avail: null, approvals: {}, progress: [], es: null, statusTimer: null };
+  var asst = { started: false, enabled: false, lead: "workbuddy", avail: null, approvals: {}, progress: [], es: null, statusTimer: null, lastEventId: 0 };
 
   function asstPlatformName(p) {
     return ({ workbuddy: "WorkBuddy", qoder_cn: "Qoder CN", doubao: "豆包", xiaohuanxiong: "小浣熊" })[p] || (p || "工作台");
@@ -1076,9 +1076,9 @@ function linkify(text) {
     if (title) title.textContent = asst.enabled ? "AI 工作台总管" : "AI 工作台总管（已关闭）";
     if (sub) {
       if (!asst.enabled) sub.textContent = "在设置里开启后可让总管派活";
-      else if (asst.lead !== "workbuddy") sub.textContent = asst.lead + " 暂未接入";
+      else if (asst.lead !== "workbuddy" && asst.lead !== "doubao") sub.textContent = asst.lead + " 暂未接入";
       else if (asst.avail && asst.avail.ok === false) sub.textContent = "启动条件不满足：" + ((asst.avail.missing || []).join("；") || "请检查配置");
-      else sub.textContent = "WorkBuddy 总管在线，可派活给下级工作台";
+      else sub.textContent = ({ workbuddy: "WorkBuddy", doubao: "豆包" }[asst.lead] || asst.lead) + " 总管在线，可派活给下级工作台";
     }
     var box = document.getElementById("asstApprovals");
     if (box) {
@@ -1199,15 +1199,22 @@ function linkify(text) {
 
   function asstConnectSSE() {
     if (asst.es || typeof EventSource === "undefined") return;
-    var url = "/api/assistant/events";
-    if (state.accessToken) url += "?token=" + encodeURIComponent(state.accessToken);
+    var qs = [];
+    if (state.accessToken) qs.push("token=" + encodeURIComponent(state.accessToken));
+    if (asst.lastEventId > 0) qs.push("after=" + encodeURIComponent(String(asst.lastEventId)));
+    var url = "/api/assistant/events" + (qs.length ? "?" + qs.join("&") : "");
     try { asst.es = new EventSource(url); } catch (e) { asst.es = null; return; }
     asst.es.onmessage = function (ev) {
       var d;
       try { d = JSON.parse(ev.data); } catch (e) { return; }
       if (!d) return;
       if (d.type === "hello") { asstApplyHello(d); asstRefreshStatus(); return; }
-      if (d.type === "hub_event") asstHandleEvent(d);
+      if (d.type === "hub_event") {
+        var eid = Number(d.event_id || 0);
+        if (eid > 0 && eid <= asst.lastEventId) return;   // 断线重放去重
+        if (eid > 0) asst.lastEventId = eid;
+        asstHandleEvent(d);
+      }
     };
     asst.es.onerror = function () {
       if (!asst.es) return;

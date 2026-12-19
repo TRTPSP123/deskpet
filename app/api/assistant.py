@@ -43,16 +43,33 @@ def assistant_decide_approval(task_id: str, req: ApprovalIn) -> dict:
         raise HTTPException(status_code=500, detail={"code": "internal_error", "message": str(exc)}) from exc
 
 
-def _sse(payload: dict) -> str:
-    return "data: " + json.dumps(payload, ensure_ascii=False) + "\n\n"
+def _sse(payload: dict, event_id: int | None = None) -> str:
+    prefix = f"id: {event_id}\n" if event_id is not None else ""
+    return prefix + "data: " + json.dumps(payload, ensure_ascii=False) + "\n\n"
+
+
+def _replay_start_id(request: Request) -> int | None:
+    """断线重放起点：?after=<id> 优先，其次标准 SSE Last-Event-ID 头。"""
+    raw = request.query_params.get("after")
+    if raw is None or str(raw).strip() == "":
+        raw = request.headers.get("last-event-id") or request.headers.get("Last-Event-ID")
+    if raw is None or str(raw).strip() == "":
+        return None
+    try:
+        val = int(str(raw).strip())
+    except Exception:
+        return None
+    return val if val >= 0 else None
 
 
 @router.get("/api/assistant/events")
 async def assistant_events(request: Request):
-    last_id = await asyncio.to_thread(hub_bridge.max_event_id)
+    replay_from = _replay_start_id(request)
+    default_start = await asyncio.to_thread(hub_bridge.max_event_id)
+    start_id = replay_from if replay_from is not None else default_start
 
     async def _gen():
-        nonlocal last_id
+        nonlocal start_id, default_start
         async def _hello():
             return {
                 "type": "hello",
@@ -61,16 +78,18 @@ async def assistant_events(request: Request):
                 "available": lead.check_available(),
                 "hub_db": str(lead.hub_db_path()),
                 "approvals": await asyncio.to_thread(hub_bridge.list_pending_approvals),
+                "replayed_from": replay_from,
             }
         yield _sse(await _hello())
         last_ping = time.time()
         while True:
             if await request.is_disconnected():
                 break
-            rows = await asyncio.to_thread(hub_bridge.fetch_events_after, last_id, 100)
+            rows = await asyncio.to_thread(hub_bridge.fetch_events_after, start_id, 100)
             for row in rows:
-                last_id = max(last_id, int(row.get("event_id") or 0))
-                yield _sse(row)
+                eid = int(row.get("event_id") or 0)
+                start_id = max(start_id, eid)
+                yield _sse(row, eid if eid > 0 else None)
             if time.time() - last_ping >= 12:
                 yield ": ping\n\n"
                 last_ping = time.time()

@@ -172,9 +172,21 @@ def main() -> int:
     settings_store.set("assistant.enabled", "0")
     ck("C1_disabled_returns_none", lead.generate_reply("p2-s", "你好") is None)
     settings_store.set("assistant.enabled", "1")
+    settings_store.set("assistant.lead", "qwen")
+    r_unknown = lead.generate_reply("p2-s", "你好")
+    ck("C2_unknown_lead_msg", r_unknown is not None and "还没有接入" in r_unknown["reply"], r_unknown)
     settings_store.set("assistant.lead", "doubao")
-    r_doubao = lead.generate_reply("p2-s", "你好")
-    ck("C2_doubao_not_connected_msg", r_doubao is not None and "还没有接入" in r_doubao["reply"], r_doubao)
+    _old_doubao_exe = os.environ.get("DESKPET_ASSISTANT_DOUBAO_EXE")
+    os.environ["DESKPET_ASSISTANT_DOUBAO_EXE"] = str(TMP / "no-such-doubao.exe")
+    try:
+        r_doubao_bad = lead.generate_reply("p2-s", "你好")
+        ck("C2b_doubao_unavailable_reports_missing",
+           r_doubao_bad is not None and "起不来" in r_doubao_bad["reply"] and "豆包 CLI" in r_doubao_bad["reply"], r_doubao_bad)
+    finally:
+        if _old_doubao_exe is None:
+            os.environ.pop("DESKPET_ASSISTANT_DOUBAO_EXE", None)
+        else:
+            os.environ["DESKPET_ASSISTANT_DOUBAO_EXE"] = _old_doubao_exe
     settings_store.set("assistant.lead", "workbuddy")
 
     calls: list[dict] = []

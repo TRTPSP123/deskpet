@@ -1,7 +1,8 @@
 """桌宠侧单总管入口（Lead Adapter）。
 
-- 总管目前接 WorkBuddy CLI（`-p --output-format json`，通过 `--mcp-config` 挂载 Workbench Hub）；
-- 每个桌宠会话维护一条独立的远程总管会话（`assistant_lead_sessions`），支持“继续刚才那个”；
+- 总管支持热切换：WorkBuddy CLI（`-p --output-format json` + `--mcp-config`）与
+  豆包 CLI ACP（`doubao acp serve`，`session/new` 里挂载 Workbench Hub MCP）；
+- 每个桌宠会话按总管分别维护一条远程会话（`assistant_lead_sessions`），支持“继续刚才那个”；
 - 子任务进度/审批不经过总管 LLM，而由 `hub_bridge` 读写 Hub SQLite，通过 SSE 推给桌宠 UI。
 """
 from __future__ import annotations
@@ -19,6 +20,7 @@ from ..config import RES_DIR
 
 DEFAULT_NODE = r"C:\Users\Zz\.workbuddy\binaries\node\versions\22.23.4-6\node.exe"
 DEFAULT_CLI_ROOT = r"F:\AITools\cli"
+DEFAULT_DOUBAO = r"C:\Users\Zz\AppData\Local\doubao_cli\app\current\doubao.exe"
 DEFAULT_HUB_CONFIG = r"F:\AITools\hub-data\workbench-hub.mcp.json"
 DEFAULT_HUB_DB = r"F:\AITools\hub-data\hub.sqlite3"
 DEFAULT_WORKSPACE = r"F:\AITools\hub-workspaces\deskpet"
@@ -70,6 +72,36 @@ def cli_root() -> Path:
 
 def workbuddy_entry() -> Path:
     return cli_root() / "node_modules/@tencent-ai/codebuddy-code/bin/codebuddy"
+
+
+def doubao_exe() -> Path:
+    return Path(os.environ.get("DESKPET_ASSISTANT_DOUBAO_EXE") or DEFAULT_DOUBAO)
+
+
+def acp_mcp_servers() -> tuple[list[dict], list[str]]:
+    """把 Hub 的 MCP 配置（mcpServers 对象）转成 ACP `mcpServers` 数组（env 用 [{name,value}]）。"""
+    cfg = hub_config_path()
+    data = json.loads(cfg.read_text(encoding="utf-8-sig"))
+    raw = data.get("mcpServers") or {}
+    if not isinstance(raw, dict):
+        return [], []
+    out: list[dict] = []
+    names: list[str] = []
+    for name, c in raw.items():
+        if not isinstance(c, dict) or not c.get("command"):
+            continue
+        env = c.get("env") or {}
+        if isinstance(env, dict):
+            env_list = [{"name": str(k), "value": str(v)} for k, v in env.items()]
+        elif isinstance(env, list):
+            env_list = [{"name": str(e.get("name")), "value": str(e.get("value", ""))}
+                        for e in env if isinstance(e, dict) and e.get("name")]
+        else:
+            env_list = []
+        out.append({"name": str(name), "command": str(c["command"]),
+                    "args": [str(a) for a in (c.get("args") or [])], "env": env_list})
+        names.append(str(name))
+    return out, names
 
 
 def hub_config_path() -> Path:
@@ -178,20 +210,37 @@ def build_cli_env() -> dict:
 
 
 def check_available() -> dict:
+    lead = lead_name()
+    cfg = hub_config_path()
+    missing: list[str] = []
+    base = {"lead": lead, "hub_config": str(cfg), "hub_db": str(hub_db_path()),
+            "hub_script": str(hub_script_path()), "workspace": str(workspace_path()),
+            "missing": missing}
+    if lead == "doubao":
+        exe = doubao_exe()
+        if not exe.exists():
+            missing.append(f"豆包 CLI 运行时不存在: {exe}")
+        if not cfg.exists():
+            missing.append(f"Hub MCP 配置不存在: {cfg}")
+        else:
+            try:
+                servers, _names = acp_mcp_servers()
+                if not servers:
+                    missing.append(f"Hub MCP 配置里没有可用的 mcpServers: {cfg}")
+            except Exception as exc:  # noqa: BLE001
+                missing.append(f"Hub MCP 配置无法解析: {type(exc).__name__}: {exc}")
+        base.update({"doubao_exe": str(exe), "ok": not missing})
+        return base
     node = node_exe()
     entry = workbuddy_entry()
-    cfg = hub_config_path()
-    missing = []
     if not node.exists():
         missing.append(f"node 不存在: {node}")
     if not entry.exists():
         missing.append(f"WorkBuddy 入口不存在: {entry}")
     if not cfg.exists():
         missing.append(f"Hub MCP 配置不存在: {cfg}")
-    return {"ok": not missing, "lead": lead_name(), "node": str(node), "entry": str(entry),
-            "hub_config": str(cfg), "hub_db": str(hub_db_path()),
-            "hub_script": str(hub_script_path()), "workspace": str(workspace_path()),
-            "missing": missing}
+    base.update({"node": str(node), "entry": str(entry), "ok": not missing})
+    return base
 
 
 def _extract_result_obj(parsed):
@@ -291,6 +340,46 @@ def _run_workbuddy(prompt: str, cwd: Path, remote_session_id: str) -> dict:
     return parsed
 
 
+def _run_doubao(prompt: str, cwd: Path, remote_session_id: str) -> dict:
+    """通过豆包 CLI 的 ACP 模式跑一轮总管对话；有 remote_session_id 时优先 session/load 续写。"""
+    from .acp_client import AcpClient, AcpTimeout
+
+    servers, names = acp_mcp_servers()
+    client = AcpClient(str(doubao_exe()), str(cwd), timeout_s=timeout_s(),
+                       allowed_tool_names=tuple(names) or ("workbench_hub",))
+    res: dict = {"reply": "", "session_id": remote_session_id or "", "is_error": False,
+                 "parse_failed": False, "timed_out": False, "resumed": False,
+                 "permission_events": [], "tools": []}
+    try:
+        client.start()
+        client.initialize()
+        res["agent_info"] = client.agent_info
+        sid = ""
+        if remote_session_id:
+            sid = client.load_session(remote_session_id, servers) or ""
+            res["resumed"] = bool(sid)
+        if not sid:
+            sid = client.new_session(servers)
+        res["session_id"] = sid
+        out = client.prompt(sid, prompt)
+        res["reply"] = out.get("reply") or ""
+        res["stop_reason"] = out.get("stop_reason") or ""
+        res["tools"] = out.get("tools") or []
+        res["permission_events"] = out.get("permission_events") or []
+        res["stderr"] = client.tail_stderr()
+        if not res["reply"]:
+            res["is_error"] = True
+            res["error"] = f"豆包 ACP 没有返回文本（stopReason={res.get('stop_reason') or 'unknown'}）"
+    except AcpTimeout as exc:
+        res.update({"is_error": True, "timed_out": True, "error": str(exc), "stderr": client.tail_stderr()})
+    except Exception as exc:  # noqa: BLE001
+        res.update({"is_error": True, "error": f"{type(exc).__name__}: {exc}", "stderr": client.tail_stderr(),
+                    "reply": f"豆包 ACP 出错：{type(exc).__name__}: {exc}"})
+    finally:
+        client.close()
+    return res
+
+
 def _error_reply(text: str) -> dict:
     return {"reply": text, "crisis": None, "source": "assistant_lead",
             "emotion": "calm", "emotion_intensity": 0.0, "bracket": ""}
@@ -301,12 +390,17 @@ def generate_reply(session_id: str, content: str) -> dict | None:
     if not is_enabled():
         return None
     lead = lead_name()
-    if lead != "workbuddy":
+    if lead not in ("workbuddy", "doubao"):
         return _error_reply(
-            f"总管「{lead}」还没有接入（当前只接好了 WorkBuddy）。请在设置 → AI 工作台助理里把总管切回 WorkBuddy。")
+            f"总管「{lead}」还没有接入（当前支持 WorkBuddy 与豆包）。请在设置 → AI 工作台助理里换一个总管。")
     avail = check_available()
     if not avail["ok"]:
         return _error_reply("AI 工作台总管现在起不来：" + "；".join(avail["missing"]) + "。请在设置里检查 CLI 与 Hub 配置。")
+
+    def _run(prompt_text: str, remote_id: str) -> dict:
+        if lead == "doubao":
+            return _run_doubao(prompt_text, ws, remote_id)
+        return _run_workbuddy(prompt_text, ws, remote_id)
 
     lock = _session_lock(session_id)
     with lock:
@@ -318,20 +412,28 @@ def generate_reply(session_id: str, content: str) -> dict | None:
 
         remote = get_remote_session(session_id, lead)
         prompt = (HUB_REMINDER if remote else ORCHESTRATOR_PROMPT + "\n用户说：") + (content or "")
-        parsed = _run_workbuddy(prompt, ws, remote)
-        # 续写时远程会话丢了：清掉旧记录，自动用新会话重试一次
-        if remote and parsed.get("is_error") and not parsed.get("parse_failed") and not parsed.get("session_id"):
-            _clear_remote_session(session_id, lead)
-            remote = ""
-            prompt = ORCHESTRATOR_PROMPT + "\n用户说：" + (content or "")
-            parsed = _run_workbuddy(prompt, ws, "")
-        if parsed.get("session_id"):
-            set_remote_session(session_id, lead, parsed["session_id"])
+        parsed = _run(prompt, remote)
+        # 续写失败（远程会话丢失 / 豆包 session/load 或续写报错）：清记录，自动用新会话重试一次
+        if remote and parsed.get("is_error") and not parsed.get("timed_out"):
+            should_retry = (lead == "doubao") or (not parsed.get("parse_failed") and not parsed.get("session_id"))
+            if should_retry:
+                _clear_remote_session(session_id, lead)
+                remote = ""
+                prompt = ORCHESTRATOR_PROMPT + "\n用户说：" + (content or "")
+                parsed = _run(prompt, "")
+        # 新会话成功建出来就保存（即便本轮没拿到文本，也保留 sid 供下一轮续写/重开判断）
+        new_sid = str(parsed.get("session_id") or "")
+        if new_sid:
+            set_remote_session(session_id, lead, new_sid)
         reply = (parsed.get("reply") or "").strip()
         if parsed.get("timed_out"):
             reply = f"总管这轮超过 {timeout_s()} 秒还没回来，已中断。可以拆小一点再试，或者直接说「继续刚才那个」。"
         elif not reply:
-            reply = "总管没有返回内容" + (f"（退出码 {parsed.get('exit_code')}）" if parsed.get("exit_code") else "")
+            err = str(parsed.get("error") or parsed.get("stderr") or "").strip()
+            if err:
+                reply = "总管没有返回内容（" + err[:200] + "）"
+            else:
+                reply = "总管没有返回内容" + (f"（退出码 {parsed.get('exit_code')}）" if parsed.get("exit_code") else "")
         return _error_reply(reply)
 
 
