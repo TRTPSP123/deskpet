@@ -8,7 +8,10 @@
 
 ## 未发布（Unreleased）
 
-（暂无）
+### 2026-12-19 回填脚本加固与真实库事件回填（K300，仅脚本/数据，无运行时改动，运行版本仍 2.1.29）
+- **Bug修复（K300a）**：`scripts/backfill_episodes.py` 下沉由头过滤——复用 `proactive_reason.is_event_statement`，并新增回填侧守卫 `_not_event`：再拒绝请求指令（你能帮我/帮我/扮演我/假设你等）、无问号疑问（到底如何/到底怎么样等）、以「但」开头的半句、以吗/么/吧/呢结尾的疑问；同批候选从 42 条收紧到 27 条
+- **Bug修复（K300b）**：修去重缺陷——旧回填 `source_ids` 有的存裸 message_id、有的带 `msg:` 前缀，旧逻辑只查 `msg:%`，会把已存在事件再插一遍；现归一化两种格式去重，并把既有 episodes 的 `what` 去重键纳入 `seen`，防止真实库中重复会话副本生成语义重复事件；清理本次误插的 19 条同 ID 重复 + 2 条同文本重复，最终真实库净新增 **6 条**，复跑预演候选数为 **0**（幂等）
+- **数据回填（K300c）**：停桌宠 → SQLite backup 到 `F:\DeskPetPacks\backups\deskpet_before_K299_backfill_20261219_1540.db`（16,359,424 B / SHA256 `0E92887B390E5753114715A4E01CFA7B60CD803BDABE1BB892C040796135E7B8`，integrity ok，backup 时 messages 7318 / audit 154 / episodes 275 / active 117）→ 回填真实库 → 重启。最终真实库 SHA `F1AEDE51270DACC08FC524459C859EEEBFA4F63F6C747DAC0B02CC1DA6D38D1D`，`PRAGMA integrity_check=ok`，messages 7318 / proactive_decision_audit 154 未变，episodes 275→281（active 117→123）、`msg:` 前缀回填 28→34，新增 6 条均为真实对话陈述：「我今年34了，家里还有房贷」「我妈身体也不太好，我不敢裸辞」「我昨天看完了那部剧」「我爸身体不太好」「对了昨天同事请喝咖啡我没喝」「昨天同事老张请我吃饭」；health `ok / 2.1.29 / db ok / messages 7318 / proactive.errors 0 / alive true`。未改运行时，安装包仍 2.1.29；P3 仍锁死、`gate_enforce` 保持关闭
 
 ## v2.1.29 — 2026-12-19
 

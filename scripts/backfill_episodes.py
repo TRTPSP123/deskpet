@@ -38,6 +38,7 @@ from app import db  # noqa: E402
 from app.memory.anchor import has_anchor, is_life_event  # noqa: E402
 from app.memory.tags import tag_of  # noqa: E402
 from app.memory.anchor import LIFE_EVENTS  # noqa: E402
+from app.tasks.proactive_reason import is_event_statement  # noqa: E402
 
 # 话没说完、事还没落地 → 留着当"未闭合"，星图上会标出来
 _PENDING = ("还没", "打算", "准备", "等我", "以后再", "回头", "下周", "明天", "过几天", "要约",
@@ -75,6 +76,21 @@ def _dedup_key(text: str) -> str:
     """同一句话反复问很多遍（『黄仁勋离职你知道吗』×7）只算一件。"""
     return re.sub(r"[^\u4e00-\u9fa5A-Za-z0-9]", "", text or "")[:14]
 
+
+
+# K299：请求指令 / 角色扮演 / 无问号疑问句也不是"我经历的事"
+_REQUEST = ("你能帮我", "能不能帮我", "可以帮我", "帮我", "麻烦你", "请帮我", "给我讲", "扮演我", "假设你", "假装你")
+_UNCERTAIN_Q = ("到底如何", "到底怎么样", "到底怎么回事", "到底是不是", "到底在哪", "到底多少", "怎么样啊", "怎么回事啊")
+
+
+def _not_event(text: str) -> bool:
+    """回填侧守卫：在 is_event_statement 之上再挡请求/扮演/无问号疑问。"""
+    t = re.sub(r"\s+", "", str(text or ""))
+    if not is_event_statement(t):
+        return True
+    if t.startswith("但") or any(q in t for q in _REQUEST) or any(q in t for q in _UNCERTAIN_Q):
+        return True
+    return t.endswith(("吗", "么", "吧", "呢"))
 
 
 def _now_ms() -> int:
@@ -125,21 +141,28 @@ def main(argv: list[str]) -> int:
     ).fetchall()
     print(f"候选消息 {len(rows)} 条（最近 {a.days} 天）")
 
-    exist = {
-        r["source_ids"]
-        for r in conn.execute(
-            "SELECT source_ids FROM episodes WHERE source_ids LIKE 'msg:%'"
-        ).fetchall()
-    }
+    # 旧回填里同一消息可能存成裸 message_id，也可能带 "msg:" 前缀：归一化后去重
+    exist: set[str] = set()
+    for _r in conn.execute("SELECT source_ids FROM episodes WHERE source_ids != ''").fetchall():
+        _s = str(_r["source_ids"] or "").strip()
+        if _s:
+            exist.add(_s[4:] if _s.startswith("msg:") else _s)
 
     now = _now_ms()
     picked: list[dict] = []
-    seen: set[str] = set()
+    # 既有事件文本也参与去重：真实库里同一段对话可能有多份副本（不同 session/message id）
+    seen: set[str] = {
+        _dedup_key(_r["what"] or "")
+        for _r in conn.execute("SELECT what FROM episodes WHERE what IS NOT NULL AND what != ''").fetchall()
+    }
     for r in rows:
         text = (r["content"] or "").strip()
         if len(text) < 6 or text.startswith(_SKIP_PREFIX):
             continue
         if any(w in text for w in _SKIP_ANY):
+            continue
+        # K299 下沉：疑问句 / 回忆反问 / 半截因果从句 / 请求指令 / 角色扮演不是"我经历的事"
+        if _not_event(text):
             continue
         if not _about_me(text):
             continue
@@ -148,12 +171,14 @@ def main(argv: list[str]) -> int:
             continue
         if not has_anchor(text):
             continue
-        key = f"msg:{r['id']}"
-        if key in exist or key in seen:
+        raw_id = str(r["id"])
+        key = f"msg:{raw_id}"
+        if raw_id in exist or key in exist or raw_id in seen or key in seen:
             continue
         dk = _dedup_key(text)
         if dk in seen:
             continue
+        seen.add(raw_id)
         seen.add(key)
         seen.add(dk)
         life = _my_life_event(text)
