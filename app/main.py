@@ -27,6 +27,7 @@ from .api import backgrounds as backgrounds_api  # noqa: E402
 from .api import channel as channel_api  # noqa: E402
 from .api import chatlog as chatlog_api  # noqa: E402
 from .api import petpack as petpack_api  # noqa: E402
+from .api import assistant as assistant_api  # noqa: E402
 from .api import (admin as admin_api,
     activity,
     caps, safety,
@@ -508,6 +509,7 @@ app.include_router(backgrounds_api.router)
 app.include_router(channel_api.router)
 app.include_router(chatlog_api.router)
 app.include_router(petpack_api.router)
+app.include_router(assistant_api.router)
 app.include_router(_pairing_api.router)
 app.include_router(ws_router)
 app.include_router(moments_api.router)

@@ -1,0 +1,349 @@
+"""桌宠侧单总管入口（Lead Adapter）。
+
+- 总管目前接 WorkBuddy CLI（`-p --output-format json`，通过 `--mcp-config` 挂载 Workbench Hub）；
+- 每个桌宠会话维护一条独立的远程总管会话（`assistant_lead_sessions`），支持“继续刚才那个”；
+- 子任务进度/审批不经过总管 LLM，而由 `hub_bridge` 读写 Hub SQLite，通过 SSE 推给桌宠 UI。
+"""
+from __future__ import annotations
+
+import json
+import os
+import subprocess
+import sys
+import threading
+import time
+from pathlib import Path
+
+from .. import db, settings_store
+from ..config import RES_DIR
+
+DEFAULT_NODE = r"C:\Users\Zz\.workbuddy\binaries\node\versions\22.23.4-6\node.exe"
+DEFAULT_CLI_ROOT = r"F:\AITools\cli"
+DEFAULT_HUB_CONFIG = r"F:\AITools\hub-data\workbench-hub.mcp.json"
+DEFAULT_HUB_DB = r"F:\AITools\hub-data\hub.sqlite3"
+DEFAULT_WORKSPACE = r"F:\AITools\hub-workspaces\deskpet"
+
+ORCHESTRATOR_PROMPT = (
+    "你是「小桌」背后的 AI 工作台总管，用户只通过桌宠跟你说话。\n"
+    "规则：\n"
+    "1. 普通闲聊、问答直接回答；凡是需要实际操作其他 AI 工作台（Qoder CN、WorkBuddy、豆包等）的任务，"
+    "必须调用 workbench_hub MCP 工具，不能嘴上说派了却没调用。\n"
+    "2. 派活方式：先调用 list_workbenches 确认平台可用；再 dispatch_task(platform=..., prompt=..., "
+    "session=\"new\" 或现有 session_id, cwd=..., risk=\"low\"|\"high\")；然后用 wait_task(task_id, timeout_s=120) 等终态；"
+    "后续修改用 resume_task(task_id, prompt)。\n"
+    "3. 平台名只能是 workbuddy / qoder_cn / doubao；小浣熊当前不可用。\n"
+    "4. 涉及发邮件、发布、付款、删除、提交表单、下单、转账、授权等高风险动作，risk 传 \"high\"；"
+    "任务会停在 waiting_approval，等用户在桌宠界面点击确认，你不能替用户批准，也不能绕过。\n"
+    "5. 只有 wait_task 返回终态且成功时才能说完成；失败要如实说失败原因。不要编造任务 ID、产物或完成状态。\n"
+    "6. 回复要短、用中文，只给结果摘要和产物路径；不要倾倒子会话原文。\n"
+)
+HUB_REMINDER = "（提醒：需要工作台干活必须调用 workbench_hub MCP 工具；高风险走 waiting_approval；不能编造完成。）\n用户说："
+
+_SESSION_LOCKS: dict[str, threading.Lock] = {}
+_SESSION_LOCKS_GUARD = threading.Lock()
+
+
+def _cfg() -> dict:
+    try:
+        return settings_store.load()
+    except Exception:
+        return {}
+
+
+def is_enabled() -> bool:
+    return bool(_cfg().get("assistant.enabled"))
+
+
+def lead_name() -> str:
+    return str(_cfg().get("assistant.lead") or "workbuddy").strip() or "workbuddy"
+
+
+def node_exe() -> Path:
+    return Path(os.environ.get("DESKPET_ASSISTANT_NODE")
+                or os.environ.get("WORKBENCH_HUB_NODE") or DEFAULT_NODE)
+
+
+def cli_root() -> Path:
+    return Path(os.environ.get("DESKPET_ASSISTANT_CLI_ROOT")
+                or os.environ.get("WORKBENCH_HUB_CLI_ROOT") or DEFAULT_CLI_ROOT)
+
+
+def workbuddy_entry() -> Path:
+    return cli_root() / "node_modules/@tencent-ai/codebuddy-code/bin/codebuddy"
+
+
+def hub_config_path() -> Path:
+    return Path(os.environ.get("DESKPET_ASSISTANT_HUB_CONFIG")
+                or _cfg().get("assistant.hub_config") or DEFAULT_HUB_CONFIG)
+
+
+def hub_db_path() -> Path:
+    return Path(os.environ.get("DESKPET_ASSISTANT_HUB_DB")
+                or _cfg().get("assistant.hub_db") or DEFAULT_HUB_DB)
+
+
+def hub_script_path() -> Path:
+    raw = os.environ.get("DESKPET_ASSISTANT_HUB_SCRIPT") or str(_cfg().get("assistant.hub_script") or "").strip()
+    if raw:
+        return Path(raw)
+    cand = RES_DIR / "scripts" / "workbench_hub_mcp.py"
+    if cand.exists():
+        return cand
+    return Path(__file__).resolve().parents[2] / "scripts" / "workbench_hub_mcp.py"
+
+
+def workspace_path() -> Path:
+    raw = os.environ.get("DESKPET_ASSISTANT_WORKSPACE") or str(_cfg().get("assistant.workspace") or "").strip()
+    return Path(raw or DEFAULT_WORKSPACE)
+
+
+def timeout_s() -> int:
+    try:
+        return max(10, min(900, int(float(_cfg().get("assistant.timeout_s") or 240))))
+    except Exception:
+        return 240
+
+
+def _session_lock(session_id: str) -> threading.Lock:
+    with _SESSION_LOCKS_GUARD:
+        lock = _SESSION_LOCKS.get(session_id)
+        if lock is None:
+            lock = threading.Lock()
+            _SESSION_LOCKS[session_id] = lock
+        return lock
+
+
+def _ensure_lead_table(conn) -> None:
+    conn.execute(
+        "CREATE TABLE IF NOT EXISTS assistant_lead_sessions ("
+        "deskpet_session_id TEXT NOT NULL, lead TEXT NOT NULL, "
+        "remote_session_id TEXT DEFAULT '', turns INTEGER DEFAULT 0, "
+        "updated_at INTEGER NOT NULL, PRIMARY KEY(deskpet_session_id, lead))"
+    )
+
+
+def get_remote_session(deskpet_session_id: str, lead: str) -> str:
+    try:
+        conn = db.get_conn()
+        _ensure_lead_table(conn)
+        row = conn.execute(
+            "SELECT remote_session_id FROM assistant_lead_sessions WHERE deskpet_session_id=? AND lead=?",
+            (deskpet_session_id, lead)).fetchone()
+        return str(row["remote_session_id"] or "") if row else ""
+    except Exception:
+        return ""
+
+
+def set_remote_session(deskpet_session_id: str, lead: str, remote_session_id: str) -> None:
+    if not remote_session_id:
+        return
+    try:
+        conn = db.get_conn()
+        _ensure_lead_table(conn)
+        conn.execute(
+            "INSERT INTO assistant_lead_sessions(deskpet_session_id,lead,remote_session_id,turns,updated_at) "
+            "VALUES(?,?,?,1,?) ON CONFLICT(deskpet_session_id,lead) DO UPDATE SET "
+            "remote_session_id=excluded.remote_session_id, turns=assistant_lead_sessions.turns+1, "
+            "updated_at=excluded.updated_at",
+            (deskpet_session_id, lead, remote_session_id, int(time.time() * 1000)))
+        conn.commit()
+    except Exception:
+        pass
+
+
+def _clear_remote_session(deskpet_session_id: str, lead: str) -> None:
+    try:
+        conn = db.get_conn()
+        _ensure_lead_table(conn)
+        conn.execute(
+            "UPDATE assistant_lead_sessions SET remote_session_id='', updated_at=? "
+            "WHERE deskpet_session_id=? AND lead=?",
+            (int(time.time() * 1000), deskpet_session_id, lead))
+        conn.commit()
+    except Exception:
+        pass
+
+
+def build_cli_env() -> dict:
+    env = dict(os.environ)
+    sysroot = env.get("SystemRoot") or env.get("WINDIR") or r"C:\Windows"
+    env.setdefault("SystemRoot", sysroot)
+    env.setdefault("windir", sysroot)
+    env.setdefault("PYTHONUTF8", "1")
+    env["CODEBUDDY_SKIP_GIT_BASH_CHECK"] = "1"
+    env["NO_COLOR"] = "1"
+    parts = [str(cli_root()), str(node_exe().parent), env.get("PATH", "")]
+    env["PATH"] = ";".join(p for p in parts if p)
+    return env
+
+
+def check_available() -> dict:
+    node = node_exe()
+    entry = workbuddy_entry()
+    cfg = hub_config_path()
+    missing = []
+    if not node.exists():
+        missing.append(f"node 不存在: {node}")
+    if not entry.exists():
+        missing.append(f"WorkBuddy 入口不存在: {entry}")
+    if not cfg.exists():
+        missing.append(f"Hub MCP 配置不存在: {cfg}")
+    return {"ok": not missing, "lead": lead_name(), "node": str(node), "entry": str(entry),
+            "hub_config": str(cfg), "hub_db": str(hub_db_path()),
+            "hub_script": str(hub_script_path()), "workspace": str(workspace_path()),
+            "missing": missing}
+
+
+def _extract_result_obj(parsed):
+    if isinstance(parsed, dict):
+        return parsed if parsed.get("type") == "result" or "result" in parsed else None
+    if isinstance(parsed, list):
+        for item in reversed(parsed):
+            if isinstance(item, dict) and (item.get("type") == "result" or "result" in item):
+                return item
+    return None
+
+
+def _parse_cli_result(stdout: str, stderr: str, returncode: int) -> dict:
+    text = (stdout or "").strip().lstrip("\ufeff")
+    parsed = None
+    try:
+        parsed = json.loads(text)
+    except Exception:
+        parsed = None
+    if parsed is None:
+        for line in reversed(text.splitlines()):
+            s = line.strip()
+            if not s.startswith("{") and not s.startswith("["):
+                continue
+            try:
+                cand = json.loads(s)
+            except Exception:
+                continue
+            if _extract_result_obj(cand):
+                parsed = cand
+                break
+    obj = _extract_result_obj(parsed) if parsed is not None else None
+    if obj is None:
+        for left, right in (("{", "}"), ("[", "]")):
+            i, j = text.find(left), text.rfind(right)
+            if i != -1 and j > i:
+                try:
+                    cand = json.loads(text[i:j + 1])
+                except Exception:
+                    continue
+                obj = _extract_result_obj(cand)
+                if obj is not None:
+                    parsed = cand
+                    break
+    if obj is None:
+        tail = text[-3000:] or (stderr or "")[-3000:] or f"CLI 退出码 {returncode}"
+        return {"reply": tail, "session_id": "", "is_error": returncode != 0,
+                "parse_failed": True, "stderr": (stderr or "")[-1000:]}
+    res = obj.get("result", "")
+    if isinstance(res, dict):
+        if "content" in res:
+            reply = str(res.get("content", ""))
+        else:
+            reply = json.dumps(res, ensure_ascii=False)
+    else:
+        reply = str(res)
+    sid = obj.get("session_id") or obj.get("sessionId") or ""
+    if not sid and isinstance(parsed, dict):
+        sid = parsed.get("session_id") or parsed.get("sessionId") or ""
+    return {"reply": reply, "session_id": str(sid),
+            "is_error": bool(obj.get("is_error") or obj.get("subtype") in ("error", "failure")),
+            "parse_failed": False, "stderr": (stderr or "")[-1000:]}
+
+
+def _run_workbuddy(prompt: str, cwd: Path, remote_session_id: str) -> dict:
+    cfg = hub_config_path()
+    cmd = [str(node_exe()), str(workbuddy_entry()),
+           "--mcp-config", str(cfg), "--strict-mcp-config", "-y"]
+    if remote_session_id:
+        cmd += ["--resume", remote_session_id]
+    cmd += ["-p", prompt, "--output-format", "json"]
+    creationflags = getattr(subprocess, "CREATE_NO_WINDOW", 0)
+    proc = subprocess.Popen(
+        cmd, cwd=str(cwd), env=build_cli_env(), stdin=subprocess.DEVNULL,
+        stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True,
+        encoding="utf-8", errors="replace", creationflags=creationflags)
+    try:
+        stdout, stderr = proc.communicate(timeout=timeout_s())
+        timed_out = False
+    except subprocess.TimeoutExpired:
+        timed_out = True
+        try:
+            subprocess.run(["taskkill", "/T", "/F", "/PID", str(proc.pid)],
+                           capture_output=True, timeout=10)
+        except Exception:
+            try:
+                proc.kill()
+            except Exception:
+                pass
+        try:
+            stdout, stderr = proc.communicate(timeout=10)
+        except Exception:
+            stdout, stderr = "", "timeout"
+    parsed = _parse_cli_result(stdout or "", stderr or "", proc.returncode)
+    parsed["timed_out"] = timed_out
+    parsed["exit_code"] = proc.returncode
+    return parsed
+
+
+def _error_reply(text: str) -> dict:
+    return {"reply": text, "crisis": None, "source": "assistant_lead",
+            "emotion": "calm", "emotion_intensity": 0.0, "bracket": ""}
+
+
+def generate_reply(session_id: str, content: str) -> dict | None:
+    """总管模式开启时生成回复；未开启返回 None 让原桌宠链路继续。"""
+    if not is_enabled():
+        return None
+    lead = lead_name()
+    if lead != "workbuddy":
+        return _error_reply(
+            f"总管「{lead}」还没有接入（当前只接好了 WorkBuddy）。请在设置 → AI 工作台助理里把总管切回 WorkBuddy。")
+    avail = check_available()
+    if not avail["ok"]:
+        return _error_reply("AI 工作台总管现在起不来：" + "；".join(avail["missing"]) + "。请在设置里检查 CLI 与 Hub 配置。")
+
+    lock = _session_lock(session_id)
+    with lock:
+        ws = workspace_path()
+        try:
+            ws.mkdir(parents=True, exist_ok=True)
+        except Exception as exc:  # noqa: BLE001
+            return _error_reply(f"总管工作目录建不了（{ws}）：{type(exc).__name__}: {exc}")
+
+        remote = get_remote_session(session_id, lead)
+        prompt = (HUB_REMINDER if remote else ORCHESTRATOR_PROMPT + "\n用户说：") + (content or "")
+        parsed = _run_workbuddy(prompt, ws, remote)
+        # 续写时远程会话丢了：清掉旧记录，自动用新会话重试一次
+        if remote and parsed.get("is_error") and not parsed.get("parse_failed") and not parsed.get("session_id"):
+            _clear_remote_session(session_id, lead)
+            remote = ""
+            prompt = ORCHESTRATOR_PROMPT + "\n用户说：" + (content or "")
+            parsed = _run_workbuddy(prompt, ws, "")
+        if parsed.get("session_id"):
+            set_remote_session(session_id, lead, parsed["session_id"])
+        reply = (parsed.get("reply") or "").strip()
+        if parsed.get("timed_out"):
+            reply = f"总管这轮超过 {timeout_s()} 秒还没回来，已中断。可以拆小一点再试，或者直接说「继续刚才那个」。"
+        elif not reply:
+            reply = "总管没有返回内容" + (f"（退出码 {parsed.get('exit_code')}）" if parsed.get("exit_code") else "")
+        return _error_reply(reply)
+
+
+def status(session_id: str = "") -> dict:
+    cfg = _cfg()
+    avail = check_available()
+    out = {
+        "enabled": bool(cfg.get("assistant.enabled")),
+        "lead": lead_name(),
+        "available": avail,
+        "hub_db_exists": hub_db_path().exists(),
+        "timeout_s": timeout_s(),
+        "remote_session_id": get_remote_session(session_id, lead_name()) if session_id else "",
+    }
+    return out

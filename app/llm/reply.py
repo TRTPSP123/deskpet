@@ -50,7 +50,8 @@ _DEPTH_BLOCK = (
 )
 
 
-def generate_reply(session_id: str, content: str, extra_hint: str = "") -> dict:
+def generate_reply(session_id: str, content: str, extra_hint: str = "",
+                   origin: str = "self") -> dict:
     """生成回复。返回 {"reply": str, "crisis": str|None}。"""
     # 1. 安全检测（两层模型 + 上下文，2026-11-19 二次改）。
     #    关键：危机只决定"要不要额外附一条风险提示"，**绝不拦正常回复**。
@@ -63,6 +64,17 @@ def generate_reply(session_id: str, content: str, extra_hint: str = "") -> dict:
     # 这里统一归一化：只有 high / legal 才算危机，其余一律 None。
     if crisis not in ("high", "legal"):
         crisis = None
+
+    # 1.5 AI 工作台总管模式（K305）：开启且非危机、本人消息 → 交给 LeadAdapter，
+    #     没开启返回 None，完全走原桌宠链路。
+    if crisis is None and origin == "self":
+        try:
+            from ..assistant import lead as _assistant_lead
+            _lead_result = _assistant_lead.generate_reply(session_id, content)
+            if _lead_result is not None:
+                return _lead_result
+        except Exception as _exc:  # noqa: BLE001
+            _log_exc("reply.assistant_lead", _exc)
 
     # 2. 情绪识别 + 惯性更新（先更新，context 才能读到当前态）
     label, intensity = emotion_mod.detect_emotion(content)

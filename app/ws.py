@@ -319,15 +319,15 @@ async def _handle_user_message(
 
     # 4. 异步生成回复，按 client_id 路由回发起端
     asyncio.create_task(
-        _generate_reply(session_id, client_id, content, (content_type or "text") == "voice")
+        _generate_reply(session_id, client_id, content, (content_type or "text") == "voice", origin)
     )
 
 
 async def _generate_reply(session_id: str, client_id: str, user_content: str,
-                          voice_reply: bool = False) -> None:
+                          voice_reply: bool = False, origin: str = "self") -> None:
     try:
         # 安全闸门 + 情绪 + 生成 + 多样性，均在线程池跑同步逻辑
-        result = await asyncio.to_thread(reply_mod.generate_reply, session_id, user_content)
+        result = await asyncio.to_thread(reply_mod.generate_reply, session_id, user_content, "", origin)
         reply = result["reply"]
         # 危机：记录安全事件（高风险进入关怀窗口期）+ 广播 system_warning
         # 只认 high / legal——之前用真值判断，字符串 "none" 也会进这里，每句都弹提示

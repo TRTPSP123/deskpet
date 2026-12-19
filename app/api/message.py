@@ -172,13 +172,13 @@ def send_message(req: MessageIn) -> dict:
     except Exception as _exc:  # 留痕，不再静默
         _log_exc('msg.L136', _exc)
 
-    result = reply_mod.generate_reply(req.session_id, req.content)
+    result = reply_mod.generate_reply(req.session_id, req.content, origin=(req.origin or "self"))
     reply = result["reply"]
 
     # 具体名词回显兜底（2026-11-25，用户 m22710 批准）：
     # 用户句里有地名/时间/数字量词/引号内容，而回复一个都没提 → 带更强指令重生成一次。
     # 任何异常都退回原回复，不影响主链路。
-    if reply and not result.get("crisis"):
+    if reply and not result.get("crisis") and result.get("source") != "assistant_lead":
         try:
             from ..llm import echo as _echo
             if _echo.should_retry(req.content, reply):

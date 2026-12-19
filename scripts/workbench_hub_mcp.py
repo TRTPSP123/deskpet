@@ -825,5 +825,53 @@ def serve():
             send_message(stdout, result_err(req_id, -32603, f"{type(e).__name__}: {e}"))
 
 
+def execute_queued_task(db_path: str, task_id: str) -> dict:
+    """确定性审批放行后的执行入口（仅供桌宠 UI 侧调用，不暴露为 MCP 工具）。
+
+    把 waiting_approval 已经由桌宠 UI 改成 queued 的任务真正跑起来；如果任务状态
+    不是 queued 就拒绝，避免重复执行或绕过审批。mock 模式只写模拟结果，不调真实 CLI。
+    """
+    conn = sqlite3.connect(db_path, timeout=30)
+    conn.row_factory = sqlite3.Row
+    try:
+        conn.execute("PRAGMA busy_timeout=5000")
+        row = conn.execute("SELECT * FROM tasks WHERE id=?", (task_id,)).fetchone()
+        if not row:
+            return {"ok": False, "error": "TASK_NOT_FOUND"}
+        if row["status"] != "queued":
+            return {"ok": False, "error": f"STATUS_NOT_QUEUED:{row['status']}"}
+        cur = conn.execute(
+            "UPDATE tasks SET status='running', updated_at=? WHERE id=? AND status='queued'",
+            (now_ms(), task_id))
+        conn.commit()
+        if cur.rowcount != 1:
+            return {"ok": False, "error": "STATUS_RACE"}
+        if hub_mode() == "mock":
+            platform = row["platform"]
+            sid = row["session_id"]
+            conn.execute("INSERT INTO events(task_id,type,detail,at) VALUES(?,?,?,?)",
+                         (task_id, "task.started", "executor=mock", now_ms()))
+            result = json.dumps({
+                "mock": True,
+                "platform": platform,
+                "session_id": sid,
+                "reply": f"[MOCK:{platform}] 审批已放行，mock 模式执行完成：{(row['prompt'] or '')[:200]}",
+            }, ensure_ascii=False)
+            conn.execute("UPDATE tasks SET status='done', result=?, updated_at=? WHERE id=?",
+                         (result, now_ms(), task_id))
+            conn.execute("INSERT INTO events(task_id,type,detail,at) VALUES(?,?,?,?)",
+                         (task_id, "task.completed", "mock", now_ms()))
+            conn.commit()
+            return {"ok": True, "task_id": task_id, "executor": "mock"}
+    finally:
+        conn.close()
+    _run_real_task(db_path, task_id)
+    return {"ok": True, "task_id": task_id, "executor": "real"}
+
+
 if __name__ == "__main__":
+    if len(sys.argv) >= 3 and sys.argv[1] == "--execute-task":
+        _res = execute_queued_task(str(DEFAULT_DB), sys.argv[2])
+        print(json.dumps(_res, ensure_ascii=False))
+        sys.exit(0 if _res.get("ok") else 2)
     serve()

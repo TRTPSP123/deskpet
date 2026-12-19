@@ -56,7 +56,7 @@
   .pref-search-empty { padding: 18px 4px; color: var(--muted); font-size: 13.5px; }
   .pref-row.search-hidden, .pref-group.search-hidden { display: none !important; }
 </style>
-  <link rel="stylesheet" href="/app.css?v=20261216a">
+  <link rel="stylesheet" href="/app.css?v=20261219a">
   <style>:root{color-scheme:light}</style>
 
 <style>
@@ -130,6 +130,17 @@
   <div id="pausedBar" class="paused-bar" hidden>它现在被暂停了 · 在设置里关掉「监护人暂停」就能恢复</div>
 
   <div class="ai-disclosure"><span data-petname>小桌</span>是 AI 数字桌宠，不是真人，请别把它当成真人朋友 · 本产品不面向未成年人</div>
+
+  <!-- AI 工作台总管：只读遥测条 + 确定性审批卡（K305） -->
+  <section id="assistantBar" class="assistant-bar" hidden>
+    <div class="asst-head">
+      <span class="asst-dot"></span>
+      <span class="asst-title" id="asstTitle">AI 工作台总管</span>
+      <span class="asst-sub" id="asstSub"></span>
+    </div>
+    <div id="asstApprovals"></div>
+    <div id="asstProgress" class="asst-progress"></div>
+  </section>
 
   <main id="messages" class="messages"></main>
   <!-- 空状态插图（F 类素材，2026-11-21）：图自带淡出，别套底色/圆角/阴影 -->
@@ -869,7 +880,7 @@ fetch('/api/settings',{cache:'no-store'}).then(function(r){return r.json();}).th
 
   <script src="/sym.js"></script>
   <script src="/sound_pan.js"></script>
-  <script src="/app.js?v=20261217a"></script>
+  <script src="/app.js?v=20261219a"></script>
   <script src="/onboarding.js?v=20261121art"></script>
   <link rel="stylesheet" href="/mobile.css?v=20261204full1">
 

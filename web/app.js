@@ -1046,6 +1046,187 @@ function linkify(text) {
     }
   }
 
+  /* ---------- AI 工作台总管（K305）：只读 SSE 遥测 + 确定性审批卡 ----------
+     子任务进度与审批直接来自本地 Workbench Hub，不经过总管 LLM；
+     审批必须在这里由人点按钮，总管没有任何批准工具。 */
+  var asst = { started: false, enabled: false, lead: "workbuddy", avail: null, approvals: {}, progress: [], es: null, statusTimer: null };
+
+  function asstPlatformName(p) {
+    return ({ workbuddy: "WorkBuddy", qoder_cn: "Qoder CN", doubao: "豆包", xiaohuanxiong: "小浣熊" })[p] || (p || "工作台");
+  }
+
+  function asstPushProgress(text) {
+    if (!text) return;
+    var now = new Date();
+    var hm = ("0" + now.getHours()).slice(-2) + ":" + ("0" + now.getMinutes()).slice(-2);
+    asst.progress.push("[" + hm + "] " + text);
+    if (asst.progress.length > 4) asst.progress = asst.progress.slice(-4);
+  }
+
+  function asstRender() {
+    var bar = document.getElementById("assistantBar");
+    if (!bar) return;
+    var ids = Object.keys(asst.approvals);
+    bar.hidden = !(asst.enabled || ids.length > 0);
+    if (bar.hidden) return;
+    var offline = !asst.enabled || !!(asst.avail && asst.avail.ok === false);
+    bar.classList.toggle("offline", offline);
+    var title = document.getElementById("asstTitle");
+    var sub = document.getElementById("asstSub");
+    if (title) title.textContent = asst.enabled ? "AI 工作台总管" : "AI 工作台总管（已关闭）";
+    if (sub) {
+      if (!asst.enabled) sub.textContent = "在设置里开启后可让总管派活";
+      else if (asst.lead !== "workbuddy") sub.textContent = asst.lead + " 暂未接入";
+      else if (asst.avail && asst.avail.ok === false) sub.textContent = "启动条件不满足：" + ((asst.avail.missing || []).join("；") || "请检查配置");
+      else sub.textContent = "WorkBuddy 总管在线，可派活给下级工作台";
+    }
+    var box = document.getElementById("asstApprovals");
+    if (box) {
+      box.innerHTML = "";
+      ids.forEach(function (tid) {
+        var a = asst.approvals[tid] || {};
+        var card = document.createElement("div");
+        card.className = "asst-approval";
+        card.setAttribute("data-task-id", tid);
+        var meta = document.createElement("div");
+        meta.className = "ap-meta";
+        meta.textContent = "需要你确认 · " + asstPlatformName(a.platform) + " · " + tid + (a._busy ? " · 提交中…" : "") + (a._err ? " · " + a._err : "");
+        var prompt = document.createElement("div");
+        prompt.className = "ap-prompt";
+        prompt.textContent = a.prompt || "（无任务说明）";
+        var actions = document.createElement("div");
+        actions.className = "ap-actions";
+        var allow = document.createElement("button");
+        allow.type = "button";
+        allow.className = "ap-allow";
+        allow.textContent = "允许执行";
+        allow.disabled = !!a._busy;
+        var deny = document.createElement("button");
+        deny.type = "button";
+        deny.className = "ap-deny";
+        deny.textContent = "拒绝";
+        deny.disabled = !!a._busy;
+        allow.onclick = function () { asstDecide(tid, "approve"); };
+        deny.onclick = function () { asstDecide(tid, "reject"); };
+        actions.appendChild(allow);
+        actions.appendChild(deny);
+        card.appendChild(meta);
+        card.appendChild(prompt);
+        card.appendChild(actions);
+        box.appendChild(card);
+      });
+    }
+    var prog = document.getElementById("asstProgress");
+    if (prog) {
+      prog.classList.toggle("on", asst.progress.length > 0);
+      prog.textContent = asst.progress.join("\n");
+      prog.style.whiteSpace = "pre-line";
+    }
+  }
+
+  function asstDecide(tid, decision) {
+    var a = asst.approvals[tid];
+    if (!a || a._busy) return;
+    a._busy = true; a._err = ""; asstRender();
+    api("/api/assistant/approvals/" + encodeURIComponent(tid), {
+      method: "POST", headers: reqHeaders(), body: JSON.stringify({ decision: decision, note: "" })
+    }).then(function (res) {
+      delete asst.approvals[tid];
+      asstPushProgress((decision === "approve" ? "已允许执行：" : "已拒绝：") + asstPlatformName(a.platform) + " · " + tid);
+      asstRender();
+      asstRefreshStatus();
+    }).catch(function (e) {
+      a._busy = false;
+      a._err = "提交失败，请重试";
+      asstPushProgress("审批提交失败：" + tid + "（" + (e && e.message ? e.message : "网络错误") + "）");
+      asstRender();
+    });
+  }
+
+  function asstApplyHello(d) {
+    asst.enabled = !!(d && d.enabled);
+    asst.lead = (d && d.lead) || "workbuddy";
+    asst.avail = (d && d.available) || null;
+    var list = (d && d.approvals) || [];
+    var next = {};
+    list.forEach(function (a) { if (a && a.task_id) next[a.task_id] = a; });
+    asst.approvals = next;
+    asstRender();
+  }
+
+  function asstHandleEvent(d) {
+    if (!d) return;
+    var ev = d.event || "";
+    var tid = d.task_id || "";
+    var p = asstPlatformName(d.platform);
+    if (ev === "approval.required") {
+      asst.approvals[tid] = { task_id: tid, platform: d.platform || "", prompt: d.prompt || "", cwd: d.cwd || "" };
+    } else if (ev === "task.approved" || ev === "task.rejected" || ev === "task.cancelled" || ev === "task.completed" || ev === "task.failed") {
+      delete asst.approvals[tid];
+    }
+    if (ev === "created") asstPushProgress(p + " 任务已创建：" + tid);
+    else if (ev === "session.started") asstPushProgress(p + " 已接单，正在处理…");
+    else if (ev === "task.started") asstPushProgress(p + " 正在执行：" + tid);
+    else if (ev === "approval.required") asstPushProgress("⚠ " + p + " 任务需要你在上方确认：" + (d.prompt || tid).slice(0, 80));
+    else if (ev === "task.approved") asstPushProgress(p + " 已获批准，开始执行：" + tid);
+    else if (ev === "task.rejected") asstPushProgress(p + " 已拒绝执行：" + tid);
+    else if (ev === "task.completed") asstPushProgress(p + " 任务完成：" + tid);
+    else if (ev === "task.failed") asstPushProgress(p + " 任务失败：" + tid + (d.detail ? "（" + d.detail.slice(0, 80) + "）" : ""));
+    else if (ev === "task.cancelled") asstPushProgress(p + " 任务已取消：" + tid);
+    else if (ev === "artifact.created") asstPushProgress(p + " 产出文件：" + (d.detail || tid));
+    asstRender();
+  }
+
+  function asstRefreshStatus() {
+    if (!state.sessionId) return;
+    api("/api/assistant/status?session_id=" + encodeURIComponent(state.sessionId))
+      .then(function (d) {
+        var list = (d && d.pending_approvals) || [];
+        var next = {};
+        list.forEach(function (a) {
+          if (!a || !a.task_id) return;
+          var old = asst.approvals[a.task_id] || {};
+          next[a.task_id] = { task_id: a.task_id, platform: a.platform || "", prompt: a.prompt || "", cwd: a.cwd || "",
+            _busy: old._busy || false, _err: old._err || "" };
+        });
+        asst.approvals = next;
+        asst.enabled = !!(d && d.enabled);
+        asst.lead = (d && d.lead) || "workbuddy";
+        asst.avail = (d && d.available) || null;
+        asstRender();
+      }).catch(function () {});
+  }
+
+  function asstConnectSSE() {
+    if (asst.es || typeof EventSource === "undefined") return;
+    var url = "/api/assistant/events";
+    if (state.accessToken) url += "?token=" + encodeURIComponent(state.accessToken);
+    try { asst.es = new EventSource(url); } catch (e) { asst.es = null; return; }
+    asst.es.onmessage = function (ev) {
+      var d;
+      try { d = JSON.parse(ev.data); } catch (e) { return; }
+      if (!d) return;
+      if (d.type === "hello") { asstApplyHello(d); asstRefreshStatus(); return; }
+      if (d.type === "hub_event") asstHandleEvent(d);
+    };
+    asst.es.onerror = function () {
+      if (!asst.es) return;
+      try { asst.es.close(); } catch (e) {}
+      asst.es = null;
+      setTimeout(function () { if (state.sessionId) asstConnectSSE(); }, 8000);
+    };
+  }
+
+  function startAssistantTelemetry() {
+    if (asst.started) { asstRefreshStatus(); return; }
+    asst.started = true;
+    asstRefreshStatus();
+    asstConnectSSE();
+    if (!asst.statusTimer) asst.statusTimer = setInterval(asstRefreshStatus, 12000);
+  }
+  window.startAssistantTelemetry = startAssistantTelemetry;
+  window.refreshAssistantStatus = asstRefreshStatus;
+
   /* ---------- 发送 ---------- */
   function send() {
     var content = inputEl.value.trim();
@@ -1475,6 +1656,7 @@ function linkify(text) {
       if (window.initRobotMode) window.initRobotMode();
     } catch (e) {}
     setStatus("connecting");
+    startAssistantTelemetry();
     // 刚开机时后端可能还没监听端口：退避重试，别停在 offline 让用户手动刷新
     var tries = 0;
     function attempt() {
