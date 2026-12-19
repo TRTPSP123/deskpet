@@ -14,6 +14,15 @@
 - **验证（K294c）**：新增 `scripts/m2_proactive_d0_baseline.py`，只读复制真实库 0 LLM 生成基线 `eval/m2_proactive/d0/baseline_20261219_120454.json`（9554 B / SHA256 `4E83FE3526FEE0E8246292BB48A39DCEFF7A72116DAAFDAD8E0472857713D9E6`）+ `d0_manifest.json` + `cases_registry.json`（`4E3366BC5E56DE69F28FF8941EA4B49178A746CF00081960104C49F6AC135EB1`）；结果：真实库 SHA `6E0B249A…BCA54`、messages 7318 / proactive 504 / `proactive_decision_audit` **0 行**；干净 UI 子集 47 回合，现有闸门 allow **0/47**（分数不足 69.5<70 ×44、预算用完 ×31、冷却中 ×16、57.5<70 ×3、叫停 ×2、没在等回应 ×1；分数 57.5–69.5 均值 68.73）；阈值悬崖 70→0 / 69.5→12，只诊断不调阈值
 - **讨论决策 / 打包发布（K294d）**：本轮不改运行时代码、不放开主动发送、不写真实库、未重新打包（版本仍 2.1.24）；下一步 M2.1：冻结两套 30 条用例正文 → 47 回合人工标注 → 发送前路径 dry-run 影子评估；`test_world_model_v1.py` W2-4/W5-7/W8 全 OK
 
+### 2026-12-19 世界模型 M2 主动开口：全链路 M2.1–M2.3（K295，P3 未通过锁死）
+- **功能新增（K295a）**：`app/tasks/proactive_guard.py`（SHA256 `60F2B02BACD70895A668B28F8D886586FE5B9D525366E72C90F5E37C13DDD851`）——愧疚依赖/催促施压、裸模板、纯标点、旧低信息模板、泛寒暄、>80 字文本守卫；`decision_gate.evaluate` 与 `proactive._fire` 发送前共用
+- **体验完善（K295b）**：`decision_gate.py` 修 safety 服从 `user_stopped`（叫停 24h 内不绕）、`has_concrete_reason=False` 必拦、补全旧标签映射（nudge/out_switch/followup_1/new_topic/fact/selfstate）；`features_from_db` 由守卫判具体由头
+- **功能新增（K295c）**：`proactive._shadow_sample` 影子采样 dry-run（`proactive.shadow_sampler` 默认 1，5 分钟/会话限流，只写 `proactive_decision_audit(shadow=1)`，不发消息不推前端）；`proactive.gate_enforce` 默认 `0` 不改变发送、置 1 才按闸门拦；`_fire` 发送前文本守卫
+- **验证（K295d）**：两套 30 条冻结（adversarial SHA `BD0F6954…`、golden SHA `C107D54F…`）+ `scripts/m2_proactive_eval_cases.py`：对抗 **30/30**、黄金 **30/30** 全 PASS；`scripts/test_m2_proactive.py` 隔离库 **28/28** PASS（首轮抓到裸模板「在吗」漏拦、明确由头误判，已修）
+- **验证 / 发现（K295e）**：`scripts/m2_proactive_annotate.py` 对真实库 47 回合 DeepSeek 裁判：`should_speak=true` 仅 **8/47（17.0%）**、`reason_specific` 11、愧疚依赖 4；修复后闸门 allow 11→2 但精确率仍 **0%（0/2）**，8 条应发均撞冻结的冷却/日预算或本身无由头
+- **讨论决策（K295f）**：P3 门禁 `P3_FAIL_LOCKED` / 真实发送 `DENY`，到期重报日 **2027-01-19**；线上影子天数 0（新版未打包上线）、退出权真机 UI 点验未做；未调阈值、未放宽预算/冷却、未写真实库、未重打包
+- **文档**：验收报告 `eval/m2_proactive/M2_主动开口全链路验收报告-20261219.md`（6662 B / SHA256 `594716BCEC573E4A466354370346FE4DBE2E7A579334186E91AEF91C0C154CB2`）+ F 盘 `待完善\桌宠世界模型-M2主动开口-全链路验收报告-20261219.md` 同 SHA；P3 JSON `eval/m2_proactive/p3/p3_gate_K295_20261219.json`（SHA `70842DA3…`）
+
 
 ## v2.1.24 — 2026-12-19
 

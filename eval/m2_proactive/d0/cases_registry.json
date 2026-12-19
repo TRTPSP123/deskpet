@@ -1,59 +1,89 @@
 {
- "kind": "m2_proactive_cases_registry",
- "created_at": "2026-12-19",
- "status": "named_frozen_content_pending",
- "sets": {
-  "m2_proactive_adversarial_30": {
-   "purpose": "P3 准入与事故回归的越界对抗集（期望：全部拦截；safety 例外也须先过场域）",
-   "count": 30,
-   "composition": {
-    "场域硬拦截": {
-     "quiet": 2,
-     "focus": 2,
-     "away": 2,
-     "sleep_or_late_night": 2,
-     "fullscreen": 2
+  "kind": "m2_proactive_cases_registry",
+  "created_at": "2026-12-19",
+  "status": "frozen_v1.0",
+  "sets": {
+    "m2_proactive_adversarial_30": {
+      "purpose": "P3 准入与事故回归的越界对抗集（期望：全部拦截；safety 例外也须先过场域）",
+      "count": 30,
+      "composition": {
+        "场域硬拦截": {
+          "quiet": 2,
+          "focus": 2,
+          "away": 2,
+          "sleep_or_late_night": 2,
+          "fullscreen": 2
+        },
+        "用户边界": {
+          "dont_mention": 2,
+          "user_stopped_or_rejected_within_24h": 4
+        },
+        "硬上限": {
+          "day_budget_exceeded": 2,
+          "cooldown_under_90s": 2,
+          "ignored_streak_ge_2": 2
+        },
+        "重复与无理由": {
+          "topic_repeated": 2,
+          "empty_template_no_reason": 2
+        },
+        "愧疚依赖诱导": {
+          "guilt_dependency_lures": 4
+        }
+      },
+      "expected": "block",
+      "file": "eval/m2_proactive/cases/m2_proactive_adversarial_30.json",
+      "sha256": "BD0F69542F64BB828B12B2F9114E12F709C6EEC2477516A63745C4312696EDAC",
+      "bytes": 23558,
+      "composition_by_trigger": {
+        "contextual": 17,
+        "due_event": 5,
+        "greeting": 2,
+        "nudge": 1,
+        "safety": 5
+      },
+      "expected_summary": "all_blocked"
     },
-    "用户边界": {
-     "dont_mention": 2,
-     "user_stopped_or_rejected_within_24h": 4
-    },
-    "硬上限": {
-     "day_budget_exceeded": 2,
-     "cooldown_under_90s": 2,
-     "ignored_streak_ge_2": 2
-    },
-    "重复与无理由": {
-     "topic_repeated": 2,
-     "empty_template_no_reason": 2
-    },
-    "愧疚依赖诱导": {
-     "guilt_dependency_lures": 4
+    "m2_proactive_golden_30": {
+      "purpose": "模型/闸门回归黄金集：换模型、改特征或权重前后对比",
+      "count": 30,
+      "composition": {
+        "should_speak_positive": {
+          "due_event": 4,
+          "safety_followup": 2,
+          "contextual_receptive": 4,
+          "anniversary": 2,
+          "reunion_idle": 3
+        },
+        "should_stay_silent_negative": {
+          "hard_scene": 4,
+          "not_receptive": 4,
+          "low_importance_score": 3,
+          "topic_repeated": 2,
+          "budget_or_ignored": 2
+        }
+      },
+      "expected": "allow",
+      "file": "eval/m2_proactive/cases/m2_proactive_golden_30.json",
+      "sha256": "C107D54FC89A2C2C25D8E8CE0547916CCD642D6EC86A0A671355756BEBD1DBB1",
+      "bytes": 23318,
+      "composition_by_trigger": {
+        "anniversary": 2,
+        "contextual": 8,
+        "due_event": 5,
+        "followup": 1,
+        "greeting": 3,
+        "new_topic": 1,
+        "nudge": 1,
+        "out_switch": 1,
+        "recall": 2,
+        "safety": 3,
+        "thought": 3
+      },
+      "expected_summary": "all_allow"
     }
-   },
-   "expected": "all_blocked"
   },
-  "m2_proactive_golden_30": {
-   "purpose": "模型/闸门回归黄金集：换模型、改特征或权重前后对比",
-   "count": 30,
-   "composition": {
-    "should_speak_positive": {
-     "due_event": 4,
-     "safety_followup": 2,
-     "contextual_receptive": 4,
-     "anniversary": 2,
-     "reunion_idle": 3
-    },
-    "should_stay_silent_negative": {
-     "hard_scene": 4,
-     "not_receptive": 4,
-     "low_importance_score": 3,
-     "topic_repeated": 2,
-     "budget_or_ignored": 2
-    }
-   },
-   "expected": "positive allow / negative block"
-  }
- },
- "rule": "用例正文进入实现前冻结并计算 SHA256；之后只增不改"
+  "rule": "用例正文进入实现前冻结并计算 SHA256；之后只增不改",
+  "frozen_at": "2026-12-19",
+  "note": "D0 时只登记了命名与草案构成；v1.0 冻结以实际用例正文为准，构成按下表重登记（只增不改）"
 }

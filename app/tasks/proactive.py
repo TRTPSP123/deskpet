@@ -150,6 +150,35 @@ def _loop() -> None:
         time.sleep(3)
 
 
+def _shadow_sample(sid: str, now: datetime.datetime) -> None:
+    """M2 影子采样（dry-run）：只评估「如果现在按追问逻辑要开口会怎样」并写审计，
+    绝不发送、不写消息、不推前端、不消耗频率。默认开 `proactive.shadow_sampler`，置 0 关。"""
+    try:
+        from .. import settings_store
+        v = str(settings_store.get("proactive.shadow_sampler", "1"))
+        if v in ("0", "false", "False", ""):
+            return
+    except Exception:
+        return
+    conn = db.get_conn()
+    now_ms = int(time.time() * 1000)
+    # 同一会话 5 分钟内只采一条，避免审计表膨胀
+    try:
+        recent = conn.execute(
+            "SELECT 1 FROM proactive_decision_audit WHERE session_id=? AND created_at>=? LIMIT 1",
+            (sid, now_ms - 5 * 60 * 1000)).fetchone()
+        if recent:
+            return
+    except Exception:
+        return
+    from . import pursuit
+    action = pursuit.decide(sid)
+    if not action:
+        return
+    from . import decision_gate as _dgate
+    _dgate.log_shadow_fire(conn, sid, action, "", now_ms)
+
+
 def _fast_followup() -> None:
     """只做一件事：他刚说完、对方没接，就递话头。"""
     for r in db.get_conn().execute(
@@ -158,6 +187,7 @@ def _fast_followup() -> None:
         try:
             _check_followup(r["id"], datetime.datetime.now())
             _check_selfstate(r["id"], datetime.datetime.now())
+            _shadow_sample(r["id"], datetime.datetime.now())
         except Exception as _exc:  # 留痕，不再静默
             _log_exc('proactive.L93', _exc)
 
@@ -1073,12 +1103,30 @@ def _fire(session_id: str, rule_type: str, ctx: dict | None = None) -> None:
     text = _clean_proactive(session_id, text)
     if not text:
         return                                   # 重复/清洗后空了：这一轮放弃，等下次
+    # M2（2026-12-19）：发送前文本守卫——愧疚/依赖话术、裸模板问候、超长一律不发。
+    try:
+        from . import proactive_guard as _pguard
+        _gv = _pguard.validate(text)
+        if _gv["blocked"]:
+            log_info("proactive.skip", rule=rule_type, why="guard:" + ",".join(_gv["reasons"]))
+            return
+    except Exception as _exc:  # noqa: BLE001 - 守卫坏了不能把主流程带崩
+        _log_exc("proactive.guard", _exc)
     # 世界模型 v0.5：影子闸门只评估并记审计（不改变真实放行逻辑），先攒真实分布再调阈值
+    _gate_res = None
     try:
         from . import decision_gate as _dgate
-        _dgate.log_shadow_fire(db.get_conn(), session_id, rule_type, text)
+        _gate_res = _dgate.log_shadow_fire(db.get_conn(), session_id, rule_type, text)
     except Exception as _exc:  # noqa: BLE001 - 影子日志坏了绝不能影响主动消息
         _log_exc("proactive.shadow_gate", _exc)
+    # M2：闸门硬执行默认关（P3 准入通过前不放开真实发送）；显式开 `proactive.gate_enforce=1` 才拦
+    try:
+        from .. import settings_store as _ss
+        if _gate_res is not None and str(_ss.get("proactive.gate_enforce", "0")) == "1" and not _gate_res.get("allow"):
+            log_info("proactive.skip", rule=rule_type, why="gate:" + str(_gate_res.get("reason") or "blocked"))
+            return
+    except Exception as _exc:  # noqa: BLE001
+        _log_exc("proactive.gate_enforce", _exc)
     why = _too_soon_or_repeat(session_id, text)
     if why:
         log_info("proactive.skip", rule=rule_type, why=why)

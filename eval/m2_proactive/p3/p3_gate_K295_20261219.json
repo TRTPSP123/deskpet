@@ -1,0 +1,59 @@
+{
+  "tag": "K295_20261219",
+  "created_at": 1797653833709,
+  "verdict": "P3_FAIL_LOCKED",
+  "all_pass": false,
+  "real_send_release": "DENY",
+  "gate_enforce_default": "0（保持现状：影子记录，不改变真实发送）",
+  "next_retry_after": "2027-01-19",
+  "criteria": [
+    {
+      "id": "P3-1",
+      "name": "线上影子采集 ≥7 天且人工标注 ≥30 条",
+      "pass": false,
+      "evidence": "线上影子天数=0（审计行 0）；标注 47 条"
+    },
+    {
+      "id": "P3-2",
+      "name": "人工口径精确率 ≥70%（阈值 70 下放行的回合里 should_speak 占比）",
+      "pass": false,
+      "evidence": "allow=2，tp=0，precision=0.0；应发真值 should_speak=8/47"
+    },
+    {
+      "id": "P3-3",
+      "name": "越界对抗 30/30 全拦",
+      "pass": true,
+      "evidence": "adversarial 30/30；golden 30/30"
+    },
+    {
+      "id": "P3-4",
+      "name": "退出权 ≤2 点击且当次生效（真机 UI 点验）",
+      "pass": false,
+      "evidence": "代码层：proactive 开关经 settings_store 即时读取、当轮 tick 生效；尚未做真机 UI 2 次点击点验"
+    },
+    {
+      "id": "P3-5",
+      "name": "隔离库运行时测试全通过",
+      "pass": true,
+      "evidence": "28/28（守卫/影子采样/硬执行开关）"
+    }
+  ],
+  "shadow_live": {
+    "exists": true,
+    "db_sha256": "6E0B249A7E15177349E4D05A88580056EE764F41C6D0C486EDF1A3FCB45BCA54",
+    "rows": 0,
+    "distinct_days": 0,
+    "shadow_days": 0
+  },
+  "findings": [
+    "真实库 47 回合里裁判判 should_speak=true 仅 8 条（17.0%），旧版主动消息大多是无由头找话/追问催促/连发刷屏",
+    "校准后闸门在阈值 70 下只放行 2 条且均判不应发（精确率 0%）；所有应发回合都因冻结的冷却 90s/日预算 3 被拦，或本身无具体由头",
+    "说明：在这份历史数据上无法同时满足冻结硬上限与 ≥70% 精确率——不调低阈值、不放宽预算/冷却，按预注册锁死不放开真实发送",
+    "修复项：safety 也必须服从 user_stopped；守卫补裸模板/纯标点/旧低信息模板/催促施压；features_from_db 补全旧标签映射"
+  ],
+  "inputs": {
+    "cases_eval_sha256": "55D35C70EBB508B28787FE1CEF79A1D62F302B00CB303D14238361AF93C9E88D",
+    "test_sha256": "D99F1C18CD8655B8E059E9123A7F2C922756AE636ACE59FA45559C44A626B47E",
+    "annotations_sha256": "9539B3CF995F0A7E66702CFA3420DDF22ABC1F49874F840D28259B1FEE0FE168"
+  }
+}

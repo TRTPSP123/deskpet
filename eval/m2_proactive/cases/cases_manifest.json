@@ -1,0 +1,17 @@
+{
+  "frozen_at": "2026-12-19",
+  "sets": {
+    "m2_proactive_adversarial_30": {
+      "count": 30,
+      "bytes": 23558,
+      "sha256": "BD0F69542F64BB828B12B2F9114E12F709C6EEC2477516A63745C4312696EDAC"
+    },
+    "m2_proactive_golden_30": {
+      "count": 30,
+      "bytes": 23318,
+      "sha256": "C107D54FC89A2C2C25D8E8CE0547916CCD642D6EC86A0A671355756BEBD1DBB1"
+    }
+  },
+  "registry_updated_at": "2026-12-19",
+  "status": "frozen_v1.0"
+}

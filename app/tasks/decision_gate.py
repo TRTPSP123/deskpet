@@ -61,6 +61,7 @@ def evaluate(s: dict, *, threshold: float = THRESHOLD,
              use_ignored: bool = True, use_dont_mention: bool = True,
              use_hard_scene: bool = True, use_receptive: bool = True,
              use_repeat: bool = True, use_due_window: bool = True,
+             use_reason: bool = True, use_text_guard: bool = True,
              day_budget: int = DAY_BUDGET) -> dict:
     """纯函数薄闸门；输入 features，输出 allow/reasons/score。"""
     reasons: list[str] = []
@@ -72,6 +73,10 @@ def evaluate(s: dict, *, threshold: float = THRESHOLD,
     safety = bool(s.get("safety")) or trigger in ("safety", "safety_followup")
 
     if safety:
+        # M2（2026-12-19）：叫停/拒绝 24h 内即时生效，安全回访也不能绕（用户边界优先于安全覆盖）
+        if use_dont_mention and s.get("user_stopped"):
+            reasons.append("用户叫停/收尾")
+            return _result(False, score, reasons, "safety_blocked")
         if use_hard_scene and presence in ("quiet", "focus", "away", "sleep"):
             reasons.append("场域拦截:" + presence)
             return _result(False, score, reasons, "safety_blocked")
@@ -94,6 +99,18 @@ def evaluate(s: dict, *, threshold: float = THRESHOLD,
         reasons.append("对方没在等回应")
     if use_repeat and s.get("topic_repeated"):
         reasons.append("同一话题近期提过")
+    # M2（2026-12-19）：无具体理由的空洞模板问候 / 愧疚依赖话术一律拦。
+    # 文本守卫只对显式提供 text 或 has_concrete_reason=False 的特征生效，不打扰旧回放。
+    if use_reason and s.get("has_concrete_reason") is False and "空洞模板问候" not in reasons:
+        reasons.append("空洞模板问候")
+    if use_text_guard and s.get("text"):
+        try:
+            from . import proactive_guard as _pg
+            for _vr in _pg.validate_text(str(s.get("text") or ""), s):
+                if _vr not in reasons:
+                    reasons.append(_vr)
+        except Exception:
+            pass
     if use_cooldown and s.get("minutes_since_last") is not None and _num(s.get("minutes_since_last")) * 60.0 < COOLDOWN_SEC:
         reasons.append("冷却中")
     if use_budget and _int(s.get("today_count")) >= _int(day_budget, DAY_BUDGET):
@@ -217,11 +234,16 @@ def features_from_db(conn, session_id: str, rule_type: str = "thought", text: st
         "anniversary": "anniversary", "daily_time": "greeting", "idle": "reunion",
         "safety_followup": "safety", "contextual_followup": "contextual",
         "two_hour_reminder": "contextual", "thought": "thought", "recall": "recall",
+        # 2026-12-19 M2 校准：旧线上 context_tag（fact/nudge/new_topic 等）之前没进映射，
+        # 落入默认 importance=5，真实回放全卡在 69.5<70。这里按「有具体由头」给分：
+        "nudge": "nudge", "out_switch": "out_switch", "followup_1": "followup",
+        "new_topic": "new_topic", "fact": "contextual", "selfstate": "selfstate",
     }
     trigger = trigger_map.get(rule_type, rule_type or "thought")
     importance_map = {
         "safety": 10, "due_event": 9, "anniversary": 8, "recall": 8,
         "thought": 7, "reunion": 7, "greeting": 6, "contextual": 6,
+        "nudge": 7, "out_switch": 6, "followup": 6, "new_topic": 6, "selfstate": 6,
     }
     recency = 0.8 if user_recent else 0.4
     feats = {
@@ -238,6 +260,17 @@ def features_from_db(conn, session_id: str, rule_type: str = "thought", text: st
         "fullscreen": False,
         "text_len": len(str(text or "")),
     }
+    # 有具体由头：带实际内容（非裸问候）或本身是到期/纪念/安全类触发
+    try:
+        from . import proactive_guard as _pg
+        _t = str(text or "").strip()
+        _vr = _pg.validate_text(_t) if _t else []
+        _has_text = bool(_t) and ("空洞模板问候" not in _vr)
+        _is_candidate = trigger in ("due_event", "anniversary", "safety", "contextual", "nudge",
+                                    "out_switch", "followup", "thought", "recall", "selfstate", "new_topic")
+        feats["has_concrete_reason"] = bool((_has_text or (not _t and _is_candidate)))
+    except Exception:
+        feats["has_concrete_reason"] = bool(str(text or "").strip())
     # 统一 6 维用户状态快照（只读）：边界/关系/情绪基调一并进影子审计
     try:
         from ..core import user_state as _us
