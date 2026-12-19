@@ -751,6 +751,16 @@ def build_messages(session_id: str, degraded: bool = False, meta: dict | None = 
                     meta["event_seg_injected"] = True
         except Exception as _exc:  # noqa: BLE001
             _log_exc("ctx.event_seg_inject", _exc)
+        # K280：D4 块为空且回忆线索命中、记忆块里无问句内容字 → 确定性提示「没有相关记录」
+        try:
+            if not _esb:
+                _nrh = _no_record_hint(query, block)
+                if _nrh:
+                    block = (block + _nrh) if block else _nrh.lstrip("\n")
+                    if meta is not None:
+                        meta["recall_no_record"] = True
+        except Exception as _exc:  # noqa: BLE001
+            _log_exc("ctx.no_record_hint", _exc)
         # M1：旧记忆块不进 prompt 前过许可门（锁词/作废旧值剔除）
         try:
             from ..memory import m1_claims as _m1c
@@ -928,6 +938,31 @@ _RECALL_ASK = re.compile(
     r"会怎么说|怎么(处理|面对|消化)|性格|身材|婚姻|婚姻状况|"
     r"我叫什么|我是谁|我名字|我姓什么|我结婚了吗|我.*小孩吗|我.*孤单吗)"
 )
+
+
+def _no_record_hint(query: str, block: str) -> str:
+    """K280：他在问以前的事，但 D4 块为空且现有记忆块里找不到问句的任何内容字——
+    确定性地补一句「你这边没有这件事的记录」，不许拿常识硬认（K279 提示词单靠禁止句只做到 2/4 编造）。"""
+    if not query or (block or "").strip():
+        # 块不为空时无法判断相关性，交给已有提示；只在 D4 空块且记忆块与问句毫无内容字交集时触发
+        pass
+    try:
+        from ..memory import event_seg_inject as _esi
+        from ..memory import event_seg as _es
+        if not _esi.wants_recall(query):
+            return ""
+    except Exception:  # noqa: BLE001
+        return ""
+    try:
+        q_chars = _es._content_chars(query) - {"记", "得", "忘", "想", "问", "说", "事", "事", "件"}
+        if not q_chars:
+            return ""
+        if q_chars & _es._content_chars(block or ""):
+            return ""
+    except Exception:  # noqa: BLE001
+        return ""
+    return ("\n\n【记录核对】他问的这件事，你手上的记忆和画像里没有相关记录——"
+            "直说没记到/记不清，不许拿历史常识、新闻或别人家的事冒充「你跟我说过」。")
 
 
 def _recall_hint(query: str) -> str:
