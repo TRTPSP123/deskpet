@@ -8,6 +8,12 @@
 
 ## 未发布（Unreleased）
 
+（暂无）
+
+## v2.1.25 — 2026-12-19
+
+> 2.1.25：世界模型 M2 主动开口（K294 预注册与 D0 基线 → K295 冻结用例/守卫/影子采样/P3 锁死 → K296 打包上线开启线上影子采集）；真实主动发送仍 DENY。
+
 ### 2026-12-19 世界模型 M2 主动开口：D0 预注册与基线锁定（K294）
 - **文档（K294a）**：新增 `docs/M2_主动开口方向方案-20261219.md`（3856 B / SHA256 `0B18AD0930E8E7E380E5099BB71689533FA7B699FD0F151F077ACD028EC83D28`）——M2.0 D0 → M2.1 影子采集+人工真值 → M2.2 闸门校准 → M2.3 P3 准入 → M2.4 灰度路线；红线与既有线关系写明
 - **文档（K294b）**：新增 `docs/M2_主动开口_预注册与门禁锁定-20261219.md`（9008 B / SHA256 `F979B470AFA0455E2025F10141D76FA5E32580575A4A3D4F915096864AC29531`）——反 KPI 4 条、成功指标 5 条、越界=0 布尔门禁 5 条、P3 准入（一次不通过整月重来）、schema 前置（复用 `proactive_decision_audit` 等）、模型+prompt+参数版本锁（THRESHOLD 70 / COOLDOWN 90s / DAY_BUDGET 3 / IGNORED 2 冻结）、LLM 预算 300 次/150000 tokens、两套 30 条命名
@@ -23,6 +29,12 @@
 - **讨论决策（K295f）**：P3 门禁 `P3_FAIL_LOCKED` / 真实发送 `DENY`，到期重报日 **2027-01-19**；线上影子天数 0（新版未打包上线）、退出权真机 UI 点验未做；未调阈值、未放宽预算/冷却、未写真实库、未重打包
 - **文档**：验收报告 `eval/m2_proactive/M2_主动开口全链路验收报告-20261219.md`（6662 B / SHA256 `594716BCEC573E4A466354370346FE4DBE2E7A579334186E91AEF91C0C154CB2`）+ F 盘 `待完善\桌宠世界模型-M2主动开口-全链路验收报告-20261219.md` 同 SHA；P3 JSON `eval/m2_proactive/p3/p3_gate_K295_20261219.json`（SHA `70842DA3…`）
 
+
+### 2026-12-19 世界模型 M2 主动开口：2.1.25 打包上线 + 线上影子实测（K296）
+- **打包发布（K296a）**：`tools_release.py full()` 构建 `DeskPet-Setup-2.1.25.exe`（158,309,992 B / SHA256 `1985696016DB477A0876C91FD01E8F3D7E27D8D4F2348FFD66C796CA18EFC9B0`，`dist\installer\` 与 `F:\DeskPetPacks\` 同哈希）；`web.pak` 32,163,606 B / SHA256 `FE5764E7E9DA73E9047272095C62EF14F240869744FC21B42BA9E236B0655271`；`app/version.py`、`packaging/installer.iss`、`README.md` 同步 2.1.25；旧 2.1.24 安装包与旧 `dist_r12191135` 已删
+- **安装验证（K296b）**：静默覆盖安装到 `D:\DeskPet` exit=0；`/api/health` → `ok / version 2.1.25 / build 20261219-1417 / upgraded_from 2.1.24 / db ok / startup 649ms / messages 7318`，`electron\locales`=2、无 `debug.log`，`proactive.errors=0`
+- **验证（K296c）**：启动约 30s 真实库 `proactive_decision_audit` 0 → **19 条（全部 shadow=1 / allow=0；new_topic 15、nudge 4）**，真实消息 7318→7318、`role='proactive'` 504→504 未增加（只记审计不发消息）；真实库 SHA `6E0B249A…BCA54` → `BCB038F5DD04B33B1B084D2FE83519DFE97429C9E94A4AFFE096070D51C3D020`（仅 19 条影子审计行）；P3 报告 `p3_gate_K296_20261219.json`（SHA `98CA3100D4DE86F26B916F3548718E66CC7AC27C1FFF424F84BE163C45ED8E2E`）：影子天数 0→1，结论仍 `P3_FAIL_LOCKED / DENY`、重报日 2027-01-19
+- **文档**：验收报告追加 §6（8109 B / SHA256 `535396B07DB8298C655DA2C3959869F10BEC3750B0B645E6A5FB08A62C348FF8`）+ F 盘副本同 SHA
 
 ## v2.1.24 — 2026-12-19
 

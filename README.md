@@ -2,7 +2,7 @@
 
 Windows 桌面宠物 + 本地记忆体。角色住在桌面上，能聊天、会记事、会出门旅行、会寄明信片，集邮册里会攒下它走过的地方。
 
-当前版本：**2.1.24**（2026-12-19 打包；`app/version.py` 与 `packaging/installer.iss` 已同步到 2.1.24）
+当前版本：**2.1.25**（2026-12-19 打包；`app/version.py` 与 `packaging/installer.iss` 已同步到 2.1.25）
 
 ## 下载安装
 
@@ -48,8 +48,8 @@ python run.py
 
 ```bash
 python packaging\pack_web.py                     # 生成加密 web.pak
-pyinstaller packaging\deskpet.spec --noconfirm --distpath dist_2.1.24 --workpath build_2.1.24
-# 再把 electron\runtime\* 与 electron\app 合进 dist_2.1.24\DeskPet\electron
+pyinstaller packaging\deskpet.spec --noconfirm --distpath dist_2.1.25 --workpath build_2.1.25
+# 再把 electron\runtime\* 与 electron\app 合进 dist_2.1.25\DeskPet\electron
 ISCC packaging\installer.iss                     # 出安装包
 ```
 
