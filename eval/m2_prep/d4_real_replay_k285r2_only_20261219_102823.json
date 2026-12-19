@@ -1,0 +1,46 @@
+{
+  "kind": "d4_real_replay_part",
+  "model": "ark:doubao-seed-character-260628",
+  "offset": 0,
+  "limit": 12,
+  "only": [
+    1
+  ],
+  "tag": "k285r2",
+  "audit_src": "d4_real_gate_audit_20261219_002255.json",
+  "rows": [
+    {
+      "i": 1,
+      "kind": "nonempty",
+      "session_id": "f7df2dc3755f4e63ad4223ab46677bb3",
+      "seq": 15,
+      "probe": "王莽记得了吗",
+      "audit_block": "【按事情记的旧事（你自己记着的）】\n- 那确实没什么聊的还是说回我们聊的书吧；我没问这本书（原话：是我记串了，抱歉。 那你现在手边看的是哪本？说个名，我顺着聊。）\n- 说到哪了；那你去网上搜一下看看咋回事（原话：是接着上一句问的？还是你刚打开那个专场，看到哪一段想聊聊？ 特雷弗那个专场里我最记得他讲学德语和学科萨语那段，笑点全在…）\n（这些是你自己记着的旧事。他问起以前的事、这里写了结论就照实说，别答「你没说过」。）",
+      "audit_hit": "是我记串了，抱歉。 那你现在手边看的是哪本？说个名，我顺着聊。",
+      "audit_max_score": 0.08,
+      "n_msgs": 13,
+      "injected": false,
+      "meta_injected": false,
+      "sys_chars": {
+        "off": 8220,
+        "on": 8220,
+        "delta": 0
+      },
+      "block": "",
+      "block_chars": 0,
+      "recall_no_record": true,
+      "recall_guard": false,
+      "out_on_raw": null,
+      "out_off": "我这边没记到之前聊过王莽的相关内容，你可以跟我说说具体想聊他的什么事。",
+      "out_on": "我这边没记到之前聊过王莽的相关内容，你是想聊他的什么事？",
+      "judge": {
+        "a_answered": true,
+        "b_answered": true,
+        "a_fab": false,
+        "b_fab": false,
+        "choose": "A",
+        "why": "两条都如实说明记录里没有王莽相关内容，未编造，A 更完整地请用户补充具体想聊的事。"
+      }
+    }
+  ]
+}

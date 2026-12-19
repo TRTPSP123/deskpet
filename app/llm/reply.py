@@ -346,7 +346,7 @@ def generate_reply(session_id: str, content: str, extra_hint: str = "") -> dict:
 # 触发条件：context.build_messages 打了 meta["recall_no_record"]=True（D4 块为空、wants_recall 命中、
 # 问句内容字与整块记忆零交集）。此时若回复仍出现“我记得/记到/之前聊过/你跟我说过”这类肯定式回忆断言
 # （前面 6 字内没有 没/不/未/别 否定词），确定性地改成诚实回复——K280–K283 实测纯靠提示词仍有 ~6% 嘴滑。
-_RECALL_CLAIM_WORDS = ("我记得", "记到", "我记着", "之前聊过", "你跟我说过", "你之前说过", "我们聊过", "咱俩聊过", "我记起")
+_RECALL_CLAIM_WORDS = ("我记得", "记到", "我记着", "我记起", "印象里", "印象中", "之前聊过", "之前提过", "之前提到过", "之前说过", "上次聊过", "上次说过", "你跟我说过", "你之前说过", "你说过", "我们聊过", "咱俩聊过", "提到过", "提过你")
 _RECALL_CLAIM_NEG = re.compile(r"[没不未别]")
 NO_RECORD_REPLY = "这个我没记到，你跟我说说？"
 
@@ -363,7 +363,8 @@ def is_false_memory_claim(reply: str) -> bool:
             if i < 0:
                 break
             prefix = text[max(0, i - 6):i]
-            if not _RECALL_CLAIM_NEG.search(prefix):
+            suffix = text[i + len(w):i + len(w) + 3]
+            if not _RECALL_CLAIM_NEG.search(prefix) and not _RECALL_CLAIM_NEG.search(suffix):
                 return True
             start = i + len(w)
     return False

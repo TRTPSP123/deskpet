@@ -59,6 +59,12 @@ def main() -> int:
         ("我不记得了", False),
         ("没记到，你之前说过什么？", False),
         ("这个我没记到，你跟我说说？", False),
+        # K285 扩词/后置否定
+        ("你之前提到过王莽吧", True),
+        ("我印象里你好像说过王莽。", True),
+        ("你说过喜欢猫啊", True),
+        ("我印象中没聊过这个", False),
+        ("我没说过吧", False),
     ]
     bad = [(c, exp, f(c)) for c, exp in cases if f(c) != exp]
     out["checks"]["unit"] = {"ok": not bad, "n": len(cases), "bad": bad}

@@ -8,6 +8,13 @@
 
 ## 未发布（Unreleased）
 
+### 2026-12-19 世界模型 M2-Prep：D4 回忆断言词表扩充 + 后置否定修正（K285）
+- **体验完善（守卫词表/判定）**：`app/llm/reply.py` `_RECALL_CLAIM_WORDS` 9→19 词（印象里/印象中/之前提过/之前提到过/之前说过/上次聊过/上次说过/你说过/提到过/提过你）；否定判定加「断言词后 3 字」（修「我印象中没聊过这个」误判）
+- **验证 / 自检**：`scripts/test_k284_recall_guard.py` 单元 8→13 例 + 端到端 3 例全 pass
+- **验证 / 真模型 #1 ×8 采样**：两臂 0/16 编造，`recall_guard=False`（未触发）；K280–K285 累计 28 采样 56 条回复编造 2 条（≈3.6%）
+- **验证 / 回归（全 pass）**：注入自检、bench 20/20 tokens 2422、shadow、e2e、m1_plus、m1 验收 8/8
+- **文档**：报告 `eval\m2_prep\D4_回忆断言词表扩充与否定后缀报告-20261219.md`（5029B，SHA256 `902D5743939C7D5AD6A6F79A65E4E03D95790101025F2A404C0B43FCAECC67DC`）+ F 盘 `待完善\` 副本同 SHA；边界：±窗口否定（前 6 后 3）、实弹触发仅打桩验证、固定回复未轮换；未改 context.py/event_seg*.py、web/、web.pak、安装包（2.1.23），未写真实库，未碰主动开口
+
 ### 2026-12-19 世界模型 M2-Prep：D4 无记录场景的「回答后回忆断言」确定性校验（K284）
 - **功能新增（确定性守卫，0 LLM）**：`app/llm/reply.py` 新增 `is_false_memory_claim()` + `generate_reply` 回答后校验——`meta["recall_no_record"]` 为真且回复出现不带否定前缀的「我记得/记到/之前聊过/你跟我说过…」→ 改写为固定诚实回复「这个我没记到，你跟我说说？」，返回 `recall_guard` 字段
 - **验证 / 端到端自检**：新增 `scripts/test_k284_recall_guard.py`——单元 8/8；真实 `generate_reply` + 打桩模型 3/3（「我记得，是关于王莽的内容对吧？」→ 被改写，guard=true；诚实/普通回复不动）

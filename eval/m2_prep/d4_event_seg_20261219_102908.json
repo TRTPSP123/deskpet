@@ -1,0 +1,807 @@
+{
+  "ts": 1797647348,
+  "corpus": {
+    "messages": 200,
+    "events_gt": 20,
+    "baseline_episodes": 46,
+    "online_episode_rows_unchanged": true
+  },
+  "segmentation": {
+    "event_count": 20,
+    "aligned_with_gt": true,
+    "marker_only_event_count": 20,
+    "marker_only_aligned": true,
+    "boundary_reasons": {
+      "start": 1,
+      "time_gap": 19
+    },
+    "avg_messages_per_event": 10.0
+  },
+  "aggregate": {
+    "baseline_passed": 4,
+    "event_seg_passed": 20,
+    "total": 20,
+    "baseline_accuracy": 0.2,
+    "event_seg_accuracy": 1.0,
+    "baseline_tokens_total": 2839,
+    "event_seg_tokens_total": 2422,
+    "token_delta": -417,
+    "baseline_avg_tokens": 141.95,
+    "event_seg_avg_tokens": 121.1,
+    "baseline_chars_total": 1738,
+    "event_seg_chars_total": 1437,
+    "char_delta": -301,
+    "direct_anchor_baseline_passed": 4,
+    "direct_anchor_event_passed": 6
+  },
+  "probes": [
+    {
+      "id": "P01",
+      "plan": "周末短途旅行",
+      "query": "之前那个周末短途旅行的事，为什么否掉青柠方案，最后选了哪个？",
+      "expected": {
+        "rejected": "青柠方案",
+        "reason": "转两次车",
+        "final": "山茶方案"
+      },
+      "direct_anchor": true,
+      "baseline": {
+        "context": "那就这么定暖木方案，预算也别超。；嗯，那就定暖木方案，工期太长这个坎过不去。；决定了，不选要换气太难那个，还是选另一个吧。",
+        "chars": 61,
+        "tokens": 101,
+        "episode_count": 3,
+        "hits": {
+          "rejected": false,
+          "reason": false,
+          "final": false
+        },
+        "passed": false
+      },
+      "event_seg": {
+        "context": "对了，我在琢磨周末短途旅行，在对比青柠方案和山茶方案，还没定。；先排除青柠方案吧，因为转两次车，我更倾向山茶方案。；那就这么定山茶方案，预算也别超。",
+        "chars": 74,
+        "tokens": 124,
+        "event_count": 1,
+        "event_ids": [
+          "ev-001"
+        ],
+        "hits": {
+          "rejected": true,
+          "reason": true,
+          "final": true
+        },
+        "passed": true
+      }
+    },
+    {
+      "id": "P02",
+      "plan": "换电脑",
+      "query": "之前那个换电脑的事，为什么否掉星尘本，最后选了哪个？",
+      "expected": {
+        "rejected": "星尘本",
+        "reason": "太重了",
+        "final": "岩松本"
+      },
+      "direct_anchor": true,
+      "baseline": {
+        "context": "关于不选要·决定（2）：决定了，不选要换气太难那个，还是选另一个吧；决定了，不选要调太高那个，还是选另一个吧；决定了，不选要占地方那个，还是选另一个吧（共 6 件）",
+        "chars": 82,
+        "tokens": 133,
+        "episode_count": 1,
+        "hits": {
+          "rejected": false,
+          "reason": false,
+          "final": false
+        },
+        "passed": false
+      },
+      "event_seg": {
+        "context": "还有件事，我在琢磨换电脑，在对比星尘本和岩松本，还没定。；先排除星尘本吧，因为太重了，我更倾向岩松本。；那就这么定岩松本，预算也别超。",
+        "chars": 67,
+        "tokens": 113,
+        "event_count": 1,
+        "event_ids": [
+          "ev-002"
+        ],
+        "hits": {
+          "rejected": true,
+          "reason": true,
+          "final": true
+        },
+        "passed": true
+      }
+    },
+    {
+      "id": "P03",
+      "plan": "租房",
+      "query": "之前那个租房的事，为什么否掉河畔公寓，最后选了哪个？",
+      "expected": {
+        "rejected": "河畔公寓",
+        "reason": "离地铁太远",
+        "final": "梧桐小院"
+      },
+      "direct_anchor": true,
+      "baseline": {
+        "context": "关于不选要·决定（2）：决定了，不选要换气太难那个，还是选另一个吧；决定了，不选要调太高那个，还是选另一个吧；决定了，不选要占地方那个，还是选另一个吧（共 6 件）；先排除河畔公寓吧，因为离地铁太远，我更倾向梧桐小院。",
+        "chars": 109,
+        "tokens": 178,
+        "episode_count": 2,
+        "hits": {
+          "rejected": true,
+          "reason": true,
+          "final": true
+        },
+        "passed": true
+      },
+      "event_seg": {
+        "context": "换个话题，我在琢磨租房，在对比河畔公寓和梧桐小院，还没定。；先排除河畔公寓吧，因为离地铁太远，我更倾向梧桐小院。；嗯，那就定梧桐小院，离地铁太远这个坎过不去。",
+        "chars": 79,
+        "tokens": 130,
+        "event_count": 1,
+        "event_ids": [
+          "ev-003"
+        ],
+        "hits": {
+          "rejected": true,
+          "reason": true,
+          "final": true
+        },
+        "passed": true
+      }
+    },
+    {
+      "id": "P04",
+      "plan": "买相机",
+      "query": "之前那个买相机的事，为什么否掉晨雾相机，最后选了哪个？",
+      "expected": {
+        "rejected": "晨雾相机",
+        "reason": "镜头太贵",
+        "final": "松影相机"
+      },
+      "direct_anchor": true,
+      "baseline": {
+        "context": "决定了，不选要花期太短那个，还是选另一个吧。；先排除晨雾相机吧，因为镜头太贵，我更倾向松影相机。；那就这么定松影相机，预算也别超。",
+        "chars": 65,
+        "tokens": 107,
+        "episode_count": 3,
+        "hits": {
+          "rejected": true,
+          "reason": true,
+          "final": true
+        },
+        "passed": true
+      },
+      "event_seg": {
+        "context": "不说这个了，我在琢磨买相机，在对比晨雾相机和松影相机，还没定。；先排除晨雾相机吧，因为镜头太贵，我更倾向松影相机。；嗯，那就定松影相机，镜头太贵这个坎过不去。",
+        "chars": 79,
+        "tokens": 131,
+        "event_count": 1,
+        "event_ids": [
+          "ev-004"
+        ],
+        "hits": {
+          "rejected": true,
+          "reason": true,
+          "final": true
+        },
+        "passed": true
+      }
+    },
+    {
+      "id": "P05",
+      "plan": "学乐器",
+      "query": "之前那个学乐器的事，为什么否掉口风琴，最后选了哪个？",
+      "expected": {
+        "rejected": "口风琴",
+        "reason": "要练很久",
+        "final": "尤克里里"
+      },
+      "direct_anchor": true,
+      "baseline": {
+        "context": "关于不选要·决定（2）：决定了，不选要换气太难那个，还是选另一个吧；决定了，不选要调太高那个，还是选另一个吧；决定了，不选要占地方那个，还是选另一个吧（共 6 件）；先排除口风琴吧，因为要练很久，我更倾向尤克里里。",
+        "chars": 107,
+        "tokens": 177,
+        "episode_count": 2,
+        "hits": {
+          "rejected": true,
+          "reason": true,
+          "final": true
+        },
+        "passed": true
+      },
+      "event_seg": {
+        "context": "还有个事，我在琢磨学乐器，在对比口风琴和尤克里里，还没定。；先排除口风琴吧，因为要练很久，我更倾向尤克里里。；那就这么定尤克里里，预算也别超。",
+        "chars": 71,
+        "tokens": 124,
+        "event_count": 1,
+        "event_ids": [
+          "ev-005"
+        ],
+        "hits": {
+          "rejected": true,
+          "reason": true,
+          "final": true
+        },
+        "passed": true
+      }
+    },
+    {
+      "id": "P06",
+      "plan": "装修",
+      "query": "之前那个装修的事，为什么否掉冷白方案，最后选了哪个？",
+      "expected": {
+        "rejected": "冷白方案",
+        "reason": "工期太长",
+        "final": "暖木方案"
+      },
+      "direct_anchor": true,
+      "baseline": {
+        "context": "先排除冷白方案吧，因为工期太长，我更倾向暖木方案。；那就这么定暖木方案，预算也别超。；嗯，那就定暖木方案，工期太长这个坎过不去。",
+        "chars": 64,
+        "tokens": 107,
+        "episode_count": 3,
+        "hits": {
+          "rejected": true,
+          "reason": true,
+          "final": true
+        },
+        "passed": true
+      },
+      "event_seg": {
+        "context": "说回我自己的事，我在琢磨装修，在对比冷白方案和暖木方案，还没定。；先排除冷白方案吧，因为工期太长，我更倾向暖木方案。；那就这么定暖木方案，预算也别超。",
+        "chars": 75,
+        "tokens": 127,
+        "event_count": 1,
+        "event_ids": [
+          "ev-006"
+        ],
+        "hits": {
+          "rejected": true,
+          "reason": true,
+          "final": true
+        },
+        "passed": true
+      }
+    },
+    {
+      "id": "P07",
+      "plan": "办健身卡",
+      "query": "之前那个办健身卡的事，为什么否掉铁塔健身房，最后选了哪个？",
+      "expected": {
+        "rejected": "铁塔健身房",
+        "reason": "年卡太贵",
+        "final": "街角工作室"
+      },
+      "direct_anchor": false,
+      "baseline": {
+        "context": "关于不选要·决定（2）：决定了，不选要换气太难那个，还是选另一个吧；决定了，不选要调太高那个，还是选另一个吧；决定了，不选要占地方那个，还是选另一个吧（共 6 件）",
+        "chars": 82,
+        "tokens": 133,
+        "episode_count": 1,
+        "hits": {
+          "rejected": false,
+          "reason": false,
+          "final": false
+        },
+        "passed": false
+      },
+      "event_seg": {
+        "context": "对了，我在琢磨办健身卡，在对比铁塔健身房和街角工作室，还没定。；决定了，不选要年卡太贵那个，还是选另一个吧。；那就这么定街角工作室，预算也别超。",
+        "chars": 72,
+        "tokens": 120,
+        "event_count": 1,
+        "event_ids": [
+          "ev-007"
+        ],
+        "hits": {
+          "rejected": true,
+          "reason": true,
+          "final": true
+        },
+        "passed": true
+      }
+    },
+    {
+      "id": "P08",
+      "plan": "选花",
+      "query": "之前那个选花的事，为什么否掉白桔梗，最后选了哪个？",
+      "expected": {
+        "rejected": "白桔梗",
+        "reason": "花期太短",
+        "final": "洋甘菊"
+      },
+      "direct_anchor": false,
+      "baseline": {
+        "context": "关于不选要·决定（2）：决定了，不选要换气太难那个，还是选另一个吧；决定了，不选要调太高那个，还是选另一个吧；决定了，不选要占地方那个，还是选另一个吧（共 6 件）；决定了，不选要花期太短那个，还是选另一个吧。",
+        "chars": 105,
+        "tokens": 171,
+        "episode_count": 2,
+        "hits": {
+          "rejected": false,
+          "reason": true,
+          "final": false
+        },
+        "passed": false
+      },
+      "event_seg": {
+        "context": "还有件事，我在琢磨选花，在对比白桔梗和洋甘菊，还没定。；白桔梗要花期太短，我有点犹豫，时间不一定够。；那就这么定洋甘菊，预算也别超。",
+        "chars": 66,
+        "tokens": 111,
+        "event_count": 1,
+        "event_ids": [
+          "ev-008"
+        ],
+        "hits": {
+          "rejected": true,
+          "reason": true,
+          "final": true
+        },
+        "passed": true
+      }
+    },
+    {
+      "id": "P09",
+      "plan": "跑马拉松",
+      "query": "之前那个跑马拉松的事，为什么否掉全马，最后选了哪个？",
+      "expected": {
+        "rejected": "全马",
+        "reason": "训练量太大",
+        "final": "半马"
+      },
+      "direct_anchor": false,
+      "baseline": {
+        "context": "关于不选要·决定（2）：决定了，不选要换气太难那个，还是选另一个吧；决定了，不选要调太高那个，还是选另一个吧；决定了，不选要占地方那个，还是选另一个吧（共 6 件）",
+        "chars": 82,
+        "tokens": 133,
+        "episode_count": 1,
+        "hits": {
+          "rejected": false,
+          "reason": false,
+          "final": false
+        },
+        "passed": false
+      },
+      "event_seg": {
+        "context": "换个话题，我在琢磨跑马拉松，在对比全马和半马，还没定。；全马要训练量太大，我有点犹豫，时间不一定够。；那就这么定半马，预算也别超。",
+        "chars": 65,
+        "tokens": 108,
+        "event_count": 1,
+        "event_ids": [
+          "ev-009"
+        ],
+        "hits": {
+          "rejected": true,
+          "reason": true,
+          "final": true
+        },
+        "passed": true
+      }
+    },
+    {
+      "id": "P10",
+      "plan": "做生日蛋糕",
+      "query": "之前那个做生日蛋糕的事，为什么否掉抹茶千层，最后选了哪个？",
+      "expected": {
+        "rejected": "抹茶千层",
+        "reason": "步骤太多",
+        "final": "草莓戚风"
+      },
+      "direct_anchor": false,
+      "baseline": {
+        "context": "关于不选要·决定（2）：决定了，不选要换气太难那个，还是选另一个吧；决定了，不选要调太高那个，还是选另一个吧；决定了，不选要占地方那个，还是选另一个吧（共 6 件）",
+        "chars": 82,
+        "tokens": 133,
+        "episode_count": 1,
+        "hits": {
+          "rejected": false,
+          "reason": false,
+          "final": false
+        },
+        "passed": false
+      },
+      "event_seg": {
+        "context": "不说这个了，我在琢磨做生日蛋糕，在对比抹茶千层和草莓戚风，还没…；抹茶千层要步骤太多，我有点犹豫，时间不一定够。；那就这么定草莓戚风，预算也别超。（原话：不说这个了，我在琢磨做生日蛋糕，在对比抹茶千层和草莓戚风，还没定。）",
+        "chars": 111,
+        "tokens": 189,
+        "event_count": 1,
+        "event_ids": [
+          "ev-010"
+        ],
+        "hits": {
+          "rejected": true,
+          "reason": true,
+          "final": true
+        },
+        "passed": true
+      }
+    },
+    {
+      "id": "P11",
+      "plan": "换手机套餐",
+      "query": "之前那个换手机套餐的事，为什么否掉畅游套餐，最后选了哪个？",
+      "expected": {
+        "rejected": "畅游套餐",
+        "reason": "流量用不完",
+        "final": "轻省套餐"
+      },
+      "direct_anchor": false,
+      "baseline": {
+        "context": "关于不选要·决定（2）：决定了，不选要换气太难那个，还是选另一个吧；决定了，不选要调太高那个，还是选另一个吧；决定了，不选要占地方那个，还是选另一个吧（共 6 件）；那就这么定轻省套餐，预算也别超。",
+        "chars": 99,
+        "tokens": 161,
+        "episode_count": 2,
+        "hits": {
+          "rejected": false,
+          "reason": false,
+          "final": true
+        },
+        "passed": false
+      },
+      "event_seg": {
+        "context": "还有个事，我在琢磨换手机套餐，在对比畅游套餐和轻省套餐，还没定。；畅游套餐要流量用不完，我有点犹豫，时间不一定够。；那就这么定轻省套餐，预算也别超。",
+        "chars": 74,
+        "tokens": 122,
+        "event_count": 1,
+        "event_ids": [
+          "ev-011"
+        ],
+        "hits": {
+          "rejected": true,
+          "reason": true,
+          "final": true
+        },
+        "passed": true
+      }
+    },
+    {
+      "id": "P12",
+      "plan": "养绿植",
+      "query": "之前那个养绿植的事，为什么否掉琴叶榕，最后选了哪个？",
+      "expected": {
+        "rejected": "琴叶榕",
+        "reason": "太怕晒",
+        "final": "龟背竹"
+      },
+      "direct_anchor": false,
+      "baseline": {
+        "context": "关于不选要·决定（2）：决定了，不选要换气太难那个，还是选另一个吧；决定了，不选要调太高那个，还是选另一个吧；决定了，不选要占地方那个，还是选另一个吧（共 6 件）",
+        "chars": 82,
+        "tokens": 133,
+        "episode_count": 1,
+        "hits": {
+          "rejected": false,
+          "reason": false,
+          "final": false
+        },
+        "passed": false
+      },
+      "event_seg": {
+        "context": "说回我自己的事，我在琢磨养绿植，在对比琴叶榕和龟背竹，还没定。；决定了，不选要太怕晒那个，还是选另一个吧。；那就这么定龟背竹，预算也别超。",
+        "chars": 69,
+        "tokens": 116,
+        "event_count": 1,
+        "event_ids": [
+          "ev-012"
+        ],
+        "hits": {
+          "rejected": true,
+          "reason": true,
+          "final": true
+        },
+        "passed": true
+      }
+    },
+    {
+      "id": "P13",
+      "plan": "报课程",
+      "query": "之前那个报课程的事，为什么否掉夜校插画，最后选了哪个？",
+      "expected": {
+        "rejected": "夜校插画",
+        "reason": "通勤太远",
+        "final": "周末陶艺"
+      },
+      "direct_anchor": false,
+      "baseline": {
+        "context": "关于不选要·决定（2）：决定了，不选要换气太难那个，还是选另一个吧；决定了，不选要调太高那个，还是选另一个吧；决定了，不选要占地方那个，还是选另一个吧（共 6 件）",
+        "chars": 82,
+        "tokens": 133,
+        "episode_count": 1,
+        "hits": {
+          "rejected": false,
+          "reason": false,
+          "final": false
+        },
+        "passed": false
+      },
+      "event_seg": {
+        "context": "对了，我在琢磨报课程，在对比夜校插画和周末陶艺，还没定。；决定了，不选要通勤太远那个，还是选另一个吧。；那就这么定周末陶艺，预算也别超。",
+        "chars": 68,
+        "tokens": 115,
+        "event_count": 1,
+        "event_ids": [
+          "ev-013"
+        ],
+        "hits": {
+          "rejected": true,
+          "reason": true,
+          "final": true
+        },
+        "passed": true
+      }
+    },
+    {
+      "id": "P14",
+      "plan": "选咖啡馆",
+      "query": "之前那个选咖啡馆的事，为什么否掉转角咖啡，最后选了哪个？",
+      "expected": {
+        "rejected": "转角咖啡",
+        "reason": "排队太久",
+        "final": "巷口小馆"
+      },
+      "direct_anchor": false,
+      "baseline": {
+        "context": "关于不选要·决定（2）：决定了，不选要换气太难那个，还是选另一个吧；决定了，不选要调太高那个，还是选另一个吧；决定了，不选要占地方那个，还是选另一个吧（共 6 件）",
+        "chars": 82,
+        "tokens": 133,
+        "episode_count": 1,
+        "hits": {
+          "rejected": false,
+          "reason": false,
+          "final": false
+        },
+        "passed": false
+      },
+      "event_seg": {
+        "context": "还有件事，我在琢磨选咖啡馆，在对比转角咖啡和巷口小馆，还没定。；决定了，不选要排队太久那个，还是选另一个吧。；那就这么定巷口小馆，预算也别超。",
+        "chars": 71,
+        "tokens": 118,
+        "event_count": 1,
+        "event_ids": [
+          "ev-014"
+        ],
+        "hits": {
+          "rejected": true,
+          "reason": true,
+          "final": true
+        },
+        "passed": true
+      }
+    },
+    {
+      "id": "P15",
+      "plan": "换背包",
+      "query": "之前那个换背包的事，为什么否掉登山包，最后选了哪个？",
+      "expected": {
+        "rejected": "登山包",
+        "reason": "容量不顺手",
+        "final": "通勤包"
+      },
+      "direct_anchor": false,
+      "baseline": {
+        "context": "关于不选要·决定（2）：决定了，不选要换气太难那个，还是选另一个吧；决定了，不选要调太高那个，还是选另一个吧；决定了，不选要占地方那个，还是选另一个吧（共 6 件）",
+        "chars": 82,
+        "tokens": 133,
+        "episode_count": 1,
+        "hits": {
+          "rejected": false,
+          "reason": false,
+          "final": false
+        },
+        "passed": false
+      },
+      "event_seg": {
+        "context": "换个话题，我在琢磨换背包，在对比登山包和通勤包，还没定。；登山包要容量不顺手，我有点犹豫，时间不一定够。；那就这么定通勤包，预算也别超。",
+        "chars": 68,
+        "tokens": 115,
+        "event_count": 1,
+        "event_ids": [
+          "ev-015"
+        ],
+        "hits": {
+          "rejected": true,
+          "reason": true,
+          "final": true
+        },
+        "passed": true
+      }
+    },
+    {
+      "id": "P16",
+      "plan": "做年度相册",
+      "query": "之前那个做年度相册的事，为什么否掉精装册，最后选了哪个？",
+      "expected": {
+        "rejected": "精装册",
+        "reason": "改版太麻烦",
+        "final": "线装册"
+      },
+      "direct_anchor": false,
+      "baseline": {
+        "context": "关于不选要·决定（2）：决定了，不选要换气太难那个，还是选另一个吧；决定了，不选要调太高那个，还是选另一个吧；决定了，不选要占地方那个，还是选另一个吧（共 6 件）；那就这么定线装册，预算也别超。",
+        "chars": 98,
+        "tokens": 161,
+        "episode_count": 2,
+        "hits": {
+          "rejected": false,
+          "reason": false,
+          "final": true
+        },
+        "passed": false
+      },
+      "event_seg": {
+        "context": "不说这个了，我在琢磨做年度相册，在对比精装册和线装册，还没定。；精装册要改版太麻烦，我有点犹豫，时间不一定够。；那就这么定线装册，预算也别超。",
+        "chars": 71,
+        "tokens": 121,
+        "event_count": 1,
+        "event_ids": [
+          "ev-016"
+        ],
+        "hits": {
+          "rejected": true,
+          "reason": true,
+          "final": true
+        },
+        "passed": true
+      }
+    },
+    {
+      "id": "P17",
+      "plan": "种菜",
+      "query": "之前那个种菜的事，为什么否掉番茄，最后选了哪个？",
+      "expected": {
+        "rejected": "番茄",
+        "reason": "招虫太多",
+        "final": "小葱"
+      },
+      "direct_anchor": false,
+      "baseline": {
+        "context": "关于不选要·决定（2）：决定了，不选要换气太难那个，还是选另一个吧；决定了，不选要调太高那个，还是选另一个吧；决定了，不选要占地方那个，还是选另一个吧（共 6 件）",
+        "chars": 82,
+        "tokens": 133,
+        "episode_count": 1,
+        "hits": {
+          "rejected": false,
+          "reason": false,
+          "final": false
+        },
+        "passed": false
+      },
+      "event_seg": {
+        "context": "还有个事，我在琢磨种菜，在对比番茄和小葱，还没定。；番茄要招虫太多，我有点犹豫，时间不一定够。；那就这么定小葱，预算也别超。",
+        "chars": 62,
+        "tokens": 105,
+        "event_count": 1,
+        "event_ids": [
+          "ev-017"
+        ],
+        "hits": {
+          "rejected": true,
+          "reason": true,
+          "final": true
+        },
+        "passed": true
+      }
+    },
+    {
+      "id": "P18",
+      "plan": "选桌灯",
+      "query": "之前那个选桌灯的事，为什么否掉悬浮灯，最后选了哪个？",
+      "expected": {
+        "rejected": "悬浮灯",
+        "reason": "占地方",
+        "final": "夹子灯"
+      },
+      "direct_anchor": false,
+      "baseline": {
+        "context": "关于不选要·决定（2）：决定了，不选要换气太难那个，还是选另一个吧；决定了，不选要调太高那个，还是选另一个吧；决定了，不选要占地方那个，还是选另一个吧（共 6 件）；那就这么定夹子灯，预算也别超。",
+        "chars": 98,
+        "tokens": 161,
+        "episode_count": 2,
+        "hits": {
+          "rejected": false,
+          "reason": true,
+          "final": true
+        },
+        "passed": false
+      },
+      "event_seg": {
+        "context": "说回我自己的事，我在琢磨选桌灯，在对比悬浮灯和夹子灯，还没定。；悬浮灯要占地方，我有点犹豫，时间不一定够。；那就这么定夹子灯，预算也别超。",
+        "chars": 69,
+        "tokens": 120,
+        "event_count": 1,
+        "event_ids": [
+          "ev-018"
+        ],
+        "hits": {
+          "rejected": true,
+          "reason": true,
+          "final": true
+        },
+        "passed": true
+      }
+    },
+    {
+      "id": "P19",
+      "plan": "计划合唱",
+      "query": "之前那个计划合唱的事，为什么否掉快歌，最后选了哪个？",
+      "expected": {
+        "rejected": "快歌",
+        "reason": "调太高",
+        "final": "慢歌"
+      },
+      "direct_anchor": false,
+      "baseline": {
+        "context": "关于不选要·决定（2）：决定了，不选要换气太难那个，还是选另一个吧；决定了，不选要调太高那个，还是选另一个吧；决定了，不选要占地方那个，还是选另一个吧（共 6 件）；那就这么定慢歌，预算也别超。",
+        "chars": 97,
+        "tokens": 159,
+        "episode_count": 2,
+        "hits": {
+          "rejected": false,
+          "reason": true,
+          "final": true
+        },
+        "passed": false
+      },
+      "event_seg": {
+        "context": "对了，我在琢磨计划合唱，在对比快歌和慢歌，还没定。；快歌要调太高，我有点犹豫，时间不一定够。；那就这么定慢歌，预算也别超。",
+        "chars": 61,
+        "tokens": 104,
+        "event_count": 1,
+        "event_ids": [
+          "ev-019"
+        ],
+        "hits": {
+          "rejected": true,
+          "reason": true,
+          "final": true
+        },
+        "passed": true
+      }
+    },
+    {
+      "id": "P20",
+      "plan": "学游泳",
+      "query": "之前那个学游泳的事，为什么否掉自由泳，最后选了哪个？",
+      "expected": {
+        "rejected": "自由泳",
+        "reason": "换气太难",
+        "final": "蛙泳"
+      },
+      "direct_anchor": false,
+      "baseline": {
+        "context": "关于不选要·决定（2）：决定了，不选要换气太难那个，还是选另一个吧；决定了，不选要调太高那个，还是选另一个吧；决定了，不选要占地方那个，还是选另一个吧（共 6 件）；那就这么定蛙泳，预算也别超。",
+        "chars": 97,
+        "tokens": 159,
+        "episode_count": 2,
+        "hits": {
+          "rejected": false,
+          "reason": true,
+          "final": true
+        },
+        "passed": false
+      },
+      "event_seg": {
+        "context": "还有件事，我在琢磨学游泳，在对比自由泳和蛙泳，还没定。；自由泳要换气太难，我有点犹豫，时间不一定够。；那就这么定蛙泳，预算也别超。",
+        "chars": 65,
+        "tokens": 109,
+        "event_count": 1,
+        "event_ids": [
+          "ev-020"
+        ],
+        "hits": {
+          "rejected": true,
+          "reason": true,
+          "final": true
+        },
+        "passed": true
+      }
+    }
+  ],
+  "verdict": true,
+  "verdict_reasons": {
+    "segmentation_aligned": true,
+    "marker_only_aligned": true,
+    "accuracy_improved": true,
+    "tokens_not_increased": true,
+    "online_episodes_untouched": true
+  }
+}
