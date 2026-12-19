@@ -62,7 +62,7 @@ SEED = [
 QUERY = "之前聊到杭州工作那件事，后来是怎么定的？"
 
 
-def seed(session_id: str, gap_seconds: int = 60) -> None:
+def seed(session_id: str, gap_seconds: int = 60, days_ago: int = 3) -> None:
     from app import db
     from app.memory import store
     con = db.get_conn()
@@ -70,13 +70,16 @@ def seed(session_id: str, gap_seconds: int = 60) -> None:
     con.execute("INSERT OR IGNORE INTO sessions(id, created_at, last_active_at) VALUES (?,?,?)",
                 (session_id, now_ms, now_ms))
     con.commit()
-    base = now_ms
+    # K275：默认把旧事挪到 3 天前（出了最近对话窗口），不然「近窗去重」会正确地不注入
+    base = now_ms - days_ago * 86400 * 1000
     for i, (u, a) in enumerate(SEED):
         store.save_message(session_id, "user", u)
         store.save_message(session_id, "assistant", a)
         con = db.get_conn()
-        con.execute("UPDATE messages SET time=? WHERE seq=(SELECT MAX(seq) FROM messages)",
-                    (base + i * gap_seconds * 1000,))
+        # K275：原来只改了 MAX(seq) 那一条（assistant），user 行还留在“现在”；改为这一轮两条一起挪
+        con.execute("UPDATE messages SET time=? WHERE seq IN ("
+                    "SELECT seq FROM messages WHERE session_id=? ORDER BY seq DESC LIMIT 2)",
+                    (base + i * gap_seconds * 1000, session_id))
         con.commit()
     # 当前这句：刚发出去的提问（已落库，build_messages 读最后一条 user 当 query）
     store.save_message(session_id, "user", QUERY)
@@ -206,6 +209,12 @@ def main() -> int:
         settings_store.set("ui.event_seg_shadow", False)
         out["checks"]["shadow_switch_off"] = {"ok": ess.enabled() is False}
         settings_store.set("ui.event_seg_shadow", True)
+
+        # K275 近窗去重（放在最后做：新种今天的消息会改变跨会话 familiarity 等全局计数）
+        sid_recent = "sess-d4-recent"
+        seed(sid_recent, days_ago=0)
+        blk_recent = esi.build_block(sid_recent, QUERY)
+        out["checks"]["recent_window_no_dup"] = {"ok": blk_recent == "", "block_chars": len(blk_recent)}
 
         out["system_chars"] = {"on": len(sys_on), "off": len(sys_off),
                                "injected": len(sys_on) - len(sys_off)}

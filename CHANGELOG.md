@@ -8,6 +8,14 @@
 
 ## 未发布（Unreleased）
 
+### 2026-12-19 世界模型 M2-Prep：D4 近窗去重（K275）
+- **体验完善 / 近窗去重**：`app/memory/event_seg_inject.py` 新增 `recent_boundary_seq(past, now_ms=None)`（对齐 `context._recent_history`：最近 `context_recent_turns*2`=24 条 user/assistant 消息；今天第一次开口只算今天的消息），`build_block` 对**整条都落在可见窗口内**的事件不再重复注入（`seq_start >= boundary` 才抑制，部分跨越窗口的仍注入）；线上不传 now_ms 用真实今天，离线审计传该行消息的 time 按「当时那一天」对齐
+- **验证 / 45 条离线扫描（0 LLM）**：has_final **45/45**、junk/empty 全空，注入块与 K274 逐条对比 **changed=0（逐字不变）** → K271 线上 45 条结论沿用
+- **验证 / 真实库只读副本审计（0 LLM，同库同脚本）**：门禁 116 不变；非空块 **76→49**、空块 **40→67**、兜底 0、唯一 query **33→19**、分数 p50 0.3025→0.38 / max 1.18→0.93；被抑制的 30 个唯一 query 全是同一场会话近窗内追问（今年多大/为啥不敢裸辞/我妈身体/银行卡密码/开面馆…），模型近窗本来就看得到；24 条真实库回放场景会注入的条数 **18→4（#4/#7/#16/#18）**
+- **验证 / 回归（全部 0 LLM，全 pass）**：`test_event_seg_inject.py` **14/14**（原 13 项 + 新增 `recent_window_no_dup`；顺带修 seed 旧 bug——原来只把 assistant 那条挪到 3 天前、user 行仍留在「现在」；旧事默认挪 3 天前模拟出窗；block 132 字、fusion delta 134 未变）；`m2_event_seg_bench.py` 20/20 tokens 2422；`test_event_seg_shadow.py` 8/8；`test_d4_shadow_e2e.py` 6/6；`test_m1_plus.py` pass；`test_m1_acceptance.py` 8/8
+- **调试插曲（如实记）**：首版审计与 K274 完全一样（未生效）——历史语料时间戳不在真实「今天」，first_today 过滤后窗口为空；加 `now_ms` 按消息当时日期对齐后生效（线上用真实今天，不受影响）；中间失败的 4 次自检与 5 个回归 JSON 已删除
+- **文档**：报告 `eval\m2_prep\D4_近窗去重报告-20261219.md`（7296B，SHA256 `B100B4CF039372C8C91C95C8444791BF01B0CB75EAF2905D5A43A5B1FD4DBAD0`）+ F 盘 `待完善\桌宠世界模型-D4_近窗去重报告-20261219.md` 同 SHA；遗留：K275 后未再调真模型（45 条块不变沿用 K271 线上；24 条回放 20 条变空块等价 OFF，K273 已测 OFF 24/24 vs ON 23/24）；剩余 4 条仍注入场景未单独复测；裁判 HIST 80 条截断 / 主 system「记得就直接答」硬认 / 空块 67 条真模型回复质量仍未测；未改 web/、web.pak、安装包（2.1.23），未写真实库，未碰主动开口
+
 ### 2026-12-19 世界模型 M2-Prep：D4 真实库回放对照（K273）+ 低质块收紧（K274）
 - **功能新增 / 评测脚本**：新建 `scripts/m2_d4_real_replay_ab.py` —— 只读复制真库，按真实会话（原 role/content/相对时间，探针整体平移到「现在」）在临时库重放门禁放过的真实 query，线上同模型 ON/OFF 配对生成 + 带原始聊天记录的 deepseek 事实核对裁判（answered / fabricated）；支持 `--offset/--limit/--only/--tag/--merge`
 - **验证 / 真实库回放（24 条 = 18 非空块 + 6 空块；48 次生成 + 24 次裁判）**：answered **OFF 24/24 vs ON 23/24**（only_ON 0 / only_OFF 1，McNemar p=1.0）；fabricated **OFF 0/24 vs ON 1/24**（#1「王莽记得了吗」块仅 0.08 分且与命中事件 2-gram 交集为空，把 OFF 的诚实「没记录」推成 ON 的「我记得王莽…篡汉建新朝」）；#17「哪座城市」ON 借块答出成都（唯一赢面）；多数 OFF 也答对（答案仍在最近窗口）→ 真实库这些门禁命中多为同会话追问、D4 边际≈0（如实记录）；首跑因探针写入 3 周前时间戳触发「上次说话是 X 前」提示 24 条全在问候，已作废删除并改为整体平移重跑

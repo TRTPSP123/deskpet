@@ -120,6 +120,10 @@ def main() -> int:
             if len(win) >= 4 and len(past) >= 3:
                 events = es.segment_events(past, max_messages=MAX_MESSAGES, gap_minutes=30)
                 got = es.retrieve_events(events, q, top=TOP, max_chars=MAX_CHARS, fallback=False)
+                # K275：与线上 build_block 同口径——整条落在最近对话窗口里的事件不再注入
+                rec["boundary_seq"] = esi.recent_boundary_seq(past, now_ms=r.get("time"))
+                if rec["boundary_seq"]:
+                    got = [g for g in got if int(g.get("seq_start") or 0) < rec["boundary_seq"]]
                 rec["n_events"] = len(events)
                 rec["n_got"] = len(got)
                 lines = [str(g.get("summary") or "").strip() for g in got]

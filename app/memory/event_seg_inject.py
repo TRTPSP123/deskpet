@@ -76,6 +76,39 @@ def enabled() -> bool:
         return False
 
 
+def recent_boundary_seq(past: list[dict], now_ms: int | None = None) -> int:
+    """K275 近窗去重：返回「最近对话窗口里已经能看到的第一条消息 seq」，窗口为空返回 0（不过滤）。
+
+    与 context._recent_history 对齐：最近 context_recent_turns*2 条 user/assistant 消息；
+    今天第一次开口（今天之前/当前这条之前没有今天的 user 消息）时只算今天的消息。
+    命中事件整条落在这个窗口内时不再注入——模型近窗已能直接读到，D4 边际≈0，多一段块反而干扰
+    （K273 真实库回放实测 + K274 审计：76 个非空块里 56 个整条都在最近 24 条消息里）。
+    """
+    try:
+        from ..config import config as _cfg
+        n = int(getattr(_cfg, "context_recent_turns", 12) or 12) * 2
+    except Exception:  # noqa: BLE001
+        n = 24
+    p = [r for r in (past or []) if (r.get("role") or "") in ("user", "assistant")]
+    if not p:
+        return 0
+    try:
+        import datetime
+        # 线上不传 now_ms 用今天；离线审计历史语料时传该条消息的 time，按「当时那一天」对齐 first_today
+        _day = (datetime.datetime.fromtimestamp(now_ms / 1000).date() if now_ms
+                else datetime.date.today())
+        start = int(datetime.datetime.combine(_day, datetime.time.min).timestamp() * 1000)
+        earlier_today_user = any(
+            (r.get("role") or "") == "user" and int(r.get("time") or 0) >= start for r in p)
+        if not earlier_today_user:
+            p = [r for r in p if int(r.get("time") or 0) >= start]
+    except Exception:  # noqa: BLE001
+        pass
+    if not p:
+        return 0
+    return int(p[-n:][0].get("seq") or 0)
+
+
 def build_block(session_id: str, query: str) -> str:
     """返回要追加进记忆块的文本；无相关旧事 / 关闭 / 出错时返回 ""。"""
     if not enabled():
@@ -109,6 +142,10 @@ def build_block(session_id: str, query: str) -> str:
 
         events = es.segment_events(past, max_messages=MAX_MESSAGES, gap_minutes=30)
         got = es.retrieve_events(events, q, top=TOP, max_chars=MAX_CHARS, fallback=False)
+        # K275：整条都落在最近对话窗口里的事件不再重复注入（模型近窗已经看得到）
+        _b = recent_boundary_seq(past)
+        if _b:
+            got = [g for g in got if int(g.get("seq_start") or 0) < _b]
         # K274：第 2 条起必须与 query 有真词面重合（2-gram 交集），不能只靠单字加分挤进来。
         # 45 条探针里 #20「坐月子…怎么安排的」改掉单字停用字后，第 2 条蹭到一条寒暄事件
         # 「在干嘛呢；差不多该忙正事了」成了垃圾行；首条仍保留同义单字召回（如 #18 英语↔口语）。
