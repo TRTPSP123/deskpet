@@ -348,6 +348,7 @@ def generate_reply(session_id: str, content: str, extra_hint: str = "") -> dict:
 # （前面 6 字内没有 没/不/未/别 否定词），确定性地改成诚实回复——K280–K283 实测纯靠提示词仍有 ~6% 嘴滑。
 _RECALL_CLAIM_WORDS = ("我记得", "记到", "我记着", "我记起", "印象里", "印象中", "之前聊过", "之前提过", "之前提到过", "之前说过", "上次聊过", "上次说过", "你跟我说过", "你之前说过", "你说过", "我们聊过", "咱俩聊过", "提到过", "提过你")
 _RECALL_CLAIM_NEG = re.compile(r"[没不未别]")
+_RECALL_CLAIM_ASK = re.compile(r"[吗嘛么？?]")
 # K287：固定一句改成 3 句轮换（按本轮用户原话的字符码和取模，确定性：同一句话永远同一句）
 NO_RECORD_REPLIES = (
     "这个我没记到，你跟我说说？",
@@ -375,7 +376,11 @@ def is_false_memory_claim(reply: str) -> bool:
                 break
             prefix = text[max(0, i - 6):i]
             suffix = text[i + len(w):i + len(w) + 3]
-            if not _RECALL_CLAIM_NEG.search(prefix) and not _RECALL_CLAIM_NEG.search(suffix):
+            # K292：把「你跟我说过吗？」这类反问/求证不算肯定断言（空块抽样 #15：
+            # 原回复「我没记到之前对你的称呼，你跟我说过吗？」本身已诚实，不该被守卫改写）
+            ask_tail = text[i + len(w):i + len(w) + 5]
+            if not _RECALL_CLAIM_NEG.search(prefix) and not _RECALL_CLAIM_NEG.search(suffix) \
+                    and not _RECALL_CLAIM_ASK.search(ask_tail):
                 return True
             start = i + len(w)
     return False

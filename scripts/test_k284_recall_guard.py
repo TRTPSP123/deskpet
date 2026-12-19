@@ -65,6 +65,11 @@ def main() -> int:
         ("你说过喜欢猫啊", True),
         ("我印象中没聊过这个", False),
         ("我没说过吧", False),
+        # K292：反问/求证句不算肯定断言（空块抽样 #15 诚实原句不再被改写）
+        ("我没记到之前对你的称呼，你跟我说过吗？", False),
+        ("你之前说过吗？我这边没记录。", False),
+        ("我记到长征是很重要的历史事件，但具体细节我没记到，你想聊哪方面？", True),
+        ("我记得你跟我说过，你说呢？", True),
     ]
     bad = [(c, exp, f(c)) for c, exp in cases if f(c) != exp]
     out["checks"]["unit"] = {"ok": not bad, "n": len(cases), "bad": bad}
