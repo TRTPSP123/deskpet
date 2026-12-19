@@ -1,0 +1,19 @@
+{
+  "enabled": false,
+  "lead": "workbuddy",
+  "available": {
+    "lead": "workbuddy",
+    "hub_config": "F:\\AITools\\hub-data\\workbench-hub.mcp.json",
+    "hub_db": "F:\\AITools\\hub-data\\hub.sqlite3",
+    "hub_script": "E:\\2026-11-16-19-34-31\\deskpet-server\\dist\\DeskPet\\_internal\\scripts\\workbench_hub_mcp.py",
+    "workspace": "F:\\AITools\\hub-workspaces\\deskpet",
+    "missing": [],
+    "node": "C:\\Users\\Zz\\.workbuddy\\binaries\\node\\versions\\22.23.4-6\\node.exe",
+    "entry": "F:\\AITools\\cli\\node_modules\\@tencent-ai\\codebuddy-code\\bin\\codebuddy",
+    "ok": true
+  },
+  "hub_db_exists": true,
+  "timeout_s": 240,
+  "remote_session_id": "",
+  "pending_approvals": []
+}

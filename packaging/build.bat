@@ -35,7 +35,7 @@ set "ISCC=%ProgramFiles(x86)%\Inno Setup 6\ISCC.exe"
 if not exist "%ISCC%" set "ISCC=%ProgramFiles%\Inno Setup 6\ISCC.exe"
 if exist "%ISCC%" (
     "%ISCC%" packaging\installer.iss || (echo 安装包编译失败 && pause && exit /b 1)
-    echo     产物：dist\installer\DeskPet-Setup-2.1.22.exe
+    echo     产物：dist\installer\DeskPet-Setup-*.exe（版本号见 packaging\installer.iss）
 ) else (
     echo     未安装 Inno Setup 6，跳过安装包。装好后重跑本脚本即可：
     echo     https://jrsoftware.org/isdl.php

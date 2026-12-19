@@ -9,7 +9,7 @@
 
 #define MyAppName "小桌"
 #define MyAppNameEn "DeskPet"
-#define MyAppVersion "2.1.29"
+#define MyAppVersion "2.1.30"
 #define MyAppExeName "DeskPet.exe"
 #define MyAppPublisher "DeskPet"
 
@@ -86,7 +86,7 @@ Type: files; Name: "{app}\electron\debug.log"
 ; 2026-12-15：2.1.22 起只裁语言包（55→2），其余包体优化挂账待完善，见 F 盘清单。
 ; 同时把 Source 收回到 dist\DeskPet——build.bat 现在会在这一步合并外壳并裁语言包，
 ; 不再依赖带版本号的快照目录（快照一忘就打到旧载荷上）。
-Source: "..\dist_r12191528\DeskPet\*"; DestDir: "{app}"; Flags: ignoreversion recursesubdirs createallsubdirs
+Source: "..\dist\DeskPet\*"; DestDir: "{app}"; Flags: ignoreversion recursesubdirs createallsubdirs
 ; 配套说明书（离线可看，可打印）
 Source: "..\docs\小桌使用说明书.html"; DestDir: "{app}\docs"; Flags: ignoreversion
 

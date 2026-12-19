@@ -1,0 +1,119 @@
+{
+  "status": "ok",
+  "version": "2.1.30",
+  "build": "20261219-2321",
+  "upgraded_from": "",
+  "db": "ok",
+  "db_reason": "",
+  "tunnel": "https://76c9f091.r15.cpolar.top",
+  "llm": {
+    "available": null,
+    "probed": false,
+    "reason": "",
+    "counters": {
+      "chat": 0,
+      "empty": 0,
+      "error": 0,
+      "last_empty": "",
+      "last_error": "",
+      "last_error_at": 0
+    },
+    "provider": "ark",
+    "model": "doubao-seed-character-260628",
+    "thinking": true,
+    "host": "ark.cn-beijing.volces.com"
+  },
+  "billing": {
+    "in": 0,
+    "cache": 0,
+    "out": 0,
+    "cost": 0.0,
+    "calls": 0,
+    "budget": 10.0,
+    "ratio": 0.0,
+    "date": "2026-12-19"
+  },
+  "proactive": {
+    "alive": true,
+    "fast_ms": 1797693987809,
+    "slow_ms": 1797693987823,
+    "errors": 0,
+    "last_error": "",
+    "age_ms": 356
+  },
+  "qq": {
+    "enabled": false,
+    "running": false,
+    "api_url": "",
+    "ws_url": "",
+    "fails": 0,
+    "session": ""
+  },
+  "maintenance": "2026-12-19 合并 0 条 / 打折 0 条 / 线程 0 条",
+  "logs": {
+    "max_mb": 10.0,
+    "keep": 5,
+    "size_mb": 0.0,
+    "rotated": [],
+    "live": true
+  },
+  "startup": {
+    "ms": 1040,
+    "at": "2026-12-19 23:26:28",
+    "port": 8650,
+    "history": [
+      {
+        "at": "2026-12-19 23:26:28",
+        "build": "20261219-2321",
+        "ms": 1040
+      }
+    ]
+  },
+  "mem": {
+    "mb": 83.0,
+    "peak": 83.0,
+    "samples": 1,
+    "since": "2026-12-19 23:26:28",
+    "interval_s": 300,
+    "history": [
+      {
+        "at": "2026-12-19 23:26:28",
+        "mb": 83.0
+      }
+    ]
+  },
+  "safety": "ok",
+  "selfcheck": {
+    "at": "2026-12-19 23:26:27",
+    "ms": 80,
+    "db": {
+      "ok": true,
+      "ms": 0,
+      "messages": 0,
+      "missing": []
+    },
+    "model": {
+      "ok": true,
+      "ms": 0,
+      "provider": "ark",
+      "model": "doubao-seed-character-260628",
+      "host": ""
+    },
+    "tunnel": {
+      "ok": true,
+      "available": true,
+      "url": "https://76c9f091.r15.cpolar.top",
+      "ms": 80
+    }
+  },
+  "crashes": {
+    "count": 0,
+    "latest": ""
+  },
+  "safety_detail": {
+    "consecutive": 0,
+    "total_degraded": 0,
+    "last_reason": "",
+    "last_at": null
+  }
+}

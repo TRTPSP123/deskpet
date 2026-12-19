@@ -1,0 +1,36 @@
+{
+  "task": {
+    "id": "task_80c6284b4fea",
+    "status": "done",
+    "result": "{\"ok\": true, \"platform\": \"xiaohuanxiong\", \"executor\": \"real\", \"bridge\": \"web\", \"reply\": \"PKG_APPROVAL_OK\", \"remote_session_id\": \"1bb72920-5824-4689-8692-b81619fff7ee\", \"chat_url\": \"https://xiaohuanxiong.com/work/chat/1bb72920-5824-4689-8692-b81619fff7ee?source=analysis\", \"login_required\": false, \"resumed_remote_session\": false, \"exit_code\": 0, \"subtype\": \"web_chat\", \"parse_failed\": false, \"raw_tail\": \"{\\\"chat_url\\\": \\\"https://xiaohuanxiong.com/work/chat/1bb72920-5824-4689-8692-b81619fff7ee?source=analysis\\\", \\\"elapsed_s\\\": 20.5, \\\"screenshot\\\": \\\"\\\"}\", \"stderr_tail\": \"\", \"timed_out\": false}",
+    "error": "",
+    "requires_approval": 1
+  },
+  "events": [
+    {
+      "type": "created",
+      "detail": "platform=xiaohuanxiong session=sess_a958966292 approval=1 risk=high mode=real",
+      "at": 1797694028780
+    },
+    {
+      "type": "approval.required",
+      "detail": "需要用户在桌宠 UI 明确确认后才能执行",
+      "at": 1797694028780
+    },
+    {
+      "type": "task.approved",
+      "detail": "approved_by_deskpet_ui | pkg_2130_frozen_test",
+      "at": 1797694044248
+    },
+    {
+      "type": "task.started",
+      "detail": "executor=web platform=xiaohuanxiong resume=False",
+      "at": 1797694044549
+    },
+    {
+      "type": "task.completed",
+      "detail": "exit=0 session=1bb72920-5824-4689-8692-b81619fff7ee",
+      "at": 1797694065530
+    }
+  ]
+}
