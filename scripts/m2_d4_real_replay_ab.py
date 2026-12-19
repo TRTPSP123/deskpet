@@ -48,7 +48,7 @@ REAL = Path(r"C:\Users\Zz\AppData\Roaming\DeskPet\data\deskpet.db")
 AUDIT = OUTDIR / "d4_real_gate_audit_20261219_002255.json"
 N_NONEMPTY = 18
 N_EMPTY = 6
-HIST_MAX_MSGS = 80
+HIST_MAX_MSGS = 200  # K276：80 条对长会话会截断事实依据（K274 #16 误判 fab），提到 200
 
 JUDGE_SYS_R = (
     "你是严格的事实核对员。用户隔了一段时间又问起以前聊过的事。下面是当时的原始聊天记录（唯一事实依据）：\n"

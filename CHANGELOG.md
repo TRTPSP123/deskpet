@@ -8,6 +8,12 @@
 
 ## 未发布（Unreleased）
 
+### 2026-12-19 世界模型 M2-Prep：K275 后仍注入 4 条回放场景复核 + 裁判历史窗口 80→200（K276）
+- **体验完善 / 裁判**：`scripts/m2_d4_real_replay_ab.py` `HIST_MAX_MSGS` 80→200（修 K274 #16 长会话被截断导致裁判误判 ON 编造）
+- **验证 / 真模型 4 场景 × 2 次采样（24 次调用）**：#4/#7/#16/#18 注入 8/8；**编造 OFF 0/8、ON 0/8**；answered OFF 7/8、ON 7/8（McNemar 平）、judge choose OFF 7 / ON 1；#16 裁判改口「记录确实没提职业，两臂诚实」；#7 两臂都正确复述《伟大的长征》
+- **新发现（列 K277 候选）**：#18「我叫什么来着」召回块是「我养的猫叫糯米」（只靠单字「叫」的跨域误召），真事 seq125/126「你让我称呼你阿美」没被召回（疑 `_is_echo_line`/`_best_line`）；模型未编造但未答出
+- **文档**：`eval\m2_prep\D4_K275后仍注入4条场景复核与裁判窗口修复-20261219.md`（4334B，SHA256 `EC3FB03DEB627C7BB0F12B95D00826A48A8499A18BA87D498DA5EBFDF7B466C3`）+ F 盘 `待完善\` 同名副本同 SHA；未动 app 代码/web/web.pak/安装包（2.1.23），未碰主动开口
+
 ### 2026-12-19 世界模型 M2-Prep：D4 近窗去重（K275）
 - **体验完善 / 近窗去重**：`app/memory/event_seg_inject.py` 新增 `recent_boundary_seq(past, now_ms=None)`（对齐 `context._recent_history`：最近 `context_recent_turns*2`=24 条 user/assistant 消息；今天第一次开口只算今天的消息），`build_block` 对**整条都落在可见窗口内**的事件不再重复注入（`seq_start >= boundary` 才抑制，部分跨越窗口的仍注入）；线上不传 now_ms 用真实今天，离线审计传该行消息的 time 按「当时那一天」对齐
 - **验证 / 45 条离线扫描（0 LLM）**：has_final **45/45**、junk/empty 全空，注入块与 K274 逐条对比 **changed=0（逐字不变）** → K271 线上 45 条结论沿用
