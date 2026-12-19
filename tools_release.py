@@ -101,6 +101,11 @@ def full() -> bool:
         shutil.copytree(src_electron / "runtime", staged)
         shutil.copytree(src_electron / "app", staged / "app")
         print(f"✅ Electron 运行时已加入暂存：{staged}")
+        # 2.1.24：开发机跑过 Electron 留下的 debug.log 不能进安装包（与 packaging/build.bat 对齐）
+        _dbg = staged / "debug.log"
+        if _dbg.exists():
+            _dbg.unlink()
+            print("已清掉 electron/debug.log")
     else:
         print("⚠ 没找到 electron/runtime/electron.exe，安装包里不会有主窗口")
 

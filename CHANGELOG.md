@@ -8,6 +8,13 @@
 
 ## 未发布（Unreleased）
 
+（暂无）
+
+## v2.1.24 — 2026-12-19
+
+> 2.1.23 之后攒的这一批：世界模型拟人化 M1/M2-Prep（D1 关系修复闭环、D3 每日小仪式、D4 事件分段记忆上线并迭代到 K292：门禁/检索/摘要/去重/无记录提示/回答后断言守卫/固定回复轮换）、真实库回放与块质量修复、K292 守卫反问豁免等。说明：2.1.23 当时未单独建 CHANGELOG 版本段，以下沿用「未发布」期间的逐轮记录，部分 2.1.23 期条目一并归入本版归档。
+- **打包发布（2.1.24，2026-12-19）**：`DeskPet-Setup-2.1.24.exe` 158,307,790 B（151.0 MB）/ SHA256 `FD6AD58C9730BFA48CA79EE500109CD51B4FE9C6BE69FA2F8199A149975CF174`（`dist\installer\`、`F:\DeskPetPacks\` 同哈希）；`web.pak` 32,163,606 B / SHA256 `FE5764E7E9DA73E9047272095C62EF14F240869744FC21B42BA9E236B0655271`；`tools_release.py full()` 全量构建（备份→pack_web→PyInstaller→Electron→Inno）；`tools_release.py` 补清 `electron/debug.log`；静默覆盖安装到 `D:\DeskPet` 后 `/api/health` → `ok / 2.1.24 / build 20261219-1137 / upgraded_from 2.1.23 / db ok / startup 674ms`，`electron\locales` 2 个、无 `debug.log`；已删除旧 2.1.23 安装包、旧 `build_r12191135` 与旧 `dist\DeskPet`。
+
 ### 2026-12-19 世界模型 M2-Prep：D4 K292 守卫反问豁免
 - **Bug修复（K292）**：`app/llm/reply.py::is_false_memory_claim` 断言词后 5 字内带「吗/嘛/么/？/?」视为反问不算肯定断言——K291 空块 #15 已诚实的「我没记到之前对你的称呼，你跟我说过吗？」不再被误改写；`scripts/test_k284_recall_guard.py` 用例 13→17
 - **验证**：空块 22 条真模型复测 guard 2→**1**（仅 #20 真断言仍被改写）、#15 保留自然诚实回复；answered 20→21/22、fab **0/22**（两轮累计 0/44）；自检 17/17+3/3，六项回归全 pass（bench 20/20 tokens 2422）
