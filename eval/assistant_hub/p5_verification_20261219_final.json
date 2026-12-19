@@ -1,0 +1,62 @@
+{
+  "tag": "20261219_final",
+  "at": "2026-12-19T23:42:13",
+  "mode": "P5 subprocess web bridge (stub page + forced external python + real Hub) + prompt/spec checks",
+  "python": "E:\\2026-11-16-19-34-31\\.venv-build\\Scripts\\python.exe",
+  "total": 10,
+  "passed": 10,
+  "failed": 0,
+  "verdict": "PASS",
+  "results": [
+    {
+      "name": "P5_1_external_runtime_default_found",
+      "ok": true,
+      "detail": "{'python': 'E:\\\\2026-11-16-19-34-31\\\\.venv-build\\\\Scripts\\\\python.exe', 'default_runtime': 'F:\\\\AITools\\\\playwright-runtime\\\\Scripts\\\\python.exe', 'default_exists': True, 'use_subprocess': True}"
+    },
+    {
+      "name": "P5_2_force_subprocess_mode",
+      "ok": true,
+      "detail": "1"
+    },
+    {
+      "name": "P5_3_dev_local_mode_prefers_inprocess",
+      "ok": true,
+      "detail": "(True, {'ok': True, 'missing': [], 'profile': 'D:\\\\Personal\\\\Temp\\\\dp-assistant-p5-564jyznj\\\\xhx-profile', 'headless': True, 'note': 'Playwright Web 桥接（专用 Edge profile；访客模式可用；支持附件≤5个/80MB）'})"
+    },
+    {
+      "name": "P5_4_list_workbenches_external_available",
+      "ok": true,
+      "detail": "{'platform': 'xiaohuanxiong', 'label': '商汤小浣熊', 'available': True, 'executor': 'real', 'capabilities': ['excel', 'data_analysis', 'ppt'], 'note': 'Playwright Web 桥接（外部 Python 子进程；专用 Edge profile；访客模式可用；支持附件≤5个/80MB）'}"
+    },
+    {
+      "name": "P5_5_subprocess_dispatch_done",
+      "ok": true,
+      "detail": "{'status': 'done', 'error': '', 'result': {'ok': True, 'reply': 'STUB_REPLY:SUB_ONE', 'bridge': 'web', 'remote_session_id': 'abcdef00-1111-2222-3333-444444444444', 'chat_url': 'http://127.0.0.1:62011/work/chat/abcdef00-1111-2222-3333-444444444444?source=analysis'}}"
+    },
+    {
+      "name": "P5_6_subprocess_resume_same_session",
+      "ok": true,
+      "detail": "{'status': 'done', 'error': '', 'result': {'ok': True, 'reply': 'STUB_REPLY2:SUB_TWO', 'remote_session_id': 'abcdef00-1111-2222-3333-444444444444', 'resumed_remote_session': True}}"
+    },
+    {
+      "name": "P5_7_subprocess_cancel_stops_worker",
+      "ok": true,
+      "detail": "{'started': True, 'has_proc': True, 'cancel': {'task_id': 'task_e21eb604d8d4', 'status': 'cancelled', 'changed': True}, 'status': 'cancelled', 'stopped': True, 'events': ['created:platform=xiaohuanxiong session=sess_a95e', 'task.started:executor=web platform=xiaohuanxiong resu', 'task.cancelled:cancelled_by_hub', 'task.cancelled:worker_stopped_after_cancel'], 'still_run': [], 'still_cancel': []}"
+    },
+    {
+      "name": "P5_8_bad_external_python_clear_fail",
+      "ok": true,
+      "detail": "{'ok': False, 'missing': ['外部 Python 解释器不存在（WORKBENCH_HUB_XHX_PYTHON）'], 'python': 'C:\\\\__no_such_python__\\\\python.exe'}"
+    },
+    {
+      "name": "P5_9_orchestrator_prompt_routes_xhx",
+      "ok": true,
+      "detail": "你是「小桌」背后的 AI 工作台总管，用户只通过桌宠跟你说话。\n规则：\n1. 普通闲聊、问答直接回答；凡是需要实际操作其他 AI 工作台（Qoder CN、WorkBuddy、豆包、小浣熊等）的任务，必须调用 workbench_hub MCP 工具，不能嘴上说派了却没调用。\n2. 派活方式：先调用 list_workbenches 确认平台可用；再 dispatch_task(platform=..., prompt=..., session=\"new\" 或现有 session_id, cwd=..., files=[本地文件绝对路径]（可选）, risk=\"low\"|\"high\")；然后用 wait_task(task_id, timeout_s=120) 等终态；后续修改用 resume_task(task_id, prompt, files=[...])。用户给出文件路径时放进 files（不要只写在 prompt 里）；小浣熊 Web 单任务最多 5 个附件、总大小 ≤80MB。\n3. 平台名只能是 workbuddy / qoder_cn / doubao / xiaohuanxiong。用户点名哪个就派哪个；没点名时按任务性质选：代码/仓库/改文件→qoder_cn；办公文档/中文调研/综合整理→doubao 或 workbuddy；表格/数据分析/PPT→xiaohuanxiong（Web 桥接）。若 list_workbenches 显示目标平台 available=false，如实告诉用户原因（如登录过期/依赖缺失），不要假装已派。\n4. 涉及发邮件、发布、付款、删除、提交表单、下单、转账、授权等高风险动作，risk 传 \"high\"；任务会停在 waiting_approval，等用户在桌宠界面点击确认，你不能替用户批准，也不能绕过。\n5. 只有 wa"
+    },
+    {
+      "name": "P5_10_spec_bundles_hub_scripts",
+      "ok": true,
+      "detail": "spec has scripts entries"
+    }
+  ]
+}

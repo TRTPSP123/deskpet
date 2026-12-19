@@ -28,6 +28,7 @@ datas = [
     # 打包运行态通过 WORKBENCH_HUB_XHX_PYTHON（或默认 F:\AITools\playwright-runtime）外置解释器跑子进程。
     (str(ROOT / "scripts" / "workbench_hub_mcp.py"), "scripts"),
     (str(ROOT / "scripts" / "xiaohuanxiong_web_bridge.py"), "scripts"),
+    (str(ROOT / "scripts" / "setup_xhx_runtime.py"), "scripts"),
 ]
 datas += collect_data_files("jieba")            # 中文分词词典，漏了会退化成分字
 datas += collect_data_files("certifi")          # CA 证书，打包环境不带上会 HTTPS 握手失败

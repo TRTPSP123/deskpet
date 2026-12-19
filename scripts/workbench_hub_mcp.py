@@ -46,7 +46,7 @@ PLATFORMS = {
     "qoder_cn": {"label": "Qoder CN", "available": True, "capabilities": ["coding", "refactor", "tests"]},
     "doubao": {"label": "豆包", "available": True, "capabilities": ["general", "office", "research", "coding"]},
     "xiaohuanxiong": {"label": "商汤小浣熊", "available": True, "capabilities": ["excel", "data_analysis", "ppt"],
-                      "note": "Playwright Web 桥接（专用 Edge profile；访客模式可用；文件上传暂未支持）"},
+                      "note": "Playwright Web 桥接（专用 Edge profile；访客模式可用；支持附件≤5个/80MB）"},
 }
 
 DANGEROUS = ("发送邮件", "发邮件", "发送消息", "发布", "付款", "支付", "删除", "提交表单", "下单", "转账", "授权", "购买")
@@ -407,6 +407,7 @@ def _finalize_real_task(conn, task_id: str, row, cwd: str, before: dict, parsed:
         "chat_url": parsed.get("chat_url", ""),
         "login_required": bool(parsed.get("login_required", False)),
         "resumed_remote_session": bool(parsed.get("resumed_remote_session", False)),
+        "attached_files": int(parsed.get("attached_files", 0) or 0),
         "exit_code": returncode,
         "subtype": parsed.get("subtype", ""),
         "parse_failed": parsed.get("parse_failed", False),
@@ -440,13 +441,16 @@ def _finalize_real_task(conn, task_id: str, row, cwd: str, before: dict, parsed:
     conn.commit()
 
 
-def _run_xhx_web_subprocess(task_id: str, prompt: str, cwd: str, remote_id: str, br) -> dict:
+def _run_xhx_web_subprocess(task_id: str, prompt: str, cwd: str, remote_id: str, br,
+                            files: list | None = None) -> dict:
     """打包态/缺少 playwright：用外部 Python 子进程跑 Web 桥接脚本，输出 JSON 回传。"""
     py = br.bridge_python()
     script = str(Path(br.__file__).resolve())
     cmd = [py, script, "--prompt", prompt, "--timeout", str(TASK_TIMEOUT_S)]
     if remote_id:
         cmd += ["--resume", remote_id]
+    for f in (files or []):
+        cmd += ["--file", str(f)]
     env = dict(os.environ)
     env["PYTHONUTF8"] = "1"
     creationflags = getattr(subprocess, "CREATE_NO_WINDOW", 0)
@@ -496,9 +500,22 @@ def _run_xhx_web_subprocess(task_id: str, prompt: str, cwd: str, remote_id: str,
 def _run_xhx_web_task(conn, task_id: str, row, cwd: str, before: dict, remote_id: str):
     """小浣熊：走 Playwright Web 桥接（专用 Edge profile）；打包态/缺 playwright 时走外部 Python 子进程。"""
     br = _xhx_bridge()
+    try:
+        raw_files = json.loads(row["files_json"] or "[]") if "files_json" in row.keys() else []
+    except Exception:
+        raw_files = []
+    files = []
+    for f in raw_files if isinstance(raw_files, list) else []:
+        s = str(f or "").strip()
+        if not s:
+            continue
+        p = Path(s)
+        if not p.is_absolute():
+            p = Path(cwd) / p
+        files.append(str(p))
     if br.use_subprocess():
         try:
-            res = _run_xhx_web_subprocess(task_id, row["prompt"], cwd, remote_id, br) or {}
+            res = _run_xhx_web_subprocess(task_id, row["prompt"], cwd, remote_id, br, files=files) or {}
         except Exception as exc:  # noqa: BLE001
             res = {"ok": False, "error": f"{type(exc).__name__}: {exc}"}
     else:
@@ -507,7 +524,7 @@ def _run_xhx_web_task(conn, task_id: str, row, cwd: str, before: dict, remote_id
             RUNNING_CANCEL[task_id] = ev
         try:
             res = br.run_task(row["prompt"], timeout_s=TASK_TIMEOUT_S,
-                              resume_session_id=remote_id, cancel_event=ev) or {}
+                              resume_session_id=remote_id, cancel_event=ev, files=files) or {}
         except Exception as exc:  # noqa: BLE001
             res = {"ok": False, "error": f"{type(exc).__name__}: {exc}"}
         finally:
@@ -529,9 +546,11 @@ def _run_xhx_web_task(conn, task_id: str, row, cwd: str, before: dict, remote_id
         "chat_url": res.get("chat_url", ""),
         "login_required": bool(res.get("login_required", False)),
         "resumed_remote_session": bool(remote_id),
+        "attached_files": int(res.get("attached_files", 0) or 0),
         "subtype": "web_chat" if ok else "",
         "parse_failed": False,
         "raw_tail": json.dumps({"chat_url": res.get("chat_url", ""), "elapsed_s": res.get("elapsed_s"),
+                                "attached_files": int(res.get("attached_files", 0) or 0),
                                 "screenshot": res.get("screenshot", "")}, ensure_ascii=False),
         "stderr_tail": (res.get("error") or "")[-1000:],
         "is_error": not ok,
@@ -556,8 +575,13 @@ def _run_real_task(db_path: str, task_id: str):
         Path(cwd).mkdir(parents=True, exist_ok=True)
         before = scan_files(cwd)
         if row["platform"] == "xiaohuanxiong":
+            try:
+                _nfiles = len(json.loads(row["files_json"] or "[]"))
+            except Exception:
+                _nfiles = 0
             conn.execute("INSERT INTO events(task_id,type,detail,at) VALUES(?,?,?,?)",
-                         (task_id, "task.started", f"executor=web platform=xiaohuanxiong resume={bool(remote_id)}", now_ms()))
+                         (task_id, "task.started",
+                          f"executor=web platform=xiaohuanxiong resume={bool(remote_id)} files={_nfiles}", now_ms()))
             conn.commit()
             _run_xhx_web_task(conn, task_id, row, cwd, before, remote_id)
             return
@@ -777,7 +801,7 @@ class Hub:
                     {"status": task["status"] if task else "", "timed_out": res["timed_out"]})
         return res
 
-    def resume_task(self, task_id: str, prompt: str) -> dict:
+    def resume_task(self, task_id: str, prompt: str, files: list | None = None) -> dict:
         old = self._row_task(task_id)
         if not old:
             raise ValueError(f"TASK_NOT_FOUND: {task_id}")
@@ -786,9 +810,9 @@ class Hub:
         if old["status"] not in TERMINAL:
             raise ValueError(f"TASK_NOT_TERMINAL: status={old['status']}")
         res = self.dispatch_task(old["platform"], prompt, session=old["session_id"],
-                                 cwd=old["cwd"], parent_task_id=task_id)
+                                 cwd=old["cwd"], files=files or [], parent_task_id=task_id)
         res["resumed_from"] = task_id
-        self._audit("resume_task", {"task_id": task_id, "prompt": prompt}, res)
+        self._audit("resume_task", {"task_id": task_id, "prompt": prompt, "files": files or []}, res)
         return res
 
     def cancel_task(self, task_id: str) -> dict:
@@ -878,9 +902,10 @@ TOOL_DEFS = [
     },
     {
         "name": "resume_task",
-        "description": "在同一托管/远程会话里追加指令（“继续/改一下”），成功后使用上一任务的远程 session_id。",
+        "description": "在同一托管/远程会话里追加指令（“继续/改一下”），成功后使用上一任务的远程 session_id；可附带本地文件（小浣熊 Web 单任务≤5个/80MB）。",
         "inputSchema": {"type": "object", "properties": {
-            "task_id": {"type": "string"}, "prompt": {"type": "string"}},
+            "task_id": {"type": "string"}, "prompt": {"type": "string"},
+            "files": {"type": "array", "items": {"type": "string"}, "default": []}},
             "required": ["task_id", "prompt"], "additionalProperties": False},
     },
     {
@@ -918,7 +943,7 @@ def call_tool(hub: Hub, name: str, args: dict) -> dict:
     if name == "wait_task":
         return hub.wait_task(args.get("task_id", ""), float(args.get("timeout_s", 30)))
     if name == "resume_task":
-        return hub.resume_task(args.get("task_id", ""), args.get("prompt", ""))
+        return hub.resume_task(args.get("task_id", ""), args.get("prompt", ""), args.get("files", []))
     if name == "cancel_task":
         return hub.cancel_task(args.get("task_id", ""))
     if name == "list_artifacts":

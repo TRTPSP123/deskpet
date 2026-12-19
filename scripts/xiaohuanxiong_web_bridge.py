@@ -4,11 +4,11 @@
 且不能挪用桌面登录态。因此用 Playwright 专用持久 profile（默认 F:\\AITools\\playwright-profiles\\xiaohuanxiong）
 打开网页版，访客模式即可派任务；需要同步历史时用户可在这个 profile 里手动登录。
 
-能力边界（v1）：
+能力边界（v1.1）：
 - 文本任务：首页 ProseMirror 编辑器输入并点击发送按钮，等待会话页助手消息出现“复制回复/重新生成”动作条后取正文。
 - 续写：按 remote_session_id（会话 URL 中的 UUID）打开原会话继续输入，实现 resume_task。
+- 附件：通过编辑器隐藏的 input[type=file]（multiple）直接上传本地文件，等附件回显后再输入并发送；单任务最多 5 个、总大小 ≤80MB（小浣熊页面限制）。Hub 仍会把文件路径附在 prompt 文本末尾。
 - 取消：Hub 传入 threading.Event，轮询循环发现取消后关闭浏览器并返回 cancelled。
-- 文件：暂不上传附件（Hub 会把文件路径附在 prompt 文本末尾）。
 
 环境变量：
   WORKBENCH_HUB_XHX_PROFILE      专用 profile 目录（默认 F:\\AITools\\playwright-profiles\\xiaohuanxiong）
@@ -33,6 +33,8 @@ from pathlib import Path
 DEFAULT_PROFILE = Path(os.environ.get("WORKBENCH_HUB_XHX_PROFILE", r"F:\AITools\playwright-profiles\xiaohuanxiong"))
 DEFAULT_HOME = "https://xiaohuanxiong.com/work/home"
 DEFAULT_RUNTIME_PYTHON = r"F:\AITools\playwright-runtime\Scripts\python.exe"
+MAX_FILES = 5
+MAX_TOTAL_BYTES = 80 * 1024 * 1024
 
 
 def chat_url_for(sid: str) -> str:
@@ -128,7 +130,7 @@ def check_available() -> dict:
     except Exception as exc:  # noqa: BLE001
         missing.append(f"profile 目录不可写: {type(exc).__name__}: {exc}")
     return {"ok": not missing, "missing": missing, "profile": str(prof), "headless": headless(),
-            "note": "Playwright Web 桥接（专用 Edge profile；访客模式可用；文件上传暂未支持）"}
+            "note": "Playwright Web 桥接（专用 Edge profile；访客模式可用；支持附件≤5个/80MB）"}
 
 
 def check_external_available(py: str | None = None) -> dict:
@@ -156,7 +158,7 @@ def check_external_available(py: str | None = None) -> dict:
     data["via"] = "subprocess"
     data["python"] = py
     if data.get("ok"):
-        data["note"] = "Playwright Web 桥接（外部 Python 子进程；专用 Edge profile；访客模式可用；文件上传暂未支持）"
+        data["note"] = "Playwright Web 桥接（外部 Python 子进程；专用 Edge profile；访客模式可用；支持附件≤5个/80MB）"
     return data
 
 
@@ -223,25 +225,95 @@ def _normalize_prompt(prompt: str) -> str:
     return re.sub(r"\s*\n+\s*", " ", (prompt or "").strip())
 
 
-def run_task(prompt: str, timeout_s: float = 180.0, resume_session_id: str = "",
-             cancel_event: threading.Event | None = None, screenshot_dir: str | None = None) -> dict:
-    """打开专用 profile 的小浣熊工作台，输入 prompt 并等待助手回复。
+_COMPOSER_TEXT_JS = r"""
+() => {
+  const c = document.querySelector('[data-chat-composer="true"]');
+  return c ? (c.innerText || '') : ((document.querySelector('.ProseMirror') || {}).innerText || '');
+}
+"""
 
-    返回 dict：{ok, reply, chat_url, remote_session_id, timed_out, cancelled, error, elapsed_s[, screenshot]}
-    不抛业务异常（启动失败/超时/取消都折成返回字段），方便 Hub 统一回写。
+
+class _TaskAbort(Exception):
+    """内部提前结束（如附件上传失败）；res 已写好错误字段，外层不再覆盖。"""
+
+
+def validate_files(files: list[str] | None) -> tuple[list[Path], str]:
+    """校验附件列表：存在、是普通文件、≤5 个、总大小 ≤80MB（小浣熊页面限制）。"""
+    raw = [str(f).strip() for f in (files or []) if str(f).strip()]
+    if not raw:
+        return [], ""
+    if len(raw) > MAX_FILES:
+        return [], f"TOO_MANY_FILES: 小浣熊单任务最多上传 {MAX_FILES} 个附件，当前 {len(raw)} 个"
+    out: list[Path] = []
+    total = 0
+    for s in raw:
+        p = Path(s).expanduser()
+        if not p.is_absolute():
+            p = (Path.cwd() / p)
+        if not p.exists() or not p.is_file():
+            return [], f"FILE_NOT_FOUND: 附件不存在或不是普通文件：{s}"
+        try:
+            total += p.stat().st_size
+        except OSError as exc:
+            return [], f"FILE_UNREADABLE: {s} ({type(exc).__name__}: {exc})"
+        out.append(p.resolve())
+    if total > MAX_TOTAL_BYTES:
+        return [], (f"FILES_TOO_LARGE: 附件总大小 {total / 1048576:.1f}MB 超过小浣熊 80MB 限制")
+    return out, ""
+
+
+def _attach_files(page, file_paths: list[Path], timeout_s: float,
+                  cancel_event: threading.Event | None) -> tuple[bool, str]:
+    """通过编辑器隐藏的 input[type=file] 上传附件，等编辑器里出现文件名回显。"""
+    try:
+        inp = page.locator("input[type=file]").first
+        inp.wait_for(state="attached", timeout=10000)
+        inp.set_input_files([str(p) for p in file_paths])
+    except Exception as exc:  # noqa: BLE001
+        return False, f"UPLOAD_FAILED: {type(exc).__name__}: {exc}"[:800]
+    keys = [p.name[:20] for p in file_paths]
+    wait_s = min(90.0, max(20.0, float(timeout_s)))
+    deadline = time.time() + wait_s
+    while time.time() < deadline:
+        if cancel_event is not None and cancel_event.is_set():
+            return False, "CANCELLED_BY_HUB"
+        try:
+            txt = page.evaluate(_COMPOSER_TEXT_JS) or ""
+        except Exception:
+            txt = ""
+        if all(k in txt for k in keys):
+            return True, ""
+        page.wait_for_timeout(400)
+    return False, f"UPLOAD_TIMEOUT: 附件在 {int(wait_s)}s 内未完成上传（{', '.join(p.name for p in file_paths)}）"
+
+
+def run_task(prompt: str, timeout_s: float = 180.0, resume_session_id: str = "",
+             cancel_event: threading.Event | None = None, screenshot_dir: str | None = None,
+             files: list[str] | None = None) -> dict:
+    """打开专用 profile 的小浣熊工作台，上传附件（可选）、输入 prompt 并等待助手回复。
+
+    返回 dict：{ok, reply, chat_url, remote_session_id, timed_out, cancelled, error, elapsed_s
+               [, screenshot][, attached_files]}
+    不抛业务异常（启动失败/超时/取消/附件校验失败都折成返回字段），方便 Hub 统一回写。
     """
     t0 = time.time()
-    from playwright.sync_api import sync_playwright  # 延迟导入：未安装时由 check_available 报缺失
-
     prof = profile_dir()
     deadline = t0 + max(10.0, float(timeout_s) + 30.0)
     text = _normalize_prompt(prompt)
     res: dict = {"ok": False, "reply": "", "chat_url": "", "remote_session_id": "", "timed_out": False,
-                "cancelled": False, "login_required": False, "error": "", "elapsed_s": 0.0, "mode": "web",
-                "profile": str(prof)}
+                 "cancelled": False, "login_required": False, "error": "", "elapsed_s": 0.0, "mode": "web",
+                 "profile": str(prof), "attached_files": 0}
     if not text:
         res["error"] = "EMPTY_PROMPT"
         return res
+    file_paths, ferr = validate_files(files)
+    if ferr:
+        res["error"] = ferr
+        res["elapsed_s"] = round(time.time() - t0, 1)
+        return res
+    res["attached_files"] = len(file_paths)
+    from playwright.sync_api import sync_playwright  # 延迟导入：未安装时由 check_available 报缺失
+
     with _THREAD_LOCK:
         try:
             with _ProfileFileLock(prof, deadline):
@@ -262,6 +334,15 @@ def run_task(prompt: str, timeout_s: float = 180.0, resume_session_id: str = "",
                         page.keyboard.press("Control+A")
                         page.keyboard.press("Backspace")
                         page.wait_for_timeout(150)
+                        if file_paths:
+                            up_ok, up_err = _attach_files(page, file_paths, timeout_s, cancel_event)
+                            if not up_ok:
+                                if up_err == "CANCELLED_BY_HUB":
+                                    res["cancelled"] = True
+                                    res["error"] = "CANCELLED_BY_HUB"
+                                else:
+                                    res["error"] = up_err
+                                raise _TaskAbort()
                         page.keyboard.type(text, delay=8)
                         page.wait_for_timeout(450)
                         before = page.evaluate(_READ_MSGS_JS) or []
@@ -348,6 +429,8 @@ def run_task(prompt: str, timeout_s: float = 180.0, resume_session_id: str = "",
                             ctx.close()
                         except Exception:
                             pass
+        except _TaskAbort:
+            pass
         except Exception as exc:  # noqa: BLE001
             res["error"] = f"{type(exc).__name__}: {exc}"[:800]
     res["elapsed_s"] = round(time.time() - t0, 1)
@@ -363,6 +446,7 @@ def main(argv=None) -> int:
     ap.add_argument("--login", action="store_true", help="打开有头浏览器到工作台首页，供你在窗口里手动登录；关窗口结束")
     ap.add_argument("--prompt", default="", help="直接发一条文本任务并打印 JSON 结果")
     ap.add_argument("--resume", default="", help="续写已有会话 UUID")
+    ap.add_argument("--file", action="append", default=[], help="要上传的本地附件（可重复，最多 5 个、总大小 ≤80MB）")
     ap.add_argument("--timeout", type=float, default=180.0)
     args = ap.parse_args(argv)
 
@@ -393,7 +477,7 @@ def main(argv=None) -> int:
             ctx.close()
         return 0
     if args.prompt:
-        out = run_task(args.prompt, timeout_s=args.timeout, resume_session_id=args.resume)
+        out = run_task(args.prompt, timeout_s=args.timeout, resume_session_id=args.resume, files=args.file)
         print(json.dumps(out, ensure_ascii=False, indent=2))
         return 0 if out.get("ok") else 2
     ap.print_help()

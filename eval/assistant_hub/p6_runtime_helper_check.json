@@ -1,0 +1,65 @@
+{
+  "missing_exit": 1,
+  "dry_run": {
+    "dry_run": true,
+    "target": "F:\\DeskPetPacks\\tmp\\runtime_dry",
+    "uv": "C:\\Users\\Zz\\.local\\bin\\uv.exe",
+    "plan": [
+      [
+        "C:\\Users\\Zz\\.local\\bin\\uv.exe",
+        "venv",
+        "--python",
+        "E:\\2026-11-16-19-34-31\\.venv-build\\Scripts\\python.exe",
+        "F:\\DeskPetPacks\\tmp\\runtime_dry"
+      ],
+      [
+        "C:\\Users\\Zz\\.local\\bin\\uv.exe",
+        "pip",
+        "install",
+        "--python",
+        "F:\\DeskPetPacks\\tmp\\runtime_dry\\Scripts\\python.exe",
+        "playwright==1.66.0"
+      ]
+    ],
+    "current": {
+      "target": "F:\\DeskPetPacks\\tmp\\runtime_dry",
+      "python": "F:\\DeskPetPacks\\tmp\\runtime_dry\\Scripts\\python.exe",
+      "python_exists": false,
+      "ok": false,
+      "playwright_version": "",
+      "error": "解释器不存在：F:\\DeskPetPacks\\tmp\\runtime_dry\\Scripts\\python.exe"
+    },
+    "note": "桥接使用本机 Edge（channel=msedge），不需要 playwright install 浏览器"
+  },
+  "dry_run_exit": 0,
+  "check_exit": 0,
+  "missing": {
+    "ok": false,
+    "target": "F:\\DeskPetPacks\\tmp\\no_such_runtime_xyz",
+    "runtime": {
+      "target": "F:\\DeskPetPacks\\tmp\\no_such_runtime_xyz",
+      "python": "F:\\DeskPetPacks\\tmp\\no_such_runtime_xyz\\Scripts\\python.exe",
+      "python_exists": false,
+      "ok": false,
+      "playwright_version": "",
+      "error": "解释器不存在：F:\\DeskPetPacks\\tmp\\no_such_runtime_xyz\\Scripts\\python.exe"
+    },
+    "uv": "C:\\Users\\Zz\\.local\\bin\\uv.exe",
+    "note": "运行时不可用：可运行 python scripts/setup_xhx_runtime.py --install 安装，或用 --target 指定已有运行时目录"
+  },
+  "check": {
+    "ok": true,
+    "target": "F:\\AITools\\playwright-runtime",
+    "runtime": {
+      "target": "F:\\AITools\\playwright-runtime",
+      "python": "F:\\AITools\\playwright-runtime\\Scripts\\python.exe",
+      "python_exists": true,
+      "ok": true,
+      "playwright_version": "1.66.0",
+      "error": "",
+      "python_version": "3.13.15"
+    },
+    "uv": "C:\\Users\\Zz\\.local\\bin\\uv.exe",
+    "note": "运行时可用"
+  }
+}

@@ -1,0 +1,49 @@
+{
+  "install": true,
+  "target": "F:\\DeskPetPacks\\tmp\\runtime_install_test",
+  "before": {
+    "target": "F:\\DeskPetPacks\\tmp\\runtime_install_test",
+    "python": "F:\\DeskPetPacks\\tmp\\runtime_install_test\\Scripts\\python.exe",
+    "python_exists": false,
+    "ok": false,
+    "playwright_version": "",
+    "error": "解释器不存在：F:\\DeskPetPacks\\tmp\\runtime_install_test\\Scripts\\python.exe"
+  },
+  "after": {
+    "target": "F:\\DeskPetPacks\\tmp\\runtime_install_test",
+    "python": "F:\\DeskPetPacks\\tmp\\runtime_install_test\\Scripts\\python.exe",
+    "python_exists": true,
+    "ok": true,
+    "playwright_version": "1.66.0",
+    "error": "",
+    "python_version": "3.13.15"
+  },
+  "uv": "C:\\Users\\Zz\\.local\\bin\\uv.exe",
+  "logs": [
+    {
+      "cmd": [
+        "C:\\Users\\Zz\\.local\\bin\\uv.exe",
+        "venv",
+        "--python",
+        "E:\\2026-11-16-19-34-31\\.venv-build\\Scripts\\python.exe",
+        "F:\\DeskPetPacks\\tmp\\runtime_install_test"
+      ],
+      "returncode": 0,
+      "tail": "Using CPython 3.13.15 interpreter at: E:\\2026-11-16-19-34-31\\.venv-build\\Scripts\\python.exe\nCreating virtual environment at: F:\\DeskPetPacks\\tmp\\runtime_install_test\nActivate with: F:\\DeskPetPacks\\tmp\\runtime_install_test\\Scripts\\activate"
+    },
+    {
+      "cmd": [
+        "C:\\Users\\Zz\\.local\\bin\\uv.exe",
+        "pip",
+        "install",
+        "--python",
+        "F:\\DeskPetPacks\\tmp\\runtime_install_test\\Scripts\\python.exe",
+        "playwright==1.66.0"
+      ],
+      "returncode": 0,
+      "tail": "Using Python 3.13.15 environment at: F:\\DeskPetPacks\\tmp\\runtime_install_test\nResolved 2 packages in 51ms\nwarning: Failed to hardlink files; falling back to full copy. This may lead to degraded performance.\n         If the cache and target directories are on different filesystems, hardlinking may not be supported.\n         If this is intentional, set `export UV_LINK_MODE=copy` or use `--link-mode=copy` to suppress this warning.\nInstalled 2 packages in 6.93s\n + greenlet==3.5.6\n + playwright==1.66.0"
+    }
+  ],
+  "ok": true,
+  "note": "安装成功；DeskPet 打包态会自动使用该运行时（或 WORKBENCH_HUB_XHX_PYTHON 覆盖）"
+}

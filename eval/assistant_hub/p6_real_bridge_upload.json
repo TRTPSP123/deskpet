@@ -1,0 +1,14 @@
+{
+  "ok": true,
+  "reply": "BRIDGE_UPLOAD_OK_20261219",
+  "chat_url": "https://xiaohuanxiong.com/work/chat/75f734bb-72dd-466e-adae-6fdbcd601b31?source=analysis",
+  "remote_session_id": "75f734bb-72dd-466e-adae-6fdbcd601b31",
+  "timed_out": false,
+  "cancelled": false,
+  "login_required": false,
+  "error": "",
+  "elapsed_s": 14.9,
+  "mode": "web",
+  "profile": "F:\\AITools\\playwright-profiles\\xiaohuanxiong",
+  "attached_files": 1
+}
