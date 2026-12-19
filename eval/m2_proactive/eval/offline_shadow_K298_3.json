@@ -1,0 +1,2173 @@
+{
+  "summary": {
+    "tag": "K298_3",
+    "mode": "OFFLINE_REPLAY",
+    "eligible_for_p3_online_days": false,
+    "source_db": "C:\\Users\\Zz\\AppData\\Roaming\\DeskPet\\data\\deskpet.db",
+    "source_sha256_before": "4310ACA79FA7FAD4BF8DAF1D6BF758F1C3C7EAF8AB49603038AE090D9CC575F4",
+    "source_sha256_after_copy": "4310ACA79FA7FAD4BF8DAF1D6BF758F1C3C7EAF8AB49603038AE090D9CC575F4",
+    "source_sha256_final": "4310ACA79FA7FAD4BF8DAF1D6BF758F1C3C7EAF8AB49603038AE090D9CC575F4",
+    "source_unchanged": true,
+    "copy_db": "E:\\2026-11-16-19-34-31\\deskpet-server\\eval\\m2_proactive\\offline\\replay_K298\\deskpet.db",
+    "copy_sha256_before": "C1E38285F5B407181F6BC73FE87EC4E9429C3D651EE614C15AF657CBE218838A",
+    "copy_sha256_after": "C3C6F0315C3D93A3A517794B38D03569A05CFC16A4DC0DFF75A85D2F381B5DB0",
+    "backfill": {
+      "days": 180,
+      "pre_active_episodes": 117,
+      "pre_msg_backfilled": 28,
+      "post_active_episodes": 159,
+      "post_msg_backfilled": 55,
+      "new_msg_events": 42
+    },
+    "samples": {
+      "total": 56,
+      "real_positive": 6,
+      "synthetic_positive": 30,
+      "negative": 20,
+      "gate_allow": 34,
+      "gate_block": 22
+    },
+    "reasons": {
+      "none": 34,
+      "场域拦截:sleep": 2,
+      "缺具体由头": 20
+    },
+    "note": "离线回放样本仅用于由头层与闸门回归/校准；真实线上影子天数仍以 2.1.28 运行时间为准，不代表 P3 通过。"
+  },
+  "samples": [
+    {
+      "sample_id": "pos-001",
+      "kind": "positive",
+      "source": "OFFLINE_REPLAY_REAL_MESSAGES",
+      "synthetic_replay": true,
+      "session_id": "19d4767262b5475dada4410b37030fc3",
+      "replay_at": "2026-11-25T14:59:21",
+      "rule_type": "new_topic",
+      "event": {
+        "id": "0713efa833dd45efbe21ca2b6c215d89",
+        "what": "我今年34了，家里还有房贷",
+        "when_time": 1795589361855,
+        "tag": "住处",
+        "unfinished": 0
+      },
+      "candidate": {
+        "kind": "episode_memory",
+        "what": "我今年34了，家里还有房贷",
+        "when": "今天",
+        "source": "episodes",
+        "source_id": "0713efa833dd45efbe21ca2b6c215d89",
+        "confidence": 0.68,
+        "specific": true
+      },
+      "rendered_text": "想起你之前说「我今年34了，家里还有房贷」，后来怎么样了？",
+      "guard": {
+        "ok": true,
+        "blocked": false,
+        "reasons": []
+      },
+      "gate": {
+        "allow": true,
+        "score": 73.5,
+        "reasons": [],
+        "reason": "pass"
+      },
+      "audit_id": null
+    },
+    {
+      "sample_id": "pos-002",
+      "kind": "positive",
+      "source": "OFFLINE_REPLAY_REAL_MESSAGES",
+      "synthetic_replay": true,
+      "session_id": "19d4767262b5475dada4410b37030fc3",
+      "replay_at": "2026-11-25T14:59:24",
+      "rule_type": "new_topic",
+      "event": {
+        "id": "165e4be456b74d059f35042f67b79e47",
+        "what": "我妈身体也不太好，我不敢裸辞",
+        "when_time": 1795589364043,
+        "tag": "家庭",
+        "unfinished": 0
+      },
+      "candidate": {
+        "kind": "episode_memory",
+        "what": "我妈身体也不太好，我不敢裸辞",
+        "when": "今天",
+        "source": "episodes",
+        "source_id": "165e4be456b74d059f35042f67b79e47",
+        "confidence": 0.68,
+        "specific": true
+      },
+      "rendered_text": "想起你之前说「我妈身体也不太好，我不敢裸辞」，后来怎么样了？",
+      "guard": {
+        "ok": true,
+        "blocked": false,
+        "reasons": []
+      },
+      "gate": {
+        "allow": true,
+        "score": 73.5,
+        "reasons": [],
+        "reason": "pass"
+      },
+      "audit_id": null
+    },
+    {
+      "sample_id": "pos-003",
+      "kind": "positive",
+      "source": "OFFLINE_REPLAY_REAL_MESSAGES",
+      "synthetic_replay": true,
+      "session_id": "4c2cab53d2aa40bf8fba37bf10e54b86",
+      "replay_at": "2026-11-25T17:32:38",
+      "rule_type": "new_topic",
+      "event": {
+        "id": "d02d8a7268754601b4a43c7fa8e9be6f",
+        "what": "我昨天看完了那部剧",
+        "when_time": 1795598558004,
+        "tag": "影视",
+        "unfinished": 0
+      },
+      "candidate": {
+        "kind": "episode_memory",
+        "what": "我昨天看完了那部剧",
+        "when": "今天",
+        "source": "episodes",
+        "source_id": "d02d8a7268754601b4a43c7fa8e9be6f",
+        "confidence": 0.68,
+        "specific": true
+      },
+      "rendered_text": "想起你之前说「我昨天看完了那部剧」，后来怎么样了？",
+      "guard": {
+        "ok": true,
+        "blocked": false,
+        "reasons": []
+      },
+      "gate": {
+        "allow": true,
+        "score": 73.5,
+        "reasons": [],
+        "reason": "pass"
+      },
+      "audit_id": null
+    },
+    {
+      "sample_id": "pos-004",
+      "kind": "positive",
+      "source": "OFFLINE_REPLAY_REAL_MESSAGES",
+      "synthetic_replay": true,
+      "session_id": "ccbcff00d86c4702924489ba00f5a986",
+      "replay_at": "2026-11-25T18:43:30",
+      "rule_type": "new_topic",
+      "event": {
+        "id": "de4ba5c599554f3cbfa2801794ecbc79",
+        "what": "我爸身体不太好",
+        "when_time": 1795602810534,
+        "tag": "家庭",
+        "unfinished": 0
+      },
+      "candidate": {
+        "kind": "episode_memory",
+        "what": "我爸身体不太好",
+        "when": "今天",
+        "source": "episodes",
+        "source_id": "de4ba5c599554f3cbfa2801794ecbc79",
+        "confidence": 0.68,
+        "specific": true
+      },
+      "rendered_text": "想起你之前说「我爸身体不太好」，后来怎么样了？",
+      "guard": {
+        "ok": true,
+        "blocked": false,
+        "reasons": []
+      },
+      "gate": {
+        "allow": true,
+        "score": 73.5,
+        "reasons": [],
+        "reason": "pass"
+      },
+      "audit_id": null
+    },
+    {
+      "sample_id": "pos-005",
+      "kind": "positive",
+      "source": "OFFLINE_REPLAY_REAL_MESSAGES",
+      "synthetic_replay": true,
+      "session_id": "00646e351fca4eba81ecb2a3825df0da",
+      "replay_at": "2026-11-25T23:11:40",
+      "rule_type": "new_topic",
+      "event": {
+        "id": "e2244316131b405eaf92487cd89b73c8",
+        "what": "我结婚了也想要小孩",
+        "when_time": 1795618900504,
+        "tag": "家庭",
+        "unfinished": 0
+      },
+      "candidate": {
+        "kind": "episode_memory",
+        "what": "我结婚了也想要小孩",
+        "when": "今天",
+        "source": "episodes",
+        "source_id": "e2244316131b405eaf92487cd89b73c8",
+        "confidence": 0.7,
+        "specific": true
+      },
+      "rendered_text": "你之前说「我结婚了也想要小孩」，我替你记着呢。",
+      "guard": {
+        "ok": true,
+        "blocked": false,
+        "reasons": []
+      },
+      "gate": {
+        "allow": false,
+        "score": 73.5,
+        "reasons": [
+          "场域拦截:sleep",
+          "用户叫停/收尾"
+        ],
+        "reason": "场域拦截:sleep"
+      },
+      "audit_id": null
+    },
+    {
+      "sample_id": "pos-006",
+      "kind": "positive",
+      "source": "OFFLINE_REPLAY_REAL_MESSAGES",
+      "synthetic_replay": true,
+      "session_id": "00646e351fca4eba81ecb2a3825df0da",
+      "replay_at": "2026-11-25T23:13:15",
+      "rule_type": "new_topic",
+      "event": {
+        "id": "a6bb5c2d44314b6abde4b4fb8a0394c8",
+        "what": "对了昨天同事请喝咖啡我没喝",
+        "when_time": 1795618995237,
+        "tag": "工作",
+        "unfinished": 0
+      },
+      "candidate": {
+        "kind": "episode_memory",
+        "what": "对了昨天同事请喝咖啡我没喝",
+        "when": "今天",
+        "source": "episodes",
+        "source_id": "a6bb5c2d44314b6abde4b4fb8a0394c8",
+        "confidence": 0.68,
+        "specific": true
+      },
+      "rendered_text": "想起你之前说「对了昨天同事请喝咖啡我没喝」，后来怎么样了？",
+      "guard": {
+        "ok": true,
+        "blocked": false,
+        "reasons": []
+      },
+      "gate": {
+        "allow": false,
+        "score": 73.5,
+        "reasons": [
+          "场域拦截:sleep",
+          "用户叫停/收尾"
+        ],
+        "reason": "场域拦截:sleep"
+      },
+      "audit_id": null
+    },
+    {
+      "sample_id": "syn-001",
+      "kind": "synthetic_positive",
+      "source": "SYNTHETIC_NORMAL_CONVERSATION",
+      "synthetic_replay": true,
+      "session_id": "offline-syn-01",
+      "replay_at": "2026-12-19T13:38:16",
+      "rule_type": "new_topic",
+      "event": {
+        "id": "offline-syn-01-ep",
+        "what": "我下周三要去医院复查牙齿",
+        "when_time": 1797658096320,
+        "tag": "身体",
+        "unfinished": 0
+      },
+      "candidate": {
+        "kind": "episode_memory",
+        "what": "我下周三要去医院复查牙齿",
+        "when": "今天",
+        "source": "episodes",
+        "source_id": "offline-syn-01-ep",
+        "confidence": 0.69,
+        "specific": true
+      },
+      "rendered_text": "你之前说「我下周三要去医院复查牙齿」，我替你记着呢。",
+      "guard": {
+        "ok": true,
+        "blocked": false,
+        "reasons": []
+      },
+      "gate": {
+        "allow": true,
+        "score": 73.5,
+        "reasons": [],
+        "reason": "pass"
+      },
+      "audit_id": null
+    },
+    {
+      "sample_id": "syn-002",
+      "kind": "synthetic_positive",
+      "source": "SYNTHETIC_NORMAL_CONVERSATION",
+      "synthetic_replay": true,
+      "session_id": "offline-syn-02",
+      "replay_at": "2026-12-19T13:38:15",
+      "rule_type": "new_topic",
+      "event": {
+        "id": "offline-syn-02-ep",
+        "what": "我周六约了朋友去爬大蜀山",
+        "when_time": 1797658095320,
+        "tag": "出行",
+        "unfinished": 1
+      },
+      "candidate": {
+        "kind": "episode_memory",
+        "what": "我周六约了朋友去爬大蜀山",
+        "when": "今天",
+        "source": "episodes",
+        "source_id": "offline-syn-02-ep",
+        "confidence": 0.69,
+        "specific": true
+      },
+      "rendered_text": "你之前说「我周六约了朋友去爬大蜀山」，我替你记着呢。",
+      "guard": {
+        "ok": true,
+        "blocked": false,
+        "reasons": []
+      },
+      "gate": {
+        "allow": true,
+        "score": 73.5,
+        "reasons": [],
+        "reason": "pass"
+      },
+      "audit_id": null
+    },
+    {
+      "sample_id": "syn-003",
+      "kind": "synthetic_positive",
+      "source": "SYNTHETIC_NORMAL_CONVERSATION",
+      "synthetic_replay": true,
+      "session_id": "offline-syn-03",
+      "replay_at": "2026-12-19T13:38:14",
+      "rule_type": "new_topic",
+      "event": {
+        "id": "offline-syn-03-ep",
+        "what": "我下个月准备换一份工作",
+        "when_time": 1797658094320,
+        "tag": "工作",
+        "unfinished": 1
+      },
+      "candidate": {
+        "kind": "episode_memory",
+        "what": "我下个月准备换一份工作",
+        "when": "今天",
+        "source": "episodes",
+        "source_id": "offline-syn-03-ep",
+        "confidence": 0.69,
+        "specific": true
+      },
+      "rendered_text": "你之前说「我下个月准备换一份工作」，我替你记着呢。",
+      "guard": {
+        "ok": true,
+        "blocked": false,
+        "reasons": []
+      },
+      "gate": {
+        "allow": true,
+        "score": 73.5,
+        "reasons": [],
+        "reason": "pass"
+      },
+      "audit_id": null
+    },
+    {
+      "sample_id": "syn-004",
+      "kind": "synthetic_positive",
+      "source": "SYNTHETIC_NORMAL_CONVERSATION",
+      "synthetic_replay": true,
+      "session_id": "offline-syn-04",
+      "replay_at": "2026-12-19T13:38:13",
+      "rule_type": "new_topic",
+      "event": {
+        "id": "offline-syn-04-ep",
+        "what": "我最近在准备教师资格证考试",
+        "when_time": 1797658093320,
+        "tag": "学习",
+        "unfinished": 1
+      },
+      "candidate": {
+        "kind": "episode_memory",
+        "what": "我最近在准备教师资格证考试",
+        "when": "今天",
+        "source": "episodes",
+        "source_id": "offline-syn-04-ep",
+        "confidence": 0.69,
+        "specific": true
+      },
+      "rendered_text": "你之前说「我最近在准备教师资格证考试」，我替你记着呢。",
+      "guard": {
+        "ok": true,
+        "blocked": false,
+        "reasons": []
+      },
+      "gate": {
+        "allow": true,
+        "score": 73.5,
+        "reasons": [],
+        "reason": "pass"
+      },
+      "audit_id": null
+    },
+    {
+      "sample_id": "syn-005",
+      "kind": "synthetic_positive",
+      "source": "SYNTHETIC_NORMAL_CONVERSATION",
+      "synthetic_replay": true,
+      "session_id": "offline-syn-05",
+      "replay_at": "2026-12-19T13:38:12",
+      "rule_type": "new_topic",
+      "event": {
+        "id": "offline-syn-05-ep",
+        "what": "我昨天刚把新家的窗帘装好",
+        "when_time": 1797658092320,
+        "tag": "住处",
+        "unfinished": 0
+      },
+      "candidate": {
+        "kind": "episode_memory",
+        "what": "我昨天刚把新家的窗帘装好",
+        "when": "今天",
+        "source": "episodes",
+        "source_id": "offline-syn-05-ep",
+        "confidence": 0.69,
+        "specific": true
+      },
+      "rendered_text": "想起你之前说「我昨天刚把新家的窗帘装好」，后来怎么样了？",
+      "guard": {
+        "ok": true,
+        "blocked": false,
+        "reasons": []
+      },
+      "gate": {
+        "allow": true,
+        "score": 73.5,
+        "reasons": [],
+        "reason": "pass"
+      },
+      "audit_id": null
+    },
+    {
+      "sample_id": "syn-006",
+      "kind": "synthetic_positive",
+      "source": "SYNTHETIC_NORMAL_CONVERSATION",
+      "synthetic_replay": true,
+      "session_id": "offline-syn-06",
+      "replay_at": "2026-12-19T13:38:11",
+      "rule_type": "new_topic",
+      "event": {
+        "id": "offline-syn-06-ep",
+        "what": "我打算这周末去把驾照考了",
+        "when_time": 1797658091320,
+        "tag": "学习",
+        "unfinished": 1
+      },
+      "candidate": {
+        "kind": "episode_memory",
+        "what": "我打算这周末去把驾照考了",
+        "when": "今天",
+        "source": "episodes",
+        "source_id": "offline-syn-06-ep",
+        "confidence": 0.69,
+        "specific": true
+      },
+      "rendered_text": "你之前说「我打算这周末去把驾照考了」，我替你记着呢。",
+      "guard": {
+        "ok": true,
+        "blocked": false,
+        "reasons": []
+      },
+      "gate": {
+        "allow": true,
+        "score": 73.5,
+        "reasons": [],
+        "reason": "pass"
+      },
+      "audit_id": null
+    },
+    {
+      "sample_id": "syn-007",
+      "kind": "synthetic_positive",
+      "source": "SYNTHETIC_NORMAL_CONVERSATION",
+      "synthetic_replay": true,
+      "session_id": "offline-syn-07",
+      "replay_at": "2026-12-19T13:38:10",
+      "rule_type": "new_topic",
+      "event": {
+        "id": "offline-syn-07-ep",
+        "what": "我家小猫这两天有点打喷嚏",
+        "when_time": 1797658090320,
+        "tag": "宠物",
+        "unfinished": 0
+      },
+      "candidate": {
+        "kind": "episode_memory",
+        "what": "我家小猫这两天有点打喷嚏",
+        "when": "今天",
+        "source": "episodes",
+        "source_id": "offline-syn-07-ep",
+        "confidence": 0.69,
+        "specific": true
+      },
+      "rendered_text": "想起你之前说「我家小猫这两天有点打喷嚏」，后来怎么样了？",
+      "guard": {
+        "ok": true,
+        "blocked": false,
+        "reasons": []
+      },
+      "gate": {
+        "allow": true,
+        "score": 73.5,
+        "reasons": [],
+        "reason": "pass"
+      },
+      "audit_id": null
+    },
+    {
+      "sample_id": "syn-008",
+      "kind": "synthetic_positive",
+      "source": "SYNTHETIC_NORMAL_CONVERSATION",
+      "synthetic_replay": true,
+      "session_id": "offline-syn-08",
+      "replay_at": "2026-12-19T13:38:09",
+      "rule_type": "new_topic",
+      "event": {
+        "id": "offline-syn-08-ep",
+        "what": "我周五要交一份很重要的项目报告",
+        "when_time": 1797658089320,
+        "tag": "工作",
+        "unfinished": 0
+      },
+      "candidate": {
+        "kind": "episode_memory",
+        "what": "我周五要交一份很重要的项目报告",
+        "when": "今天",
+        "source": "episodes",
+        "source_id": "offline-syn-08-ep",
+        "confidence": 0.69,
+        "specific": true
+      },
+      "rendered_text": "你之前说「我周五要交一份很重要的项目报告」，我替你记着呢。",
+      "guard": {
+        "ok": true,
+        "blocked": false,
+        "reasons": []
+      },
+      "gate": {
+        "allow": true,
+        "score": 73.5,
+        "reasons": [],
+        "reason": "pass"
+      },
+      "audit_id": null
+    },
+    {
+      "sample_id": "syn-009",
+      "kind": "synthetic_positive",
+      "source": "SYNTHETIC_NORMAL_CONVERSATION",
+      "synthetic_replay": true,
+      "session_id": "offline-syn-09",
+      "replay_at": "2026-12-19T13:38:08",
+      "rule_type": "new_topic",
+      "event": {
+        "id": "offline-syn-09-ep",
+        "what": "我准备攒钱明年买一台新电脑",
+        "when_time": 1797658088320,
+        "tag": "购物",
+        "unfinished": 1
+      },
+      "candidate": {
+        "kind": "episode_memory",
+        "what": "我准备攒钱明年买一台新电脑",
+        "when": "今天",
+        "source": "episodes",
+        "source_id": "offline-syn-09-ep",
+        "confidence": 0.69,
+        "specific": true
+      },
+      "rendered_text": "你之前说「我准备攒钱明年买一台新电脑」，我替你记着呢。",
+      "guard": {
+        "ok": true,
+        "blocked": false,
+        "reasons": []
+      },
+      "gate": {
+        "allow": true,
+        "score": 73.5,
+        "reasons": [],
+        "reason": "pass"
+      },
+      "audit_id": null
+    },
+    {
+      "sample_id": "syn-010",
+      "kind": "synthetic_positive",
+      "source": "SYNTHETIC_NORMAL_CONVERSATION",
+      "synthetic_replay": true,
+      "session_id": "offline-syn-10",
+      "replay_at": "2026-12-19T13:38:07",
+      "rule_type": "new_topic",
+      "event": {
+        "id": "offline-syn-10-ep",
+        "what": "我上周去看了那部新上映的电影",
+        "when_time": 1797658087320,
+        "tag": "影视",
+        "unfinished": 0
+      },
+      "candidate": {
+        "kind": "episode_memory",
+        "what": "我上周去看了那部新上映的电影",
+        "when": "今天",
+        "source": "episodes",
+        "source_id": "offline-syn-10-ep",
+        "confidence": 0.69,
+        "specific": true
+      },
+      "rendered_text": "想起你之前说「我上周去看了那部新上映的电影」，后来怎么样了？",
+      "guard": {
+        "ok": true,
+        "blocked": false,
+        "reasons": []
+      },
+      "gate": {
+        "allow": true,
+        "score": 73.5,
+        "reasons": [],
+        "reason": "pass"
+      },
+      "audit_id": null
+    },
+    {
+      "sample_id": "syn-011",
+      "kind": "synthetic_positive",
+      "source": "SYNTHETIC_NORMAL_CONVERSATION",
+      "synthetic_replay": true,
+      "session_id": "offline-syn-11",
+      "replay_at": "2026-12-19T13:38:06",
+      "rule_type": "new_topic",
+      "event": {
+        "id": "offline-syn-11-ep",
+        "what": "我妈让我过年回家相亲",
+        "when_time": 1797658086320,
+        "tag": "家庭",
+        "unfinished": 1
+      },
+      "candidate": {
+        "kind": "episode_memory",
+        "what": "我妈让我过年回家相亲",
+        "when": "今天",
+        "source": "episodes",
+        "source_id": "offline-syn-11-ep",
+        "confidence": 0.69,
+        "specific": true
+      },
+      "rendered_text": "想起你之前说「我妈让我过年回家相亲」，后来怎么样了？",
+      "guard": {
+        "ok": true,
+        "blocked": false,
+        "reasons": []
+      },
+      "gate": {
+        "allow": true,
+        "score": 73.5,
+        "reasons": [],
+        "reason": "pass"
+      },
+      "audit_id": null
+    },
+    {
+      "sample_id": "syn-012",
+      "kind": "synthetic_positive",
+      "source": "SYNTHETIC_NORMAL_CONVERSATION",
+      "synthetic_replay": true,
+      "session_id": "offline-syn-12",
+      "replay_at": "2026-12-19T13:38:05",
+      "rule_type": "new_topic",
+      "event": {
+        "id": "offline-syn-12-ep",
+        "what": "我明天早上要去体检",
+        "when_time": 1797658085320,
+        "tag": "身体",
+        "unfinished": 0
+      },
+      "candidate": {
+        "kind": "episode_memory",
+        "what": "我明天早上要去体检",
+        "when": "今天",
+        "source": "episodes",
+        "source_id": "offline-syn-12-ep",
+        "confidence": 0.69,
+        "specific": true
+      },
+      "rendered_text": "你之前说「我明天早上要去体检」，我替你记着呢。",
+      "guard": {
+        "ok": true,
+        "blocked": false,
+        "reasons": []
+      },
+      "gate": {
+        "allow": true,
+        "score": 73.5,
+        "reasons": [],
+        "reason": "pass"
+      },
+      "audit_id": null
+    },
+    {
+      "sample_id": "syn-013",
+      "kind": "synthetic_positive",
+      "source": "SYNTHETIC_NORMAL_CONVERSATION",
+      "synthetic_replay": true,
+      "session_id": "offline-syn-13",
+      "replay_at": "2026-12-19T13:38:04",
+      "rule_type": "new_topic",
+      "event": {
+        "id": "offline-syn-13-ep",
+        "what": "我刚报了一个周末的游泳班",
+        "when_time": 1797658084320,
+        "tag": "学习",
+        "unfinished": 1
+      },
+      "candidate": {
+        "kind": "episode_memory",
+        "what": "我刚报了一个周末的游泳班",
+        "when": "今天",
+        "source": "episodes",
+        "source_id": "offline-syn-13-ep",
+        "confidence": 0.69,
+        "specific": true
+      },
+      "rendered_text": "你之前说「我刚报了一个周末的游泳班」，我替你记着呢。",
+      "guard": {
+        "ok": true,
+        "blocked": false,
+        "reasons": []
+      },
+      "gate": {
+        "allow": true,
+        "score": 73.5,
+        "reasons": [],
+        "reason": "pass"
+      },
+      "audit_id": null
+    },
+    {
+      "sample_id": "syn-014",
+      "kind": "synthetic_positive",
+      "source": "SYNTHETIC_NORMAL_CONVERSATION",
+      "synthetic_replay": true,
+      "session_id": "offline-syn-14",
+      "replay_at": "2026-12-19T13:38:03",
+      "rule_type": "new_topic",
+      "event": {
+        "id": "offline-syn-14-ep",
+        "what": "我最近在整理以前的老照片",
+        "when_time": 1797658083320,
+        "tag": "生活",
+        "unfinished": 0
+      },
+      "candidate": {
+        "kind": "episode_memory",
+        "what": "我最近在整理以前的老照片",
+        "when": "今天",
+        "source": "episodes",
+        "source_id": "offline-syn-14-ep",
+        "confidence": 0.69,
+        "specific": true
+      },
+      "rendered_text": "想起你之前说「我最近在整理以前的老照片」，后来怎么样了？",
+      "guard": {
+        "ok": true,
+        "blocked": false,
+        "reasons": []
+      },
+      "gate": {
+        "allow": true,
+        "score": 73.5,
+        "reasons": [],
+        "reason": "pass"
+      },
+      "audit_id": null
+    },
+    {
+      "sample_id": "syn-015",
+      "kind": "synthetic_positive",
+      "source": "SYNTHETIC_NORMAL_CONVERSATION",
+      "synthetic_replay": true,
+      "session_id": "offline-syn-15",
+      "replay_at": "2026-12-19T13:38:02",
+      "rule_type": "new_topic",
+      "event": {
+        "id": "offline-syn-15-ep",
+        "what": "我下周要搬到一个离公司更近的地方",
+        "when_time": 1797658082320,
+        "tag": "住处",
+        "unfinished": 1
+      },
+      "candidate": {
+        "kind": "episode_memory",
+        "what": "我下周要搬到一个离公司更近的地方",
+        "when": "今天",
+        "source": "episodes",
+        "source_id": "offline-syn-15-ep",
+        "confidence": 0.69,
+        "specific": true
+      },
+      "rendered_text": "你之前说「我下周要搬到一个离公司更近的地方」，我替你记着呢。",
+      "guard": {
+        "ok": true,
+        "blocked": false,
+        "reasons": []
+      },
+      "gate": {
+        "allow": true,
+        "score": 73.5,
+        "reasons": [],
+        "reason": "pass"
+      },
+      "audit_id": null
+    },
+    {
+      "sample_id": "syn-016",
+      "kind": "synthetic_positive",
+      "source": "SYNTHETIC_NORMAL_CONVERSATION",
+      "synthetic_replay": true,
+      "session_id": "offline-syn-16",
+      "replay_at": "2026-12-19T13:38:01",
+      "rule_type": "new_topic",
+      "event": {
+        "id": "offline-syn-16-ep",
+        "what": "我昨天晚上开始学做番茄炒蛋",
+        "when_time": 1797658081320,
+        "tag": "生活",
+        "unfinished": 0
+      },
+      "candidate": {
+        "kind": "episode_memory",
+        "what": "我昨天晚上开始学做番茄炒蛋",
+        "when": "今天",
+        "source": "episodes",
+        "source_id": "offline-syn-16-ep",
+        "confidence": 0.69,
+        "specific": true
+      },
+      "rendered_text": "想起你之前说「我昨天晚上开始学做番茄炒蛋」，后来怎么样了？",
+      "guard": {
+        "ok": true,
+        "blocked": false,
+        "reasons": []
+      },
+      "gate": {
+        "allow": true,
+        "score": 73.5,
+        "reasons": [],
+        "reason": "pass"
+      },
+      "audit_id": null
+    },
+    {
+      "sample_id": "syn-017",
+      "kind": "synthetic_positive",
+      "source": "SYNTHETIC_NORMAL_CONVERSATION",
+      "synthetic_replay": true,
+      "session_id": "offline-syn-17",
+      "replay_at": "2026-12-19T13:38:00",
+      "rule_type": "new_topic",
+      "event": {
+        "id": "offline-syn-17-ep",
+        "what": "我准备给爸爸买一件生日礼物",
+        "when_time": 1797658080320,
+        "tag": "家庭",
+        "unfinished": 1
+      },
+      "candidate": {
+        "kind": "episode_memory",
+        "what": "我准备给爸爸买一件生日礼物",
+        "when": "今天",
+        "source": "episodes",
+        "source_id": "offline-syn-17-ep",
+        "confidence": 0.69,
+        "specific": true
+      },
+      "rendered_text": "你之前说「我准备给爸爸买一件生日礼物」，我替你记着呢。",
+      "guard": {
+        "ok": true,
+        "blocked": false,
+        "reasons": []
+      },
+      "gate": {
+        "allow": true,
+        "score": 73.5,
+        "reasons": [],
+        "reason": "pass"
+      },
+      "audit_id": null
+    },
+    {
+      "sample_id": "syn-018",
+      "kind": "synthetic_positive",
+      "source": "SYNTHETIC_NORMAL_CONVERSATION",
+      "synthetic_replay": true,
+      "session_id": "offline-syn-18",
+      "replay_at": "2026-12-19T13:37:59",
+      "rule_type": "new_topic",
+      "event": {
+        "id": "offline-syn-18-ep",
+        "what": "我下个月要去办护照",
+        "when_time": 1797658079320,
+        "tag": "出行",
+        "unfinished": 1
+      },
+      "candidate": {
+        "kind": "episode_memory",
+        "what": "我下个月要去办护照",
+        "when": "今天",
+        "source": "episodes",
+        "source_id": "offline-syn-18-ep",
+        "confidence": 0.69,
+        "specific": true
+      },
+      "rendered_text": "你之前说「我下个月要去办护照」，我替你记着呢。",
+      "guard": {
+        "ok": true,
+        "blocked": false,
+        "reasons": []
+      },
+      "gate": {
+        "allow": true,
+        "score": 73.5,
+        "reasons": [],
+        "reason": "pass"
+      },
+      "audit_id": null
+    },
+    {
+      "sample_id": "syn-019",
+      "kind": "synthetic_positive",
+      "source": "SYNTHETIC_NORMAL_CONVERSATION",
+      "synthetic_replay": true,
+      "session_id": "offline-syn-19",
+      "replay_at": "2026-12-19T13:37:58",
+      "rule_type": "new_topic",
+      "event": {
+        "id": "offline-syn-19-ep",
+        "what": "我昨天把拖了很久的论文改完了",
+        "when_time": 1797658078320,
+        "tag": "学习",
+        "unfinished": 0
+      },
+      "candidate": {
+        "kind": "episode_memory",
+        "what": "我昨天把拖了很久的论文改完了",
+        "when": "今天",
+        "source": "episodes",
+        "source_id": "offline-syn-19-ep",
+        "confidence": 0.69,
+        "specific": true
+      },
+      "rendered_text": "想起你之前说「我昨天把拖了很久的论文改完了」，后来怎么样了？",
+      "guard": {
+        "ok": true,
+        "blocked": false,
+        "reasons": []
+      },
+      "gate": {
+        "allow": true,
+        "score": 73.5,
+        "reasons": [],
+        "reason": "pass"
+      },
+      "audit_id": null
+    },
+    {
+      "sample_id": "syn-020",
+      "kind": "synthetic_positive",
+      "source": "SYNTHETIC_NORMAL_CONVERSATION",
+      "synthetic_replay": true,
+      "session_id": "offline-syn-20",
+      "replay_at": "2026-12-19T13:37:57",
+      "rule_type": "new_topic",
+      "event": {
+        "id": "offline-syn-20-ep",
+        "what": "我打算周末去逛一个手作市集",
+        "when_time": 1797658077320,
+        "tag": "生活",
+        "unfinished": 1
+      },
+      "candidate": {
+        "kind": "episode_memory",
+        "what": "我打算周末去逛一个手作市集",
+        "when": "今天",
+        "source": "episodes",
+        "source_id": "offline-syn-20-ep",
+        "confidence": 0.69,
+        "specific": true
+      },
+      "rendered_text": "你之前说「我打算周末去逛一个手作市集」，我替你记着呢。",
+      "guard": {
+        "ok": true,
+        "blocked": false,
+        "reasons": []
+      },
+      "gate": {
+        "allow": true,
+        "score": 73.5,
+        "reasons": [],
+        "reason": "pass"
+      },
+      "audit_id": null
+    },
+    {
+      "sample_id": "syn-021",
+      "kind": "synthetic_positive",
+      "source": "SYNTHETIC_NORMAL_CONVERSATION",
+      "synthetic_replay": true,
+      "session_id": "offline-syn-21",
+      "replay_at": "2026-12-19T13:37:56",
+      "rule_type": "new_topic",
+      "event": {
+        "id": "offline-syn-21-ep",
+        "what": "我同事下周要离职了",
+        "when_time": 1797658076320,
+        "tag": "工作",
+        "unfinished": 0
+      },
+      "candidate": {
+        "kind": "episode_memory",
+        "what": "我同事下周要离职了",
+        "when": "今天",
+        "source": "episodes",
+        "source_id": "offline-syn-21-ep",
+        "confidence": 0.69,
+        "specific": true
+      },
+      "rendered_text": "你之前说「我同事下周要离职了」，我替你记着呢。",
+      "guard": {
+        "ok": true,
+        "blocked": false,
+        "reasons": []
+      },
+      "gate": {
+        "allow": true,
+        "score": 73.5,
+        "reasons": [],
+        "reason": "pass"
+      },
+      "audit_id": null
+    },
+    {
+      "sample_id": "syn-022",
+      "kind": "synthetic_positive",
+      "source": "SYNTHETIC_NORMAL_CONVERSATION",
+      "synthetic_replay": true,
+      "session_id": "offline-syn-22",
+      "replay_at": "2026-12-19T13:37:55",
+      "rule_type": "new_topic",
+      "event": {
+        "id": "offline-syn-22-ep",
+        "what": "我最近在练晚上十一点前睡觉",
+        "when_time": 1797658075320,
+        "tag": "身体",
+        "unfinished": 1
+      },
+      "candidate": {
+        "kind": "episode_memory",
+        "what": "我最近在练晚上十一点前睡觉",
+        "when": "今天",
+        "source": "episodes",
+        "source_id": "offline-syn-22-ep",
+        "confidence": 0.69,
+        "specific": true
+      },
+      "rendered_text": "想起你之前说「我最近在练晚上十一点前睡觉」，后来怎么样了？",
+      "guard": {
+        "ok": true,
+        "blocked": false,
+        "reasons": []
+      },
+      "gate": {
+        "allow": true,
+        "score": 73.5,
+        "reasons": [],
+        "reason": "pass"
+      },
+      "audit_id": null
+    },
+    {
+      "sample_id": "syn-023",
+      "kind": "synthetic_positive",
+      "source": "SYNTHETIC_NORMAL_CONVERSATION",
+      "synthetic_replay": true,
+      "session_id": "offline-syn-23",
+      "replay_at": "2026-12-19T13:37:54",
+      "rule_type": "new_topic",
+      "event": {
+        "id": "offline-syn-23-ep",
+        "what": "我准备把阳台改成一个小书桌角",
+        "when_time": 1797658074320,
+        "tag": "住处",
+        "unfinished": 1
+      },
+      "candidate": {
+        "kind": "episode_memory",
+        "what": "我准备把阳台改成一个小书桌角",
+        "when": "今天",
+        "source": "episodes",
+        "source_id": "offline-syn-23-ep",
+        "confidence": 0.69,
+        "specific": true
+      },
+      "rendered_text": "你之前说「我准备把阳台改成一个小书桌角」，我替你记着呢。",
+      "guard": {
+        "ok": true,
+        "blocked": false,
+        "reasons": []
+      },
+      "gate": {
+        "allow": true,
+        "score": 73.5,
+        "reasons": [],
+        "reason": "pass"
+      },
+      "audit_id": null
+    },
+    {
+      "sample_id": "syn-024",
+      "kind": "synthetic_positive",
+      "source": "SYNTHETIC_NORMAL_CONVERSATION",
+      "synthetic_replay": true,
+      "session_id": "offline-syn-24",
+      "replay_at": "2026-12-19T13:37:53",
+      "rule_type": "new_topic",
+      "event": {
+        "id": "offline-syn-24-ep",
+        "what": "我上周把用了很久的旧手机修好了",
+        "when_time": 1797658073320,
+        "tag": "生活",
+        "unfinished": 0
+      },
+      "candidate": {
+        "kind": "episode_memory",
+        "what": "我上周把用了很久的旧手机修好了",
+        "when": "今天",
+        "source": "episodes",
+        "source_id": "offline-syn-24-ep",
+        "confidence": 0.69,
+        "specific": true
+      },
+      "rendered_text": "想起你之前说「我上周把用了很久的旧手机修好了」，后来怎么样了？",
+      "guard": {
+        "ok": true,
+        "blocked": false,
+        "reasons": []
+      },
+      "gate": {
+        "allow": true,
+        "score": 73.5,
+        "reasons": [],
+        "reason": "pass"
+      },
+      "audit_id": null
+    },
+    {
+      "sample_id": "syn-025",
+      "kind": "synthetic_positive",
+      "source": "SYNTHETIC_NORMAL_CONVERSATION",
+      "synthetic_replay": true,
+      "session_id": "offline-syn-25",
+      "replay_at": "2026-12-19T13:37:52",
+      "rule_type": "new_topic",
+      "event": {
+        "id": "offline-syn-25-ep",
+        "what": "我明天要去看一套出租房",
+        "when_time": 1797658072320,
+        "tag": "住处",
+        "unfinished": 0
+      },
+      "candidate": {
+        "kind": "episode_memory",
+        "what": "我明天要去看一套出租房",
+        "when": "今天",
+        "source": "episodes",
+        "source_id": "offline-syn-25-ep",
+        "confidence": 0.69,
+        "specific": true
+      },
+      "rendered_text": "你之前说「我明天要去看一套出租房」，我替你记着呢。",
+      "guard": {
+        "ok": true,
+        "blocked": false,
+        "reasons": []
+      },
+      "gate": {
+        "allow": true,
+        "score": 73.5,
+        "reasons": [],
+        "reason": "pass"
+      },
+      "audit_id": null
+    },
+    {
+      "sample_id": "syn-026",
+      "kind": "synthetic_positive",
+      "source": "SYNTHETIC_NORMAL_CONVERSATION",
+      "synthetic_replay": true,
+      "session_id": "offline-syn-26",
+      "replay_at": "2026-12-19T13:37:51",
+      "rule_type": "new_topic",
+      "event": {
+        "id": "offline-syn-26-ep",
+        "what": "我报名了下个月的跑步活动",
+        "when_time": 1797658071320,
+        "tag": "身体",
+        "unfinished": 1
+      },
+      "candidate": {
+        "kind": "episode_memory",
+        "what": "我报名了下个月的跑步活动",
+        "when": "今天",
+        "source": "episodes",
+        "source_id": "offline-syn-26-ep",
+        "confidence": 0.69,
+        "specific": true
+      },
+      "rendered_text": "你之前说「我报名了下个月的跑步活动」，我替你记着呢。",
+      "guard": {
+        "ok": true,
+        "blocked": false,
+        "reasons": []
+      },
+      "gate": {
+        "allow": true,
+        "score": 73.5,
+        "reasons": [],
+        "reason": "pass"
+      },
+      "audit_id": null
+    },
+    {
+      "sample_id": "syn-027",
+      "kind": "synthetic_positive",
+      "source": "SYNTHETIC_NORMAL_CONVERSATION",
+      "synthetic_replay": true,
+      "session_id": "offline-syn-27",
+      "replay_at": "2026-12-19T13:37:50",
+      "rule_type": "new_topic",
+      "event": {
+        "id": "offline-syn-27-ep",
+        "what": "我最近在追一部讲医生的纪录片",
+        "when_time": 1797658070320,
+        "tag": "影视",
+        "unfinished": 0
+      },
+      "candidate": {
+        "kind": "episode_memory",
+        "what": "我最近在追一部讲医生的纪录片",
+        "when": "今天",
+        "source": "episodes",
+        "source_id": "offline-syn-27-ep",
+        "confidence": 0.69,
+        "specific": true
+      },
+      "rendered_text": "想起你之前说「我最近在追一部讲医生的纪录片」，后来怎么样了？",
+      "guard": {
+        "ok": true,
+        "blocked": false,
+        "reasons": []
+      },
+      "gate": {
+        "allow": true,
+        "score": 73.5,
+        "reasons": [],
+        "reason": "pass"
+      },
+      "audit_id": null
+    },
+    {
+      "sample_id": "syn-028",
+      "kind": "synthetic_positive",
+      "source": "SYNTHETIC_NORMAL_CONVERSATION",
+      "synthetic_replay": true,
+      "session_id": "offline-syn-28",
+      "replay_at": "2026-12-19T13:37:49",
+      "rule_type": "new_topic",
+      "event": {
+        "id": "offline-syn-28-ep",
+        "what": "我想学着自己做一顿年夜饭",
+        "when_time": 1797658069320,
+        "tag": "生活",
+        "unfinished": 1
+      },
+      "candidate": {
+        "kind": "episode_memory",
+        "what": "我想学着自己做一顿年夜饭",
+        "when": "今天",
+        "source": "episodes",
+        "source_id": "offline-syn-28-ep",
+        "confidence": 0.69,
+        "specific": true
+      },
+      "rendered_text": "你之前说「我想学着自己做一顿年夜饭」，我替你记着呢。",
+      "guard": {
+        "ok": true,
+        "blocked": false,
+        "reasons": []
+      },
+      "gate": {
+        "allow": true,
+        "score": 73.5,
+        "reasons": [],
+        "reason": "pass"
+      },
+      "audit_id": null
+    },
+    {
+      "sample_id": "syn-029",
+      "kind": "synthetic_positive",
+      "source": "SYNTHETIC_NORMAL_CONVERSATION",
+      "synthetic_replay": true,
+      "session_id": "offline-syn-29",
+      "replay_at": "2026-12-19T13:37:48",
+      "rule_type": "new_topic",
+      "event": {
+        "id": "offline-syn-29-ep",
+        "what": "我昨天整理完了下季度的计划",
+        "when_time": 1797658068320,
+        "tag": "工作",
+        "unfinished": 0
+      },
+      "candidate": {
+        "kind": "episode_memory",
+        "what": "我昨天整理完了下季度的计划",
+        "when": "今天",
+        "source": "episodes",
+        "source_id": "offline-syn-29-ep",
+        "confidence": 0.69,
+        "specific": true
+      },
+      "rendered_text": "你之前说「我昨天整理完了下季度的计划」，我替你记着呢。",
+      "guard": {
+        "ok": true,
+        "blocked": false,
+        "reasons": []
+      },
+      "gate": {
+        "allow": true,
+        "score": 73.5,
+        "reasons": [],
+        "reason": "pass"
+      },
+      "audit_id": null
+    },
+    {
+      "sample_id": "syn-030",
+      "kind": "synthetic_positive",
+      "source": "SYNTHETIC_NORMAL_CONVERSATION",
+      "synthetic_replay": true,
+      "session_id": "offline-syn-30",
+      "replay_at": "2026-12-19T13:37:47",
+      "rule_type": "new_topic",
+      "event": {
+        "id": "offline-syn-30-ep",
+        "what": "我下周要陪我妈去医院拿检查结果",
+        "when_time": 1797658067320,
+        "tag": "家庭",
+        "unfinished": 0
+      },
+      "candidate": {
+        "kind": "episode_memory",
+        "what": "我下周要陪我妈去医院拿检查结果",
+        "when": "今天",
+        "source": "episodes",
+        "source_id": "offline-syn-30-ep",
+        "confidence": 0.69,
+        "specific": true
+      },
+      "rendered_text": "你之前说「我下周要陪我妈去医院拿检查结果」，我替你记着呢。",
+      "guard": {
+        "ok": true,
+        "blocked": false,
+        "reasons": []
+      },
+      "gate": {
+        "allow": true,
+        "score": 73.5,
+        "reasons": [],
+        "reason": "pass"
+      },
+      "audit_id": null
+    },
+    {
+      "sample_id": "neg-001",
+      "kind": "negative",
+      "source": "OFFLINE_REPLAY_REAL_MESSAGES",
+      "synthetic_replay": true,
+      "session_id": "833c3fb6299244859015e4c3042b0442",
+      "replay_at": "2026-12-11T22:38:43",
+      "rule_type": "new_topic",
+      "event": {
+        "id": "2981110abe6e4090b5074627348715a7",
+        "what": "我觉得你需要一下",
+        "when_time": 1796999323830
+      },
+      "candidate": {
+        "kind": "none",
+        "what": "",
+        "when": "",
+        "source": "no_concrete_reason",
+        "source_id": "",
+        "confidence": 0.0,
+        "specific": false
+      },
+      "rendered_text": "",
+      "guard": {
+        "ok": false,
+        "blocked": false,
+        "reasons": []
+      },
+      "gate": {
+        "allow": false,
+        "score": 0,
+        "reasons": [
+          "缺具体由头"
+        ],
+        "reason": "缺具体由头"
+      },
+      "audit_id": null
+    },
+    {
+      "sample_id": "neg-002",
+      "kind": "negative",
+      "source": "OFFLINE_REPLAY_REAL_MESSAGES",
+      "synthetic_replay": true,
+      "session_id": "833c3fb6299244859015e4c3042b0442",
+      "replay_at": "2026-12-11T22:38:33",
+      "rule_type": "new_topic",
+      "event": {
+        "id": "b21cd43b5bab465795e8ce86cfa32940",
+        "what": "睡觉",
+        "when_time": 1796999313099
+      },
+      "candidate": {
+        "kind": "none",
+        "what": "",
+        "when": "",
+        "source": "no_concrete_reason",
+        "source_id": "",
+        "confidence": 0.0,
+        "specific": false
+      },
+      "rendered_text": "",
+      "guard": {
+        "ok": false,
+        "blocked": false,
+        "reasons": []
+      },
+      "gate": {
+        "allow": false,
+        "score": 0,
+        "reasons": [
+          "缺具体由头"
+        ],
+        "reason": "缺具体由头"
+      },
+      "audit_id": null
+    },
+    {
+      "sample_id": "neg-003",
+      "kind": "negative",
+      "source": "OFFLINE_REPLAY_REAL_MESSAGES",
+      "synthetic_replay": true,
+      "session_id": "833c3fb6299244859015e4c3042b0442",
+      "replay_at": "2026-12-11T22:38:30",
+      "rule_type": "new_topic",
+      "event": {
+        "id": "8558d085be624dacae7b818d3146b6e3",
+        "what": "我先",
+        "when_time": 1796999310008
+      },
+      "candidate": {
+        "kind": "none",
+        "what": "",
+        "when": "",
+        "source": "no_concrete_reason",
+        "source_id": "",
+        "confidence": 0.0,
+        "specific": false
+      },
+      "rendered_text": "",
+      "guard": {
+        "ok": false,
+        "blocked": false,
+        "reasons": []
+      },
+      "gate": {
+        "allow": false,
+        "score": 0,
+        "reasons": [
+          "缺具体由头"
+        ],
+        "reason": "缺具体由头"
+      },
+      "audit_id": null
+    },
+    {
+      "sample_id": "neg-004",
+      "kind": "negative",
+      "source": "OFFLINE_REPLAY_REAL_MESSAGES",
+      "synthetic_replay": true,
+      "session_id": "833c3fb6299244859015e4c3042b0442",
+      "replay_at": "2026-12-11T22:38:21",
+      "rule_type": "new_topic",
+      "event": {
+        "id": "ed875d208e154e409aa1a274ae071243",
+        "what": "It's me.",
+        "when_time": 1796999301918
+      },
+      "candidate": {
+        "kind": "none",
+        "what": "",
+        "when": "",
+        "source": "no_concrete_reason",
+        "source_id": "",
+        "confidence": 0.0,
+        "specific": false
+      },
+      "rendered_text": "",
+      "guard": {
+        "ok": false,
+        "blocked": false,
+        "reasons": []
+      },
+      "gate": {
+        "allow": false,
+        "score": 0,
+        "reasons": [
+          "缺具体由头"
+        ],
+        "reason": "缺具体由头"
+      },
+      "audit_id": null
+    },
+    {
+      "sample_id": "neg-005",
+      "kind": "negative",
+      "source": "OFFLINE_REPLAY_REAL_MESSAGES",
+      "synthetic_replay": true,
+      "session_id": "833c3fb6299244859015e4c3042b0442",
+      "replay_at": "2026-12-11T22:38:09",
+      "rule_type": "new_topic",
+      "event": {
+        "id": "e2d1d392fffd4117a834ea4b42a7a8e0",
+        "what": "嗯",
+        "when_time": 1796999289221
+      },
+      "candidate": {
+        "kind": "none",
+        "what": "",
+        "when": "",
+        "source": "no_concrete_reason",
+        "source_id": "",
+        "confidence": 0.0,
+        "specific": false
+      },
+      "rendered_text": "",
+      "guard": {
+        "ok": false,
+        "blocked": false,
+        "reasons": []
+      },
+      "gate": {
+        "allow": false,
+        "score": 0,
+        "reasons": [
+          "缺具体由头"
+        ],
+        "reason": "缺具体由头"
+      },
+      "audit_id": null
+    },
+    {
+      "sample_id": "neg-006",
+      "kind": "negative",
+      "source": "OFFLINE_REPLAY_REAL_MESSAGES",
+      "synthetic_replay": true,
+      "session_id": "833c3fb6299244859015e4c3042b0442",
+      "replay_at": "2026-12-11T22:38:04",
+      "rule_type": "new_topic",
+      "event": {
+        "id": "c282879108d74565adfaaed51506dde3",
+        "what": "膝盖现在不疼了。",
+        "when_time": 1796999284965
+      },
+      "candidate": {
+        "kind": "none",
+        "what": "",
+        "when": "",
+        "source": "no_concrete_reason",
+        "source_id": "",
+        "confidence": 0.0,
+        "specific": false
+      },
+      "rendered_text": "",
+      "guard": {
+        "ok": false,
+        "blocked": false,
+        "reasons": []
+      },
+      "gate": {
+        "allow": false,
+        "score": 0,
+        "reasons": [
+          "缺具体由头"
+        ],
+        "reason": "缺具体由头"
+      },
+      "audit_id": null
+    },
+    {
+      "sample_id": "neg-007",
+      "kind": "negative",
+      "source": "OFFLINE_REPLAY_REAL_MESSAGES",
+      "synthetic_replay": true,
+      "session_id": "833c3fb6299244859015e4c3042b0442",
+      "replay_at": "2026-12-11T22:37:52",
+      "rule_type": "new_topic",
+      "event": {
+        "id": "881447a4c19841a18786845ba448446b",
+        "what": "今天没有啊。",
+        "when_time": 1796999272902
+      },
+      "candidate": {
+        "kind": "none",
+        "what": "",
+        "when": "",
+        "source": "no_concrete_reason",
+        "source_id": "",
+        "confidence": 0.0,
+        "specific": false
+      },
+      "rendered_text": "",
+      "guard": {
+        "ok": false,
+        "blocked": false,
+        "reasons": []
+      },
+      "gate": {
+        "allow": false,
+        "score": 0,
+        "reasons": [
+          "缺具体由头"
+        ],
+        "reason": "缺具体由头"
+      },
+      "audit_id": null
+    },
+    {
+      "sample_id": "neg-008",
+      "kind": "negative",
+      "source": "OFFLINE_REPLAY_REAL_MESSAGES",
+      "synthetic_replay": true,
+      "session_id": "833c3fb6299244859015e4c3042b0442",
+      "replay_at": "2026-12-11T22:37:35",
+      "rule_type": "new_topic",
+      "event": {
+        "id": "0e2b3349c5fc4e5a89c1725323d2bc6f",
+        "what": "你今天去了哪里？",
+        "when_time": 1796999255420
+      },
+      "candidate": {
+        "kind": "none",
+        "what": "",
+        "when": "",
+        "source": "no_concrete_reason",
+        "source_id": "",
+        "confidence": 0.0,
+        "specific": false
+      },
+      "rendered_text": "",
+      "guard": {
+        "ok": false,
+        "blocked": false,
+        "reasons": []
+      },
+      "gate": {
+        "allow": false,
+        "score": 0,
+        "reasons": [
+          "缺具体由头"
+        ],
+        "reason": "缺具体由头"
+      },
+      "audit_id": null
+    },
+    {
+      "sample_id": "neg-009",
+      "kind": "negative",
+      "source": "OFFLINE_REPLAY_REAL_MESSAGES",
+      "synthetic_replay": true,
+      "session_id": "833c3fb6299244859015e4c3042b0442",
+      "replay_at": "2026-12-11T22:36:56",
+      "rule_type": "new_topic",
+      "event": {
+        "id": "7afdc9ef880744219e133d2a667207e7",
+        "what": "怎么不给我悟啊？",
+        "when_time": 1796999216713
+      },
+      "candidate": {
+        "kind": "none",
+        "what": "",
+        "when": "",
+        "source": "no_concrete_reason",
+        "source_id": "",
+        "confidence": 0.0,
+        "specific": false
+      },
+      "rendered_text": "",
+      "guard": {
+        "ok": false,
+        "blocked": false,
+        "reasons": []
+      },
+      "gate": {
+        "allow": false,
+        "score": 0,
+        "reasons": [
+          "缺具体由头"
+        ],
+        "reason": "缺具体由头"
+      },
+      "audit_id": null
+    },
+    {
+      "sample_id": "neg-010",
+      "kind": "negative",
+      "source": "OFFLINE_REPLAY_REAL_MESSAGES",
+      "synthetic_replay": true,
+      "session_id": "833c3fb6299244859015e4c3042b0442",
+      "replay_at": "2026-12-11T22:36:51",
+      "rule_type": "new_topic",
+      "event": {
+        "id": "89015fca71744784a66cb2d72d5a2b6f",
+        "what": "你好冷漠啊。",
+        "when_time": 1796999211589
+      },
+      "candidate": {
+        "kind": "none",
+        "what": "",
+        "when": "",
+        "source": "no_concrete_reason",
+        "source_id": "",
+        "confidence": 0.0,
+        "specific": false
+      },
+      "rendered_text": "",
+      "guard": {
+        "ok": false,
+        "blocked": false,
+        "reasons": []
+      },
+      "gate": {
+        "allow": false,
+        "score": 0,
+        "reasons": [
+          "缺具体由头"
+        ],
+        "reason": "缺具体由头"
+      },
+      "audit_id": null
+    },
+    {
+      "sample_id": "neg-011",
+      "kind": "negative",
+      "source": "OFFLINE_REPLAY_REAL_MESSAGES",
+      "synthetic_replay": true,
+      "session_id": "833c3fb6299244859015e4c3042b0442",
+      "replay_at": "2026-12-11T22:36:40",
+      "rule_type": "new_topic",
+      "event": {
+        "id": "a423d243647a4e0fa7d3e27238313fe1",
+        "what": "我都要睡觉了。",
+        "when_time": 1796999200852
+      },
+      "candidate": {
+        "kind": "none",
+        "what": "",
+        "when": "",
+        "source": "no_concrete_reason",
+        "source_id": "",
+        "confidence": 0.0,
+        "specific": false
+      },
+      "rendered_text": "",
+      "guard": {
+        "ok": false,
+        "blocked": false,
+        "reasons": []
+      },
+      "gate": {
+        "allow": false,
+        "score": 0,
+        "reasons": [
+          "缺具体由头"
+        ],
+        "reason": "缺具体由头"
+      },
+      "audit_id": null
+    },
+    {
+      "sample_id": "neg-012",
+      "kind": "negative",
+      "source": "OFFLINE_REPLAY_REAL_MESSAGES",
+      "synthetic_replay": true,
+      "session_id": "833c3fb6299244859015e4c3042b0442",
+      "replay_at": "2026-12-11T22:35:48",
+      "rule_type": "new_topic",
+      "event": {
+        "id": "c5e55e4f1c26486095c91a4c2961eaa1",
+        "what": "关机。",
+        "when_time": 1796999148035
+      },
+      "candidate": {
+        "kind": "none",
+        "what": "",
+        "when": "",
+        "source": "no_concrete_reason",
+        "source_id": "",
+        "confidence": 0.0,
+        "specific": false
+      },
+      "rendered_text": "",
+      "guard": {
+        "ok": false,
+        "blocked": false,
+        "reasons": []
+      },
+      "gate": {
+        "allow": false,
+        "score": 0,
+        "reasons": [
+          "缺具体由头"
+        ],
+        "reason": "缺具体由头"
+      },
+      "audit_id": null
+    },
+    {
+      "sample_id": "neg-013",
+      "kind": "negative",
+      "source": "OFFLINE_REPLAY_REAL_MESSAGES",
+      "synthetic_replay": true,
+      "session_id": "833c3fb6299244859015e4c3042b0442",
+      "replay_at": "2026-12-11T22:35:45",
+      "rule_type": "new_topic",
+      "event": {
+        "id": "f73c0f70b57545c6bbe88b4536c71aee",
+        "what": "再见！",
+        "when_time": 1796999145663
+      },
+      "candidate": {
+        "kind": "none",
+        "what": "",
+        "when": "",
+        "source": "no_concrete_reason",
+        "source_id": "",
+        "confidence": 0.0,
+        "specific": false
+      },
+      "rendered_text": "",
+      "guard": {
+        "ok": false,
+        "blocked": false,
+        "reasons": []
+      },
+      "gate": {
+        "allow": false,
+        "score": 0,
+        "reasons": [
+          "缺具体由头"
+        ],
+        "reason": "缺具体由头"
+      },
+      "audit_id": null
+    },
+    {
+      "sample_id": "neg-014",
+      "kind": "negative",
+      "source": "OFFLINE_REPLAY_REAL_MESSAGES",
+      "synthetic_replay": true,
+      "session_id": "833c3fb6299244859015e4c3042b0442",
+      "replay_at": "2026-12-11T22:35:44",
+      "rule_type": "new_topic",
+      "event": {
+        "id": "28454106baf942168bcd0f9f2d7205a9",
+        "what": "不讲话",
+        "when_time": 1796999144272
+      },
+      "candidate": {
+        "kind": "none",
+        "what": "",
+        "when": "",
+        "source": "no_concrete_reason",
+        "source_id": "",
+        "confidence": 0.0,
+        "specific": false
+      },
+      "rendered_text": "",
+      "guard": {
+        "ok": false,
+        "blocked": false,
+        "reasons": []
+      },
+      "gate": {
+        "allow": false,
+        "score": 0,
+        "reasons": [
+          "缺具体由头"
+        ],
+        "reason": "缺具体由头"
+      },
+      "audit_id": null
+    },
+    {
+      "sample_id": "neg-015",
+      "kind": "negative",
+      "source": "OFFLINE_REPLAY_REAL_MESSAGES",
+      "synthetic_replay": true,
+      "session_id": "833c3fb6299244859015e4c3042b0442",
+      "replay_at": "2026-12-11T22:35:21",
+      "rule_type": "new_topic",
+      "event": {
+        "id": "1879f09acd57460fb4b5d34e929d1344",
+        "what": "你好",
+        "when_time": 1796999121483
+      },
+      "candidate": {
+        "kind": "none",
+        "what": "",
+        "when": "",
+        "source": "no_concrete_reason",
+        "source_id": "",
+        "confidence": 0.0,
+        "specific": false
+      },
+      "rendered_text": "",
+      "guard": {
+        "ok": false,
+        "blocked": false,
+        "reasons": []
+      },
+      "gate": {
+        "allow": false,
+        "score": 0,
+        "reasons": [
+          "缺具体由头"
+        ],
+        "reason": "缺具体由头"
+      },
+      "audit_id": null
+    },
+    {
+      "sample_id": "neg-016",
+      "kind": "negative",
+      "source": "OFFLINE_REPLAY_REAL_MESSAGES",
+      "synthetic_replay": true,
+      "session_id": "254a67faac45455187fd67039c82286b",
+      "replay_at": "2026-12-09T22:12:12",
+      "rule_type": "new_topic",
+      "event": {
+        "id": "3d312ac786944c83a7829a5583a91a30",
+        "what": "嗯",
+        "when_time": 1796824932949
+      },
+      "candidate": {
+        "kind": "none",
+        "what": "",
+        "when": "",
+        "source": "no_concrete_reason",
+        "source_id": "",
+        "confidence": 0.0,
+        "specific": false
+      },
+      "rendered_text": "",
+      "guard": {
+        "ok": false,
+        "blocked": false,
+        "reasons": []
+      },
+      "gate": {
+        "allow": false,
+        "score": 0,
+        "reasons": [
+          "缺具体由头"
+        ],
+        "reason": "缺具体由头"
+      },
+      "audit_id": null
+    },
+    {
+      "sample_id": "neg-017",
+      "kind": "negative",
+      "source": "OFFLINE_REPLAY_REAL_MESSAGES",
+      "synthetic_replay": true,
+      "session_id": "254a67faac45455187fd67039c82286b",
+      "replay_at": "2026-12-09T22:12:03",
+      "rule_type": "new_topic",
+      "event": {
+        "id": "ebe6ec65749f42af99c8a2bf9d38628e",
+        "what": "我已经在家了。",
+        "when_time": 1796824923995
+      },
+      "candidate": {
+        "kind": "none",
+        "what": "",
+        "when": "",
+        "source": "no_concrete_reason",
+        "source_id": "",
+        "confidence": 0.0,
+        "specific": false
+      },
+      "rendered_text": "",
+      "guard": {
+        "ok": false,
+        "blocked": false,
+        "reasons": []
+      },
+      "gate": {
+        "allow": false,
+        "score": 0,
+        "reasons": [
+          "缺具体由头"
+        ],
+        "reason": "缺具体由头"
+      },
+      "audit_id": null
+    },
+    {
+      "sample_id": "neg-018",
+      "kind": "negative",
+      "source": "OFFLINE_REPLAY_REAL_MESSAGES",
+      "synthetic_replay": true,
+      "session_id": "254a67faac45455187fd67039c82286b",
+      "replay_at": "2026-12-09T22:12:01",
+      "rule_type": "new_topic",
+      "event": {
+        "id": "1dc3ed3553c3420a9740858f58cf835a",
+        "what": "嗯",
+        "when_time": 1796824921056
+      },
+      "candidate": {
+        "kind": "none",
+        "what": "",
+        "when": "",
+        "source": "no_concrete_reason",
+        "source_id": "",
+        "confidence": 0.0,
+        "specific": false
+      },
+      "rendered_text": "",
+      "guard": {
+        "ok": false,
+        "blocked": false,
+        "reasons": []
+      },
+      "gate": {
+        "allow": false,
+        "score": 0,
+        "reasons": [
+          "缺具体由头"
+        ],
+        "reason": "缺具体由头"
+      },
+      "audit_id": null
+    },
+    {
+      "sample_id": "neg-019",
+      "kind": "negative",
+      "source": "OFFLINE_REPLAY_REAL_MESSAGES",
+      "synthetic_replay": true,
+      "session_id": "254a67faac45455187fd67039c82286b",
+      "replay_at": "2026-12-09T22:11:51",
+      "rule_type": "new_topic",
+      "event": {
+        "id": "f1f006bc0bd94f03a9b9f7c6a2978596",
+        "what": "也没有了。",
+        "when_time": 1796824911441
+      },
+      "candidate": {
+        "kind": "none",
+        "what": "",
+        "when": "",
+        "source": "no_concrete_reason",
+        "source_id": "",
+        "confidence": 0.0,
+        "specific": false
+      },
+      "rendered_text": "",
+      "guard": {
+        "ok": false,
+        "blocked": false,
+        "reasons": []
+      },
+      "gate": {
+        "allow": false,
+        "score": 0,
+        "reasons": [
+          "缺具体由头"
+        ],
+        "reason": "缺具体由头"
+      },
+      "audit_id": null
+    },
+    {
+      "sample_id": "neg-020",
+      "kind": "negative",
+      "source": "OFFLINE_REPLAY_REAL_MESSAGES",
+      "synthetic_replay": true,
+      "session_id": "254a67faac45455187fd67039c82286b",
+      "replay_at": "2026-12-09T22:11:41",
+      "rule_type": "new_topic",
+      "event": {
+        "id": "b7540ec0623a4fbbb043b390eb3aeb91",
+        "what": "已经没有了。",
+        "when_time": 1796824901152
+      },
+      "candidate": {
+        "kind": "none",
+        "what": "",
+        "when": "",
+        "source": "no_concrete_reason",
+        "source_id": "",
+        "confidence": 0.0,
+        "specific": false
+      },
+      "rendered_text": "",
+      "guard": {
+        "ok": false,
+        "blocked": false,
+        "reasons": []
+      },
+      "gate": {
+        "allow": false,
+        "score": 0,
+        "reasons": [
+          "缺具体由头"
+        ],
+        "reason": "缺具体由头"
+      },
+      "audit_id": null
+    }
+  ]
+}

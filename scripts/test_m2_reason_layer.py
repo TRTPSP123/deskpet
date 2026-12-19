@@ -66,6 +66,9 @@ def main() -> int:
     # 2) 裸问候不算具体由头
     ck("specific_rejects_bare", not PR.is_specific("在吗") and not PR.is_specific("？") and not PR.is_specific("吃了吗？"))
     ck("specific_accepts_fact", PR.is_specific("下周三要去看牙医"))
+    ck("event_statement_rejects_question_or_fragment",
+       not PR.is_event_statement("我说过我妈身体怎么样吗") and not PR.is_event_statement("我昨天买的那个东西多少钱来着")
+       and not PR.is_event_statement("因为我老婆今天在家呀。") and PR.is_event_statement("下周三要去看牙医"))
 
     # 3) 无任何事件 → best_for 返回 None；_fire 记审计且不发送
     ck("best_for_none_when_empty", PR.best_for(conn, "mA", "new_topic", now_ms) is None)
@@ -102,8 +105,12 @@ def main() -> int:
         t_idle = PR.render(card, "idle")
         t_topic = PR.render(card, "new_topic")
         ck("render_anchored_idle", "下周三要去看牙医" in t_idle and "？" not in t_idle and "?" not in t_idle, t_idle)
-        ck("render_anchored_new_topic",
-           "下周三要去看牙医" in t_topic and (t_topic.count("？") + t_topic.count("?")) == 1, t_topic)
+        ck("render_future_new_topic_no_premature_question",
+           "下周三要去看牙医" in t_topic and "我替你记着呢" in t_topic, t_topic)
+        past_card = PR.make_card("episode_memory", "昨天看完了那部剧", session_id="mA", source="episodes", source_id="x")
+        t_past = PR.render(past_card, "new_topic")
+        ck("render_past_new_topic_one_question",
+           "昨天看完了那部剧" in t_past and (t_past.count("？") + t_past.count("?")) == 1, t_past)
 
         # 6) _fire 有由头：走确定性渲染，不调用自由模型
         P._fire("mA", "new_topic")

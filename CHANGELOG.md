@@ -10,6 +10,17 @@
 
 （暂无）
 
+## v2.1.29 — 2026-12-19
+
+> 2.1.29：K299——用真实对话只读副本离线回填 42 条新鲜事件、生成 56 条离线影子样本（含 30 组合成正常对话场景）；由头层新增疑问/半截从句过滤与未来计划措辞修正；真实库零写入，P3 仍锁死。
+
+### 2026-12-19 世界模型 M2 主动开口：真实对话离线生成新鲜事件与影子样本（K299）
+- **功能新增 / 验证（K299a）**：新增 `scripts/m2_reason_offline_replay.py`（14,496 B / SHA256 `B3C162DEF72E7916A3E9814B6DD3A7C4AD53F66F8558DCC8956F2D0753853C4F`）——只读备份真实库到 `eval/m2_proactive/offline/replay_K298/`（源库 SHA 前后一致 `4310ACA7…C575F4`，真实库零写入）；在副本上复用 `backfill_episodes.py` 从真实正常对话回填 **42 条**新事件（active episodes 117→159，`msg:` 回填 28→55）；以「事件时间+10 分钟」为回放时钟复用生产由头/守卫/闸门生成离线影子审计；隔离副本内另造 30 组正常对话合成场景
+- **验证（K299b）**：`offline_shadow_K298_3.json`（62,192 B / SHA256 `A695A2CEF92E13B99C36A8A62B27689E4313DE6074B0BD9F957A98672856E040`）与 `offline_shadow_samples_K298_3.jsonl`（43,180 B / SHA256 `2EAE1B785943990974AAAA942E287117AC2339CDEF4D0380483348EF49EB9174`）：**56 条离线影子样本** = 真实对话回放正样本 6 + 合成正常对话正样本 30 + 负样本 20；闸门 allow 34、block 22（缺具体由头 20、深夜场域 sleep 2）。标注 `OFFLINE_REPLAY`、`eligible_for_p3_online_days=false`，不能替代线上 ≥7 天影子，不代表 P3 通过
+- **Bug修复 / 体验完善（K299c）**：真实回放暴露旧回填把「我说过我妈身体怎么样吗」「我昨天买的那个东西多少钱来着」「因为我老婆今天在家呀。」当事件；`proactive_reason.py`（13,492 B / SHA256 `E8EED828312424F92394875D923EA705836E346E45176C40F34FDA278F078BA0`）新增 `is_event_statement` 过滤疑问句/回忆反问/半截因果从句；未来计划（下周/准备/打算/约了等）改用「你之前说「…」，我替你记着呢。」不再追问「后来怎么样了？」；`test_m2_reason_layer.py` 扩至 **23/23 PASS**（`test_m2_reason_layer_K298_3.json`，3,515 B / SHA `19EFEB255687900702F98CA8A4A48C28E3D275FC1528AC255BA8DC459DCF1C5A`）
+- **打包发布（K299d）**：`DeskPet-Setup-2.1.29.exe`（158,327,176 B / SHA256 `C474B16F03EFFD857C57CEF1653E4A4C39DEF4D8ECE83F80F6617E41AF33A3CA`，`dist\installer\` 与 `F:\DeskPetPacks\` 同哈希）；静默安装 `D:\DeskPet` exit=0；`/api/health` → `ok / version 2.1.29 / build 20261219-1529 / upgraded_from 2.1.28 / db ok / messages 7318 / proactive.errors 0`；`live_reason_check_K299_1.json`（2,202 B / SHA `6189E7CF04DBE9B15148A5070E97A033BED5EE92D97DCA72F8F18032963CC980`）：真实库 messages 7318 / proactive 504 / audit 154 未增；旧 2.1.28 安装包与旧 dist/build 已清理
+- **讨论决策（K299e）**：P3 仍 **`P3_FAIL_LOCKED` / `DENY`**，重报日 2027-01-19；阈值/冷却/日预算/降频冻结未动，`proactive.gate_enforce` 默认关，未放开真实发送；离线样本仅用于回归/校准，线上影子继续靠 2.1.29 真机运行积累
+
 ## v2.1.28 — 2026-12-19
 
 > 2.1.28：世界模型 M2 主动开口 K298——新增结构化由头层（先有具体由头再开口）：候选卡取自本会话事件/未完成情境/深层想法/刚问未回的问题；没由头不生成、不调模型、不发消息；修跨会话事件读取；P3 仍锁死。

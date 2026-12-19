@@ -15,6 +15,15 @@ _BARE = re.compile(
     r"今天怎么样|最近怎么样|想我了吗|在忙吗|忙不忙|？|\?|！|!|。|\.)[呀啊呢呐嘛吗？?！!。.~～\s]*$"
 )
 _NOISE = re.compile(r"^[\s，。！？、,.!?~…—\-]+$")
+_QUESTION_OR_FRAGMENT = re.compile(
+    r"(来着[？?]?$|你还记得|你记得吗|记得吗|你说什么|说过.{0,12}[吗么][？?]?$|"
+    r"怎么样[？?]?$|查了[吗么][？?]?$|去了[吗么][？?]?$|多少钱[？?]?$)"
+)
+_FUTURE_CUE = re.compile(r"(下周|明天|后天|周末|下个月|明年|过几天|周[一二三四五六日天]|打算|准备|计划|约了|要去|想要|想学|想买|想换|要交|要去|报名了)")
+
+
+def _is_future_plan(what: str) -> bool:
+    return bool(_FUTURE_CUE.search(str(what or "")))
 
 
 def is_specific(text: str, min_len: int = 6) -> bool:
@@ -25,6 +34,18 @@ def is_specific(text: str, min_len: int = 6) -> bool:
     if _BARE.match(t) or _NOISE.match(t):
         return False
     return bool(re.search(r"[\u4e00-\u9fa5A-Za-z0-9]", t))
+
+
+def is_event_statement(text: str, min_len: int = 6) -> bool:
+    """适合当「事件/回忆」由头的具体陈述：再排除疑问句、回忆反问和半截因果从句。"""
+    t = re.sub(r"\s+", "", str(text or ""))
+    if not is_specific(t, min_len):
+        return False
+    if t.endswith(("？", "?")):
+        return False
+    if t.startswith(("因为", "所以", "但是", "然后")):
+        return False
+    return not bool(_QUESTION_OR_FRAGMENT.search(t))
 
 
 def clean_what(text: str, limit: int = 28) -> str:
@@ -134,7 +155,7 @@ def episode_cards(conn, session_id: str, now_ms: int, *, limit: int = 5) -> list
     seen: set[str] = set()
     for r in _episode_rows(conn, session_id, now_ms):
         what = clean_what(r["what"])
-        if not is_specific(what):
+        if not is_event_statement(what):
             continue
         key = what[:8]
         if key in seen or _mentioned_recently(conn, session_id, what, now_ms):
@@ -161,7 +182,7 @@ def contextual_card(conn, session_id: str, now_ms: int) -> dict | None:
     hi = now_ms - 6 * 3600 * 1000
     for r in _episode_rows(conn, session_id, now_ms, require_unfinished=True, lo_ms=lo, hi_ms=hi):
         what = clean_what(r["what"], limit=16)
-        if not is_specific(what):
+        if not is_event_statement(what):
             continue
         key = what[:8]
         try:
@@ -273,8 +294,12 @@ def render(card: dict | None, rule_type: str) -> str:
         return ""  # 自状态文本由 selfstate 模块生成
     if kind == "episode_memory":
         if rt == "out_switch":
+            if _is_future_plan(what):
+                return f"刚才那个不急。想起你之前说「{what}」，我替你记着呢。"
             return f"刚才那个不急。想起你之前说「{what}」，后来怎么样了？"
         if rt in ("new_topic", "followup_1"):
+            if _is_future_plan(what):
+                return f"你之前说「{what}」，我替你记着呢。"
             return f"想起你之前说「{what}」，后来怎么样了？"
         return f"上次你说「{what}」，突然想起来了。"
     return ""
