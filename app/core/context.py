@@ -732,14 +732,17 @@ def build_messages(session_id: str, degraded: bool = False, meta: dict | None = 
                     db.get_conn(), session_id=session_id, query=query,
                     message_id=str((meta or {}).get("message_id") or ""),
                 )
-                block = (_inj.get("block") or "") + _recall_hint(query)
+                _mem_core = _inj.get("block") or ""
+                block = _mem_core + _recall_hint(query)
                 if meta is not None and _inj.get("audit_id"):
                     meta["memory_v3_audit_id"] = _inj["audit_id"]
             except Exception as _exc:  # noqa: BLE001
                 _log_exc("ctx.memory_v3_inject", _exc)
-                block = _build_memory_block(ctx, deep=is_deep_request(query), query=query) + _recall_hint(query)
+                _mem_core = _build_memory_block(ctx, deep=is_deep_request(query), query=query)
+                block = _mem_core + _recall_hint(query)
         else:
-            block = _build_memory_block(ctx, deep=is_deep_request(query), query=query) + _recall_hint(query)
+            _mem_core = _build_memory_block(ctx, deep=is_deep_request(query), query=query)
+            block = _mem_core + _recall_hint(query)
         # D4 事件分段记忆（K265）：融合进现有记忆块——事件给「结论 + 一句原话」，不替换旧块。
         # 开关 memory.event_seg_inject（默认开）；关掉完全回到旧行为。
         try:
@@ -754,7 +757,17 @@ def build_messages(session_id: str, degraded: bool = False, meta: dict | None = 
         # K280：D4 块为空且回忆线索命中、记忆块里无问句内容字 → 确定性提示「没有相关记录」
         try:
             if not _esb:
-                _nrh = _no_record_hint(query, block)
+                try:
+                    _rh = list(_recent_history(session_id))
+                    # 当前这一句 probe 已在库里，不能拿它自己当「近窗里有记录」的证据
+                    if _rh and (_rh[-1].get("content") or "").strip() == (query or "").strip():
+                        _rh = _rh[:-1]
+                    _rtxt = "\n".join((m.get("content") or "") for m in _rh)
+                except Exception:  # noqa: BLE001
+                    _rtxt = ""
+                # K291：只拿「真记忆内容」去比字，别拿 _recall_hint 提示词模板比（模板里有「多大」「说过」等字，
+                # 会把「伟大的长征记得吗」这类常识问句误判成「记忆里有重合」而漏发【记录核对】）
+                _nrh = _no_record_hint(query, _mem_core, _rtxt)
                 if _nrh:
                     block = (block + _nrh) if block else _nrh.lstrip("\n")
                     if meta is not None:
@@ -940,9 +953,11 @@ _RECALL_ASK = re.compile(
 )
 
 
-def _no_record_hint(query: str, block: str) -> str:
+def _no_record_hint(query: str, block: str, recent_text: str = "") -> str:
     """K280：他在问以前的事，但 D4 块为空且现有记忆块里找不到问句的任何内容字——
-    确定性地补一句「你这边没有这件事的记录」，不许拿常识硬认（K279 提示词单靠禁止句只做到 2/4 编造）。"""
+    确定性地补一句「你这边没有这件事的记录」，不许拿常识硬认（K279 提示词单靠禁止句只做到 2/4 编造）。
+    K289：如果问句内容字在最近对话窗口里出现过（recent_text 非空且撞字），不算「没记录」——
+    近窗里刚聊过的事模型本来就看得到，再压一句「没有任何记录」会把答对变成矢口否认。"""
     if not query or (block or "").strip():
         # 块不为空时无法判断相关性，交给已有提示；只在 D4 空块且记忆块与问句毫无内容字交集时触发
         pass
@@ -958,6 +973,8 @@ def _no_record_hint(query: str, block: str) -> str:
         if not q_chars:
             return ""
         if q_chars & _es._content_chars(block or ""):
+            return ""
+        if (recent_text or "").strip() and (q_chars & _es._content_chars(recent_text)):
             return ""
     except Exception:  # noqa: BLE001
         return ""

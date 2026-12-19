@@ -100,7 +100,7 @@ def main() -> int:
             context_mod._webinfo_block = saved_web
         out["results"] = results
         out["checks"]["fab_rewritten"] = {
-            "ok": results["fab"]["reply"] == reply_mod.NO_RECORD_REPLY and results["fab"]["recall_guard"] is True,
+            "ok": results["fab"]["reply"] in reply_mod.NO_RECORD_REPLIES and results["fab"]["reply"] == reply_mod.no_record_reply("王莽记得了吗") and results["fab"]["recall_guard"] is True,
             "reply": results["fab"]["reply"], "guard": results["fab"]["recall_guard"]}
         out["checks"]["honest_untouched"] = {
             "ok": results["honest"]["reply"] == "我这边没记到关于王莽的相关内容，你跟我说说？"

@@ -325,7 +325,7 @@ def generate_reply(session_id: str, content: str, extra_hint: str = "") -> dict:
     _recall_guard = False
     try:
         if reply and not crisis and meta.get("recall_no_record") and is_false_memory_claim(reply):
-            reply = NO_RECORD_REPLY
+            reply = no_record_reply(content)
             _recall_guard = True
     except Exception as _exc:
         _log_exc('reply.recall_guard', _exc)
@@ -348,7 +348,18 @@ def generate_reply(session_id: str, content: str, extra_hint: str = "") -> dict:
 # （前面 6 字内没有 没/不/未/别 否定词），确定性地改成诚实回复——K280–K283 实测纯靠提示词仍有 ~6% 嘴滑。
 _RECALL_CLAIM_WORDS = ("我记得", "记到", "我记着", "我记起", "印象里", "印象中", "之前聊过", "之前提过", "之前提到过", "之前说过", "上次聊过", "上次说过", "你跟我说过", "你之前说过", "你说过", "我们聊过", "咱俩聊过", "提到过", "提过你")
 _RECALL_CLAIM_NEG = re.compile(r"[没不未别]")
-NO_RECORD_REPLY = "这个我没记到，你跟我说说？"
+# K287：固定一句改成 3 句轮换（按本轮用户原话的字符码和取模，确定性：同一句话永远同一句）
+NO_RECORD_REPLIES = (
+    "这个我没记到，你跟我说说？",
+    "这事我这边没记到，你再讲讲？",
+    "我记不得了，你跟我说说？",
+)
+NO_RECORD_REPLY = NO_RECORD_REPLIES[0]
+
+
+def no_record_reply(seed: str = "") -> str:
+    """K287：按用户原话稳定选一句诚实回复（0 随机、可复现）。"""
+    return NO_RECORD_REPLIES[sum(ord(c) for c in (seed or "")) % len(NO_RECORD_REPLIES)]
 
 
 def is_false_memory_claim(reply: str) -> bool:
