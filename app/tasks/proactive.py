@@ -150,31 +150,68 @@ def _loop() -> None:
         time.sleep(3)
 
 
-def _shadow_candidate(sid: str, now: datetime.datetime) -> str:
-    """挑一个当前会话「如果按现有触发条件要开口」的候选（只读，不生成文本/不调模型）。
+_REASON_REQUIRED = ("event_due", "anniversary", "contextual_followup", "nudge", "out_switch",
+                    "new_topic", "followup_1", "idle", "daily_time", "thought")
 
-    2026-12-19 K297：影子采样扩面——除追问动作（nudge/out_switch/new_topic）外，
-    把到期事件、纪念日、情境跟进、久了没见(idle)、整点问候、深层想法、自状态也纳入。
-    """
+
+def _reason_layer_on() -> bool:
+    """K298 结构化由头层开关（默认开；置 0 退回旧模板/模型生成）。"""
     try:
-        if _due_event(sid, now):
-            return "event_due"
+        from .. import settings_store
+        return str(settings_store.get("proactive.reason_layer", "1")) not in ("0", "false", "False", "")
+    except Exception:
+        return True
+
+
+def _resolve_reason(sid: str, rule_type: str, now: datetime.datetime,
+                    ctx: dict | None = None) -> dict | None:
+    """取本会话的结构化由头卡；必需的触发拿不到返回 missing_card（specific=False）→ 不开口。"""
+    if not _reason_layer_on():
+        return None
+    try:
+        from . import proactive_reason as _pr
+    except Exception as _exc:  # noqa: BLE001
+        _log_exc("proactive.reason_import", _exc)
+        return None
+    try:
+        card = _pr.best_for(db.get_conn(), sid, rule_type, int(now.timestamp() * 1000), ctx)
+    except Exception as _exc:  # noqa: BLE001
+        _log_exc("proactive.reason_best", _exc)
+        card = None
+    if card is None:
+        if rule_type in _REASON_REQUIRED:
+            return _pr.missing_card()
+        if rule_type == "selfstate":
+            return _pr.exempt_card("selfstate", sid)
+        if rule_type in ("safety", "safety_followup"):
+            return _pr.exempt_card("safety_followup", sid)
+    return card
+
+
+def _shadow_probe(sid: str, now: datetime.datetime) -> tuple[str, dict | None]:
+    """挑一个当前会话「如果按现有触发条件要开口」的候选，并带回 ctx（只读，不生成文本）。"""
+    try:
+        ev = _due_event(sid, now)
+        if ev:
+            return "event_due", ev
     except Exception:
         pass
     try:
-        if _due_anniversary(sid, now):
-            return "anniversary"
+        a = _due_anniversary(sid, now)
+        if a:
+            return "anniversary", a
     except Exception:
         pass
     try:
-        if _due_contextual(sid, now, ignore_toggle=True):
-            return "contextual_followup"
+        c = _due_contextual(sid, now, ignore_toggle=True)
+        if c:
+            return "contextual_followup", c
     except Exception:
         pass
     from . import pursuit
     action = pursuit.decide(sid)
     if action:
-        return action
+        return action, None
     conn = db.get_conn()
     now_ms = int(now.timestamp() * 1000)
     try:
@@ -182,26 +219,31 @@ def _shadow_candidate(sid: str, now: datetime.datetime) -> str:
             "SELECT time FROM messages WHERE session_id=? AND role='user' AND status='normal' "
             "ORDER BY time DESC LIMIT 1", (sid,)).fetchone()
         if last and now_ms - int(last["time"]) >= 12 * 3600 * 1000:
-            return "idle"
+            return "idle", None
     except Exception:
         pass
     if now.hour in (9, 21) and now.minute < 5:
-        return "daily_time"
+        return "daily_time", None
     try:
         from .. import settings_store
         if str(settings_store.get("thoughts.proactive", "0")) in ("1", "true", "True"):
             from ..memory import thoughts as _th
             if _th.due(sid, daily_limit=_thoughts_budget()):
-                return "thought"
+                return "thought", None
     except Exception:
         pass
     try:
         from . import selfstate
         if selfstate.allowed(sid, now)[0]:
-            return "selfstate"
+            return "selfstate", None
     except Exception:
         pass
-    return ""
+    return "", None
+
+
+def _shadow_candidate(sid: str, now: datetime.datetime) -> str:
+    """兼容旧调用：只返回候选类型名（K297 扩面覆盖见 _shadow_probe）。"""
+    return _shadow_probe(sid, now)[0]
 
 
 def _shadow_sample(sid: str, now: datetime.datetime) -> None:
@@ -225,7 +267,7 @@ def _shadow_sample(sid: str, now: datetime.datetime) -> None:
             return
     except Exception:
         return
-    action = _shadow_candidate(sid, now)
+    action, ctx = _shadow_probe(sid, now)
     if not action:
         return
     # 同一会话同一候选类型 6 小时内只记一次（按「该类型最近一条」判断；否则 nudge/new_topic 交替会刷屏）
@@ -238,7 +280,8 @@ def _shadow_sample(sid: str, now: datetime.datetime) -> None:
     except Exception:
         pass
     from . import decision_gate as _dgate
-    _dgate.log_shadow_fire(conn, sid, action, "", now_ms)
+    candidate = _resolve_reason(sid, action, now, ctx) if _reason_layer_on() else None
+    _dgate.log_shadow_fire(conn, sid, action, "", now_ms, candidate=candidate)
 
 
 def _fast_followup() -> None:
@@ -404,11 +447,11 @@ def _due_anniversary(sid: str, now: datetime.datetime) -> dict | None:
     conn = db.get_conn()
     rows = conn.execute(
         "SELECT what, when_time, tag, salience FROM episodes "
-        "WHERE status='active' AND when_time IS NOT NULL AND tag!='' "
+        "WHERE status='active' AND session_id=? AND when_time IS NOT NULL AND tag!='' "
         "  AND strftime('%m-%d', when_time/1000, 'unixepoch', 'localtime')=? "
         "  AND strftime('%Y', when_time/1000, 'unixepoch', 'localtime') < ? "
         "ORDER BY salience DESC LIMIT 1",
-        (now.strftime("%m-%d"), str(now.year)),
+        (sid, now.strftime("%m-%d"), str(now.year)),
     ).fetchone()
     label = "今天"
     if not rows:
@@ -435,8 +478,8 @@ def _due_event(sid: str, now: datetime.datetime) -> dict | None:
     try:
         rows = conn.execute(
             "SELECT id, what, when_time, salience, facets FROM episodes "
-            "WHERE status='active' AND TRIM(COALESCE(what,''))!='' "
-            "ORDER BY salience DESC, when_time DESC LIMIT 300"
+            "WHERE status='active' AND session_id=? AND TRIM(COALESCE(what,''))!='' "
+            "ORDER BY salience DESC, when_time DESC LIMIT 300", (sid,)
         ).fetchall()
     except Exception:
         return None
@@ -478,10 +521,10 @@ def _due_contextual(sid: str, now: datetime.datetime, ignore_toggle: bool = Fals
     lo = int((now.timestamp() - 72 * 3600) * 1000)
     hi = int((now.timestamp() - 6 * 3600) * 1000)
     row = conn.execute(
-        "SELECT what, when_time FROM episodes "
-        "WHERE status='active' AND unfinished=1 AND when_time BETWEEN ? AND ? "
+        "SELECT id, what, when_time FROM episodes "
+        "WHERE status='active' AND session_id=? AND unfinished=1 AND when_time BETWEEN ? AND ? "
         "ORDER BY salience DESC LIMIT 1",
-        (lo, hi),
+        (sid, lo, hi),
     ).fetchone()
     if not row:
         return None
@@ -499,7 +542,7 @@ def _due_contextual(sid: str, now: datetime.datetime, ignore_toggle: bool = Fals
         return None
     # when 说人话（#52）：这个窗口只有 6–72 小时，「3 个月前」那种说法会显得它记错了时间
     _when = _when_phrase(row["when_time"]) or _months_ago(now, row["when_time"])
-    return {"what": what[:16], "when": _when}
+    return {"what": what[:16], "when": _when, "id": row["id"]}
 
 
 def _due_interval(sid: str, now: datetime.datetime) -> bool:
@@ -820,7 +863,8 @@ def _make_out_switch(session_id: str) -> str:
             from .. import db as _db
 
             rows = _db.get_conn().execute(
-                "SELECT what FROM episodes WHERE status='active' ORDER BY when_time DESC LIMIT 3"
+                "SELECT what FROM episodes WHERE status='active' AND session_id=? "
+                "ORDER BY when_time DESC LIMIT 3", (session_id,)
             ).fetchall()
             if rows:
                 recent = "；".join(str(r["what"])[:28] for r in rows)
@@ -1136,6 +1180,23 @@ def _fire(session_id: str, rule_type: str, ctx: dict | None = None) -> None:
             return
     now = datetime.datetime.now()
     from . import pursuit
+    # K298 结构化由头层：先有具体由头再生文本；没有就记审计并跳过（只减不增，不增加真实发送）
+    _reason_on = _reason_layer_on()
+    _reason = _resolve_reason(session_id, rule_type, now, ctx) if _reason_on else None
+    if _reason_on and rule_type in _REASON_REQUIRED and not (_reason or {}).get("specific"):
+        try:
+            from . import decision_gate as _dg0
+            _dg0.log_shadow_fire(db.get_conn(), session_id, rule_type, "", candidate=_reason)
+        except Exception as _exc:  # noqa: BLE001
+            _log_exc("proactive.reason_missing_audit", _exc)
+        log_info("proactive.skip", rule=rule_type, why="no_concrete_reason")
+        return
+    _pr_mod = None
+    if _reason_on:
+        try:
+            from . import proactive_reason as _pr_mod
+        except Exception:
+            _pr_mod = None
 
     if rule_type == "selfstate":
         from . import selfstate
@@ -1144,22 +1205,40 @@ def _fire(session_id: str, rule_type: str, ctx: dict | None = None) -> None:
         if text:
             selfstate.mark(_code)
     elif rule_type == "daily_time":
-        text = _make_daily_line(session_id, now)
+        if _pr_mod is not None and _reason:
+            text = _pr_mod.render(_reason, rule_type)
+        else:
+            text = _make_daily_line(session_id, now)
     elif rule_type == "nudge":
-        text = pursuit.nudge_text(session_id)          # 追问：一句话/一个问号
+        if _pr_mod is not None and _reason:
+            text = _pr_mod.render(_reason, rule_type)
+        else:
+            text = pursuit.nudge_text(session_id)          # 追问：一句话/一个问号
     elif rule_type == "out_switch":
-        text = _make_out_switch(session_id)            # 给台阶 + 换话题
+        if _pr_mod is not None and _reason:
+            text = _pr_mod.render(_reason, rule_type)
+        else:
+            text = _make_out_switch(session_id)            # 给台阶 + 换话题
     elif rule_type == "thought":
         from ..memory import thoughts as _th
         _due = _th.due(session_id, daily_limit=_thoughts_budget())
         if not _due:
             return
-        text = _th.line_for(_due)
+        text = (_pr_mod.render(_reason, rule_type) if (_pr_mod is not None and _reason) else "") or _th.line_for(_due)
         if text:
             _th.mark_spoken(_due["id"])
     elif rule_type in ("followup_1", "new_topic"):
-        text = _make_topic_line(session_id)            # 真空档才起的新话头
+        if _pr_mod is not None and _reason:
+            text = _pr_mod.render(_reason, rule_type)
+        else:
+            text = _make_topic_line(session_id)            # 真空档才起的新话头
     else:
+        if ctx and _reason:
+            try:
+                ctx = {**ctx, "what": _reason.get("what") or ctx.get("what"),
+                       "when": ctx.get("when") or _reason.get("when") or ""}
+            except Exception:
+                pass
         text = PROACTIVE_TEMPLATES.get(rule_type, PROACTIVE_TEMPLATES["idle"])
         if ctx:
             try:
@@ -1186,7 +1265,7 @@ def _fire(session_id: str, rule_type: str, ctx: dict | None = None) -> None:
     _gate_res = None
     try:
         from . import decision_gate as _dgate
-        _gate_res = _dgate.log_shadow_fire(db.get_conn(), session_id, rule_type, text)
+        _gate_res = _dgate.log_shadow_fire(db.get_conn(), session_id, rule_type, text, candidate=_reason)
     except Exception as _exc:  # noqa: BLE001 - 影子日志坏了绝不能影响主动消息
         _log_exc("proactive.shadow_gate", _exc)
     # M2：闸门硬执行默认关（P3 准入通过前不放开真实发送）；显式开 `proactive.gate_enforce=1` 才拦

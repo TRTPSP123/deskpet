@@ -123,6 +123,8 @@ def main() -> int:
     orig_probe, orig_push = llm_client.probe, P._push_proactive
     orig_idle = P.PROACTIVE_TEMPLATES.get("idle")
     try:
+        # 本段专测文本守卫与 gate_enforce（旧路径）；K298 由头层开关临时关，另见 test_m2_reason_layer.py
+        settings_store.set("proactive.reason_layer", "0")
         llm_client.probe = lambda: True
         P._push_proactive = lambda *a, **k: None
         P.PROACTIVE_TEMPLATES["idle"] = "你不理我我就哭了，快回我"
@@ -166,6 +168,7 @@ def main() -> int:
         ck("fire_gate_enforce_blocks_budget", cnt_enforced == 3, f"proactive={cnt_enforced}")
         settings_store.set("proactive.gate_enforce", "0")
     finally:
+        settings_store.set("proactive.reason_layer", "1")
         llm_client.probe = orig_probe
         P._push_proactive = orig_push
         if orig_idle is not None:

@@ -10,6 +10,20 @@
 
 （暂无）
 
+## v2.1.28 — 2026-12-19
+
+> 2.1.28：世界模型 M2 主动开口 K298——新增结构化由头层（先有具体由头再开口）：候选卡取自本会话事件/未完成情境/深层想法/刚问未回的问题；没由头不生成、不调模型、不发消息；修跨会话事件读取；P3 仍锁死。
+
+### 2026-12-19 世界模型 M2 主动开口：结构化由头层（K298）
+- **功能新增（K298a）**：新增 `app/tasks/proactive_reason.py`（12,221 B / SHA256 `0FA6A86EAEC2EF7DDC11F448C36B571A88D20499955966E4743D18CCB97B64E4`）：候选卡统一字段 `kind / what / when / source / source_id / confidence / specific / session_id`；来源为本会话近 14 天 active episodes（排除近 48h 已提过、裸问候/纯标点/不足 6 字）、6–72h 未完成 `unfinished=1`、近 12h 深层 thoughts、assistant 刚问未回的具体问题；`render` 用确定性模板锚定事实且一消息最多一个问句；`proactive.reason_layer` 默认开，置 0 可退回旧路径
+- **功能新增（K298b）**：`app/tasks/proactive.py`（65,815 B / SHA256 `F33F44EB446E3181146BF25F6F8486B9B712A407B2CD63E84BBD7BF21E7BDC7B`）`_fire` 生成前先取由头；event_due/anniversary/contextual_followup/nudge/out_switch/new_topic/followup_1/idle/daily_time/thought 没有具体由头时记审计 `has_concrete_reason=False` 并跳过；有由头时 new_topic/followup_1/idle/daily_time/nudge/out_switch/thought 改走确定性锚定渲染，不再调用 `_make_topic_line/_make_daily_line/nudge_text` 自由生成；`_shadow_probe` 带回 ctx，`_shadow_sample` 同步把候选卡写入审计
+- **Bug修复（K298c）**：`_due_anniversary` / `_due_event` / `_due_contextual` 的 episodes 查询补 `session_id=?`；`_make_out_switch` 最近事件查询补会话过滤，修跨会话读取并引用他人事件风险；`_due_contextual` 返回补事件 `id`
+- **功能新增（K298d）**：`app/tasks/decision_gate.py`（14,696 B / SHA256 `CF7A262E4A8235B1E32E9EBCC8F90AD7DB91C4032D4A46022FD15E86D1473D08`）`features_from_db(..., candidate=)` / `log_shadow_fire(..., candidate=)` 支持候选卡：`has_concrete_reason` 取 `candidate.specific`，`features_json` 记 `reason_candidate`；旧无候选调用兼容
+- **验证（K298e）**：新增 `scripts/test_m2_reason_layer.py`（SHA256 `3423C4E5BEBE8AE59763247729F4DDD363D93A6F6575FCD74B3D82036C366381`）隔离临时库 **21/21 PASS**，证据 `eval/m2_proactive/eval/test_m2_reason_layer_20261219_151448.json`（3,220 B / SHA `5DAF3DD19FC2A0A9FB0551593F49D6BD9D348A9ADD604EEA549E19A8F8C1982B`）；`scripts/test_m2_proactive.py` **34/34 PASS**（`test_m2_proactive_20261219_151449.json`，4,236 B / SHA `7F4BE8C13B2006ABDCA3269B7E64DC5C2D7DD375405CBE5E175C8FFAB4A37FCE`）；`test_proactive_gates.py` **17/17**；60 条冻结用例对抗 **30/30**、黄金 **30/30**（`cases_eval_K298_1.json`，20,721 B / SHA `949DA944714E831AE0EF4FAC8312636DFDAC24ED624B56A171B191307B43F655`）
+- **验证 / 现状（K298f）**：`scripts/m2_reason_coverage_readonly.py` 只读体检真实库（前后 SHA 一致 `002BE26F…69E878`，零写入，`reason_coverage_K298_1.json` 2,701 B / SHA `B640DB45B14E1EE6D7E702F7F72981972C041F2150600D8B095527C40547965C`）：49 个有 active episodes 的会话中仅 4 个能出近 14 天具体事件卡，情境跟进 0、深层想法 0——由头层当前宁缺毋滥，多数旧会话会被硬拦
+- **打包发布（K298g）**：`DeskPet-Setup-2.1.28.exe`（158,309,543 B / SHA256 `247F2AE5353F5E4A2BAE644ACFA04CC022ABF1F7FEEF5C394E0789DF8F4BDF0E`，`dist\installer\` 与 `F:\DeskPetPacks\` 同哈希）；静默安装 `D:\DeskPet` exit=0；`/api/health` → `ok / version 2.1.28 / build 20261219-1516 / upgraded_from 2.1.27 / db ok / startup 618ms / messages 7318 / proactive.errors 0`；旧 2.1.27 安装包与旧 dist/build 清理；`live_reason_check_K298_1.json`（2,202 B / SHA `51F8AD1DDFEB9D936BAF0779A723734F689D710D62005A41133E670D44705809`）：真实库 messages 7318 / proactive 504 / audit 154 全部 shadow=1/allow=0，真实消息零新增；历史审计无 `reason_candidate`，新采样写入才带
+- **讨论决策（K298h）**：P3 仍 **`P3_FAIL_LOCKED` / `DENY`**，重报日 **2027-01-19**；阈值 70 / 冷却 90s / 日预算 3 / 忽略 ≥2 降频均未动，`proactive.gate_enforce` 仍默认关，未放开真实发送/灰度；「别打扰」退出权保持不变
+
 ## v2.1.27 — 2026-12-19
 
 > 2.1.27：世界模型 M2 主动开口 K297——影子采样扩面到到期事件/纪念日/情境跟进/久了没见/整点/想法/自状态；47 回合 5 轮独立裁判多数票与一致率；「别打扰」退出权真机 2 击生效并修剩余分钟显示；真实主动发送仍 DENY。

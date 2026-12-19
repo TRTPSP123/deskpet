@@ -1,0 +1,113 @@
+{
+  "tag": "20261219_151448",
+  "pass": 21,
+  "total": 21,
+  "all_pass": true,
+  "checks": [
+    {
+      "name": "reason_layer_default_on",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "specific_rejects_bare",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "specific_accepts_fact",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "best_for_none_when_empty",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "fire_no_reason_blocks_and_no_llm",
+      "ok": true,
+      "detail": "msg=0 called=0"
+    },
+    {
+      "name": "audit_records_missing_reason",
+      "ok": true,
+      "detail": "{'confidence': 0.0, 'kind': 'none', 'source': 'no_concrete_reason', 'source_id': '', 'specific': False, 'what': '', 'when': ''}"
+    },
+    {
+      "name": "episode_candidate_collected",
+      "ok": true,
+      "detail": "{'kind': 'episode_memory', 'what': '下周三要去看牙医', 'when': '今天', 'source': 'episodes', 'source_id': 'ep-mA-79832', 'confidence': 0.69, 'specific': True, 'session_id': 'mA'}"
+    },
+    {
+      "name": "cross_session_candidate_isolated",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "render_anchored_idle",
+      "ok": true,
+      "detail": "上次你说「下周三要去看牙医」，突然想起来了。"
+    },
+    {
+      "name": "render_anchored_new_topic",
+      "ok": true,
+      "detail": "想起你之前说「下周三要去看牙医」，后来怎么样了？"
+    },
+    {
+      "name": "fire_with_reason_uses_anchor_not_llm",
+      "ok": true,
+      "detail": "想起你之前说「下周三要去看牙医」，后来怎么样了？"
+    },
+    {
+      "name": "mentioned_recently_excluded",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "contextual_unfinished_candidate",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "pending_question_candidate",
+      "ok": true,
+      "detail": "{'kind': 'pending_question', 'what': '你之前说想学做饭，最近试过哪道菜了吗？', 'when': '刚才', 'source': 'messages', 'source_id': '1797664458462', 'confidence': 0.8, 'specific': True, 'session_id': 'mC'}"
+    },
+    {
+      "name": "pending_question_render_one_q",
+      "ok": true,
+      "detail": "你之前说想学做饭，最近试过哪道菜了吗？"
+    },
+    {
+      "name": "pending_question_ignores_user_role",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "gate_feature_candidate_true",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "gate_feature_candidate_false",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "due_event_no_cross_session_leak",
+      "ok": true,
+      "detail": "None"
+    },
+    {
+      "name": "due_contextual_no_cross_session_leak",
+      "ok": true,
+      "detail": "None"
+    },
+    {
+      "name": "shadow_audit_carries_candidate",
+      "ok": true,
+      "detail": "{'confidence': 0.69, 'kind': 'episode_memory', 'source': 'episodes', 'source_id': 'ep-mE-59990', 'specific': True, 'what': '下个月要搬新家', 'when': '今天'}"
+    }
+  ]
+}

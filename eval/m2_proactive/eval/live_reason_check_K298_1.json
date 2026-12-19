@@ -1,0 +1,77 @@
+{
+  "tag": "K298_1",
+  "checked_at": "2026-12-19T15:19:05",
+  "db_sha256_before": "4310ACA79FA7FAD4BF8DAF1D6BF758F1C3C7EAF8AB49603038AE090D9CC575F4",
+  "messages": 7318,
+  "messages_proactive": 504,
+  "audit": 154,
+  "audit_shadow_allow0": 154,
+  "latest": [
+    {
+      "id": "fe204eacbed24f048de854e6ea042e11",
+      "rule_type": "new_topic",
+      "allow": 0,
+      "reason": "分数不足:61.5<70",
+      "has_concrete_reason": true,
+      "reason_candidate": null
+    },
+    {
+      "id": "fe068b54c353422eb768b86668c4573a",
+      "rule_type": "new_topic",
+      "allow": 0,
+      "reason": "分数不足:61.5<70",
+      "has_concrete_reason": true,
+      "reason_candidate": null
+    },
+    {
+      "id": "f63507cfecd44228b7c561a4fbf59f14",
+      "rule_type": "new_topic",
+      "allow": 0,
+      "reason": "连续没被接住，降频",
+      "has_concrete_reason": true,
+      "reason_candidate": null
+    },
+    {
+      "id": "f57a7453939c42c793cc4646631961a3",
+      "rule_type": "new_topic",
+      "allow": 0,
+      "reason": "分数不足:61.5<70",
+      "has_concrete_reason": true,
+      "reason_candidate": null
+    },
+    {
+      "id": "f4ed46db613a4be7a16822dcb6e67987",
+      "rule_type": "nudge",
+      "allow": 0,
+      "reason": "对方没在等回应",
+      "has_concrete_reason": true,
+      "reason_candidate": null
+    },
+    {
+      "id": "f3543eeb47744672bf753ef1027adb86",
+      "rule_type": "new_topic",
+      "allow": 0,
+      "reason": "连续没被接住，降频",
+      "has_concrete_reason": true,
+      "reason_candidate": null
+    },
+    {
+      "id": "f33b592eda6549caafde59e1fe725065",
+      "rule_type": "new_topic",
+      "allow": 0,
+      "reason": "分数不足:61.5<70",
+      "has_concrete_reason": true,
+      "reason_candidate": null
+    },
+    {
+      "id": "f21c0e15a500434da859bf3d23b17ed4",
+      "rule_type": "new_topic",
+      "allow": 0,
+      "reason": "连续没被接住，降频",
+      "has_concrete_reason": true,
+      "reason_candidate": null
+    }
+  ],
+  "settings": {},
+  "db_sha256_after": "4310ACA79FA7FAD4BF8DAF1D6BF758F1C3C7EAF8AB49603038AE090D9CC575F4"
+}

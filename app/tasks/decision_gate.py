@@ -211,8 +211,13 @@ def _today_count(conn, session_id: str, now_ms: int) -> int:
 
 
 def features_from_db(conn, session_id: str, rule_type: str = "thought", text: str = "",
-                     now_ms: int | None = None, *, receptive: bool | None = None) -> dict:
-    """从现有库重建影子特征；只读，不调模型。缺失字段用保守默认值。"""
+                     now_ms: int | None = None, *, receptive: bool | None = None,
+                     candidate: dict | None = None) -> dict:
+    """从现有库重建影子特征；只读，不调模型。缺失字段用保守默认值。
+
+    K298：candidate 为结构化由头卡（proactive_reason）；提供时 has_concrete_reason
+    直接由候选卡的 specific 决定，并把候选摘要写进审计 features_json。
+    """
     now = int(now_ms or _now_ms())
     hour = time.localtime(now / 1000).tm_hour
     presence = _presence_for(conn, session_id, now, hour)
@@ -260,17 +265,27 @@ def features_from_db(conn, session_id: str, rule_type: str = "thought", text: st
         "fullscreen": False,
         "text_len": len(str(text or "")),
     }
-    # 有具体由头：带实际内容（非裸问候）或本身是到期/纪念/安全类触发
-    try:
-        from . import proactive_guard as _pg
-        _t = str(text or "").strip()
-        _vr = _pg.validate_text(_t) if _t else []
-        _has_text = bool(_t) and ("空洞模板问候" not in _vr)
-        _is_candidate = trigger in ("due_event", "anniversary", "safety", "contextual", "nudge",
-                                    "out_switch", "followup", "thought", "recall", "selfstate", "new_topic")
-        feats["has_concrete_reason"] = bool((_has_text or (not _t and _is_candidate)))
-    except Exception:
-        feats["has_concrete_reason"] = bool(str(text or "").strip())
+    # K298：结构化由头优先：有候选卡时，由头是否具体只看候选卡（不再靠文本猜）
+    if candidate is not None:
+        try:
+            from . import proactive_reason as _pr
+            feats["has_concrete_reason"] = bool(candidate.get("specific"))
+            feats["reason_candidate"] = _pr.compact(candidate)
+        except Exception:
+            feats["has_concrete_reason"] = bool(candidate.get("specific"))
+            feats["reason_candidate"] = dict(candidate)
+    else:
+        # 有具体由头：带实际内容（非裸问候）或本身是到期/纪念/安全类触发（旧路径兼容）
+        try:
+            from . import proactive_guard as _pg
+            _t = str(text or "").strip()
+            _vr = _pg.validate_text(_t) if _t else []
+            _has_text = bool(_t) and ("空洞模板问候" not in _vr)
+            _is_candidate = trigger in ("due_event", "anniversary", "safety", "contextual", "nudge",
+                                        "out_switch", "followup", "thought", "recall", "selfstate", "new_topic")
+            feats["has_concrete_reason"] = bool((_has_text or (not _t and _is_candidate)))
+        except Exception:
+            feats["has_concrete_reason"] = bool(str(text or "").strip())
     # 统一 6 维用户状态快照（只读）：边界/关系/情绪基调一并进影子审计
     try:
         from ..core import user_state as _us
@@ -286,9 +301,10 @@ def features_from_db(conn, session_id: str, rule_type: str = "thought", text: st
     return feats
 
 
-def log_shadow_fire(conn, session_id: str, rule_type: str, text: str, now_ms: int | None = None) -> dict:
+def log_shadow_fire(conn, session_id: str, rule_type: str, text: str, now_ms: int | None = None,
+                    candidate: dict | None = None) -> dict:
     """线上影子日志：只评估 + 落审计，绝不改变本次主动是否发出。异常由调用方吞掉。"""
-    feats = features_from_db(conn, session_id, rule_type, text, now_ms)
+    feats = features_from_db(conn, session_id, rule_type, text, now_ms, candidate=candidate)
     res = record_decision(conn, session_id=session_id, rule_type=rule_type,
                           features=feats, now_ms=now_ms, shadow=True)
     try:

@@ -1,0 +1,88 @@
+{
+  "tag": "K298_1",
+  "checked_at": "2026-12-19T15:15:10",
+  "db_sha256_before": "002BE26FF2E9A69B59CB362CFDC4CA67851EBB244CAC28B0132E25D6CF69E878",
+  "db_sha256_after": "002BE26FF2E9A69B59CB362CFDC4CA67851EBB244CAC28B0132E25D6CF69E878",
+  "readonly": true,
+  "sessions_with_active_episodes": 49,
+  "sessions_with_episode_card": 4,
+  "sessions_with_contextual_card": 0,
+  "sessions_with_thought_card": 0,
+  "summary": {
+    "messages": 7318,
+    "proactive_decision_audit": null,
+    "messages_proactive": 504,
+    "audit": 154,
+    "audit_shadow": 154
+  },
+  "samples": [
+    {
+      "session_id": "",
+      "episode": [
+        {
+          "kind": "episode_memory",
+          "what": "曾计划：我出门待了大半天，去了山西·太原晋祠。十一点出门",
+          "when": "今天",
+          "source": "episodes",
+          "source_id": "f50e1608a8014277b23c461ce9c917c1",
+          "confidence": 0.68,
+          "specific": true,
+          "session_id": ""
+        }
+      ],
+      "contextual": null,
+      "thought": null
+    },
+    {
+      "session_id": "43e22d0826514e74a732ae163c8e15e7",
+      "episode": [
+        {
+          "kind": "episode_memory",
+          "what": "今天天气好吗？我感觉阴沉沉的，适合爬山吗。",
+          "when": "上个月",
+          "source": "episodes",
+          "source_id": "cb79372964d540f39265870187d0fea1",
+          "confidence": 0.68,
+          "specific": true,
+          "session_id": "43e22d0826514e74a732ae163c8e15e7"
+        }
+      ],
+      "contextual": null,
+      "thought": null
+    },
+    {
+      "session_id": "f556b7988df34ab383eac803cca39139",
+      "episode": [
+        {
+          "kind": "episode_memory",
+          "what": "我在甘肃·兰州黄河铁桥给主人寄了一张明信片，正面是甘肃·",
+          "when": "前几天",
+          "source": "episodes",
+          "source_id": "d0d32bf8743f4666899cfe527459a996",
+          "confidence": 0.68,
+          "specific": true,
+          "session_id": "f556b7988df34ab383eac803cca39139"
+        }
+      ],
+      "contextual": null,
+      "thought": null
+    },
+    {
+      "session_id": "self",
+      "episode": [
+        {
+          "kind": "episode_memory",
+          "what": "我看了《《漫长的季节》》。一桩多年前的案子，把几家人的命",
+          "when": "昨天",
+          "source": "episodes",
+          "source_id": "fdb4e9001f064857ab3e5ea87a685c61",
+          "confidence": 0.68,
+          "specific": true,
+          "session_id": "self"
+        }
+      ],
+      "contextual": null,
+      "thought": null
+    }
+  ]
+}
