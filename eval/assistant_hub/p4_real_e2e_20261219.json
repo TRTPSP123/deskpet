@@ -1,0 +1,98 @@
+{
+  "tag": "20261219",
+  "at": "2026-12-19T23:05:42",
+  "env_note": "isolated temp Hub DB/workspace + real xiaohuanxiong web (dedicated logged-in Edge profile) + deskpet deterministic approval",
+  "profile": "F:\\AITools\\playwright-profiles\\xiaohuanxiong",
+  "total": 9,
+  "passed": 9,
+  "failed": 0,
+  "verdict": "PASS",
+  "results": [
+    {
+      "name": "R1_bridge_available_real_profile",
+      "ok": true,
+      "detail": "{'ok': True, 'missing': [], 'profile': 'F:\\\\AITools\\\\playwright-profiles\\\\xiaohuanxiong', 'headless': True, 'note': 'Playwright Web 桥接（专用 Edge profile；访客模式可用；文件上传暂未支持）'}"
+    },
+    {
+      "name": "R2_hub_dispatch_xhx_real_accepted",
+      "ok": true,
+      "detail": "{'task_id': 'task_00acfe933372', 'status': 'running', 'platform': 'xiaohuanxiong', 'session_id': 'sess_6424ee4b25', 'requires_approval': False, 'executor': 'real', 'mock': False}"
+    },
+    {
+      "name": "R3_hub_xhx_real_done_with_reply",
+      "ok": true,
+      "detail": "{'elapsed': 12.6, 'status': 'done', 'error': '', 'result': {'ok': True, 'reply': 'XHX_REAL_OK', 'bridge': 'web', 'remote_session_id': '99d6f662-b6d7-4305-8d8d-6471cb74ebb1', 'chat_url': 'https://xiaohuanxiong.com/work/chat/99d6f662-b6d7-4305-8d8d-6471cb74ebb1?source=analysis', 'elapsed_s': None}}"
+    },
+    {
+      "name": "R4_hub_xhx_events_and_remote_session",
+      "ok": true,
+      "detail": "{'events': ['created', 'task.started', 'task.completed'], 'session': {'session_id': 'sess_6424ee4b25', 'remote_session_id': '99d6f662-b6d7-4305-8d8d-6471cb74ebb1'}, 'remote': '99d6f662-b6d7-4305-8d8d-6471cb74ebb1'}"
+    },
+    {
+      "name": "R5_hub_resume_xhx_real_same_session",
+      "ok": true,
+      "detail": "{'elapsed': 19.2, 'status': 'done', 'error': '', 'result': {'ok': True, 'reply': 'XHX_REAL_RESUME_OK', 'remote_session_id': '99d6f662-b6d7-4305-8d8d-6471cb74ebb1', 'chat_url': 'https://xiaohuanxiong.com/work/chat/99d6f662-b6d7-4305-8d8d-6471cb74ebb1', 'resumed_remote_session': True, 'elapsed_s': None}}"
+    },
+    {
+      "name": "R6_high_task_waits_approval",
+      "ok": true,
+      "detail": "{'task_id': 'task_b02f67178d83', 'status': 'waiting_approval', 'platform': 'xiaohuanxiong', 'session_id': 'sess_c034668c6e', 'requires_approval': True, 'executor': 'real', 'mock': False}"
+    },
+    {
+      "name": "R7_deskpet_approve_queued",
+      "ok": true,
+      "detail": "{'ok': True, 'task_id': 'task_b02f67178d83', 'decision': 'approve', 'status': 'queued'}"
+    },
+    {
+      "name": "R8_approved_xhx_real_done",
+      "ok": true,
+      "detail": "{'elapsed': 19.1, 'status': 'done', 'error': '', 'result': {'ok': True, 'reply': 'XHX_REAL_APPROVED_OK', 'bridge': 'web', 'remote_session_id': '54005932-7fd5-43f6-a5e1-353cfa6332a6', 'chat_url': 'https://xiaohuanxiong.com/work/chat/54005932-7fd5-43f6-a5e1-353cfa6332a6?source=analysis', 'elapsed_s': None}}"
+    },
+    {
+      "name": "R9_approved_event_chain_complete",
+      "ok": true,
+      "detail": "['created', 'approval.required', 'task.approved', 'task.started', 'task.completed']"
+    }
+  ],
+  "tasks": [
+    {
+      "id": "task_00acfe933372",
+      "platform": "xiaohuanxiong",
+      "session_id": "sess_6424ee4b25",
+      "status": "done",
+      "requires_approval": 0,
+      "exit_code": 0,
+      "remote_session_id": "99d6f662-b6d7-4305-8d8d-6471cb74ebb1",
+      "created_at": 1797692691135,
+      "updated_at": 1797692703585,
+      "result": "{\"ok\": true, \"platform\": \"xiaohuanxiong\", \"executor\": \"real\", \"bridge\": \"web\", \"reply\": \"XHX_REAL_OK\", \"remote_session_id\": \"99d6f662-b6d7-4305-8d8d-6471cb74ebb1\", \"chat_url\": \"https://xiaohuanxiong.com/work/chat/99d6f662-b6d7-4305-8d8d-6471cb74ebb1?source=analysis\", \"login_required\": false, \"resumed_remote_session\": false, \"exit_code\": 0, \"subtype\": \"web_chat\", \"parse_failed\": false, \"raw_tail\": \"{\\\"chat_url\\\": \\\"https://xiaohuanxiong.com/work/chat/99d6f662-b6d7-4305-8d8d-6471cb74ebb1?source=analysis\\\", \\\"elapsed_s\\\": 12.4, \\\"screenshot\\\": \\\"\\\"}\", \"stderr_tail\": \"\", \"timed_out\": false}",
+      "error": ""
+    },
+    {
+      "id": "task_7c96d1f37b2e",
+      "platform": "xiaohuanxiong",
+      "session_id": "sess_6424ee4b25",
+      "status": "done",
+      "requires_approval": 0,
+      "exit_code": 0,
+      "remote_session_id": "99d6f662-b6d7-4305-8d8d-6471cb74ebb1",
+      "created_at": 1797692703714,
+      "updated_at": 1797692722546,
+      "result": "{\"ok\": true, \"platform\": \"xiaohuanxiong\", \"executor\": \"real\", \"bridge\": \"web\", \"reply\": \"XHX_REAL_RESUME_OK\", \"remote_session_id\": \"99d6f662-b6d7-4305-8d8d-6471cb74ebb1\", \"chat_url\": \"https://xiaohuanxiong.com/work/chat/99d6f662-b6d7-4305-8d8d-6471cb74ebb1\", \"login_required\": false, \"resumed_remote_session\": true, \"exit_code\": 0, \"subtype\": \"web_chat\", \"parse_failed\": false, \"raw_tail\": \"{\\\"chat_url\\\": \\\"https://xiaohuanxiong.com/work/chat/99d6f662-b6d7-4305-8d8d-6471cb74ebb1\\\", \\\"elapsed_s\\\": 18.8, \\\"screenshot\\\": \\\"\\\"}\", \"stderr_tail\": \"\", \"timed_out\": false}",
+      "error": ""
+    },
+    {
+      "id": "task_b02f67178d83",
+      "platform": "xiaohuanxiong",
+      "session_id": "sess_c034668c6e",
+      "status": "done",
+      "requires_approval": 1,
+      "exit_code": 0,
+      "remote_session_id": "54005932-7fd5-43f6-a5e1-353cfa6332a6",
+      "created_at": 1797692722905,
+      "updated_at": 1797692741522,
+      "result": "{\"ok\": true, \"platform\": \"xiaohuanxiong\", \"executor\": \"real\", \"bridge\": \"web\", \"reply\": \"XHX_REAL_APPROVED_OK\", \"remote_session_id\": \"54005932-7fd5-43f6-a5e1-353cfa6332a6\", \"chat_url\": \"https://xiaohuanxiong.com/work/chat/54005932-7fd5-43f6-a5e1-353cfa6332a6?source=analysis\", \"login_required\": false, \"resumed_remote_session\": false, \"exit_code\": 0, \"subtype\": \"web_chat\", \"parse_failed\": false, \"raw_tail\": \"{\\\"chat_url\\\": \\\"https://xiaohuanxiong.com/work/chat/54005932-7fd5-43f6-a5e1-353cfa6332a6?source=analysis\\\", \\\"elapsed_s\\\": 18.6, \\\"screenshot\\\": \\\"\\\"}\", \"stderr_tail\": \"\", \"timed_out\": false}",
+      "error": ""
+    }
+  ]
+}
