@@ -1,6 +1,6 @@
 {
-  "tag": "20261219_225750",
-  "at": "2026-12-19T22:57:50",
+  "tag": "20261219_231541",
+  "at": "2026-12-19T23:15:41",
   "mode": "unit",
   "env_note": "unit only; temp DeskPet DB + temp Hub config; no CLI call",
   "total": 18,
@@ -11,22 +11,22 @@
     {
       "name": "U1_mcp_servers_convert",
       "ok": true,
-      "detail": "[{'name': 'workbench_hub', 'command': 'E:\\\\2026-11-16-19-34-31\\\\.venv-build\\\\Scripts\\\\python.exe', 'args': ['E:\\\\2026-11-16-19-34-31\\\\deskpet-server\\\\scripts\\\\workbench_hub_mcp.py'], 'env': [{'name': 'WORKBENCH_HUB_DB', 'value': 'D:\\\\Personal\\\\Temp\\\\dp-assistant-p3-1fg98geu\\\\hub.sqlite3'}, {'name': 'WORKBENCH_HUB_MODE', 'value': 'real'}, {'name': 'PYTHONUTF8', 'value': '1'}]}]"
+      "detail": "[{'name': 'workbench_hub', 'command': 'E:\\\\2026-11-16-19-34-31\\\\.venv-build\\\\Scripts\\\\python.exe', 'args': ['E:\\\\2026-11-16-19-34-31\\\\deskpet-server\\\\scripts\\\\workbench_hub_mcp.py'], 'env': [{'name': 'WORKBENCH_HUB_DB', 'value': 'D:\\\\Personal\\\\Temp\\\\dp-assistant-p3-2ryh33_x\\\\hub.sqlite3'}, {'name': 'WORKBENCH_HUB_MODE', 'value': 'real'}, {'name': 'PYTHONUTF8', 'value': '1'}]}]"
     },
     {
       "name": "U2a_doubao_available_check_ok",
       "ok": true,
-      "detail": "{'lead': 'doubao', 'hub_config': 'D:\\\\Personal\\\\Temp\\\\dp-assistant-p3-1fg98geu\\\\workbench-hub.mcp.json', 'hub_db': 'D:\\\\Personal\\\\Temp\\\\dp-assistant-p3-1fg98geu\\\\hub.sqlite3', 'hub_script': 'E:\\\\2026-11-16-19-34-31\\\\deskpet-server\\\\scripts\\\\workbench_hub_mcp.py', 'workspace': 'D:\\\\Personal\\\\Temp\\\\dp-assistant-p3-1fg98geu\\\\lead-workspace', 'missing': [], 'doubao_exe': 'C:\\\\Users\\\\Zz\\\\AppData\\\\Local\\\\doubao_cli\\\\app\\\\current\\\\doubao.exe', 'ok': True}"
+      "detail": "{'lead': 'doubao', 'hub_config': 'D:\\\\Personal\\\\Temp\\\\dp-assistant-p3-2ryh33_x\\\\workbench-hub.mcp.json', 'hub_db': 'D:\\\\Personal\\\\Temp\\\\dp-assistant-p3-2ryh33_x\\\\hub.sqlite3', 'hub_script': 'E:\\\\2026-11-16-19-34-31\\\\deskpet-server\\\\scripts\\\\workbench_hub_mcp.py', 'workspace': 'D:\\\\Personal\\\\Temp\\\\dp-assistant-p3-2ryh33_x\\\\lead-workspace', 'missing': [], 'doubao_exe': 'C:\\\\Users\\\\Zz\\\\AppData\\\\Local\\\\doubao_cli\\\\app\\\\current\\\\doubao.exe', 'ok': True}"
     },
     {
       "name": "U2b_doubao_missing_exe_reported",
       "ok": true,
-      "detail": "{'lead': 'doubao', 'hub_config': 'D:\\\\Personal\\\\Temp\\\\dp-assistant-p3-1fg98geu\\\\workbench-hub.mcp.json', 'hub_db': 'D:\\\\Personal\\\\Temp\\\\dp-assistant-p3-1fg98geu\\\\hub.sqlite3', 'hub_script': 'E:\\\\2026-11-16-19-34-31\\\\deskpet-server\\\\scripts\\\\workbench_hub_mcp.py', 'workspace': 'D:\\\\Personal\\\\Temp\\\\dp-assistant-p3-1fg98geu\\\\lead-workspace', 'missing': ['豆包 CLI 运行时不存在: D:\\\\Personal\\\\Temp\\\\dp-assistant-p3-1fg98geu\\\\missing-doubao.exe'], 'doubao_exe': 'D:\\\\Personal\\\\Temp\\\\dp-assistant-p3-1fg98geu\\\\missing-doubao.exe', 'ok': False}"
+      "detail": "{'lead': 'doubao', 'hub_config': 'D:\\\\Personal\\\\Temp\\\\dp-assistant-p3-2ryh33_x\\\\workbench-hub.mcp.json', 'hub_db': 'D:\\\\Personal\\\\Temp\\\\dp-assistant-p3-2ryh33_x\\\\hub.sqlite3', 'hub_script': 'E:\\\\2026-11-16-19-34-31\\\\deskpet-server\\\\scripts\\\\workbench_hub_mcp.py', 'workspace': 'D:\\\\Personal\\\\Temp\\\\dp-assistant-p3-2ryh33_x\\\\lead-workspace', 'missing': ['豆包 CLI 运行时不存在: D:\\\\Personal\\\\Temp\\\\dp-assistant-p3-2ryh33_x\\\\missing-doubao.exe'], 'doubao_exe': 'D:\\\\Personal\\\\Temp\\\\dp-assistant-p3-2ryh33_x\\\\missing-doubao.exe', 'ok': False}"
     },
     {
       "name": "U2c_workbuddy_check_still_ok",
       "ok": true,
-      "detail": "{'lead': 'workbuddy', 'hub_config': 'D:\\\\Personal\\\\Temp\\\\dp-assistant-p3-1fg98geu\\\\workbench-hub.mcp.json', 'hub_db': 'D:\\\\Personal\\\\Temp\\\\dp-assistant-p3-1fg98geu\\\\hub.sqlite3', 'hub_script': 'E:\\\\2026-11-16-19-34-31\\\\deskpet-server\\\\scripts\\\\workbench_hub_mcp.py', 'workspace': 'D:\\\\Personal\\\\Temp\\\\dp-assistant-p3-1fg98geu\\\\lead-workspace', 'missing': [], 'node': 'C:\\\\Users\\\\Zz\\\\.workbuddy\\\\binaries\\\\node\\\\versions\\\\22.23.4-6\\\\node.exe', 'entry': 'F:\\\\AITools\\\\cli\\\\node_modules\\\\@tencent-ai\\\\codebuddy-code\\\\bin\\\\codebuddy', 'ok': True}"
+      "detail": "{'lead': 'workbuddy', 'hub_config': 'D:\\\\Personal\\\\Temp\\\\dp-assistant-p3-2ryh33_x\\\\workbench-hub.mcp.json', 'hub_db': 'D:\\\\Personal\\\\Temp\\\\dp-assistant-p3-2ryh33_x\\\\hub.sqlite3', 'hub_script': 'E:\\\\2026-11-16-19-34-31\\\\deskpet-server\\\\scripts\\\\workbench_hub_mcp.py', 'workspace': 'D:\\\\Personal\\\\Temp\\\\dp-assistant-p3-2ryh33_x\\\\lead-workspace', 'missing': [], 'node': 'C:\\\\Users\\\\Zz\\\\.workbuddy\\\\binaries\\\\node\\\\versions\\\\22.23.4-6\\\\node.exe', 'entry': 'F:\\\\AITools\\\\cli\\\\node_modules\\\\@tencent-ai\\\\codebuddy-code\\\\bin\\\\codebuddy', 'ok': True}"
     },
     {
       "name": "U3a_hub_tool_auto_allowed",

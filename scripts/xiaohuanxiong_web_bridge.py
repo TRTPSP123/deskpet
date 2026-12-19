@@ -5,28 +5,34 @@
 打开网页版，访客模式即可派任务；需要同步历史时用户可在这个 profile 里手动登录。
 
 能力边界（v1）：
-- 文本任务：首页 ProseMirror 编辑器输入并回车，等待会话页助手消息出现“复制回复/重新生成”动作条后取正文。
+- 文本任务：首页 ProseMirror 编辑器输入并点击发送按钮，等待会话页助手消息出现“复制回复/重新生成”动作条后取正文。
 - 续写：按 remote_session_id（会话 URL 中的 UUID）打开原会话继续输入，实现 resume_task。
 - 取消：Hub 传入 threading.Event，轮询循环发现取消后关闭浏览器并返回 cancelled。
 - 文件：暂不上传附件（Hub 会把文件路径附在 prompt 文本末尾）。
 
 环境变量：
-  WORKBENCH_HUB_XHX_PROFILE  专用 profile 目录（默认 F:\\AITools\\playwright-profiles\\xiaohuanxiong）
-  WORKBENCH_HUB_XHX_HEADLESS 默认 1；设 0 显示浏览器窗口（首次手动登录/排障用）
-  WORKBENCH_HUB_XHX_CHANNEL  默认 msedge
-  WORKBENCH_HUB_XHX_HOME     默认 https://xiaohuanxiong.com/work/home（自动化测试可指向本地桩页）
+  WORKBENCH_HUB_XHX_PROFILE      专用 profile 目录（默认 F:\\AITools\\playwright-profiles\\xiaohuanxiong）
+  WORKBENCH_HUB_XHX_HEADLESS     默认 1；设 0 显示浏览器窗口（首次手动登录/排障用）
+  WORKBENCH_HUB_XHX_CHANNEL      默认 msedge
+  WORKBENCH_HUB_XHX_HOME         默认 https://xiaohuanxiong.com/work/home（自动化测试可指向本地桩页）
+  WORKBENCH_HUB_XHX_PYTHON       外部 Python 解释器路径（带 playwright）；打包版 DeskPet 不含 playwright 时用它跑子进程桥接
+  WORKBENCH_HUB_XHX_USE_SUBPROCESS 设 1 强制 Hub 用外部 Python 子进程模式（测试/排障用）
 """
 from __future__ import annotations
 
 import importlib.util
+import json
 import os
 import re
+import subprocess
+import sys
 import threading
 import time
 from pathlib import Path
 
 DEFAULT_PROFILE = Path(os.environ.get("WORKBENCH_HUB_XHX_PROFILE", r"F:\AITools\playwright-profiles\xiaohuanxiong"))
 DEFAULT_HOME = "https://xiaohuanxiong.com/work/home"
+DEFAULT_RUNTIME_PYTHON = r"F:\AITools\playwright-runtime\Scripts\python.exe"
 
 
 def chat_url_for(sid: str) -> str:
@@ -66,8 +72,39 @@ def _edge_exists(ch: str) -> bool:
     return any(Path(p).exists() for p in cands)
 
 
+def bridge_python() -> str:
+    """返回可用于子进程桥接的 Python 解释器（带 playwright）；没有则返回空串。"""
+    env_py = os.environ.get("WORKBENCH_HUB_XHX_PYTHON", "").strip()
+    cands = [env_py] if env_py else []
+    cands.append(DEFAULT_RUNTIME_PYTHON)
+    for c in cands:
+        if c and Path(c).exists():
+            return c
+    return ""
+
+
+def use_subprocess() -> bool:
+    """Hub 是否应走外部 Python 子进程执行 Web 桥接。
+
+    - 打包态（sys.frozen）默认走子进程，避免要求 PyInstaller 内置 playwright；
+    - 开发态若本进程缺 playwright 且配置了外部解释器，也走子进程；
+    - 环境变量 WORKBENCH_HUB_XHX_USE_SUBPROCESS=1 可强制走子进程（测试/排障）。
+    """
+    py = bridge_python()
+    if not py:
+        return False
+    if os.environ.get("WORKBENCH_HUB_XHX_USE_SUBPROCESS", "").strip().lower() in ("1", "true", "yes", "on"):
+        return True
+    if getattr(sys, "frozen", False):
+        return True
+    try:
+        return importlib.util.find_spec("playwright") is None
+    except Exception:
+        return True
+
+
 def check_available() -> dict:
-    """不启动浏览器的轻量可用性检查（给 Hub list_workbenches/dispatch 用）。"""
+    """不启动浏览器的轻量可用性检查（给 Hub list_workbenches/dispatch 用；本进程内检查）。"""
     missing: list[str] = []
     pw = False
     try:
@@ -75,7 +112,10 @@ def check_available() -> dict:
     except Exception:
         pw = False
     if not pw:
-        missing.append("Python 包 playwright 未安装")
+        msg = "Python 包 playwright 未安装"
+        if getattr(sys, "frozen", False) and not bridge_python():
+            msg += "（打包环境请设置 WORKBENCH_HUB_XHX_PYTHON 指向带 playwright 的 Python）"
+        missing.append(msg)
     ch = channel()
     if not _edge_exists(ch):
         missing.append(f"浏览器不存在: {ch}")
@@ -89,6 +129,35 @@ def check_available() -> dict:
         missing.append(f"profile 目录不可写: {type(exc).__name__}: {exc}")
     return {"ok": not missing, "missing": missing, "profile": str(prof), "headless": headless(),
             "note": "Playwright Web 桥接（专用 Edge profile；访客模式可用；文件上传暂未支持）"}
+
+
+def check_external_available(py: str | None = None) -> dict:
+    """用外部 Python 解释器跑 `--check` 验证它带 playwright 且能访问 profile/Edge。"""
+    py = (py or bridge_python() or "").strip()
+    if not py or not Path(py).exists():
+        return {"ok": False, "missing": ["外部 Python 解释器不存在（WORKBENCH_HUB_XHX_PYTHON）"], "python": py}
+    script = Path(__file__).resolve()
+    env = dict(os.environ)
+    env["PYTHONUTF8"] = "1"
+    env["WORKBENCH_HUB_XHX_USE_SUBPROCESS"] = "0"
+    try:
+        p = subprocess.run([py, str(script), "--check"], capture_output=True, text=True,
+                           encoding="utf-8", errors="replace", timeout=30, env=env)
+        raw = (p.stdout or "").strip()
+        data = json.loads(raw) if raw.startswith("{") else {}
+        if not isinstance(data, dict) or not data:
+            # 兼容前面混有日志：取最后一个 JSON 对象块
+            m = re.search(r"\{[\s\S]*\}\s*$", raw)
+            data = json.loads(m.group(0)) if m else {}
+    except Exception as exc:  # noqa: BLE001
+        return {"ok": False, "missing": [f"外部 Python 检查失败: {type(exc).__name__}: {exc}"], "python": py}
+    if p.returncode != 0 and not data:
+        data = {"ok": False, "missing": [f"外部 Python 退出码 {p.returncode}: {(p.stderr or '')[:300]}"]}
+    data["via"] = "subprocess"
+    data["python"] = py
+    if data.get("ok"):
+        data["note"] = "Playwright Web 桥接（外部 Python 子进程；专用 Edge profile；访客模式可用；文件上传暂未支持）"
+    return data
 
 
 class _ProfileFileLock:

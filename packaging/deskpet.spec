@@ -2,7 +2,7 @@
 """PyInstaller 打包配置（--onedir）。
 
 产物：dist/DeskPet/DeskPet.exe + 同目录依赖文件。
-数据不写进程序目录，运行后落到 %APPDATA%\DeskPet（见 app/config.py）。
+数据不写进程序目录，运行后落到 %APPDATA%\\DeskPet（见 app/config.py）。
 
 用法：
     pyinstaller packaging/deskpet.spec --noconfirm
@@ -23,6 +23,11 @@ datas = [
     (str(ROOT / "app" / "persona"), "app/persona"),  # 人格卡
     (str(ROOT / "app" / "data"), "app/data"),        # 全国出行目的地等数据
     (str(ROOT / "config.yaml"), "."),           # 默认配置（首启复制到用户目录）
+    # AI 工作台助理（K309）：打包后 lead.hub_script_path() 从 RES_DIR/scripts 读取；
+    # Hub 与 Web 桥接脚本必须以明文数据带进包内。小浣熊桥接需要的 playwright 不打进 exe，
+    # 打包运行态通过 WORKBENCH_HUB_XHX_PYTHON（或默认 F:\AITools\playwright-runtime）外置解释器跑子进程。
+    (str(ROOT / "scripts" / "workbench_hub_mcp.py"), "scripts"),
+    (str(ROOT / "scripts" / "xiaohuanxiong_web_bridge.py"), "scripts"),
 ]
 datas += collect_data_files("jieba")            # 中文分词词典，漏了会退化成分字
 datas += collect_data_files("certifi")          # CA 证书，打包环境不带上会 HTTPS 握手失败

@@ -94,7 +94,17 @@ def _platform_available(platform: str) -> tuple[bool, dict]:
     meta = PLATFORMS.get(platform) or {}
     if platform == "xiaohuanxiong":
         try:
-            info = _xhx_bridge().check_available() or {}
+            br = _xhx_bridge()
+            if br.use_subprocess():
+                info = br.check_external_available() or {}
+            else:
+                info = br.check_available() or {}
+                if not info.get("ok") and br.bridge_python():
+                    ext = br.check_external_available() or {}
+                    if ext.get("ok"):
+                        info = ext
+                    else:
+                        info = {**info, "missing": list(info.get("missing") or []) + list(ext.get("missing") or [])}
             return bool(info.get("ok")), info
         except Exception as exc:  # noqa: BLE001
             return False, {"note": f"小浣熊 Web 桥接不可用: {type(exc).__name__}: {exc}"}
@@ -430,19 +440,79 @@ def _finalize_real_task(conn, task_id: str, row, cwd: str, before: dict, parsed:
     conn.commit()
 
 
-def _run_xhx_web_task(conn, task_id: str, row, cwd: str, before: dict, remote_id: str):
-    """小浣熊：走 Playwright Web 桥接（专用 Edge profile），不启 CLI 子进程。"""
-    ev = threading.Event()
+def _run_xhx_web_subprocess(task_id: str, prompt: str, cwd: str, remote_id: str, br) -> dict:
+    """打包态/缺少 playwright：用外部 Python 子进程跑 Web 桥接脚本，输出 JSON 回传。"""
+    py = br.bridge_python()
+    script = str(Path(br.__file__).resolve())
+    cmd = [py, script, "--prompt", prompt, "--timeout", str(TASK_TIMEOUT_S)]
+    if remote_id:
+        cmd += ["--resume", remote_id]
+    env = dict(os.environ)
+    env["PYTHONUTF8"] = "1"
+    creationflags = getattr(subprocess, "CREATE_NO_WINDOW", 0)
+    proc = subprocess.Popen(cmd, cwd=cwd or None, env=env, stdin=subprocess.DEVNULL,
+                            stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True,
+                            encoding="utf-8", errors="replace", creationflags=creationflags)
     with RUNNING_LOCK:
-        RUNNING_CANCEL[task_id] = ev
+        RUNNING[task_id] = proc
+    timed_out = False
     try:
-        res = _xhx_bridge().run_task(row["prompt"], timeout_s=TASK_TIMEOUT_S,
-                                     resume_session_id=remote_id, cancel_event=ev) or {}
-    except Exception as exc:  # noqa: BLE001
-        res = {"ok": False, "error": f"{type(exc).__name__}: {exc}"}
+        try:
+            stdout, stderr = proc.communicate(timeout=max(25.0, float(TASK_TIMEOUT_S) + 45.0))
+        except subprocess.TimeoutExpired:
+            timed_out = True
+            _kill_proc_tree(proc)
+            try:
+                stdout, stderr = proc.communicate(timeout=10)
+            except Exception:
+                stdout, stderr = "", "timeout"
     finally:
         with RUNNING_LOCK:
-            RUNNING_CANCEL.pop(task_id, None)
+            RUNNING.pop(task_id, None)
+    raw = (stdout or "").strip()
+    res: dict = {}
+    try:
+        res = json.loads(raw) if raw.startswith("{") else {}
+    except Exception:
+        res = {}
+    if not res:
+        m = re.search(r"\{[\s\S]*\}\s*$", raw)
+        if m:
+            try:
+                res = json.loads(m.group(0))
+            except Exception:
+                res = {}
+    if not isinstance(res, dict):
+        res = {}
+    if not res:
+        res = {"ok": False, "error": f"SUBPROCESS_BAD_OUTPUT: exit={proc.returncode} tail={(raw or stderr or '')[-500:]}"}
+    elif timed_out:
+        res.setdefault("timed_out", True)
+        res.setdefault("error", f"TIMEOUT: 小浣熊子进程在 {TASK_TIMEOUT_S}s 内未完成")
+    res["bridge"] = "web"
+    return res
+
+
+def _run_xhx_web_task(conn, task_id: str, row, cwd: str, before: dict, remote_id: str):
+    """小浣熊：走 Playwright Web 桥接（专用 Edge profile）；打包态/缺 playwright 时走外部 Python 子进程。"""
+    br = _xhx_bridge()
+    if br.use_subprocess():
+        try:
+            res = _run_xhx_web_subprocess(task_id, row["prompt"], cwd, remote_id, br) or {}
+        except Exception as exc:  # noqa: BLE001
+            res = {"ok": False, "error": f"{type(exc).__name__}: {exc}"}
+    else:
+        ev = threading.Event()
+        with RUNNING_LOCK:
+            RUNNING_CANCEL[task_id] = ev
+        try:
+            res = br.run_task(row["prompt"], timeout_s=TASK_TIMEOUT_S,
+                              resume_session_id=remote_id, cancel_event=ev) or {}
+        except Exception as exc:  # noqa: BLE001
+            res = {"ok": False, "error": f"{type(exc).__name__}: {exc}"}
+        finally:
+            with RUNNING_LOCK:
+                RUNNING_CANCEL.pop(task_id, None)
     cur = conn.execute("SELECT status FROM tasks WHERE id=?", (task_id,)).fetchone()
     if (cur and cur["status"] == "cancelled") or res.get("cancelled"):
         if not cur or cur["status"] != "cancelled":

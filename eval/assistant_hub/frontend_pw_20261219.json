@@ -1,16 +1,16 @@
 {
   "tag": "20261219",
-  "at": "2026-12-19T22:58:14",
+  "at": "2026-12-19T23:16:03",
   "mode": "playwright(msedge headless) + real uvicorn + mock Hub",
   "total": 11,
   "passed": 11,
   "failed": 0,
   "verdict": "PASS",
   "tasks": {
-    "high_approved": "task_1677d69b718b",
-    "low": "task_a9715d4883d6",
-    "rejected": "task_958bdbea5902",
-    "reload_approved": "task_26ce3b1407f1"
+    "high_approved": "task_e6febbcefcf3",
+    "low": "task_33f81e511b3d",
+    "rejected": "task_f4bbab67a644",
+    "reload_approved": "task_b2b5bc9a5835"
   },
   "results": [
     {
@@ -21,7 +21,7 @@
     {
       "name": "P2_approval_card_rendered",
       "ok": true,
-      "detail": "需要你确认 · Qoder CN · task_1677d69b718b | 删除桌面旧缓存文件（前端点击验收） | 允许执行 | 拒绝"
+      "detail": "需要你确认 · Qoder CN · task_e6febbcefcf3 | 删除桌面旧缓存文件（前端点击验收） | 允许执行 | 拒绝"
     },
     {
       "name": "P3_allow_deny_buttons_present",
@@ -31,7 +31,7 @@
     {
       "name": "P4_live_sse_progress_low_task_done",
       "ok": true,
-      "detail": "[22:58] Qoder CN 任务已创建：task_c4973ae1e884 | [22:58] Qoder CN 正在执行：task_c4973ae1e884 | [22:58] Qoder CN 任务完成：task_c4973ae1e884"
+      "detail": "[23:15] Qoder CN 任务已创建：task_e0f385cf39d0 | [23:15] Qoder CN 正在执行：task_e0f385cf39d0 | [23:15] Qoder CN 任务完成：task_e0f385cf39d0"
     },
     {
       "name": "P5_click_allow_card_removed",
@@ -41,22 +41,22 @@
     {
       "name": "P6_click_allow_runs_to_done",
       "ok": true,
-      "detail": "status=done prog=[22:58] 已允许执行：Qoder CN · task_1677d69b718b | [22:58] Qoder CN 已获批准，开始执行：task_1677d69b718b | [22:58] Qoder CN 正在执行：task_1677d69b718b | [22:58] Qoder CN 任务完成：task_1677d69b718b"
+      "detail": "status=done prog=[23:15] 已允许执行：Qoder CN · task_e6febbcefcf3 | [23:15] Qoder CN 已获批准，开始执行：task_e6febbcefcf3 | [23:15] Qoder CN 正在执行：task_e6febbcefcf3 | [23:15] Qoder CN 任务完成：task_e6febbcefcf3"
     },
     {
       "name": "P7_live_sse_new_approval_card",
       "ok": true,
-      "detail": "需要你确认 · Qoder CN · task_958bdbea5902 | 付款测试：给供应商转账（前端点击拒绝） | 允许执行 | 拒绝"
+      "detail": "需要你确认 · Qoder CN · task_f4bbab67a644 | 付款测试：给供应商转账（前端点击拒绝） | 允许执行 | 拒绝"
     },
     {
       "name": "P8_click_deny_cancels_task",
       "ok": true,
-      "detail": "status=cancelled prog=[22:58] Qoder CN 任务已创建：task_958bdbea5902 | [22:58] ⚠ Qoder CN 任务需要你在上方确认：付款测试：给供应商转账（前端点击拒绝） | [22:58] 已拒绝：Qoder CN · task_958bdbea5902 | [22:58] Qoder CN 已拒绝执行：task_958bdbea5902"
+      "detail": "status=cancelled prog=[23:16] Qoder CN 任务已创建：task_f4bbab67a644 | [23:16] ⚠ Qoder CN 任务需要你在上方确认：付款测试：给供应商转账（前端点击拒绝） | [23:16] 已拒绝：Qoder CN · task_f4bbab67a644 | [23:16] Qoder CN 已拒绝执行：task_f4bbab67a644"
     },
     {
       "name": "P9_reload_restores_pending_approval",
       "ok": true,
-      "detail": "需要你确认 · WorkBuddy · task_26ce3b1407f1 | 发布测试：刷新恢复待审批卡 | 允许执行 | 拒绝"
+      "detail": "需要你确认 · WorkBuddy · task_b2b5bc9a5835 | 发布测试：刷新恢复待审批卡 | 允许执行 | 拒绝"
     },
     {
       "name": "P10_after_reload_approve_still_works",
@@ -70,8 +70,8 @@
     }
   ],
   "info": {
-    "url": "http://127.0.0.1:57813/",
-    "port": 57813,
+    "url": "http://127.0.0.1:59907/",
+    "port": 59907,
     "page_errors": [],
     "screenshot": "E:\\2026-11-16-19-34-31\\deskpet-server\\eval\\assistant_hub\\frontend_pw_approval_20261219.png"
   }

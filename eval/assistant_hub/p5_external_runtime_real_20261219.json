@@ -1,0 +1,13 @@
+{
+  "ok": true,
+  "reply": "XHX_RUNTIME_OK",
+  "chat_url": "https://xiaohuanxiong.com/work/chat/63f81c9a-d22b-42ea-b6c5-18006d04188e?source=analysis",
+  "remote_session_id": "63f81c9a-d22b-42ea-b6c5-18006d04188e",
+  "timed_out": false,
+  "cancelled": false,
+  "login_required": false,
+  "error": "",
+  "elapsed_s": 25.0,
+  "mode": "web",
+  "profile": "F:\\AITools\\playwright-profiles\\xiaohuanxiong"
+}
