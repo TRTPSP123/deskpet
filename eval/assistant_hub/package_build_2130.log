@@ -1,0 +1,201 @@
+319 INFO: PyInstaller: 6.22.3, contrib hooks: 2026.10
+319 INFO: Python: 3.13.15
+348 INFO: Platform: Windows-10-10.0.19045-SP0
+348 INFO: Python environment: E:\2026-11-16-19-34-31\.venv-build
+1194 WARNING: collect_data_files - skipping data collection for module 'soundfile' as it is not a package.
+1195 WARNING: collect_data_files - skipping data collection for module '_soundfile_data' as it is not a package.
+2867 INFO: Module search paths (PYTHONPATH):
+['E:\\2026-11-16-19-34-31\\deskpet-server',
+ 'C:\\Users\\Zz\\AppData\\Local\\Doubao\\Application\\app\\task-mode-resource\\python-packages',
+ 'C:\\Users\\Zz\\AppData\\Roaming\\uv\\python\\cpython-3.13.15-windows-x86_64-none\\python313.zip',
+ 'C:\\Users\\Zz\\AppData\\Roaming\\uv\\python\\cpython-3.13.15-windows-x86_64-none\\DLLs',
+ 'C:\\Users\\Zz\\AppData\\Roaming\\uv\\python\\cpython-3.13.15-windows-x86_64-none\\Lib',
+ 'C:\\Users\\Zz\\AppData\\Roaming\\uv\\python\\cpython-3.13.15-windows-x86_64-none',
+ 'E:\\2026-11-16-19-34-31\\.venv-build',
+ 'E:\\2026-11-16-19-34-31\\.venv-build\\Lib\\site-packages',
+ 'E:\\2026-11-16-19-34-31\\deskpet-server']
+5985 INFO: Appending 'datas' from .spec
+5998 INFO: checking Analysis
+5998 INFO: Building Analysis because Analysis-00.toc is non existent
+5998 INFO: Looking for Python shared library...
+5998 INFO: Using Python shared library: C:\Users\Zz\AppData\Roaming\uv\python\cpython-3.13.15-windows-x86_64-none\python313.dll
+5998 INFO: Running Analysis Analysis-00.toc
+5998 INFO: Target bytecode optimization level: 0
+5999 INFO: Initializing module dependency graph...
+6010 INFO: Initializing module graph hook caches...
+7070 INFO: Analyzing modules for base_library.zip ...
+9284 INFO: Processing standard module hook 'hook-encodings.py' from 'E:\\2026-11-16-19-34-31\\.venv-build\\Lib\\site-packages\\PyInstaller\\hooks'
+10001 INFO: Processing standard module hook 'hook-math.py' from 'E:\\2026-11-16-19-34-31\\.venv-build\\Lib\\site-packages\\PyInstaller\\hooks'
+11605 INFO: Processing standard module hook 'hook-pickle.py' from 'E:\\2026-11-16-19-34-31\\.venv-build\\Lib\\site-packages\\PyInstaller\\hooks'
+12792 INFO: Processing standard module hook 'hook-heapq.py' from 'E:\\2026-11-16-19-34-31\\.venv-build\\Lib\\site-packages\\PyInstaller\\hooks'
+14261 INFO: Caching module dependency graph...
+14304 INFO: Analyzing E:\2026-11-16-19-34-31\deskpet-server\run.py
+14363 INFO: Processing standard module hook 'hook-webbrowser.py' from 'E:\\2026-11-16-19-34-31\\.venv-build\\Lib\\site-packages\\PyInstaller\\hooks'
+14430 INFO: Processing standard module hook 'hook-sysconfig.py' from 'E:\\2026-11-16-19-34-31\\.venv-build\\Lib\\site-packages\\PyInstaller\\hooks'
+14454 INFO: Processing standard module hook 'hook-_ctypes.py' from 'E:\\2026-11-16-19-34-31\\.venv-build\\Lib\\site-packages\\PyInstaller\\hooks'
+14470 INFO: Processing standard module hook 'hook-uvicorn.py' from 'E:\\2026-11-16-19-34-31\\.venv-build\\Lib\\site-packages\\_pyinstaller_hooks_contrib\\stdhooks'
+15451 INFO: Processing standard module hook 'hook-multiprocessing.util.py' from 'E:\\2026-11-16-19-34-31\\.venv-build\\Lib\\site-packages\\PyInstaller\\hooks'
+15707 INFO: Processing standard module hook 'hook-xml.py' from 'E:\\2026-11-16-19-34-31\\.venv-build\\Lib\\site-packages\\PyInstaller\\hooks'
+16885 INFO: Processing pre-safe-import-module hook 'hook-typing_extensions.py' from 'E:\\2026-11-16-19-34-31\\.venv-build\\Lib\\site-packages\\PyInstaller\\hooks\\pre_safe_import_module'
+16930 INFO: SetuptoolsInfo: initializing cached setuptools info...
+21174 INFO: Processing standard module hook 'hook-platform.py' from 'E:\\2026-11-16-19-34-31\\.venv-build\\Lib\\site-packages\\PyInstaller\\hooks'
+21569 INFO: Processing standard module hook 'hook-difflib.py' from 'E:\\2026-11-16-19-34-31\\.venv-build\\Lib\\site-packages\\PyInstaller\\hooks'
+22127 INFO: Processing standard module hook 'hook-websockets.py' from 'E:\\2026-11-16-19-34-31\\.venv-build\\Lib\\site-packages\\_pyinstaller_hooks_contrib\\stdhooks'
+23776 INFO: Processing standard module hook 'hook-anyio.py' from 'E:\\2026-11-16-19-34-31\\.venv-build\\Lib\\site-packages\\_pyinstaller_hooks_contrib\\stdhooks'
+25285 INFO: Processing standard module hook 'hook-sqlite3.py' from 'E:\\2026-11-16-19-34-31\\.venv-build\\Lib\\site-packages\\PyInstaller\\hooks'
+26218 INFO: Processing standard module hook 'hook-certifi.py' from 'E:\\2026-11-16-19-34-31\\.venv-build\\Lib\\site-packages\\_pyinstaller_hooks_contrib\\stdhooks'
+27274 INFO: Processing standard module hook 'hook-pydantic.py' from 'E:\\2026-11-16-19-34-31\\.venv-build\\Lib\\site-packages\\_pyinstaller_hooks_contrib\\stdhooks'
+28626 INFO: Processing standard module hook 'hook-zoneinfo.py' from 'E:\\2026-11-16-19-34-31\\.venv-build\\Lib\\site-packages\\_pyinstaller_hooks_contrib\\stdhooks'
+30417 INFO: Processing standard module hook 'hook-opentelemetry.py' from 'E:\\2026-11-16-19-34-31\\.venv-build\\Lib\\site-packages\\_pyinstaller_hooks_contrib\\stdhooks'
+E:\2026-11-16-19-34-31\.venv-build\Lib\site-packages\jieba\__init__.py:44: SyntaxWarning: invalid escape sequence '\.'
+  re_han_default = re.compile("([\u4E00-\u9FD5a-zA-Z0-9+#&\._%\-]+)", re.U)
+E:\2026-11-16-19-34-31\.venv-build\Lib\site-packages\jieba\__init__.py:46: SyntaxWarning: invalid escape sequence '\s'
+  re_skip_default = re.compile("(\r\n|\s)", re.U)
+31254 INFO: Processing standard module hook 'hook-jieba.py' from 'E:\\2026-11-16-19-34-31\\.venv-build\\Lib\\site-packages\\_pyinstaller_hooks_contrib\\stdhooks'
+E:\2026-11-16-19-34-31\.venv-build\Lib\site-packages\jieba\finalseg\__init__.py:78: SyntaxWarning: invalid escape sequence '\.'
+  re_skip = re.compile("([a-zA-Z0-9]+(?:\.\d+)?%?)")
+31396 INFO: Processing standard module hook 'hook-numpy.py' from 'E:\\2026-11-16-19-34-31\\.venv-build\\Lib\\site-packages\\PyInstaller\\hooks'
+E:\2026-11-16-19-34-31\.venv-build\Lib\site-packages\jieba\posseg\__init__.py:16: SyntaxWarning: invalid escape sequence '\.'
+  re_skip_detail = re.compile("([\.0-9]+|[a-zA-Z0-9]+)")
+E:\2026-11-16-19-34-31\.venv-build\Lib\site-packages\jieba\posseg\__init__.py:17: SyntaxWarning: invalid escape sequence '\.'
+  re_han_internal = re.compile("([\u4E00-\u9FD5a-zA-Z0-9+#&\._]+)")
+E:\2026-11-16-19-34-31\.venv-build\Lib\site-packages\jieba\posseg\__init__.py:18: SyntaxWarning: invalid escape sequence '\s'
+  re_skip_internal = re.compile("(\r\n|\s)")
+E:\2026-11-16-19-34-31\.venv-build\Lib\site-packages\jieba\posseg\__init__.py:21: SyntaxWarning: invalid escape sequence '\.'
+  re_num = re.compile("[\.0-9]+")
+42175 INFO: Processing standard module hook 'hook-PIL.py' from 'E:\\2026-11-16-19-34-31\\.venv-build\\Lib\\site-packages\\PyInstaller\\hooks'
+42379 INFO: Processing standard module hook 'hook-PIL.Image.py' from 'E:\\2026-11-16-19-34-31\\.venv-build\\Lib\\site-packages\\PyInstaller\\hooks'
+43299 INFO: Processing standard module hook 'hook-xml.etree.cElementTree.py' from 'E:\\2026-11-16-19-34-31\\.venv-build\\Lib\\site-packages\\PyInstaller\\hooks'
+43656 INFO: Processing standard module hook 'hook-PIL.ImageFilter.py' from 'E:\\2026-11-16-19-34-31\\.venv-build\\Lib\\site-packages\\PyInstaller\\hooks'
+45072 INFO: Processing standard module hook 'hook-winrt.py' from 'E:\\2026-11-16-19-34-31\\.venv-build\\Lib\\site-packages\\winrt\\__pyinstaller'
+62442 INFO: Analyzing hidden import 'uvicorn.__main__'
+62443 INFO: Analyzing hidden import 'uvicorn.lifespan'
+62444 INFO: Analyzing hidden import 'uvicorn.lifespan.off'
+62445 INFO: Analyzing hidden import 'uvicorn.lifespan.on'
+62452 INFO: Analyzing hidden import 'uvicorn.loops'
+62453 INFO: Analyzing hidden import 'uvicorn.loops.asyncio'
+62455 INFO: Analyzing hidden import 'uvicorn.loops.auto'
+62458 INFO: Analyzing hidden import 'uvicorn.loops.zuvloop'
+62461 INFO: Analyzing hidden import 'uvicorn.protocols.http.auto'
+62462 INFO: Analyzing hidden import 'uvicorn.protocols.websockets.auto'
+62464 INFO: Analyzing hidden import 'uvicorn.workers'
+62472 INFO: Analyzing hidden import 'aiofiles'
+62473 ERROR: Hidden import 'aiofiles' not found
+62473 INFO: Analyzing hidden import 'segno'
+62742 INFO: Processing pre-safe-import-module hook 'hook-importlib_metadata.py' from 'E:\\2026-11-16-19-34-31\\.venv-build\\Lib\\site-packages\\PyInstaller\\hooks\\pre_safe_import_module'
+62744 INFO: Setuptools: 'importlib_metadata' appears to be a setuptools-vendored copy - creating alias to 'setuptools._vendor.importlib_metadata'!
+62754 INFO: Processing standard module hook 'hook-setuptools.py' from 'E:\\2026-11-16-19-34-31\\.venv-build\\Lib\\site-packages\\PyInstaller\\hooks'
+62771 INFO: Processing pre-safe-import-module hook 'hook-distutils.py' from 'E:\\2026-11-16-19-34-31\\.venv-build\\Lib\\site-packages\\PyInstaller\\hooks\\pre_safe_import_module'
+62806 INFO: Processing pre-safe-import-module hook 'hook-jaraco.py' from 'E:\\2026-11-16-19-34-31\\.venv-build\\Lib\\site-packages\\PyInstaller\\hooks\\pre_safe_import_module'
+62807 INFO: Setuptools: 'jaraco' appears to be a full setuptools-vendored copy - creating alias to 'setuptools._vendor.jaraco'!
+62822 INFO: Processing pre-safe-import-module hook 'hook-more_itertools.py' from 'E:\\2026-11-16-19-34-31\\.venv-build\\Lib\\site-packages\\PyInstaller\\hooks\\pre_safe_import_module'
+62824 INFO: Setuptools: 'more_itertools' appears to be a setuptools-vendored copy - creating alias to 'setuptools._vendor.more_itertools'!
+62995 INFO: Processing standard module hook 'hook-_osx_support.py' from 'E:\\2026-11-16-19-34-31\\.venv-build\\Lib\\site-packages\\PyInstaller\\hooks'
+63014 INFO: Processing pre-safe-import-module hook 'hook-packaging.py' from 'E:\\2026-11-16-19-34-31\\.venv-build\\Lib\\site-packages\\PyInstaller\\hooks\\pre_safe_import_module'
+63319 INFO: Processing standard module hook 'hook-setuptools._vendor.jaraco.text.py' from 'E:\\2026-11-16-19-34-31\\.venv-build\\Lib\\site-packages\\PyInstaller\\hooks'
+63322 INFO: Processing pre-safe-import-module hook 'hook-importlib_resources.py' from 'E:\\2026-11-16-19-34-31\\.venv-build\\Lib\\site-packages\\PyInstaller\\hooks\\pre_safe_import_module'
+63333 INFO: Processing pre-safe-import-module hook 'hook-backports.py' from 'E:\\2026-11-16-19-34-31\\.venv-build\\Lib\\site-packages\\PyInstaller\\hooks\\pre_safe_import_module'
+63334 INFO: Setuptools: 'backports' appears to be a full setuptools-vendored copy - creating alias to 'setuptools._vendor.backports'!
+63923 INFO: Processing pre-safe-import-module hook 'hook-tomli.py' from 'E:\\2026-11-16-19-34-31\\.venv-build\\Lib\\site-packages\\PyInstaller\\hooks\\pre_safe_import_module'
+63924 INFO: Setuptools: 'tomli' appears to be a setuptools-vendored copy - creating alias to 'setuptools._vendor.tomli'!
+64616 INFO: Processing pre-safe-import-module hook 'hook-wheel.py' from 'E:\\2026-11-16-19-34-31\\.venv-build\\Lib\\site-packages\\PyInstaller\\hooks\\pre_safe_import_module'
+64617 INFO: Setuptools: 'wheel' appears to be a setuptools-vendored copy - creating alias to 'setuptools._vendor.wheel'!
+64679 INFO: Processing standard module hook 'hook-setuptools._vendor.importlib_metadata.py' from 'E:\\2026-11-16-19-34-31\\.venv-build\\Lib\\site-packages\\PyInstaller\\hooks'
+64709 INFO: Processing pre-safe-import-module hook 'hook-zipp.py' from 'E:\\2026-11-16-19-34-31\\.venv-build\\Lib\\site-packages\\PyInstaller\\hooks\\pre_safe_import_module'
+64711 INFO: Setuptools: 'zipp' appears to be a setuptools-vendored copy - creating alias to 'setuptools._vendor.zipp'!
+64737 INFO: Analyzing hidden import 'PIL.AvifImagePlugin'
+64749 INFO: Analyzing hidden import 'PIL.BdfFontFile'
+64759 INFO: Analyzing hidden import 'PIL.BlpImagePlugin'
+64781 INFO: Analyzing hidden import 'PIL.BufrStubImagePlugin'
+64784 INFO: Analyzing hidden import 'PIL.ContainerIO'
+64789 INFO: Analyzing hidden import 'PIL.CurImagePlugin'
+64793 INFO: Analyzing hidden import 'PIL.DcxImagePlugin'
+64804 INFO: Analyzing hidden import 'PIL.DdsImagePlugin'
+64825 INFO: Analyzing hidden import 'PIL.EpsImagePlugin'
+64841 INFO: Analyzing hidden import 'PIL.FitsImagePlugin'
+64848 INFO: Analyzing hidden import 'PIL.FliImagePlugin'
+64855 INFO: Analyzing hidden import 'PIL.FpxImagePlugin'
+64864 INFO: Analyzing hidden import 'PIL.FtexImagePlugin'
+64868 INFO: Analyzing hidden import 'PIL.GbrImagePlugin'
+64872 INFO: Analyzing hidden import 'PIL.GdImageFile'
+64875 INFO: Analyzing hidden import 'PIL.GribStubImagePlugin'
+64877 INFO: Analyzing hidden import 'PIL.Hdf5StubImagePlugin'
+64879 INFO: Analyzing hidden import 'PIL.IcnsImagePlugin'
+64923 INFO: Analyzing hidden import 'PIL.IcoImagePlugin'
+64937 INFO: Analyzing hidden import 'PIL.ImImagePlugin'
+64953 INFO: Analyzing hidden import 'PIL.ImageEnhance'
+64957 INFO: Analyzing hidden import 'PIL.ImageGrab'
+64966 INFO: Analyzing hidden import 'PIL.ImageMath'
+64979 INFO: Analyzing hidden import 'PIL.ImageMorph'
+64989 INFO: Analyzing hidden import 'PIL.ImageTk'
+64996 INFO: Analyzing hidden import 'PIL.ImageTransform'
+65000 INFO: Analyzing hidden import 'PIL.ImtImagePlugin'
+65003 INFO: Analyzing hidden import 'PIL.IptcImagePlugin'
+65011 INFO: Analyzing hidden import 'PIL.McIdasImagePlugin'
+65014 INFO: Analyzing hidden import 'PIL.MicImagePlugin'
+65018 INFO: Analyzing hidden import 'PIL.MpegImagePlugin'
+65022 INFO: Analyzing hidden import 'PIL.MspImagePlugin'
+65028 INFO: Analyzing hidden import 'PIL.PSDraw'
+65033 INFO: Analyzing hidden import 'PIL.PalmImagePlugin'
+65043 INFO: Analyzing hidden import 'PIL.PcdImagePlugin'
+65045 INFO: Analyzing hidden import 'PIL.PcfFontFile'
+65056 INFO: Analyzing hidden import 'PIL.PdfImagePlugin'
+65112 INFO: Analyzing hidden import 'PIL.PixarImagePlugin'
+65115 INFO: Analyzing hidden import 'PIL.PsdImagePlugin'
+65127 INFO: Analyzing hidden import 'PIL.QoiImagePlugin'
+65138 INFO: Analyzing hidden import 'PIL.SgiImagePlugin'
+65145 INFO: Analyzing hidden import 'PIL.SpiderImagePlugin'
+65158 INFO: Processing standard module hook 'hook-PIL.SpiderImagePlugin.py' from 'E:\\2026-11-16-19-34-31\\.venv-build\\Lib\\site-packages\\PyInstaller\\hooks'
+65160 INFO: Analyzing hidden import 'PIL.SunImagePlugin'
+65164 INFO: Analyzing hidden import 'PIL.TarIO'
+65167 INFO: Analyzing hidden import 'PIL.TgaImagePlugin'
+65176 INFO: Analyzing hidden import 'PIL.WalImageFile'
+65179 INFO: Analyzing hidden import 'PIL.WebPImagePlugin'
+65193 INFO: Analyzing hidden import 'PIL.WmfImagePlugin'
+65200 INFO: Analyzing hidden import 'PIL.XVThumbImagePlugin'
+65203 INFO: Analyzing hidden import 'PIL.XbmImagePlugin'
+65207 INFO: Analyzing hidden import 'PIL.XpmImagePlugin'
+65213 INFO: Analyzing hidden import 'PIL.__main__'
+65214 INFO: Analyzing hidden import 'PIL._tkinter_finder'
+65216 INFO: Analyzing hidden import 'PIL.report'
+65217 INFO: Analyzing hidden import 'winrt.windows.foundation.collections'
+65219 INFO: Analyzing hidden import 'winrt.windows.storage.streams'
+65222 INFO: Processing module hooks (post-graph stage)...
+65865 WARNING: Hidden import "tzdata" not found!
+66507 INFO: Performing binary vs. data reclassification (81 entries)
+66556 INFO: Looking for ctypes DLLs
+66680 INFO: Analyzing run-time hooks ...
+66686 INFO: Including run-time hook 'pyi_rth_inspect.py' from 'E:\\2026-11-16-19-34-31\\.venv-build\\Lib\\site-packages\\PyInstaller\\hooks\\rthooks'
+66689 INFO: Including run-time hook 'pyi_rth_pkgutil.py' from 'E:\\2026-11-16-19-34-31\\.venv-build\\Lib\\site-packages\\PyInstaller\\hooks\\rthooks'
+66692 INFO: Including run-time hook 'pyi_rth_multiprocessing.py' from 'E:\\2026-11-16-19-34-31\\.venv-build\\Lib\\site-packages\\PyInstaller\\hooks\\rthooks'
+66695 INFO: Including run-time hook 'pyi_rth_setuptools.py' from 'E:\\2026-11-16-19-34-31\\.venv-build\\Lib\\site-packages\\PyInstaller\\hooks\\rthooks'
+66716 INFO: Creating base_library.zip...
+66738 INFO: Looking for dynamic libraries
+69204 INFO: Extra DLL search directories (AddDllDirectory): ['E:\\2026-11-16-19-34-31\\.venv-build\\Lib\\site-packages\\numpy.libs']
+69204 INFO: Extra DLL search directories (PATH): []
+71154 INFO: Warnings written to E:\2026-11-16-19-34-31\deskpet-server\build_r12192325\deskpet\warn-deskpet.txt
+71279 INFO: Graph cross-reference written to E:\2026-11-16-19-34-31\deskpet-server\build_r12192325\deskpet\xref-deskpet.html
+71325 INFO: checking PYZ
+71325 INFO: Building PYZ because PYZ-00.toc is non existent
+71325 INFO: Building PYZ (ZlibArchive) E:\2026-11-16-19-34-31\deskpet-server\build_r12192325\deskpet\PYZ-00.pyz
+72670 INFO: Building PYZ (ZlibArchive) E:\2026-11-16-19-34-31\deskpet-server\build_r12192325\deskpet\PYZ-00.pyz completed successfully.
+72706 INFO: checking PKG
+72706 INFO: Building PKG because PKG-00.toc is non existent
+72706 INFO: Building PKG (CArchive) DeskPet.pkg
+72754 INFO: Building PKG (CArchive) DeskPet.pkg completed successfully.
+72755 INFO: Bootloader E:\2026-11-16-19-34-31\.venv-build\Lib\site-packages\PyInstaller\bootloader\Windows-64bit-intel\runw.exe
+72755 INFO: checking EXE
+72755 INFO: Building EXE because EXE-00.toc is non existent
+72755 INFO: Building EXE from EXE-00.toc
+72755 INFO: Copying bootloader EXE to E:\2026-11-16-19-34-31\deskpet-server\build_r12192325\deskpet\DeskPet.exe
+72836 INFO: Copying icon to EXE
+72874 INFO: Copying 0 resources to EXE
+72874 INFO: Embedding manifest in EXE
+72912 INFO: Appending PKG archive to EXE
+73055 INFO: Fixing EXE headers
+73482 INFO: Building EXE from EXE-00.toc completed successfully.
+73485 INFO: checking COLLECT
+73485 INFO: Building COLLECT because COLLECT-00.toc is non existent
+73486 INFO: Building COLLECT COLLECT-00.toc
+77190 INFO: Building COLLECT COLLECT-00.toc completed successfully.
+77194 INFO: Build complete! The results are available in: E:\2026-11-16-19-34-31\deskpet-server\dist_r12192325

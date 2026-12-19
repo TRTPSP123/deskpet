@@ -1,0 +1,322 @@
+Inno Setup 6 Command-Line Compiler
+Copyright (C) 1997-2026 Jordan Russell. All rights reserved.
+Portions Copyright (C) 2000-2026 Martijn Laan. All rights reserved.
+Portions Copyright (C) 2001-2004 Alex Yackimoff. All rights reserved.
+https://www.innosetup.com
+
+Compiler engine version: Inno Setup 6.7.4
+Non-commercial use only
+
+Preprocessing
+   Reading file: C:\Program Files (x86)\Inno Setup 6\ISPPBuiltins.iss
+Parsing [Setup] section, line 17
+Parsing [Setup] section, line 18
+Parsing [Setup] section, line 19
+Parsing [Setup] section, line 20
+Parsing [Setup] section, line 21
+Parsing [Setup] section, line 22
+Parsing [Setup] section, line 23
+Parsing [Setup] section, line 24
+Parsing [Setup] section, line 25
+Parsing [Setup] section, line 26
+Parsing [Setup] section, line 27
+Parsing [Setup] section, line 28
+Parsing [Setup] section, line 29
+Parsing [Setup] section, line 30
+Parsing [Setup] section, line 31
+Parsing [Setup] section, line 32
+Parsing [Setup] section, line 33
+Parsing [Setup] section, line 35
+Parsing [Setup] section, line 36
+Parsing [Setup] section, line 38
+Parsing [Setup] section, line 39
+Reading file (WizardImageFile)
+Reading file (WizardSmallImageFile)
+Preparing Setup program executable
+   Verification successful
+   Updating icons (Setup.e32)
+   Updating version info (Setup.e32)
+Determining language code pages
+   Reading file: C:\Program Files (x86)\Inno Setup 6\Default.isl
+   Messages in script file
+Reading default messages from Default.isl
+Parsing [LangOptions], [Messages], and [CustomMessages] sections
+   Reading file: C:\Program Files (x86)\Inno Setup 6\Default.isl
+   Messages in script file
+Reading [Code] section
+Parsing [Tasks] section, line 68
+Parsing [Icons] section, line 98
+Parsing [Icons] section, line 99
+Parsing [Icons] section, line 100
+Parsing [Icons] section, line 101
+Parsing [InstallDelete] section, line 75
+Parsing [InstallDelete] section, line 78
+Parsing [InstallDelete] section, line 79
+Parsing [InstallDelete] section, line 80
+Parsing [UninstallDelete] section, line 115
+Parsing [Run] section, line 106
+Parsing [UninstallRun] section, line 110
+Parsing [UninstallRun] section, line 111
+Parsing [Files] section, line 89
+Parsing [Files] section, line 91
+Compiling [Code] section
+Deleting DeskPet-Setup-2.1.30.exe from output directory
+Creating setup files
+   Verification successful
+   Updating icons (Setup.exe)
+   Compressing: E:\2026-11-16-19-34-31\deskpet-server\packaging\..\dist\DeskPet\DeskPet.exe
+   Compressing: E:\2026-11-16-19-34-31\deskpet-server\packaging\..\dist\DeskPet\electron\chrome_100_percent.pak
+   Compressing: E:\2026-11-16-19-34-31\deskpet-server\packaging\..\dist\DeskPet\electron\chrome_200_percent.pak
+   Compressing: E:\2026-11-16-19-34-31\deskpet-server\packaging\..\dist\DeskPet\electron\d3dcompiler_47.dll
+   Compressing: E:\2026-11-16-19-34-31\deskpet-server\packaging\..\dist\DeskPet\electron\electron.exe
+   Compressing: E:\2026-11-16-19-34-31\deskpet-server\packaging\..\dist\DeskPet\electron\ffmpeg.dll
+   Compressing: E:\2026-11-16-19-34-31\deskpet-server\packaging\..\dist\DeskPet\electron\icudtl.dat
+   Compressing: E:\2026-11-16-19-34-31\deskpet-server\packaging\..\dist\DeskPet\electron\libEGL.dll
+   Compressing: E:\2026-11-16-19-34-31\deskpet-server\packaging\..\dist\DeskPet\electron\libGLESv2.dll
+   Compressing: E:\2026-11-16-19-34-31\deskpet-server\packaging\..\dist\DeskPet\electron\LICENSE
+   Compressing: E:\2026-11-16-19-34-31\deskpet-server\packaging\..\dist\DeskPet\electron\LICENSES.chromium.html
+   Compressing: E:\2026-11-16-19-34-31\deskpet-server\packaging\..\dist\DeskPet\electron\resources.pak
+   Compressing: E:\2026-11-16-19-34-31\deskpet-server\packaging\..\dist\DeskPet\electron\snapshot_blob.bin
+   Compressing: E:\2026-11-16-19-34-31\deskpet-server\packaging\..\dist\DeskPet\electron\v8_context_snapshot.bin
+   Compressing: E:\2026-11-16-19-34-31\deskpet-server\packaging\..\dist\DeskPet\electron\version
+   Compressing: E:\2026-11-16-19-34-31\deskpet-server\packaging\..\dist\DeskPet\electron\vk_swiftshader.dll
+   Compressing: E:\2026-11-16-19-34-31\deskpet-server\packaging\..\dist\DeskPet\electron\vk_swiftshader_icd.json
+   Compressing: E:\2026-11-16-19-34-31\deskpet-server\packaging\..\dist\DeskPet\electron\vulkan-1.dll
+   Compressing: E:\2026-11-16-19-34-31\deskpet-server\packaging\..\dist\DeskPet\electron\app\app.ico
+   Compressing: E:\2026-11-16-19-34-31\deskpet-server\packaging\..\dist\DeskPet\electron\app\main.js
+   Compressing: E:\2026-11-16-19-34-31\deskpet-server\packaging\..\dist\DeskPet\electron\app\package.json
+   Compressing: E:\2026-11-16-19-34-31\deskpet-server\packaging\..\dist\DeskPet\electron\app\preload.js
+   Compressing: E:\2026-11-16-19-34-31\deskpet-server\packaging\..\dist\DeskPet\electron\locales\en-US.pak
+   Compressing: E:\2026-11-16-19-34-31\deskpet-server\packaging\..\dist\DeskPet\electron\locales\zh-CN.pak
+   Compressing: E:\2026-11-16-19-34-31\deskpet-server\packaging\..\dist\DeskPet\electron\resources\default_app.asar
+   Compressing: E:\2026-11-16-19-34-31\deskpet-server\packaging\..\dist\DeskPet\_internal\api-ms-win-core-console-l1-1-0.dll
+   Compressing: E:\2026-11-16-19-34-31\deskpet-server\packaging\..\dist\DeskPet\_internal\api-ms-win-core-datetime-l1-1-0.dll
+   Compressing: E:\2026-11-16-19-34-31\deskpet-server\packaging\..\dist\DeskPet\_internal\api-ms-win-core-debug-l1-1-0.dll
+   Compressing: E:\2026-11-16-19-34-31\deskpet-server\packaging\..\dist\DeskPet\_internal\api-ms-win-core-errorhandling-l1-1-0.dll
+   Compressing: E:\2026-11-16-19-34-31\deskpet-server\packaging\..\dist\DeskPet\_internal\api-ms-win-core-file-l1-1-0.dll
+   Compressing: E:\2026-11-16-19-34-31\deskpet-server\packaging\..\dist\DeskPet\_internal\api-ms-win-core-file-l1-2-0.dll
+   Compressing: E:\2026-11-16-19-34-31\deskpet-server\packaging\..\dist\DeskPet\_internal\api-ms-win-core-file-l2-1-0.dll
+   Compressing: E:\2026-11-16-19-34-31\deskpet-server\packaging\..\dist\DeskPet\_internal\api-ms-win-core-handle-l1-1-0.dll
+   Compressing: E:\2026-11-16-19-34-31\deskpet-server\packaging\..\dist\DeskPet\_internal\api-ms-win-core-heap-l1-1-0.dll
+   Compressing: E:\2026-11-16-19-34-31\deskpet-server\packaging\..\dist\DeskPet\_internal\api-ms-win-core-interlocked-l1-1-0.dll
+   Compressing: E:\2026-11-16-19-34-31\deskpet-server\packaging\..\dist\DeskPet\_internal\api-ms-win-core-libraryloader-l1-1-0.dll
+   Compressing: E:\2026-11-16-19-34-31\deskpet-server\packaging\..\dist\DeskPet\_internal\api-ms-win-core-localization-l1-2-0.dll
+   Compressing: E:\2026-11-16-19-34-31\deskpet-server\packaging\..\dist\DeskPet\_internal\api-ms-win-core-memory-l1-1-0.dll
+   Compressing: E:\2026-11-16-19-34-31\deskpet-server\packaging\..\dist\DeskPet\_internal\api-ms-win-core-namedpipe-l1-1-0.dll
+   Compressing: E:\2026-11-16-19-34-31\deskpet-server\packaging\..\dist\DeskPet\_internal\api-ms-win-core-processenvironment-l1-1-0.dll
+   Compressing: E:\2026-11-16-19-34-31\deskpet-server\packaging\..\dist\DeskPet\_internal\api-ms-win-core-processthreads-l1-1-0.dll
+   Compressing: E:\2026-11-16-19-34-31\deskpet-server\packaging\..\dist\DeskPet\_internal\api-ms-win-core-processthreads-l1-1-1.dll
+   Compressing: E:\2026-11-16-19-34-31\deskpet-server\packaging\..\dist\DeskPet\_internal\api-ms-win-core-profile-l1-1-0.dll
+   Compressing: E:\2026-11-16-19-34-31\deskpet-server\packaging\..\dist\DeskPet\_internal\api-ms-win-core-rtlsupport-l1-1-0.dll
+   Compressing: E:\2026-11-16-19-34-31\deskpet-server\packaging\..\dist\DeskPet\_internal\api-ms-win-core-string-l1-1-0.dll
+   Compressing: E:\2026-11-16-19-34-31\deskpet-server\packaging\..\dist\DeskPet\_internal\api-ms-win-core-synch-l1-1-0.dll
+   Compressing: E:\2026-11-16-19-34-31\deskpet-server\packaging\..\dist\DeskPet\_internal\api-ms-win-core-synch-l1-2-0.dll
+   Compressing: E:\2026-11-16-19-34-31\deskpet-server\packaging\..\dist\DeskPet\_internal\api-ms-win-core-sysinfo-l1-1-0.dll
+   Compressing: E:\2026-11-16-19-34-31\deskpet-server\packaging\..\dist\DeskPet\_internal\api-ms-win-core-timezone-l1-1-0.dll
+   Compressing: E:\2026-11-16-19-34-31\deskpet-server\packaging\..\dist\DeskPet\_internal\api-ms-win-core-util-l1-1-0.dll
+   Compressing: E:\2026-11-16-19-34-31\deskpet-server\packaging\..\dist\DeskPet\_internal\api-ms-win-crt-conio-l1-1-0.dll
+   Compressing: E:\2026-11-16-19-34-31\deskpet-server\packaging\..\dist\DeskPet\_internal\api-ms-win-crt-convert-l1-1-0.dll
+   Compressing: E:\2026-11-16-19-34-31\deskpet-server\packaging\..\dist\DeskPet\_internal\api-ms-win-crt-environment-l1-1-0.dll
+   Compressing: E:\2026-11-16-19-34-31\deskpet-server\packaging\..\dist\DeskPet\_internal\api-ms-win-crt-filesystem-l1-1-0.dll
+   Compressing: E:\2026-11-16-19-34-31\deskpet-server\packaging\..\dist\DeskPet\_internal\api-ms-win-crt-heap-l1-1-0.dll
+   Compressing: E:\2026-11-16-19-34-31\deskpet-server\packaging\..\dist\DeskPet\_internal\api-ms-win-crt-locale-l1-1-0.dll
+   Compressing: E:\2026-11-16-19-34-31\deskpet-server\packaging\..\dist\DeskPet\_internal\api-ms-win-crt-math-l1-1-0.dll
+   Compressing: E:\2026-11-16-19-34-31\deskpet-server\packaging\..\dist\DeskPet\_internal\api-ms-win-crt-private-l1-1-0.dll
+   Compressing: E:\2026-11-16-19-34-31\deskpet-server\packaging\..\dist\DeskPet\_internal\api-ms-win-crt-process-l1-1-0.dll
+   Compressing: E:\2026-11-16-19-34-31\deskpet-server\packaging\..\dist\DeskPet\_internal\api-ms-win-crt-runtime-l1-1-0.dll
+   Compressing: E:\2026-11-16-19-34-31\deskpet-server\packaging\..\dist\DeskPet\_internal\api-ms-win-crt-stdio-l1-1-0.dll
+   Compressing: E:\2026-11-16-19-34-31\deskpet-server\packaging\..\dist\DeskPet\_internal\api-ms-win-crt-string-l1-1-0.dll
+   Compressing: E:\2026-11-16-19-34-31\deskpet-server\packaging\..\dist\DeskPet\_internal\api-ms-win-crt-time-l1-1-0.dll
+   Compressing: E:\2026-11-16-19-34-31\deskpet-server\packaging\..\dist\DeskPet\_internal\api-ms-win-crt-utility-l1-1-0.dll
+   Compressing: E:\2026-11-16-19-34-31\deskpet-server\packaging\..\dist\DeskPet\_internal\base_library.zip
+   Compressing: E:\2026-11-16-19-34-31\deskpet-server\packaging\..\dist\DeskPet\_internal\config.yaml
+   Compressing: E:\2026-11-16-19-34-31\deskpet-server\packaging\..\dist\DeskPet\_internal\libcrypto-3-x64.dll
+   Compressing: E:\2026-11-16-19-34-31\deskpet-server\packaging\..\dist\DeskPet\_internal\libffi-8.dll
+   Compressing: E:\2026-11-16-19-34-31\deskpet-server\packaging\..\dist\DeskPet\_internal\libssl-3-x64.dll
+   Compressing: E:\2026-11-16-19-34-31\deskpet-server\packaging\..\dist\DeskPet\_internal\pyexpat.pyd
+   Compressing: E:\2026-11-16-19-34-31\deskpet-server\packaging\..\dist\DeskPet\_internal\python3.dll
+   Compressing: E:\2026-11-16-19-34-31\deskpet-server\packaging\..\dist\DeskPet\_internal\python313.dll
+   Compressing: E:\2026-11-16-19-34-31\deskpet-server\packaging\..\dist\DeskPet\_internal\select.pyd
+   Compressing: E:\2026-11-16-19-34-31\deskpet-server\packaging\..\dist\DeskPet\_internal\sqlite3.dll
+   Compressing: E:\2026-11-16-19-34-31\deskpet-server\packaging\..\dist\DeskPet\_internal\ucrtbase.dll
+   Compressing: E:\2026-11-16-19-34-31\deskpet-server\packaging\..\dist\DeskPet\_internal\unicodedata.pyd
+   Compressing: E:\2026-11-16-19-34-31\deskpet-server\packaging\..\dist\DeskPet\_internal\VCRUNTIME140.dll
+   Compressing: E:\2026-11-16-19-34-31\deskpet-server\packaging\..\dist\DeskPet\_internal\VCRUNTIME140_1.dll
+   Compressing: E:\2026-11-16-19-34-31\deskpet-server\packaging\..\dist\DeskPet\_internal\web.pak
+   Compressing: E:\2026-11-16-19-34-31\deskpet-server\packaging\..\dist\DeskPet\_internal\_asyncio.pyd
+   Compressing: E:\2026-11-16-19-34-31\deskpet-server\packaging\..\dist\DeskPet\_internal\_bz2.pyd
+   Compressing: E:\2026-11-16-19-34-31\deskpet-server\packaging\..\dist\DeskPet\_internal\_ctypes.pyd
+   Compressing: E:\2026-11-16-19-34-31\deskpet-server\packaging\..\dist\DeskPet\_internal\_decimal.pyd
+   Compressing: E:\2026-11-16-19-34-31\deskpet-server\packaging\..\dist\DeskPet\_internal\_elementtree.pyd
+   Compressing: E:\2026-11-16-19-34-31\deskpet-server\packaging\..\dist\DeskPet\_internal\_hashlib.pyd
+   Compressing: E:\2026-11-16-19-34-31\deskpet-server\packaging\..\dist\DeskPet\_internal\_lzma.pyd
+   Compressing: E:\2026-11-16-19-34-31\deskpet-server\packaging\..\dist\DeskPet\_internal\_multiprocessing.pyd
+   Compressing: E:\2026-11-16-19-34-31\deskpet-server\packaging\..\dist\DeskPet\_internal\_overlapped.pyd
+   Compressing: E:\2026-11-16-19-34-31\deskpet-server\packaging\..\dist\DeskPet\_internal\_queue.pyd
+   Compressing: E:\2026-11-16-19-34-31\deskpet-server\packaging\..\dist\DeskPet\_internal\_socket.pyd
+   Compressing: E:\2026-11-16-19-34-31\deskpet-server\packaging\..\dist\DeskPet\_internal\_sqlite3.pyd
+   Compressing: E:\2026-11-16-19-34-31\deskpet-server\packaging\..\dist\DeskPet\_internal\_ssl.pyd
+   Compressing: E:\2026-11-16-19-34-31\deskpet-server\packaging\..\dist\DeskPet\_internal\_uuid.pyd
+   Compressing: E:\2026-11-16-19-34-31\deskpet-server\packaging\..\dist\DeskPet\_internal\_wmi.pyd
+   Compressing: E:\2026-11-16-19-34-31\deskpet-server\packaging\..\dist\DeskPet\_internal\_zoneinfo.pyd
+   Compressing: E:\2026-11-16-19-34-31\deskpet-server\packaging\..\dist\DeskPet\_internal\app\data\travel_destinations.json
+   Compressing: E:\2026-11-16-19-34-31\deskpet-server\packaging\..\dist\DeskPet\_internal\app\data\builtin_pets\pack_5346296f\cover.png
+   Compressing: E:\2026-11-16-19-34-31\deskpet-server\packaging\..\dist\DeskPet\_internal\app\data\builtin_pets\pack_5346296f\manifest.json
+   Compressing: E:\2026-11-16-19-34-31\deskpet-server\packaging\..\dist\DeskPet\_internal\app\data\builtin_pets\pack_5346296f\animations\petball_t_bounce_v0.webm
+   Compressing: E:\2026-11-16-19-34-31\deskpet-server\packaging\..\dist\DeskPet\_internal\app\data\builtin_pets\pack_5346296f\animations\petball_t_fear_v0.webm
+   Compressing: E:\2026-11-16-19-34-31\deskpet-server\packaging\..\dist\DeskPet\_internal\app\data\builtin_pets\pack_5346296f\animations\petball_t_idle_v0.webm
+   Compressing: E:\2026-11-16-19-34-31\deskpet-server\packaging\..\dist\DeskPet\_internal\app\data\builtin_pets\pack_5346296f\animations\petball_t_sleep_v0.webm
+   Compressing: E:\2026-11-16-19-34-31\deskpet-server\packaging\..\dist\DeskPet\_internal\app\data\builtin_pets\pack_5346296f\animations\汤圆头像_圆底.png
+   Compressing: E:\2026-11-16-19-34-31\deskpet-server\packaging\..\dist\DeskPet\_internal\app\persona\affect.py
+   Compressing: E:\2026-11-16-19-34-31\deskpet-server\packaging\..\dist\DeskPet\_internal\app\persona\character.py
+   Compressing: E:\2026-11-16-19-34-31\deskpet-server\packaging\..\dist\DeskPet\_internal\app\persona\default.md
+   Compressing: E:\2026-11-16-19-34-31\deskpet-server\packaging\..\dist\DeskPet\_internal\app\persona\emotion.py
+   Compressing: E:\2026-11-16-19-34-31\deskpet-server\packaging\..\dist\DeskPet\_internal\app\persona\emotion_fsm.py
+   Compressing: E:\2026-11-16-19-34-31\deskpet-server\packaging\..\dist\DeskPet\_internal\app\persona\emotion_state.py
+   Compressing: E:\2026-11-16-19-34-31\deskpet-server\packaging\..\dist\DeskPet\_internal\app\persona\performance.py
+   Compressing: E:\2026-11-16-19-34-31\deskpet-server\packaging\..\dist\DeskPet\_internal\app\persona\silly.md
+   Compressing: E:\2026-11-16-19-34-31\deskpet-server\packaging\..\dist\DeskPet\_internal\app\persona\style_modes.py
+   Compressing: E:\2026-11-16-19-34-31\deskpet-server\packaging\..\dist\DeskPet\_internal\app\persona\witty.md
+   Compressing: E:\2026-11-16-19-34-31\deskpet-server\packaging\..\dist\DeskPet\_internal\app\persona\__init__.py
+   Compressing: E:\2026-11-16-19-34-31\deskpet-server\packaging\..\dist\DeskPet\_internal\app\persona\__pycache__\emotion.cpython-313.pyc
+   Compressing: E:\2026-11-16-19-34-31\deskpet-server\packaging\..\dist\DeskPet\_internal\app\persona\__pycache__\emotion_state.cpython-313.pyc
+   Compressing: E:\2026-11-16-19-34-31\deskpet-server\packaging\..\dist\DeskPet\_internal\app\persona\__pycache__\__init__.cpython-313.pyc
+   Compressing: E:\2026-11-16-19-34-31\deskpet-server\packaging\..\dist\DeskPet\_internal\certifi\cacert.pem
+   Compressing: E:\2026-11-16-19-34-31\deskpet-server\packaging\..\dist\DeskPet\_internal\certifi\py.typed
+   Compressing: E:\2026-11-16-19-34-31\deskpet-server\packaging\..\dist\DeskPet\_internal\click-8.5.1.dist-info\INSTALLER
+   Compressing: E:\2026-11-16-19-34-31\deskpet-server\packaging\..\dist\DeskPet\_internal\click-8.5.1.dist-info\METADATA
+   Compressing: E:\2026-11-16-19-34-31\deskpet-server\packaging\..\dist\DeskPet\_internal\click-8.5.1.dist-info\RECORD
+   Compressing: E:\2026-11-16-19-34-31\deskpet-server\packaging\..\dist\DeskPet\_internal\click-8.5.1.dist-info\REQUESTED
+   Compressing: E:\2026-11-16-19-34-31\deskpet-server\packaging\..\dist\DeskPet\_internal\click-8.5.1.dist-info\WHEEL
+   Compressing: E:\2026-11-16-19-34-31\deskpet-server\packaging\..\dist\DeskPet\_internal\click-8.5.1.dist-info\licenses\LICENSE.txt
+   Compressing: E:\2026-11-16-19-34-31\deskpet-server\packaging\..\dist\DeskPet\_internal\httptools\parser\parser.cp313-win_amd64.pyd
+   Compressing: E:\2026-11-16-19-34-31\deskpet-server\packaging\..\dist\DeskPet\_internal\httptools\parser\url_parser.cp313-win_amd64.pyd
+   Compressing: E:\2026-11-16-19-34-31\deskpet-server\packaging\..\dist\DeskPet\_internal\jieba\dict.txt
+   Compressing: E:\2026-11-16-19-34-31\deskpet-server\packaging\..\dist\DeskPet\_internal\jieba\analyse\idf.txt
+   Compressing: E:\2026-11-16-19-34-31\deskpet-server\packaging\..\dist\DeskPet\_internal\jieba\finalseg\prob_emit.p
+   Compressing: E:\2026-11-16-19-34-31\deskpet-server\packaging\..\dist\DeskPet\_internal\jieba\finalseg\prob_start.p
+   Compressing: E:\2026-11-16-19-34-31\deskpet-server\packaging\..\dist\DeskPet\_internal\jieba\finalseg\prob_trans.p
+   Compressing: E:\2026-11-16-19-34-31\deskpet-server\packaging\..\dist\DeskPet\_internal\jieba\lac_small\tag.dic
+   Compressing: E:\2026-11-16-19-34-31\deskpet-server\packaging\..\dist\DeskPet\_internal\jieba\lac_small\word.dic
+   Compressing: E:\2026-11-16-19-34-31\deskpet-server\packaging\..\dist\DeskPet\_internal\jieba\lac_small\model_baseline\crfw
+   Compressing: E:\2026-11-16-19-34-31\deskpet-server\packaging\..\dist\DeskPet\_internal\jieba\lac_small\model_baseline\fc_0.b_0
+   Compressing: E:\2026-11-16-19-34-31\deskpet-server\packaging\..\dist\DeskPet\_internal\jieba\lac_small\model_baseline\fc_0.w_0
+   Compressing: E:\2026-11-16-19-34-31\deskpet-server\packaging\..\dist\DeskPet\_internal\jieba\lac_small\model_baseline\fc_1.b_0
+   Compressing: E:\2026-11-16-19-34-31\deskpet-server\packaging\..\dist\DeskPet\_internal\jieba\lac_small\model_baseline\fc_1.w_0
+   Compressing: E:\2026-11-16-19-34-31\deskpet-server\packaging\..\dist\DeskPet\_internal\jieba\lac_small\model_baseline\fc_2.b_0
+   Compressing: E:\2026-11-16-19-34-31\deskpet-server\packaging\..\dist\DeskPet\_internal\jieba\lac_small\model_baseline\fc_2.w_0
+   Compressing: E:\2026-11-16-19-34-31\deskpet-server\packaging\..\dist\DeskPet\_internal\jieba\lac_small\model_baseline\fc_3.b_0
+   Compressing: E:\2026-11-16-19-34-31\deskpet-server\packaging\..\dist\DeskPet\_internal\jieba\lac_small\model_baseline\fc_3.w_0
+   Compressing: E:\2026-11-16-19-34-31\deskpet-server\packaging\..\dist\DeskPet\_internal\jieba\lac_small\model_baseline\fc_4.b_0
+   Compressing: E:\2026-11-16-19-34-31\deskpet-server\packaging\..\dist\DeskPet\_internal\jieba\lac_small\model_baseline\fc_4.w_0
+   Compressing: E:\2026-11-16-19-34-31\deskpet-server\packaging\..\dist\DeskPet\_internal\jieba\lac_small\model_baseline\gru_0.b_0
+   Compressing: E:\2026-11-16-19-34-31\deskpet-server\packaging\..\dist\DeskPet\_internal\jieba\lac_small\model_baseline\gru_0.w_0
+   Compressing: E:\2026-11-16-19-34-31\deskpet-server\packaging\..\dist\DeskPet\_internal\jieba\lac_small\model_baseline\gru_1.b_0
+   Compressing: E:\2026-11-16-19-34-31\deskpet-server\packaging\..\dist\DeskPet\_internal\jieba\lac_small\model_baseline\gru_1.w_0
+   Compressing: E:\2026-11-16-19-34-31\deskpet-server\packaging\..\dist\DeskPet\_internal\jieba\lac_small\model_baseline\gru_2.b_0
+   Compressing: E:\2026-11-16-19-34-31\deskpet-server\packaging\..\dist\DeskPet\_internal\jieba\lac_small\model_baseline\gru_2.w_0
+   Compressing: E:\2026-11-16-19-34-31\deskpet-server\packaging\..\dist\DeskPet\_internal\jieba\lac_small\model_baseline\gru_3.b_0
+   Compressing: E:\2026-11-16-19-34-31\deskpet-server\packaging\..\dist\DeskPet\_internal\jieba\lac_small\model_baseline\gru_3.w_0
+   Compressing: E:\2026-11-16-19-34-31\deskpet-server\packaging\..\dist\DeskPet\_internal\jieba\lac_small\model_baseline\word_emb
+   Compressing: E:\2026-11-16-19-34-31\deskpet-server\packaging\..\dist\DeskPet\_internal\jieba\posseg\char_state_tab.p
+   Compressing: E:\2026-11-16-19-34-31\deskpet-server\packaging\..\dist\DeskPet\_internal\jieba\posseg\prob_emit.p
+   Compressing: E:\2026-11-16-19-34-31\deskpet-server\packaging\..\dist\DeskPet\_internal\jieba\posseg\prob_start.p
+   Compressing: E:\2026-11-16-19-34-31\deskpet-server\packaging\..\dist\DeskPet\_internal\jieba\posseg\prob_trans.p
+   Compressing: E:\2026-11-16-19-34-31\deskpet-server\packaging\..\dist\DeskPet\_internal\numpy\fft\_pocketfft_umath.cp313-win_amd64.pyd
+   Compressing: E:\2026-11-16-19-34-31\deskpet-server\packaging\..\dist\DeskPet\_internal\numpy\linalg\_umath_linalg.cp313-win_amd64.pyd
+   Compressing: E:\2026-11-16-19-34-31\deskpet-server\packaging\..\dist\DeskPet\_internal\numpy\random\bit_generator.cp313-win_amd64.pyd
+   Compressing: E:\2026-11-16-19-34-31\deskpet-server\packaging\..\dist\DeskPet\_internal\numpy\random\mtrand.cp313-win_amd64.pyd
+   Compressing: E:\2026-11-16-19-34-31\deskpet-server\packaging\..\dist\DeskPet\_internal\numpy\random\_bounded_integers.cp313-win_amd64.pyd
+   Compressing: E:\2026-11-16-19-34-31\deskpet-server\packaging\..\dist\DeskPet\_internal\numpy\random\_common.cp313-win_amd64.pyd
+   Compressing: E:\2026-11-16-19-34-31\deskpet-server\packaging\..\dist\DeskPet\_internal\numpy\random\_generator.cp313-win_amd64.pyd
+   Compressing: E:\2026-11-16-19-34-31\deskpet-server\packaging\..\dist\DeskPet\_internal\numpy\random\_mt19937.cp313-win_amd64.pyd
+   Compressing: E:\2026-11-16-19-34-31\deskpet-server\packaging\..\dist\DeskPet\_internal\numpy\random\_pcg64.cp313-win_amd64.pyd
+   Compressing: E:\2026-11-16-19-34-31\deskpet-server\packaging\..\dist\DeskPet\_internal\numpy\random\_philox.cp313-win_amd64.pyd
+   Compressing: E:\2026-11-16-19-34-31\deskpet-server\packaging\..\dist\DeskPet\_internal\numpy\random\_sfc64.cp313-win_amd64.pyd
+   Compressing: E:\2026-11-16-19-34-31\deskpet-server\packaging\..\dist\DeskPet\_internal\numpy\_core\_multiarray_tests.cp313-win_amd64.pyd
+   Compressing: E:\2026-11-16-19-34-31\deskpet-server\packaging\..\dist\DeskPet\_internal\numpy\_core\_multiarray_umath.cp313-win_amd64.pyd
+   Compressing: E:\2026-11-16-19-34-31\deskpet-server\packaging\..\dist\DeskPet\_internal\numpy-2.5.5.dist-info\DELVEWHEEL
+   Compressing: E:\2026-11-16-19-34-31\deskpet-server\packaging\..\dist\DeskPet\_internal\numpy-2.5.5.dist-info\entry_points.txt
+   Compressing: E:\2026-11-16-19-34-31\deskpet-server\packaging\..\dist\DeskPet\_internal\numpy-2.5.5.dist-info\INSTALLER
+   Compressing: E:\2026-11-16-19-34-31\deskpet-server\packaging\..\dist\DeskPet\_internal\numpy-2.5.5.dist-info\METADATA
+   Compressing: E:\2026-11-16-19-34-31\deskpet-server\packaging\..\dist\DeskPet\_internal\numpy-2.5.5.dist-info\RECORD
+   Compressing: E:\2026-11-16-19-34-31\deskpet-server\packaging\..\dist\DeskPet\_internal\numpy-2.5.5.dist-info\REQUESTED
+   Compressing: E:\2026-11-16-19-34-31\deskpet-server\packaging\..\dist\DeskPet\_internal\numpy-2.5.5.dist-info\WHEEL
+   Compressing: E:\2026-11-16-19-34-31\deskpet-server\packaging\..\dist\DeskPet\_internal\numpy-2.5.5.dist-info\licenses\LICENSE.txt
+   Compressing: E:\2026-11-16-19-34-31\deskpet-server\packaging\..\dist\DeskPet\_internal\numpy-2.5.5.dist-info\licenses\numpy\fft\pocketfft\LICENSE.md
+   Compressing: E:\2026-11-16-19-34-31\deskpet-server\packaging\..\dist\DeskPet\_internal\numpy-2.5.5.dist-info\licenses\numpy\linalg\lapack_lite\LICENSE.txt
+   Compressing: E:\2026-11-16-19-34-31\deskpet-server\packaging\..\dist\DeskPet\_internal\numpy-2.5.5.dist-info\licenses\numpy\ma\LICENSE
+   Compressing: E:\2026-11-16-19-34-31\deskpet-server\packaging\..\dist\DeskPet\_internal\numpy-2.5.5.dist-info\licenses\numpy\random\LICENSE.md
+   Compressing: E:\2026-11-16-19-34-31\deskpet-server\packaging\..\dist\DeskPet\_internal\numpy-2.5.5.dist-info\licenses\numpy\random\src\distributions\LICENSE.md
+   Compressing: E:\2026-11-16-19-34-31\deskpet-server\packaging\..\dist\DeskPet\_internal\numpy-2.5.5.dist-info\licenses\numpy\random\src\mt19937\LICENSE.md
+   Compressing: E:\2026-11-16-19-34-31\deskpet-server\packaging\..\dist\DeskPet\_internal\numpy-2.5.5.dist-info\licenses\numpy\random\src\pcg64\LICENSE.md
+   Compressing: E:\2026-11-16-19-34-31\deskpet-server\packaging\..\dist\DeskPet\_internal\numpy-2.5.5.dist-info\licenses\numpy\random\src\philox\LICENSE.md
+   Compressing: E:\2026-11-16-19-34-31\deskpet-server\packaging\..\dist\DeskPet\_internal\numpy-2.5.5.dist-info\licenses\numpy\random\src\sfc64\LICENSE.md
+   Compressing: E:\2026-11-16-19-34-31\deskpet-server\packaging\..\dist\DeskPet\_internal\numpy-2.5.5.dist-info\licenses\numpy\random\src\splitmix64\LICENSE.md
+   Compressing: E:\2026-11-16-19-34-31\deskpet-server\packaging\..\dist\DeskPet\_internal\numpy-2.5.5.dist-info\licenses\numpy\_core\include\numpy\libdivide\LICENSE.txt
+   Compressing: E:\2026-11-16-19-34-31\deskpet-server\packaging\..\dist\DeskPet\_internal\numpy-2.5.5.dist-info\licenses\numpy\_core\src\common\pythoncapi-compat\COPYING
+   Compressing: E:\2026-11-16-19-34-31\deskpet-server\packaging\..\dist\DeskPet\_internal\numpy-2.5.5.dist-info\licenses\numpy\_core\src\highway\LICENSE
+   Compressing: E:\2026-11-16-19-34-31\deskpet-server\packaging\..\dist\DeskPet\_internal\numpy-2.5.5.dist-info\licenses\numpy\_core\src\multiarray\dragon4_LICENSE.txt
+   Compressing: E:\2026-11-16-19-34-31\deskpet-server\packaging\..\dist\DeskPet\_internal\numpy-2.5.5.dist-info\licenses\numpy\_core\src\npysort\x86-simd-sort\LICENSE.md
+   Compressing: E:\2026-11-16-19-34-31\deskpet-server\packaging\..\dist\DeskPet\_internal\numpy-2.5.5.dist-info\licenses\numpy\_core\src\umath\svml\LICENSE
+   Compressing: E:\2026-11-16-19-34-31\deskpet-server\packaging\..\dist\DeskPet\_internal\numpy.libs\libscipy_openblas64_-4e39871015dc1470c682dc512497ee22.dll
+   Compressing: E:\2026-11-16-19-34-31\deskpet-server\packaging\..\dist\DeskPet\_internal\numpy.libs\msvcp140-a4c2229bdc2a2a630acdc095b4d86008.dll
+   Compressing: E:\2026-11-16-19-34-31\deskpet-server\packaging\..\dist\DeskPet\_internal\opentelemetry_api-1.45.2.dist-info\entry_points.txt
+   Compressing: E:\2026-11-16-19-34-31\deskpet-server\packaging\..\dist\DeskPet\_internal\opentelemetry_api-1.45.2.dist-info\INSTALLER
+   Compressing: E:\2026-11-16-19-34-31\deskpet-server\packaging\..\dist\DeskPet\_internal\opentelemetry_api-1.45.2.dist-info\METADATA
+   Compressing: E:\2026-11-16-19-34-31\deskpet-server\packaging\..\dist\DeskPet\_internal\opentelemetry_api-1.45.2.dist-info\RECORD
+   Compressing: E:\2026-11-16-19-34-31\deskpet-server\packaging\..\dist\DeskPet\_internal\opentelemetry_api-1.45.2.dist-info\REQUESTED
+   Compressing: E:\2026-11-16-19-34-31\deskpet-server\packaging\..\dist\DeskPet\_internal\opentelemetry_api-1.45.2.dist-info\WHEEL
+   Compressing: E:\2026-11-16-19-34-31\deskpet-server\packaging\..\dist\DeskPet\_internal\opentelemetry_api-1.45.2.dist-info\licenses\LICENSE
+   Compressing: E:\2026-11-16-19-34-31\deskpet-server\packaging\..\dist\DeskPet\_internal\PIL\_avif.cp313-win_amd64.pyd
+   Compressing: E:\2026-11-16-19-34-31\deskpet-server\packaging\..\dist\DeskPet\_internal\PIL\_imaging.cp313-win_amd64.pyd
+   Compressing: E:\2026-11-16-19-34-31\deskpet-server\packaging\..\dist\DeskPet\_internal\PIL\_imagingcms.cp313-win_amd64.pyd
+   Compressing: E:\2026-11-16-19-34-31\deskpet-server\packaging\..\dist\DeskPet\_internal\PIL\_imagingft.cp313-win_amd64.pyd
+   Compressing: E:\2026-11-16-19-34-31\deskpet-server\packaging\..\dist\DeskPet\_internal\PIL\_imagingmath.cp313-win_amd64.pyd
+   Compressing: E:\2026-11-16-19-34-31\deskpet-server\packaging\..\dist\DeskPet\_internal\PIL\_imagingmorph.cp313-win_amd64.pyd
+   Compressing: E:\2026-11-16-19-34-31\deskpet-server\packaging\..\dist\DeskPet\_internal\PIL\_imagingtk.cp313-win_amd64.pyd
+   Compressing: E:\2026-11-16-19-34-31\deskpet-server\packaging\..\dist\DeskPet\_internal\PIL\_webp.cp313-win_amd64.pyd
+   Compressing: E:\2026-11-16-19-34-31\deskpet-server\packaging\..\dist\DeskPet\_internal\pydantic-2.14.3.dist-info\INSTALLER
+   Compressing: E:\2026-11-16-19-34-31\deskpet-server\packaging\..\dist\DeskPet\_internal\pydantic-2.14.3.dist-info\METADATA
+   Compressing: E:\2026-11-16-19-34-31\deskpet-server\packaging\..\dist\DeskPet\_internal\pydantic-2.14.3.dist-info\RECORD
+   Compressing: E:\2026-11-16-19-34-31\deskpet-server\packaging\..\dist\DeskPet\_internal\pydantic-2.14.3.dist-info\REQUESTED
+   Compressing: E:\2026-11-16-19-34-31\deskpet-server\packaging\..\dist\DeskPet\_internal\pydantic-2.14.3.dist-info\WHEEL
+   Compressing: E:\2026-11-16-19-34-31\deskpet-server\packaging\..\dist\DeskPet\_internal\pydantic-2.14.3.dist-info\licenses\LICENSE
+   Compressing: E:\2026-11-16-19-34-31\deskpet-server\packaging\..\dist\DeskPet\_internal\pydantic_core\_pydantic_core.cp313-win_amd64.pyd
+   Compressing: E:\2026-11-16-19-34-31\deskpet-server\packaging\..\dist\DeskPet\_internal\scripts\workbench_hub_mcp.py
+   Compressing: E:\2026-11-16-19-34-31\deskpet-server\packaging\..\dist\DeskPet\_internal\scripts\xiaohuanxiong_web_bridge.py
+   Compressing: E:\2026-11-16-19-34-31\deskpet-server\packaging\..\dist\DeskPet\_internal\setuptools\_vendor\importlib_metadata-8.7.1.dist-info\INSTALLER
+   Compressing: E:\2026-11-16-19-34-31\deskpet-server\packaging\..\dist\DeskPet\_internal\setuptools\_vendor\importlib_metadata-8.7.1.dist-info\METADATA
+   Compressing: E:\2026-11-16-19-34-31\deskpet-server\packaging\..\dist\DeskPet\_internal\setuptools\_vendor\importlib_metadata-8.7.1.dist-info\RECORD
+   Compressing: E:\2026-11-16-19-34-31\deskpet-server\packaging\..\dist\DeskPet\_internal\setuptools\_vendor\importlib_metadata-8.7.1.dist-info\REQUESTED
+   Compressing: E:\2026-11-16-19-34-31\deskpet-server\packaging\..\dist\DeskPet\_internal\setuptools\_vendor\importlib_metadata-8.7.1.dist-info\top_level.txt
+   Compressing: E:\2026-11-16-19-34-31\deskpet-server\packaging\..\dist\DeskPet\_internal\setuptools\_vendor\importlib_metadata-8.7.1.dist-info\WHEEL
+   Compressing: E:\2026-11-16-19-34-31\deskpet-server\packaging\..\dist\DeskPet\_internal\setuptools\_vendor\importlib_metadata-8.7.1.dist-info\licenses\LICENSE
+   Compressing: E:\2026-11-16-19-34-31\deskpet-server\packaging\..\dist\DeskPet\_internal\setuptools\_vendor\jaraco\text\Lorem ipsum.txt
+   Compressing: E:\2026-11-16-19-34-31\deskpet-server\packaging\..\dist\DeskPet\_internal\watchfiles\_rust_notify.pyd
+   Compressing: E:\2026-11-16-19-34-31\deskpet-server\packaging\..\dist\DeskPet\_internal\websockets\speedups.cp313-win_amd64.pyd
+   Compressing: E:\2026-11-16-19-34-31\deskpet-server\packaging\..\dist\DeskPet\_internal\websockets-17.4.dist-info\entry_points.txt
+   Compressing: E:\2026-11-16-19-34-31\deskpet-server\packaging\..\dist\DeskPet\_internal\websockets-17.4.dist-info\INSTALLER
+   Compressing: E:\2026-11-16-19-34-31\deskpet-server\packaging\..\dist\DeskPet\_internal\websockets-17.4.dist-info\METADATA
+   Compressing: E:\2026-11-16-19-34-31\deskpet-server\packaging\..\dist\DeskPet\_internal\websockets-17.4.dist-info\RECORD
+   Compressing: E:\2026-11-16-19-34-31\deskpet-server\packaging\..\dist\DeskPet\_internal\websockets-17.4.dist-info\REQUESTED
+   Compressing: E:\2026-11-16-19-34-31\deskpet-server\packaging\..\dist\DeskPet\_internal\websockets-17.4.dist-info\top_level.txt
+   Compressing: E:\2026-11-16-19-34-31\deskpet-server\packaging\..\dist\DeskPet\_internal\websockets-17.4.dist-info\WHEEL
+   Compressing: E:\2026-11-16-19-34-31\deskpet-server\packaging\..\dist\DeskPet\_internal\websockets-17.4.dist-info\licenses\LICENSE
+   Compressing: E:\2026-11-16-19-34-31\deskpet-server\packaging\..\dist\DeskPet\_internal\winrt\_winrt.cp313-win_amd64.pyd
+   Compressing: E:\2026-11-16-19-34-31\deskpet-server\packaging\..\dist\DeskPet\_internal\winrt\windows\foundation\_table.pywinrt
+   Compressing: E:\2026-11-16-19-34-31\deskpet-server\packaging\..\dist\DeskPet\_internal\winrt\windows\foundation\collections\_table.pywinrt
+   Compressing: E:\2026-11-16-19-34-31\deskpet-server\packaging\..\dist\DeskPet\_internal\winrt\windows\media\control\_table.pywinrt
+   Compressing: E:\2026-11-16-19-34-31\deskpet-server\packaging\..\dist\DeskPet\_internal\winrt\windows\storage\streams\_table.pywinrt
+   Compressing: E:\2026-11-16-19-34-31\deskpet-server\packaging\..\dist\DeskPet\_internal\yaml\_yaml.cp313-win_amd64.pyd
+   Compressing: E:\2026-11-16-19-34-31\deskpet-server\packaging\..\dist\DeskPet\_internal\zstandard\backend_c.cp313-win_amd64.pyd
+   Compressing: E:\2026-11-16-19-34-31\deskpet-server\packaging\..\dist\DeskPet\_internal\zstandard\_cffi.cp313-win_amd64.pyd
+   Compressing: E:\2026-11-16-19-34-31\deskpet-server\packaging\..\docs\小桌使用说明书.html
+   Compressing Setup program executable
+   Updating version info (Setup.exe)
+   Updating manifest (Setup.exe)
+
+Warning: The [Setup] section directive "PrivilegesRequired" is set to "admin" but per-user areas (userdesktop) are used by the script. Regardless of the version of Windows, if the installation is running in administrative install mode then you should be careful about making any per-user area changes: such changes may not achieve what you are intending. See the "UsedUserAreasWarning" topic in help file for more information.
+
+Successful compile (84.547 sec). Resulting Setup program filename is:
+E:\2026-11-16-19-34-31\deskpet-server\dist\installer\DeskPet-Setup-2.1.30.exe
