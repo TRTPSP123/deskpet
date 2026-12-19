@@ -15,6 +15,7 @@
 from __future__ import annotations
 
 import hashlib
+import importlib.util
 import json
 import os
 import re
@@ -44,8 +45,8 @@ PLATFORMS = {
     "workbuddy": {"label": "WorkBuddy", "available": True, "capabilities": ["docs", "ppt", "research", "coding"]},
     "qoder_cn": {"label": "Qoder CN", "available": True, "capabilities": ["coding", "refactor", "tests"]},
     "doubao": {"label": "豆包", "available": True, "capabilities": ["general", "office", "research", "coding"]},
-    "xiaohuanxiong": {"label": "商汤小浣熊", "available": False, "capabilities": ["excel", "data_analysis", "ppt"],
-                      "note": "Web 桥接尚未接入；当前不可派发"},
+    "xiaohuanxiong": {"label": "商汤小浣熊", "available": True, "capabilities": ["excel", "data_analysis", "ppt"],
+                      "note": "Playwright Web 桥接（专用 Edge profile；访客模式可用；文件上传暂未支持）"},
 }
 
 DANGEROUS = ("发送邮件", "发邮件", "发送消息", "发布", "付款", "支付", "删除", "提交表单", "下单", "转账", "授权", "购买")
@@ -69,7 +70,40 @@ def redact_text(text) -> str:
     return out
 
 RUNNING: dict[str, subprocess.Popen] = {}
+RUNNING_CANCEL: dict[str, threading.Event] = {}
 RUNNING_LOCK = threading.Lock()
+_XHX_MOD = None
+
+
+def _xhx_bridge():
+    """加载同目录的小浣熊 Web 桥接模块（Playwright 驱动，可选依赖）。"""
+    global _XHX_MOD
+    if _XHX_MOD is not None:
+        return _XHX_MOD
+    path = Path(__file__).with_name("xiaohuanxiong_web_bridge.py")
+    if not path.exists():
+        raise FileNotFoundError(f"小浣熊 Web 桥接脚本不存在: {path}")
+    spec = importlib.util.spec_from_file_location("deskpet_xhx_web_bridge", str(path))
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+    _XHX_MOD = mod
+    return mod
+
+
+def _platform_available(platform: str) -> tuple[bool, dict]:
+    meta = PLATFORMS.get(platform) or {}
+    if platform == "xiaohuanxiong":
+        try:
+            info = _xhx_bridge().check_available() or {}
+            return bool(info.get("ok")), info
+        except Exception as exc:  # noqa: BLE001
+            return False, {"note": f"小浣熊 Web 桥接不可用: {type(exc).__name__}: {exc}"}
+    if not meta.get("available"):
+        return False, {"note": meta.get("note", "")}
+    if platform in CLI_ENTRIES:
+        missing = [p for p in CLI_ENTRIES[platform] if not Path(p).exists()]
+        return (not missing), ({"note": "CLI 入口缺失: " + "; ".join(missing)} if missing else {})
+    return True, {}
 
 SCHEMA = """
 CREATE TABLE IF NOT EXISTS sessions (
@@ -340,8 +374,105 @@ def _kill_proc_tree(proc: subprocess.Popen):
             pass
 
 
+def _finalize_real_task(conn, task_id: str, row, cwd: str, before: dict, parsed: dict,
+                        ok: bool, timed_out: bool, returncode: int, err_override: str = ""):
+    """把真实执行结果统一回写 tasks/sessions/events/artifacts（CLI 与 Web 桥接共用）。"""
+    status = "done" if ok else "failed"
+    err = ""
+    if not ok:
+        if err_override:
+            err = err_override[:1000]
+        elif timed_out:
+            err = f"TIMEOUT: exceeded {TASK_TIMEOUT_S}s"
+        else:
+            err = (parsed.get("reply") or parsed.get("error") or parsed.get("stderr_tail")
+                   or f"exit_code={returncode}")[:1000]
+    result_obj = {
+        "ok": ok,
+        "platform": row["platform"],
+        "executor": "real",
+        "bridge": parsed.get("bridge", ""),
+        "reply": (parsed.get("reply") or "")[:12000],
+        "remote_session_id": parsed.get("session_id", ""),
+        "chat_url": parsed.get("chat_url", ""),
+        "login_required": bool(parsed.get("login_required", False)),
+        "resumed_remote_session": bool(parsed.get("resumed_remote_session", False)),
+        "exit_code": returncode,
+        "subtype": parsed.get("subtype", ""),
+        "parse_failed": parsed.get("parse_failed", False),
+        "raw_tail": parsed.get("raw_tail", ""),
+        "stderr_tail": parsed.get("stderr_tail", ""),
+        "timed_out": timed_out,
+    }
+    conn.execute(
+        "UPDATE tasks SET status=?, result=?, error=?, exit_code=?, remote_session_id=?, updated_at=? WHERE id=?",
+        (status, json.dumps(result_obj, ensure_ascii=False), err, returncode,
+         parsed.get("session_id", ""), now_ms(), task_id))
+    if parsed.get("session_id"):
+        conn.execute("UPDATE sessions SET remote_session_id=?, updated_at=? WHERE session_id=?",
+                     (parsed["session_id"], now_ms(), row["session_id"]))
+    conn.execute("INSERT INTO events(task_id,type,detail,at) VALUES(?,?,?,?)",
+                 (task_id, "task.completed" if ok else "task.failed",
+                  redact_text(f"exit={returncode} session={parsed.get('session_id','')}"
+                              + (f" error={err[:200]}" if err else ""))[:300], now_ms()))
+    after = scan_files(cwd)
+    changed = [rel for rel in after if rel not in before or before[rel] != after[rel]]
+    for rel in changed[:50]:
+        full = os.path.join(cwd, rel)
+        ext = Path(rel).suffix.lstrip(".").lower() or "file"
+        aid = "art_" + short_hash(f"{task_id}|{rel}", 12)
+        conn.execute(
+            "INSERT OR REPLACE INTO artifacts(id,task_id,path,kind,title,created_at) VALUES(?,?,?,?,?,?)",
+            (aid, task_id, full, ext, os.path.basename(rel), now_ms()))
+    if changed:
+        conn.execute("INSERT INTO events(task_id,type,detail,at) VALUES(?,?,?,?)",
+                     (task_id, "artifact.created", f"{len(changed)} file(s)", now_ms()))
+    conn.commit()
+
+
+def _run_xhx_web_task(conn, task_id: str, row, cwd: str, before: dict, remote_id: str):
+    """小浣熊：走 Playwright Web 桥接（专用 Edge profile），不启 CLI 子进程。"""
+    ev = threading.Event()
+    with RUNNING_LOCK:
+        RUNNING_CANCEL[task_id] = ev
+    try:
+        res = _xhx_bridge().run_task(row["prompt"], timeout_s=TASK_TIMEOUT_S,
+                                     resume_session_id=remote_id, cancel_event=ev) or {}
+    except Exception as exc:  # noqa: BLE001
+        res = {"ok": False, "error": f"{type(exc).__name__}: {exc}"}
+    finally:
+        with RUNNING_LOCK:
+            RUNNING_CANCEL.pop(task_id, None)
+    cur = conn.execute("SELECT status FROM tasks WHERE id=?", (task_id,)).fetchone()
+    if (cur and cur["status"] == "cancelled") or res.get("cancelled"):
+        if not cur or cur["status"] != "cancelled":
+            conn.execute("UPDATE tasks SET status='cancelled', updated_at=? WHERE id=?", (now_ms(), task_id))
+        conn.execute("INSERT INTO events(task_id,type,detail,at) VALUES(?,?,?,?)",
+                     (task_id, "task.cancelled", "worker_stopped_after_cancel", now_ms()))
+        conn.commit()
+        return
+    timed_out = bool(res.get("timed_out"))
+    ok = bool(res.get("ok")) and not timed_out
+    parsed = {
+        "reply": res.get("reply", ""),
+        "session_id": res.get("remote_session_id", ""),
+        "chat_url": res.get("chat_url", ""),
+        "login_required": bool(res.get("login_required", False)),
+        "resumed_remote_session": bool(remote_id),
+        "subtype": "web_chat" if ok else "",
+        "parse_failed": False,
+        "raw_tail": json.dumps({"chat_url": res.get("chat_url", ""), "elapsed_s": res.get("elapsed_s"),
+                                "screenshot": res.get("screenshot", "")}, ensure_ascii=False),
+        "stderr_tail": (res.get("error") or "")[-1000:],
+        "is_error": not ok,
+        "bridge": "web",
+    }
+    _finalize_real_task(conn, task_id, row, cwd, before, parsed, ok, timed_out,
+                        0 if ok else 1, err_override=(res.get("error") or ""))
+
+
 def _run_real_task(db_path: str, task_id: str):
-    """后台线程：真实调用下级 CLI 并回写任务状态/事件/产物。"""
+    """后台线程：真实调用下级 CLI（或小浣熊 Web 桥接）并回写任务状态/事件/产物。"""
     conn = sqlite3.connect(db_path, timeout=30)
     conn.row_factory = sqlite3.Row
     try:
@@ -354,6 +485,12 @@ def _run_real_task(db_path: str, task_id: str):
         cwd = row["cwd"] or str(WORKSPACE_ROOT / row["platform"])
         Path(cwd).mkdir(parents=True, exist_ok=True)
         before = scan_files(cwd)
+        if row["platform"] == "xiaohuanxiong":
+            conn.execute("INSERT INTO events(task_id,type,detail,at) VALUES(?,?,?,?)",
+                         (task_id, "task.started", f"executor=web platform=xiaohuanxiong resume={bool(remote_id)}", now_ms()))
+            conn.commit()
+            _run_xhx_web_task(conn, task_id, row, cwd, before, remote_id)
+            return
         cmd = build_cli_command(row["platform"], row["prompt"], cwd, remote_id)
         conn.execute("INSERT INTO events(task_id,type,detail,at) VALUES(?,?,?,?)",
                      (task_id, "task.started", f"executor=real platform={row['platform']} resume={bool(remote_id)}", now_ms()))
@@ -384,50 +521,9 @@ def _run_real_task(db_path: str, task_id: str):
             conn.commit()
             return
         parsed = extract_cli_result(row["platform"], stdout or "", stderr or "", proc.returncode)
+        parsed["resumed_remote_session"] = bool(remote_id)
         ok = (not timed_out) and proc.returncode == 0 and not parsed.get("is_error")
-        status = "done" if ok else "failed"
-        err = ""
-        if timed_out:
-            err = f"TIMEOUT: exceeded {TASK_TIMEOUT_S}s"
-        elif not ok:
-            err = (parsed.get("reply") or parsed.get("stderr_tail") or f"exit_code={proc.returncode}")[:1000]
-        result_obj = {
-            "ok": ok,
-            "platform": row["platform"],
-            "executor": "real",
-            "reply": (parsed.get("reply") or "")[:12000],
-            "remote_session_id": parsed.get("session_id", ""),
-            "resumed_remote_session": bool(remote_id),
-            "exit_code": proc.returncode,
-            "subtype": parsed.get("subtype", ""),
-            "parse_failed": parsed.get("parse_failed", False),
-            "raw_tail": parsed.get("raw_tail", ""),
-            "stderr_tail": parsed.get("stderr_tail", ""),
-            "timed_out": timed_out,
-        }
-        conn.execute(
-            "UPDATE tasks SET status=?, result=?, error=?, exit_code=?, remote_session_id=?, updated_at=? WHERE id=?",
-            (status, json.dumps(result_obj, ensure_ascii=False), err, proc.returncode,
-             parsed.get("session_id", ""), now_ms(), task_id))
-        if parsed.get("session_id"):
-            conn.execute("UPDATE sessions SET remote_session_id=?, updated_at=? WHERE session_id=?",
-                         (parsed["session_id"], now_ms(), row["session_id"]))
-        conn.execute("INSERT INTO events(task_id,type,detail,at) VALUES(?,?,?,?)",
-                     (task_id, "task.completed" if ok else "task.failed",
-                      f"exit={proc.returncode} session={parsed.get('session_id','')}"[:300], now_ms()))
-        after = scan_files(cwd)
-        changed = [rel for rel in after if rel not in before or before[rel] != after[rel]]
-        for rel in changed[:50]:
-            full = os.path.join(cwd, rel)
-            ext = Path(rel).suffix.lstrip(".").lower() or "file"
-            aid = "art_" + short_hash(f"{task_id}|{rel}", 12)
-            conn.execute(
-                "INSERT OR REPLACE INTO artifacts(id,task_id,path,kind,title,created_at) VALUES(?,?,?,?,?,?)",
-                (aid, task_id, full, ext, os.path.basename(rel), now_ms()))
-        if changed:
-            conn.execute("INSERT INTO events(task_id,type,detail,at) VALUES(?,?,?,?)",
-                         (task_id, "artifact.created", f"{len(changed)} file(s)", now_ms()))
-        conn.commit()
+        _finalize_real_task(conn, task_id, row, cwd, before, parsed, ok, timed_out, proc.returncode)
     except Exception as e:
         try:
             conn.execute("UPDATE tasks SET status='failed', error=?, updated_at=? WHERE id=? AND status!='cancelled'",
@@ -496,16 +592,15 @@ class Hub:
         mode = hub_mode()
         items = []
         for platform, meta in PLATFORMS.items():
-            available = bool(meta["available"])
-            if available and platform in CLI_ENTRIES:
-                available = all(Path(p).exists() for p in CLI_ENTRIES[platform])
+            available, info = _platform_available(platform)
+            note = info.get("note") or meta.get("note")
             items.append({
                 "platform": platform,
                 "label": meta["label"],
                 "available": available,
                 "executor": (mode if available else "unavailable"),
                 "capabilities": meta["capabilities"],
-                **({"note": meta["note"]} if "note" in meta else {}),
+                **({"note": note} if note else {}),
             })
         res = {"mode": mode, "workbenches": items}
         self._audit("list_workbenches", {}, res)
@@ -528,8 +623,9 @@ class Hub:
         if platform not in PLATFORMS:
             raise ValueError(f"UNKNOWN_PLATFORM: {platform}")
         meta = PLATFORMS[platform]
-        if not meta["available"]:
-            raise ValueError(f"PLATFORM_UNAVAILABLE: {platform} ({meta.get('note', '')})")
+        avail, avail_info = _platform_available(platform)
+        if not avail:
+            raise ValueError(f"PLATFORM_UNAVAILABLE: {platform} ({avail_info.get('note') or meta.get('note', '')})")
         prompt = (prompt or "").strip()
         if not prompt:
             raise ValueError("EMPTY_PROMPT")
@@ -637,8 +733,11 @@ class Hub:
             self.conn.commit()
             with RUNNING_LOCK:
                 proc = RUNNING.get(task_id)
+                cancel_ev = RUNNING_CANCEL.get(task_id)
             if proc:
                 _kill_proc_tree(proc)
+            if cancel_ev:
+                cancel_ev.set()
             res = {"task_id": task_id, "status": "cancelled", "changed": True}
         self._audit("cancel_task", {"task_id": task_id}, res)
         return res
@@ -681,7 +780,7 @@ TOOL_DEFS = [
     },
     {
         "name": "dispatch_task",
-        "description": "向指定工作台新建/恢复会话并异步派发任务，返回 task_id。默认 real 模式真实调用下级 CLI；高风险会停在 waiting_approval。",
+        "description": "向指定工作台新建/恢复会话并异步派发任务，返回 task_id。默认 real 模式真实调用下级 CLI 或小浣熊 Web 桥接；高风险会停在 waiting_approval。",
         "inputSchema": {
             "type": "object",
             "properties": {

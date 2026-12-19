@@ -1,6 +1,6 @@
 {
   "tag": "20261219",
-  "at": "2026-12-19T22:34:58",
+  "at": "2026-12-19T22:57:50",
   "env_note": "isolated temp APPDATA + temp Hub DB + WORKBENCH_HUB_MODE=mock (no real CLI, no production DB)",
   "total": 35,
   "passed": 35,
@@ -10,12 +10,12 @@
     {
       "name": "A1_mock_low_done",
       "ok": true,
-      "detail": "{'task_id': 'task_bb42599dbd28', 'status': 'done', 'platform': 'qoder_cn', 'session_id': 'sess_d3556e4d3b', 'requires_approval': False, 'executor': 'mock', 'mock': True}"
+      "detail": "{'task_id': 'task_413672c0c82f', 'status': 'done', 'platform': 'qoder_cn', 'session_id': 'sess_4f619d659d', 'requires_approval': False, 'executor': 'mock', 'mock': True}"
     },
     {
       "name": "A2_high_waiting_approval",
       "ok": true,
-      "detail": "{'task_id': 'task_3e6124005093', 'status': 'waiting_approval', 'platform': 'qoder_cn', 'session_id': 'sess_d067f1e5a7', 'requires_approval': True, 'executor': 'mock', 'mock': True}"
+      "detail": "{'task_id': 'task_dd7e96125d75', 'status': 'waiting_approval', 'platform': 'qoder_cn', 'session_id': 'sess_0870ce1cbe', 'requires_approval': True, 'executor': 'mock', 'mock': True}"
     },
     {
       "name": "A3_cannot_bypass_approval",
@@ -30,12 +30,12 @@
     {
       "name": "A4_mock_exec_ok_done",
       "ok": true,
-      "detail": "{'ok': True, 'task_id': 'task_3e6124005093', 'executor': 'mock'}"
+      "detail": "{'ok': True, 'task_id': 'task_dd7e96125d75', 'executor': 'mock'}"
     },
     {
       "name": "A4b_mock_result_recorded",
       "ok": true,
-      "detail": "{\"mock\": true, \"platform\": \"qoder_cn\", \"session_id\": \"sess_d067f1e5a7\", \"reply\": \"[MOCK:qoder_cn] 审批已放行，mock 模式执行完成：发送邮件给老板：测试高风险审批\"}"
+      "detail": "{\"mock\": true, \"platform\": \"qoder_cn\", \"session_id\": \"sess_0870ce1cbe\", \"reply\": \"[MOCK:qoder_cn] 审批已放行，mock 模式执行完成：发送邮件给老板：测试高风险审批\"}"
     },
     {
       "name": "A5_reexec_rejected",
@@ -45,12 +45,12 @@
     {
       "name": "A6_cli_execute_task_ok",
       "ok": true,
-      "detail": "rc=0 out={\"ok\": true, \"task_id\": \"task_95d80cb88e62\", \"executor\": \"mock\"}\n err="
+      "detail": "rc=0 out={\"ok\": true, \"task_id\": \"task_dd46f57e47c6\", \"executor\": \"mock\"}\n err="
     },
     {
       "name": "B1_approvals_list",
       "ok": true,
-      "detail": "['task_3c5a03c62f4e', 'task_f336060a417d']"
+      "detail": "['task_7e7f7492a9a8', 'task_db6de15bdef4']"
     },
     {
       "name": "B2_status_shape",
@@ -70,7 +70,7 @@
     {
       "name": "B5_reject_ok_cancelled",
       "ok": true,
-      "detail": "{\"ok\":true,\"task_id\":\"task_3c5a03c62f4e\",\"decision\":\"reject\",\"status\":\"cancelled\"}"
+      "detail": "{\"ok\":true,\"task_id\":\"task_db6de15bdef4\",\"decision\":\"reject\",\"status\":\"cancelled\"}"
     },
     {
       "name": "B6_rejected_cannot_approve_409",
@@ -80,12 +80,12 @@
     {
       "name": "B7_approve_returns_queued",
       "ok": true,
-      "detail": "{\"ok\":true,\"task_id\":\"task_f336060a417d\",\"decision\":\"approve\",\"status\":\"queued\"}"
+      "detail": "{\"ok\":true,\"task_id\":\"task_7e7f7492a9a8\",\"decision\":\"approve\",\"status\":\"queued\"}"
     },
     {
       "name": "B8_approved_task_reaches_done",
       "ok": true,
-      "detail": "status=done result={\"mock\": true, \"platform\": \"qoder_cn\", \"session_id\": \"sess_edc0f2f1b8\", \"reply\": \"[MOCK:qoder_cn] 审批已放行，mock 模式执行完成：请仅回复"
+      "detail": "status=done result={\"mock\": true, \"platform\": \"qoder_cn\", \"session_id\": \"sess_685d02ca3a\", \"reply\": \"[MOCK:qoder_cn] 审批已放行，mock 模式执行完成：请仅回复"
     },
     {
       "name": "B9_resolved_removed_from_pending",
@@ -110,7 +110,7 @@
     {
       "name": "C2b_doubao_unavailable_reports_missing",
       "ok": true,
-      "detail": "{'reply': 'AI 工作台总管现在起不来：豆包 CLI 运行时不存在: D:\\\\Personal\\\\Temp\\\\dp-assistant-p2-z4j6ic9g\\\\no-such-doubao.exe；Hub MCP 配置里没有可用的 mcpServers: D:\\\\Personal\\\\Temp\\\\dp-assistant-p2-z4j6ic9g\\\\hub.mcp.json。请在设置里检查 CLI 与 Hub 配置。', 'crisis': None, 'source': 'assistant_lead', 'emotion': 'calm', 'emotion_intensity': 0.0, 'bracket': ''}"
+      "detail": "{'reply': 'AI 工作台总管现在起不来：豆包 CLI 运行时不存在: D:\\\\Personal\\\\Temp\\\\dp-assistant-p2-9gsmwclw\\\\no-such-doubao.exe；Hub MCP 配置里没有可用的 mcpServers: D:\\\\Personal\\\\Temp\\\\dp-assistant-p2-9gsmwclw\\\\hub.mcp.json。请在设置里检查 CLI 与 Hub 配置。', 'crisis': None, 'source': 'assistant_lead', 'emotion': 'calm', 'emotion_intensity': 0.0, 'bracket': ''}"
     },
     {
       "name": "C3_first_turn_reply_and_remote_saved",
@@ -125,7 +125,7 @@
     {
       "name": "C4_second_turn_uses_resume_prompt",
       "ok": true,
-      "detail": "{'prompt': '（提醒：需要工作台干活必须调用 workbench_hub MCP 工具；高风险走 waiting_approval；不能编造完成。）\\n用户说：继续', 'cwd': 'D:\\\\Personal\\\\Temp\\\\dp-assistant-p2-z4j6ic9g\\\\lead-workspace', 'remote': 'remote-A'}"
+      "detail": "{'prompt': '（提醒：需要工作台干活必须调用 workbench_hub MCP 工具；高风险走 waiting_approval；不能编造完成。）\\n用户说：继续', 'cwd': 'D:\\\\Personal\\\\Temp\\\\dp-assistant-p2-9gsmwclw\\\\lead-workspace', 'remote': 'remote-A'}"
     },
     {
       "name": "C5_lost_remote_session_auto_reopens",
@@ -183,6 +183,6 @@
       "detail": "{'hello': True, 'live_event': True, 'lines': ['created', 'approval.required']}"
     }
   ],
-  "hub_db": "D:\\Personal\\Temp\\dp-assistant-p2-z4j6ic9g\\hub.sqlite3",
-  "temp_dir": "D:\\Personal\\Temp\\dp-assistant-p2-z4j6ic9g"
+  "hub_db": "D:\\Personal\\Temp\\dp-assistant-p2-9gsmwclw\\hub.sqlite3",
+  "temp_dir": "D:\\Personal\\Temp\\dp-assistant-p2-9gsmwclw"
 }

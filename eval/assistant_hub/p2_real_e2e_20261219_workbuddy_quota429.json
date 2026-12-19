@@ -1,0 +1,80 @@
+{
+  "tag": "20261219_225820",
+  "at": "2026-12-19T22:58:48",
+  "env_note": "isolated temp Hub DB/workspace + real WorkBuddy Lead + real Qoder CN",
+  "total": 10,
+  "passed": 5,
+  "failed": 5,
+  "verdict": "FAIL",
+  "results": [
+    {
+      "name": "R1_lead_returns_reply",
+      "ok": true,
+      "detail": "elapsed=12.6s reply=429 您的使用量已超出频率限制，将在 2026-12-20 16:47:53 UTC+8 重置，您也可以切换其他模型继续使用。 (01a28ecfcb8d7d3fb1626d440022dcd4/01a28ecf-ba6b-7d27-8dde-163e6b87be8f)"
+    },
+    {
+      "name": "R2_lead_reply_mentions_result",
+      "ok": false,
+      "detail": "429 您的使用量已超出频率限制，将在 2026-12-20 16:47:53 UTC+8 重置，您也可以切换其他模型继续使用。 (01a28ecfcb8d7d3fb1626d440022dcd4/01a28ecf-ba6b-7d27-8dde-163e6b87be8f)"
+    },
+    {
+      "name": "R3_remote_lead_session_saved",
+      "ok": false,
+      "detail": ""
+    },
+    {
+      "name": "R4_hub_has_qoder_task_done",
+      "ok": false,
+      "detail": "[]"
+    },
+    {
+      "name": "R5_qoder_result_contains_token",
+      "ok": false,
+      "detail": ""
+    },
+    {
+      "name": "R6_file_created_with_token",
+      "ok": false,
+      "detail": "path=None exists=False"
+    },
+    {
+      "name": "R7_high_task_waiting_approval",
+      "ok": true,
+      "detail": "{'task_id': 'task_09d99a735124', 'status': 'waiting_approval', 'platform': 'qoder_cn', 'session_id': 'sess_da5713dead', 'requires_approval': True, 'executor': 'real', 'mock': False}"
+    },
+    {
+      "name": "R8_approve_returns_queued",
+      "ok": true,
+      "detail": "{'ok': True, 'task_id': 'task_09d99a735124', 'decision': 'approve', 'status': 'queued'}"
+    },
+    {
+      "name": "R9_approved_task_real_done",
+      "ok": true,
+      "detail": "elapsed=14.6s status=done err= result={\"ok\": true, \"platform\": \"qoder_cn\", \"executor\": \"real\", \"bridge\": \"\", \"reply\": \"P2_APPROVAL_REAL\", \"remote_session_id\": \"7dc28ad8-a5c4-4f38-89af-11b305e4b399\", \"chat_url\": \"\", \"login_required\": false, \"resumed_remote_session\": false, \"exit_code\": 0, \"subtype\": \"success\", \"parse_failed\": false, \"raw_tail\": \"{\\\"type\\\":\\\"result\\\",\\\"subtype\\\":\\\"success\\\",\\\"duration_ms\\\":2204,\\\"duration_api_ms\\\":1869,\\\"is_error\\\":false,\\\"num_turns\\\":1,\\\"result\\\":\\\"P2_APPROVAL_REAL\\\",\\\"stop_reason\\\":\\\"end_turn\\\",\\\"to"
+    },
+    {
+      "name": "R10_event_chain_complete",
+      "ok": true,
+      "detail": "['created', 'approval.required', 'task.approved', 'task.started', 'task.completed']"
+    }
+  ],
+  "tasks": [],
+  "phase2_task": {
+    "id": "task_09d99a735124",
+    "platform": "qoder_cn",
+    "session_id": "sess_da5713dead",
+    "parent_task_id": "",
+    "prompt": "请只回复 P2_APPROVAL_REAL 这一行，不要修改或创建任何文件，不要执行其他操作。",
+    "cwd": "D:\\Personal\\Temp\\dp-assistant-p2-real-4_2pbhfp\\hub-workspaces\\qoder_cn",
+    "files_json": "[]",
+    "status": "done",
+    "requires_approval": 1,
+    "executor": "real",
+    "result": "{\"ok\": true, \"platform\": \"qoder_cn\", \"executor\": \"real\", \"bridge\": \"\", \"reply\": \"P2_APPROVAL_REAL\", \"remote_session_id\": \"7dc28ad8-a5c4-4f38-89af-11b305e4b399\", \"chat_url\": \"\", \"login_required\": false, \"resumed_remote_session\": false, \"exit_code\": 0, \"subtype\": \"success\", \"parse_failed\": false, \"raw_tail\": \"{\\\"type\\\":\\\"result\\\",\\\"subtype\\\":\\\"success\\\",\\\"duration_ms\\\":2204,\\\"duration_api_ms\\\":1869,\\\"is_error\\\":false,\\\"num_turns\\\":1,\\\"result\\\":\\\"P2_APPROVAL_REAL\\\",\\\"stop_reason\\\":\\\"end_turn\\\",\\\"total_cost_usd\\\":0,\\\"total_credits\\\":0.275192148,\\\"usage\\\":{\\\"input_tokens\\\":0,\\\"cache_creation_input_tokens\\\":0,\\\"cache_read_input_tokens\\\":0,\\\"output_tokens\\\":0,\\\"server_tool_use\\\":{\\\"web_search_requests\\\":0,\\\"web_fetch_requests\\\":0},\\\"service_tier\\\":\\\"standard\\\",\\\"cache_creation\\\":{\\\"ephemeral_1h_input_tokens\\\":0,\\\"ephemeral_5m_input_tokens\\\":0},\\\"inference_geo\\\":\\\"\\\",\\\"iterations\\\":[],\\\"speed\\\":\\\"standard\\\",\\\"request_id\\\":\\\"1826e377-761a-4044-a526-c60d80552cb1\\\",\\\"context_usage_ratio\\\":0.130495},\\\"modelUsage\\\":{\\\"auto\\\":{\\\"inputTokens\\\":0,\\\"outputTokens\\\":0,\\\"cacheReadInputTokens\\\":0,\\\"cacheCreationInputTokens\\\":0,\\\"webSearchRequests\\\":0,\\\"costUSD\\\":0,\\\"contextWindow\\\":0,\\\"maxOutputTokens\\\":0,\\\"credits\\\":0.275192148}},\\\"permission_denials\\\":[],\\\"fast_mode_state\\\":\\\"off\\\",\\\"uuid\\\":\\\"42383926-f9b0-4a38-998a-0214ab840c3f\\\",\\\"session_id\\\":\\\"7dc28ad8-a5c4-4f38-89af-11b305e4b399\\\"}\", \"stderr_tail\": \"\", \"timed_out\": false}",
+    "error": "",
+    "exit_code": 0,
+    "remote_session_id": "7dc28ad8-a5c4-4f38-89af-11b305e4b399",
+    "created_at": 1797692313688,
+    "updated_at": 1797692327881
+  }
+}
