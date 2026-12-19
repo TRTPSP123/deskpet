@@ -90,6 +90,29 @@ def main() -> int:
     P._shadow_sample(sid, _dt.datetime.now())
     ck("shadow_throttled_5min", conn.execute("SELECT COUNT(*) c FROM proactive_decision_audit WHERE session_id=?", (sid,)).fetchone()["c"] == 1)
 
+    # 影子采样扩面（K297）：久了没见 → idle 候选也要被采到；同类型 6h 内不重复刷
+    sid_idle = "t-m2-shadow-idle"
+    store.create_session(sid_idle)
+    with conn:
+        conn.execute("INSERT INTO messages(id,session_id,role,content,time,status,seq) VALUES(?,?,?,?,?,?,?)",
+                     ("t-m2-idle-u1", sid_idle, "user", "我先去忙了", now_ms - 13 * 3600 * 1000, "normal", 1))
+    P._shadow_sample(sid_idle, _dt.datetime.now())
+    idle_rows = conn.execute("SELECT rule_type, shadow FROM proactive_decision_audit WHERE session_id=?", (sid_idle,)).fetchall()
+    ck("shadow_expands_to_idle", len(idle_rows) == 1 and idle_rows[0]["rule_type"] == "idle" and int(idle_rows[0]["shadow"]) == 1,
+       str([dict(r) for r in idle_rows]))
+    with conn:
+        conn.execute("UPDATE proactive_decision_audit SET created_at=? WHERE session_id=?",
+                     (now_ms - 10 * 60 * 1000, sid_idle))
+    P._shadow_sample(sid_idle, _dt.datetime.now())
+    ck("shadow_same_type_dedupe_within_6h",
+       conn.execute("SELECT COUNT(*) c FROM proactive_decision_audit WHERE session_id=?", (sid_idle,)).fetchone()["c"] == 1)
+    with conn:
+        conn.execute("UPDATE proactive_decision_audit SET created_at=? WHERE session_id=?",
+                     (now_ms - 7 * 3600 * 1000, sid_idle))
+    P._shadow_sample(sid_idle, _dt.datetime.now())
+    ck("shadow_same_type_resampled_after_6h",
+       conn.execute("SELECT COUNT(*) c FROM proactive_decision_audit WHERE session_id=?", (sid_idle,)).fetchone()["c"] == 2)
+
     # ---- 4. _fire：文本守卫拦截 + gate_enforce 开关 ----
     sid2 = "t-m2-fire"
     store.create_session(sid2)
@@ -113,6 +136,20 @@ def main() -> int:
             conn.execute("INSERT INTO messages(id,session_id,role,content,time,status,seq) VALUES(?,?,?,?,?,?,?)",
                          (f"t-m2-p{i}", sid2, "proactive", f"旧主动{i}", now_ms - 7200000 + i * 1000, "normal", 10 + i))
         conn.commit()
+        # 退出权即时生效（K297）：顶栏「别打扰」开着时，任何主动都不发
+        settings_store.set("ui.focus_until", str(now_ms + 10 * 60 * 1000))
+        P._fire(sid2, "idle")
+        cnt_focus = conn.execute("SELECT COUNT(*) c FROM messages WHERE session_id=? AND role='proactive'", (sid2,)).fetchone()["c"]
+        ck("fire_blocked_when_dont_disturb_on", cnt_focus == 3, f"proactive={cnt_focus}（应保持既有 3 条不新增）")
+        settings_store.set("ui.focus_until", "0")
+        # 剩余分钟向上取整：选 1 分钟时立刻查询应显示 1 分钟
+        from app.api import features as _FEAT
+        _FEAT.set_focus(_FEAT.FocusIn(minutes=1))
+        _fg = _FEAT.get_focus()
+        ck("focus_left_min_ceil_1", _fg.get("on") is True and int(_fg.get("left_min") or 0) == 1, str(_fg))
+        _FEAT.set_focus(_FEAT.FocusIn(minutes=0))
+        ck("focus_off_immediate", _FEAT.get_focus().get("on") is False)
+
         P._fire(sid2, "idle")
         cnt_after_shadow = conn.execute("SELECT COUNT(*) c FROM messages WHERE session_id=? AND role='proactive'", (sid2,)).fetchone()["c"]
         last_audit = conn.execute("SELECT allow, reasons_json FROM proactive_decision_audit WHERE session_id=? ORDER BY created_at DESC LIMIT 1", (sid2,)).fetchone()

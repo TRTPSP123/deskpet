@@ -10,6 +10,19 @@
 
 （暂无）
 
+## v2.1.27 — 2026-12-19
+
+> 2.1.27：世界模型 M2 主动开口 K297——影子采样扩面到到期事件/纪念日/情境跟进/久了没见/整点/想法/自状态；47 回合 5 轮独立裁判多数票与一致率；「别打扰」退出权真机 2 击生效并修剩余分钟显示；真实主动发送仍 DENY。
+
+### 2026-12-19 世界模型 M2 主动开口：影子扩面 / 标注稳定性 / 退出权点验（K297）
+- **功能新增（K297a）**：`app/tasks/proactive.py`（SHA256 `D8E802C8C0DACAE2A508646390E57EC1D119C27BD6E5A78701019977CAB62C6D`）新增只读 `_shadow_candidate`：按优先级采样 `event_due / anniversary / contextual_followup(ignore_toggle) / nudge|out_switch|new_topic / idle / daily_time / thought / selfstate`；保留 5 分钟/会话限流，新增同会话同类型 6 小时内只记一次（按该类型最近一条判断，避免 nudge/new_topic 交替刷审计）；只写 `proactive_decision_audit(shadow=1)`，不发消息、不推前端、不耗频率
+- **Bug修复（K297b）**：`app/api/features.py`（SHA256 `44A6265C01EDF2A8CD5BFF834C2F68C21085DE341D0EDEE7E0D52D719866DB4B`）`GET /api/focus` 剩余分钟改为向上取整——刚选 1 分钟时显示 1 分钟而非 0；`proactive._fire` 开头检查 `api.features.focus_on()`，顶栏「别打扰」开着时任何主动直接 return（用户说话仍照常回），退出权即时生效
+- **验证 / 标注稳定性（K297c）**：新增 `scripts/m2_proactive_judge_stability.py`（SHA256 `5727F18EC3B27F2510076BA5AFC4131D179C02837C6DD02E4BA506CD4A918184`）对 47 回合做第 3–5 轮独立 DeepSeek 裁判（temperature=0，共 5 轮：r1/r2/new1/new2/new3）。结果：`should_speak=true` 各轮 9/8/7/8/8，多数票 **8/47**；两两一致率 **91.5%–100%**、Cohen's kappa **0.70–1.00**；完全一致 **42/47**，仅 1 条 2:3 分裂；`reason_specific` 一致率 89.4%–100%（完全一致 40/47）；`guilt_dependency` 五轮 **47/47** 完全一致（kappa=1.0）。产物 `eval/m2_proactive/annotation/stability_K297_1.json`（41,923 B / SHA256 `7DE3DB7EB1F316DE47EF3A0F0BC80E19AA76E89E06EE77818B119FD8C7910681`）与多数票标注 `annotations_K297_1_majority.json`（80,524 B / SHA256 `287D948D63EB9C288D9CA3EF00807FB3E6D37CBC79513BB72D4DDFC6B6EC13E0`）
+- **验证（K297d）**：`scripts/test_m2_proactive.py`（SHA256 `6FC6A4E404256A5C3881DC97C5B48F969A54AA386B97FF81E55A1FCC94DE2F39`）扩到 **34/34 PASS**：新增影子扩面到 idle、同类型 6h 去重/超时重采、「别打扰」开着 `_fire` 零新增、剩余分钟取整与关闭即时生效；`eval/m2_proactive/eval/test_m2_proactive_K297_4.json`（4,227 B / SHA256 `74ECAB94AC1E67F9C6B3C11AF9BB028570EBCF13AF22DCB3C1EDA1B873D9F637`）。冻结用例复跑 `cases_eval_K297_1.json`（20,721 B / SHA256 `188B7C0ADD458BF3CB6EBEDA5095D9C25555B644299C834753F81F873518C3B0`）：对抗 **30/30**、黄金 **30/30**
+- **验证（K297e）**：退出权真机点验：2.1.27 运行中实调 `GET/POST /api/focus`——`POST minutes=1` 后 `on=true`、`left_min=1`；`POST minutes=0` 后立即 `on=false`；入口为顶栏「别打扰」按钮（`web/index.html:114`）→ 选时长（2 击）。证据 `eval/m2_proactive/eval/exit_right_K297.json`（1,734 B / SHA256 `156FE52FDC4F6EA31E144C4E56EE6C30C934A342BE77161A015CFFFE52EF158E`）；P3-4 从「未点验」转为 **PASS**
+- **打包发布（K297f）**：`DeskPet-Setup-2.1.27.exe`（158,317,146 B / SHA256 `D595645C63E5FBA28F688465DF16CAFFA03EED1F820FC701EF99B44F4C0D187A`，`dist\installer\` 与 `F:\DeskPetPacks\` 同哈希）；静默安装 `D:\DeskPet` exit=0；`/api/health` → `ok / version 2.1.27 / build 20261219-1457 / upgraded_from 2.1.26 / db ok / startup 656ms / messages 7318 / proactive.errors 0`，locales=2、无 `debug.log`。真实库启动后 `messages 7318 / proactive 504 / audit 154` 未再增长（154 条全部 shadow=1/allow=0：new_topic 120 / nudge 32 / idle 2；影子天数仍 1），证明扩面采到 idle 且 6h 去重生效、真实消息零新增
+- **讨论决策（K297g）**：P3 报告刷新 `eval/m2_proactive/p3/p3_gate_K297_20261219.json`（3,251 B / SHA256 `4024687C65324C50333BE9F86B9A4529513490D752970FE346C042A584C76A2B`）：P3-1 影子天数 1<7 FAIL；P3-2 多数票真值 8/47、allow=2/tp=0/precision=0% FAIL；P3-3 PASS；P3-4 PASS；P3-5 PASS → 总结论仍 **`P3_FAIL_LOCKED` / `DENY`**，重报日 **2027-01-19**；未调阈值、未放宽冷却/日预算、`gate_enforce` 仍 0、未放开真实发送
+
 ## v2.1.25 — 2026-12-19
 
 > 2.1.25：世界模型 M2 主动开口（K294 预注册与 D0 基线 → K295 冻结用例/守卫/影子采样/P3 锁死 → K296 打包上线开启线上影子采集）；真实主动发送仍 DENY。

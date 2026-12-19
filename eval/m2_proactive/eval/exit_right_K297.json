@@ -1,0 +1,71 @@
+{
+  "tag": "K297",
+  "checked_at": "2026-12-19T14:59:49+08:00",
+  "app_version": "2.1.27",
+  "build": "20261219-1457",
+  "ui_entry": {
+    "button_id": "focusBtn",
+    "title": "别打扰",
+    "source": "web/index.html:114",
+    "click_path": "顶栏「别打扰」按钮 → 选 1 小时/到明早/关掉（2 击）"
+  },
+  "api_steps": [
+    {
+      "result": {
+        "on": false,
+        "until": 0,
+        "left_min": 0,
+        "auto": false
+      },
+      "step": "GET before"
+    },
+    {
+      "result": {
+        "ok": true,
+        "on": true,
+        "until": 1797663649349,
+        "left_min": 1
+      },
+      "step": "POST /api/focus minutes=1"
+    },
+    {
+      "result": {
+        "on": true,
+        "until": 1797663649349,
+        "left_min": 1,
+        "auto": false
+      },
+      "step": "GET during"
+    },
+    {
+      "result": {
+        "ok": true,
+        "on": false,
+        "until": 0,
+        "left_min": 0
+      },
+      "step": "POST /api/focus minutes=0"
+    },
+    {
+      "result": {
+        "on": false,
+        "until": 0,
+        "left_min": 0,
+        "auto": false
+      },
+      "step": "GET after"
+    }
+  ],
+  "assertions": {
+    "starts_off": true,
+    "on_immediately": true,
+    "off_immediately": true
+  },
+  "code_effect": {
+    "path": "app/tasks/proactive.py::_fire",
+    "check": "api.features.focus_on() 为真直接 return（用户说话照常回）",
+    "remaining_min_fix": "app/api/features.py::get_focus 向上取整",
+    "unit_test": "test_m2_proactive.py::fire_blocked_when_dont_disturb_on + focus_left_min_ceil_1",
+    "unit_evidence": "eval/m2_proactive/eval/test_m2_proactive_K297_4.json"
+  }
+}

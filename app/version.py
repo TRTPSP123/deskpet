@@ -12,7 +12,7 @@ import datetime
 import os
 import sys
 
-VERSION = "2.1.25"
+VERSION = "2.1.27"
 
 # 上次跑的是哪个版本（启动时由 main.py 填；首次安装或同版本重启时是空串）。
 # 只用来"升级后说一句"，不参与任何逻辑判断。

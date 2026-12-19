@@ -137,7 +137,8 @@ def get_focus() -> dict:
     import time
     now = int(time.time() * 1000)
     until = focus_until()
-    left = max(0, (until - now) // 60000) if until > now else 0
+    # 向上取整：刚选了 1 分钟时剩余 59.9 秒也应显示 1 分钟，而不是 0（2026-12-19 K297）
+    left = max(0, (until - now + 59999) // 60000) if until > now else 0
     auto = False
     try:
         from .. import settings_store

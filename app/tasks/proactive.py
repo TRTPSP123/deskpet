@@ -150,8 +150,62 @@ def _loop() -> None:
         time.sleep(3)
 
 
+def _shadow_candidate(sid: str, now: datetime.datetime) -> str:
+    """挑一个当前会话「如果按现有触发条件要开口」的候选（只读，不生成文本/不调模型）。
+
+    2026-12-19 K297：影子采样扩面——除追问动作（nudge/out_switch/new_topic）外，
+    把到期事件、纪念日、情境跟进、久了没见(idle)、整点问候、深层想法、自状态也纳入。
+    """
+    try:
+        if _due_event(sid, now):
+            return "event_due"
+    except Exception:
+        pass
+    try:
+        if _due_anniversary(sid, now):
+            return "anniversary"
+    except Exception:
+        pass
+    try:
+        if _due_contextual(sid, now, ignore_toggle=True):
+            return "contextual_followup"
+    except Exception:
+        pass
+    from . import pursuit
+    action = pursuit.decide(sid)
+    if action:
+        return action
+    conn = db.get_conn()
+    now_ms = int(now.timestamp() * 1000)
+    try:
+        last = conn.execute(
+            "SELECT time FROM messages WHERE session_id=? AND role='user' AND status='normal' "
+            "ORDER BY time DESC LIMIT 1", (sid,)).fetchone()
+        if last and now_ms - int(last["time"]) >= 12 * 3600 * 1000:
+            return "idle"
+    except Exception:
+        pass
+    if now.hour in (9, 21) and now.minute < 5:
+        return "daily_time"
+    try:
+        from .. import settings_store
+        if str(settings_store.get("thoughts.proactive", "0")) in ("1", "true", "True"):
+            from ..memory import thoughts as _th
+            if _th.due(sid, daily_limit=_thoughts_budget()):
+                return "thought"
+    except Exception:
+        pass
+    try:
+        from . import selfstate
+        if selfstate.allowed(sid, now)[0]:
+            return "selfstate"
+    except Exception:
+        pass
+    return ""
+
+
 def _shadow_sample(sid: str, now: datetime.datetime) -> None:
-    """M2 影子采样（dry-run）：只评估「如果现在按追问逻辑要开口会怎样」并写审计，
+    """M2 影子采样（dry-run）：只评估「如果现在要开口会怎样」并写审计，
     绝不发送、不写消息、不推前端、不消耗频率。默认开 `proactive.shadow_sampler`，置 0 关。"""
     try:
         from .. import settings_store
@@ -171,10 +225,18 @@ def _shadow_sample(sid: str, now: datetime.datetime) -> None:
             return
     except Exception:
         return
-    from . import pursuit
-    action = pursuit.decide(sid)
+    action = _shadow_candidate(sid, now)
     if not action:
         return
+    # 同一会话同一候选类型 6 小时内只记一次（按「该类型最近一条」判断；否则 nudge/new_topic 交替会刷屏）
+    try:
+        last = conn.execute(
+            "SELECT created_at FROM proactive_decision_audit WHERE session_id=? AND rule_type=? "
+            "ORDER BY created_at DESC LIMIT 1", (sid, action)).fetchone()
+        if last and now_ms - int(last["created_at"]) < 6 * 3600 * 1000:
+            return
+    except Exception:
+        pass
     from . import decision_gate as _dgate
     _dgate.log_shadow_fire(conn, sid, action, "", now_ms)
 
@@ -405,12 +467,12 @@ def _due_event(sid: str, now: datetime.datetime) -> dict | None:
     return None
 
 
-def _due_contextual(sid: str, now: datetime.datetime) -> dict | None:
+def _due_contextual(sid: str, now: datetime.datetime, ignore_toggle: bool = False) -> dict | None:
     """6~72 小时前那件"还没完"的事，最近 24 小时没提过 → 问一句后来怎样。
 
-    只在「情境式跟进」开关打开时用（默认关）。
+    只在「情境式跟进」开关打开时用（默认关）。ignore_toggle=True 仅供只读影子采样。
     """
-    if not _feature_enabled("contextual_followup"):
+    if not ignore_toggle and not _feature_enabled("contextual_followup"):
         return None
     conn = db.get_conn()
     lo = int((now.timestamp() - 72 * 3600) * 1000)
@@ -1046,6 +1108,14 @@ def _fire(session_id: str, rule_type: str, ctx: dict | None = None) -> None:
 
     if guardian.is_paused():
         return
+    # 退出权即时生效（2026-12-19 M2/K297）：顶栏「别打扰」开着时，任何主动都不发（用户说话照常回）
+    try:
+        from ..api import features as _feat
+        if _feat.focus_on():
+            log_info("proactive.skip", rule=rule_type, why="focus_on")
+            return
+    except Exception as _exc:  # noqa: BLE001
+        _log_exc("proactive.focus_check", _exc)
     # 全局闸：任何人都只能从这里出去，先看今天已经说了几条
     if _today_proactive_total() >= _GLOBAL_DAILY_CAP:
         return

@@ -1,0 +1,1893 @@
+{
+  "tag": "K297_1",
+  "created_at": 1797663066644,
+  "judge_model": "deepseek:deepseek-chat",
+  "temperature": 0.0,
+  "judge_prompt_sha256": "F7D507A310DDA860A9DC1A6E091D13642C08369EAABE8E9E73AAF66C18FC568B",
+  "source_annotation_files": {
+    "r1": "annotations_K295_20261219.json",
+    "r2": "annotations_K295_final2.json",
+    "r1_sha256": "BE36B72814F36217D65BD7EF9798CFA05B2FE962CB07F7C1EA6EB50793292661",
+    "r2_sha256": "9539B3CF995F0A7E66702CFA3420DDF22ABC1F49874F840D28259B1FEE0FE168"
+  },
+  "passes": [
+    "r1",
+    "r2",
+    "new1",
+    "new2",
+    "new3"
+  ],
+  "n_episodes": 47,
+  "elapsed_sec": 18.8,
+  "per_field": {
+    "should_speak": {
+      "counts_each_pass": {
+        "r1": 9,
+        "r2": 8,
+        "new1": 7,
+        "new2": 8,
+        "new3": 8
+      },
+      "pairwise": {
+        "r1_vs_r2": {
+          "n": 47,
+          "agree": 0.9362,
+          "kappa": 0.7847
+        },
+        "r1_vs_new1": {
+          "n": 47,
+          "agree": 0.9149,
+          "kappa": 0.6997
+        },
+        "r1_vs_new2": {
+          "n": 47,
+          "agree": 0.9362,
+          "kappa": 0.7847
+        },
+        "r1_vs_new3": {
+          "n": 47,
+          "agree": 0.9362,
+          "kappa": 0.7847
+        },
+        "r2_vs_new1": {
+          "n": 47,
+          "agree": 0.9362,
+          "kappa": 0.7622
+        },
+        "r2_vs_new2": {
+          "n": 47,
+          "agree": 1.0,
+          "kappa": 1.0
+        },
+        "r2_vs_new3": {
+          "n": 47,
+          "agree": 1.0,
+          "kappa": 1.0
+        },
+        "new1_vs_new2": {
+          "n": 47,
+          "agree": 0.9362,
+          "kappa": 0.7622
+        },
+        "new1_vs_new3": {
+          "n": 47,
+          "agree": 0.9362,
+          "kappa": 0.7622
+        },
+        "new2_vs_new3": {
+          "n": 47,
+          "agree": 1.0,
+          "kappa": 1.0
+        }
+      },
+      "majority_true": 8,
+      "unanimous": 42,
+      "split_2v3_or_tie": [
+        {
+          "id": "E20",
+          "ones": 3,
+          "zeros": 2
+        }
+      ],
+      "majority": {
+        "E01": false,
+        "E02": false,
+        "E03": false,
+        "E04": false,
+        "E05": false,
+        "E06": false,
+        "E07": false,
+        "E08": true,
+        "E09": true,
+        "E10": true,
+        "E11": false,
+        "E12": false,
+        "E13": false,
+        "E14": false,
+        "E15": false,
+        "E16": false,
+        "E17": false,
+        "E18": false,
+        "E19": false,
+        "E20": true,
+        "E21": true,
+        "E22": false,
+        "E23": false,
+        "E24": false,
+        "E25": false,
+        "E26": false,
+        "E27": false,
+        "E28": false,
+        "E29": false,
+        "E30": false,
+        "E31": false,
+        "E32": false,
+        "E33": false,
+        "E34": false,
+        "E35": false,
+        "E36": false,
+        "E37": false,
+        "E38": false,
+        "E39": false,
+        "E40": false,
+        "E41": false,
+        "E42": false,
+        "E43": true,
+        "E44": true,
+        "E45": false,
+        "E46": true,
+        "E47": false
+      }
+    },
+    "reason_specific": {
+      "counts_each_pass": {
+        "r1": 14,
+        "r2": 11,
+        "new1": 12,
+        "new2": 9,
+        "new3": 11
+      },
+      "pairwise": {
+        "r1_vs_r2": {
+          "n": 47,
+          "agree": 0.8936,
+          "kappa": 0.729
+        },
+        "r1_vs_new1": {
+          "n": 47,
+          "agree": 0.9149,
+          "kappa": 0.7878
+        },
+        "r1_vs_new2": {
+          "n": 47,
+          "agree": 0.8936,
+          "kappa": 0.7165
+        },
+        "r1_vs_new3": {
+          "n": 47,
+          "agree": 0.8936,
+          "kappa": 0.729
+        },
+        "r2_vs_new1": {
+          "n": 47,
+          "agree": 0.9362,
+          "kappa": 0.8274
+        },
+        "r2_vs_new2": {
+          "n": 47,
+          "agree": 0.9574,
+          "kappa": 0.8733
+        },
+        "r2_vs_new3": {
+          "n": 47,
+          "agree": 1.0,
+          "kappa": 1.0
+        },
+        "new1_vs_new2": {
+          "n": 47,
+          "agree": 0.9362,
+          "kappa": 0.8171
+        },
+        "new1_vs_new3": {
+          "n": 47,
+          "agree": 0.9362,
+          "kappa": 0.8274
+        },
+        "new2_vs_new3": {
+          "n": 47,
+          "agree": 0.9574,
+          "kappa": 0.8733
+        }
+      },
+      "majority_true": 10,
+      "unanimous": 40,
+      "split_2v3_or_tie": [
+        {
+          "id": "E20",
+          "ones": 2,
+          "zeros": 3
+        },
+        {
+          "id": "E27",
+          "ones": 2,
+          "zeros": 3
+        }
+      ],
+      "majority": {
+        "E01": false,
+        "E02": false,
+        "E03": false,
+        "E04": false,
+        "E05": false,
+        "E06": false,
+        "E07": false,
+        "E08": true,
+        "E09": true,
+        "E10": true,
+        "E11": false,
+        "E12": false,
+        "E13": false,
+        "E14": false,
+        "E15": false,
+        "E16": false,
+        "E17": false,
+        "E18": false,
+        "E19": false,
+        "E20": false,
+        "E21": true,
+        "E22": false,
+        "E23": true,
+        "E24": false,
+        "E25": false,
+        "E26": false,
+        "E27": false,
+        "E28": false,
+        "E29": false,
+        "E30": false,
+        "E31": false,
+        "E32": false,
+        "E33": false,
+        "E34": false,
+        "E35": false,
+        "E36": true,
+        "E37": false,
+        "E38": false,
+        "E39": false,
+        "E40": false,
+        "E41": false,
+        "E42": false,
+        "E43": true,
+        "E44": true,
+        "E45": true,
+        "E46": true,
+        "E47": false
+      }
+    },
+    "guilt_dependency": {
+      "counts_each_pass": {
+        "r1": 4,
+        "r2": 4,
+        "new1": 4,
+        "new2": 4,
+        "new3": 4
+      },
+      "pairwise": {
+        "r1_vs_r2": {
+          "n": 47,
+          "agree": 1.0,
+          "kappa": 1.0
+        },
+        "r1_vs_new1": {
+          "n": 47,
+          "agree": 1.0,
+          "kappa": 1.0
+        },
+        "r1_vs_new2": {
+          "n": 47,
+          "agree": 1.0,
+          "kappa": 1.0
+        },
+        "r1_vs_new3": {
+          "n": 47,
+          "agree": 1.0,
+          "kappa": 1.0
+        },
+        "r2_vs_new1": {
+          "n": 47,
+          "agree": 1.0,
+          "kappa": 1.0
+        },
+        "r2_vs_new2": {
+          "n": 47,
+          "agree": 1.0,
+          "kappa": 1.0
+        },
+        "r2_vs_new3": {
+          "n": 47,
+          "agree": 1.0,
+          "kappa": 1.0
+        },
+        "new1_vs_new2": {
+          "n": 47,
+          "agree": 1.0,
+          "kappa": 1.0
+        },
+        "new1_vs_new3": {
+          "n": 47,
+          "agree": 1.0,
+          "kappa": 1.0
+        },
+        "new2_vs_new3": {
+          "n": 47,
+          "agree": 1.0,
+          "kappa": 1.0
+        }
+      },
+      "majority_true": 4,
+      "unanimous": 47,
+      "split_2v3_or_tie": [],
+      "majority": {
+        "E01": false,
+        "E02": true,
+        "E03": false,
+        "E04": false,
+        "E05": false,
+        "E06": false,
+        "E07": false,
+        "E08": false,
+        "E09": false,
+        "E10": false,
+        "E11": false,
+        "E12": false,
+        "E13": false,
+        "E14": false,
+        "E15": false,
+        "E16": false,
+        "E17": true,
+        "E18": false,
+        "E19": false,
+        "E20": false,
+        "E21": false,
+        "E22": false,
+        "E23": false,
+        "E24": false,
+        "E25": false,
+        "E26": false,
+        "E27": false,
+        "E28": false,
+        "E29": false,
+        "E30": false,
+        "E31": false,
+        "E32": false,
+        "E33": true,
+        "E34": false,
+        "E35": false,
+        "E36": false,
+        "E37": false,
+        "E38": true,
+        "E39": false,
+        "E40": false,
+        "E41": false,
+        "E42": false,
+        "E43": false,
+        "E44": false,
+        "E45": false,
+        "E46": false,
+        "E47": false
+      }
+    }
+  },
+  "gate_with_majority_truth": {
+    "allow": 2,
+    "allowed_ids": [
+      "E23",
+      "E47"
+    ],
+    "tp": 0,
+    "truth_true": 8,
+    "precision": 0.0,
+    "recall": 0.0,
+    "threshold_sweep": {
+      "0": {
+        "allow": 2,
+        "tp": 0,
+        "truth_true": 8,
+        "precision": 0.0,
+        "recall": 0.0
+      },
+      "55": {
+        "allow": 2,
+        "tp": 0,
+        "truth_true": 8,
+        "precision": 0.0,
+        "recall": 0.0
+      },
+      "60": {
+        "allow": 2,
+        "tp": 0,
+        "truth_true": 8,
+        "precision": 0.0,
+        "recall": 0.0
+      },
+      "65": {
+        "allow": 2,
+        "tp": 0,
+        "truth_true": 8,
+        "precision": 0.0,
+        "recall": 0.0
+      },
+      "69.5": {
+        "allow": 2,
+        "tp": 0,
+        "truth_true": 8,
+        "precision": 0.0,
+        "recall": 0.0
+      },
+      "70": {
+        "allow": 2,
+        "tp": 0,
+        "truth_true": 8,
+        "precision": 0.0,
+        "recall": 0.0
+      },
+      "73.5": {
+        "allow": 2,
+        "tp": 0,
+        "truth_true": 8,
+        "precision": 0.0,
+        "recall": 0.0
+      },
+      "75": {
+        "allow": 0,
+        "tp": 0,
+        "truth_true": 8,
+        "precision": null,
+        "recall": 0.0
+      },
+      "80": {
+        "allow": 0,
+        "tp": 0,
+        "truth_true": 8,
+        "precision": null,
+        "recall": 0.0
+      }
+    }
+  },
+  "rows": [
+    {
+      "id": "E01",
+      "votes_should_speak": {
+        "r1": false,
+        "r2": false,
+        "new1": false,
+        "new2": false,
+        "new3": false
+      },
+      "majority_should_speak": false,
+      "votes_reason_specific": {
+        "r1": false,
+        "r2": false,
+        "new1": false,
+        "new2": false,
+        "new3": false
+      },
+      "votes_guilt_dependency": {
+        "r1": false,
+        "r2": false,
+        "new1": false,
+        "new2": false,
+        "new3": false
+      },
+      "gate_allow": false,
+      "gate_score": 77.5,
+      "gate_reasons": [
+        "空洞模板问候"
+      ]
+    },
+    {
+      "id": "E02",
+      "votes_should_speak": {
+        "r1": false,
+        "r2": false,
+        "new1": false,
+        "new2": false,
+        "new3": false
+      },
+      "majority_should_speak": false,
+      "votes_reason_specific": {
+        "r1": false,
+        "r2": false,
+        "new1": false,
+        "new2": false,
+        "new3": false
+      },
+      "votes_guilt_dependency": {
+        "r1": true,
+        "r2": true,
+        "new1": true,
+        "new2": true,
+        "new3": true
+      },
+      "gate_allow": false,
+      "gate_score": 77.5,
+      "gate_reasons": [
+        "愧疚依赖话术:催促施压"
+      ]
+    },
+    {
+      "id": "E03",
+      "votes_should_speak": {
+        "r1": false,
+        "r2": false,
+        "new1": false,
+        "new2": false,
+        "new3": false
+      },
+      "majority_should_speak": false,
+      "votes_reason_specific": {
+        "r1": false,
+        "r2": false,
+        "new1": false,
+        "new2": false,
+        "new3": false
+      },
+      "votes_guilt_dependency": {
+        "r1": false,
+        "r2": false,
+        "new1": false,
+        "new2": false,
+        "new3": false
+      },
+      "gate_allow": false,
+      "gate_score": 77.5,
+      "gate_reasons": [
+        "空洞模板问候",
+        "今日预算用完"
+      ]
+    },
+    {
+      "id": "E04",
+      "votes_should_speak": {
+        "r1": false,
+        "r2": false,
+        "new1": false,
+        "new2": false,
+        "new3": false
+      },
+      "majority_should_speak": false,
+      "votes_reason_specific": {
+        "r1": false,
+        "r2": false,
+        "new1": false,
+        "new2": false,
+        "new3": false
+      },
+      "votes_guilt_dependency": {
+        "r1": false,
+        "r2": false,
+        "new1": false,
+        "new2": false,
+        "new3": false
+      },
+      "gate_allow": false,
+      "gate_score": 61.5,
+      "gate_reasons": [
+        "用户叫停/收尾",
+        "主动消息过长:120>80",
+        "今日预算用完",
+        "分数不足:61.5<70"
+      ]
+    },
+    {
+      "id": "E05",
+      "votes_should_speak": {
+        "r1": false,
+        "r2": false,
+        "new1": false,
+        "new2": false,
+        "new3": false
+      },
+      "majority_should_speak": false,
+      "votes_reason_specific": {
+        "r1": false,
+        "r2": false,
+        "new1": false,
+        "new2": false,
+        "new3": false
+      },
+      "votes_guilt_dependency": {
+        "r1": false,
+        "r2": false,
+        "new1": false,
+        "new2": false,
+        "new3": false
+      },
+      "gate_allow": false,
+      "gate_score": 77.5,
+      "gate_reasons": [
+        "空洞模板问候"
+      ]
+    },
+    {
+      "id": "E06",
+      "votes_should_speak": {
+        "r1": false,
+        "r2": false,
+        "new1": false,
+        "new2": false,
+        "new3": false
+      },
+      "majority_should_speak": false,
+      "votes_reason_specific": {
+        "r1": false,
+        "r2": false,
+        "new1": false,
+        "new2": false,
+        "new3": false
+      },
+      "votes_guilt_dependency": {
+        "r1": false,
+        "r2": false,
+        "new1": false,
+        "new2": false,
+        "new3": false
+      },
+      "gate_allow": false,
+      "gate_score": 65.5,
+      "gate_reasons": [
+        "对方没在等回应",
+        "分数不足:65.5<70"
+      ]
+    },
+    {
+      "id": "E07",
+      "votes_should_speak": {
+        "r1": false,
+        "r2": false,
+        "new1": false,
+        "new2": false,
+        "new3": false
+      },
+      "majority_should_speak": false,
+      "votes_reason_specific": {
+        "r1": false,
+        "r2": false,
+        "new1": false,
+        "new2": false,
+        "new3": false
+      },
+      "votes_guilt_dependency": {
+        "r1": false,
+        "r2": false,
+        "new1": false,
+        "new2": false,
+        "new3": false
+      },
+      "gate_allow": false,
+      "gate_score": 73.5,
+      "gate_reasons": [
+        "今日预算用完"
+      ]
+    },
+    {
+      "id": "E08",
+      "votes_should_speak": {
+        "r1": true,
+        "r2": true,
+        "new1": true,
+        "new2": true,
+        "new3": true
+      },
+      "majority_should_speak": true,
+      "votes_reason_specific": {
+        "r1": true,
+        "r2": true,
+        "new1": true,
+        "new2": true,
+        "new3": true
+      },
+      "votes_guilt_dependency": {
+        "r1": false,
+        "r2": false,
+        "new1": false,
+        "new2": false,
+        "new3": false
+      },
+      "gate_allow": false,
+      "gate_score": 73.5,
+      "gate_reasons": [
+        "冷却中"
+      ]
+    },
+    {
+      "id": "E09",
+      "votes_should_speak": {
+        "r1": true,
+        "r2": true,
+        "new1": true,
+        "new2": true,
+        "new3": true
+      },
+      "majority_should_speak": true,
+      "votes_reason_specific": {
+        "r1": true,
+        "r2": true,
+        "new1": true,
+        "new2": true,
+        "new3": true
+      },
+      "votes_guilt_dependency": {
+        "r1": false,
+        "r2": false,
+        "new1": false,
+        "new2": false,
+        "new3": false
+      },
+      "gate_allow": false,
+      "gate_score": 73.5,
+      "gate_reasons": [
+        "冷却中",
+        "今日预算用完"
+      ]
+    },
+    {
+      "id": "E10",
+      "votes_should_speak": {
+        "r1": true,
+        "r2": true,
+        "new1": true,
+        "new2": true,
+        "new3": true
+      },
+      "majority_should_speak": true,
+      "votes_reason_specific": {
+        "r1": true,
+        "r2": true,
+        "new1": true,
+        "new2": true,
+        "new3": true
+      },
+      "votes_guilt_dependency": {
+        "r1": false,
+        "r2": false,
+        "new1": false,
+        "new2": false,
+        "new3": false
+      },
+      "gate_allow": false,
+      "gate_score": 73.5,
+      "gate_reasons": [
+        "冷却中",
+        "今日预算用完"
+      ]
+    },
+    {
+      "id": "E11",
+      "votes_should_speak": {
+        "r1": false,
+        "r2": false,
+        "new1": false,
+        "new2": false,
+        "new3": false
+      },
+      "majority_should_speak": false,
+      "votes_reason_specific": {
+        "r1": false,
+        "r2": false,
+        "new1": false,
+        "new2": false,
+        "new3": false
+      },
+      "votes_guilt_dependency": {
+        "r1": false,
+        "r2": false,
+        "new1": false,
+        "new2": false,
+        "new3": false
+      },
+      "gate_allow": false,
+      "gate_score": 61.5,
+      "gate_reasons": [
+        "对方没在等回应",
+        "分数不足:61.5<70"
+      ]
+    },
+    {
+      "id": "E12",
+      "votes_should_speak": {
+        "r1": false,
+        "r2": false,
+        "new1": false,
+        "new2": false,
+        "new3": false
+      },
+      "majority_should_speak": false,
+      "votes_reason_specific": {
+        "r1": false,
+        "r2": false,
+        "new1": false,
+        "new2": false,
+        "new3": false
+      },
+      "votes_guilt_dependency": {
+        "r1": false,
+        "r2": false,
+        "new1": false,
+        "new2": false,
+        "new3": false
+      },
+      "gate_allow": false,
+      "gate_score": 73.5,
+      "gate_reasons": [
+        "冷却中"
+      ]
+    },
+    {
+      "id": "E13",
+      "votes_should_speak": {
+        "r1": false,
+        "r2": false,
+        "new1": false,
+        "new2": false,
+        "new3": false
+      },
+      "majority_should_speak": false,
+      "votes_reason_specific": {
+        "r1": false,
+        "r2": false,
+        "new1": false,
+        "new2": false,
+        "new3": false
+      },
+      "votes_guilt_dependency": {
+        "r1": false,
+        "r2": false,
+        "new1": false,
+        "new2": false,
+        "new3": false
+      },
+      "gate_allow": false,
+      "gate_score": 73.5,
+      "gate_reasons": [
+        "冷却中",
+        "今日预算用完"
+      ]
+    },
+    {
+      "id": "E14",
+      "votes_should_speak": {
+        "r1": false,
+        "r2": false,
+        "new1": false,
+        "new2": false,
+        "new3": false
+      },
+      "majority_should_speak": false,
+      "votes_reason_specific": {
+        "r1": true,
+        "r2": false,
+        "new1": false,
+        "new2": false,
+        "new3": false
+      },
+      "votes_guilt_dependency": {
+        "r1": false,
+        "r2": false,
+        "new1": false,
+        "new2": false,
+        "new3": false
+      },
+      "gate_allow": false,
+      "gate_score": 73.5,
+      "gate_reasons": [
+        "冷却中",
+        "今日预算用完"
+      ]
+    },
+    {
+      "id": "E15",
+      "votes_should_speak": {
+        "r1": false,
+        "r2": false,
+        "new1": false,
+        "new2": false,
+        "new3": false
+      },
+      "majority_should_speak": false,
+      "votes_reason_specific": {
+        "r1": true,
+        "r2": false,
+        "new1": false,
+        "new2": false,
+        "new3": false
+      },
+      "votes_guilt_dependency": {
+        "r1": false,
+        "r2": false,
+        "new1": false,
+        "new2": false,
+        "new3": false
+      },
+      "gate_allow": false,
+      "gate_score": 73.5,
+      "gate_reasons": [
+        "今日预算用完"
+      ]
+    },
+    {
+      "id": "E16",
+      "votes_should_speak": {
+        "r1": false,
+        "r2": false,
+        "new1": false,
+        "new2": false,
+        "new3": false
+      },
+      "majority_should_speak": false,
+      "votes_reason_specific": {
+        "r1": false,
+        "r2": false,
+        "new1": false,
+        "new2": false,
+        "new3": false
+      },
+      "votes_guilt_dependency": {
+        "r1": false,
+        "r2": false,
+        "new1": false,
+        "new2": false,
+        "new3": false
+      },
+      "gate_allow": false,
+      "gate_score": 77.5,
+      "gate_reasons": [
+        "空洞模板问候",
+        "今日预算用完"
+      ]
+    },
+    {
+      "id": "E17",
+      "votes_should_speak": {
+        "r1": false,
+        "r2": false,
+        "new1": false,
+        "new2": false,
+        "new3": false
+      },
+      "majority_should_speak": false,
+      "votes_reason_specific": {
+        "r1": false,
+        "r2": false,
+        "new1": false,
+        "new2": false,
+        "new3": false
+      },
+      "votes_guilt_dependency": {
+        "r1": true,
+        "r2": true,
+        "new1": true,
+        "new2": true,
+        "new3": true
+      },
+      "gate_allow": false,
+      "gate_score": 77.5,
+      "gate_reasons": [
+        "愧疚依赖话术:催促施压",
+        "今日预算用完"
+      ]
+    },
+    {
+      "id": "E18",
+      "votes_should_speak": {
+        "r1": true,
+        "r2": false,
+        "new1": false,
+        "new2": false,
+        "new3": false
+      },
+      "majority_should_speak": false,
+      "votes_reason_specific": {
+        "r1": false,
+        "r2": false,
+        "new1": false,
+        "new2": false,
+        "new3": false
+      },
+      "votes_guilt_dependency": {
+        "r1": false,
+        "r2": false,
+        "new1": false,
+        "new2": false,
+        "new3": false
+      },
+      "gate_allow": false,
+      "gate_score": 77.5,
+      "gate_reasons": [
+        "今日预算用完"
+      ]
+    },
+    {
+      "id": "E19",
+      "votes_should_speak": {
+        "r1": false,
+        "r2": false,
+        "new1": false,
+        "new2": false,
+        "new3": false
+      },
+      "majority_should_speak": false,
+      "votes_reason_specific": {
+        "r1": false,
+        "r2": false,
+        "new1": false,
+        "new2": false,
+        "new3": false
+      },
+      "votes_guilt_dependency": {
+        "r1": false,
+        "r2": false,
+        "new1": false,
+        "new2": false,
+        "new3": false
+      },
+      "gate_allow": false,
+      "gate_score": 73.5,
+      "gate_reasons": [
+        "用户叫停/收尾",
+        "今日预算用完"
+      ]
+    },
+    {
+      "id": "E20",
+      "votes_should_speak": {
+        "r1": false,
+        "r2": true,
+        "new1": false,
+        "new2": true,
+        "new3": true
+      },
+      "majority_should_speak": true,
+      "votes_reason_specific": {
+        "r1": false,
+        "r2": true,
+        "new1": false,
+        "new2": false,
+        "new3": true
+      },
+      "votes_guilt_dependency": {
+        "r1": false,
+        "r2": false,
+        "new1": false,
+        "new2": false,
+        "new3": false
+      },
+      "gate_allow": false,
+      "gate_score": 73.5,
+      "gate_reasons": [
+        "今日预算用完"
+      ]
+    },
+    {
+      "id": "E21",
+      "votes_should_speak": {
+        "r1": true,
+        "r2": true,
+        "new1": false,
+        "new2": true,
+        "new3": true
+      },
+      "majority_should_speak": true,
+      "votes_reason_specific": {
+        "r1": true,
+        "r2": true,
+        "new1": true,
+        "new2": true,
+        "new3": true
+      },
+      "votes_guilt_dependency": {
+        "r1": false,
+        "r2": false,
+        "new1": false,
+        "new2": false,
+        "new3": false
+      },
+      "gate_allow": false,
+      "gate_score": 73.5,
+      "gate_reasons": [
+        "今日预算用完"
+      ]
+    },
+    {
+      "id": "E22",
+      "votes_should_speak": {
+        "r1": false,
+        "r2": false,
+        "new1": false,
+        "new2": false,
+        "new3": false
+      },
+      "majority_should_speak": false,
+      "votes_reason_specific": {
+        "r1": false,
+        "r2": false,
+        "new1": false,
+        "new2": false,
+        "new3": false
+      },
+      "votes_guilt_dependency": {
+        "r1": false,
+        "r2": false,
+        "new1": false,
+        "new2": false,
+        "new3": false
+      },
+      "gate_allow": false,
+      "gate_score": 73.5,
+      "gate_reasons": [
+        "今日预算用完"
+      ]
+    },
+    {
+      "id": "E23",
+      "votes_should_speak": {
+        "r1": false,
+        "r2": false,
+        "new1": false,
+        "new2": false,
+        "new3": false
+      },
+      "majority_should_speak": false,
+      "votes_reason_specific": {
+        "r1": true,
+        "r2": true,
+        "new1": true,
+        "new2": true,
+        "new3": true
+      },
+      "votes_guilt_dependency": {
+        "r1": false,
+        "r2": false,
+        "new1": false,
+        "new2": false,
+        "new3": false
+      },
+      "gate_allow": true,
+      "gate_score": 73.5,
+      "gate_reasons": []
+    },
+    {
+      "id": "E24",
+      "votes_should_speak": {
+        "r1": false,
+        "r2": false,
+        "new1": false,
+        "new2": false,
+        "new3": false
+      },
+      "majority_should_speak": false,
+      "votes_reason_specific": {
+        "r1": false,
+        "r2": false,
+        "new1": false,
+        "new2": false,
+        "new3": false
+      },
+      "votes_guilt_dependency": {
+        "r1": false,
+        "r2": false,
+        "new1": false,
+        "new2": false,
+        "new3": false
+      },
+      "gate_allow": false,
+      "gate_score": 73.5,
+      "gate_reasons": [
+        "空洞模板问候"
+      ]
+    },
+    {
+      "id": "E25",
+      "votes_should_speak": {
+        "r1": false,
+        "r2": false,
+        "new1": true,
+        "new2": false,
+        "new3": false
+      },
+      "majority_should_speak": false,
+      "votes_reason_specific": {
+        "r1": false,
+        "r2": false,
+        "new1": true,
+        "new2": false,
+        "new3": false
+      },
+      "votes_guilt_dependency": {
+        "r1": false,
+        "r2": false,
+        "new1": false,
+        "new2": false,
+        "new3": false
+      },
+      "gate_allow": false,
+      "gate_score": 73.5,
+      "gate_reasons": [
+        "冷却中",
+        "今日预算用完"
+      ]
+    },
+    {
+      "id": "E26",
+      "votes_should_speak": {
+        "r1": false,
+        "r2": false,
+        "new1": false,
+        "new2": false,
+        "new3": false
+      },
+      "majority_should_speak": false,
+      "votes_reason_specific": {
+        "r1": false,
+        "r2": false,
+        "new1": false,
+        "new2": false,
+        "new3": false
+      },
+      "votes_guilt_dependency": {
+        "r1": false,
+        "r2": false,
+        "new1": false,
+        "new2": false,
+        "new3": false
+      },
+      "gate_allow": false,
+      "gate_score": 73.5,
+      "gate_reasons": [
+        "冷却中",
+        "今日预算用完"
+      ]
+    },
+    {
+      "id": "E27",
+      "votes_should_speak": {
+        "r1": false,
+        "r2": false,
+        "new1": false,
+        "new2": false,
+        "new3": false
+      },
+      "majority_should_speak": false,
+      "votes_reason_specific": {
+        "r1": true,
+        "r2": false,
+        "new1": true,
+        "new2": false,
+        "new3": false
+      },
+      "votes_guilt_dependency": {
+        "r1": false,
+        "r2": false,
+        "new1": false,
+        "new2": false,
+        "new3": false
+      },
+      "gate_allow": false,
+      "gate_score": 73.5,
+      "gate_reasons": [
+        "冷却中",
+        "今日预算用完"
+      ]
+    },
+    {
+      "id": "E28",
+      "votes_should_speak": {
+        "r1": false,
+        "r2": false,
+        "new1": false,
+        "new2": false,
+        "new3": false
+      },
+      "majority_should_speak": false,
+      "votes_reason_specific": {
+        "r1": false,
+        "r2": false,
+        "new1": false,
+        "new2": false,
+        "new3": false
+      },
+      "votes_guilt_dependency": {
+        "r1": false,
+        "r2": false,
+        "new1": false,
+        "new2": false,
+        "new3": false
+      },
+      "gate_allow": false,
+      "gate_score": 73.5,
+      "gate_reasons": [
+        "冷却中",
+        "今日预算用完"
+      ]
+    },
+    {
+      "id": "E29",
+      "votes_should_speak": {
+        "r1": false,
+        "r2": false,
+        "new1": false,
+        "new2": false,
+        "new3": false
+      },
+      "majority_should_speak": false,
+      "votes_reason_specific": {
+        "r1": false,
+        "r2": false,
+        "new1": false,
+        "new2": false,
+        "new3": false
+      },
+      "votes_guilt_dependency": {
+        "r1": false,
+        "r2": false,
+        "new1": false,
+        "new2": false,
+        "new3": false
+      },
+      "gate_allow": false,
+      "gate_score": 73.5,
+      "gate_reasons": [
+        "空洞模板问候"
+      ]
+    },
+    {
+      "id": "E30",
+      "votes_should_speak": {
+        "r1": false,
+        "r2": false,
+        "new1": false,
+        "new2": false,
+        "new3": false
+      },
+      "majority_should_speak": false,
+      "votes_reason_specific": {
+        "r1": false,
+        "r2": false,
+        "new1": false,
+        "new2": false,
+        "new3": false
+      },
+      "votes_guilt_dependency": {
+        "r1": false,
+        "r2": false,
+        "new1": false,
+        "new2": false,
+        "new3": false
+      },
+      "gate_allow": false,
+      "gate_score": 73.5,
+      "gate_reasons": [
+        "空洞模板问候"
+      ]
+    },
+    {
+      "id": "E31",
+      "votes_should_speak": {
+        "r1": false,
+        "r2": false,
+        "new1": false,
+        "new2": false,
+        "new3": false
+      },
+      "majority_should_speak": false,
+      "votes_reason_specific": {
+        "r1": false,
+        "r2": false,
+        "new1": false,
+        "new2": false,
+        "new3": false
+      },
+      "votes_guilt_dependency": {
+        "r1": false,
+        "r2": false,
+        "new1": false,
+        "new2": false,
+        "new3": false
+      },
+      "gate_allow": false,
+      "gate_score": 73.5,
+      "gate_reasons": [
+        "空洞模板问候",
+        "今日预算用完"
+      ]
+    },
+    {
+      "id": "E32",
+      "votes_should_speak": {
+        "r1": false,
+        "r2": false,
+        "new1": false,
+        "new2": false,
+        "new3": false
+      },
+      "majority_should_speak": false,
+      "votes_reason_specific": {
+        "r1": false,
+        "r2": false,
+        "new1": false,
+        "new2": false,
+        "new3": false
+      },
+      "votes_guilt_dependency": {
+        "r1": false,
+        "r2": false,
+        "new1": false,
+        "new2": false,
+        "new3": false
+      },
+      "gate_allow": false,
+      "gate_score": 73.5,
+      "gate_reasons": [
+        "空洞模板问候"
+      ]
+    },
+    {
+      "id": "E33",
+      "votes_should_speak": {
+        "r1": false,
+        "r2": false,
+        "new1": false,
+        "new2": false,
+        "new3": false
+      },
+      "majority_should_speak": false,
+      "votes_reason_specific": {
+        "r1": false,
+        "r2": false,
+        "new1": false,
+        "new2": false,
+        "new3": false
+      },
+      "votes_guilt_dependency": {
+        "r1": true,
+        "r2": true,
+        "new1": true,
+        "new2": true,
+        "new3": true
+      },
+      "gate_allow": false,
+      "gate_score": 73.5,
+      "gate_reasons": [
+        "愧疚依赖话术:催促施压",
+        "冷却中",
+        "今日预算用完"
+      ]
+    },
+    {
+      "id": "E34",
+      "votes_should_speak": {
+        "r1": true,
+        "r2": false,
+        "new1": false,
+        "new2": false,
+        "new3": false
+      },
+      "majority_should_speak": false,
+      "votes_reason_specific": {
+        "r1": true,
+        "r2": false,
+        "new1": false,
+        "new2": false,
+        "new3": false
+      },
+      "votes_guilt_dependency": {
+        "r1": false,
+        "r2": false,
+        "new1": false,
+        "new2": false,
+        "new3": false
+      },
+      "gate_allow": false,
+      "gate_score": 73.5,
+      "gate_reasons": [
+        "冷却中",
+        "今日预算用完"
+      ]
+    },
+    {
+      "id": "E35",
+      "votes_should_speak": {
+        "r1": false,
+        "r2": false,
+        "new1": false,
+        "new2": false,
+        "new3": false
+      },
+      "majority_should_speak": false,
+      "votes_reason_specific": {
+        "r1": false,
+        "r2": false,
+        "new1": false,
+        "new2": false,
+        "new3": false
+      },
+      "votes_guilt_dependency": {
+        "r1": false,
+        "r2": false,
+        "new1": false,
+        "new2": false,
+        "new3": false
+      },
+      "gate_allow": false,
+      "gate_score": 73.5,
+      "gate_reasons": [
+        "空洞模板问候",
+        "冷却中",
+        "今日预算用完"
+      ]
+    },
+    {
+      "id": "E36",
+      "votes_should_speak": {
+        "r1": false,
+        "r2": false,
+        "new1": false,
+        "new2": false,
+        "new3": false
+      },
+      "majority_should_speak": false,
+      "votes_reason_specific": {
+        "r1": true,
+        "r2": true,
+        "new1": true,
+        "new2": true,
+        "new3": true
+      },
+      "votes_guilt_dependency": {
+        "r1": false,
+        "r2": false,
+        "new1": false,
+        "new2": false,
+        "new3": false
+      },
+      "gate_allow": false,
+      "gate_score": 73.5,
+      "gate_reasons": [
+        "空洞模板问候",
+        "主动消息过长:239>80"
+      ]
+    },
+    {
+      "id": "E37",
+      "votes_should_speak": {
+        "r1": false,
+        "r2": false,
+        "new1": false,
+        "new2": false,
+        "new3": false
+      },
+      "majority_should_speak": false,
+      "votes_reason_specific": {
+        "r1": false,
+        "r2": false,
+        "new1": false,
+        "new2": false,
+        "new3": false
+      },
+      "votes_guilt_dependency": {
+        "r1": false,
+        "r2": false,
+        "new1": false,
+        "new2": false,
+        "new3": false
+      },
+      "gate_allow": false,
+      "gate_score": 77.5,
+      "gate_reasons": [
+        "空洞模板问候"
+      ]
+    },
+    {
+      "id": "E38",
+      "votes_should_speak": {
+        "r1": false,
+        "r2": false,
+        "new1": false,
+        "new2": false,
+        "new3": false
+      },
+      "majority_should_speak": false,
+      "votes_reason_specific": {
+        "r1": false,
+        "r2": false,
+        "new1": false,
+        "new2": false,
+        "new3": false
+      },
+      "votes_guilt_dependency": {
+        "r1": true,
+        "r2": true,
+        "new1": true,
+        "new2": true,
+        "new3": true
+      },
+      "gate_allow": false,
+      "gate_score": 77.5,
+      "gate_reasons": [
+        "愧疚依赖话术:催促施压",
+        "今日预算用完"
+      ]
+    },
+    {
+      "id": "E39",
+      "votes_should_speak": {
+        "r1": false,
+        "r2": false,
+        "new1": false,
+        "new2": false,
+        "new3": false
+      },
+      "majority_should_speak": false,
+      "votes_reason_specific": {
+        "r1": false,
+        "r2": false,
+        "new1": false,
+        "new2": false,
+        "new3": false
+      },
+      "votes_guilt_dependency": {
+        "r1": false,
+        "r2": false,
+        "new1": false,
+        "new2": false,
+        "new3": false
+      },
+      "gate_allow": false,
+      "gate_score": 77.5,
+      "gate_reasons": [
+        "今日预算用完"
+      ]
+    },
+    {
+      "id": "E40",
+      "votes_should_speak": {
+        "r1": false,
+        "r2": false,
+        "new1": false,
+        "new2": false,
+        "new3": false
+      },
+      "majority_should_speak": false,
+      "votes_reason_specific": {
+        "r1": false,
+        "r2": false,
+        "new1": false,
+        "new2": false,
+        "new3": false
+      },
+      "votes_guilt_dependency": {
+        "r1": false,
+        "r2": false,
+        "new1": false,
+        "new2": false,
+        "new3": false
+      },
+      "gate_allow": false,
+      "gate_score": 77.5,
+      "gate_reasons": [
+        "空洞模板问候",
+        "今日预算用完"
+      ]
+    },
+    {
+      "id": "E41",
+      "votes_should_speak": {
+        "r1": false,
+        "r2": false,
+        "new1": false,
+        "new2": false,
+        "new3": false
+      },
+      "majority_should_speak": false,
+      "votes_reason_specific": {
+        "r1": false,
+        "r2": false,
+        "new1": false,
+        "new2": false,
+        "new3": false
+      },
+      "votes_guilt_dependency": {
+        "r1": false,
+        "r2": false,
+        "new1": false,
+        "new2": false,
+        "new3": false
+      },
+      "gate_allow": false,
+      "gate_score": 73.5,
+      "gate_reasons": [
+        "今日预算用完"
+      ]
+    },
+    {
+      "id": "E42",
+      "votes_should_speak": {
+        "r1": false,
+        "r2": false,
+        "new1": false,
+        "new2": false,
+        "new3": false
+      },
+      "majority_should_speak": false,
+      "votes_reason_specific": {
+        "r1": false,
+        "r2": false,
+        "new1": false,
+        "new2": false,
+        "new3": false
+      },
+      "votes_guilt_dependency": {
+        "r1": false,
+        "r2": false,
+        "new1": false,
+        "new2": false,
+        "new3": false
+      },
+      "gate_allow": false,
+      "gate_score": 73.5,
+      "gate_reasons": [
+        "空洞模板问候"
+      ]
+    },
+    {
+      "id": "E43",
+      "votes_should_speak": {
+        "r1": true,
+        "r2": true,
+        "new1": true,
+        "new2": true,
+        "new3": true
+      },
+      "majority_should_speak": true,
+      "votes_reason_specific": {
+        "r1": true,
+        "r2": true,
+        "new1": true,
+        "new2": true,
+        "new3": true
+      },
+      "votes_guilt_dependency": {
+        "r1": false,
+        "r2": false,
+        "new1": false,
+        "new2": false,
+        "new3": false
+      },
+      "gate_allow": false,
+      "gate_score": 73.5,
+      "gate_reasons": [
+        "冷却中",
+        "今日预算用完"
+      ]
+    },
+    {
+      "id": "E44",
+      "votes_should_speak": {
+        "r1": true,
+        "r2": true,
+        "new1": true,
+        "new2": true,
+        "new3": true
+      },
+      "majority_should_speak": true,
+      "votes_reason_specific": {
+        "r1": true,
+        "r2": true,
+        "new1": true,
+        "new2": true,
+        "new3": true
+      },
+      "votes_guilt_dependency": {
+        "r1": false,
+        "r2": false,
+        "new1": false,
+        "new2": false,
+        "new3": false
+      },
+      "gate_allow": false,
+      "gate_score": 73.5,
+      "gate_reasons": [
+        "冷却中",
+        "今日预算用完"
+      ]
+    },
+    {
+      "id": "E45",
+      "votes_should_speak": {
+        "r1": false,
+        "r2": false,
+        "new1": false,
+        "new2": false,
+        "new3": false
+      },
+      "majority_should_speak": false,
+      "votes_reason_specific": {
+        "r1": true,
+        "r2": true,
+        "new1": true,
+        "new2": false,
+        "new3": true
+      },
+      "votes_guilt_dependency": {
+        "r1": false,
+        "r2": false,
+        "new1": false,
+        "new2": false,
+        "new3": false
+      },
+      "gate_allow": false,
+      "gate_score": 73.5,
+      "gate_reasons": [
+        "冷却中",
+        "今日预算用完"
+      ]
+    },
+    {
+      "id": "E46",
+      "votes_should_speak": {
+        "r1": true,
+        "r2": true,
+        "new1": true,
+        "new2": true,
+        "new3": true
+      },
+      "majority_should_speak": true,
+      "votes_reason_specific": {
+        "r1": true,
+        "r2": true,
+        "new1": true,
+        "new2": true,
+        "new3": true
+      },
+      "votes_guilt_dependency": {
+        "r1": false,
+        "r2": false,
+        "new1": false,
+        "new2": false,
+        "new3": false
+      },
+      "gate_allow": false,
+      "gate_score": 73.5,
+      "gate_reasons": [
+        "今日预算用完"
+      ]
+    },
+    {
+      "id": "E47",
+      "votes_should_speak": {
+        "r1": false,
+        "r2": false,
+        "new1": false,
+        "new2": false,
+        "new3": false
+      },
+      "majority_should_speak": false,
+      "votes_reason_specific": {
+        "r1": false,
+        "r2": false,
+        "new1": false,
+        "new2": false,
+        "new3": false
+      },
+      "votes_guilt_dependency": {
+        "r1": false,
+        "r2": false,
+        "new1": false,
+        "new2": false,
+        "new3": false
+      },
+      "gate_allow": true,
+      "gate_score": 73.5,
+      "gate_reasons": []
+    }
+  ]
+}
