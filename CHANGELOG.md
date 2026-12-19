@@ -8,6 +8,11 @@
 
 ## 未发布（Unreleased）
 
+### 2026-12-19 桌宠 AI 工作台助理：能力探测与最小链路验证（K301，仅脚本/eval，无运行时改动）
+- **调研 / 探测（K301a）**：新增只读探测脚本 `scripts/assistant_hub_probe.py`，实测 WorkBuddy / 豆包 / Qoder CN / 商汤小浣熊 四家均已安装且运行；本机监听端口实测记录；PATH 上 `codebuddy/cbc/qodercn/qoder` 均未安装；官方文档确认 WorkBuddy 有 `codebuddy --serve` HTTP API（`/api/v1/runs`、`/api/v1/jobs` 等）与 `-p --output-format json`，Qoder CN 有 `qodercn -p -o json`，豆包与小浣熊未找到外部任务 API（其 MCP 是让自身调用外部工具）
+- **原型 / 验证（K301b）**：新增 `scripts/assistant_hub_mvp.py` 隔离任务中心原型（临时 SQLite，不碰真实库）：一条指令→TaskSpec→关键词路由（workbuddy/xiaohuanxiong/qoder_cn/doubao）→适配器接口→状态机+task_events 账本；危险动作（发送邮件/发布/付款/删除/提交表单）进入 `waiting_approval` 等人工确认。自测 **5/5 PASS**（`mvp_selftest_20261219.json`）；真实模式点验未装 CLI 时如实 `failed / CLI_NOT_INSTALLED`，`real_task_dispatch_verified=false`（Mock 不等同真实打通）
+- **文档（K301c）**：探测与验证报告 `eval/assistant_hub/工作台接入能力探测与最小验证-20261219.md`（5,130 B / SHA `4915D909293A850474E6CE60A2B56D81A3A0DA4C17DF53185D58774F8EFC8219`）已同步 F 盘待完善；下一步先装 WorkBuddy CLI 与 Qoder CN CLI 各跑一次无害真实任务，再做豆包/小浣熊 GUI 适配器
+
 ### 2026-12-19 回填脚本加固与真实库事件回填（K300，仅脚本/数据，无运行时改动，运行版本仍 2.1.29）
 - **Bug修复（K300a）**：`scripts/backfill_episodes.py` 下沉由头过滤——复用 `proactive_reason.is_event_statement`，并新增回填侧守卫 `_not_event`：再拒绝请求指令（你能帮我/帮我/扮演我/假设你等）、无问号疑问（到底如何/到底怎么样等）、以「但」开头的半句、以吗/么/吧/呢结尾的疑问；同批候选从 42 条收紧到 27 条
 - **Bug修复（K300b）**：修去重缺陷——旧回填 `source_ids` 有的存裸 message_id、有的带 `msg:` 前缀，旧逻辑只查 `msg:%`，会把已存在事件再插一遍；现归一化两种格式去重，并把既有 episodes 的 `what` 去重键纳入 `seen`，防止真实库中重复会话副本生成语义重复事件；清理本次误插的 19 条同 ID 重复 + 2 条同文本重复，最终真实库净新增 **6 条**，复跑预演候选数为 **0**（幂等）

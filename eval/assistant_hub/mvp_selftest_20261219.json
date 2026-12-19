@@ -1,0 +1,74 @@
+{
+  "kind": "ASSISTANT_HUB_MVP_SELFTEST",
+  "generated_at": "2026-12-19 16:56:09",
+  "mock_only": true,
+  "real_task_dispatch_verified": false,
+  "passed": 5,
+  "total": 5,
+  "results": [
+    {
+      "command": "把今天的会议记录整理成周报 PPT",
+      "expected_target": "workbuddy",
+      "actual_target": "workbuddy",
+      "expected_status": "done",
+      "actual_status": "done",
+      "passed": true,
+      "adapter": "mock",
+      "task_id": "644db42d1fe2"
+    },
+    {
+      "command": "帮我把这个 Excel 做数据分析和图表",
+      "expected_target": "xiaohuanxiong",
+      "actual_target": "xiaohuanxiong",
+      "expected_status": "done",
+      "actual_status": "done",
+      "passed": true,
+      "adapter": "mock",
+      "task_id": "569235911031"
+    },
+    {
+      "command": "帮我修复这个 Python 脚本的 bug 并跑单元测试",
+      "expected_target": "qoder_cn",
+      "actual_target": "qoder_cn",
+      "expected_status": "done",
+      "actual_status": "done",
+      "passed": true,
+      "adapter": "mock",
+      "task_id": "1f437e64c8c4"
+    },
+    {
+      "command": "帮我想想周末适合做什么",
+      "expected_target": "doubao",
+      "actual_target": "doubao",
+      "expected_status": "done",
+      "actual_status": "done",
+      "passed": true,
+      "adapter": "mock",
+      "task_id": "275cefd05717"
+    },
+    {
+      "command": "帮我发送邮件给老板并提交表单",
+      "expected_target": "doubao",
+      "actual_target": "doubao",
+      "expected_status": "waiting_approval",
+      "actual_status": "waiting_approval",
+      "passed": true,
+      "adapter": "",
+      "task_id": "c07009041382"
+    }
+  ],
+  "real_adapter_probe": {
+    "workbuddy_cli_on_path": null,
+    "qoder_cn_cli_on_path": null,
+    "doubao_adapter": "gui_not_implemented",
+    "xiaohuanxiong_adapter": "gui_not_implemented"
+  },
+  "real_mode_spotcheck": {
+    "workbuddy_without_cli": {
+      "status": "failed",
+      "error": "CLI_NOT_INSTALLED: PATH 上未找到 codebuddy/cbc",
+      "adapter": "workbuddy_cli"
+    }
+  },
+  "note": "demo 使用 MockAdapter 验证路由/状态机/审批/账本；真实工作台调用尚未打通，不计作集成成功。"
+}

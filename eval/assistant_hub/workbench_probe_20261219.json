@@ -1,0 +1,469 @@
+{
+  "kind": "WORKBENCH_CAPABILITY_PROBE",
+  "generated_at": "2026-12-19 16:55:58",
+  "host": "DESKTOP-KTUAU1C",
+  "read_only": true,
+  "workbenches": [
+    {
+      "id": "workbuddy",
+      "display_name": "WorkBuddy",
+      "cli_names": [
+        "codebuddy",
+        "cbc"
+      ],
+      "official_doc": "https://www.workbuddy.ai/docs/cli/http-api",
+      "official_entry": "codebuddy --serve --port 8080 --session-id <id>（HTTP: /api/v1/health, /api/v1/runs, /api/v1/jobs, /api/v1/runs/:id/cancel）；或 codebuddy -p --output-format json",
+      "ingress": "official_cli_or_http_after_cli_install",
+      "notes": "桌面端已安装运行；当前 PATH 未发现 codebuddy/cbc。CLI 安装、登录与本地 HTTP 密码认证待做。",
+      "install_path": "D:\\新建文件夹\\360Safe\\WorkBuddy\\versions\\5.13.2\\WorkBuddy-app.exe",
+      "installed": true,
+      "running": true,
+      "matched_processes": [
+        {
+          "pid": 1960,
+          "name": "WorkBuddy-app.exe",
+          "path": "D:\\新建文件夹\\360Safe\\WorkBuddy\\versions\\5.13.2\\WorkBuddy-app.exe"
+        },
+        {
+          "pid": 19892,
+          "name": "WorkBuddy-app.exe",
+          "path": "D:\\新建文件夹\\360Safe\\WorkBuddy\\versions\\5.13.2\\WorkBuddy-app.exe"
+        },
+        {
+          "pid": 5440,
+          "name": "WorkBuddy-app.exe",
+          "path": "D:\\新建文件夹\\360Safe\\WorkBuddy\\versions\\5.13.2\\WorkBuddy-app.exe"
+        },
+        {
+          "pid": 16728,
+          "name": "WorkBuddy-app.exe",
+          "path": "D:\\新建文件夹\\360Safe\\WorkBuddy\\versions\\5.13.2\\WorkBuddy-app.exe"
+        },
+        {
+          "pid": 37880,
+          "name": "WorkBuddy-app.exe",
+          "path": "D:\\新建文件夹\\360Safe\\WorkBuddy\\versions\\5.13.2\\WorkBuddy-app.exe"
+        },
+        {
+          "pid": 16456,
+          "name": "WorkBuddy-app.exe",
+          "path": "D:\\新建文件夹\\360Safe\\WorkBuddy\\versions\\5.13.2\\WorkBuddy-app.exe"
+        },
+        {
+          "pid": 40872,
+          "name": "WorkBuddy-app.exe",
+          "path": "D:\\新建文件夹\\360Safe\\WorkBuddy\\versions\\5.13.2\\WorkBuddy-app.exe"
+        },
+        {
+          "pid": 3380,
+          "name": "WorkBuddy-app.exe",
+          "path": "D:\\新建文件夹\\360Safe\\WorkBuddy\\versions\\5.13.2\\WorkBuddy-app.exe"
+        }
+      ],
+      "cli_on_path": {
+        "codebuddy": "",
+        "cbc": ""
+      },
+      "cli_found": false,
+      "local_ports": [
+        {
+          "port": 18488,
+          "listening": true,
+          "owner_pid": 1960,
+          "tcp_reachable": true
+        },
+        {
+          "port": 64408,
+          "listening": true,
+          "owner_pid": 16728,
+          "tcp_reachable": true
+        },
+        {
+          "port": 64427,
+          "listening": true,
+          "owner_pid": 16728,
+          "tcp_reachable": true
+        },
+        {
+          "port": 64502,
+          "listening": true,
+          "owner_pid": 16728,
+          "tcp_reachable": true
+        },
+        {
+          "port": 64506,
+          "listening": true,
+          "owner_pid": 16728,
+          "tcp_reachable": true
+        }
+      ],
+      "status": "installed_running_cli_not_installed"
+    },
+    {
+      "id": "doubao",
+      "display_name": "豆包",
+      "cli_names": [
+        "doubao"
+      ],
+      "official_doc": "",
+      "official_entry": "未找到面向外部任务派发的官方 CLI/HTTP 任务接口；本地端口仅返回 404",
+      "ingress": "gui_or_browser_automation_planned",
+      "notes": "桌面端已安装运行；本地 49853/53313 端口不代表任务 API。需 GUI/浏览器自动化或官方后续开放接口。",
+      "install_path": "C:\\Users\\Zz\\AppData\\Local\\Doubao\\Application\\app\\Doubao.exe",
+      "installed": true,
+      "running": true,
+      "matched_processes": [
+        {
+          "pid": 18532,
+          "name": "Doubao.exe",
+          "path": "C:\\Users\\Zz\\AppData\\Local\\Doubao\\Application\\app\\Doubao.exe"
+        },
+        {
+          "pid": 6176,
+          "name": "Doubao.exe",
+          "path": "C:\\Users\\Zz\\AppData\\Local\\Doubao\\Application\\app\\Doubao.exe"
+        },
+        {
+          "pid": 30928,
+          "name": "Doubao.exe",
+          "path": "C:\\Users\\Zz\\AppData\\Local\\Doubao\\Application\\app\\Doubao.exe"
+        },
+        {
+          "pid": 12304,
+          "name": "Doubao.exe",
+          "path": "C:\\Users\\Zz\\AppData\\Local\\Doubao\\Application\\app\\Doubao.exe"
+        },
+        {
+          "pid": 6932,
+          "name": "Doubao.exe",
+          "path": "C:\\Users\\Zz\\AppData\\Local\\Doubao\\Application\\app\\Doubao.exe"
+        },
+        {
+          "pid": 9940,
+          "name": "Doubao.exe",
+          "path": "C:\\Users\\Zz\\AppData\\Local\\Doubao\\Application\\app\\Doubao.exe"
+        },
+        {
+          "pid": 29656,
+          "name": "Doubao.exe",
+          "path": "C:\\Users\\Zz\\AppData\\Local\\Doubao\\Application\\app\\Doubao.exe"
+        },
+        {
+          "pid": 14936,
+          "name": "Doubao.exe",
+          "path": "C:\\Users\\Zz\\AppData\\Local\\Doubao\\Application\\app\\Doubao.exe"
+        },
+        {
+          "pid": 14348,
+          "name": "Doubao.exe",
+          "path": "C:\\Users\\Zz\\AppData\\Local\\Doubao\\Application\\app\\Doubao.exe"
+        },
+        {
+          "pid": 25568,
+          "name": "Doubao.exe",
+          "path": "C:\\Users\\Zz\\AppData\\Local\\Doubao\\Application\\app\\Doubao.exe"
+        },
+        {
+          "pid": 28816,
+          "name": "Doubao.exe",
+          "path": "C:\\Users\\Zz\\AppData\\Local\\Doubao\\Application\\app\\Doubao.exe"
+        },
+        {
+          "pid": 22248,
+          "name": "Doubao.exe",
+          "path": "C:\\Users\\Zz\\AppData\\Local\\Doubao\\Application\\app\\Doubao.exe"
+        },
+        {
+          "pid": 23760,
+          "name": "Doubao.exe",
+          "path": "C:\\Users\\Zz\\AppData\\Local\\Doubao\\Application\\app\\Doubao.exe"
+        },
+        {
+          "pid": 38428,
+          "name": "Doubao.exe",
+          "path": "C:\\Users\\Zz\\AppData\\Local\\Doubao\\Application\\app\\Doubao.exe"
+        },
+        {
+          "pid": 17084,
+          "name": "Doubao.exe",
+          "path": "C:\\Users\\Zz\\AppData\\Local\\Doubao\\Application\\app\\Doubao.exe"
+        },
+        {
+          "pid": 32484,
+          "name": "Doubao.exe",
+          "path": "C:\\Users\\Zz\\AppData\\Local\\Doubao\\Application\\app\\Doubao.exe"
+        },
+        {
+          "pid": 20908,
+          "name": "Doubao.exe",
+          "path": "C:\\Users\\Zz\\AppData\\Local\\Doubao\\Application\\app\\Doubao.exe"
+        },
+        {
+          "pid": 35496,
+          "name": "Doubao.exe",
+          "path": "C:\\Users\\Zz\\AppData\\Local\\Doubao\\Application\\app\\Doubao.exe"
+        },
+        {
+          "pid": 25996,
+          "name": "Doubao.exe",
+          "path": "C:\\Users\\Zz\\AppData\\Local\\Doubao\\Application\\app\\Doubao.exe"
+        },
+        {
+          "pid": 14660,
+          "name": "Doubao.exe",
+          "path": "C:\\Users\\Zz\\AppData\\Local\\Doubao\\Application\\app\\Doubao.exe"
+        },
+        {
+          "pid": 22540,
+          "name": "Doubao.exe",
+          "path": "C:\\Users\\Zz\\AppData\\Local\\Doubao\\Application\\app\\Doubao.exe"
+        },
+        {
+          "pid": 41708,
+          "name": "Doubao.exe",
+          "path": "C:\\Users\\Zz\\AppData\\Local\\Doubao\\Application\\app\\Doubao.exe"
+        },
+        {
+          "pid": 13420,
+          "name": "Doubao.exe",
+          "path": "C:\\Users\\Zz\\AppData\\Local\\Doubao\\Application\\app\\Doubao.exe"
+        }
+      ],
+      "cli_on_path": {
+        "doubao": ""
+      },
+      "cli_found": false,
+      "local_ports": [
+        {
+          "port": 49853,
+          "listening": true,
+          "owner_pid": 18532,
+          "tcp_reachable": true
+        },
+        {
+          "port": 53313,
+          "listening": true,
+          "owner_pid": 18532,
+          "tcp_reachable": true
+        }
+      ],
+      "status": "installed_running_cli_not_installed"
+    },
+    {
+      "id": "qoder_cn",
+      "display_name": "Qoder CN",
+      "cli_names": [
+        "qodercn",
+        "qoder"
+      ],
+      "official_doc": "https://docs.qoder.cn/cli/cli-reference",
+      "official_entry": "qodercn -p -o json \"<任务>\"（非交互，--permission-mode/--max-turns/--cwd 可约束；另有 --acp）",
+      "ingress": "official_cli_after_install",
+      "notes": "桌面端已安装运行；当前 PATH 未发现 qodercn/qoder。官方 CLI 安装（安装脚本或 npm @qodercn-ai/qoderclicn）与登录待做。",
+      "install_path": "F:\\Qoder CN\\.qoder-versions\\0.6.9\\Qoder CN.exe",
+      "installed": true,
+      "running": true,
+      "matched_processes": [
+        {
+          "pid": 41480,
+          "name": "Qoder CN.exe",
+          "path": "F:\\Qoder CN\\.qoder-versions\\0.6.9\\Qoder CN.exe"
+        },
+        {
+          "pid": 11548,
+          "name": "Qoder CN.exe",
+          "path": "F:\\Qoder CN\\.qoder-versions\\0.6.9\\Qoder CN.exe"
+        },
+        {
+          "pid": 14008,
+          "name": "Qoder CN.exe",
+          "path": "F:\\Qoder CN\\.qoder-versions\\0.6.9\\Qoder CN.exe"
+        },
+        {
+          "pid": 34108,
+          "name": "Qoder CN.exe",
+          "path": "F:\\Qoder CN\\.qoder-versions\\0.6.9\\Qoder CN.exe"
+        },
+        {
+          "pid": 21376,
+          "name": "Qoder CN.exe",
+          "path": "F:\\Qoder CN\\.qoder-versions\\0.6.9\\Qoder CN.exe"
+        },
+        {
+          "pid": 27224,
+          "name": "Qoder CN.exe",
+          "path": "F:\\Qoder CN\\.qoder-versions\\0.6.9\\Qoder CN.exe"
+        },
+        {
+          "pid": 29804,
+          "name": "Qoder CN.exe",
+          "path": "F:\\Qoder CN\\.qoder-versions\\0.6.9\\Qoder CN.exe"
+        },
+        {
+          "pid": 36868,
+          "name": "Qoder CN.exe",
+          "path": "F:\\Qoder CN\\.qoder-versions\\0.6.9\\Qoder CN.exe"
+        },
+        {
+          "pid": 37264,
+          "name": "Qoder CN.exe",
+          "path": "F:\\Qoder CN\\.qoder-versions\\0.6.9\\Qoder CN.exe"
+        },
+        {
+          "pid": 30068,
+          "name": "Qoder CN.exe",
+          "path": "F:\\Qoder CN\\.qoder-versions\\0.6.9\\Qoder CN.exe"
+        },
+        {
+          "pid": 3268,
+          "name": "Qoder CN.exe",
+          "path": "F:\\Qoder CN\\.qoder-versions\\0.6.9\\Qoder CN.exe"
+        },
+        {
+          "pid": 9764,
+          "name": "Qoder CN.exe",
+          "path": "F:\\Qoder CN\\.qoder-versions\\0.6.9\\Qoder CN.exe"
+        },
+        {
+          "pid": 10508,
+          "name": "Qoder CN.exe",
+          "path": "F:\\Qoder CN\\.qoder-versions\\0.6.9\\Qoder CN.exe"
+        },
+        {
+          "pid": 13832,
+          "name": "Qoder CN.exe",
+          "path": "F:\\Qoder CN\\.qoder-versions\\0.6.9\\Qoder CN.exe"
+        },
+        {
+          "pid": 12084,
+          "name": "Qoder CN.exe",
+          "path": "F:\\Qoder CN\\.qoder-versions\\0.6.9\\Qoder CN.exe"
+        },
+        {
+          "pid": 25444,
+          "name": "Qoder CN.exe",
+          "path": "F:\\Qoder CN\\.qoder-versions\\0.6.9\\Qoder CN.exe"
+        },
+        {
+          "pid": 18008,
+          "name": "Qoder CN.exe",
+          "path": "F:\\Qoder CN\\.qoder-versions\\0.6.9\\Qoder CN.exe"
+        },
+        {
+          "pid": 38688,
+          "name": "Qoder CN.exe",
+          "path": "F:\\Qoder CN\\.qoder-versions\\0.6.9\\Qoder CN.exe"
+        }
+      ],
+      "cli_on_path": {
+        "qodercn": "",
+        "qoder": ""
+      },
+      "cli_found": false,
+      "local_ports": [],
+      "status": "installed_running_cli_not_installed"
+    },
+    {
+      "id": "xiaohuanxiong",
+      "display_name": "商汤小浣熊",
+      "cli_names": [
+        "xiaohuanxiong",
+        "raccoon"
+      ],
+      "official_doc": "https://www.sensetime.com/cn/products/raccoon",
+      "official_entry": "未找到面向外部任务派发的官方 CLI/HTTP 任务接口；本地端口返回 404/400；内置 browser-tools MCP(57449) 属自身工具链",
+      "ingress": "gui_or_browser_automation_planned",
+      "notes": "桌面端已安装运行；其连接器/MCP 面向小浣熊调用外部工具，不等于可从外部给它创建任务。",
+      "install_path": "F:\\商汤小浣熊\\商汤小浣熊.exe",
+      "installed": true,
+      "running": true,
+      "matched_processes": [
+        {
+          "pid": 20392,
+          "name": "商汤小浣熊.exe",
+          "path": "F:\\商汤小浣熊\\商汤小浣熊.exe"
+        },
+        {
+          "pid": 19116,
+          "name": "商汤小浣熊.exe",
+          "path": "F:\\商汤小浣熊\\商汤小浣熊.exe"
+        },
+        {
+          "pid": 39352,
+          "name": "商汤小浣熊.exe",
+          "path": "F:\\商汤小浣熊\\商汤小浣熊.exe"
+        },
+        {
+          "pid": 13012,
+          "name": "商汤小浣熊.exe",
+          "path": "F:\\商汤小浣熊\\商汤小浣熊.exe"
+        },
+        {
+          "pid": 17712,
+          "name": "商汤小浣熊.exe",
+          "path": "F:\\商汤小浣熊\\商汤小浣熊.exe"
+        },
+        {
+          "pid": 19232,
+          "name": "商汤小浣熊.exe",
+          "path": "F:\\商汤小浣熊\\商汤小浣熊.exe"
+        },
+        {
+          "pid": 32464,
+          "name": "商汤小浣熊.exe",
+          "path": "F:\\商汤小浣熊\\商汤小浣熊.exe"
+        },
+        {
+          "pid": 37808,
+          "name": "商汤小浣熊.exe",
+          "path": "F:\\商汤小浣熊\\商汤小浣熊.exe"
+        },
+        {
+          "pid": 41656,
+          "name": "商汤小浣熊.exe",
+          "path": "F:\\商汤小浣熊\\商汤小浣熊.exe"
+        }
+      ],
+      "cli_on_path": {
+        "xiaohuanxiong": "",
+        "raccoon": ""
+      },
+      "cli_found": false,
+      "local_ports": [
+        {
+          "port": 47615,
+          "listening": true,
+          "owner_pid": 20392,
+          "tcp_reachable": true
+        },
+        {
+          "port": 57382,
+          "listening": true,
+          "owner_pid": 20392,
+          "tcp_reachable": true
+        },
+        {
+          "port": 57411,
+          "listening": true,
+          "owner_pid": 20392,
+          "tcp_reachable": true
+        },
+        {
+          "port": 57449,
+          "listening": true,
+          "owner_pid": 32464,
+          "tcp_reachable": true
+        }
+      ],
+      "status": "installed_running_cli_not_installed"
+    }
+  ],
+  "summary": {
+    "installed": 4,
+    "running": 4,
+    "cli_ready": 0,
+    "probe_only": true,
+    "real_task_dispatch_verified": false,
+    "next_step": "安装并登录 WorkBuddy CLI / Qoder CN CLI，各做一次无害 -p 任务；豆包与小浣熊走 GUI/浏览器适配器验证。"
+  }
+}
