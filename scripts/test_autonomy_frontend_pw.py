@@ -135,7 +135,7 @@ def main() -> int:
             pg.on("console", lambda m: errs.append("console:" + m.text) if m.type == "error" else None)
             bad_resp: list[str] = []
             pg.on("response", lambda r: bad_resp.append(f"{r.status} {r.url}") if r.status >= 400 else None)
-            pg.goto(base + "/index.html?v=20261220f", wait_until="domcontentloaded", timeout=30000)
+            pg.goto(base + "/index.html?v=20261220g", wait_until="domcontentloaded", timeout=30000)
             pg.wait_for_timeout(900)
             dismiss(pg)
             pg.wait_for_timeout(2400)
@@ -248,7 +248,7 @@ def main() -> int:
             ctx2 = browser.new_context(viewport={"width": 390, "height": 844}, device_scale_factor=1)
             pg2 = ctx2.new_page()
             pg2.on("pageerror", lambda e: errs.append("m-pageerror:" + str(e)))
-            pg2.goto(base + "/index.html?v=20261220f", wait_until="domcontentloaded", timeout=30000)
+            pg2.goto(base + "/index.html?v=20261220g", wait_until="domcontentloaded", timeout=30000)
             pg2.wait_for_timeout(800)
             dismiss(pg2)
             pg2.wait_for_timeout(1800)
@@ -297,7 +297,7 @@ def main() -> int:
 
         # 壳子版本同步（避免旧 iframe 缓存）
         shell_txt = (ROOT / "web" / "shell.html").read_text(encoding="utf-8")
-        ck("P12_shell_iframe_version", "/index.html?v=20261220f" in shell_txt, "v=20261220f")
+        ck("P12_shell_iframe_version", "/index.html?v=20261220g" in shell_txt, "v=20261220g")
 
         out = {"ok": all(r["ok"] for r in RESULTS), "total": len(RESULTS),
                "passed": sum(1 for r in RESULTS if r["ok"]), "results": RESULTS, "info": info}

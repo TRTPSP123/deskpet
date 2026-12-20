@@ -1,0 +1,97 @@
+{
+  "ok": true,
+  "total": 18,
+  "passed": 18,
+  "results": [
+    {
+      "name": "W1_no_pak_uses_external",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "W2_unmarked_stale_external_ignored_when_pak_exists",
+      "ok": true,
+      "detail": "{\"ext_mtime\": 1797852793.2014284, \"pak_mtime\": 1800000000.0}"
+    },
+    {
+      "name": "W3_old_hot_version_ignored",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "W4_newer_hot_version_wins",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "W5_same_version_older_than_pak_loses",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "W6_same_version_hot_after_pak_wins",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "W7_bad_marker_falls_back_to_pak",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "W8_incomplete_external_never_wins",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "W9_tools_release_hot_writes_marker",
+      "ok": true,
+      "detail": "{\"ok\": true, \"marker\": {\"version\": \"2.1.32\", \"at\": 1797766394}, \"version\": \"2.1.32\"}"
+    },
+    {
+      "name": "W10_hot_marker_orders_vs_pak_mtime",
+      "ok": true,
+      "detail": "{\"hot_at\": 1797766394, \"win_old_pak\": true, \"lose_new_pak\": false}"
+    },
+    {
+      "name": "W11_main_delegates_to_web_bundle",
+      "ok": true,
+      "detail": "{\"stale\": false, \"newer_hot\": true}"
+    },
+    {
+      "name": "M1_old_journal_migration_origin_default_auto",
+      "ok": true,
+      "detail": "{\"cols\": [\"body\", \"created_at\", \"day\", \"evidence\", \"id\", \"kind\", \"origin\", \"session_id\", \"source_id\", \"source_type\", \"title\"], \"origin\": \"auto\"}"
+    },
+    {
+      "name": "K1_manual_tick_marked_manual_and_not_counted_in_cap",
+      "ok": true,
+      "detail": "{\"created_origin\": \"manual\", \"counts\": {\"explored_today\": 0, \"manual_today\": 1, \"daily_cap\": 2, \"chat_today\": 0, \"accepted_waiting\": 0, \"journal_total\": 1}}"
+    },
+    {
+      "name": "K2_auto_gets_full_daily_cap_independent_of_manual",
+      "ok": true,
+      "detail": "{\"a1\": \"auto\", \"a2\": \"auto\", \"a3_skip\": \"daily_cap\", \"counts\": {\"explored_today\": 2, \"manual_today\": 1, \"daily_cap\": 2, \"chat_today\": 0, \"accepted_waiting\": 0, \"journal_total\": 3}}"
+    },
+    {
+      "name": "K3_manual_allowed_after_auto_cap",
+      "ok": true,
+      "detail": "{\"skip\": \"\", \"created_origin\": \"manual\", \"counts\": {\"explored_today\": 2, \"manual_today\": 2, \"daily_cap\": 2, \"chat_today\": 0, \"accepted_waiting\": 0, \"journal_total\": 4}}"
+    },
+    {
+      "name": "K4_overview_journal_is_today_only",
+      "ok": true,
+      "detail": "{\"journal_ids\": [\"cb8dd4bc0e304f62\", \"055733b67ce1483a\", \"ef7c3dfbbff8481c\", \"ee7e2fa9601148a3\"], \"titles\": [\"自己待了一会儿\", \"做完了：小浣《画图》\", \"在做：小布《整理会议纪要》\", \"待确认：小千《整理周报》\"], \"total\": 5, \"today\": \"2026-12-20\"}"
+    },
+    {
+      "name": "K5_fullscreen_auto_gate_and_manual_bypass",
+      "ok": true,
+      "detail": "{\"tick\": \"fullscreen\", \"chat\": \"fullscreen\", \"gate\": {\"paused\": false, \"focus\": false, \"fullscreen\": true, \"quiet\": true, \"night\": false}, \"manual_created\": true}"
+    },
+    {
+      "name": "K6_fullscreen_auto_switch_off_allows_auto",
+      "ok": true,
+      "detail": "{\"skipped\": \"\", \"origin\": \"auto\", \"title\": \"做完了：小豆《补一条第二天的任务》\"}"
+    }
+  ]
+}

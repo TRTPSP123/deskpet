@@ -9,6 +9,7 @@
 """
 from __future__ import annotations
 
+import json
 import os
 import re
 import shutil
@@ -50,6 +51,16 @@ def hot_web() -> bool:
         return False
     dst.mkdir(parents=True, exist_ok=True)
     shutil.copytree(src, dst, dirs_exist_ok=True)
+    # K326：写热更新来源标记（版本 + 时间），启动时 app/web_bundle.py 据此判断
+    # 外部 web/ 该不该盖过安装包里的 web.pak，不再靠单个文件 mtime 猜。
+    try:
+        m = re.search(r'VERSION\s*=\s*"([^"]+)"', (ROOT / "app" / "version.py").read_text(encoding="utf-8"))
+        ver = m.group(1) if m else ""
+        marker = {"version": ver, "at": int(time.time())}
+        (dst / ".hot_update.json").write_text(json.dumps(marker, ensure_ascii=False), encoding="utf-8")
+        print(f"✅ 热更新标记：{marker}")
+    except Exception as exc:
+        print(f"⚠ 写热更新标记失败（新装包仍会走 web.pak）：{exc}")
     n = sum(1 for p in src.rglob("*") if p.is_file())
     print(f"✅ 热更新完成：{n} 个文件 → {dst}")
     print("   刷新浏览器页面即生效（Ctrl+F5）。后端代码改动仍需重装。")

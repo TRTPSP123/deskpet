@@ -50,7 +50,8 @@ _DDL = (
     "CREATE TABLE IF NOT EXISTS autonomy_journal ("
     " id TEXT PRIMARY KEY, session_id TEXT NOT NULL, day TEXT NOT NULL, kind TEXT NOT NULL,"
     " title TEXT NOT NULL, body TEXT NOT NULL, source_type TEXT NOT NULL DEFAULT '',"
-    " source_id TEXT NOT NULL DEFAULT '', evidence TEXT NOT NULL DEFAULT '', created_at INTEGER NOT NULL)",
+    " source_id TEXT NOT NULL DEFAULT '', evidence TEXT NOT NULL DEFAULT '',"
+    " origin TEXT NOT NULL DEFAULT 'auto', created_at INTEGER NOT NULL)",
     "CREATE INDEX IF NOT EXISTS idx_autonomy_journal_sid_day ON autonomy_journal(session_id, day, created_at)",
     "CREATE TABLE IF NOT EXISTS autonomy_tickets ("
     " id TEXT PRIMARY KEY, session_id TEXT NOT NULL, day TEXT NOT NULL,"
@@ -81,6 +82,13 @@ def day_key(now_ms: int | None = None) -> str:
 def _ensure(conn) -> None:
     for stmt in _DDL:
         conn.execute(stmt)
+    # K326 迁移：老库的 autonomy_journal 没有 origin（auto/manual），补列后历史条目按 auto 计。
+    try:
+        cols = {str(r[1]) for r in conn.execute("PRAGMA table_info(autonomy_journal)").fetchall()}
+        if "origin" not in cols:
+            conn.execute("ALTER TABLE autonomy_journal ADD COLUMN origin TEXT NOT NULL DEFAULT 'auto'")
+    except Exception as _exc:  # noqa: BLE001
+        _log_exc("autonomy.ensure.migrate_origin", _exc)
     conn.commit()
 
 
@@ -185,7 +193,7 @@ def world_snapshot(conn, now_ms: int) -> dict:
 
 
 def _gate_state(conn, now_ms: int) -> dict:
-    gate = {"paused": False, "focus": False, "quiet": False}
+    gate = {"paused": False, "focus": False, "fullscreen": False, "quiet": False, "night": False}
     try:
         from ..core import guardian
         gate["paused"] = bool(guardian.is_paused())
@@ -196,17 +204,29 @@ def _gate_state(conn, now_ms: int) -> dict:
         gate["focus"] = bool(_features.focus_on())
     except Exception:
         pass
+    # K326：与主动消息/在场状态机一致——全屏自动安静（ui.focus_auto 开着且前台全屏）时
+    # 不自动翻手帐、不找总管聊；手动点「让它转转」仍可强制翻（tick force=True 不走这里）。
+    try:
+        from ..safety.foreground import fullscreen_active
+        gate["fullscreen"] = bool(_flag(_cfg(), "ui.focus_auto", True) and fullscreen_active())
+    except Exception:
+        pass
     hour = int(time.localtime(float(now_ms) / 1000.0).tm_hour)
     gate["night"] = hour < 7 or hour >= 23
-    gate["quiet"] = bool(gate["paused"] or gate["focus"] or gate["night"])
+    gate["quiet"] = bool(gate["paused"] or gate["focus"] or gate["fullscreen"] or gate["night"])
     return gate
 
 
-def _journal_count_today(conn, sid: str, day: str) -> int:
+def _journal_count_today(conn, sid: str, day: str, origin: str = "") -> int:
+    """今日探索手帐条数；origin='auto' 只数自动探索（每日上限用），空串数全部。"""
     try:
-        return int(conn.execute(
-            "SELECT COUNT(*) FROM autonomy_journal WHERE session_id=? AND day=? AND kind IN "
-            "('recall','promise','todo','idea','observe')", (sid, day)).fetchone()[0])
+        sql = ("SELECT COUNT(*) FROM autonomy_journal WHERE session_id=? AND day=? AND kind IN "
+               "('recall','promise','todo','idea','observe')")
+        args = [sid, day]
+        if origin:
+            sql += " AND origin=?"
+            args.append(origin)
+        return int(conn.execute(sql, tuple(args)).fetchone()[0])
     except Exception:
         return 0
 
@@ -229,19 +249,20 @@ def _already_seen(conn, sid: str, source_type: str, source_id: str) -> bool:
 
 def _insert_journal(conn, sid: str, day: str, kind: str, title: str, body: str,
                     source_type: str = "", source_id: str = "", evidence: str = "",
-                    now_ms: int | None = None) -> dict:
+                    now_ms: int | None = None, origin: str = "auto") -> dict:
     now = int(now_ms if now_ms is not None else _now_ms())
     jid = uuid.uuid4().hex[:16]
+    origin = "manual" if str(origin or "").lower() == "manual" else "auto"
     conn.execute(
         "INSERT INTO autonomy_journal(id, session_id, day, kind, title, body, source_type, source_id, "
-        "evidence, created_at) VALUES(?,?,?,?,?,?,?,?,?,?)",
+        "evidence, origin, created_at) VALUES(?,?,?,?,?,?,?,?,?,?,?)",
         (jid, sid, day, kind, _clip(title, 80), str(body or "")[:600], source_type, source_id,
-         _clip(evidence, 240), now))
+         _clip(evidence, 240), origin, now))
     conn.commit()
     return {"id": jid, "session_id": sid, "day": day, "kind": kind,
             "kind_label": KIND_LABELS.get(kind, kind), "title": _clip(title, 80),
             "body": str(body or "")[:600], "source_type": source_type, "source_id": source_id,
-            "evidence": _clip(evidence, 240), "created_at": now}
+            "evidence": _clip(evidence, 240), "origin": origin, "created_at": now}
 
 
 def _fmt_due(ms) -> str:
@@ -381,11 +402,12 @@ def _candidate(conn, sid: str, now_ms: int) -> tuple[dict | None, str]:
     return None, "no_material"
 
 
-def _observe_inner(conn, sid: str, day: str, now_ms: int) -> dict:
+def _observe_inner(conn, sid: str, day: str, now_ms: int, origin: str = "auto") -> dict:
     cand, why = _candidate(conn, sid, now_ms)
     if cand:
         entry = _insert_journal(conn, sid, day, cand["kind"], cand["title"], cand["body"],
-                                cand["source_type"], cand["source_id"], cand["evidence"], now_ms)
+                                cand["source_type"], cand["source_id"], cand["evidence"], now_ms,
+                                origin=origin)
         return {"ok": True, "created": entry, "skipped": ""}
     # 5) 实在没素材：每天记一条自身状态观察（不编造用户的事）
     source_id = f"self:{day}"
@@ -401,7 +423,8 @@ def _observe_inner(conn, sid: str, day: str, now_ms: int) -> dict:
             body += f"心里想的是：{world.get('text')}"
         entry = _insert_journal(
             conn, sid, day, "observe", "自己待了一会儿", body,
-            "self", source_id, f"状态 {world.get('expression')} · {world.get('action')}", now_ms)
+            "self", source_id, f"状态 {world.get('expression')} · {world.get('action')}", now_ms,
+            origin=origin)
         return {"ok": True, "created": entry, "skipped": ""}
     return {"ok": True, "created": None, "skipped": why or "already_seen"}
 
@@ -578,15 +601,18 @@ def tick(session_id: str = "", now_ms: int | None = None, force: bool = False,
                 return {"ok": True, "skipped": "guardian_paused", "created": None, "ticket": _ticket_for_day(conn, sid, day)}
             if gate["focus"]:
                 return {"ok": True, "skipped": "focus_on", "created": None, "ticket": _ticket_for_day(conn, sid, day)}
+            if gate["fullscreen"]:
+                return {"ok": True, "skipped": "fullscreen", "created": None, "ticket": _ticket_for_day(conn, sid, day)}
             if gate["night"]:
                 return {"ok": True, "skipped": "night", "created": None, "ticket": _ticket_for_day(conn, sid, day)}
-            if _journal_count_today(conn, sid, day) >= _daily_cap():
+            if _journal_count_today(conn, sid, day, origin="auto") >= _daily_cap():
                 return {"ok": True, "skipped": "daily_cap", "created": None, "ticket": _ticket_for_day(conn, sid, day)}
             last = _last_explore_at(conn, sid)
             gap_ms = 20 * 60 * 1000
             if last and now - last < gap_ms:
                 return {"ok": True, "skipped": "cooldown", "created": None, "ticket": _ticket_for_day(conn, sid, day)}
-        observed = _observe_inner(conn, sid, day, now)
+        # 手动「让它转转」记 manual，不占自动探索的每日名额（K326）。
+        observed = _observe_inner(conn, sid, day, now, origin="manual" if force else "auto")
         created = observed.get("created")
         ticket = ensure_ticket(sid, now, force=bool(created)) if created else _ticket_for_day(conn, sid, day)
         chat = None
@@ -724,6 +750,8 @@ def chat_with_lead(session_id: str = "", manual: bool = False, blocking: bool = 
             return {"ok": True, "skipped": "guardian_paused"}
         if gate["focus"]:
             return {"ok": True, "skipped": "focus_on"}
+        if gate["fullscreen"]:
+            return {"ok": True, "skipped": "fullscreen"}
         hour = int(time.localtime(float(now) / 1000.0).tm_hour)
         if hour < 8 or hour >= 22:
             return {"ok": True, "skipped": "quiet_hours"}
@@ -905,17 +933,19 @@ def overview(session_id: str = "", now_ms: int | None = None) -> dict:
     journal_rows = []
     chats = []
     ticket = None
-    counts = {"explored_today": 0, "daily_cap": _daily_cap(), "chat_today": 0,
+    counts = {"explored_today": 0, "manual_today": 0, "daily_cap": _daily_cap(), "chat_today": 0,
               "accepted_waiting": 0, "journal_total": 0}
     if sid:
+        # K326：面板标题是「今日手帐」，这里只回今天的条目；历史总条数放 counts.journal_total。
         journal_rows = conn.execute(
-            "SELECT * FROM autonomy_journal WHERE session_id=? ORDER BY created_at DESC LIMIT 20",
-            (sid,)).fetchall()
+            "SELECT * FROM autonomy_journal WHERE session_id=? AND day=? ORDER BY created_at DESC LIMIT 20",
+            (sid, day)).fetchall()
         chats = conn.execute(
             "SELECT * FROM autonomy_lead_chats WHERE session_id=? ORDER BY created_at DESC LIMIT 4",
             (sid,)).fetchall()
         ticket = _ticket_for_day(conn, sid, day)
-        counts["explored_today"] = _journal_count_today(conn, sid, day)
+        counts["explored_today"] = _journal_count_today(conn, sid, day, origin="auto")
+        counts["manual_today"] = _journal_count_today(conn, sid, day, origin="manual")
         counts["chat_today"] = _chat_count_today(conn, sid, day, "chat")
         counts["accepted_waiting"] = int(conn.execute(
             "SELECT COUNT(*) FROM autonomy_tickets WHERE session_id=? AND status='accepted' AND lead_sent_at=0",
@@ -925,7 +955,8 @@ def overview(session_id: str = "", now_ms: int | None = None) -> dict:
     journal = [{
         "id": r["id"], "kind": r["kind"], "kind_label": KIND_LABELS.get(r["kind"], r["kind"]),
         "title": r["title"], "body": r["body"], "source_type": r["source_type"],
-        "source_id": r["source_id"], "created_at": r["created_at"],
+        "source_id": r["source_id"], "origin": (_get(r, "origin", "auto") or "auto"),
+        "created_at": r["created_at"],
     } for r in journal_rows]
     chat_list = [_chat_row_to_dict(r) for r in chats]
     gate = _gate_state(conn, now)

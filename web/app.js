@@ -7558,6 +7558,7 @@ function linkify(text) {
       disabled: "自主探索开关关着，去 AI 工作台设置里打开。",
       guardian_paused: "监护人暂停中，先不翻。",
       focus_on: "「别打扰」开着，先不翻。",
+      fullscreen: "你正在全屏看东西，它先不来打扰。",
       night: "晚上 23 点到早上 7 点它不翻手帐。",
       daily_cap: "今天探索次数到上限了，明天再翻。",
       cooldown: "刚翻过，过一会儿再转。"
@@ -7786,14 +7787,15 @@ function linkify(text) {
 
     // 4) 今日手帐
     var journal = d.journal || [];
+    var manualToday = Number(counts.manual_today || 0);
     html += '<section class="psp-sec">' +
-      '<div class="psp-sec-head"><h4>手帐</h4><span class="psp-muted">今天探索 ' + Number(counts.explored_today || 0) + '/' + Number(counts.daily_cap || 2) + ' 次</span></div>';
+      '<div class="psp-sec-head"><h4>今日手帐</h4><span class="psp-muted">自动探索 ' + Number(counts.explored_today || 0) + '/' + Number(counts.daily_cap || 2) + ' 次' + (manualToday ? ' · 手动 ' + manualToday + ' 次' : '') + '</span></div>';
     if (!journal.length) {
       html += '<div class="psp-empty">还没有手帐。点「让它转转」，它会去翻约定、任务板、旧事和想法。</div>';
     } else {
       html += '<div class="psp-journal">' + journal.slice(0, 10).map(function (j) {
         return '<div class="psp-jitem k-' + pspEsc(j.kind || "") + '">' +
-          '<div class="psp-jhead"><span class="psp-jkind">' + pspEsc(j.kind_label || j.kind || "") + '</span><b>' + pspEsc(j.title || "") + '</b><time>' + pspEsc(pspTime(j.created_at)) + '</time></div>' +
+          '<div class="psp-jhead"><span class="psp-jkind">' + pspEsc(j.kind_label || j.kind || "") + (j.origin === "manual" ? ' · 手动' : '') + '</span><b>' + pspEsc(j.title || "") + '</b><time>' + pspEsc(pspTime(j.created_at)) + '</time></div>' +
           '<div class="psp-jbody">' + pspEsc(j.body || "") + '</div></div>';
       }).join("") + '</div>';
     }

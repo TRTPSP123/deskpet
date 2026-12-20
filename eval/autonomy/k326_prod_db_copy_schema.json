@@ -1,0 +1,61 @@
+{
+  "src": "C:\\Users\\Zz\\AppData\\Roaming\\DeskPet\\data\\deskpet.db",
+  "copy": "D:\\Personal\\Temp\\dp-k326-dbcopy-br9681_c\\deskpet.db",
+  "before": {
+    "autonomy_tables": []
+  },
+  "after": {
+    "autonomy_tables": [
+      "autonomy_journal",
+      "autonomy_tickets",
+      "autonomy_lead_chats"
+    ],
+    "autonomy_journal_cols": [
+      "id",
+      "session_id",
+      "day",
+      "kind",
+      "title",
+      "body",
+      "source_type",
+      "source_id",
+      "evidence",
+      "origin",
+      "created_at"
+    ],
+    "autonomy_journal_rows": 0,
+    "autonomy_tickets_cols": [
+      "id",
+      "session_id",
+      "day",
+      "looked_at",
+      "evidence",
+      "wanted_change",
+      "suggestion",
+      "status",
+      "created_at",
+      "updated_at",
+      "decided_at",
+      "lead_sent_at",
+      "announced_at"
+    ],
+    "autonomy_tickets_rows": 0,
+    "autonomy_lead_chats_cols": [
+      "id",
+      "session_id",
+      "day",
+      "kind",
+      "ticket_id",
+      "lead",
+      "lead_nickname",
+      "status",
+      "prompt",
+      "reply",
+      "error",
+      "created_at",
+      "updated_at"
+    ],
+    "autonomy_lead_chats_rows": 0
+  },
+  "ok": true
+}

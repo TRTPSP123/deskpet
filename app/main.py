@@ -44,6 +44,9 @@ from .api import (admin as admin_api,
     weather,
 )
 from .config import RES_DIR, config
+from .version import VERSION as _APP_VERSION
+from .web_bundle import external_web_ready as _external_web_ready_impl
+from .web_bundle import external_web_wins as _external_web_wins
 from .ws import bind_loop, router as ws_router
 
 # 打包后前端随包走只读资源目录；开发态即项目根/web
@@ -101,27 +104,16 @@ def _unpack_web_pak():
 
 _DEV_MODE = os.environ.get("DESKPET_DEV") == "1"
 def _external_web_ready() -> bool:
-    return (_WEB_EXTERNAL / "index.html").exists() and (_WEB_EXTERNAL / "app.js").exists()
+    return _external_web_ready_impl(_WEB_EXTERNAL)
 
 def _external_web_newer_than_pak() -> bool:
-    """热更新目录比 web.pak 新时优先用它。
+    """热更新目录比 web.pak 新时优先用它（K326：按 .hot_update.json 版本/时间判定）。
 
-    2026-12-17 修的根因：之前发布版只要 _internal/web.pak 存在就永远走 pak，
-    tools_release.py hot 拷到 %APPDATA%/DeskPet/web 的更新（迷你窗等）根本没被服务端读取。
-    全新安装没有外部目录 → 用 pak；hot 之后外部 mini.html 更新 → 用外部目录；
-    以后装新版本时 pak 更新 → 自动回到新 pak，不会被旧外部目录盖住。
+    不再用单个文件的 mtime 猜：没有来源标记的历史外部目录、以及热更版本低于
+    当前程序版本时，一律让新的 web.pak 生效，避免装完新版仍被旧外部界面盖住。
+    具体规则见 app/web_bundle.py；DESKPET_DEV=1 的开发强制外部目录仍走上面的分支。
     """
-    if not _external_web_ready():
-        return False
-    if not _WEB_PAK.exists():
-        return True
-    try:
-        probe = _WEB_EXTERNAL / "mini.html"
-        if not probe.exists():
-            probe = _WEB_EXTERNAL / "index.html"
-        return probe.stat().st_mtime >= _WEB_PAK.stat().st_mtime
-    except Exception:
-        return False
+    return _external_web_wins(_WEB_EXTERNAL, _WEB_PAK, _APP_VERSION)
 
 if _DEV_MODE and _external_web_ready():
     # 开发/热更新模式：显式设置 DESKPET_DEV=1 时强制用外部明文目录
