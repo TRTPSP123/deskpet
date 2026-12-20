@@ -42,7 +42,15 @@ for _k, _v in {
     "DESKPET_ASSISTANT_WORKSPACE": str(TMP / "lead-workspace"),
 }.items():
     os.environ[_k] = _v
-(TMP / "hub.mcp.json").write_text("{}", encoding="utf-8")
+(TMP / "hub.mcp.json").write_text(json.dumps({
+    "mcpServers": {
+        "workbench_hub": {
+            "command": sys.executable,
+            "args": [str(ROOT / "scripts" / "workbench_hub_mcp.py")],
+            "env": {"WORKBENCH_HUB_MODE": "mock"},
+        }
+    }
+}), encoding="utf-8")
 sys.path.insert(0, str(ROOT))
 
 RESULTS: list[dict] = []

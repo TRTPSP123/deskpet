@@ -394,14 +394,14 @@ SCHEMA: list[dict] = [
              "default": "", "options": _asst_effort_options(("low", "medium", "high", "xhigh", "max")),
              "desc": "派给豆包 CLI 的任务默认推理强度。" + _ASST_ITEM_DESC_COMMON + "小浣熊 Web 固定使用网页默认模型/强度，暂不支持指定。"},
             {"key": "assistant.hub_config", "label": "Hub MCP 配置", "type": "text",
-             "default": "F:\\AITools\\hub-data\\workbench-hub.mcp.json",
-             "desc": "WorkBuddy 启动时通过 --mcp-config 挂载、豆包 ACP 通过 mcpServers 挂载的 Workbench Hub 配置文件。改这里等于换 Hub 账本或执行模式。"},
+             "default": "",
+             "desc": "WorkBuddy 启动时通过 --mcp-config 挂载、豆包 ACP 通过 mcpServers 挂载的 Workbench Hub 配置文件。留空=自动放在桌宠数据目录；点上方「接入向导」会自动生成，不用手改。"},
             {"key": "assistant.hub_db", "label": "Hub 账本数据库", "type": "text",
-             "default": "F:\\AITools\\hub-data\\hub.sqlite3",
-             "desc": "桌宠读取任务进度、展示审批卡、写入审批结果的数据库；要和上面 MCP 配置里的 WORKBENCH_HUB_DB 是同一个文件。"},
+             "default": "",
+             "desc": "桌宠读取任务进度、展示审批卡、写入审批结果的数据库；要和上面 MCP 配置里的 WORKBENCH_HUB_DB 是同一个文件。留空=自动放在桌宠数据目录。"},
             {"key": "assistant.workspace", "label": "总管工作目录", "type": "text",
-             "default": "F:\\AITools\\hub-workspaces\\deskpet",
-             "desc": "总管会话默认从这里开始干活；不改就放 F 盘，不占 C 盘。"},
+             "default": "",
+             "desc": "总管会话默认从这里开始干活。留空=自动放在桌宠数据目录；旧机器上已有 F 盘工作目录时优先沿用旧目录。"},
             {"key": "assistant.timeout_s", "label": "单轮最长等待", "type": "slider", "default": "240",
              "min": 30, "max": 600, "step": 30, "unit": "秒",
              "desc": "一条指令交给总管后最多等多久。超时会中断本轮并回一条提示，避免一直卡着。"},
@@ -477,7 +477,29 @@ def _all_items() -> list[dict]:
 
 
 def defaults() -> dict:
-    return {it["key"]: it["default"] for it in _all_items()}
+    values = {it["key"]: it["default"] for it in _all_items()}
+    # K319：旧机器已有 F 盘 Hub 资产时沿用旧位置；新安装自动落到用户数据目录，
+    # 不把开发机的 F:\AITools 路径带给其他用户。
+    try:
+        from pathlib import Path
+        from .config import DATA_HOME
+        assistant_root = DATA_HOME / "assistant"
+        legacy = {
+            "assistant.hub_config": r"F:\AITools\hub-data\workbench-hub.mcp.json",
+            "assistant.hub_db": r"F:\AITools\hub-data\hub.sqlite3",
+            "assistant.workspace": r"F:\AITools\hub-workspaces\deskpet",
+        }
+        portable = {
+            "assistant.hub_config": assistant_root / "hub-data" / "workbench-hub.mcp.json",
+            "assistant.hub_db": assistant_root / "hub-data" / "hub.sqlite3",
+            "assistant.workspace": assistant_root / "hub-workspaces" / "deskpet",
+        }
+        for key, old in legacy.items():
+            old_path = Path(old)
+            values[key] = str(old_path if old_path.exists() else portable[key])
+    except Exception:
+        pass
+    return values
 
 
 # 历史遗留值的口径归一（2026-12-02）：早期 schema 里有过「常驻浏览器」这个没做出来的选项，

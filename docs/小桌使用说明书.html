@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>小桌 DeskPet 2.1.20 · 使用说明书</title>
+<title>小桌 DeskPet 2.1.32 · 使用说明书</title>
 <style>
 :root{--ink:#22201c;--dim:#6b665e;--line:#e3ddd0;--paper:#fbf8f1;--accent:#3f6f63;--accent2:#8a6a3b;--warn:#a3502f;--card:#fff}
 *{box-sizing:border-box}
@@ -31,8 +31,8 @@ footer{margin-top:52px;padding-top:16px;border-top:1px solid var(--line);color:v
 </head>
 <body>
 <div class="page">
-<h1>小桌 DeskPet 2.1.21 使用说明书</h1>
-<blockquote><p>适用于 Windows 10 1903 及以上（64 位）。 说明书版本：2026-12-13。 这一版按“先能开口 → 再能记住 → 再看形象/明信片/通道 → 最后排障”的顺序写；每一节都尽量写到“从哪个入口进、点哪个按钮、什么算成功、失败了先看哪里”。</p></blockquote>
+<h1>小桌 DeskPet 2.1.32 使用说明书</h1>
+<blockquote><p>适用于 Windows 10 1903 及以上（64 位）。 说明书版本：2026-12-20（2.1.32 增补 AI 工作台总管）。 这一版按“先能开口 → 再能记住 → 再看形象/明信片/通道 → 最后排障”的顺序写；每一节都尽量写到“从哪个入口进、点哪个按钮、什么算成功、失败了先看哪里”。</p></blockquote>
 <h2 id="目录">目录</h2>
 <ol>
 <li>先看：2.1.20 修了什么</li>
@@ -49,6 +49,7 @@ footer{margin-top:52px;padding-top:16px;border-top:1px solid var(--line);color:v
 <li>常见问题与排障</li>
 <li>数据、备份与隐私</li>
 <li>版本变化（2.1.8–2.1.20）</li>
+<li><a href="#ai-workbench">AI 工作台总管（2.1.32 新增）</a></li>
 </ol>
 <hr>
 <h2 id="1-先看-2-1-19-修了什么">1. 先看：2.1.20 修了什么</h2>
@@ -598,7 +599,7 @@ footer{margin-top:52px;padding-top:16px;border-top:1px solid var(--line);color:v
 <li>彻底重来：先导出备份 → 设置 → 数据 → 清空全部记忆；仍不行再退出程序，备份并移走 <code>%APPDATA%\DeskPet</code>。</li>
 </ul>
 <hr>
-<h2 id="14-版本变化-2-1-8-2-1-18-">14. 版本变化（2.1.8–2.1.20）</h2>
+<h2 id="14-版本变化-2-1-8-2-1-18-">14. 版本变化（2.1.8–2.1.32）</h2>
 <table>
 <tr><th>版本</th><th>变化</th></tr>
 <tr><td>2.1.8</td><td>动作管理：删/加动作、点击预览；有动作就不在封面和动作间闪</td></tr>
@@ -612,7 +613,59 @@ footer{margin-top:52px;padding-top:16px;border-top:1px solid var(--line);color:v
 <tr><td>2.1.19</td><td>记忆 PII 脱敏；本机召回诊断 /api/memory/why；跨会话召回评测；FTS 单字兜底；说明书补记忆排障</td></tr>
 <tr><td>2.1.21</td><td>信箱拆“明信片/集邮区”两个页签，集邮区改整页集邮册；明信片/邮票默认收进记忆库同一 data 目录，设置页显示实际路径并可整体搬迁；缺图检测与补画；点击触发“尾巴”改“脚部”，底部整片可点</td></tr>
 <tr><td>2.1.20</td><td>修语音 Key“试一下”被旧库跨厂家音色误判：豆包厂家遇到遗留百炼音色时自动回退到当前豆包音色，校验通过后写回对应厂家的音色槽</td></tr>
+<tr><td>2.1.31</td><td>顶栏新增 AI 工作台设置入口（初版）；总管模型/推理强度透传；窗口附件上传与产物回传卡片；总管日会话轮换、任务卡与平台总板；桌宠极简任务登记（只存日期/任务/状态）</td></tr>
+<tr><td>2.1.32</td><td>顶栏「AI 工作台设置」改为独立面板（只显示总管/工作台项）；新增总管接入向导：选 WorkBuddy 或豆包（ACP）→ 复制接入指令 → 扫码登录后自动接上；随包 DeskPetHub.exe；Hub 配置/账本/工作区支持按当前用户目录自动生成；修复安装器卸载误杀其他目录进程</td></tr>
 </table>
+<hr>
+<h2 id="ai-workbench">15. AI 工作台总管（2.1.32 新增）</h2>
+<p>小桌从 2.1.31 起接入「AI 工作台总管」：桌宠只面对一个总管，由总管理解、拆解并把任务派给本机其他智能工作台（WorkBench Hub 负责确定性执行、审批与产物登记）。2.1.32 进一步把入口做成<b>主窗口顶栏独立的「AI 工作台设置」按钮</b>，并加入<b>复制一段指令即可接入</b>的向导。</p>
+<h3>15.1 五步接入：复制一段指令，扫码后自动接上</h3>
+<ol>
+<li>打开小桌 2.1.32+，点主窗口顶栏右侧、设置齿轮左边的<b>公文包图标</b>，直接进入「AI 工作台设置」（不用再去总设置里翻）。</li>
+<li>在顶部「总管接入向导」里选择总管：<b>WorkBuddy</b> 或 <b>豆包（ACP）</b>。</li>
+<li>点<b>「复制接入指令」</b>。小桌会自动生成本机 Hub 配置（<code>workbench-hub.mcp.json</code>）、初始化任务账本（<code>hub.sqlite3</code>），并把带本次校验码的接入指令复制到剪贴板。</li>
+<li>把这段指令<b>整段粘贴</b>给所选工作台的对话框（需具备本机执行能力，如 WorkBuddy 桌面客户端、带本机执行能力的豆包工作台/CLI）。它会自己检查 CLI、缺了就安装、发起扫码登录并做自检。</li>
+<li>你只需用手机<b>扫码确认登录</b>。之后小桌每 3.5 秒自动检测一次，登录有效即自动启用总管；向导变绿显示<b>「已接入」</b>。</li>
+</ol>
+<blockquote><p><b>只配一个总管就够了。</b> 电脑上有多个智能工作台时，不要把接入指令分别贴给每一个：只选一个当总管，其余工作台保持「CLI 已安装 + 已登录」，总管会通过 Hub 的 <code>list_workbenches</code>、<code>dispatch_task</code> 自动调度它们。高风险动作（发邮件、付款、删除、发布、提交表单等）会强制弹出审批卡，由你点「允许」或「拒绝」。</p></blockquote>
+<h3>15.2 第二个管家详解：WorkBuddy 与豆包（ACP）</h3>
+<table>
+<tr><th>对比项</th><th>WorkBuddy 总管</th><th>豆包（ACP）总管</th></tr>
+<tr><td>官方程序入口</td><td>WorkBuddy CLI（<code>@tencent-ai/codebuddy-code</code>）</td><td>豆包 CLI（<code>@bytedance/doubao-cli</code>），桌面端也有 <code>doubao.exe</code></td></tr>
+<tr><td>登录方式</td><td>运行 codebuddy，在交互界面输入 <code>/login</code>，扫二维码或登录链接</td><td><code>doubao login --qr=full</code>（或 <code>--qr=png</code>）扫码；<code>doubao auth status --verify</code> 显示「登录成功，账号已通过验证」</td></tr>
+<tr><td>自检</td><td><code>-p "只回复 OK" --output-format json --max-turns 1</code>；返回 OK 或 429 限流都算登录有效（429 表示暂时限额，等重置或切总管）</td><td>看 <code>auth status --verify</code> 的返回</td></tr>
+<tr><td>适合</td><td>工程、文档、代码、多工具调度；CLI/MCP/子代理最完整，首选总管</td><td>通用办公、中文资料调研；习惯豆包账号或 WorkBuddy 限流时热切换</td></tr>
+<tr><td>登录后怎么接上</td><td colspan="2">工作台执行指令末尾的 PowerShell 回调 <code>/api/assistant/setup/complete</code>，或小桌轮询探测到登录有效，二者任一满足都会自动启用总管（写入 <code>assistant.lead</code> 和 <code>assistant.enabled</code>）</td></tr>
+</table>
+<p>两个总管的配置都由小桌自动生成，不需要手改 JSON，也不把模型 Key、令牌发进聊天。默认目录：<code>%APPDATA%\DeskPet\assistant\hub-data\</code>（配置与账本）、<code>assistant\hub-workspaces\deskpet</code>（工作区）；旧机器已有 <code>F:\AITools\...</code> 布局则沿用旧目录。随包提供 <code>_internal\DeskPetHub.exe</code>，无需另装 Python。</p>
+<h3>15.3 多个智能工作台怎么一起用</h3>
+<table>
+<tr><th>工作台</th><th>能当总管吗</th><th>接入方式 / 安装线索</th><th>适合的任务</th></tr>
+<tr><td>WorkBuddy</td><td>可以</td><td>npm 包 <code>@tencent-ai/codebuddy-code</code>；WorkBuddy 桌面端通常自带 Node</td><td>文档、PPT、调研、代码</td></tr>
+<tr><td>豆包（ACP）</td><td>可以</td><td>npm 包 <code>@bytedance/doubao-cli</code>，或已装 <code>doubao.exe</code></td><td>通用办公、调研、中文长文</td></tr>
+<tr><td>Qoder CN</td><td>只做下级</td><td>npm 包 <code>@qodercn-ai/qoderclicn</code></td><td>代码、重构、测试</td></tr>
+<tr><td>商汤小浣熊</td><td>只做下级</td><td>小浣熊 Web 桥接（Playwright + 专用 Edge profile；访客可用），非官方 API</td><td>Excel、数据分析、PPT（附件 ≤5 个 / ≤80MB）</td></tr>
+</table>
+<p>用法示例：直接在桌宠聊天里说「让小浣熊把桌面那份销售表做成图表，再让 WorkBuddy 做成 PPT」。总管会先查各工作台在线/登录/能力标签，再派发、等待、汇总；产物以文件和下载卡片回到桌宠聊天。切换总管时在向导里点另一个卡片 → 复制接入指令 → 粘贴 → 扫码即可。</p>
+<h3>15.4 桌宠记忆只记任务状态，详情问总管</h3>
+<p>桌宠的长期记忆只登记<b>日期 + 任务名 + 状态</b>（已完成 / 未完成 / 已搁置），不写任务细节，也不会把任务过程塞进长期记忆。你问「那个任务推进到哪了、文件在哪」，桌宠会说明具体进展要问总管；总管可查 Hub 的任务卡、日终总结和产物路径，再把关键结论或文件转给你。</p>
+<h3>15.5 状态与排障速查</h3>
+<table>
+<tr><th>向导状态</th><th>含义</th><th>下一步</th></tr>
+<tr><td>待接入 / 待装 CLI</td><td>还没复制指令，或 CLI/配置未就绪</td><td>点「复制接入指令」；缺 CLI 就把指令贴给本地工作台让它装</td></tr>
+<tr><td>等待登录… / 等待扫码登录…</td><td>已复制指令，等待扫码；后台每 3.5 秒探测</td><td>扫码登录，或点「刷新状态」</td></tr>
+<tr><td>检测登录中… / 尚未检测到登录</td><td>后台正在探测，或探测到登录无效</td><td>稍等；重新扫码后再刷新</td></tr>
+<tr><td>已登录，待启用</td><td>登录有效但开关未开</td><td>打开「启用 AI 工作台总管」并点「完成」，或重新复制指令</td></tr>
+<tr><td>已接入（绿色）</td><td>登录有效、配置齐全、总管已启用</td><td>正常使用；可点「直接关闭总管」</td></tr>
+</table>
+<ul>
+<li>扫码成功了还没变绿：先点「刷新状态」；若重启过小桌，端口已变，需重新点「复制接入指令」获取新回调地址。</li>
+<li>WorkBuddy 返回 429：登录有效但被限额，等提示里的重置时间，或在向导里切换到豆包（ACP）当总管。</li>
+<li>总管回复只是聊天、没有真正派活：确认显示「已接入」，重开小桌让总管会话重新加载 Hub MCP 配置。</li>
+<li>关闭总管：点「直接关闭总管」或关掉顶部开关再点「完成」；关闭后不会被已登录状态反复自动打开。</li>
+<li>日志在 <code>%APPDATA%\DeskPet\logs\app.log</code>；Hub 账本 <code>hub.sqlite3</code> 与任务卡在工作区目录。</li>
+</ul>
+<p><b>完整接入步骤、PowerShell 命令、路径与安全说明</b>见随包文档 <a href="AI工作台接入指南.html">AI工作台接入指南.html</a>（同目录），Markdown 版见 <code>docs/AI工作台接入指南.md</code>。</p>
 <hr>
 <h2 id="附-一句话速查">附：一句话速查</h2>
 <ul>
@@ -626,7 +679,7 @@ footer{margin-top:52px;padding-top:16px;border-top:1px solid var(--line);color:v
 </ul>
 <footer>小桌 DeskPet 2.1.21 · 使用说明书 · 2026-12-13<br>
 排障入口：设置 → 数据 → 打开体检页；日志：%APPDATA%\DeskPet\logs\app.log<br>
-本页随 2.1.21 安装包放在 docs 目录；Markdown 旧版留在 docs 供对照。</footer>
+本页随 2.1.32 安装包放在 docs 目录；Markdown 旧版留在 docs 供对照；AI 工作台详细指南见同目录 AI工作台接入指南.html。</footer>
 </div>
 </body>
 </html>

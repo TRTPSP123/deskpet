@@ -53,6 +53,12 @@ def _load_hub_module():
         if spec is None or spec.loader is None:
             raise ApprovalError("Hub 脚本无法加载", "hub_script_unloadable")
         mod = importlib.util.module_from_spec(spec)
+        # Hub 脚本在导入时读取这些环境变量；桌宠进程内执行审批放行任务时也要和
+        # 总管 MCP 用同一份路径，否则装到别的机器上会落回写死的 F 盘旧路径。
+        os.environ.setdefault("WORKBENCH_HUB_DB", str(lead.hub_db_path()))
+        os.environ.setdefault("WORKBENCH_HUB_WORKSPACE", str(lead.hub_workspace_root()))
+        os.environ.setdefault("WORKBENCH_HUB_CLI_ROOT", str(lead.cli_root()))
+        os.environ.setdefault("WORKBENCH_HUB_NODE", str(lead.node_exe()))
         spec.loader.exec_module(mod)
         _HUB_MOD = mod
         return mod

@@ -16,6 +16,7 @@ import datetime as _dt
 import importlib.util
 import json
 import os
+import re
 import shutil
 import sqlite3
 import subprocess
@@ -44,7 +45,15 @@ for _k, _v in {
     "DESKPET_ASSISTANT_UPLOAD_DIR": str(UPLOADS),
 }.items():
     os.environ[_k] = _v
-HUB_CFG.write_text("{}", encoding="utf-8")
+HUB_CFG.write_text(json.dumps({
+    "mcpServers": {
+        "workbench_hub": {
+            "command": sys.executable,
+            "args": [str(HUB_SCRIPT)],
+            "env": {"WORKBENCH_HUB_MODE": "mock"},
+        }
+    }
+}), encoding="utf-8")
 sys.path.insert(0, str(ROOT))
 
 RESULTS: list[dict] = []
@@ -414,7 +423,8 @@ def main() -> int:
     ck("F1_html_has_attach_button_input_pending_artifacts",
        'id="asstAttachBtn"' in html and 'id="asstFileInput"' in html and 'multiple' in html
        and 'id="asstPending"' in html and 'id="asstArtifacts"' in html
-       and "app.js?v=20261220b" in html and "app.css?v=20261220a" in html)
+       and bool(re.search(r"app\.js\?v=\d{8}[a-z]?", html))
+       and bool(re.search(r"app\.css\?v=\d{8}[a-z]?", html)))
     ck("F2_js_helpers_and_api_endpoints_wired",
        all(tok in js for tok in (
            "asstUploadFiles", "asstRenderPending", "asstChatFiles", "asstRenderArtifacts",

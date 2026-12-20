@@ -17,6 +17,12 @@ if exist build rmdir /s /q build
 if exist dist\DeskPet rmdir /s /q dist\DeskPet
 python -m PyInstaller packaging\deskpet.spec --noconfirm --distpath dist --workpath build || (echo 打包失败 && pause && exit /b 1)
 echo     产物：dist\DeskPet\DeskPet.exe
+rem K319：Workbench Hub MCP 独立 console 可执行器（WorkBuddy/豆包 ACP 拉起用）
+if exist build\hub rmdir /s /q build\hub
+if exist dist\hub rmdir /s /q dist\hub
+python -m PyInstaller packaging\hub_mcp.spec --noconfirm --distpath dist\hub --workpath build\hub || (echo Hub 可执行器打包失败 && pause && exit /b 1)
+copy /y dist\hub\DeskPetHub.exe dist\DeskPet\_internal\DeskPetHub.exe >nul || (echo 复制 DeskPetHub.exe 失败 && pause && exit /b 1)
+echo     产物：dist\DeskPet\_internal\DeskPetHub.exe
 
 echo [4/5] 合并 Electron 外壳并裁语言包 ...
 rem 2026-12-15：外壳以前是手工拷进 dist 的，漏一次就出残包。改成脚本内合并。

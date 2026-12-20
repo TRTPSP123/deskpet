@@ -9,7 +9,7 @@
 
 #define MyAppName "小桌"
 #define MyAppNameEn "DeskPet"
-#define MyAppVersion "2.1.31"
+#define MyAppVersion "2.1.32"
 #define MyAppExeName "DeskPet.exe"
 #define MyAppPublisher "DeskPet"
 
@@ -89,6 +89,8 @@ Type: files; Name: "{app}\electron\debug.log"
 Source: "..\dist\DeskPet\*"; DestDir: "{app}"; Flags: ignoreversion recursesubdirs createallsubdirs
 ; 配套说明书（离线可看，可打印）
 Source: "..\docs\小桌使用说明书.html"; DestDir: "{app}\docs"; Flags: ignoreversion
+Source: "..\docs\AI工作台接入指南.html"; DestDir: "{app}\docs"; Flags: ignoreversion
+Source: "..\docs\AI工作台接入指南.md"; DestDir: "{app}\docs"; Flags: ignoreversion
 
 [Icons]
 ; 2026-11-22 P0：快捷方式起 Electron 外壳（自绘窗口），不再直接起 DeskPet.exe。
@@ -97,6 +99,7 @@ Source: "..\docs\小桌使用说明书.html"; DestDir: "{app}\docs"; Flags: igno
 #define ShellArgs """{app}\electron\app"""
 Name: "{group}\{#MyAppName}"; Filename: {#ShellExe}; Parameters: {#ShellArgs}; IconFilename: "{app}\DeskPet.exe"
 Name: "{group}\使用说明书"; Filename: "{app}\docs\小桌使用说明书.html"; IconFilename: "{app}\DeskPet.exe"
+Name: "{group}\AI 工作台接入指南"; Filename: "{app}\docs\AI工作台接入指南.html"; IconFilename: "{app}\DeskPet.exe"
 Name: "{group}\卸载{#MyAppName}"; Filename: "{uninstallexe}"
 Name: "{userdesktop}\{#MyAppName}"; Filename: {#ShellExe}; Parameters: {#ShellArgs}; IconFilename: "{app}\DeskPet.exe"
 ; 2026-12-03：管理安装时 {autodesktop} 解析成「公共桌面」(C:\Users\Public\Desktop)，

@@ -4860,27 +4860,294 @@ function linkify(text) {
 
   // 内部状态位：跟着首次引导走，不该出现在设置里给人点（点了会重新弹引导，像坏了一样）
   var INTERNAL_PREF_KEYS = { "app.gender_chosen": 1, "app.style_chosen": 1 };
-  var prefFocusAssistantPending = false;
+  // K318：顶栏「AI 工作台」按钮打开的是独立设置视图，只显示总管/工作台相关项；
+  // 齿轮按钮仍打开完整设置（"all"）。两种模式复用同一套设置渲染与保存逻辑。
+  var settingsMode = "all";
 
-  // K316：主窗顶栏「AI 工作台」按钮直达设置里的 AI 工作台助理分组
-  function focusAssistantPrefsGroup() {
-    var group = document.getElementById("prefGroupAssistant");
-    if (!group) return false;
+  function applySettingsMode(mode) {
+    settingsMode = (mode === "assistant") ? "assistant" : "all";
+    var panel = document.getElementById("settingsPanel");
+    if (panel) panel.classList.toggle("assistant-only", settingsMode === "assistant");
+    var title = panel ? panel.querySelector(".settings-title") : null;
+    if (title) title.textContent = settingsMode === "assistant" ? "AI 工作台设置" : "设置";
+    var searchWrap = document.getElementById("prefSearchWrap");
+    if (searchWrap) searchWrap.classList.toggle("hidden", settingsMode === "assistant");
+    var searchEmpty = document.getElementById("prefSearchEmpty");
+    if (searchEmpty) searchEmpty.classList.add("hidden");
     var search = document.getElementById("prefSearch");
-    if (search && search.value) {
-      search.value = "";
-      try { search.dispatchEvent(new Event("input", { bubbles: true })); } catch (e) {}
+    if (settingsMode === "assistant" && search) search.value = "";
+    var saveBtn = document.getElementById("saveSettingsBtn");
+    if (saveBtn) saveBtn.textContent = settingsMode === "assistant" ? "完成" : "保存";
+    if (settingsMode !== "assistant") asstSetupStopPoll();
+  }
+
+  // K319：AI 工作台接入向导（只显示在独立 AI 工作台设置面板顶部）
+  var asstSetup = {
+    lead: "",
+    data: null,
+    loading: false,
+    polling: false,
+    pollTimer: null,
+    notice: "",
+    noticeKind: "",
+    reloadedOnEnable: false
+  };
+
+  function asstSetupStopPoll() {
+    if (asstSetup.pollTimer) {
+      clearInterval(asstSetup.pollTimer);
+      asstSetup.pollTimer = null;
     }
-    if (group.classList.contains("folded")) {
-      var title = group.querySelector(".pref-group-title");
-      if (title) title.click();   // 走现有折叠开关，顺便记住展开状态
+  }
+
+  function asstSetupStartPoll() {
+    if (asstSetup.pollTimer) return;
+    asstSetup.pollTimer = setInterval(function () {
+      var panel = document.getElementById("settingsPanel");
+      if (!panel || panel.classList.contains("hidden") || settingsMode !== "assistant") {
+        asstSetupStopPoll();
+        return;
+      }
+      if (!asstSetup.lead || asstSetup.polling) return;
+      asstSetupPolling();
+    }, 3500);
+  }
+
+  function asstSetupStatusText(d) {
+    if (!d) return "准备中…";
+    if (d.enabled && d.login_ok) return "已接入";
+    if (d.login_ok && d.available) return "已登录，待启用";
+    if (d.login_state === "checking") return "检测登录中…";
+    if (d.login_state === "failed") return d.armed ? "等待扫码登录…" : "尚未检测到登录";
+    if (!d.available) return "待装 CLI";
+    return d.armed ? "等待登录…" : "待接入";
+  }
+
+  function asstSetupStatusClass(d) {
+    if (!d) return "";
+    if (d.enabled && d.login_ok) return "ok";
+    if (d.available && d.login_ok) return "ok";
+    if (d.login_state === "checking" || d.armed) return "wait";
+    return "";
+  }
+
+  function asstCopyText(text) {
+    text = String(text || "");
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      return navigator.clipboard.writeText(text).catch(function () { return asstCopyTextFallback(text); });
     }
-    try { group.scrollIntoView({ behavior: "smooth", block: "start" }); }
-    catch (e) { try { group.scrollIntoView(); } catch (e2) {} }
-    group.classList.remove("pref-focus-flash");
-    void group.offsetWidth;
-    group.classList.add("pref-focus-flash");
-    return true;
+    return asstCopyTextFallback(text);
+  }
+
+  function asstCopyTextFallback(text) {
+    return new Promise(function (resolve, reject) {
+      try {
+        var ta = document.createElement("textarea");
+        ta.value = text;
+        ta.setAttribute("readonly", "readonly");
+        ta.style.position = "fixed";
+        ta.style.left = "-9999px";
+        ta.style.top = "0";
+        document.body.appendChild(ta);
+        ta.focus();
+        ta.select();
+        var ok = false;
+        try { ok = document.execCommand("copy"); } catch (e) { ok = false; }
+        document.body.removeChild(ta);
+        if (ok) resolve(); else reject(new Error("copy failed"));
+      } catch (err) { reject(err); }
+    });
+  }
+
+  function asstSetupFlash(kind, text) {
+    asstSetup.noticeKind = kind || "";
+    asstSetup.notice = text || "";
+    asstSetupRender();
+  }
+
+  function asstSetupRender() {
+    var box = document.getElementById("asstSetupWizard");
+    if (!box || settingsMode !== "assistant") return;
+    var d = asstSetup.data;
+    var lead = asstSetup.lead || (d && d.lead) || (prefs && prefs["assistant.lead"]) || "workbuddy";
+    var esc = function (s) {
+      return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) {
+        return {"&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"}[c];
+      });
+    };
+    var promptText = (d && d.prompt) || "正在生成接入配置与指令…";
+    var missing = (d && d.missing) || [];
+    var stateText = asstSetupStatusText(d);
+    var stateCls = asstSetupStatusClass(d);
+    var pending = !!(asstSetup.loading || asstSetup.polling);
+    var noticeHtml = "";
+    if (asstSetup.notice) {
+      noticeHtml = '<div id="asstSetupNotice" class="asst-setup-notice ' + esc(asstSetup.noticeKind) + '">' +
+        esc(asstSetup.notice) + "</div>";
+    } else if (d && d.login_detail && (d.login_state === "failed" || d.armed)) {
+      noticeHtml = '<div id="asstSetupNotice" class="asst-setup-notice">' + esc(d.login_detail) + "</div>";
+    } else {
+      noticeHtml = '<div id="asstSetupNotice" class="asst-setup-notice"></div>';
+    }
+    var enabledNote = (d && d.enabled)
+      ? '<div class="asst-setup-enabled">总管已启用。想关掉时，把下面「启用 AI 工作台总管」开关关掉再点「完成」。' +
+        '<button type="button" class="link-btn" id="asstSetupDisableBtn">直接关闭总管</button></div>'
+      : "";
+    var missingHtml = missing.length
+      ? '<div id="asstSetupMissing" class="asst-setup-missing"><b>还差一步：</b>' +
+        missing.map(function (m) { return esc(m); }).join("；") + "</div>"
+      : "";
+    box.innerHTML =
+      '<div class="asst-wizard-head">' +
+        '<div><div class="asst-wizard-title">总管接入向导</div>' +
+        '<div class="asst-wizard-sub">选一个总管 → 复制指令粘贴给它 → 扫码登录后自动接上</div></div>' +
+        '<span id="asstSetupState" class="asst-wizard-state ' + stateCls + '">' + esc(stateText) + "</span>" +
+      "</div>" +
+      '<div class="asst-wizard-leads" role="tablist">' +
+        '<button type="button" class="asst-lead-chip' + (lead === "workbuddy" ? " on" : "") +
+          '" data-asst-lead="workbuddy"><b>WorkBuddy</b><span>腾讯 WorkBuddy CLI</span></button>' +
+        '<button type="button" class="asst-lead-chip' + (lead === "doubao" ? " on" : "") +
+          '" data-asst-lead="doubao"><b>豆包（ACP）</b><span>豆包 CLI 扫码登录</span></button>' +
+      "</div>" +
+      '<div class="asst-wizard-steps">1. 点下面「复制接入指令」　2. 粘贴给选中的工作台对话框　3. 跟着它扫码登录，完成后自动启用</div>' +
+      '<textarea id="asstSetupPrompt" class="asst-setup-prompt" readonly spellcheck="false">' + esc(promptText) + "</textarea>" +
+      '<div class="asst-wizard-actions">' +
+        '<button type="button" class="primary-btn" id="asstSetupCopyBtn"' + (pending ? " disabled" : "") + ">复制接入指令</button>" +
+        '<button type="button" class="ghost-btn" id="asstSetupRefreshBtn"' + (pending ? " disabled" : "") + ">刷新状态</button>" +
+        '<span class="asst-setup-hint">Hub 配置自动生成，无需手改 JSON</span>' +
+      "</div>" +
+      enabledNote + noticeHtml + missingHtml;
+
+    Array.prototype.forEach.call(box.querySelectorAll("[data-asst-lead]"), function (btn) {
+      btn.addEventListener("click", function () {
+        var next = btn.getAttribute("data-asst-lead") || "";
+        if (!next || next === asstSetup.lead || asstSetup.loading) return;
+        asstSetup.lead = next;
+        asstSetup.notice = "";
+        asstSetup.noticeKind = "";
+        asstSetupPrepare(next, false);
+      });
+    });
+    var copyBtn = document.getElementById("asstSetupCopyBtn");
+    if (copyBtn) copyBtn.addEventListener("click", function () {
+      if (asstSetup.loading) return;
+      var leadNow = asstSetup.lead || "workbuddy";
+      asstSetup.notice = "正在准备配置…";
+      asstSetup.noticeKind = "";
+      asstSetupRender();
+      asstSetupPrepare(leadNow, true).then(function (data) {
+        if (!data) return;
+        var ta = document.getElementById("asstSetupPrompt");
+        var text = (ta && ta.value) || data.prompt || "";
+        return asstCopyText(text).then(function () {
+          asstSetupFlash("ok", "已复制接入指令。去粘贴给 " + (data.lead_label || leadNow) +
+            " 的对话框；扫码登录完成后这里会自动显示「已接入」。");
+          asstSetupStartPoll();
+          try { loadPrefs(); } catch (e) {}
+        }).catch(function () {
+          var t2 = document.getElementById("asstSetupPrompt");
+          if (t2) { t2.focus(); t2.select(); }
+          asstSetupFlash("warn", "自动复制没成功，指令已选中，请按 Ctrl+C 复制。");
+          asstSetupStartPoll();
+        });
+      });
+    });
+    var refreshBtn = document.getElementById("asstSetupRefreshBtn");
+    if (refreshBtn) refreshBtn.addEventListener("click", function () {
+      if (asstSetup.polling || asstSetup.loading) return;
+      asstSetupFlash("", "正在刷新状态…");
+      asstSetupPolling(true);
+    });
+    var disableBtn = document.getElementById("asstSetupDisableBtn");
+    if (disableBtn) disableBtn.addEventListener("click", function () {
+      asstSetupDisable();
+    });
+  }
+
+  function asstSetupDisable() {
+    if (!window.confirm("确定关闭 AI 工作台总管吗？关闭后恢复普通桌宠聊天，随时可以再打开。")) return;
+    fetch("/api/settings", {
+      method: "POST", headers: reqHeaders(),
+      body: JSON.stringify({ patch: { "assistant.enabled": false } })
+    }).then(function (r) { return r.json().catch(function () { return {}; }); }).then(function () {
+      asstSetupStopPoll();
+      asstSetup.reloadedOnEnable = false;
+      asstSetup.noticeKind = "ok";
+      asstSetup.notice = "已关闭 AI 工作台总管；需要时再点「复制接入指令」或打开开关即可。";
+      try { asstRender(); } catch (e) {}
+      try { loadPrefs(); } catch (e) {}
+    }).catch(function () {
+      asstSetupFlash("warn", "关闭失败，请稍后再试。");
+    });
+  }
+
+  function asstSetupPrepare(lead, arm) {
+    lead = lead || asstSetup.lead || "workbuddy";
+    asstSetup.loading = true;
+    asstSetupRender();
+    return api("/api/assistant/setup/prepare", {
+      method: "POST", headers: reqHeaders(),
+      body: JSON.stringify({ lead: lead, arm: !!arm })
+    }).then(function (data) {
+      asstSetup.loading = false;
+      asstSetup.lead = data.lead || lead;
+      asstSetup.data = data;
+      if (data.enabled) asstSetup.reloadedOnEnable = true;
+      asstSetupRender();
+      if (arm) asstSetupStartPoll();
+      return data;
+    }).catch(function (err) {
+      asstSetup.loading = false;
+      asstSetupFlash("warn", "准备接入配置失败：" + ((err && err.message) || "请稍后再试"));
+      return null;
+    });
+  }
+
+  function asstSetupPolling(manual) {
+    if (!asstSetup.lead) return;
+    asstSetup.polling = true;
+    if (manual) asstSetupRender();
+    api("/api/assistant/setup?lead=" + encodeURIComponent(asstSetup.lead) + "&probe=1").then(function (data) {
+      asstSetup.polling = false;
+      var prevEnabled = !!(asstSetup.data && asstSetup.data.enabled);
+      asstSetup.data = data;
+      asstSetup.lead = data.lead || asstSetup.lead;
+      if (data.enabled && data.login_ok) {
+        asstSetupStopPoll();
+        if (!prevEnabled || !asstSetup.reloadedOnEnable) {
+          asstSetup.reloadedOnEnable = true;
+          asstSetup.noticeKind = "ok";
+          asstSetup.notice = "已接入！" + (data.lead_label || "") + " 已登录并启用为总管，现在可以直接回聊天里使唤小桌了。";
+          try { asstRender(); } catch (e) {}
+          try { loadPrefs(); } catch (e) {}
+        }
+      }
+      if (manual && !(data.enabled && data.login_ok)) {
+        asstSetup.noticeKind = data.login_ok ? "ok" : "";
+        asstSetup.notice = data.login_ok ? "登录有效，正在接入…" :
+          (data.login_state === "checking" ? "正在检测登录状态…" : "还没检测到完成登录，请继续按接入指令操作。");
+      }
+      asstSetupRender();
+    }).catch(function () {
+      asstSetup.polling = false;
+      if (manual) asstSetupFlash("warn", "刷新状态失败，请稍后再试。");
+    });
+  }
+
+  function asstSetupEnsure() {
+    if (settingsMode !== "assistant") return;
+    var box = document.getElementById("asstSetupWizard");
+    if (!box) return;
+    var current = asstSetup.lead || (prefs && prefs["assistant.lead"]) || "workbuddy";
+    if (!asstSetup.data || asstSetup.data.lead !== current) {
+      if (!asstSetup.loading) {
+        asstSetup.lead = current;
+        asstSetupPrepare(current, false);
+        return;
+      }
+    }
+    asstSetupRender();
+    if (asstSetup.data && asstSetup.data.armed && !asstSetup.data.enabled) asstSetupStartPoll();
   }
 
   function renderPrefs(data) {
@@ -4888,11 +5155,19 @@ function linkify(text) {
     if (!root) return;
     if (data && data.runtime) window.__runtimeSettings = data.runtime;   // info 型设置项读它
     root.innerHTML = "";
-    renderProfileBox(root);
+    if (settingsMode !== "assistant") renderProfileBox(root);
+    if (settingsMode === "assistant") {
+      var wiz = document.createElement("div");
+      wiz.id = "asstSetupWizard";
+      wiz.className = "asst-wizard";
+      root.appendChild(wiz);
+    }
     (data.groups || []).forEach(function (g) {
+      var isAssistantGroup = !!(g.group && g.group.indexOf("AI 工作台") >= 0);
+      if (settingsMode === "assistant" && !isAssistantGroup) return;
       var box = document.createElement("div");
       box.className = "pref-group";
-      if (g.group && g.group.indexOf("AI 工作台") >= 0) {
+      if (isAssistantGroup) {
         box.id = "prefGroupAssistant";
         box.dataset.prefGroup = "assistant";
       }
@@ -4932,6 +5207,7 @@ function linkify(text) {
       if (g.group === "字体") fontUploadBox(box);
       root.appendChild(box);
       wireCollapse(box, t);
+      if (settingsMode === "assistant" && isAssistantGroup) box.classList.remove("folded");
     });
 
     // 兜底：把还挂在 #prefsRoot 里的每一组都接上折叠（资料组/运行状态/危险区不是
@@ -4946,13 +5222,10 @@ function linkify(text) {
 
     wirePrefSearch();
     refreshFontPreviews();
-    if (prefFocusAssistantPending) {
-      prefFocusAssistantPending = false;
-      setTimeout(focusAssistantPrefsGroup, 0);
-    }
+    if (settingsMode === "assistant") asstSetupEnsure();
 
     // 运行时信息：数据在哪、搜索通道通不通（C11 + C10，2026-11-18）
-    if (data.runtime) {
+    if (settingsMode !== "assistant" && data.runtime) {
       var rbox = document.createElement("div");
       rbox.className = "pref-group";
       var rt = document.createElement("div");
@@ -5120,7 +5393,7 @@ function linkify(text) {
     }
 
     // 危险操作单独一组
-    if ((data.danger || []).length) {
+    if (settingsMode !== "assistant" && (data.danger || []).length) {
       var dbox = document.createElement("div");
       dbox.className = "pref-group pref-danger";
       var dt = document.createElement("div");
@@ -6649,17 +6922,11 @@ function linkify(text) {
   renderTabsPick();
 
   function openAssistantSettings() {
-    prefFocusAssistantPending = true;
-    openSettings();
-    // 正常 loadPrefs 回来渲染时会自动滚动；若接口慢/失败，再补一次兜底
-    setTimeout(function () {
-      if (prefFocusAssistantPending) {
-        if (focusAssistantPrefsGroup()) prefFocusAssistantPending = false;
-      }
-    }, 350);
+    openSettings("assistant");
   }
 
-  function openSettings() {
+  function openSettings(mode) {
+    applySettingsMode(mode);
     loadPrefs();
     tokenInput.value = state.accessToken;
     settingsPanel.classList.remove("hidden");

@@ -1,0 +1,269 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>小桌 DeskPet · AI 工作台总管接入指南</title>
+<style>
+:root{--ink:#22201c;--dim:#6b665e;--line:#e3ddd0;--paper:#fbf8f1;--accent:#3f6f63;--accent2:#8a6a3b;--warn:#a3502f;--card:#fff}
+*{box-sizing:border-box}
+body{margin:0;background:#efe9dd;color:var(--ink);font:15px/1.78 -apple-system,"PingFang SC","Microsoft YaHei","Source Han Sans SC",sans-serif}
+.page{max-width:980px;margin:0 auto;background:var(--paper);padding:60px 68px 76px;box-shadow:0 10px 40px rgba(0,0,0,.08)}
+h1{font-size:33px;line-height:1.28;margin:0 0 8px;letter-spacing:.4px}
+.sub{color:var(--dim);font-size:14px;margin-bottom:30px}
+h2{font-size:22px;margin:46px 0 12px;padding-bottom:8px;border-bottom:2px solid var(--ink)}
+h3{font-size:17px;margin:26px 0 8px;color:var(--accent)}
+h4{font-size:15px;margin:18px 0 6px;color:var(--accent2)}
+p{margin:9px 0}
+blockquote{margin:14px 0;padding:10px 16px;background:#f6f1e4;border-left:4px solid var(--accent2);color:#5b5548;border-radius:0 8px 8px 0}
+blockquote p{margin:4px 0}
+table{width:100%;border-collapse:collapse;margin:12px 0 20px;background:var(--card);border:1px solid var(--line);border-radius:10px;overflow:hidden;font-size:13.5px}
+th,td{padding:9px 11px;vertical-align:top;border-bottom:1px solid var(--line);text-align:left}
+th{background:#f4efe4;font-weight:600}
+tr:last-child td{border-bottom:0}
+code{background:#f0ebe0;padding:1px 6px;border-radius:5px;font-size:12.5px}
+pre{background:#24221e;color:#f5efe2;padding:14px 16px;border-radius:10px;overflow:auto;font-size:12.8px;line-height:1.6}
+pre code{background:transparent;padding:0;color:inherit;font-size:12.8px}
+ul,ol{padding-left:24px;margin:8px 0}
+li{margin:4px 0}
+li > ul, li > ol{margin:4px 0}
+hr{border:0;border-top:1px solid var(--line);margin:36px 0}
+footer{margin-top:52px;padding-top:16px;border-top:1px solid var(--line);color:var(--dim);font-size:13px}
+@media print{body{background:#fff}.page{box-shadow:none;padding:0;max-width:none}h2{break-after:avoid}table{break-inside:auto}tr{break-inside:avoid}pre{break-inside:avoid}}
+@media (max-width:720px){.page{padding:30px 18px}table{font-size:12.5px}th,td{padding:7px 8px}h1{font-size:27px}}
+</style>
+</head>
+<body>
+<div class="page">
+<h1>小桌 DeskPet · AI 工作台总管接入指南</h1>
+<p>适用版本：<b>DeskPet 2.1.32 及以上</b>（Windows 10/11 x64）<br>更新日期：2026-12-20</p>
+<p>小桌的「AI 工作台」不是再装一个聊天软件，而是让桌宠只面对<b>一个总管</b>；总管再通过本机 <b>Workbench Hub</b> 把任务派给 WorkBuddy、豆包、Qoder CN、商汤小浣熊等工作台。你只需要在桌宠里说一句话、点一下审批。</p>
+<p>这份指南分三部分：</p>
+<ol><li><b>最简接入流程</b>：选总管 → 复制一段指令 → 贴给总管 → 扫码登录 → 自动接上；
+</li><li><b>第二个管家详解</b>：WorkBuddy 总管、豆包（ACP）总管各自怎么装、怎么登录、怎么验证；
+</li><li><b>多个智能工作台怎么一起用</b>：只配一个总管，其余工作台交给 Hub 调度。
+</li></ol>
+<hr>
+<h2>一、先看结论：最省事的接入方法</h2>
+<h3>1. 五步接入（预计 3～5 分钟）</h3>
+<ol><li>打开小桌 2.1.32+，点主窗口顶栏右侧的<b>公文包图标</b>（设置齿轮左边），直接打开「AI 工作台设置」。
+</li><li>在「总管接入向导」里选一个总管：
+<ul><li><b>WorkBuddy</b>（腾讯 WorkBuddy CLI；偏工程、文档、代码）
+</li><li><b>豆包（ACP）</b>（豆包 CLI 扫码登录；偏通用办公、调研）
+</li></ul>
+</li><li>点<b>「复制接入指令」</b>。小桌会自动做三件事，不需要你手改任何 JSON：
+<ul><li>生成/更新本机 <code>workbench-hub.mcp.json</code>；
+</li><li>初始化 Hub 任务账本 <code>hub.sqlite3</code>；
+</li><li>生成一段带本次接入校验码的指令并放进剪贴板。
+</li></ul>
+</li><li>把这段指令<b>整段粘贴</b>给所选工作台的对话框。需要粘贴到<b>能在本机执行命令</b>的工作台，例如 WorkBuddy 桌面客户端的工作台会话、或带本地执行能力的豆包工作台/CLI 会话。它会自己：
+<ul><li>检查对应 CLI 是否安装；
+</li><li>缺了就执行安装命令（需要时提醒你给权限）；
+</li><li>发起扫码登录，把二维码或登录链接给你；
+</li><li>登录完成后做一次最小自检，并回调小桌。
+</li></ul>
+</li><li>你只需要<b>用手机扫码确认登录</b>。登录有效后：
+<ul><li>小桌每 3.5 秒自动检测一次登录状态，检测到就自动启用总管；
+</li><li>向导右上角变成绿色<b>「已接入」</b>，下面「启用 AI 工作台总管」开关自动打开；
+</li><li>若工作台成功执行了指令末尾的回调命令，也会立刻变成「已接入」。
+</li></ul>
+</li></ol>
+<blockquote><p>如果你的对话框只能聊天、不能在本机执行 PowerShell，它仍然会把要执行的命令告诉你，但需要你在本机终端里粘贴执行；这属于对话工具的能力边界，不是小桌没接上。</p></blockquote>
+<h3>2. 只配一个总管就够了</h3>
+<p>如果你电脑上有好几个智能工作台（WorkBuddy、豆包、Qoder CN、商汤小浣熊……）：</p>
+<ul><li><b>不要</b>把接入指令分别贴给每一个；
+</li><li>只选一个作为<b>总管</b>（首选 WorkBuddy，备选豆包 ACP；也可以随时在向导里切换）；
+</li><li>其余工作台保持「已安装 CLI + 已登录」即可，由总管通过 Hub 的 <code>list_workbenches</code> 发现、用 <code>dispatch_task</code> 派活；
+</li><li>平时在桌宠聊天里直接说人话，例如：
+<ul><li>「让小浣熊把桌面那份销售表做成图表，再让 WorkBuddy 做成 PPT」
+</li><li>「问问 Qoder CN 登录接口那个报错修好没有」
+</li></ul>
+</li><li>高风险动作（发邮件、付款、删除、发布、提交表单、下单等）不会由总管擅自执行：Hub 会强制进入审批，小桌界面弹出审批卡，必须你点「允许」或「拒绝」。
+</li></ul>
+<hr>
+<h2>二、架构：为什么桌宠只认一个总管</h2>
+<pre><code class="language-text">┌──────────────────────────────┐
+│ 小桌 UI（聊天 / 审批卡 / 极简登记） │
+└──────────────┬───────────────┘
+               │ 唯一对话入口
+               ▼
+┌──────────────────────────────┐
+│ 总管（WorkBuddy 或 豆包 ACP）     │
+│ 理解、拆解、委派、汇总            │
+└──────────────┬───────────────┘
+               │ MCP：workbench_hub
+               ▼
+┌──────────────────────────────┐
+│ Workbench Hub（本机确定性执行层）   │
+│ DeskPetHub.exe + hub.sqlite3  │
+│ 任务队列 / 会话恢复 / 审批 / 产物   │
+└──────┬────────┬────────┬──────┘
+       ▼        ▼        ▼
+  WorkBuddy   豆包    Qoder CN   商汤小浣熊（Web 桥接）</code></pre>
+<ul><li><b>桌宠</b>：负责和你聊天、显示进度/审批卡、极简任务登记（只记「哪一天做了什么任务 + 已完成/进行中/已搁置」）。问具体做到哪一步，它会告诉你去问总管。
+</li><li><b>总管</b>：负责听懂人话、决定自己干还是派活、把结果汇总成一句回答。总管会话有自己的上下文，能记住「刚才那个任务」。
+</li><li><b>Workbench Hub</b>：本机程序 <code>DeskPetHub.exe</code>，通过 MCP 协议提供给总管调用。它管任务状态、会话 ID、工作目录、产物扫描、高风险审批，不依赖某个大模型「自觉」。
+</li><li><b>下级工作台</b>：执行具体任务，结果和产物路径回到 Hub，再由总管汇总。
+</li></ul>
+<hr>
+<h2>三、开始前的准备</h2>
+<h3>1. 通用准备</h3>
+<ul><li>Windows 10 1903 及以上（64 位）；
+</li><li>小桌 2.1.32+ 安装在 D 盘或 F 盘（默认 D 盘不影响；数据仍在本机用户目录）；
+</li><li>有 Node.js/npm 可用：
+<ul><li>WorkBuddy 桌面端通常会自带 Node，不需要另装；
+</li><li>没有的话，安装 Node.js 20 LTS 即可。
+</li></ul>
+</li><li>能联网完成官方账号的扫码登录。
+</li></ul>
+<h3>2. 可选：先装好要用的下级工作台 CLI</h3>
+<table><tr><th>工作台</th><th>能否当总管</th><th>CLI / 入口</th><th>登录方式</th><th>备注</th></tr><tr><td><b>WorkBuddy</b></td><td>可以</td><td>npm 包 <code>@tencent-ai/codebuddy-code</code>，入口 <code>node_modules/@tencent-ai/codebuddy-code/bin/codebuddy</code></td><td>运行 CLI 后在交互界面输入 <code>/login</code> 扫码</td><td>也可以把 WorkBuddy 当豆包总管的下级；WorkBuddy 桌面端自带 Node，是最省事的总管首选</td></tr><tr><td><b>豆包（ACP）</b></td><td>可以</td><td>npm 包 <code>@bytedance/doubao-cli</code>，入口 <code>node_modules/@bytedance/doubao-cli/scripts/run.cjs</code>；Windows 下也可用已安装的 <code>doubao.exe</code></td><td><code>doubao login --qr=full</code>（或 <code>--qr=png</code>）；<code>doubao auth status --verify</code> 验证</td><td>作为总管时由小桌通过 ACP 协议拉起</td></tr><tr><td><b>Qoder CN</b></td><td>只做下级</td><td>npm 包 <code>@qodercn-ai/qoderclicn</code></td><td>按 Qoder CN 官方流程登录</td><td>偏代码、重构、测试；支持模型/推理强度透传</td></tr><tr><td><b>商汤小浣熊</b></td><td>只做下级</td><td>通过小浣熊 Web 桥接（Playwright + 专用 Edge profile）驱动网页版</td><td>在小浣熊网页登录，或访客模式可用</td><td>偏 Excel、数据分析、PPT；不是官方 API；附件支持 ≤5 个 / 总大小 ≤80MB</td></tr></table>
+<blockquote><p>不会装也没关系：接入指令会让总管检查并尽量自动安装「总管自己」的 CLI。下级工作台按需再装；告诉总管「先帮我检查 Qoder CN 和小浣熊能不能用」，它会逐个处理或告诉你还缺什么。</p></blockquote>
+<hr>
+<h2>四、路径与配置：小桌替你生成了什么</h2>
+<p>新机器上，点开向导或点「复制接入指令」后会自动生成（旧机器如果已有 <code>F:\AITools\hub-data</code> 等自定义目录，则沿用旧路径）：</p>
+<table><tr><th>内容</th><th>默认位置</th></tr><tr><td>Hub MCP 配置</td><td><code>%APPDATA%\DeskPet\assistant\hub-data\workbench-hub.mcp.json</code></td></tr><tr><td>Hub 任务账本</td><td><code>%APPDATA%\DeskPet\assistant\hub-data\hub.sqlite3</code></td></tr><tr><td>Hub 工作区</td><td><code>%APPDATA%\DeskPet\assistant\hub-workspaces\deskpet</code></td></tr><tr><td>便携 CLI 目录（自动安装时用）</td><td><code>%APPDATA%\DeskPet\assistant\cli</code></td></tr><tr><td>随包 Hub 可执行器</td><td>安装目录下 <code>_internal\DeskPetHub.exe</code></td></tr></table>
+<p><code>workbench-hub.mcp.json</code> 里会写入 <code>mcpServers.workbench_hub</code>，包含启动 <code>DeskPetHub.exe</code> 的命令和以下环境变量：</p>
+<ul><li><code>WORKBENCH_HUB_DB</code>：任务账本路径；
+</li><li><code>WORKBENCH_HUB_WORKSPACE</code>：工作区根目录；
+</li><li><code>WORKBENCH_HUB_CLI_ROOT</code>：各 CLI 的 <code>node_modules</code> 所在父目录；
+</li><li><code>WORKBENCH_HUB_NODE</code>：Node 可执行文件路径；
+</li><li><code>WORKBENCH_HUB_MODE=real</code>（真实执行；测试才用 <code>mock</code>）；
+</li><li>以及 Windows 运行必需的基础系统变量（<code>SystemRoot</code>、<code>PATH</code> 等）。
+</li></ul>
+<p><b>不会把你的模型 API Key、访问令牌写进 Hub 配置，也不会发到聊天里。</b> 扫码登录只发生在各工作台官方 CLI 的登录流程里，账号凭据由它们自己保存。</p>
+<hr>
+<h2>五、第二个管家详解 A：WorkBuddy 当总管</h2>
+<h3>1. 适用与优先级</h3>
+<ul><li>WorkBuddy 官方 CLI、MCP 配置、子代理、审批链最完整，<b>首选总管</b>；
+</li><li>家里/公司已经有 WorkBuddy 桌面端的话，通常 Node 和 CLI 都现成，接入最快。
+</li></ul>
+<h3>2. 接入步骤</h3>
+<ol><li>顶栏点「AI 工作台设置」→ 向导里点 <b>WorkBuddy</b> 卡片；
+</li><li>点「复制接入指令」：
+<ul><li>小桌会生成配置和一段 WorkBuddy 专用指令；
+</li><li>指令里带着当前小桌端口、Node 路径、<code>codebuddy</code> 入口路径和一次性校验码。
+</li></ul>
+</li><li>把指令粘贴到 WorkBuddy 的对话框（要求它直接在本机执行）；它会按顺序做：
+<ul><li>检查 CLI：<code>&lt;node&gt; &lt;codebuddy入口&gt; --version</code>；
+</li><li>若缺失：<code>npm install --prefix &quot;&lt;CLI目录&gt;&quot; @tencent-ai/codebuddy-code</code>；
+</li><li>若未登录：运行 <code>codebuddy</code>，在交互界面输入 <code>/login</code>，弹出二维码/登录链接；
+</li><li>你扫码登录，完成后退出交互界面；
+</li><li>最小自检：<code>codebuddy -p &quot;只回复 OK&quot; --output-format json --max-turns 1</code>；
+</li><li>调用 PowerShell 回调小桌（见下）。
+</li></ul>
+</li><li>看到向导右上角变成绿色<b>「已接入」</b>即可。若已扫码但还没变：
+<ul><li>点「刷新状态」；
+</li><li>或重新点「复制接入指令」再按新指令执行（小桌重启后端口会变，旧指令里的回调地址可能失效）。
+</li></ul>
+</li></ol>
+<h3>3. 登录有效的判定（重要）</h3>
+<ul><li>自检返回 <code>OK</code>：登录有效；
+</li><li>返回 <code>429 / 您的使用量已超出频率限制 / rate limit</code>：<b>登录仍然有效</b>，只是当前额度被限流。小桌会判定登录有效并允许启用总管，但此时真正派活会受限，等提示里的重置时间到了再用，或先切到豆包当总管；
+</li><li>返回「未登录 / login required」：需要重新走 <code>/login</code> 扫码。
+</li></ul>
+<h3>4. 常见问题</h3>
+<table><tr><th>现象</th><th>原因与处理</th></tr><tr><td>一直提示「待装 CLI」</td><td>Node/npm 不在 PATH；让 WorkBuddy 里执行指令中的 <code>npm install --prefix ...</code>，或自己装 Node 20 LTS 后点「刷新状态」</td></tr><tr><td>一直「等待扫码登录…」</td><td>没跑 <code>codebuddy</code> 里的 <code>/login</code>，或二维码过期；重新运行 <code>codebuddy</code> 输入 <code>/login</code></td></tr><tr><td>已扫码但一直「已登录，待启用」</td><td>没点过「复制接入指令」（没有 armed 状态）或回调没执行；点「刷新状态」即可触发后台探测</td></tr><tr><td>派活时 WorkBuddy 回复只是聊天、不调工具</td><td>确认向导显示「已接入」，重开一次小桌让 WorkBuddy 会话重新加载 <code>workbench-hub.mcp.json</code>；检查配置里 command 是否指向 <code>DeskPetHub.exe</code></td></tr><tr><td>提示 429</td><td>登录有效但被限额；等重置或临时切换豆包总管</td></tr></table>
+<hr>
+<h2>六、第二个管家详解 B：豆包（ACP）当总管</h2>
+<h3>1. 适用</h3>
+<ul><li>偏通用办公、资料调研、中文长文；
+</li><li>你更习惯豆包账号与扫码登录；
+</li><li>或者 WorkBuddy 暂时限流时作为热切换备选。
+</li></ul>
+<h3>2. 接入步骤</h3>
+<ol><li>顶栏点「AI 工作台设置」→ 向导里点 <b>豆包（ACP）</b> 卡片；
+</li><li>点「复制接入指令」：
+<ul><li>自动生成同一份 Hub 配置（<code>mcpServers.workbench_hub</code>）；
+</li><li>生成豆包专用指令。
+</li></ul>
+</li><li>把指令粘贴到<b>支持本机执行的豆包工作台对话</b>：
+<ul><li>检查豆包 CLI：<code>doubao --version</code>（默认查找 <code>%LOCALAPPDATA%\doubao_cli\app\current\doubao.exe</code>）；
+</li><li>若缺失：<code>npm install --prefix &quot;&lt;CLI目录&gt;&quot; @bytedance/doubao-cli</code>；
+</li><li>发起登录：<code>doubao login --qr=full</code>（或 <code>--qr=png</code> 生成二维码图片）；
+</li><li>你扫码确认；
+</li><li>登录校验：<code>doubao auth status --verify</code>，返回「登录成功，账号已通过验证」即通过；
+</li><li>执行 PowerShell 回调小桌。
+</li></ul>
+</li><li>向导变绿「已接入」后，小桌会以 ACP 协议拉起豆包 CLI 作为总管，并把 Hub MCP 配置注入它的会话。
+</li></ol>
+<h3>3. 说明与边界</h3>
+<ul><li>豆包 CLI 扫码登录由字节官方 CLI 完成，小桌不接触你的账号密码；
+</li><li>豆包 ACP 拉起 MCP Server 时只保留配置里的环境变量，小桌已自动补齐 Windows 必需的系统变量（不透传任何密钥），避免出现 WinError 10106；
+</li><li>如果豆包 CLI 尚未登录，向导会停在「等待扫码登录…」；重新运行 <code>doubao login --qr=full</code> 扫码即可；
+</li><li>若你的豆包对话是纯网页版且不能执行本机命令，需要按它给出的命令在 PowerShell 里手动执行，或改用 WorkBuddy 总管。
+</li></ul>
+<hr>
+<h2>七、多个智能工作台怎么配合</h2>
+<h3>1. 三种典型用法</h3>
+<ul><li><b>只要一个总管</b>：WorkBuddy 或豆包自己就能写文档、查资料、跑命令；不用再配下级。
+</li><li><b>总管 + 专业下级</b>：
+<ul><li>表格分析 → 派给商汤小浣熊；
+</li><li>代码仓库、重构、测试 → 派给 Qoder CN（或 WorkBuddy）；
+</li><li>最后汇总成文档/PPT → 总管自己做，或再派给对应工作台。
+</li></ul>
+</li><li><b>切换总管</b>：在 AI 工作台设置里点另一个总管卡片 → 复制接入指令 → 粘贴 → 扫码；登录检测通过后自动把 <code>assistant.lead</code> 切到新总管并启用，不需要手工改配置。
+</li></ul>
+<h3>2. 下级工作台要满足什么</h3>
+<ul><li>CLI 能运行（或小浣熊 Web 桥接可用）；
+</li><li>该工作台账号已登录、未过期；
+</li><li>在对应目录能找到它的 npm 包：
+<ul><li>WorkBuddy：<code>&lt;CLI目录&gt;\node_modules\@tencent-ai\codebuddy-code\bin\codebuddy</code>
+</li><li>Qoder CN：<code>&lt;CLI目录&gt;\node_modules\@qodercn-ai\qoderclicn\bundle\qodercn-npm-dispatcher.cjs</code>
+</li><li>豆包：<code>&lt;CLI目录&gt;\node_modules\@bytedance\doubao-cli\scripts\run.cjs</code>
+</li></ul>
+</li><li>小浣熊：需要本机有 Playwright 运行时（<code>WORKBENCH_HUB_XHX_PYTHON</code> 可指定）与专用 Edge profile；支持访客模式；附件最多 5 个、总大小不超过 80MB。
+</li></ul>
+<h3>3. 总管会怎么干活</h3>
+<ol><li>总管先调 <code>list_workbenches</code> 看谁在线、谁登录失效、支持什么能力；
+</li><li>自己擅长的直接做；需要别的就调 <code>dispatch_task</code>（可带附件路径、工作目录、风险等级）；
+</li><li>用 <code>wait_task / get_task</code> 等结果，用 <code>list_artifacts</code> 找产物；
+</li><li>上下文太长或被压缩时，用 <code>get_recent_tasks</code> 找回「刚才那个任务」，必要时 <code>resume_task</code> 在原会话里继续；
+</li><li>高风险任务被 Hub 拦住进入 <code>waiting_approval</code>，小桌弹出审批卡，由你决定「允许」或「拒绝」；
+</li><li>最后只回你一段结果摘要 + 产物位置/下载卡片。
+</li></ol>
+<h3>4. 桌宠记得什么、不记得什么</h3>
+<ul><li>桌宠的长期记忆里只登记：<b>日期 + 任务名 + 状态</b>（已完成 / 未完成 / 已搁置），不做任务细节总结；
+</li><li>你问「那个任务推进到哪了、文件在哪」，桌宠会说你得问总管，它只知道登记状态；
+</li><li>总管那边保留完整任务卡、日终总结、产物路径；让总管查 <code>task_id</code> 或任务卡即可拿到详情，再把关键结论转述给你；
+</li><li>这样桌宠的长期记忆很小，不会被长任务记录撑大；细节都在 Hub 任务账本和工作区里。
+</li></ul>
+<hr>
+<h2>八、状态、按钮与开关</h2>
+<p>向导右上角状态：</p>
+<table><tr><th>状态</th><th>含义</th><th>下一步</th></tr><tr><td>待接入</td><td>还没点复制/不处于等待登录</td><td>点「复制接入指令」</td></tr><tr><td>待装 CLI</td><td>对应工作台 CLI 或配置未找到</td><td>按提示安装，或把指令贴给本地工作台让它装</td></tr><tr><td>等待登录… / 等待扫码登录…</td><td>已复制指令，等扫码；小桌每 3.5 秒探测一次</td><td>完成扫码；或点「刷新状态」</td></tr><tr><td>检测登录中…</td><td>后台正在跑登录探测（WorkBuddy 首次可能要几秒）</td><td>稍等</td></tr><tr><td>尚未检测到登录</td><td>探测过但登录无效</td><td>重新登录后刷新</td></tr><tr><td>已登录，待启用</td><td>登录有效但总管开关没开</td><td>打开下面开关并点「完成」，或再点复制重新 arm</td></tr><tr><td>已接入</td><td>登录有效、配置齐全、总管已启用</td><td>正常使用；可点绿色框里的「直接关闭总管」</td></tr></table>
+<ul><li>向导上的按钮：<b>复制接入指令</b>、<b>刷新状态</b>、<b>直接关闭总管</b>（已启用时出现）；
+</li><li>顶部开关「启用 AI 工作台总管」：总开关。关掉并点「完成」后，桌宠聊天回到本地模型聊天，不再调用总管；
+</li><li>顶栏公文包按钮图标旁的状态提示会显示「AI 工作台设置（已开启/已关闭）」，打开的是独立的 AI 工作台设置；齿轮打开完整设置；
+</li><li>关闭后即使账号已登录也不会被自动打开：只有再次点「复制接入指令」才会重新进入等待接入状态。
+</li></ul>
+<hr>
+<h2>九、排障速查</h2>
+<table><tr><th>现象</th><th>优先检查</th></tr><tr><td>顶栏看不到公文包按钮</td><td>是否还是旧版本；2.1.31 只有旧共享设置入口，需要 2.1.32+</td></tr><tr><td>点「复制接入指令」没反应</td><td>浏览器/Electron 剪贴板权限；小桌会自动选中文本框作为兜底，按 <code>Ctrl+C</code> 复制</td></tr><tr><td>扫码成功后没自动启用</td><td>先点「刷新状态」；再确认之前确实点了「复制接入指令」；小桌重启后端口变了要重新复制指令</td></tr><tr><td>状态「已登录，待启用」</td><td>打开总开关并点「完成」，或重新复制指令让向导 arm</td></tr><tr><td>实际对话没有走总管</td><td>「启用 AI 工作台总管」开关是否打开；总管是否显示已接入；保存后重开一次会话</td></tr><tr><td>总管说找不到 <code>workbench_hub</code> 工具</td><td>Hub MCP 配置是否被改坏；重开向导会自动重建；确认 <code>_internal\DeskPetHub.exe</code> 存在</td></tr><tr><td>小浣熊不可用</td><td>是否配置了 Playwright 运行时/Edge profile；是否被风控/要求登录；先手动打开专用 profile 完成登录</td></tr><tr><td>WorkBuddy 限流 429</td><td>等提示中的重置时间；或切换豆包（ACP）当总管</td></tr><tr><td>高风险操作没执行，出现审批卡</td><td>正常安全流程：点「允许执行」或「拒绝」；LLM 不能代替你批准</td></tr><tr><td>想看日志</td><td><code>%APPDATA%\DeskPet\logs\app.log</code>；Hub 账本在 <code>hub-data\hub.sqlite3</code></td></tr></table>
+<hr>
+<h2>十、安全与隐私</h2>
+<ul><li><b>对话入口只有一个</b>：只有总管和小桌聊天；下级工作台只通过 Hub 接收任务，不直接读你的聊天。
+</li><li><b>审批权不在模型</b>：高风险动作由 Hub 规则强制拦截，审批只认小桌 UI 的点击。
+</li><li><b>不传密钥</b>：Hub 配置只包含路径与基础系统变量，不包含模型 Key、访问令牌；日志/审计对 <code>sk-</code>、Bearer、密码、手机号、身份证等会脱敏。
+</li><li><b>本机闭环</b>：回调地址是 <code>http://127.0.0.1:&lt;小桌端口&gt;</code>，只监听本机；无需把端口暴露到公网。
+</li><li><b>卸载/关闭</b>：关闭总管只是停用 AI 工作台入口；卸载小桌不会删 <code>%APPDATA%\DeskPet</code> 里的数据（仍按旧规则）。
+</li></ul>
+<hr>
+<h2>附：手动核对用的命令</h2>
+<blockquote><p>一般不需要手动执行，接入指令会自动带上实际路径。</p></blockquote>
+<pre><code class="language-powershell"># WorkBuddy CLI
+&amp; &quot;&lt;node.exe&gt;&quot; &quot;&lt;CLI目录&gt;\node_modules\@tencent-ai\codebuddy-code\bin\codebuddy&quot; --version
+
+# 豆包 CLI
+&amp; &quot;&lt;doubao.exe&gt;&quot; --version
+&amp; &quot;&lt;doubao.exe&gt;&quot; auth status --verify
+
+# Qoder CN / 小浣熊 CLI 包名
+npm install -g @qodercn-ai/qoderclicn
+# 小浣熊走 Web 桥接，不需要 npm 包；首次使用按提示安装 Playwright 运行时并登录</code></pre>
+<hr>
+<p>*小桌 DeskPet · AI 工作台总管接入指南 · 2026-12-20 · 与 2.1.32 安装包同步*</p>
+<footer>小桌 DeskPet 2.1.32 · AI 工作台总管接入指南 · 2026-12-20<br>配套文档：docs/AI工作台接入指南.md；说明书：docs/小桌使用说明书.html</footer>
+</div>
+</body>
+</html>

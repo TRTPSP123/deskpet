@@ -486,6 +486,13 @@ body {
   0% { box-shadow: 0 0 0 0 rgba(124, 58, 237, .42); background: rgba(124, 58, 237, .06); }
   100% { box-shadow: 0 0 0 12px rgba(124, 58, 237, 0); background: transparent; }
 }
+/* K318：顶栏 AI 工作台按钮打开独立设置视图，只展示总管/工作台分组，不再混在总设置里 */
+.settings-panel.assistant-only .settings-card > :not(.settings-head):not(#prefsRoot):not(.settings-actions) {
+  display: none !important;
+}
+.settings-panel.assistant-only .settings-actions > :not(#saveSettingsBtn) {
+  display: none !important;
+}
 .pref-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 7px 0; }
 .pref-row.disabled { opacity: .5; }
 .pref-left { display: flex; align-items: center; gap: 6px; min-width: 0; }
@@ -1235,4 +1242,53 @@ body { max-width: none; width: 100%; margin: 0; height: 100dvh; }
 @media (max-width: 640px) {
   .msg-file { max-width: 190px; }
   .asst-pending { left: 8px; right: 8px; }
+}
+
+/* K319：AI 工作台接入向导（独立 AI 工作台设置面板顶部） */
+.asst-wizard {
+  border: 1px solid #e5d9ff;
+  background: linear-gradient(180deg, #faf7ff 0%, #ffffff 100%);
+  border-radius: 14px;
+  padding: 12px 12px 11px;
+  margin-bottom: 12px;
+}
+.asst-wizard-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; }
+.asst-wizard-title { font-size: 14px; font-weight: 700; color: var(--text); }
+.asst-wizard-sub { font-size: 11.5px; color: var(--muted); margin-top: 3px; line-height: 1.45; }
+.asst-wizard-state {
+  flex: none; font-size: 11px; color: var(--muted); background: #f3f1f8;
+  border-radius: 999px; padding: 3px 8px; white-space: nowrap;
+}
+.asst-wizard-state.ok { color: #166534; background: #dcfce7; }
+.asst-wizard-state.wait { color: #92400e; background: #fef3c7; }
+.asst-wizard-leads { display: flex; gap: 8px; margin-top: 10px; }
+.asst-lead-chip {
+  flex: 1; border: 1px solid var(--border); background: #fff; border-radius: 10px;
+  padding: 8px 10px; text-align: left; cursor: pointer; display: flex; flex-direction: column; gap: 2px;
+  color: var(--text); font-family: inherit;
+}
+.asst-lead-chip b { font-size: 12.5px; }
+.asst-lead-chip span { font-size: 10.5px; color: var(--muted); }
+.asst-lead-chip.on { border-color: #a78bfa; background: #f5f3ff; box-shadow: 0 0 0 1px #a78bfa inset; }
+.asst-lead-chip:hover { border-color: #c4b5fd; }
+.asst-wizard-steps { margin-top: 9px; font-size: 11px; color: #6d5a8f; line-height: 1.5; }
+.asst-setup-prompt {
+  margin-top: 8px; width: 100%; height: 118px; resize: vertical;
+  border: 1px solid var(--border); border-radius: 10px; background: #fff;
+  padding: 9px 10px; font-size: 11.5px; line-height: 1.55; color: #3b3550;
+  font-family: "Cascadia Mono", Consolas, "Microsoft YaHei", monospace;
+  white-space: pre-wrap;
+}
+.asst-wizard-actions { display: flex; align-items: center; gap: 8px; margin-top: 8px; flex-wrap: wrap; }
+.asst-wizard-actions .primary-btn, .asst-wizard-actions .ghost-btn { width: auto; flex: none; padding: 7px 13px; font-size: 12px; }
+.asst-setup-hint { font-size: 10.5px; color: var(--muted); }
+.asst-setup-notice { margin-top: 7px; font-size: 11.5px; line-height: 1.5; color: #6d5a8f; min-height: 0; }
+.asst-setup-notice.ok { color: #166534; }
+.asst-setup-notice.warn { color: #92400e; }
+.asst-setup-missing { margin-top: 6px; font-size: 11px; line-height: 1.5; color: #92400e; background: #fff7ed; border-radius: 8px; padding: 7px 9px; }
+.asst-setup-enabled { margin-top: 8px; font-size: 11.5px; line-height: 1.55; color: #166534; background: #f0fdf4; border: 1px solid #bbf7d0; border-radius: 8px; padding: 7px 9px; }
+.asst-setup-enabled .link-btn { border: none; background: none; color: #166534; text-decoration: underline; font-size: 11.5px; cursor: pointer; padding: 0 2px; font-family: inherit; }
+@media (max-width: 430px) {
+  .asst-wizard-leads { flex-direction: column; }
+  .asst-setup-prompt { height: 132px; }
 }

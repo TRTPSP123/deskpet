@@ -7,9 +7,11 @@
 """
 from __future__ import annotations
 
+import glob
 import hashlib
 import json
 import os
+import shutil
 import subprocess
 import sys
 import tempfile
@@ -18,14 +20,48 @@ import time
 from pathlib import Path
 
 from .. import db, settings_store
-from ..config import RES_DIR
+from ..config import DATA_HOME, RES_DIR
 
+# K319：这些旧常量保留给老配置与既有测试；新安装默认落到 DATA_HOME/assistant 下，
+# 只有旧机器上确实存在旧路径时才沿用，避免其他用户装完还指向 Zz/F 盘。
 DEFAULT_NODE = r"C:\Users\Zz\.workbuddy\binaries\node\versions\22.23.4-6\node.exe"
 DEFAULT_CLI_ROOT = r"F:\AITools\cli"
-DEFAULT_DOUBAO = r"C:\Users\Zz\AppData\Local\doubao_cli\app\current\doubao.exe"
+DEFAULT_DOUBAO = str(Path(os.environ.get("LOCALAPPDATA") or Path.home() / "AppData/Local")
+                      / "doubao_cli" / "app" / "current" / "doubao.exe")
 DEFAULT_HUB_CONFIG = r"F:\AITools\hub-data\workbench-hub.mcp.json"
 DEFAULT_HUB_DB = r"F:\AITools\hub-data\hub.sqlite3"
 DEFAULT_WORKSPACE = r"F:\AITools\hub-workspaces\deskpet"
+
+
+def portable_assistant_dir() -> Path:
+    return DATA_HOME / "assistant"
+
+
+def portable_hub_config() -> Path:
+    return portable_assistant_dir() / "hub-data" / "workbench-hub.mcp.json"
+
+
+def portable_hub_db() -> Path:
+    return portable_assistant_dir() / "hub-data" / "hub.sqlite3"
+
+
+def portable_workspace() -> Path:
+    return portable_assistant_dir() / "hub-workspaces" / "deskpet"
+
+
+def portable_cli_root() -> Path:
+    return portable_assistant_dir() / "cli"
+
+
+def _choose_existing_or_portable(raw: str, legacy: str, portable: Path) -> Path:
+    if raw:
+        p = Path(raw)
+        # 旧默认值只在文件确实存在时沿用；否则自动切到当前用户的数据目录。
+        if str(raw) == legacy and not p.exists():
+            return portable
+        return p
+    legacy_p = Path(legacy)
+    return legacy_p if legacy_p.exists() else portable
 
 # K313 模型/推理强度：与 scripts/workbench_hub_mcp.py 的 EFFORT_LEVELS 保持一致
 EFFORT_LEVELS = {
@@ -160,22 +196,89 @@ def _is_hub_server(name: str, spec: dict) -> bool:
     return False
 
 
+def _first_existing(paths: list[Path]) -> Path | None:
+    for p in paths:
+        try:
+            if p and p.exists():
+                return p
+        except OSError:
+            continue
+    return None
+
+
+def _workbuddy_entry_candidates(root: Path) -> list[Path]:
+    rel = Path("node_modules/@tencent-ai/codebuddy-code/bin/codebuddy")
+    return [root / rel]
+
+
 def node_exe() -> Path:
-    return Path(os.environ.get("DESKPET_ASSISTANT_NODE")
-                or os.environ.get("WORKBENCH_HUB_NODE") or DEFAULT_NODE)
+    raw = os.environ.get("DESKPET_ASSISTANT_NODE") or os.environ.get("WORKBENCH_HUB_NODE")
+    if raw:
+        return Path(raw)
+    home = Path.home()
+    cands = [Path(DEFAULT_NODE)]
+    # WorkBuddy 桌面端会自动下载运行时；用户目录不同也能找到。
+    wb_root = home / ".workbuddy" / "binaries" / "node" / "versions"
+    try:
+        versions = sorted((p for p in wb_root.iterdir() if p.is_dir()),
+                          key=lambda p: p.stat().st_mtime, reverse=True)
+        cands += [p / "node.exe" for p in versions]
+    except OSError:
+        pass
+    for exe in ("node.exe", "node"):
+        p = shutil.which(exe)
+        if p:
+            cands.append(Path(p))
+    found = _first_existing(cands)
+    return found or Path(DEFAULT_NODE)
 
 
 def cli_root() -> Path:
-    return Path(os.environ.get("DESKPET_ASSISTANT_CLI_ROOT")
-                or os.environ.get("WORKBENCH_HUB_CLI_ROOT") or DEFAULT_CLI_ROOT)
+    raw = os.environ.get("DESKPET_ASSISTANT_CLI_ROOT") or os.environ.get("WORKBENCH_HUB_CLI_ROOT")
+    if raw:
+        return Path(raw)
+    cands = [Path(DEFAULT_CLI_ROOT), portable_cli_root()]
+    # npm 全局安装的常见位置
+    appdata = os.environ.get("APPDATA")
+    if appdata:
+        cands.append(Path(appdata) / "npm")
+    found = _first_existing([root for root in cands
+                             if any(p.exists() for p in _workbuddy_entry_candidates(root))])
+    if found:
+        return found
+    return Path(DEFAULT_CLI_ROOT) if Path(DEFAULT_CLI_ROOT).exists() else portable_cli_root()
 
 
 def workbuddy_entry() -> Path:
-    return cli_root() / "node_modules/@tencent-ai/codebuddy-code/bin/codebuddy"
+    root = cli_root()
+    found = _first_existing(_workbuddy_entry_candidates(root))
+    if found:
+        return found
+    # 兜底：即使 cli_root 被设为新目录，用户也可能已经全局装好 WorkBuddy CLI。
+    cands: list[Path] = []
+    appdata = os.environ.get("APPDATA")
+    if appdata:
+        cands += _workbuddy_entry_candidates(Path(appdata) / "npm")
+    cands += _workbuddy_entry_candidates(Path(DEFAULT_CLI_ROOT))
+    cands += _workbuddy_entry_candidates(portable_cli_root())
+    found = _first_existing(cands)
+    return found if found else root / "node_modules/@tencent-ai/codebuddy-code/bin/codebuddy"
 
 
 def doubao_exe() -> Path:
-    return Path(os.environ.get("DESKPET_ASSISTANT_DOUBAO_EXE") or DEFAULT_DOUBAO)
+    raw = os.environ.get("DESKPET_ASSISTANT_DOUBAO_EXE")
+    if raw:
+        return Path(raw)
+    cands = [Path(DEFAULT_DOUBAO)]
+    legacy = Path(r"C:\Users\Zz\AppData\Local\doubao_cli\app\current\doubao.exe")
+    if legacy != Path(DEFAULT_DOUBAO):
+        cands.append(legacy)
+    for name in ("doubao.exe", "doubao"):
+        p = shutil.which(name)
+        if p:
+            cands.append(Path(p))
+    found = _first_existing(cands)
+    return found or Path(DEFAULT_DOUBAO)
 
 
 def _acp_env_defaults() -> dict[str, str]:
@@ -240,8 +343,9 @@ def acp_mcp_servers() -> tuple[list[dict], list[str]]:
 
 
 def hub_config_path() -> Path:
-    return Path(os.environ.get("DESKPET_ASSISTANT_HUB_CONFIG")
-                or _cfg().get("assistant.hub_config") or DEFAULT_HUB_CONFIG)
+    raw = (os.environ.get("DESKPET_ASSISTANT_HUB_CONFIG")
+           or str(_cfg().get("assistant.hub_config") or "").strip())
+    return _choose_existing_or_portable(raw, DEFAULT_HUB_CONFIG, portable_hub_config())
 
 
 def runtime_mcp_config_path() -> Path:
@@ -295,8 +399,9 @@ def runtime_mcp_config_path() -> Path:
 
 
 def hub_db_path() -> Path:
-    return Path(os.environ.get("DESKPET_ASSISTANT_HUB_DB")
-                or _cfg().get("assistant.hub_db") or DEFAULT_HUB_DB)
+    raw = (os.environ.get("DESKPET_ASSISTANT_HUB_DB")
+           or str(_cfg().get("assistant.hub_db") or "").strip())
+    return _choose_existing_or_portable(raw, DEFAULT_HUB_DB, portable_hub_db())
 
 
 def hub_script_path() -> Path:
@@ -310,8 +415,14 @@ def hub_script_path() -> Path:
 
 
 def workspace_path() -> Path:
-    raw = os.environ.get("DESKPET_ASSISTANT_WORKSPACE") or str(_cfg().get("assistant.workspace") or "").strip()
-    return Path(raw or DEFAULT_WORKSPACE)
+    raw = (os.environ.get("DESKPET_ASSISTANT_WORKSPACE")
+           or str(_cfg().get("assistant.workspace") or "").strip())
+    return _choose_existing_or_portable(raw, DEFAULT_WORKSPACE, portable_workspace())
+
+
+def hub_workspace_root() -> Path:
+    """Hub 给各下级平台建子目录的根（默认是「总管工作目录」的上一级）。"""
+    return workspace_path().parent
 
 
 def timeout_s() -> int:
@@ -430,14 +541,14 @@ def build_cli_env() -> dict:
     return env
 
 
-def check_available() -> dict:
-    lead = lead_name()
+def check_available(which: str | None = None) -> dict:
+    which = (which or lead_name()).strip().lower()
     cfg = hub_config_path()
     missing: list[str] = []
-    base = {"lead": lead, "hub_config": str(cfg), "hub_db": str(hub_db_path()),
+    base = {"lead": which, "hub_config": str(cfg), "hub_db": str(hub_db_path()),
             "hub_script": str(hub_script_path()), "workspace": str(workspace_path()),
             "missing": missing}
-    if lead == "doubao":
+    if which == "doubao":
         exe = doubao_exe()
         if not exe.exists():
             missing.append(f"豆包 CLI 运行时不存在: {exe}")
@@ -460,6 +571,14 @@ def check_available() -> dict:
         missing.append(f"WorkBuddy 入口不存在: {entry}")
     if not cfg.exists():
         missing.append(f"Hub MCP 配置不存在: {cfg}")
+    else:
+        try:
+            data = json.loads(cfg.read_text(encoding="utf-8-sig"))
+            servers = data.get("mcpServers") if isinstance(data, dict) else None
+            if not isinstance(servers, dict) or not any(_is_hub_server(str(n), s) for n, s in servers.items()):
+                missing.append(f"Hub MCP 配置里没有 workbench_hub: {cfg}")
+        except Exception as exc:  # noqa: BLE001
+            missing.append(f"Hub MCP 配置无法解析: {type(exc).__name__}: {exc}")
     base.update({"node": str(node), "entry": str(entry), "ok": not missing})
     return base
 

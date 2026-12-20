@@ -1,10 +1,10 @@
-"""K316 验收：主窗口顶栏「AI 工作台」按钮一键打开设置并直达 AI 工作台助理分组。
+"""K316/K318 验收：主窗口顶栏「AI 工作台」按钮打开独立的总管/工作台设置视图。
 
 隔离环境：临时 APPDATA、临时桌宠 DB、真实本地 uvicorn + Playwright(msedge headless)。
 覆盖：
 Q1 桌面主窗顶栏出现 AI 工作台按钮（带标题/图标，位于设置按钮旁）；
-Q2 点击后打开设置面板，自动滚动到 AI 工作台助理分组并高亮，分组处于展开状态；
-Q3 设置搜索过滤中 / 分组被折叠时，点按钮会清空搜索并展开分组；
+Q2 点击后打开独立 AI 工作台设置面板（只显示 AI 工作台分组，不混入总设置/资料/运行状态/危险区），默认展开；
+Q3 普通设置齿轮仍打开完整设置；再次点 AI 工作台按钮回到独立视图并自动展开分组；
 Q4 手机 390px 顶栏不横向溢出、桌宠名字仍可见，按钮可点；
 Q5 无 JS 报错；并保存桌面打开后的截图。
 """
@@ -28,6 +28,10 @@ ROOT = Path(__file__).resolve().parents[1]
 TMP = Path(tempfile.mkdtemp(prefix="dp-quick-settings-pw-"))
 os.environ["APPDATA"] = str(TMP / "appdata")
 os.environ["DESKPET_DEV"] = "1"
+# K319：隔离 Hub 配置/账本/工作区，避免打开 AI 设置面板时写到真实 F 盘生产配置
+os.environ["DESKPET_ASSISTANT_HUB_CONFIG"] = str(TMP / "assistant" / "hub-data" / "workbench-hub.mcp.json")
+os.environ["DESKPET_ASSISTANT_HUB_DB"] = str(TMP / "assistant" / "hub-data" / "hub.sqlite3")
+os.environ["DESKPET_ASSISTANT_WORKSPACE"] = str(TMP / "assistant" / "hub-workspaces" / "deskpet")
 _WEB_LINK = TMP / "appdata" / "web"
 _WEB_LINK.parent.mkdir(parents=True, exist_ok=True)
 subprocess.run(["cmd", "/c", "mklink", "/J", str(_WEB_LINK), str(ROOT / "web")],
@@ -139,25 +143,43 @@ def main() -> int:
                 const st = g.querySelector('.pref-group-title');
                 const rows = g.querySelectorAll('.pref-row');
                 const switchRow = g.querySelector('input[type="checkbox"]');
+                const title = panel.querySelector('.settings-title');
+                const searchWrap = document.getElementById('prefSearchWrap');
+                const tokenInput = document.getElementById('tokenInput');
+                const saveBtn = document.getElementById('saveSettingsBtn');
+                const newSessionBtn = document.getElementById('newSessionBtn');
+                const wizard = document.getElementById('asstSetupWizard');
+                const setupPrompt = document.getElementById('asstSetupPrompt');
                 return {
                     panelVisible: !panel.classList.contains('hidden'),
+                    assistantOnly: panel.classList.contains('assistant-only'),
+                    titleText: title ? title.textContent.trim() : '',
+                    searchHidden: !searchWrap || searchWrap.offsetParent === null,
+                    tokenHidden: !tokenInput || tokenInput.offsetParent === null,
+                    newSessionHidden: !newSessionBtn || newSessionBtn.offsetParent === null,
+                    saveLabel: saveBtn ? saveBtn.textContent.trim() : '',
                     panelRect: {top: Math.round(pr.top), bottom: Math.round(pr.bottom)},
                     groupRect: {top: Math.round(gr.top), bottom: Math.round(gr.bottom), height: Math.round(gr.height)},
                     groupInView: gr.top >= pr.top - 2 && gr.top <= pr.bottom - 40 && gr.bottom > pr.top + 40,
-                    flash: g.classList.contains('pref-focus-flash'),
                     folded: g.classList.contains('folded'),
+                    groupCount: panel.querySelectorAll('#prefsRoot > .pref-group').length,
                     title: st ? st.textContent.trim() : '',
                     rows: rows.length,
                     hasEnableSwitch: !!switchRow,
-                    panelScrollTop: panel.scrollTop,
-                    cardScrollTop: card ? Math.round(card.scrollTop) : -1,
+                    wizardVisible: !!(wizard && wizard.offsetParent !== null),
+                    setupPromptLen: setupPrompt ? setupPrompt.value.length : 0,
                 };
             }""")
             info["q2"] = q2
-            ck("Q2_click_opens_settings_at_ai_group",
-               bool(q2 and q2["panelVisible"] and q2["groupInView"] and q2["flash"]
-                    and not q2["folded"] and "AI 工作台" in q2["title"] and q2["rows"] >= 10
-                    and q2["hasEnableSwitch"] and q2["cardScrollTop"] > 0),
+            ck("Q2_click_opens_dedicated_ai_settings",
+               bool(q2 and q2["panelVisible"] and q2["assistantOnly"]
+                    and q2["titleText"] == "AI 工作台设置"
+                    and q2["searchHidden"] and q2["tokenHidden"] and q2["newSessionHidden"]
+                    and q2["saveLabel"] == "完成"
+                    and q2["groupInView"] and not q2["folded"]
+                    and q2["groupCount"] == 1 and "AI 工作台" in q2["title"]
+                    and q2["rows"] >= 10 and q2["hasEnableSwitch"]
+                    and q2["wizardVisible"] and q2["setupPromptLen"] > 120),
                q2)
 
             try:
@@ -166,43 +188,61 @@ def main() -> int:
             except Exception as exc:  # noqa: BLE001
                 info["screenshot_error"] = f"{type(exc).__name__}: {exc}"
 
-            # ---------- 搜索过滤 + 折叠状态 ----------
+            # ---------- 普通设置仍完整；AI 专属入口折叠后重开自动展开 ----------
+            pg.click("#settingsClose")
+            pg.wait_for_timeout(200)
+            pg.click("#settingsBtn")
+            pg.wait_for_selector("#settingsPanel:not(.hidden)", timeout=5000)
+            pg.wait_for_selector("#prefGroupAssistant", timeout=8000)
+            pg.wait_for_timeout(600)
+            full = pg.evaluate("""() => {
+                const panel = document.getElementById('settingsPanel');
+                const title = panel.querySelector('.settings-title');
+                const searchWrap = document.getElementById('prefSearchWrap');
+                const tokenInput = document.getElementById('tokenInput');
+                const saveBtn = document.getElementById('saveSettingsBtn');
+                return {
+                    assistantOnly: panel.classList.contains('assistant-only'),
+                    titleText: title ? title.textContent.trim() : '',
+                    searchVisible: !!(searchWrap && searchWrap.offsetParent !== null),
+                    tokenVisible: !!(tokenInput && tokenInput.offsetParent !== null),
+                    saveLabel: saveBtn ? saveBtn.textContent.trim() : '',
+                    groupCount: panel.querySelectorAll('#prefsRoot > .pref-group').length,
+                };
+            }""")
+            info["full_settings"] = full
+            ck("Q3a_gear_opens_full_settings",
+               (not full["assistantOnly"] and full["titleText"] == "设置"
+                and full["searchVisible"] and full["tokenVisible"]
+                and full["saveLabel"] == "保存" and full["groupCount"] > 1), full)
+
             pg.evaluate("""() => {
-                const s = document.getElementById('prefSearch');
-                s.value = '声音'; s.dispatchEvent(new Event('input', {bubbles: true}));
                 const g = document.getElementById('prefGroupAssistant');
                 const t = g && g.querySelector('.pref-group-title');
                 if (g && !g.classList.contains('folded') && t) t.click();
             }""")
-            pg.wait_for_timeout(1500)
+            pg.wait_for_timeout(200)
             before = pg.evaluate("""() => ({
-                search: document.getElementById('prefSearch').value,
-                folded: document.getElementById('prefGroupAssistant').classList.contains('folded'),
-                hidden: document.getElementById('prefGroupAssistant').classList.contains('search-hidden')
+                folded: document.getElementById('prefGroupAssistant').classList.contains('folded')
             })""")
             pg.click("#settingsClose")
-            pg.wait_for_timeout(300)
+            pg.wait_for_timeout(200)
             pg.click("#asstCfgBtn")
-            pg.wait_for_timeout(1500)
+            pg.wait_for_selector("#prefGroupAssistant", timeout=8000)
+            pg.wait_for_timeout(600)
             after = pg.evaluate("""() => {
                 const g = document.getElementById('prefGroupAssistant');
-                const s = document.getElementById('prefSearch');
                 const panel = document.getElementById('settingsPanel');
-                const card = panel.querySelector('.settings-card');
-                const pr = (card || panel).getBoundingClientRect();
-                const gr = g.getBoundingClientRect();
-                return {search: s.value, folded: g.classList.contains('folded'),
-                        hidden: g.classList.contains('search-hidden'),
-                        inView: gr.top >= pr.top - 2 && gr.top <= pr.bottom - 40,
-                        flash: g.classList.contains('pref-focus-flash'),
-                        cardScrollTop: card ? Math.round(card.scrollTop) : -1,
-                        groupTop: Math.round(gr.top), cardTop: Math.round(pr.top)};
+                return {folded: g.classList.contains('folded'),
+                        assistantOnly: panel.classList.contains('assistant-only'),
+                        groupCount: panel.querySelectorAll('#prefsRoot > .pref-group').length,
+                        titleText: (panel.querySelector('.settings-title') || {}).textContent || ''};
             }""")
             info["q3"] = {"before": before, "after": after}
-            ck("Q3_click_clears_search_expands_and_scrolls",
-               before["search"] == "声音" and before["folded"]
-               and after["search"] == "" and not after["folded"] and not after["hidden"]
-               and after["inView"] and after["flash"], info["q3"])
+            ck("Q3b_ai_button_reopens_dedicated_view_expanded",
+               before["folded"] and after["assistantOnly"] and not after["folded"]
+               and after["groupCount"] == 1 and after["titleText"].strip() == "AI 工作台设置",
+               info["q3"])
             ck("Q5_desktop_no_page_js_errors", not errs, errs[:4])
             ctx.close()
 

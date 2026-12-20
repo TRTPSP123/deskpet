@@ -14,7 +14,7 @@ from fastapi import APIRouter, File, HTTPException, Request, UploadFile
 from fastapi.responses import FileResponse, StreamingResponse
 from pydantic import BaseModel
 
-from ..assistant import hub_bridge, lead
+from ..assistant import hub_bridge, lead, setup_wizard
 from ..core.safe import log_exc as _log_exc
 
 router = APIRouter()
@@ -24,8 +24,12 @@ UPLOAD_MAX_FILES = 8                  # 单条消息最多 8 个附件（前端�
 
 
 def upload_root() -> Path:
-    raw = os.environ.get("DESKPET_ASSISTANT_UPLOAD_DIR") or r"F:\AITools\hub-data\uploads"
-    return Path(raw)
+    raw = os.environ.get("DESKPET_ASSISTANT_UPLOAD_DIR")
+    if raw:
+        return Path(raw)
+    # 跟 Hub 账本放同一层：旧机器仍在 F:\AITools\hub-data\uploads，
+    # 新机器自动落到用户数据目录下的 assistant\hub-data\uploads。
+    return lead.hub_db_path().parent / "uploads"
 
 
 def _safe_upload_name(name: str) -> str:
@@ -87,6 +91,56 @@ def _artifact_payload(art: dict) -> dict:
 class ApprovalIn(BaseModel):
     decision: str
     note: str = ""
+
+
+class SetupPrepareIn(BaseModel):
+    lead: str = ""
+    arm: bool = False
+
+
+class SetupCompleteIn(BaseModel):
+    lead: str = ""
+    nonce: str = ""
+    note: str = ""
+
+
+@router.get("/api/assistant/setup")
+def assistant_setup_status(lead: str = "", probe: bool = False) -> dict:
+    """K319：AI 工作台接入向导状态（不传 lead 时用当前设置里的总管）。"""
+    try:
+        return setup_wizard.status(lead or None, probe=probe)
+    except ValueError as exc:
+        raise HTTPException(status_code=400, detail={"code": "bad_lead", "message": str(exc)}) from exc
+    except Exception as exc:  # noqa: BLE001
+        _log_exc("assistant.api.setup_status", exc)
+        raise HTTPException(status_code=500, detail={"code": "setup_status_failed",
+                                                     "message": f"{type(exc).__name__}: {exc}"}) from exc
+
+
+@router.post("/api/assistant/setup/prepare")
+def assistant_setup_prepare(req: SetupPrepareIn) -> dict:
+    """自动生成 Hub MCP 配置/账本，返回可直接复制给总管工作台的接入指令。"""
+    try:
+        return setup_wizard.prepare(req.lead or lead.lead_name(), arm=bool(req.arm))
+    except ValueError as exc:
+        raise HTTPException(status_code=400, detail={"code": "bad_lead", "message": str(exc)}) from exc
+    except Exception as exc:  # noqa: BLE001
+        _log_exc("assistant.api.setup_prepare", exc)
+        raise HTTPException(status_code=500, detail={"code": "setup_prepare_failed",
+                                                     "message": f"{type(exc).__name__}: {exc}"}) from exc
+
+
+@router.post("/api/assistant/setup/complete")
+def assistant_setup_complete(req: SetupCompleteIn) -> dict:
+    """接入指令里的工作台在完成扫码/登录后回调本接口；验证通过即自动启用总管。"""
+    try:
+        return setup_wizard.complete(req.lead, req.nonce, req.note or "")
+    except ValueError as exc:
+        raise HTTPException(status_code=400, detail={"code": "bad_lead", "message": str(exc)}) from exc
+    except Exception as exc:  # noqa: BLE001
+        _log_exc("assistant.api.setup_complete", exc)
+        raise HTTPException(status_code=500, detail={"code": "setup_complete_failed",
+                                                     "message": f"{type(exc).__name__}: {exc}"}) from exc
 
 
 @router.get("/api/assistant/status")
