@@ -67,6 +67,12 @@ def generate_reply(session_id: str, content: str, extra_hint: str = "",
 
     # 1.5 AI 工作台总管模式（K305）：开启且非危机、本人消息 → 交给 LeadAdapter，
     #     没开启返回 None，完全走原桌宠链路。
+    # K315：先同步一次极简任务登记（只读 Hub 任务卡），再在总管返回后同步一次最新状态。
+    try:
+        from ..assistant import task_memory as _task_memory
+        _task_memory.sync_task_ledger()
+    except Exception as _exc:  # noqa: BLE001
+        _log_exc("reply.task_ledger_pre", _exc)
     if crisis is None and origin == "self":
         try:
             from ..assistant import lead as _assistant_lead
@@ -75,6 +81,11 @@ def generate_reply(session_id: str, content: str, extra_hint: str = "",
             else:
                 _lead_result = _assistant_lead.generate_reply(session_id, content)
             if _lead_result is not None:
+                try:
+                    from ..assistant import task_memory as _task_memory
+                    _task_memory.sync_task_ledger()
+                except Exception as _exc:  # noqa: BLE001
+                    _log_exc("reply.task_ledger_post", _exc)
                 return _lead_result
         except Exception as _exc:  # noqa: BLE001
             _log_exc("reply.assistant_lead", _exc)

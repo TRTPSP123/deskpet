@@ -1,0 +1,150 @@
+{
+  "tag": "20261220_k315_p7unit",
+  "at": "2026-12-20T09:05:02",
+  "real": false,
+  "total": 28,
+  "passed": 28,
+  "failed": 0,
+  "results": [
+    {
+      "name": "A1_tool_schema_has_model_effort",
+      "ok": true,
+      "detail": "{\"dispatch\": [\"cwd\", \"files\", \"model\", \"platform\", \"prompt\", \"reasoning_effort\", \"risk\", \"session\"], \"resume\": [\"files\", \"model\", \"prompt\", \"reasoning_effort\", \"task_id\"], \"tools\": [\"ask_task_clarification\", \"cancel_task\", \"clear_task_clarification\", \"dispatch_task\", \"get_recent_tasks\", \"get_task\", \"get_task_card\", \"list_artifacts\", \"list_models\", \"list_sessions\", \"list_task_board\", \"list_workbenches\", \"resume_task\", \"search_tasks\", \"wait_task\"]}"
+    },
+    {
+      "name": "A2_model_list_parsers",
+      "ok": true,
+      "detail": "{\"wb\": 3, \"qoder\": 3, \"doubao\": 2}"
+    },
+    {
+      "name": "A3_catalog_shape_and_xhx_unsupported",
+      "ok": true,
+      "detail": "{\"workbuddy\": {\"models\": 3, \"source\": \"cli\", \"supports\": true}, \"qoder_cn\": {\"models\": 3, \"source\": \"cli\", \"supports\": true}, \"doubao\": {\"models\": 2, \"source\": \"cli\", \"supports\": true}, \"xiaohuanxiong\": {\"models\": 0, \"source\": \"web-default\", \"supports\": false}}"
+    },
+    {
+      "name": "B1_workbuddy_cmd_passthrough",
+      "ok": true,
+      "detail": "[\"--model\", \"deepseek-v4-pro\", \"--effort\", \"high\", \"--resume\", \"sess-wb\", \"-p\", \"写报告\", \"--output-format\", \"json\"]"
+    },
+    {
+      "name": "B2_qoder_cmd_passthrough",
+      "ok": true,
+      "detail": "[\"--permission-mode\", \"accept_edits\", \"--model\", \"DeepSeek-V4-Pro\", \"--reasoning-effort\", \"xhigh\", \"-r\", \"sess-qd\", \"-p\", \"改代码\", \"-o\", \"json\"]"
+    },
+    {
+      "name": "B3_doubao_cmd_passthrough",
+      "ok": true,
+      "detail": "[\"--permission-mode\", \"ask_risky\", \"--model\", \"seed-2-2-preview\", \"--effort\", \"low\", \"--resume\", \"sess-db\", \"-p\", \"做表\", \"--output-format\", \"json\"]"
+    },
+    {
+      "name": "C1_effort_validation",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "C2_model_validation_and_xhx_reject",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "D1_env_default_applied_when_omitted",
+      "ok": true,
+      "detail": "{\"res\": {\"task_id\": \"task_71b3d37cb928\", \"status\": \"done\", \"platform\": \"workbuddy\", \"session_id\": \"sess_b7c99643de\", \"requires_approval\": false, \"executor\": \"mock\", \"mock\": true, \"model\": \"deepseek-v4-pro\", \"reasoning_effort\": \"high\", \"thread_id\": \"task_71b3d37cb928\", \"files\": 0}, \"row\": {\"model\": \"deepseek-v4-pro\", \"reasoning_effort\": \"high\", \"result\": \"{\\\"mock\\\": true, \\\"platform\\\": \\\"workbuddy\\\", \\\"session_id\\\": \\\"sess_b7c99643de\\\", \\\"model\\\": \\\"deepseek-v4-pro\\\", \\\"reasoning_effort\\\": \\\"high\\\", \\\"reply\\\": \\\"[MOCK:workbuddy] 已收到任务（mock 模式）：默认模型任务\\\"}\"}}"
+    },
+    {
+      "name": "D2_task_override_beats_default",
+      "ok": true,
+      "detail": "{\"task_id\": \"task_1b993ae0ac64\", \"status\": \"done\", \"platform\": \"qoder_cn\", \"session_id\": \"sess_882ac7e124\", \"requires_approval\": false, \"executor\": \"mock\", \"mock\": true, \"model\": \"DeepSeek-V4-Pro\", \"reasoning_effort\": \"xhigh\", \"thread_id\": \"task_1b993ae0ac64\", \"files\": 0}"
+    },
+    {
+      "name": "D3_explicit_empty_clears_default",
+      "ok": true,
+      "detail": "{\"task_id\": \"task_be374a381bd5\", \"status\": \"done\", \"platform\": \"qoder_cn\", \"session_id\": \"sess_6fc9dd80e6\", \"requires_approval\": false, \"executor\": \"mock\", \"mock\": true, \"model\": \"\", \"reasoning_effort\": \"\", \"thread_id\": \"task_be374a381bd5\", \"files\": 0}"
+    },
+    {
+      "name": "D4_resume_inherit_override_clear",
+      "ok": true,
+      "detail": "{\"inherit\": [\"DeepSeek-V4-Pro\", \"xhigh\"], \"override\": [\"Kimi-K3.1-Pro\", \"low\"], \"clear\": [\"\", \"\"]}"
+    },
+    {
+      "name": "D5_approval_task_keeps_model_and_recent_tasks_show_it",
+      "ok": true,
+      "detail": "{\"res\": {\"task_id\": \"task_0cde959e9ba9\", \"status\": \"waiting_approval\", \"platform\": \"qoder_cn\", \"session_id\": \"sess_aa78fcb754\", \"requires_approval\": true, \"executor\": \"mock\", \"mock\": true, \"model\": \"GLM-5.4\", \"reasoning_effort\": \"max\", \"thread_id\": \"task_0cde959e9ba9\", \"files\": 0}, \"recent_ok\": true}"
+    },
+    {
+      "name": "D6_dispatch_rejects_bad_effort",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "E1_hub_bridge_old_schema_without_new_columns",
+      "ok": true,
+      "detail": "[{\"task_id\": \"old_task\", \"platform\": \"qoder_cn\", \"prompt\": \"old prompt\", \"cwd\": \"\", \"created_at\": 1, \"model\": \"\", \"reasoning_effort\": \"\"}]"
+    },
+    {
+      "name": "E2_hub_init_migrates_old_tasks_table",
+      "ok": true,
+      "detail": "{\"cols\": [\"model\", \"reasoning_effort\"], \"task\": \"\"}"
+    },
+    {
+      "name": "F1_lead_model_effort_reads_per_lead_settings",
+      "ok": true,
+      "detail": "{\"wb\": [\"deepseek-v4-pro\", \"high\"], \"db\": [\"seed-2-2-preview\", \"low\"]}"
+    },
+    {
+      "name": "F2_platform_defaults_read",
+      "ok": true,
+      "detail": "{\"workbuddy\": {\"model\": \"glm-5.4\", \"effort\": \"medium\"}, \"qoder_cn\": {\"model\": \"DeepSeek-V4-Pro\", \"effort\": \"xhigh\"}, \"doubao\": {\"model\": \"9\", \"effort\": \"low\"}, \"xiaohuanxiong\": {\"model\": \"\", \"effort\": \"\"}}"
+    },
+    {
+      "name": "F3_acp_mcp_servers_inject_sub_defaults_override_stale",
+      "ok": true,
+      "detail": "{\"WORKBENCH_HUB_DEFAULT_MODEL_WORKBUDDY\": \"glm-5.4\", \"WORKBENCH_HUB_DEFAULT_EFFORT_WORKBUDDY\": \"medium\", \"WORKBENCH_HUB_DEFAULT_MODEL_QODER_CN\": \"DeepSeek-V4-Pro\", \"WORKBENCH_HUB_DEFAULT_EFFORT_QODER_CN\": \"xhigh\", \"WORKBENCH_HUB_DEFAULT_MODEL_DOUBAO\": \"9\", \"WORKBENCH_HUB_DEFAULT_EFFORT_DOUBAO\": \"low\"}"
+    },
+    {
+      "name": "F4_workbuddy_runtime_mcp_config_has_defaults",
+      "ok": true,
+      "detail": "{\"path\": \"D:\\\\Personal\\\\Temp\\\\deskpet-assistant\\\\workbench-hub-mcp-54d278249fa1.json\", \"defaults\": {\"WORKBENCH_HUB_DEFAULT_MODEL_WORKBUDDY\": \"glm-5.4\", \"WORKBENCH_HUB_DEFAULT_EFFORT_WORKBUDDY\": \"medium\", \"WORKBENCH_HUB_DEFAULT_MODEL_QODER_CN\": \"DeepSeek-V4-Pro\", \"WORKBENCH_HUB_DEFAULT_EFFORT_QODER_CN\": \"xhigh\", \"WORKBENCH_HUB_DEFAULT_MODEL_DOUBAO\": \"9\", \"WORKBENCH_HUB_DEFAULT_EFFORT_DOUBAO\": \"low\"}}"
+    },
+    {
+      "name": "F5_workbuddy_lead_command_has_model_effort_and_runtime_cfg",
+      "ok": true,
+      "detail": "[\"C:\\\\Users\\\\Zz\\\\.workbuddy\\\\binaries\\\\node\\\\versions\\\\22.23.4-6\\\\node.exe\", \"F:\\\\AITools\\\\cli\\\\node_modules\\\\@tencent-ai\\\\codebuddy-code\\\\bin\\\\codebuddy\", \"--mcp-config\", \"D:\\\\Personal\\\\Temp\\\\deskpet-assistant\\\\workbench-hub-mcp-54d278249fa1.json\", \"--strict-mcp-config\", \"-y\", \"--model\", \"deepseek-v4-pro\", \"--effort\", \"high\", \"--resume\", \"sess-wb-1\", \"-p\", \"你好\", \"--output-format\", \"json\"]"
+    },
+    {
+      "name": "F6_acp_serve_command_has_model_effort",
+      "ok": true,
+      "detail": "{\"with\": [\"doubao.exe\", \"acp\", \"serve\", \"--model\", \"seed-2-2-preview\", \"--effort\", \"low\"], \"without\": [\"doubao.exe\", \"acp\", \"serve\"]}"
+    },
+    {
+      "name": "F7_doubao_lead_passes_model_effort_to_acp_client",
+      "ok": true,
+      "detail": "{\"captured\": {\"exe\": \"C:\\\\Users\\\\Zz\\\\AppData\\\\Local\\\\doubao_cli\\\\app\\\\current\\\\doubao.exe\", \"model\": \"seed-2-2-preview\", \"effort\": \"low\"}, \"res\": {\"lead_model\": \"seed-2-2-preview\", \"lead_effort\": \"low\", \"reply\": \"fake ok\"}}"
+    },
+    {
+      "name": "G1_settings_schema_has_new_items_and_custom_option",
+      "ok": true,
+      "detail": "{\"missing\": [], \"qoder_model_opts\": [\"\", \"Auto\", \"Fast\", \"Qwen4-Max\", \"Qwen3.8-Max\", \"MiniMax-M3.1-Flash\", \"MiMo-V2.6-Pro\", \"__custom__\"], \"values\": {\"assistant.lead_workbuddy_model\": \"deepseek-v4-pro\", \"assistant.lead_workbuddy_effort\": \"high\", \"assistant.lead_doubao_model\": \"seed-2-2-preview\", \"assistant.lead_doubao_effort\": \"low\", \"assistant.workbuddy_model\": \"glm-5.4\"}}"
+    },
+    {
+      "name": "G2_api_assistant_models",
+      "ok": true,
+      "detail": "{\"status\": 200, \"n\": 21, \"source\": \"cli\"}"
+    },
+    {
+      "name": "G3_frontend_has_model_tag_custom_and_lead_fields",
+      "ok": true,
+      "detail": "{\"len\": 316632}"
+    },
+    {
+      "name": "G4_status_exposes_models_and_pending_model_fields",
+      "ok": true,
+      "detail": "{\"lead\": [\"deepseek-v4-pro\", \"high\"], \"pending\": {\"task_id\": \"task_0cde959e9ba9\", \"platform\": \"qoder_cn\", \"prompt\": \"发送邮件并删除旧数据\", \"cwd\": \"D:\\\\Personal\\\\Temp\\\\dp-assistant-p7-5baajt1q\\\\hub-workspaces\\\\qoder_cn\", \"created_at\": 1797728675454, \"model\": \"GLM-5.4\", \"reasoning_effort\": \"max\"}}"
+    },
+    {
+      "name": "H1_live_model_catalog_all_platforms_nonempty",
+      "ok": true,
+      "detail": "{\"workbuddy\": {\"n\": 21, \"source\": \"cli\", \"efforts\": [\"minimal\", \"low\", \"medium\", \"high\", \"xhigh\", \"max\"]}, \"qoder_cn\": {\"n\": 15, \"source\": \"cli\", \"efforts\": [\"low\", \"medium\", \"high\", \"xhigh\", \"max\"]}, \"doubao\": {\"n\": 21, \"source\": \"cli\", \"efforts\": [\"low\", \"medium\", \"high\", \"xhigh\", \"max\"]}, \"xiaohuanxiong\": {\"n\": 0, \"source\": \"web-default\", \"efforts\": []}}"
+    }
+  ]
+}

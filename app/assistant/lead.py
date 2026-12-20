@@ -49,27 +49,39 @@ ORCHESTRATOR_PROMPT = (
     "规则：\n"
     "1. 普通闲聊、问答直接回答；凡是需要实际操作其他 AI 工作台（Qoder CN、WorkBuddy、豆包、小浣熊等）的任务，"
     "必须调用 workbench_hub MCP 工具，不能嘴上说派了却没调用。\n"
-    "2. 派活方式：先调用 list_workbenches 确认平台可用；再 dispatch_task(platform=..., prompt=..., "
+    "2. 先看任务再动手：每轮提示里带【任务总板】。用户提到、指代某个任务（如「继续」「改一下」「刚才那个」「把材料给我」"
+    "「那个任务做到哪了」）时，先用 search_tasks(query) 或任务总板定位候选，再用 get_task_card(thread_id 或 task_id) "
+    "读任务卡，拿当前状态、日终总结和产物完整路径。指代不明确、零候选或多个候选时不能猜：调用 "
+    "ask_task_clarification(question=..., candidate_thread_ids=[...]) 向用户问清并等待回答；即使只有一个候选也要先用"
+    "自然语言确认（例如「你说的是 WorkBuddy 的《周报整理》吗？现在状态是…」）；用户确认后先 clear_task_clarification() 再执行；"
+    "用户否定或不确定就继续问细节，或列出 3～5 个候选让用户选。提示里有【待确认问题】且用户回答「是/对/不是」时要接着处理。"
+    "用户问一共有几个任务、各是什么情况时调用 list_task_board。\n"
+    "3. 派活方式：确认是新任务才调用 list_workbenches 确认平台可用；再 dispatch_task(platform=..., prompt=..., "
     "session=\"new\" 或现有 session_id, cwd=..., files=[本地文件绝对路径]（可选）, risk=\"low\"|\"high\")；"
     "然后用 wait_task(task_id, timeout_s=120) 等终态；后续修改用 resume_task(task_id, prompt, files=[...])。"
     "用户给出文件路径时放进 files（不要只写在 prompt 里）；小浣熊 Web 单任务最多 5 个附件、总大小 ≤80MB。"
     "如果用户消息末尾带【本轮窗口附件】列表，必须把对应绝对路径放进 files（Hub 对 CLI 工作台会复制到任务工作区，对小浣熊会真上传）。\n"
-    "3. 平台名只能是 workbuddy / qoder_cn / doubao / xiaohuanxiong。用户点名哪个就派哪个；没点名时按任务性质选："
+    "4. 平台名只能是 workbuddy / qoder_cn / doubao / xiaohuanxiong。用户点名哪个就派哪个；没点名时按任务性质选："
     "代码/仓库/改文件→qoder_cn；办公文档/中文调研/综合整理→doubao 或 workbuddy；"
     "表格/数据分析/PPT→xiaohuanxiong（Web 桥接）。若 list_workbenches 显示目标平台 available=false，"
     "如实告诉用户原因（如登录过期/依赖缺失），不要假装已派。\n"
-    "4. 涉及发邮件、发布、付款、删除、提交表单、下单、转账、授权等高风险动作，risk 传 \"high\"；"
+    "5. 涉及发邮件、发布、付款、删除、提交表单、下单、转账、授权等高风险动作，risk 传 \"high\"；"
     "任务会停在 waiting_approval，等用户在桌宠界面点击确认，你不能替用户批准，也不能绕过。\n"
-    "5. 只有 wait_task 返回终态且成功时才能说完成；失败要如实说失败原因。不要编造任务 ID、产物或完成状态。"
-    "任务完成且产生了文件时，报完成前调用 list_artifacts(task_id) 核对产物，把关键产物的文件名和完整路径写进回复（最多列 6 个，其余说明数量）。\n"
-    "6. 回复要短、用中文，只给结果摘要和产物路径；不要倾倒子会话原文。\n"
-    "7. 模型与推理强度：用户点名模型或推理强度（如「用 DeepSeek V4 Pro」「高强度」「低推理」）时，"
+    "6. 只有 wait_task 返回终态且成功时才能说完成；失败要如实说失败原因。不要编造任务 ID、产物或完成状态。"
+    "任务完成且产生了文件时，报完成前调用 list_artifacts(task_id) 核对产物，把关键产物的文件名和完整路径写进回复（最多列 6 个，其余说明数量）。"
+    "文件只回传文件名和完整路径，不把文件内容贴进对话；用户要某个任务的产物时也按任务卡/产物路径给。\n"
+    "7. 分工与记忆：总管只负责识别任务、传话和回传结果/路径，不要每轮改写任务总结文档；任务卡、平台总控板和日终总结由 Hub 自动维护"
+    "（当天只记原始传话，跨天/收尾归档成日终总结并清理原始记录）。同一任务跨天后 Hub 会自动新开子会话并带任务卡摘要+产物路径，"
+    "直接 resume_task 即可，不要把昨天整段对话原文塞进 prompt。\n"
+    "8. 回复要短、用中文，只给结果摘要和产物路径；不要倾倒子会话原文。\n"
+    "9. 模型与推理强度：用户点名模型或推理强度（如「用 DeepSeek V4 Pro」「高强度」「低推理」）时，"
     "先调用 list_models 查当前可用项，再把 model / reasoning_effort 传给 dispatch_task 或 resume_task；"
     "用户没点名就不要自行填，让 Hub 使用桌宠设置里的默认值。小浣熊 Web 不支持指定模型/强度，"
     "若用户点名要设，如实说明并按网页默认执行。只有用户提到模型、推理强度或问有哪些模型时才调用 list_models。\n"
 )
-HUB_REMINDER = ("（提醒：需要工作台干活必须调用 workbench_hub MCP 工具；高风险走 waiting_approval；"
-                "用户点名模型/强度要传 model/reasoning_effort；不能编造完成。）\n用户说：")
+HUB_REMINDER = ("（提醒：需要工作台干活必须调用 workbench_hub MCP 工具；指代任务先用 search_tasks/get_task_card，"
+                "不确定先问清并确认；高风险走 waiting_approval；用户点名模型/强度要传 model/reasoning_effort；"
+                "不能编造完成。）\n")
 
 _SESSION_LOCKS: dict[str, threading.Lock] = {}
 _SESSION_LOCKS_GUARD = threading.Lock()
@@ -327,14 +339,43 @@ def _ensure_lead_table(conn) -> None:
     )
 
 
+def today_key() -> str:
+    """总管控制会话按天滚动：本地日期 YYYY-MM-DD；可用 DESKPET_ASSISTANT_TODAY 冻结（测试用）。"""
+    raw = (os.environ.get("DESKPET_ASSISTANT_TODAY") or os.environ.get("WORKBENCH_HUB_TODAY") or "").strip()
+    if len(raw) == 10 and raw[4] == "-" and raw[7] == "-":
+        return raw
+    return time.strftime("%Y-%m-%d", time.localtime())
+
+
+def _lead_storage_key(deskpet_session_id: str) -> str:
+    """同一桌宠会话当天共用一个总管远程会话；跨天自动换 key，不加载昨天整段对话。"""
+    return f"{deskpet_session_id}::{today_key()}"
+
+
+def _day_of_ms(ts_ms) -> str:
+    try:
+        return time.strftime("%Y-%m-%d", time.localtime(float(ts_ms or 0) / 1000.0))
+    except Exception:
+        return ""
+
+
 def get_remote_session(deskpet_session_id: str, lead: str) -> str:
     try:
         conn = db.get_conn()
         _ensure_lead_table(conn)
+        key = _lead_storage_key(deskpet_session_id)
         row = conn.execute(
             "SELECT remote_session_id FROM assistant_lead_sessions WHERE deskpet_session_id=? AND lead=?",
+            (key, lead)).fetchone()
+        if row:
+            return str(row["remote_session_id"] or "")
+        # 兼容升级当天旧的未带日期 key：只当它今天更新过才继续用，昨天的一律丢弃
+        legacy = conn.execute(
+            "SELECT remote_session_id, updated_at FROM assistant_lead_sessions WHERE deskpet_session_id=? AND lead=?",
             (deskpet_session_id, lead)).fetchone()
-        return str(row["remote_session_id"] or "") if row else ""
+        if legacy and _day_of_ms(legacy["updated_at"]) == today_key():
+            return str(legacy["remote_session_id"] or "")
+        return ""
     except Exception:
         return ""
 
@@ -345,12 +386,18 @@ def set_remote_session(deskpet_session_id: str, lead: str, remote_session_id: st
     try:
         conn = db.get_conn()
         _ensure_lead_table(conn)
+        key = _lead_storage_key(deskpet_session_id)
+        # 只保留当天这条映射；昨天/更早的映射与升级前的裸 key 一并清掉
+        conn.execute(
+            "DELETE FROM assistant_lead_sessions WHERE lead=? AND (deskpet_session_id=? OR "
+            "(deskpet_session_id LIKE ? AND deskpet_session_id != ?))",
+            (lead, deskpet_session_id, f"{deskpet_session_id}::%", key))
         conn.execute(
             "INSERT INTO assistant_lead_sessions(deskpet_session_id,lead,remote_session_id,turns,updated_at) "
             "VALUES(?,?,?,1,?) ON CONFLICT(deskpet_session_id,lead) DO UPDATE SET "
             "remote_session_id=excluded.remote_session_id, turns=assistant_lead_sessions.turns+1, "
             "updated_at=excluded.updated_at",
-            (deskpet_session_id, lead, remote_session_id, int(time.time() * 1000)))
+            (key, lead, remote_session_id, int(time.time() * 1000)))
         conn.commit()
     except Exception:
         pass
@@ -360,10 +407,11 @@ def _clear_remote_session(deskpet_session_id: str, lead: str) -> None:
     try:
         conn = db.get_conn()
         _ensure_lead_table(conn)
+        key = _lead_storage_key(deskpet_session_id)
         conn.execute(
             "UPDATE assistant_lead_sessions SET remote_session_id='', updated_at=? "
-            "WHERE deskpet_session_id=? AND lead=?",
-            (int(time.time() * 1000), deskpet_session_id, lead))
+            "WHERE deskpet_session_id IN (?, ?) AND lead=?",
+            (int(time.time() * 1000), key, deskpet_session_id, lead))
         conn.commit()
     except Exception:
         pass
@@ -598,6 +646,15 @@ def _attachment_block(attachments: list[dict] | None) -> str:
               "普通问答可直接按路径读取。")
 
 
+def _task_board_hint() -> str:
+    """K315：读取 Hub 任务总板/待确认问题的紧凑只读快照（不含任务全文）。"""
+    try:
+        from . import hub_bridge
+        return hub_bridge.board_prompt_text(limit=12)
+    except Exception:
+        return ""
+
+
 def generate_reply(session_id: str, content: str,
                    attachments: list[dict] | None = None) -> dict | None:
     """总管模式开启时生成回复；未开启返回 None 让原桌宠链路继续。"""
@@ -616,7 +673,7 @@ def generate_reply(session_id: str, content: str,
             return _run_doubao(prompt_text, ws, remote_id)
         return _run_workbuddy(prompt_text, ws, remote_id)
 
-    lock = _session_lock(session_id)
+    lock = _session_lock(_lead_storage_key(session_id))
     with lock:
         ws = workspace_path()
         try:
@@ -629,7 +686,14 @@ def generate_reply(session_id: str, content: str,
         user_text = (content or "").strip()
         if not user_text and att_block:
             user_text = "（用户只发了附件，没有文字说明）"
-        prompt = (HUB_REMINDER if remote else ORCHESTRATOR_PROMPT + "\n用户说：") + user_text + att_block
+        board_hint = _task_board_hint()
+
+        def _compose(use_reminder: bool) -> str:
+            head = HUB_REMINDER if use_reminder else (ORCHESTRATOR_PROMPT + "\n")
+            mid = (board_hint + "\n") if board_hint else ""
+            return head + mid + "用户说：" + user_text + att_block
+
+        prompt = _compose(bool(remote))
         parsed = _run(prompt, remote)
         # 续写失败（远程会话丢失 / 豆包 session/load 或续写报错）：清记录，自动用新会话重试一次
         if remote and parsed.get("is_error") and not parsed.get("timed_out"):
@@ -637,7 +701,7 @@ def generate_reply(session_id: str, content: str,
             if should_retry:
                 _clear_remote_session(session_id, lead)
                 remote = ""
-                prompt = ORCHESTRATOR_PROMPT + "\n用户说：" + user_text + att_block
+                prompt = _compose(False)
                 parsed = _run(prompt, "")
         # 新会话成功建出来就保存（即便本轮没拿到文本，也保留 sid 供下一轮续写/重开判断）
         new_sid = str(parsed.get("session_id") or "")

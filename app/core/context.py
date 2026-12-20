@@ -549,6 +549,12 @@ def build_messages(session_id: str, degraded: bool = False, meta: dict | None = 
             "招呼就一句，别铺开。"
         )
     system += _chat_timing_block(session_id)
+    # K315：桌宠只保留极简任务登记（日期+任务名+状态）；详情由总管任务卡按需提供
+    try:
+        from ..assistant import task_memory as _task_memory
+        system += _task_memory.ledger_block(20)
+    except Exception as _exc:  # 留痕，不再静默
+        _log_exc('ctx.task_ledger', _exc)
     system += _weather_block()
     # J3 互动记账：刚才摸头/拎起/甩出去先记着，下一次聊天顺口带一句（取走即清空）
     if not degraded:

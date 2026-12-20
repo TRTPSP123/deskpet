@@ -193,6 +193,51 @@ CREATE TABLE IF NOT EXISTS tool_audit (
   result_summary TEXT DEFAULT '',
   at INTEGER NOT NULL
 );
+CREATE TABLE IF NOT EXISTS task_cards (
+  thread_id TEXT PRIMARY KEY,
+  platform TEXT NOT NULL,
+  title TEXT DEFAULT '',
+  goal TEXT DEFAULT '',
+  summary TEXT DEFAULT '',
+  status TEXT DEFAULT '',
+  root_task_id TEXT DEFAULT '',
+  latest_task_id TEXT DEFAULT '',
+  session_id TEXT DEFAULT '',
+  cwd TEXT DEFAULT '',
+  day_key TEXT DEFAULT '',
+  artifacts_json TEXT DEFAULT '[]',
+  doc_path TEXT DEFAULT '',
+  created_at INTEGER NOT NULL,
+  updated_at INTEGER NOT NULL
+);
+CREATE TABLE IF NOT EXISTS task_turns (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  thread_id TEXT NOT NULL,
+  task_id TEXT DEFAULT '',
+  day_key TEXT DEFAULT '',
+  role TEXT DEFAULT '',
+  content TEXT DEFAULT '',
+  at INTEGER NOT NULL
+);
+CREATE TABLE IF NOT EXISTS task_day_summaries (
+  thread_id TEXT NOT NULL,
+  day_key TEXT NOT NULL,
+  summary TEXT DEFAULT '',
+  artifacts_json TEXT DEFAULT '[]',
+  status TEXT DEFAULT '',
+  created_at INTEGER NOT NULL,
+  updated_at INTEGER NOT NULL,
+  PRIMARY KEY(thread_id, day_key)
+);
+CREATE TABLE IF NOT EXISTS task_clarifications (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  question TEXT NOT NULL,
+  candidates_json TEXT DEFAULT '[]',
+  created_at INTEGER NOT NULL,
+  expires_at INTEGER NOT NULL,
+  resolved INTEGER DEFAULT 0,
+  resolved_at INTEGER DEFAULT 0
+);
 """
 
 
@@ -207,6 +252,77 @@ def now_ms() -> int:
 
 def short_hash(text: str, n: int = 8) -> str:
     return hashlib.sha1(text.encode("utf-8")).hexdigest()[:n]
+
+
+def first_line(text: str, n: int = 40) -> str:
+    s = " ".join(str(text or "").split())
+    return s[:n] + ("…" if len(s) > n else "")
+
+
+def today_key() -> str:
+    """本地日期 YYYY-MM-DD；可用 WORKBENCH_HUB_TODAY / DESKPET_ASSISTANT_TODAY 冻结（测试用）。"""
+    raw = (os.environ.get("WORKBENCH_HUB_TODAY") or os.environ.get("DESKPET_ASSISTANT_TODAY") or "").strip()
+    if len(raw) == 10 and raw[4] == "-" and raw[7] == "-":
+        return raw
+    return time.strftime("%Y-%m-%d", time.localtime())
+
+
+def local_day_key(ts_ms: int | None) -> str:
+    if not ts_ms:
+        return today_key()
+    return time.strftime("%Y-%m-%d", time.localtime(float(ts_ms) / 1000.0))
+
+
+def board_dir() -> Path:
+    raw = (os.environ.get("WORKBENCH_HUB_BOARD_DIR") or "").strip()
+    if raw:
+        return Path(raw)
+    try:
+        return Path(DEFAULT_DB).parent / "boards"
+    except Exception:
+        return Path(__file__).resolve().parents[1] / "eval" / "assistant_hub" / "boards"
+
+
+def _clip(text: str, n: int) -> str:
+    s = str(text or "").strip()
+    return s if len(s) <= n else s[:max(0, n - 1)] + "…"
+
+
+def _thread_title(prompt: str) -> str:
+    return first_line(prompt, 32) or "未命名任务"
+
+
+def _status_label(status: str) -> str:
+    s = (status or "").strip().lower()
+    return {
+        "running": "进行中", "queued": "进行中", "waiting_approval": "待审批",
+        "done": "已完成", "failed": "失败/搁置", "cancelled": "已搁置",
+    }.get(s, s or "未知")
+
+
+def _board_status_summary(cards: list[dict]) -> dict:
+    out = {"total": len(cards), "running": 0, "waiting_approval": 0, "done": 0, "failed": 0, "cancelled": 0}
+    for c in cards:
+        s = str(c.get("status") or "")
+        if s in out:
+            out[s] += 1
+        elif s in ("queued",):
+            out["running"] += 1
+    return out
+
+
+def _task_reply_text(row) -> str:
+    """从 tasks.result JSON 中取下级工作台最终回复（失败取 error）。"""
+    try:
+        raw = _row_get(row, "result", "") or ""
+        obj = json.loads(raw) if isinstance(raw, str) and raw.strip() else {}
+        if isinstance(obj, dict):
+            reply = str(obj.get("reply") or "").strip()
+            if reply:
+                return reply
+    except Exception:
+        pass
+    return str(_row_get(row, "error", "") or "").strip()
 
 
 def needs_approval(prompt: str, risk: str | None = None) -> bool:
@@ -671,6 +787,121 @@ def _row_get(row, key: str, default=""):
         return default
 
 
+def _has_table(conn, name: str) -> bool:
+    try:
+        return conn.execute("SELECT 1 FROM sqlite_master WHERE type='table' AND name=?", (name,)).fetchone() is not None
+    except Exception:
+        return False
+
+
+def _card_doc_path(thread_id: str) -> str:
+    return str((board_dir() / "tasks" / f"{thread_id}.md").resolve())
+
+
+def _record_turn(conn, thread_id: str, task_id: str, day_key: str, role: str, content: str, at: int | None = None):
+    if not _has_table(conn, "task_turns"):
+        return
+    text = _clip(content, 2400)
+    if not text:
+        return
+    conn.execute(
+        "INSERT INTO task_turns(thread_id,task_id,day_key,role,content,at) VALUES(?,?,?,?,?,?)",
+        (thread_id, task_id, day_key or today_key(), role, text, at or now_ms()))
+
+
+def _collect_thread_artifacts(conn, thread_id: str) -> list[dict]:
+    if not _has_table(conn, "artifacts"):
+        return []
+    try:
+        rows = conn.execute(
+            "SELECT a.id, a.task_id, a.path, a.kind, a.title, a.created_at "
+            "FROM artifacts a JOIN tasks t ON t.id=a.task_id WHERE t.thread_id=? "
+            "ORDER BY a.created_at ASC, a.rowid ASC", (thread_id,)).fetchall()
+    except Exception:
+        return []
+    seen: dict[str, dict] = {}
+    for r in rows:
+        p = str(r["path"] or "")
+        if not p:
+            continue
+        seen[p] = {"id": r["id"], "task_id": r["task_id"], "path": p,
+                   "kind": r["kind"] or "", "title": r["title"] or os.path.basename(p),
+                   "created_at": r["created_at"]}
+    return list(seen.values())
+
+
+def _sync_card_from_tasks(conn, thread_id: str) -> dict | None:
+    """从 tasks/artifacts 同步任务卡机器字段（状态、最近 task/session、产物清单）。"""
+    if not thread_id or not _has_table(conn, "task_cards"):
+        return None
+    card_row = conn.execute("SELECT * FROM task_cards WHERE thread_id=?", (thread_id,)).fetchone()
+    tasks = conn.execute(
+        "SELECT * FROM tasks WHERE thread_id=? ORDER BY created_at ASC, rowid ASC", (thread_id,)).fetchall()
+    if not tasks:
+        return dict(card_row) if card_row else None
+    first, latest = tasks[0], tasks[-1]
+    arts = _collect_thread_artifacts(conn, thread_id)
+    now = now_ms()
+    if not card_row:
+        conn.execute(
+            "INSERT INTO task_cards(thread_id,platform,title,goal,summary,status,root_task_id,latest_task_id,"
+            "session_id,cwd,day_key,artifacts_json,doc_path,created_at,updated_at) "
+            "VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)",
+            (thread_id, latest["platform"], _thread_title(first["prompt"]), _clip(first["prompt"], 300), "",
+             latest["status"], first["id"], latest["id"], latest["session_id"], latest["cwd"] or "",
+             local_day_key(first["created_at"]), json.dumps(arts, ensure_ascii=False),
+             _card_doc_path(thread_id), first["created_at"] or now, latest["updated_at"] or now))
+        return dict(conn.execute("SELECT * FROM task_cards WHERE thread_id=?", (thread_id,)).fetchone())
+    conn.execute(
+        "UPDATE task_cards SET platform=?, status=?, latest_task_id=?, session_id=?, cwd=?, "
+        "root_task_id=CASE WHEN root_task_id='' THEN ? ELSE root_task_id END, "
+        "artifacts_json=?, doc_path=CASE WHEN doc_path='' THEN ? ELSE doc_path END, updated_at=? "
+        "WHERE thread_id=?",
+        (latest["platform"], latest["status"], latest["id"], latest["session_id"], latest["cwd"] or "",
+         first["id"], json.dumps(arts, ensure_ascii=False), _card_doc_path(thread_id),
+         latest["updated_at"] or now, thread_id))
+    return dict(conn.execute("SELECT * FROM task_cards WHERE thread_id=?", (thread_id,)).fetchone())
+
+
+def _register_card_for_task(conn, task_id: str, thread_id: str, platform: str, prompt: str,
+                            session_id: str, cwd: str, status: str, turn_prompt: str = "") -> bool:
+    """任务创建时登记/更新任务卡，并记录一条原始指令 turn。返回是否新线程。"""
+    now = now_ms()
+    card_row = conn.execute("SELECT * FROM task_cards WHERE thread_id=?", (thread_id,)).fetchone()
+    new_thread = card_row is None
+    goal_src = (turn_prompt or prompt or "").strip()
+    if new_thread:
+        conn.execute(
+            "INSERT INTO task_cards(thread_id,platform,title,goal,summary,status,root_task_id,latest_task_id,"
+            "session_id,cwd,day_key,artifacts_json,doc_path,created_at,updated_at) "
+            "VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)",
+            (thread_id, platform, _thread_title(goal_src), _clip(goal_src, 300), "", status,
+             task_id, task_id, session_id, cwd or "", today_key(), "[]",
+             _card_doc_path(thread_id), now, now))
+    else:
+        conn.execute(
+            "UPDATE task_cards SET platform=?, status=?, latest_task_id=?, session_id=?, cwd=?, "
+            "day_key=?, updated_at=? WHERE thread_id=?",
+            (platform, status, task_id, session_id, cwd or "", today_key(), now, thread_id))
+    _record_turn(conn, thread_id, task_id, today_key(), "instruction", goal_src, now)
+    return new_thread
+
+
+def _after_task_finalized(conn, task_id: str, reply_text: str | None = None, record_reply: bool = True):
+    """任务终态/失败/取消后：追加工作台原始回复 turn，并同步任务卡机器字段。"""
+    try:
+        row = conn.execute("SELECT * FROM tasks WHERE id=?", (task_id,)).fetchone()
+        if not row:
+            return
+        thread_id = (_row_get(row, "thread_id", "") or "").strip() or task_id
+        text = reply_text if reply_text is not None else _task_reply_text(row)
+        if record_reply:
+            _record_turn(conn, thread_id, task_id, today_key(), "reply", text or "", now_ms())
+        _sync_card_from_tasks(conn, thread_id)
+    except Exception:
+        pass
+
+
 def _finalize_real_task(conn, task_id: str, row, cwd: str, before: dict, parsed: dict,
                         ok: bool, timed_out: bool, returncode: int, err_override: str = ""):
     """把真实执行结果统一回写 tasks/sessions/events/artifacts（CLI 与 Web 桥接共用）。"""
@@ -728,6 +959,11 @@ def _finalize_real_task(conn, task_id: str, row, cwd: str, before: dict, parsed:
         conn.execute("INSERT INTO events(task_id,type,detail,at) VALUES(?,?,?,?)",
                      (task_id, "artifact.created", f"{len(changed)} file(s)", now_ms()))
     conn.commit()
+    try:
+        _after_task_finalized(conn, task_id)
+        conn.commit()
+    except Exception:
+        pass
 
 
 def _run_xhx_web_subprocess(task_id: str, prompt: str, cwd: str, remote_id: str, br,
@@ -919,6 +1155,8 @@ def _run_real_task(db_path: str, task_id: str):
             conn.execute("INSERT INTO events(task_id,type,detail,at) VALUES(?,?,?,?)",
                          (task_id, "task.failed", f"{type(e).__name__}: {e}"[:300], now_ms()))
             conn.commit()
+            _after_task_finalized(conn, task_id)
+            conn.commit()
         except Exception:
             pass
     finally:
@@ -939,8 +1177,541 @@ class Hub:
         _ensure_column(self.conn, "tasks", "remote_session_id", "TEXT DEFAULT ''")
         _ensure_column(self.conn, "tasks", "model", "TEXT DEFAULT ''")
         _ensure_column(self.conn, "tasks", "reasoning_effort", "TEXT DEFAULT ''")
+        _ensure_column(self.conn, "tasks", "thread_id", "TEXT DEFAULT ''")
         self.conn.commit()
         self.lock = threading.RLock()
+        self._migrate_legacy_cards()
+        try:
+            self._compact_due_days()
+        except Exception:
+            pass
+
+    def _migrate_legacy_cards(self) -> None:
+        """旧任务库迁移：补 thread_id，并为历史任务回填任务卡（不覆盖已有摘要）。"""
+        try:
+            rows = self.conn.execute(
+                "SELECT id,parent_task_id,thread_id,platform,prompt,cwd,session_id,created_at,updated_at,status "
+                "FROM tasks ORDER BY created_at ASC, rowid ASC").fetchall()
+        except Exception:
+            return
+        id_to_thread: dict[str, str] = {}
+        threads: list[str] = []
+        for r in rows:
+            tid = r["id"]
+            th = (r["thread_id"] or "").strip() if "thread_id" in r.keys() else ""
+            if not th:
+                parent = (r["parent_task_id"] or "").strip()
+                th = id_to_thread.get(parent) or (parent if parent else tid)
+                try:
+                    self.conn.execute("UPDATE tasks SET thread_id=? WHERE id=?", (th, tid))
+                except Exception:
+                    pass
+            id_to_thread[tid] = th
+            if th not in threads:
+                threads.append(th)
+        for th in threads:
+            try:
+                _sync_card_from_tasks(self.conn, th)
+            except Exception:
+                pass
+        self.conn.commit()
+        if threads:
+            try:
+                self._render_boards()
+            except Exception:
+                pass
+
+    def _refresh_cards_from_tasks(self) -> int:
+        """把 tasks/artifacts 的最新状态同步回所有任务卡（审批拒绝/取消等外部写入也能反映）。"""
+        if not _has_table(self.conn, "task_cards"):
+            return 0
+        n = 0
+        try:
+            rows = self.conn.execute("SELECT thread_id FROM task_cards").fetchall()
+            for r in rows:
+                _sync_card_from_tasks(self.conn, r["thread_id"])
+                n += 1
+            self.conn.commit()
+        except Exception:
+            pass
+        return n
+
+    # ---------- K315：任务卡 / 平台总控板 / 日终归档 / 待确认问题 ----------
+
+    def _handoff_prefix(self, thread_id: str) -> str:
+        """跨天新子会话的第一条指令前缀：只带任务卡摘要和产物路径，不带昨天废话。"""
+        card = self.conn.execute("SELECT * FROM task_cards WHERE thread_id=?", (thread_id,)).fetchone()
+        if not card:
+            return ""
+        parts = [f"【跨天任务卡接续】{card['title']}（平台：{card['platform']}，线程：{thread_id}）",
+                 f"任务目标：{_clip(card['goal'], 260)}"]
+        sums = self.conn.execute(
+            "SELECT day_key, summary FROM task_day_summaries WHERE thread_id=? ORDER BY day_key DESC LIMIT 3",
+            (thread_id,)).fetchall()
+        if sums:
+            parts.append("此前日终总结：")
+            for s in reversed(sums):
+                parts.append(f"- {s['day_key']}：{_clip(s['summary'], 500)}")
+        elif card["summary"]:
+            parts.append("此前摘要：" + _clip(card["summary"], 500))
+        try:
+            arts = json.loads(card["artifacts_json"] or "[]")
+        except Exception:
+            arts = []
+        if arts:
+            parts.append("已有产物（完整路径，直接复用，不要重做已完成部分）：")
+            for a in arts[-8:]:
+                parts.append(f"- {a.get('title') or os.path.basename(a.get('path', ''))}: {a.get('path', '')}")
+        parts.append("【本轮用户新指令】只处理下面的新要求；若信息不足，先说明缺什么再继续。")
+        return "\n".join(parts) + "\n"
+
+    def _build_day_summary(self, thread_id: str, day_key: str, turns: list) -> tuple[str, list[dict]]:
+        instructions = [t for t in turns if t["role"] == "instruction"]
+        replies = [t for t in turns if t["role"] == "reply"]
+        latest = self.conn.execute(
+            "SELECT status FROM tasks WHERE thread_id=? ORDER BY created_at DESC, rowid DESC LIMIT 1",
+            (thread_id,)).fetchone()
+        status = latest["status"] if latest else ""
+        try:
+            arows = self.conn.execute(
+                "SELECT a.path, a.title, a.kind, a.created_at FROM artifacts a JOIN tasks t ON t.id=a.task_id "
+                "WHERE t.thread_id=? ORDER BY a.created_at ASC, a.rowid ASC", (thread_id,)).fetchall()
+        except Exception:
+            arows = []
+        arts: dict[str, dict] = {}
+        for a in arows:
+            if local_day_key(a["created_at"]) == day_key and a["path"]:
+                arts[a["path"]] = {"path": a["path"], "title": a["title"] or os.path.basename(a["path"]),
+                                   "kind": a["kind"] or ""}
+        art_list = list(arts.values())
+        lines = [f"共 {len(instructions)} 次指令，日终状态：{_status_label(status)}。"]
+        if instructions:
+            lines.append("最近指令：" + _clip(instructions[-1]["content"], 180))
+        if replies:
+            lines.append("工作台反馈：" + _clip(replies[-1]["content"], 520))
+        elif status in ("running", "queued", "waiting_approval"):
+            lines.append("工作台反馈：任务仍在执行中，尚无最终回复。")
+        lines.append("当日产物：" + ("；".join(f"{a['title']}（{a['path']}）" for a in art_list[:5]) or "无"))
+        return _clip("\n".join(lines), 1200), art_list
+
+    def _compact_due_days(self, before_day: str | None = None) -> list[dict]:
+        """跨天收尾：把昨天及更早的原始传话压缩成任务卡日终总结，并删掉原始 turn。"""
+        if not _has_table(self.conn, "task_turns") or not _has_table(self.conn, "task_day_summaries"):
+            return []
+        cutoff = before_day or today_key()
+        compacted: list[dict] = []
+        try:
+            pairs = self.conn.execute(
+                "SELECT DISTINCT thread_id, day_key FROM task_turns WHERE day_key != '' AND day_key < ? "
+                "ORDER BY day_key ASC", (cutoff,)).fetchall()
+            now = now_ms()
+            for pair in pairs:
+                th, dk = pair["thread_id"], pair["day_key"]
+                turns = [dict(r) for r in self.conn.execute(
+                    "SELECT * FROM task_turns WHERE thread_id=? AND day_key=? ORDER BY id ASC", (th, dk)).fetchall()]
+                summary, arts = self._build_day_summary(th, dk, turns)
+                self.conn.execute(
+                    "INSERT INTO task_day_summaries(thread_id,day_key,summary,artifacts_json,status,created_at,updated_at) "
+                    "VALUES(?,?,?,?,?,?,?) ON CONFLICT(thread_id,day_key) DO UPDATE SET "
+                    "summary=excluded.summary, artifacts_json=excluded.artifacts_json, status=excluded.status, "
+                    "updated_at=excluded.updated_at",
+                    (th, dk, summary, json.dumps(arts, ensure_ascii=False),
+                     (self.conn.execute("SELECT status FROM tasks WHERE thread_id=? ORDER BY created_at DESC, rowid DESC LIMIT 1",
+                                        (th,)).fetchone() or {"status": ""})["status"], now, now))
+                self.conn.execute("UPDATE task_cards SET summary=? WHERE thread_id=?", (summary, th))
+                self.conn.execute("DELETE FROM task_turns WHERE thread_id=? AND day_key=?", (th, dk))
+                compacted.append({"thread_id": th, "day_key": dk, "summary": summary})
+            if compacted:
+                self._refresh_cards_from_tasks()
+                self.conn.commit()
+                try:
+                    self._render_boards()
+                except Exception:
+                    pass
+        except Exception:
+            try:
+                self.conn.rollback()
+            except Exception:
+                pass
+            return []
+        return compacted
+
+    def _render_card_doc(self, thread_id: str) -> str:
+        card = self.conn.execute("SELECT * FROM task_cards WHERE thread_id=?", (thread_id,)).fetchone()
+        if not card:
+            return ""
+        try:
+            arts = json.loads(card["artifacts_json"] or "[]")
+        except Exception:
+            arts = []
+        sums = self.conn.execute(
+            "SELECT * FROM task_day_summaries WHERE thread_id=? ORDER BY day_key ASC", (thread_id,)).fetchall()
+        tasks = self.conn.execute(
+            "SELECT id,status,prompt,error,created_at,updated_at FROM tasks WHERE thread_id=? "
+            "ORDER BY created_at DESC, rowid DESC LIMIT 30", (thread_id,)).fetchall()
+        turns = self.conn.execute(
+            "SELECT * FROM task_turns WHERE thread_id=? ORDER BY id DESC LIMIT 40", (thread_id,)).fetchall()
+        lines = [
+            f"# 任务卡：{card['title']}",
+            "",
+            f"- 线程 ID：{thread_id}",
+            f"- 平台：{card['platform']}",
+            f"- 状态：{_status_label(card['status'])}（{card['status']}）",
+            f"- 最近 task_id：{card['latest_task_id']}",
+            f"- 最近 session_id：{card['session_id']}",
+            f"- 工作目录：{card['cwd'] or '（默认工作区）'}",
+            f"- 创建时间：{local_day_key(card['created_at'])}",
+            f"- 最近更新：{time.strftime('%Y-%m-%d %H:%M:%S', time.localtime(float(card['updated_at'] or 0) / 1000.0))}",
+            "",
+            "## 任务目标",
+            card["goal"] or "（无）",
+            "",
+            "## 最新日终总结",
+            card["summary"] or "（当日进行中，尚未归档；下面保留今天的原始传话记录，跨天会自动压缩并清理）",
+            "",
+            "## 日终总结归档",
+        ]
+        if sums:
+            for s in sums:
+                lines += [f"### {s['day_key']}", s["summary"] or "（无）", ""]
+        else:
+            lines += ["（暂无归档）", ""]
+        lines.append("## 产物（完整路径）")
+        if arts:
+            for a in arts:
+                lines.append(f"- {a.get('title') or os.path.basename(a.get('path', ''))}：`{a.get('path', '')}`")
+        else:
+            lines.append("- 暂无")
+        lines += ["", "## 最近执行记录"]
+        if tasks:
+            for t in tasks[:12]:
+                snippet = _clip(t["prompt"] or t["error"] or "", 100)
+                lines.append(f"- {t['id']} · {_status_label(t['status'])} · {local_day_key(t['updated_at'])} · {snippet}")
+        else:
+            lines.append("- 暂无")
+        lines += ["", "## 今日原始传话记录（跨天归档后清理）"]
+        if turns:
+            for t in reversed(turns):
+                tag = "用户指令" if t["role"] == "instruction" else "工作台反馈"
+                lines.append(f"- [{tag}] {_clip(t['content'], 300)}")
+        else:
+            lines.append("- 暂无（已归档）")
+        text = "\n".join(lines).strip() + "\n"
+        try:
+            p = board_dir() / "tasks" / f"{thread_id}.md"
+            p.parent.mkdir(parents=True, exist_ok=True)
+            p.write_text(text, encoding="utf-8")
+            self.conn.execute("UPDATE task_cards SET doc_path=? WHERE thread_id=?", (str(p.resolve()), thread_id))
+            self.conn.commit()
+        except Exception:
+            pass
+        return text
+
+    def _render_boards(self) -> dict:
+        """确定性渲染平台总控板/任务总表/任务卡 Markdown（零 LLM 成本）。"""
+        cards = [dict(r) for r in self.conn.execute(
+            "SELECT * FROM task_cards ORDER BY updated_at DESC").fetchall()]
+        bdir = board_dir()
+        bdir.mkdir(parents=True, exist_ok=True)
+        (bdir / "tasks").mkdir(parents=True, exist_ok=True)
+        for c in cards:
+            self._render_card_doc(c["thread_id"])
+        now_text = time.strftime("%Y-%m-%d %H:%M:%S", time.localtime())
+        status_sum = _board_status_summary(cards)
+        idx = [
+            "# 桌宠 AI 工作台 · 任务总板",
+            "",
+            f"生成时间：{now_text}",
+            f"任务总数：{status_sum['total']}（进行中 {status_sum['running']} / 待审批 {status_sum['waiting_approval']} / "
+            f"已完成 {status_sum['done']} / 失败·搁置 {status_sum['failed'] + status_sum['cancelled']}）",
+            "",
+            "| 线程 ID | 平台 | 任务 | 状态 | 最近更新 | 产物 | 任务卡 |",
+            "|---|---|---|---|---|---|---|",
+        ]
+        for c in cards:
+            try:
+                n_art = len(json.loads(c.get("artifacts_json") or "[]"))
+            except Exception:
+                n_art = 0
+            up = time.strftime("%m-%d %H:%M", time.localtime(float(c.get("updated_at") or 0) / 1000.0))
+            idx.append(f"| {c['thread_id']} | {PLATFORMS.get(c['platform'], {}).get('label', c['platform'])} | "
+                       f"{_clip(c.get('title') or '', 36)} | {_status_label(c.get('status', ''))} | {up} | {n_art} | "
+                       f"[tasks/{c['thread_id']}.md](tasks/{c['thread_id']}.md) |")
+        if not cards:
+            idx.append("| — | — | 暂无任务 | — | — | — | — |")
+        index_path = bdir / "index.md"
+        index_path.write_text("\n".join(idx) + "\n", encoding="utf-8")
+        paths = {"index": str(index_path.resolve())}
+        for platform, meta in PLATFORMS.items():
+            pc = [c for c in cards if c.get("platform") == platform]
+            ss = _board_status_summary(pc)
+            lines = [
+                f"# 平台总控板 · {meta['label']}（{platform}）",
+                "",
+                f"生成时间：{now_text}",
+                f"任务总数：{ss['total']}（进行中 {ss['running']} / 待审批 {ss['waiting_approval']} / "
+                f"已完成 {ss['done']} / 失败·搁置 {ss['failed'] + ss['cancelled']}）",
+                "",
+                "| 线程 ID | 任务 | 状态 | 最近更新 | 最近 task_id | 产物 | 任务卡 |",
+                "|---|---|---|---|---|---|---|",
+            ]
+            for c in pc:
+                try:
+                    n_art = len(json.loads(c.get("artifacts_json") or "[]"))
+                except Exception:
+                    n_art = 0
+                up = time.strftime("%m-%d %H:%M", time.localtime(float(c.get("updated_at") or 0) / 1000.0))
+                lines.append(f"| {c['thread_id']} | {_clip(c.get('title') or '', 40)} | "
+                             f"{_status_label(c.get('status', ''))} | {up} | {c.get('latest_task_id', '')} | "
+                             f"{n_art} | [tasks/{c['thread_id']}.md](tasks/{c['thread_id']}.md) |")
+            if not pc:
+                lines.append("| — | 暂无任务 | — | — | — | — | — |")
+            p = bdir / f"{platform}.md"
+            p.write_text("\n".join(lines) + "\n", encoding="utf-8")
+            paths[platform] = str(p.resolve())
+        return paths
+
+    def get_pending_clarification(self) -> dict | None:
+        if not _has_table(self.conn, "task_clarifications"):
+            return None
+        row = self.conn.execute(
+            "SELECT * FROM task_clarifications WHERE resolved=0 ORDER BY id DESC LIMIT 1").fetchone()
+        if not row:
+            return None
+        if int(row["expires_at"] or 0) <= now_ms():
+            try:
+                self.conn.execute("UPDATE task_clarifications SET resolved=1, resolved_at=? WHERE id=?",
+                                  (now_ms(), row["id"]))
+                self.conn.commit()
+            except Exception:
+                pass
+            return None
+        try:
+            cands = json.loads(row["candidates_json"] or "[]")
+        except Exception:
+            cands = []
+        return {"id": row["id"], "question": row["question"], "candidates": cands,
+                "created_at": row["created_at"], "expires_at": row["expires_at"]}
+
+    def ask_task_clarification(self, question: str, candidate_thread_ids: list | None = None) -> dict:
+        question = (question or "").strip()
+        if not question:
+            raise ValueError("EMPTY_QUESTION")
+        raw = candidate_thread_ids or []
+        if not isinstance(raw, list):
+            raise ValueError("CANDIDATES_MUST_BE_LIST")
+        cands: list[dict] = []
+        for item in raw[:5]:
+            cid = str(item or "").strip()
+            if not cid:
+                continue
+            card = self.conn.execute("SELECT * FROM task_cards WHERE thread_id=?", (cid,)).fetchone()
+            if not card:
+                tr = self.conn.execute("SELECT thread_id FROM tasks WHERE id=?", (cid,)).fetchone()
+                if tr:
+                    card = self.conn.execute("SELECT * FROM task_cards WHERE thread_id=?", (tr["thread_id"],)).fetchone()
+            if card:
+                cands.append({"thread_id": card["thread_id"], "platform": card["platform"],
+                              "title": card["title"], "status": _status_label(card["status"]),
+                              "latest_task_id": card["latest_task_id"]})
+        now = now_ms()
+        self.conn.execute("UPDATE task_clarifications SET resolved=1, resolved_at=? WHERE resolved=0", (now,))
+        cur = self.conn.execute(
+            "INSERT INTO task_clarifications(question,candidates_json,created_at,expires_at,resolved,resolved_at) "
+            "VALUES(?,?,?,?,0,0)", (question, json.dumps(cands, ensure_ascii=False), now, now + 24 * 3600 * 1000))
+        cid = cur.lastrowid
+        self.conn.commit()
+        res = {"ok": True, "id": cid, "question": question, "candidates": cands, "expires_at": now + 24 * 3600 * 1000}
+        self._audit("ask_task_clarification", {"question": question, "candidate_thread_ids": raw}, res)
+        return res
+
+    def clear_task_clarification(self, clarification_id: int = 0) -> dict:
+        now = now_ms()
+        if clarification_id:
+            cur = self.conn.execute("UPDATE task_clarifications SET resolved=1, resolved_at=? WHERE id=? AND resolved=0",
+                                    (now, int(clarification_id)))
+        else:
+            cur = self.conn.execute("UPDATE task_clarifications SET resolved=1, resolved_at=? WHERE resolved=0", (now,))
+        self.conn.commit()
+        res = {"ok": True, "cleared": int(cur.rowcount or 0)}
+        self._audit("clear_task_clarification", {"id": clarification_id}, res)
+        return res
+
+    def list_task_board(self, platform: str = "", limit: int = 30) -> dict:
+        limit = max(1, min(int(limit), 100))
+        self._compact_due_days()
+        self._refresh_cards_from_tasks()
+        all_cards = [dict(r) for r in self.conn.execute(
+            "SELECT * FROM task_cards ORDER BY updated_at DESC").fetchall()]
+        cards = [c for c in all_cards if not platform or c["platform"] == platform]
+        by_platform: dict[str, int] = {}
+        for c in all_cards:
+            by_platform[c["platform"]] = by_platform.get(c["platform"], 0) + 1
+        out_tasks = []
+        for c in cards[:limit]:
+            try:
+                arts = json.loads(c.get("artifacts_json") or "[]")
+            except Exception:
+                arts = []
+            out_tasks.append({
+                "thread_id": c["thread_id"], "platform": c["platform"], "title": c["title"],
+                "goal": _clip(c["goal"], 160), "summary": _clip(c["summary"], 260),
+                "status": c["status"], "status_label": _status_label(c["status"]),
+                "latest_task_id": c["latest_task_id"], "session_id": c["session_id"], "cwd": c["cwd"],
+                "created_at": c["created_at"], "updated_at": c["updated_at"],
+                "artifacts": arts[-5:], "artifact_count": len(arts),
+                "doc_path": c.get("doc_path") or _card_doc_path(c["thread_id"]),
+            })
+        res = {
+            "mode": hub_mode(), "board_dir": str(board_dir()), "board_path": str((board_dir() / "index.md").resolve()),
+            "total_tasks": len(all_cards), "matched": len(cards),
+            "counts": _board_status_summary(all_cards), "counts_by_platform": by_platform,
+            "tasks": out_tasks,
+            "pending_clarification": self.get_pending_clarification(),
+            "note": "任务详情用 get_task_card(thread_id)；按内容找任务用 search_tasks(query)。",
+        }
+        self._audit("list_task_board", {"platform": platform, "limit": limit},
+                    {"total": len(all_cards), "matched": len(cards)})
+        return res
+
+    def get_task_card(self, thread_id: str = "", task_id: str = "") -> dict:
+        thread_id = (thread_id or "").strip()
+        task_id = (task_id or "").strip()
+        if not thread_id and task_id:
+            row = self.conn.execute("SELECT thread_id FROM tasks WHERE id=?", (task_id,)).fetchone()
+            thread_id = (row["thread_id"] if row and "thread_id" in row.keys() else "") or task_id
+        if not thread_id:
+            raise ValueError("MISSING_THREAD_OR_TASK_ID")
+        self._compact_due_days()
+        self._refresh_cards_from_tasks()
+        _sync_card_from_tasks(self.conn, thread_id)
+        self.conn.commit()
+        card = self.conn.execute("SELECT * FROM task_cards WHERE thread_id=?", (thread_id,)).fetchone()
+        if not card:
+            raise ValueError(f"TASK_CARD_NOT_FOUND: {thread_id}")
+        try:
+            arts = json.loads(card["artifacts_json"] or "[]")
+        except Exception:
+            arts = []
+        art_out = []
+        for a in arts:
+            p = a.get("path", "")
+            try:
+                exists = os.path.isfile(p)
+                size = os.path.getsize(p) if exists else 0
+            except OSError:
+                exists, size = False, 0
+            art_out.append({**a, "exists": exists, "size": size})
+        sums = [dict(r) for r in self.conn.execute(
+            "SELECT day_key, summary, status, updated_at FROM task_day_summaries WHERE thread_id=? ORDER BY day_key ASC",
+            (thread_id,)).fetchall()]
+        turns = [dict(r) for r in self.conn.execute(
+            "SELECT task_id, day_key, role, content, at FROM task_turns WHERE thread_id=? ORDER BY id DESC LIMIT 30",
+            (thread_id,)).fetchall()]
+        turns.reverse()
+        latest = self.conn.execute(
+            "SELECT * FROM tasks WHERE id=?", (card["latest_task_id"],)).fetchone()
+        latest_info = None
+        if latest:
+            latest_info = {
+                "task_id": latest["id"], "status": latest["status"], "status_label": _status_label(latest["status"]),
+                "prompt": _clip(latest["prompt"], 400), "reply": _clip(_task_reply_text(latest), 900),
+                "error": _clip(latest["error"], 300), "model": _row_get(latest, "model", ""),
+                "reasoning_effort": _row_get(latest, "reasoning_effort", ""),
+                "session_id": latest["session_id"], "updated_at": latest["updated_at"],
+            }
+        doc_text = self._render_card_doc(thread_id)
+        card_dict = dict(self.conn.execute("SELECT * FROM task_cards WHERE thread_id=?", (thread_id,)).fetchone())
+        res = {
+            "card": {**card_dict, "status_label": _status_label(card["status"])},
+            "artifacts": art_out, "day_summaries": sums, "recent_turns": turns,
+            "latest_task": latest_info,
+            "doc_path": card_dict.get("doc_path") or _card_doc_path(thread_id),
+            "doc_text": doc_text,
+        }
+        self._audit("get_task_card", {"thread_id": thread_id, "task_id": task_id},
+                    {"status": card["status"], "artifacts": len(art_out)})
+        return res
+
+    def search_tasks(self, query: str = "", platform: str = "", status: str = "", limit: int = 10) -> dict:
+        limit = max(1, min(int(limit), 30))
+        self._compact_due_days()
+        self._refresh_cards_from_tasks()
+        cards = [dict(r) for r in self.conn.execute(
+            "SELECT * FROM task_cards ORDER BY updated_at DESC").fetchall()]
+        terms = [t.lower() for t in (query or "").strip().split() if t.strip()]
+        results = []
+        for c in cards:
+            if platform and c["platform"] != platform:
+                continue
+            if status and (c["status"] or "") != status and _status_label(c["status"]) != status:
+                continue
+            th = c["thread_id"]
+            try:
+                arts = json.loads(c.get("artifacts_json") or "[]")
+            except Exception:
+                arts = []
+            sums = [r["summary"] or "" for r in self.conn.execute(
+                "SELECT summary FROM task_day_summaries WHERE thread_id=?", (th,)).fetchall()]
+            turns = [r["content"] or "" for r in self.conn.execute(
+                "SELECT content FROM task_turns WHERE thread_id=?", (th,)).fetchall()]
+            tasks = self.conn.execute(
+                "SELECT prompt, result, error FROM tasks WHERE thread_id=? ORDER BY created_at DESC LIMIT 20",
+                (th,)).fetchall()
+            task_texts = []
+            for t in tasks:
+                task_texts.append(t["prompt"] or "")
+                task_texts.append(_task_reply_text(t))
+                task_texts.append(t["error"] or "")
+            title = c["title"] or ""
+            goal = c["goal"] or ""
+            summary = c["summary"] or ""
+            art_texts = [f"{a.get('title','')} {a.get('path','')}" for a in arts]
+            hay_parts = [title, goal, summary, *sums, *turns, *art_texts, *task_texts]
+            hay = "\n".join(hay_parts).lower()
+            score = 0.0
+            snippet = ""
+            if terms:
+                if not all(term in hay for term in terms):
+                    continue
+                for term in terms:
+                    if term in title.lower():
+                        score += 4
+                    if term in goal.lower():
+                        score += 3
+                    if term in summary.lower() or any(term in s.lower() for s in sums):
+                        score += 2
+                    if any(term in a.lower() for a in art_texts):
+                        score += 2
+                    if any(term in t.lower() for t in turns):
+                        score += 1
+                    if any(term in t.lower() for t in task_texts):
+                        score += 1
+                for raw in (title, goal, summary, *sums, *turns, *art_texts, *task_texts):
+                    low = (raw or "").lower()
+                    hit = next((t for t in terms if t in low), "")
+                    if hit:
+                        i = low.find(hit)
+                        snippet = _clip((raw or "")[max(0, i - 60):i + 180], 220)
+                        if snippet:
+                            break
+            results.append({
+                "thread_id": th, "platform": c["platform"], "title": title,
+                "status": c["status"], "status_label": _status_label(c["status"]),
+                "summary": _clip(summary or goal, 240),
+                "latest_task_id": c["latest_task_id"], "updated_at": c["updated_at"],
+                "artifacts": arts[-5:], "artifact_count": len(arts),
+                "score": round(score, 2), "snippet": snippet,
+                "doc_path": c.get("doc_path") or _card_doc_path(th),
+            })
+        results.sort(key=lambda x: (-x["score"], -float(x["updated_at"] or 0)))
+        out = results[:limit]
+        res = {"query": query, "total_matches": len(results), "tasks": out,
+               "pending_clarification": self.get_pending_clarification(),
+               "note": "仅有一个候选也先用自然语言向用户确认；不确定时调用 ask_task_clarification 并列出候选。"}
+        self._audit("search_tasks", {"query": query, "platform": platform, "status": status, "limit": limit},
+                    {"matches": len(results)})
+        return res
 
     def _event(self, task_id: str, event_type: str, detail: str = ""):
         self.conn.execute("INSERT INTO events(task_id,type,detail,at) VALUES(?,?,?,?)",
@@ -1019,7 +1790,8 @@ class Hub:
 
     def dispatch_task(self, platform: str, prompt: str, session: str = "new", cwd: str = "",
                       files: list | None = None, risk: str = "low", parent_task_id: str = "",
-                      model: str | None = None, reasoning_effort: str | None = None) -> dict:
+                      model: str | None = None, reasoning_effort: str | None = None,
+                      _thread_id: str = "", _turn_prompt: str = "") -> dict:
         if platform not in PLATFORMS:
             raise ValueError(f"UNKNOWN_PLATFORM: {platform}")
         meta = PLATFORMS[platform]
@@ -1051,41 +1823,60 @@ class Hub:
         else:
             status = "running"
         now = now_ms()
+        thread_id = (_thread_id or "").strip()
+        if not thread_id and parent_task_id:
+            prow = self.conn.execute("SELECT thread_id FROM tasks WHERE id=?", (parent_task_id,)).fetchone()
+            thread_id = ((prow["thread_id"] if prow and "thread_id" in prow.keys() else "") or "").strip()
+            if not thread_id:
+                thread_id = parent_task_id
+        if not thread_id:
+            thread_id = tid
         self.conn.execute(
             "INSERT INTO tasks(id,platform,session_id,parent_task_id,prompt,cwd,files_json,status,requires_approval,"
-            "executor,model,reasoning_effort,result,error,exit_code,remote_session_id,created_at,updated_at) "
-            "VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)",
+            "executor,model,reasoning_effort,result,error,exit_code,remote_session_id,created_at,updated_at,thread_id) "
+            "VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)",
             (tid, platform, sid, parent_task_id, full_prompt, effective_cwd,
              json.dumps(files_used, ensure_ascii=False), status, approval, mode,
-             model_v, effort_v, "", "", 0, "", now, now))
+             model_v, effort_v, "", "", 0, "", now, now, thread_id))
         self.conn.execute(
             "UPDATE sessions SET updated_at=?, cwd=CASE WHEN cwd='' THEN ? ELSE cwd END, "
             "title=CASE WHEN title='' THEN ? ELSE title END WHERE session_id=?",
             (now, effective_cwd, prompt[:60], sid))
         self._event(tid, "created", f"platform={platform} session={sid} approval={approval} risk={risk} mode={mode} "
                                     f"model={model_v or 'default'} effort={effort_v or 'default'}")
+        new_thread = _register_card_for_task(
+            self.conn, tid, thread_id, platform, full_prompt, sid, effective_cwd, status,
+            turn_prompt=_turn_prompt or prompt)
         if approval:
             self._event(tid, "approval.required", "需要用户在桌宠 UI 明确确认后才能执行")
             self.conn.commit()
         elif mode == "mock":
             self._event(tid, "task.started", "executor=mock")
+            mock_reply = f"[MOCK:{platform}] 已收到任务（mock 模式）：{prompt[:200]}"
             result = json.dumps({
                 "mock": True,
                 "platform": platform,
                 "session_id": sid,
                 "model": model_v,
                 "reasoning_effort": effort_v,
-                "reply": f"[MOCK:{platform}] 已收到任务（mock 模式）：{prompt[:200]}",
+                "reply": mock_reply,
             }, ensure_ascii=False)
             self.conn.execute("UPDATE tasks SET result=?, updated_at=? WHERE id=?", (result, now_ms(), tid))
             self._event(tid, "task.completed", "mock")
             self.conn.commit()
+            _after_task_finalized(self.conn, tid)
+            self.conn.commit()
         else:
             self.conn.commit()
             threading.Thread(target=_run_real_task, args=(str(self.db_path), tid), daemon=True).start()
+        if new_thread:
+            try:
+                self._render_boards()
+            except Exception:
+                pass
         res = {"task_id": tid, "status": status, "platform": platform, "session_id": sid,
                "requires_approval": bool(approval), "executor": mode, "mock": mode == "mock",
-               "model": model_v, "reasoning_effort": effort_v,
+               "model": model_v, "reasoning_effort": effort_v, "thread_id": thread_id,
                "files": len(files_used)}
         self._audit("dispatch_task", {"platform": platform, "prompt": prompt, "session": session,
                                       "risk": risk, "model": model_v, "reasoning_effort": effort_v}, res)
@@ -1126,12 +1917,30 @@ class Hub:
             raise ValueError("EMPTY_PROMPT")
         if old["status"] not in TERMINAL:
             raise ValueError(f"TASK_NOT_TERMINAL: status={old['status']}")
+        self._compact_due_days()
+        thread_id = (old.get("thread_id") or "").strip() or task_id
+        old_day = local_day_key(old.get("created_at") or 0)
+        today = today_key()
+        cross_day = bool(old_day and old_day < today)
         # 不传模型/强度=继承上一任务的显式值；传空字符串=恢复该工作台 CLI 默认
         use_model = old.get("model", "") if model is None else model
         use_effort = old.get("reasoning_effort", "") if reasoning_effort is None else reasoning_effort
-        res = self.dispatch_task(old["platform"], prompt, session=old["session_id"],
-                                 cwd=old["cwd"], files=files or [], parent_task_id=task_id,
-                                 model=use_model, reasoning_effort=use_effort)
+        if cross_day:
+            # 新的一天开新的执行会话，只带任务卡摘要 + 产物路径，不续写昨天的废话
+            handoff = self._handoff_prefix(thread_id)
+            res = self.dispatch_task(old["platform"], handoff + (prompt or "").strip(),
+                                     session="new", cwd=old["cwd"], files=files or [],
+                                     parent_task_id=task_id, model=use_model,
+                                     reasoning_effort=use_effort,
+                                     _thread_id=thread_id, _turn_prompt=(prompt or "").strip())
+            res["session_rotated"] = True
+            res["handoff_from_day"] = old_day
+        else:
+            res = self.dispatch_task(old["platform"], prompt, session=old["session_id"],
+                                     cwd=old["cwd"], files=files or [], parent_task_id=task_id,
+                                     model=use_model, reasoning_effort=use_effort,
+                                     _thread_id=thread_id, _turn_prompt=(prompt or "").strip())
+            res["session_rotated"] = False
         res["resumed_from"] = task_id
         self._audit("resume_task", {"task_id": task_id, "prompt": prompt, "files": files or [],
                                     "model": use_model, "reasoning_effort": use_effort}, res)
@@ -1147,6 +1956,11 @@ class Hub:
             self.conn.execute("UPDATE tasks SET status='cancelled', updated_at=? WHERE id=?", (now_ms(), task_id))
             self._event(task_id, "task.cancelled", "cancelled_by_hub")
             self.conn.commit()
+            try:
+                _after_task_finalized(self.conn, task_id, reply_text="任务已被用户取消（搁置）。", record_reply=True)
+                self.conn.commit()
+            except Exception:
+                pass
             with RUNNING_LOCK:
                 proc = RUNNING.get(task_id)
                 cancel_ev = RUNNING_CANCEL.get(task_id)
@@ -1173,9 +1987,21 @@ class Hub:
         rows = self.conn.execute(
             "SELECT id, platform, session_id, parent_task_id, status, requires_approval, executor, "
             "model, reasoning_effort, result, error, "
-            "exit_code, remote_session_id, created_at, updated_at FROM tasks ORDER BY created_at DESC LIMIT ?",
+            "exit_code, remote_session_id, created_at, updated_at, thread_id FROM tasks ORDER BY created_at DESC LIMIT ?",
             (limit,)).fetchall()
-        res = {"tasks": [dict(r) for r in rows]}
+        cards = {}
+        if _has_table(self.conn, "task_cards"):
+            for c in self.conn.execute("SELECT thread_id,title,summary,doc_path FROM task_cards").fetchall():
+                cards[c["thread_id"]] = dict(c)
+        out = []
+        for r in rows:
+            d = dict(r)
+            card = cards.get(d.get("thread_id") or "", {})
+            d["title"] = card.get("title", "")
+            d["summary"] = card.get("summary", "")
+            d["doc_path"] = card.get("doc_path", "")
+            out.append(d)
+        res = {"tasks": out}
         self._audit("get_recent_tasks", {"limit": limit}, {"count": len(rows)})
         return res
 
@@ -1241,7 +2067,7 @@ TOOL_DEFS = [
     },
     {
         "name": "resume_task",
-        "description": "在同一托管/远程会话里追加指令（“继续/改一下”），成功后使用上一任务的远程 session_id；可附带本地文件（小浣熊 Web 单任务≤5个/80MB）。",
+        "description": "在同一托管/远程会话里追加指令（“继续/改一下”）；同一天续写原会话，跨天后 Hub 自动新开子会话并只带任务卡摘要+产物路径，避免继承昨天废话。可附带本地文件（小浣熊 Web 单任务≤5个/80MB）。",
         "inputSchema": {"type": "object", "properties": {
             "task_id": {"type": "string"}, "prompt": {"type": "string"},
             "files": {"type": "array", "items": {"type": "string"}, "default": [],
@@ -1271,6 +2097,47 @@ TOOL_DEFS = [
         "inputSchema": {"type": "object", "properties": {"limit": {"type": "integer", "default": 10}},
                         "additionalProperties": False},
     },
+    {
+        "name": "list_task_board",
+        "description": "查看任务总板/平台总控板：所有从桌宠派出的任务总数、各状态数量（进行中/待审批/已完成/失败·搁置）、每项任务标题/线程ID/状态/产物数和任务卡路径；可带 platform 过滤。",
+        "inputSchema": {"type": "object", "properties": {
+            "platform": {"type": "string", "default": "", "description": "留空=全部；可选 workbuddy / qoder_cn / doubao / xiaohuanxiong"},
+            "limit": {"type": "integer", "default": 30}},
+            "additionalProperties": False},
+    },
+    {
+        "name": "get_task_card",
+        "description": "读取一个任务的进度文档/任务卡：目标、最新状态、日终总结、产物完整路径、最近一次工作台回复、任务卡 Markdown 路径。用户提到或要查看某个任务详情时调用；传 thread_id 或任一 task_id。",
+        "inputSchema": {"type": "object", "properties": {
+            "thread_id": {"type": "string", "default": ""},
+            "task_id": {"type": "string", "default": ""}},
+            "additionalProperties": False},
+    },
+    {
+        "name": "search_tasks",
+        "description": "按关键词搜索历史/当前任务（标题、目标、日终总结、今日传话、产物路径、执行结果）。用户说“刚才那个/继续周报那个/把材料给我”等指代不明确时先调用它找候选；只有一个候选也要向用户确认，多个候选必须让用户选。",
+        "inputSchema": {"type": "object", "properties": {
+            "query": {"type": "string", "default": ""},
+            "platform": {"type": "string", "default": ""},
+            "status": {"type": "string", "default": ""},
+            "limit": {"type": "integer", "default": 10}},
+            "additionalProperties": False},
+    },
+    {
+        "name": "ask_task_clarification",
+        "description": "用户指代的任务不唯一或不确定时，持久化一条待确认问题（约 24 小时有效），下一轮用户说“对/是/不是”仍能接上。question 必须是自然语言向用户确认/询问（如“你说的是 WorkBuddy 今天做的《周报整理》吗？”）；candidate_thread_ids 填 search_tasks/list_task_board 返回的候选线程 ID（0～5 个）。提问后必须等待用户回答，不能自行假定。",
+        "inputSchema": {"type": "object", "properties": {
+            "question": {"type": "string"},
+            "candidate_thread_ids": {"type": "array", "items": {"type": "string"}, "default": []}},
+            "required": ["question"], "additionalProperties": False},
+    },
+    {
+        "name": "clear_task_clarification",
+        "description": "用户确认或否定了待确认问题、或已明确任务后，清除待确认问题标记。",
+        "inputSchema": {"type": "object", "properties": {
+            "clarification_id": {"type": "integer", "default": 0}},
+            "additionalProperties": False},
+    },
 ]
 
 
@@ -1299,6 +2166,17 @@ def call_tool(hub: Hub, name: str, args: dict) -> dict:
         return hub.list_artifacts(args.get("task_id", ""))
     if name == "get_recent_tasks":
         return hub.get_recent_tasks(int(args.get("limit", 10)))
+    if name == "list_task_board":
+        return hub.list_task_board(args.get("platform", ""), int(args.get("limit", 30) or 30))
+    if name == "get_task_card":
+        return hub.get_task_card(args.get("thread_id", ""), args.get("task_id", ""))
+    if name == "search_tasks":
+        return hub.search_tasks(args.get("query", ""), args.get("platform", ""),
+                                args.get("status", ""), int(args.get("limit", 10) or 10))
+    if name == "ask_task_clarification":
+        return hub.ask_task_clarification(args.get("question", ""), args.get("candidate_thread_ids", []))
+    if name == "clear_task_clarification":
+        return hub.clear_task_clarification(int(args.get("clarification_id", 0) or 0))
     raise ValueError(f"UNKNOWN_TOOL: {name}")
 
 

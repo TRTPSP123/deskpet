@@ -65,6 +65,25 @@ def _task_columns(conn) -> set[str]:
         return set()
 
 
+def _sync_card_status(conn, task_id: str, status: str) -> None:
+    """K315：审批/拒绝/失败时同步任务卡状态（旧库缺表/缺列时静默跳过）。"""
+    try:
+        if not conn.execute("SELECT 1 FROM sqlite_master WHERE type='table' AND name='task_cards'").fetchone():
+            return
+        cols = _task_columns(conn)
+        if "thread_id" not in cols:
+            return
+        r = conn.execute("SELECT thread_id FROM tasks WHERE id=?", (task_id,)).fetchone()
+        if not r:
+            return
+        th = r["thread_id"] if isinstance(r, sqlite3.Row) else r[0]
+        if th:
+            conn.execute("UPDATE task_cards SET status=?, latest_task_id=?, updated_at=? WHERE thread_id=?",
+                         (status, task_id, int(time.time() * 1000), th))
+    except Exception:
+        pass
+
+
 def list_pending_approvals() -> list[dict]:
     dbp = _db_path()
     if not dbp.exists():
@@ -112,6 +131,7 @@ def decide_approval(task_id: str, decision: str, note: str = "") -> dict:
                          ("rejected_by_user" + (f": {note}" if note else ""), now, task_id))
             conn.execute("INSERT INTO events(task_id,type,detail,at) VALUES(?,?,?,?)",
                          (task_id, "task.rejected", "rejected_by_deskpet_ui" + (f" | {note}" if note else ""), now))
+            _sync_card_status(conn, task_id, "cancelled")
             conn.commit()
             return {"ok": True, "task_id": task_id, "decision": "reject", "status": "cancelled"}
         # 先确认 Hub 脚本可加载，再写库放行，避免状态改成 queued 却没人执行
@@ -120,6 +140,7 @@ def decide_approval(task_id: str, decision: str, note: str = "") -> dict:
                      (now, task_id))
         conn.execute("INSERT INTO events(task_id,type,detail,at) VALUES(?,?,?,?)",
                      (task_id, "task.approved", "approved_by_deskpet_ui" + (f" | {note}" if note else ""), now))
+        _sync_card_status(conn, task_id, "queued")
         conn.commit()
     except ApprovalError:
         raise
@@ -156,6 +177,7 @@ def _mark_worker_failed(db_path: str, task_id: str, error: str) -> None:
                      (error[:1000], now, task_id))
         conn.execute("INSERT INTO events(task_id,type,detail,at) VALUES(?,?,?,?)",
                      (task_id, "task.failed", error[:300], now))
+        _sync_card_status(conn, task_id, "failed")
         conn.commit()
         conn.close()
     except Exception as exc:  # noqa: BLE001
@@ -299,3 +321,137 @@ def get_artifact(artifact_id: str) -> dict | None:
         return _artifact_dict(row) if row else None
     finally:
         conn.close()
+
+
+# ---------- K315：任务总板 / 待确认问题只读快照（供总管提示词与桌宠极简任务登记） ----------
+
+_PLATFORM_LABELS = {
+    "workbuddy": "WorkBuddy", "qoder_cn": "Qoder CN", "doubao": "豆包", "xiaohuanxiong": "小浣熊",
+}
+_STATUS_LABELS = {
+    "running": "进行中", "queued": "进行中", "waiting_approval": "待审批",
+    "done": "已完成", "failed": "失败", "cancelled": "已搁置",
+}
+
+
+def _has_table(conn, name: str) -> bool:
+    try:
+        return conn.execute(
+            "SELECT 1 FROM sqlite_master WHERE type='table' AND name=?", (name,)).fetchone() is not None
+    except Exception:
+        return False
+
+
+def _hub_read_conn():
+    dbp = _db_path()
+    if not dbp.exists():
+        return None
+    conn = sqlite3.connect(str(dbp), timeout=10)
+    conn.row_factory = sqlite3.Row
+    conn.execute("PRAGMA busy_timeout=3000")
+    return conn
+
+
+def task_board_rows(limit: int = 100) -> list[dict]:
+    """只读返回任务卡的极简登记行（标题/平台/状态/更新时间），不读原始对话与详情。"""
+    try:
+        limit = max(1, min(int(limit), 500))
+    except Exception:
+        limit = 100
+    conn = None
+    try:
+        conn = _hub_read_conn()
+        if not conn or not _has_table(conn, "task_cards"):
+            return []
+        rows = conn.execute(
+            "SELECT c.thread_id, c.platform, c.title, c.goal, c.summary, c.status AS card_status, "
+            "c.latest_task_id, c.updated_at, c.created_at, c.artifacts_json, t.status AS task_status "
+            "FROM task_cards c LEFT JOIN tasks t ON t.id=c.latest_task_id "
+            "ORDER BY c.updated_at DESC LIMIT ?", (limit,)).fetchall()
+        out = []
+        for r in rows:
+            st = (r["task_status"] or r["card_status"] or "").strip()
+            out.append({
+                "thread_id": r["thread_id"], "platform": r["platform"], "title": r["title"] or "",
+                "goal": r["goal"] or "", "summary": r["summary"] or "", "status": st,
+                "status_label": _STATUS_LABELS.get(st, st or "未知"),
+                "latest_task_id": r["latest_task_id"] or "", "updated_at": r["updated_at"] or 0,
+                "created_at": r["created_at"] or 0,
+            })
+        return out
+    except Exception:
+        return []
+    finally:
+        if conn is not None:
+            conn.close()
+
+
+def pending_clarification() -> dict | None:
+    conn = None
+    try:
+        conn = _hub_read_conn()
+        if not conn or not _has_table(conn, "task_clarifications"):
+            return None
+        row = conn.execute(
+            "SELECT * FROM task_clarifications WHERE resolved=0 ORDER BY id DESC LIMIT 1").fetchone()
+        if not row:
+            return None
+        if int(row["expires_at"] or 0) <= int(time.time() * 1000):
+            return None
+        try:
+            cands = json.loads(row["candidates_json"] or "[]")
+        except Exception:
+            cands = []
+        return {"id": row["id"], "question": row["question"], "candidates": cands,
+                "created_at": row["created_at"], "expires_at": row["expires_at"]}
+    except Exception:
+        return None
+    finally:
+        if conn is not None:
+            conn.close()
+
+
+def task_board_snapshot(limit: int = 12) -> dict:
+    rows = task_board_rows(500)
+    counts = {"total": len(rows), "running": 0, "waiting_approval": 0, "done": 0, "failed": 0, "cancelled": 0}
+    for r in rows:
+        st = r["status"]
+        if st in ("running", "queued"):
+            counts["running"] += 1
+        elif st in counts:
+            counts[st] += 1
+    return {"total": len(rows), "counts": counts, "recent": rows[:max(1, int(limit))],
+            "pending_clarification": pending_clarification()}
+
+
+def board_prompt_text(limit: int = 12) -> str:
+    """总管每轮注入的紧凑任务总板（只含一行摘要 + 待确认问题，不含任务全文）。"""
+    try:
+        snap = task_board_snapshot(limit)
+    except Exception:
+        return ""
+    if not snap.get("total") and not snap.get("pending_clarification"):
+        return ""
+    c = snap["counts"]
+    lines = [f"【任务总板】共 {c['total']} 个任务（进行中 {c['running']} / 待审批 {c['waiting_approval']} / "
+             f"已完成 {c['done']} / 搁置·失败 {c['failed'] + c['cancelled']}）"]
+    for r in snap["recent"]:
+        up = time.strftime("%m-%d %H:%M", time.localtime(float(r["updated_at"] or 0) / 1000.0))
+        lines.append(f"- {r['thread_id']}｜{_PLATFORM_LABELS.get(r['platform'], r['platform'])}｜"
+                     f"{str(r['title'] or '')[:36]}｜{r['status_label']}｜{up}")
+    rest = int(snap["total"]) - len(snap["recent"])
+    if rest > 0:
+        lines.append(f"- （还有 {rest} 个任务，调用 list_task_board 查看）")
+    lines.append("用法：用户提到/指代某个任务时用 search_tasks(query) 或 get_task_card(thread_id) 查看任务卡；"
+                 "不确定是哪个任务时调用 ask_task_clarification 向用户确认，不能猜；新任务才 dispatch_task。")
+    pc = snap.get("pending_clarification")
+    if pc:
+        cand_txt = "、".join(
+            f"{x.get('thread_id','')}《{str(x.get('title',''))[:24]}》({x.get('status','')})"
+            for x in (pc.get("candidates") or []) if isinstance(x, dict)) or "（无候选）"
+        lines.append(f"【待确认问题】还没得到用户回答：“{str(pc.get('question',''))[:160]}”。候选：{cand_txt}。"
+                     "若用户回答“是/对”→确认对应候选并先调用 clear_task_clarification；“不是/不知道”→继续问细节或重列候选；不要猜。")
+    text = "\n".join(lines)
+    if len(text) > 1600:
+        text = text[:1590] + "…"
+    return text
