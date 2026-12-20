@@ -231,10 +231,15 @@ def _journal_count_today(conn, sid: str, day: str, origin: str = "") -> int:
         return 0
 
 
-def _last_explore_at(conn, sid: str) -> int:
-    row = conn.execute(
-        "SELECT MAX(created_at) AS t FROM autonomy_journal WHERE session_id=? AND kind IN "
-        "('recall','promise','todo','idea','observe')", (sid,)).fetchone()
+def _last_explore_at(conn, sid: str, origin: str = "") -> int:
+    """最近一次探索时间；origin='auto' 只看自动探索（自动冷却不受手动触发影响）。"""
+    sql = ("SELECT MAX(created_at) AS t FROM autonomy_journal WHERE session_id=? AND kind IN "
+           "('recall','promise','todo','idea','observe')")
+    args = [sid]
+    if origin:
+        sql += " AND origin=?"
+        args.append(origin)
+    row = conn.execute(sql, tuple(args)).fetchone()
     return int(_get(row, "t", 0) or 0)
 
 
@@ -245,6 +250,18 @@ def _already_seen(conn, sid: str, source_type: str, source_id: str) -> bool:
         "SELECT 1 FROM autonomy_journal WHERE session_id=? AND source_type=? AND source_id=? LIMIT 1",
         (sid, source_type, source_id)).fetchone()
     return bool(row)
+
+
+def _task_status_seen(conn, sid: str, task_id: str, evidence: str) -> bool:
+    """K327：任务按「任务 id + 状态」去重——同一任务换了状态（如在进行→完成）可以再记一次。"""
+    try:
+        row = conn.execute(
+            "SELECT 1 FROM autonomy_journal WHERE session_id=? AND source_type='task' "
+            "AND source_id=? AND evidence=? LIMIT 1",
+            (sid, task_id, _clip(evidence, 240))).fetchone()
+        return bool(row)
+    except Exception:
+        return False
 
 
 def _insert_journal(conn, sid: str, day: str, kind: str, title: str, body: str,
@@ -312,12 +329,16 @@ def _candidate(conn, sid: str, now_ms: int) -> tuple[dict | None, str]:
     bubbles = sorted(bubbles, key=lambda b: (priority.get(b.get("status"), 5), -int(b.get("updated_at") or 0)))
     for b in bubbles:
         tid = str(b.get("task_id") or "")
-        if not tid or _already_seen(conn, sid, "task", tid):
+        if not tid:
             continue
         updated = int(b.get("updated_at") or 0)
         if updated and now_ms - updated > 30 * 24 * 3600 * 1000:
             continue
         st = str(b.get("status") or "")
+        status_label = str(b.get("status_label") or st)
+        evidence = f"任务 {tid} · {status_label}"
+        if _task_status_seen(conn, sid, tid, evidence):
+            continue
         nick = str(b.get("nickname") or _nick.nickname(str(b.get("platform") or "")))
         plat = str(b.get("platform_label") or "")
         title = str(b.get("title") or f"任务 {tid}")
@@ -336,11 +357,11 @@ def _candidate(conn, sid: str, now_ms: int) -> tuple[dict | None, str]:
             body = f"任务板上，{plat} 的《{title}》已经完成。结果在文件卡片里，我没动它。"
             ntitle = f"做完了：{nick}《{_clip(title, 20)}》"
         else:
-            body = f"任务板上，{plat} 的《{title}》现在是「{b.get('status_label') or st}」。"
+            body = f"任务板上，{plat} 的《{title}》现在是「{status_label or st}」。"
             ntitle = f"任务：{nick}《{_clip(title, 20)}》"
         return {
             "kind": "todo", "title": ntitle, "body": body,
-            "source_type": "task", "source_id": tid, "evidence": f"任务 {tid} · {b.get('status_label') or st}",
+            "source_type": "task", "source_id": tid, "evidence": evidence,
         }, ""
 
     # 3) 最近回忆
@@ -450,7 +471,10 @@ def _ticket_for_day(conn, sid: str, day: str) -> dict | None:
 
 def _compose_ticket(entries: list[dict], world: dict) -> tuple[list[str], list[dict], str, str]:
     """把小票写成「翻了什么 + 想改什么 + 建议你怎么处置」；只基于真实条目。"""
-    entries = entries[:4]
+    # K327：小票锚定「探索」条目（回忆/约定/待办/想法/观察），总管回话（lead_chat/lead_note）
+    # 不能顶掉主条目——否则小票会退化成一句泛泛的「想记一笔自己的状态」。
+    explore = [e for e in entries if str(e.get("kind") or "") in _EXPLORE_KINDS]
+    entries = (explore or entries)[:4]
     looked = [str(e.get("title") or "") for e in entries]
     evidence = [{"kind": e.get("kind"), "kind_label": e.get("kind_label"),
                  "source": e.get("source_id"), "text": e.get("evidence") or e.get("title")}
@@ -607,7 +631,8 @@ def tick(session_id: str = "", now_ms: int | None = None, force: bool = False,
                 return {"ok": True, "skipped": "night", "created": None, "ticket": _ticket_for_day(conn, sid, day)}
             if _journal_count_today(conn, sid, day, origin="auto") >= _daily_cap():
                 return {"ok": True, "skipped": "daily_cap", "created": None, "ticket": _ticket_for_day(conn, sid, day)}
-            last = _last_explore_at(conn, sid)
+            # K327：自动冷却只看自动探索；手动「让它转转」不重置自动探索的 20 分钟间隔。
+            last = _last_explore_at(conn, sid, origin="auto")
             gap_ms = 20 * 60 * 1000
             if last and now - last < gap_ms:
                 return {"ok": True, "skipped": "cooldown", "created": None, "ticket": _ticket_for_day(conn, sid, day)}
@@ -647,9 +672,29 @@ def _latest_chat(conn, sid: str) -> dict | None:
     return _chat_row_to_dict(row)
 
 
+def _recover_orphan_pending(conn, sid: str, now_ms: int) -> int:
+    """K327：本进程没有在跑的总管对话、却仍标 pending 的记录（进程退出/崩溃遗留）。
+
+    标记为 failed/interrupted，面板不再一直显示「它正在想…」，也允许马上重新提问。
+    """
+    with _LEAD_GUARD:
+        if sid in _LEAD_INFLIGHT:
+            return 0
+    try:
+        cur = conn.execute(
+            "UPDATE autonomy_lead_chats SET status='failed', error='interrupted', updated_at=? "
+            "WHERE session_id=? AND status='pending'", (int(now_ms), sid))
+        conn.commit()
+        return int(cur.rowcount or 0)
+    except Exception:
+        return 0
+
+
 def _chat_count_today(conn, sid: str, day: str, kind: str) -> int:
+    # K327：进程重启遗留的 interrupted 不算用掉今天的聊天/请教名额。
     return int(conn.execute(
-        "SELECT COUNT(*) FROM autonomy_lead_chats WHERE session_id=? AND day=? AND kind=?",
+        "SELECT COUNT(*) FROM autonomy_lead_chats WHERE session_id=? AND day=? AND kind=? "
+        "AND NOT (status='failed' AND error='interrupted')",
         (sid, day, kind)).fetchone()[0])
 
 
@@ -714,6 +759,8 @@ def chat_with_lead(session_id: str = "", manual: bool = False, blocking: bool = 
     day = day_key(now)
     if not sid:
         return {"ok": False, "error": "no_session"}
+    # K327：先清理上次进程遗留的 pending，避免自动小票请教被 _has_chat_for_ticket 误判“已试过”。
+    _recover_orphan_pending(conn, sid, now)
     cfg = _cfg()
     if not _flag(cfg, "assistant.autonomy_enabled", True):
         return {"ok": False, "error": "disabled"}
@@ -770,15 +817,19 @@ def chat_with_lead(session_id: str = "", manual: bool = False, blocking: bool = 
             if ticket and _has_chat_for_ticket(conn, sid, ticket["id"]):
                 return {"ok": True, "skipped": "ticket_already_tried"}
 
-    # 同一会话只允许一个在跑的总管对话；pending 超过 15 分钟视为遗留，允许重开
+    # 同一会话只允许一个在跑的总管对话；K327：本进程没有在跑的 job 却仍 pending
+    # 的记录（上次进程退出/崩溃遗留）直接标成 interrupted，不再把用户卡住 15 分钟。
     with _LEAD_GUARD:
         if sid in _LEAD_INFLIGHT:
             return {"ok": True, "skipped": "busy", "pending": True}
         last_pending = conn.execute(
             "SELECT id, created_at FROM autonomy_lead_chats WHERE session_id=? AND status='pending' "
             "ORDER BY created_at DESC LIMIT 1", (sid,)).fetchone()
-        if last_pending and now - int(last_pending["created_at"] or 0) < 15 * 60 * 1000:
-            return {"ok": True, "skipped": "busy", "pending": True, "chat_id": last_pending["id"]}
+        if last_pending:
+            conn.execute(
+                "UPDATE autonomy_lead_chats SET status='failed', error='interrupted', updated_at=? "
+                "WHERE id=? AND status='pending'", (now, last_pending["id"]))
+            conn.commit()
         _LEAD_INFLIGHT.add(sid)
 
     prompt = _build_lead_prompt(conn, sid, day, kind, ticket, now)
@@ -808,10 +859,14 @@ def chat_with_lead(session_id: str = "", manual: bool = False, blocking: bool = 
 
 
 def _has_chat_for_ticket(conn, sid: str, ticket_id: str) -> bool:
-    """同一张票自动重试只试一次（避免总管不可用时每 10 分钟空转）。"""
+    """同一张票自动重试只试一次（避免总管不可用时每 10 分钟空转）。
+
+    K327：因程序退出/重启被标成 interrupted 的记录不算“试过”，恢复后允许自动补问一次。
+    """
     try:
         row = conn.execute(
-            "SELECT 1 FROM autonomy_lead_chats WHERE session_id=? AND ticket_id=? LIMIT 1",
+            "SELECT 1 FROM autonomy_lead_chats WHERE session_id=? AND ticket_id=? "
+            "AND NOT (status='failed' AND error='interrupted') LIMIT 1",
             (sid, str(ticket_id or ""))).fetchone()
         return bool(row)
     except Exception:
@@ -936,6 +991,8 @@ def overview(session_id: str = "", now_ms: int | None = None) -> dict:
     counts = {"explored_today": 0, "manual_today": 0, "daily_cap": _daily_cap(), "chat_today": 0,
               "accepted_waiting": 0, "journal_total": 0}
     if sid:
+        # K327：进程重启后遗留的 pending 总管对话先标 interrupted，面板不再卡在「它正在想…」。
+        _recover_orphan_pending(conn, sid, now)
         # K326：面板标题是「今日手帐」，这里只回今天的条目；历史总条数放 counts.journal_total。
         journal_rows = conn.execute(
             "SELECT * FROM autonomy_journal WHERE session_id=? AND day=? ORDER BY created_at DESC LIMIT 20",

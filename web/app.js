@@ -7662,6 +7662,16 @@ function linkify(text) {
       body: JSON.stringify({ decision: decision, session_id: state.sessionId })
     }).then(function (res) {
       psp.busy = "";
+      if (res && res.ok === false) {
+        var code = res.error || "";
+        psp.flash = ({
+          already_decided: "这张票已经处置过了，我刷新一下。",
+          not_found: "没找到这张小票，可能换天了，我刷新一下。",
+          session_mismatch: "会话对不上，刷新后再试。",
+          bad_decision: "这个操作没认出来，刷新后再试。"
+        })[code] || "处置小票没成功，稍后再试。";
+        return pspRefresh(false).then(function () { if (psp.open) pspRender(); });
+      }
       if (res && res.ticket) {
         if (decision === "accept") {
           var c = res.chat || {};
@@ -7753,7 +7763,11 @@ function linkify(text) {
       } else if (t.status === "accepted") {
         html += '<div class="psp-note">已收下。它只会听总管的建议，真要做还得你点头。</div>';
       } else if (t.status === "snoozed") {
-        html += '<div class="psp-note">先搁置了。今天再翻到新东西会更新内容；不会照这张票行动。</div>';
+        html += '<div class="psp-note">先搁置了。今天再翻到新东西会更新内容；不会照这张票行动。想改主意可以现在收下或拒绝。</div>' +
+          '<div class="psp-decide-row">' +
+          '<button type="button" class="psp-btn psp-btn-primary" data-psp-decide="accept"' + (psp.busy ? " disabled" : "") + '>收下，让总管出个主意</button>' +
+          '<button type="button" class="psp-btn psp-btn-ghost" data-psp-decide="reject"' + (psp.busy ? " disabled" : "") + '>拒绝</button>' +
+          '</div>';
       } else if (t.status === "rejected") {
         html += '<div class="psp-note">已拒绝。它不会照这张票做任何事。</div>';
       }
@@ -7765,10 +7779,11 @@ function linkify(text) {
 
     // 3) 和总管聊两句
     var latestChat = d.lead_chat;
+    var chatWaiting = !!(latestChat && latestChat.status === "pending");
     html += '<section class="psp-sec">' +
       '<div class="psp-sec-head"><h4>和' + pspEsc(leadNick) + '聊两句</h4>' +
-      '<button type="button" class="psp-btn psp-btn-soft" id="pspChatBtn"' + ((psp.busy || !lead.ready) ? " disabled" : "") + '>' +
-      pspEsc(psp.busy === "chat" ? "在想…" : "问问" + leadNick) + '</button></div>' +
+      '<button type="button" class="psp-btn psp-btn-soft" id="pspChatBtn"' + ((psp.busy || !lead.ready || chatWaiting) ? " disabled" : "") + '>' +
+      pspEsc(psp.busy === "chat" || chatWaiting ? "在想…" : "问问" + leadNick) + '</button></div>' +
       '<div class="psp-note">只聊天给建议，不会派活或改文件；走独立会话（autonomy:: 前缀），不污染你的主聊天。</div>';
     if (!lead.ready) {
       html += '<div class="psp-empty">总管还没开启。去顶栏「AI 工作台设置」里接入小布或小豆后才能聊。</div>';
@@ -7778,7 +7793,9 @@ function linkify(text) {
         '<div class="psp-chat-head"><b>' + pspEsc(latestChat.lead_nickname || leadNick) + '</b><span>' + pspEsc(latestChat.kind_label || "") + ' · ' + pspEsc(pspTime(latestChat.created_at)) + '</span></div>' +
         (latestChat.status === "pending" ? '<div class="psp-chat-reply">它正在想…</div>' :
           (latestChat.status === "ok" ? '<div class="psp-chat-reply">' + pspEsc(latestChat.reply || "") + '</div>' :
-            '<div class="psp-chat-reply">这次没接通，等会儿再试。</div>')) +
+            (latestChat.error === "interrupted"
+              ? '<div class="psp-chat-reply">上次它想到一半程序重启了；再点一次「问问' + pspEsc(leadNick) + '」就行。</div>'
+              : '<div class="psp-chat-reply">这次没接通，等会儿再试。</div>'))) +
         '</div>';
     } else {
       html += '<div class="psp-empty">还没找过' + pspEsc(leadNick) + '。它无聊时会自己聊两句（每天最多 1 次），你也可以点上面按钮。</div>';
