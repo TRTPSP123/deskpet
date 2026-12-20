@@ -584,10 +584,25 @@ def check_and_fire() -> None:
         return
     if frequency.is_quiet_time(now):
         return
+    # K322：小桌自主探索（手帐 + 每日小票）；内部 10 分钟节流，不阻塞主动消息循环
+    _autonomy = None
+    try:
+        from ..assistant import autonomy as _autonomy
+        _autonomy.tick_background()
+    except Exception as _exc:  # noqa: BLE001
+        _log_exc("proactive.autonomy_tick", _exc)
     conn = db.get_conn()
     rows = conn.execute("SELECT id, last_active_at FROM sessions WHERE status='active'").fetchall()
+    _now_ms_for_ticket = int(time.time() * 1000)
     for r in rows:
         sid = r["id"]
+        # K322：当天有新小票且还没通知过 → 轻提醒一句（走 _fire 全部守卫：免打扰/人在附近/频率/守卫文本）
+        try:
+            if (_autonomy is not None and _autonomy.ticket_pending_today(sid, _now_ms_for_ticket)
+                    and frequency.can_fire(sid, "autonomy_ticket", cooldown_hours=20)):
+                _fire(sid, "autonomy_ticket")
+        except Exception as _exc:  # noqa: BLE001
+            _log_exc("proactive.autonomy_ticket", _exc)
         # idle：12 小时无交互（受「久未联系主动关心」开关控制）
         idle_ms = int(time.time() * 1000) - r["last_active_at"]
         if idle_ms >= 12 * 3600 * 1000:
@@ -1232,6 +1247,11 @@ def _fire(session_id: str, rule_type: str, ctx: dict | None = None) -> None:
             text = _pr_mod.render(_reason, rule_type)
         else:
             text = _make_topic_line(session_id)            # 真空档才起的新话头
+    elif rule_type == "autonomy_ticket":
+        from ..assistant import autonomy as _au
+        text = _au.ticket_line(session_id)
+        if not text:
+            return
     else:
         if ctx and _reason:
             try:
@@ -1284,6 +1304,12 @@ def _fire(session_id: str, rule_type: str, ctx: dict | None = None) -> None:
         session_id, "proactive", text, context_tag=str(rule_type)[:40],
         bracket="（想起你了）",
     )
+    if rule_type == "autonomy_ticket":
+        try:
+            from ..assistant import autonomy as _au_mark
+            _au_mark.mark_ticket_announced(session_id)
+        except Exception as _exc:  # noqa: BLE001
+            _log_exc("proactive.autonomy_ticket_mark", _exc)
     try:
         pursuit.remember_topic(text)                  # 记进台账，12 小时内别重复问
     except Exception as _exc:  # 留痕，不再静默

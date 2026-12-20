@@ -1,0 +1,188 @@
+{
+  "tag": "20261220_165200",
+  "at": "2026-12-20T16:52:16",
+  "env_note": "isolated temp APPDATA + temp Hub DB + WORKBENCH_HUB_MODE=mock (no real CLI, no production DB)",
+  "total": 35,
+  "passed": 35,
+  "failed": 0,
+  "verdict": "PASS",
+  "results": [
+    {
+      "name": "A1_mock_low_done",
+      "ok": true,
+      "detail": "{'task_id': 'task_147a9dd4b264', 'status': 'done', 'platform': 'qoder_cn', 'session_id': 'sess_d2403f10d9', 'requires_approval': False, 'executor': 'mock', 'mock': True, 'model': '', 'reasoning_effort': '', 'thread_id': 'task_147a9dd4b264', 'files': 0}"
+    },
+    {
+      "name": "A2_high_waiting_approval",
+      "ok": true,
+      "detail": "{'task_id': 'task_eda6fc64e323', 'status': 'waiting_approval', 'platform': 'qoder_cn', 'session_id': 'sess_db38bee033', 'requires_approval': True, 'executor': 'mock', 'mock': True, 'model': '', 'reasoning_effort': '', 'thread_id': 'task_eda6fc64e323', 'files': 0}"
+    },
+    {
+      "name": "A3_cannot_bypass_approval",
+      "ok": true,
+      "detail": "{'ok': False, 'error': 'STATUS_NOT_QUEUED:waiting_approval'}"
+    },
+    {
+      "name": "A3b_still_waiting_after_bypass",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "A4_mock_exec_ok_done",
+      "ok": true,
+      "detail": "{'ok': True, 'task_id': 'task_eda6fc64e323', 'executor': 'mock'}"
+    },
+    {
+      "name": "A4b_mock_result_recorded",
+      "ok": true,
+      "detail": "{\"mock\": true, \"platform\": \"qoder_cn\", \"session_id\": \"sess_db38bee033\", \"reply\": \"[MOCK:qoder_cn] 审批已放行，mock 模式执行完成：发送邮件给老板：测试高风险审批\"}"
+    },
+    {
+      "name": "A5_reexec_rejected",
+      "ok": true,
+      "detail": "{'ok': False, 'error': 'STATUS_NOT_QUEUED:done'}"
+    },
+    {
+      "name": "A6_cli_execute_task_ok",
+      "ok": true,
+      "detail": "rc=0 out={\"ok\": true, \"task_id\": \"task_7a5ee4e3e7d7\", \"executor\": \"mock\"}\n err="
+    },
+    {
+      "name": "B1_approvals_list",
+      "ok": true,
+      "detail": "['task_741540cb19fa', 'task_e7271c23cb17']"
+    },
+    {
+      "name": "B2_status_shape",
+      "ok": true,
+      "detail": "['enabled', 'lead', 'lead_nickname', 'lead_label', 'nicknames', 'available', 'hub_db_exists', 'timeout_s', 'remote_session_id', 'lead_model', 'lead_effort', 'platform_models', 'pending_approvals', 'bubbles', 'platform_nicknames']"
+    },
+    {
+      "name": "B3_bad_decision_409",
+      "ok": true,
+      "detail": "{\"detail\":{\"code\":\"bad_decision\",\"message\":\"decision 只能是 approve 或 reject\"}}"
+    },
+    {
+      "name": "B4_not_found_404",
+      "ok": true,
+      "detail": "{\"detail\":{\"code\":\"task_not_found\",\"message\":\"任务不存在：task_not_exist\"}}"
+    },
+    {
+      "name": "B5_reject_ok_cancelled",
+      "ok": true,
+      "detail": "{\"ok\":true,\"task_id\":\"task_e7271c23cb17\",\"decision\":\"reject\",\"status\":\"cancelled\"}"
+    },
+    {
+      "name": "B6_rejected_cannot_approve_409",
+      "ok": true,
+      "detail": "{\"detail\":{\"code\":\"not_waiting_approval\",\"message\":\"任务当前状态是 cancelled，不在等待审批\"}}"
+    },
+    {
+      "name": "B7_approve_returns_queued",
+      "ok": true,
+      "detail": "{\"ok\":true,\"task_id\":\"task_741540cb19fa\",\"decision\":\"approve\",\"status\":\"queued\"}"
+    },
+    {
+      "name": "B8_approved_task_reaches_done",
+      "ok": true,
+      "detail": "status=done result={\"mock\": true, \"platform\": \"qoder_cn\", \"session_id\": \"sess_11278b29e5\", \"reply\": \"[MOCK:qoder_cn] 审批已放行，mock 模式执行完成：请仅回复"
+    },
+    {
+      "name": "B9_resolved_removed_from_pending",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "B10_events_include_approved_rejected",
+      "ok": true,
+      "detail": "['created', 'approval.required', 'created', 'approval.required', 'task.rejected', 'task.approved', 'task.started', 'task.completed']"
+    },
+    {
+      "name": "C1_disabled_returns_none",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "C2_unknown_lead_msg",
+      "ok": true,
+      "detail": "{'reply': '总管「qwen」还没有接入（当前支持 WorkBuddy 与豆包）。请在设置 → AI 工作台助理里换一个总管。', 'crisis': None, 'source': 'assistant_lead', 'emotion': 'calm', 'emotion_intensity': 0.0, 'bracket': '', 'ok': False}"
+    },
+    {
+      "name": "C2b_doubao_unavailable_reports_missing",
+      "ok": true,
+      "detail": "{'reply': 'AI 工作台总管现在起不来：豆包 CLI 运行时不存在: D:\\\\Personal\\\\Temp\\\\dp-assistant-p2-2x70ufpw\\\\no-such-doubao.exe。请在设置里检查 CLI 与 Hub 配置。', 'crisis': None, 'source': 'assistant_lead', 'emotion': 'calm', 'emotion_intensity': 0.0, 'bracket': '', 'ok': False}"
+    },
+    {
+      "name": "C3_first_turn_reply_and_remote_saved",
+      "ok": true,
+      "detail": "calls=1 remote=remote-A"
+    },
+    {
+      "name": "C3b_first_prompt_has_orchestrator_rules",
+      "ok": true,
+      "detail": "你是「小桌」背后的 AI 工作台总管，用户只通过桌宠跟你说话。\n昵称约定：桌宠叫「小桌」；WorkBuddy 总管叫「小布」，豆包总管叫「小豆」；下级工作台 W"
+    },
+    {
+      "name": "C4_second_turn_uses_resume_prompt",
+      "ok": true,
+      "detail": "{'prompt': '（提醒：需要工作台干活必须调用 workbench_hub MCP 工具；指代任务先用 search_tasks/get_task_card，不确定先问清并确认；高风险走 waiting_approval；用户点名模型/强度要传 model/reasoning_effort；不能编造完成。）\\n【任务总板】共 5 个任务（进行中 0 / 待审批 0 / 已完成 4 / 搁置·失败 1）\\n- task_741540cb19fa｜小千 · 千问（Qoder CN）｜请仅回复 OK（P2 批准用例）发送消息｜已完成｜12-20 16:52\\n- task_e7271c23cb17｜小豆 · 豆包｜请仅回复 OK（P2 拒绝用例）删除测试标记｜已搁置｜12-20 16:52\\n- task_7a5ee4e3e7d7｜小布 · WorkBuddy｜付款 100 元给测试账户｜已完成｜12-20 16:52\\n- task_eda6fc64e323｜小千 · 千问（Qoder CN）｜发送邮件给老板：测试高风险审批｜已完成｜12-20 16:52\\n- task_147a9dd4b264｜小千 · 千问（Qoder CN）｜只回复 P2_MOCK_OK｜已完成｜12-20 16:52\\n用法：用户提到/指代某个任务时用 search_tasks(query) 或 ge"
+    },
+    {
+      "name": "C5_lost_remote_session_auto_reopens",
+      "ok": true,
+      "detail": "calls=4 remote=remote-B"
+    },
+    {
+      "name": "C6_parse_workbuddy_json",
+      "ok": true,
+      "detail": "{'reply': '总管回复内容', 'session_id': 'sess-123', 'is_error': False, 'parse_failed': False, 'stderr': ''}"
+    },
+    {
+      "name": "C7_parse_array_json_with_noise",
+      "ok": true,
+      "detail": "{'reply': 'ok2', 'session_id': 's2', 'is_error': False, 'parse_failed': False, 'stderr': ''}"
+    },
+    {
+      "name": "D1_self_origin_goes_to_lead",
+      "ok": true,
+      "detail": "{'reply': '总管接管', 'crisis': None, 'source': 'assistant_lead'}"
+    },
+    {
+      "name": "D2_other_origin_skips_lead",
+      "ok": true,
+      "detail": "flag=NORMAL_PATH_REACHED hook_calls=0"
+    },
+    {
+      "name": "D3_crisis_skips_lead",
+      "ok": true,
+      "detail": "flag=NORMAL_PATH_REACHED hook_calls=0"
+    },
+    {
+      "name": "E1_html_has_assistant_bar",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "E2_js_wires_sse_and_approval_api",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "E3_js_boot_starts_telemetry",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "E4_no_approve_tool_for_lead_prompt",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "F1_sse_hello_and_live_approval_required",
+      "ok": true,
+      "detail": "{'hello': True, 'live_event': True, 'lines': ['created', 'approval.required']}"
+    }
+  ],
+  "hub_db": "D:\\Personal\\Temp\\dp-assistant-p2-2x70ufpw\\hub.sqlite3",
+  "temp_dir": "D:\\Personal\\Temp\\dp-assistant-p2-2x70ufpw"
+}

@@ -56,7 +56,7 @@
   .pref-search-empty { padding: 18px 4px; color: var(--muted); font-size: 13.5px; }
   .pref-row.search-hidden, .pref-group.search-hidden { display: none !important; }
 </style>
-  <link rel="stylesheet" href="/app.css?v=20261220e">
+  <link rel="stylesheet" href="/app.css?v=20261220f">
   <style>:root{color-scheme:light}</style>
 
 <style>
@@ -122,6 +122,13 @@
       <button type="button" data-focus-min="0">关掉</button>
       <div class="focus-note" id="focusNote">它还会回你，只是不主动开口、不自动出声</div>
     </div>
+    <button class="icon-btn pet-state-btn" id="petStateBtn" title="小桌状态与手帐" aria-label="小桌状态与手帐">
+      <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M12 20.2C7.2 16.8 3.6 13.7 3.6 9.9A4.4 4.4 0 0 1 12 7.8a4.4 4.4 0 0 1 8.4 2.1c0 3.8-3.6 6.9-8.4 10.3Z"></path>
+        <path d="M8.2 11.3h2.1l1.1-1.9 1.4 3.1 1-1.2h2"></path>
+      </svg>
+      <span class="psp-badge" id="petStateBadge" hidden></span>
+    </button>
     <button class="icon-btn" id="asstCfgBtn" title="AI 工作台设置" aria-label="AI 工作台设置">
       <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
         <rect x="3" y="7" width="18" height="13" rx="2.2"></rect>
@@ -146,6 +153,7 @@
       <span class="asst-title" id="asstTitle">AI 工作台总管</span>
       <span class="asst-sub" id="asstSub"></span>
     </div>
+    <div id="asstBubbles" class="asst-bubbles" hidden></div>
     <div id="asstApprovals"></div>
     <div id="asstProgress" class="asst-progress"></div>
     <div id="asstArtifacts" class="asst-artifacts" hidden></div>
@@ -309,6 +317,24 @@
       </div>
     </div>
   </template>
+
+  <!-- K322/K323：小桌状态与手帐抽屉（状态核 / 每日小票 / 自主探索手帐 / 和总管聊两句 / 记忆核对入口） -->
+  <div id="petStatePanel" class="pet-state-panel hidden" role="dialog" aria-modal="true" aria-label="小桌状态与手帐">
+    <div class="psp-mask" id="pspMask"></div>
+    <aside class="psp-card">
+      <div class="psp-head">
+        <div class="psp-head-txt">
+          <div class="psp-title" id="pspTitle">小桌状态与手帐</div>
+          <div class="psp-sub" id="pspSub">它自己翻手帐、写小票；想改什么都会等你点头</div>
+        </div>
+        <div class="psp-head-actions">
+          <button type="button" class="psp-btn psp-btn-soft" id="pspTickBtn" title="让小桌现在翻一次手帐">让它转转</button>
+          <button type="button" class="psp-close" id="pspCloseBtn" aria-label="关闭">✕</button>
+        </div>
+      </div>
+      <div class="psp-body" id="pspBody"></div>
+    </aside>
+  </div>
 
   <div id="settingsPanel" class="settings-panel hidden">
     <div class="settings-card">
@@ -897,7 +923,7 @@ fetch('/api/settings',{cache:'no-store'}).then(function(r){return r.json();}).th
 
   <script src="/sym.js"></script>
   <script src="/sound_pan.js"></script>
-  <script src="/app.js?v=20261220e"></script>
+  <script src="/app.js?v=20261220f"></script>
   <script src="/onboarding.js?v=20261121art"></script>
   <link rel="stylesheet" href="/mobile.css?v=20261204full1">
 

@@ -27,7 +27,7 @@ from ..config import RES_DIR, config
 from ..core.safe import log_exc as _log_exc
 from . import lead as lead_mod
 
-LEADS: dict[str, str] = {"workbuddy": "WorkBuddy", "doubao": "豆包（ACP）"}
+LEADS: dict[str, str] = {"workbuddy": "小布 · WorkBuddy", "doubao": "小豆 · 豆包（ACP）"}
 _NONCE_PREFIX = "assistant.setup.nonce."
 _ARMED_KEY = "assistant.setup.armed_lead"
 _ATTACHED_KEY = "assistant.setup.attached_lead"
@@ -232,7 +232,7 @@ def _build_prompt(which: str, nonce: str, avail: dict) -> str:
     )
     if which == "workbuddy":
         return (
-            f"你是我的桌面宠物「小桌」的 WorkBuddy 总管接入助手。请直接在本机按顺序完成，不要只解释：\n"
+            f"你是我的桌面宠物「小桌」的 WorkBuddy 总管接入助手（总管昵称「小布」）。请直接在本机按顺序完成，不要只解释：\n"
             f"1. 检查 WorkBuddy CLI 是否可用：\n"
             f"   & {_ps_quote(str(node))} {_ps_quote(str(entry))} --version\n"
             f"   如果提示文件不存在：先确认本机有 node/npm（WorkBuddy 桌面端通常自带 Node）；"

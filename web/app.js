@@ -77,6 +77,7 @@
   var settingsPanel = document.getElementById("settingsPanel");
   var settingsBtn = document.getElementById("settingsBtn");
   var asstCfgBtn = document.getElementById("asstCfgBtn");
+  var petStateBtn = document.getElementById("petStateBtn");
   var settingsClose = document.getElementById("settingsClose");
   var saveSettingsBtn = document.getElementById("saveSettingsBtn");
   var newSessionBtn = document.getElementById("newSessionBtn");
@@ -1054,10 +1055,114 @@ function linkify(text) {
   /* ---------- AI 工作台总管（K305）：只读 SSE 遥测 + 确定性审批卡 ----------
      子任务进度与审批直接来自本地 Workbench Hub，不经过总管 LLM；
      审批必须在这里由人点按钮，总管没有任何批准工具。 */
-  var asst = { started: false, enabled: false, lead: "workbuddy", leadModel: "", leadEffort: "", avail: null, approvals: {}, progress: [], es: null, statusTimer: null, lastEventId: 0, pendingFiles: [], uploading: 0, uploadErr: "", artifacts: {}, artifactsLoaded: false };
+  var asst = { started: false, enabled: false, lead: "workbuddy", leadModel: "", leadEffort: "", avail: null, approvals: {}, progress: [], es: null, statusTimer: null, lastEventId: 0, pendingFiles: [], uploading: 0, uploadErr: "", artifacts: {}, artifactsLoaded: false, bubbles: {}, dismissed: {}, bubbleRefreshTimer: null };
 
   function asstPlatformName(p) {
-    return ({ workbuddy: "WorkBuddy", qoder_cn: "Qoder CN", doubao: "豆包", xiaohuanxiong: "小浣熊" })[p] || (p || "工作台");
+    var k = String(p || "").toLowerCase();
+    if (k === "qwen_cn" || k === "qwen" || k === "千问") k = "qoder_cn";
+    return ({ workbuddy: "WorkBuddy", qoder_cn: "Qoder CN", doubao: "豆包", xiaohuanxiong: "小浣熊" })[k] || (p || "工作台");
+  }
+
+  // K321：统一昵称（小桌=自己；小布=WorkBuddy；小豆=豆包；小千=千问/Qoder CN，兼容 qwen_cn；小浣=小浣熊）
+  var ASST_NICK = { self: "小桌", workbuddy: "小布", qoder_cn: "小千", doubao: "小豆", xiaohuanxiong: "小浣" };
+  var ASST_LEAD_NICK = { workbuddy: "小布", doubao: "小豆" };
+  function asstNickname(p) {
+    var k = String(p || "").toLowerCase();
+    if (k === "qwen_cn" || k === "qwen" || k === "千问") k = "qoder_cn";
+    return ASST_NICK[k] || "";
+  }
+  function asstPlatLabel(p) {
+    var n = asstNickname(p), l = asstPlatformName(p);
+    return n ? (n + " · " + l) : l;
+  }
+  function asstNickSuffix(p) {
+    var n = asstNickname(p);
+    return n ? "（" + n + "）" : "";
+  }
+  function asstFmtElapsed(ms) {
+    ms = Math.max(0, Number(ms || 0));
+    if (ms < 1000) return "刚刚";
+    var s = Math.floor(ms / 1000);
+    if (s < 60) return s + " 秒";
+    if (s < 3600) return Math.floor(s / 60) + " 分钟";
+    if (s < 86400) return Math.floor(s / 3600) + " 小时";
+    return Math.floor(s / 86400) + " 天";
+  }
+  function asstBubbleStatusLabel(st) {
+    return ({ queued: "进行中", running: "进行中", waiting_approval: "待审批", done: "完成", failed: "失败", cancelled: "搁置" })[st] || st || "进行中";
+  }
+  function asstUpsertBubble(tid, patch) {
+    if (!tid) return;
+    var old = asst.bubbles[tid] || { task_id: tid, platform: "", title: "", status: "queued", created_at: Date.now(), updated_at: Date.now(), elapsed_ms: 0 };
+    var b = Object.assign({}, old, patch || {});
+    b.task_id = tid;
+    b.nickname = asstNickname(b.platform) || "工作台";
+    b.platform_label = asstPlatLabel(b.platform);
+    if (!b.status_label) b.status_label = asstBubbleStatusLabel(b.status);
+    if (!b.created_at) b.created_at = Date.now();
+    b.updated_at = patch && patch.updated_at ? patch.updated_at : Date.now();
+    if (!b.elapsed_ms) b.elapsed_ms = Math.max(0, b.updated_at - b.created_at);
+    asst.bubbles[tid] = b;
+  }
+  function asstMergeBubbleStatus(rows) {
+    (rows || []).forEach(function (b) {
+      if (!b || !b.task_id) return;
+      var patch = Object.assign({}, b);
+      patch.nickname = b.nickname || asstNickname(b.platform);
+      patch.platform_label = b.platform_label || asstPlatLabel(b.platform);
+      asstUpsertBubble(b.task_id, patch);
+    });
+    asstRenderBubbles();
+  }
+  function asstScheduleBubbleRefresh() {
+    if (asst.bubbleRefreshTimer) return;
+    asst.bubbleRefreshTimer = setTimeout(function () {
+      asst.bubbleRefreshTimer = null;
+      asstRefreshStatus();
+    }, 700);
+  }
+  function asstRenderBubbles() {
+    var box = document.getElementById("asstBubbles");
+    if (!box) return;
+    var list = Object.keys(asst.bubbles).filter(function (k) { return !asst.dismissed[k]; })
+      .map(function (k) { return asst.bubbles[k]; });
+    list.sort(function (a, b) { return Number(b.updated_at || 0) - Number(a.updated_at || 0); });
+    list = list.slice(0, 3);
+    box.hidden = !list.length;
+    box.innerHTML = "";
+    if (!list.length) return;
+    list.forEach(function (b) {
+      var row = document.createElement("div");
+      row.className = "asst-bubble st-" + (b.status || "queued");
+      row.setAttribute("data-task-id", b.task_id);
+      var dot = document.createElement("span");
+      dot.className = "asub-dot";
+      var who = document.createElement("b");
+      who.className = "asub-who";
+      who.textContent = b.nickname || asstNickname(b.platform) || "工作台";
+      who.title = b.platform_label || "";
+      var title = document.createElement("span");
+      title.className = "asub-title";
+      title.textContent = b.title || ("任务 " + b.task_id);
+      title.title = b.title || "";
+      var chip = document.createElement("span");
+      chip.className = "asub-chip";
+      chip.textContent = b.status_label || asstBubbleStatusLabel(b.status);
+      var time = document.createElement("span");
+      time.className = "asub-time";
+      time.textContent = asstFmtElapsed(b.elapsed_ms);
+      time.title = b.status === "done" || b.status === "failed" || b.status === "cancelled" ? "耗时" : "已用时";
+      var x = document.createElement("button");
+      x.type = "button";
+      x.className = "asub-x";
+      x.title = "收起这条气泡（任务本身不受影响）";
+      x.setAttribute("aria-label", "收起任务状态气泡");
+      x.textContent = "×";
+      x.onclick = function () { asst.dismissed[b.task_id] = 1; asstRenderBubbles(); };
+      row.appendChild(dot); row.appendChild(who); row.appendChild(title);
+      row.appendChild(chip); row.appendChild(time); row.appendChild(x);
+      box.appendChild(row);
+    });
   }
 
   function asstModelTag(d) {
@@ -1263,7 +1368,7 @@ function linkify(text) {
       nm.title = a.path || "";
       var meta = document.createElement("span");
       meta.className = "asst-art-meta";
-      meta.textContent = (a.exists ? asstFmtSize(a.size) : "文件已不存在") + (a.platform ? " · " + asstPlatformName(a.platform) : "");
+      meta.textContent = (a.exists ? asstFmtSize(a.size) : "文件已不存在") + (a.platform ? " · " + asstPlatLabel(a.platform) : "");
       var actions = document.createElement("span");
       actions.className = "asst-art-actions";
       var openBtn = document.createElement("button");
@@ -1301,6 +1406,7 @@ function linkify(text) {
     }
     asstRenderPending();
     asstRenderArtifacts();
+    asstRenderBubbles();
     var bar = document.getElementById("assistantBar");
     if (!bar) return;
     var ids = Object.keys(asst.approvals);
@@ -1317,7 +1423,9 @@ function linkify(text) {
       else if (asst.avail && asst.avail.ok === false) sub.textContent = "启动条件不满足：" + ((asst.avail.missing || []).join("；") || "请检查配置");
       else {
         var leadTag = asst.leadModel ? " · " + asst.leadModel + (asst.leadEffort ? " / " + asst.leadEffort : "") : "";
-        sub.textContent = ({ workbuddy: "WorkBuddy", doubao: "豆包" }[asst.lead] || asst.lead) + " 总管在线" + leadTag + "，可派活给下级工作台";
+        var leadN = ASST_LEAD_NICK[asst.lead] || "";
+        var leadP = ({ workbuddy: "WorkBuddy", doubao: "豆包" }[asst.lead] || asst.lead);
+        sub.textContent = (leadN ? leadN + " · " : "") + leadP + " 总管在线" + leadTag + " · 可派活给下级工作台";
       }
     }
     var box = document.getElementById("asstApprovals");
@@ -1330,7 +1438,7 @@ function linkify(text) {
         card.setAttribute("data-task-id", tid);
         var meta = document.createElement("div");
         meta.className = "ap-meta";
-        meta.textContent = "需要你确认 · " + asstPlatformName(a.platform) + asstModelTag(a) + " · " + tid + (a._busy ? " · 提交中…" : "") + (a._err ? " · " + a._err : "");
+        meta.textContent = "需要你确认 · " + asstPlatLabel(a.platform) + asstModelTag(a) + " · " + tid + (a._busy ? " · 提交中…" : "") + (a._err ? " · " + a._err : "");
         var prompt = document.createElement("div");
         prompt.className = "ap-prompt";
         prompt.textContent = a.prompt || "（无任务说明）";
@@ -1372,7 +1480,7 @@ function linkify(text) {
       method: "POST", headers: reqHeaders(), body: JSON.stringify({ decision: decision, note: "" })
     }).then(function (res) {
       delete asst.approvals[tid];
-      asstPushProgress((decision === "approve" ? "已允许执行：" : "已拒绝：") + asstPlatformName(a.platform) + " · " + tid);
+      asstPushProgress((decision === "approve" ? "已允许执行：" : "已拒绝：") + asstPlatformName(a.platform) + " · " + tid + asstNickSuffix(a.platform));
       asstRender();
       asstRefreshStatus();
     }).catch(function (e) {
@@ -1393,6 +1501,7 @@ function linkify(text) {
     var next = {};
     list.forEach(function (a) { if (a && a.task_id) next[a.task_id] = a; });
     asst.approvals = next;
+    if (d && Array.isArray(d.bubbles)) asstMergeBubbleStatus(d.bubbles);
     asstLoadRecentArtifacts();   // 每次连上/重连都刷新一次，补齐断线期间的新产物
     asstRender();
   }
@@ -1408,16 +1517,36 @@ function linkify(text) {
     } else if (ev === "task.approved" || ev === "task.rejected" || ev === "task.cancelled" || ev === "task.completed" || ev === "task.failed") {
       delete asst.approvals[tid];
     }
+    // K323：任务状态气泡（派活 → 进行中 → 待审批 / 完成 / 失败 / 搁置）
+    if (tid) {
+      var bpatch = { platform: d.platform || (asst.bubbles[tid] && asst.bubbles[tid].platform) || "",
+        model: d.model || "", reasoning_effort: d.reasoning_effort || "", updated_at: Number(d.at || 0) || Date.now() };
+      if (ev === "created") { bpatch.status = "queued"; bpatch.status_label = "已派活"; }
+      else if (ev === "session.started" || ev === "task.started") { bpatch.status = "running"; bpatch.status_label = "进行中"; }
+      else if (ev === "approval.required") { bpatch.status = "waiting_approval"; bpatch.status_label = "待审批"; if (d.prompt) bpatch.title = String(d.prompt).slice(0, 36); }
+      else if (ev === "task.approved") { bpatch.status = "running"; bpatch.status_label = "进行中"; }
+      else if (ev === "task.completed") { bpatch.status = "done"; bpatch.status_label = "完成"; }
+      else if (ev === "task.failed") { bpatch.status = "failed"; bpatch.status_label = "失败"; }
+      else if (ev === "task.rejected" || ev === "task.cancelled") { bpatch.status = "cancelled"; bpatch.status_label = "搁置"; }
+      if (bpatch.status) {
+        if (!asst.bubbles[tid] || !asst.bubbles[tid].title) bpatch.title = d.prompt ? String(d.prompt).slice(0, 36) : ("任务 " + tid);
+        asstUpsertBubble(tid, bpatch);
+        if (ev === "task.completed" || ev === "task.failed" || ev === "task.rejected" || ev === "task.cancelled" || ev === "approval.required") {
+          asstScheduleBubbleRefresh();
+        }
+      }
+    }
     var mtag = asstModelTag(d);
-    if (ev === "created") asstPushProgress(p + " 任务已创建：" + tid + mtag);
-    else if (ev === "session.started") asstPushProgress(p + " 已接单，正在处理…" + mtag);
-    else if (ev === "task.started") asstPushProgress(p + " 正在执行：" + tid + mtag);
-    else if (ev === "approval.required") asstPushProgress("⚠ " + p + " 任务需要你在上方确认：" + (d.prompt || tid).slice(0, 80) + mtag);
-    else if (ev === "task.approved") asstPushProgress(p + " 已获批准，开始执行：" + tid);
-    else if (ev === "task.rejected") asstPushProgress(p + " 已拒绝执行：" + tid);
-    else if (ev === "task.completed") asstPushProgress(p + " 任务完成：" + tid);
-    else if (ev === "task.failed") asstPushProgress(p + " 任务失败：" + tid + (d.detail ? "（" + d.detail.slice(0, 80) + "）" : ""));
-    else if (ev === "task.cancelled") asstPushProgress(p + " 任务已取消：" + tid);
+    var nsuf = asstNickSuffix(d.platform);
+    if (ev === "created") asstPushProgress(p + " 任务已创建：" + tid + mtag + nsuf);
+    else if (ev === "session.started") asstPushProgress(p + " 已接单，正在处理…" + mtag + nsuf);
+    else if (ev === "task.started") asstPushProgress(p + " 正在执行：" + tid + mtag + nsuf);
+    else if (ev === "approval.required") asstPushProgress("⚠ " + p + " 任务需要你在上方确认：" + (d.prompt || tid).slice(0, 80) + mtag + nsuf);
+    else if (ev === "task.approved") asstPushProgress(p + " 已获批准，开始执行：" + tid + nsuf);
+    else if (ev === "task.rejected") asstPushProgress(p + " 已拒绝执行：" + tid + nsuf);
+    else if (ev === "task.completed") asstPushProgress(p + " 任务完成：" + tid + nsuf);
+    else if (ev === "task.failed") asstPushProgress(p + " 任务失败：" + tid + (d.detail ? "（" + d.detail.slice(0, 80) + "）" : "") + nsuf);
+    else if (ev === "task.cancelled") asstPushProgress(p + " 任务已取消：" + tid + nsuf);
     else if (ev === "artifact.created") asstPushProgress(p + " 产出文件：" + (d.detail || tid) + "（见下方文件卡片）");
     if ((ev === "artifact.created" || ev === "task.completed") && tid) asstLoadTaskArtifacts(tid);
     asstRender();
@@ -1442,6 +1571,7 @@ function linkify(text) {
         asst.leadModel = (d && d.lead_model) || "";
         asst.leadEffort = (d && d.lead_effort) || "";
         asst.avail = (d && d.available) || null;
+        if (d && Array.isArray(d.bubbles)) asstMergeBubbleStatus(d.bubbles);
         asstRender();
       }).catch(function () {});
   }
@@ -5005,9 +5135,9 @@ function linkify(text) {
       "</div>" +
       '<div class="asst-wizard-leads" role="tablist">' +
         '<button type="button" class="asst-lead-chip' + (lead === "workbuddy" ? " on" : "") +
-          '" data-asst-lead="workbuddy"><b>WorkBuddy</b><span>腾讯 WorkBuddy CLI</span></button>' +
+          '" data-asst-lead="workbuddy"><b>小布 · WorkBuddy</b><span>腾讯 WorkBuddy CLI</span></button>' +
         '<button type="button" class="asst-lead-chip' + (lead === "doubao" ? " on" : "") +
-          '" data-asst-lead="doubao"><b>豆包（ACP）</b><span>豆包 CLI 扫码登录</span></button>' +
+          '" data-asst-lead="doubao"><b>小豆 · 豆包（ACP）</b><span>豆包 CLI 扫码登录</span></button>' +
       "</div>" +
       '<div class="asst-wizard-steps">1. 点下面「复制接入指令」　2. 粘贴给选中的工作台对话框　3. 跟着它扫码登录，完成后自动启用</div>' +
       '<textarea id="asstSetupPrompt" class="asst-setup-prompt" readonly spellcheck="false">' + esc(promptText) + "</textarea>" +
@@ -7400,6 +7530,318 @@ function linkify(text) {
       notifyProfileChange();
     }).catch(function () {});
   }
+
+  /* ---------- K322/K323：小桌状态与手帐抽屉（状态核 + 每日小票 + 自主探索手帐 + 总管聊两句） ---------- */
+  var psp = { open: false, data: null, busy: "", flash: "", pollTimer: null, pollCount: 0 };
+
+  function pspEsc(t) {
+    return String(t == null ? "" : t).replace(/[&<>"]/g, function (c) {
+      return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c];
+    });
+  }
+  function pspTime(ms) {
+    var n = Number(ms || 0);
+    if (!n) return "";
+    var d = new Date(n);
+    return ("0" + d.getHours()).slice(-2) + ":" + ("0" + d.getMinutes()).slice(-2);
+  }
+  function pspBar(label, val) {
+    var v = Math.max(0, Math.min(1, Number(val || 0)));
+    var pct = Math.round(v * 100);
+    return '<div class="psp-bar"><span>' + pspEsc(label) + '</span><div class="psp-track"><i style="width:' + pct + '%"></i></div><em>' + pct + '%</em></div>';
+  }
+  function pspSkipText(code) {
+    return ({
+      no_new: "今天翻到的都记过啦，晚点再翻。",
+      no_material: "今天还没翻到新东西，先记一笔自己的状态。",
+      already_seen: "今天的素材都记过了。",
+      disabled: "自主探索开关关着，去 AI 工作台设置里打开。",
+      guardian_paused: "监护人暂停中，先不翻。",
+      focus_on: "「别打扰」开着，先不翻。",
+      night: "晚上 23 点到早上 7 点它不翻手帐。",
+      daily_cap: "今天探索次数到上限了，明天再翻。",
+      cooldown: "刚翻过，过一会儿再转。"
+    })[code] || "";
+  }
+  function pspErrText(code) {
+    return ({
+      assistant_disabled: "总管还没开启，先去顶栏「AI 工作台设置」接入小布或小豆。",
+      lead_unsupported: "当前总管暂不支持这样聊两句。",
+      disabled: "自主探索开关关着。",
+      busy: "它还在想上一句，稍等…",
+      no_session: "还没连上会话，稍后再试。"
+    })[code] || "这次没接通，等会儿再试。";
+  }
+  function pspBadge(d) {
+    var badge = document.getElementById("petStateBadge");
+    var btn = document.getElementById("petStateBtn");
+    var pending = !!(d && d.ticket && d.ticket.status === "pending");
+    if (badge) { badge.hidden = !pending; badge.textContent = pending ? "1" : ""; }
+    if (btn) btn.classList.toggle("has-offer", pending);
+  }
+  function pspSchedulePoll() {
+    if (psp.pollTimer) return;
+    psp.pollCount = 0;
+    psp.pollTimer = setInterval(function () {
+      psp.pollCount += 1;
+      pspRefresh(false).then(function () {
+        var chat = psp.data && psp.data.lead_chat;
+        var pending = !!(chat && chat.status === "pending");
+        if (!pending || psp.pollCount > 25) {
+          clearInterval(psp.pollTimer); psp.pollTimer = null;
+          if (psp.busy === "chat" || psp.busy === "decide") psp.busy = "";
+          if (psp.open) pspRender();
+        }
+      }).catch(function () {
+        if (psp.pollCount > 8) { clearInterval(psp.pollTimer); psp.pollTimer = null; }
+      });
+    }, 2500);
+  }
+  function pspRefresh(showBusy) {
+    if (!state.sessionId) return Promise.resolve();
+    return api("/api/autonomy/overview?session_id=" + encodeURIComponent(state.sessionId))
+      .then(function (d) {
+        psp.data = d;
+        pspBadge(d);
+        if (d && d.lead_chat && d.lead_chat.status === "pending") pspSchedulePoll();
+        if (psp.open) pspRender();
+        return d;
+      }).catch(function () { if (showBusy && psp.open) { psp.flash = "没连上小桌的状态，稍后再试。"; pspRender(); } });
+  }
+  function pspGo(tab) {
+    pspClose();
+    var map = { memory: "/memory.html", galaxy: "/galaxy.html", timeline: "/timeline.html" };
+    try {
+      if (window.parent && window.parent !== window) {
+        window.parent.postMessage({ shellTab: tab }, "*");
+        return;
+      }
+    } catch (e) {}
+    location.href = map[tab] || "/memory.html";
+  }
+  function pspClose() {
+    var panel = document.getElementById("petStatePanel");
+    if (panel) panel.classList.add("hidden");
+    psp.open = false;
+  }
+  function pspOpen() {
+    var panel = document.getElementById("petStatePanel");
+    if (!panel) return;
+    panel.classList.remove("hidden");
+    psp.open = true;
+    psp.flash = "";
+    pspRefresh(true);
+    if (psp.data) pspRender();
+  }
+  function pspTick() {
+    if (psp.busy) return;
+    if (!state.sessionId) { psp.flash = "还没连上会话，稍后再试。"; pspRender(); return; }
+    psp.busy = "tick";
+    psp.flash = "它正在翻手帐…";
+    pspRender();
+    api("/api/autonomy/tick", { method: "POST", headers: reqHeaders(), body: JSON.stringify({ session_id: state.sessionId, allow_lead: false }) })
+      .then(function (d) {
+        psp.busy = "";
+        if (d && d.created) psp.flash = "它刚记了一笔：" + d.created.title;
+        else psp.flash = pspSkipText((d && d.skipped) || "no_new") || "它转了一圈，没写新东西。";
+        return pspRefresh(false).then(function () { if (psp.open) pspRender(); });
+      }).catch(function () {
+        psp.busy = ""; psp.flash = "让它转转没成功，稍后再试。"; pspRender();
+      });
+  }
+  function pspDecide(decision) {
+    var d = psp.data;
+    var t = d && d.ticket;
+    if (!t || !t.id || psp.busy) return;
+    psp.busy = "decide";
+    psp.flash = decision === "accept" ? "收下了，让它去问问总管…" : (decision === "snooze" ? "先搁置了。" : "拒绝了，它不会照这张票做任何事。");
+    pspRender();
+    api("/api/autonomy/ticket/" + encodeURIComponent(t.id) + "/decide", {
+      method: "POST", headers: reqHeaders(),
+      body: JSON.stringify({ decision: decision, session_id: state.sessionId })
+    }).then(function (res) {
+      psp.busy = "";
+      if (res && res.ticket) {
+        if (decision === "accept") {
+          var c = res.chat || {};
+          if (c.error) psp.flash = "票收下了；" + pspErrText(c.error);
+          else if (c.queued || c.chat) psp.flash = "票收下了，正在问总管…";
+          else if (c.skipped === "busy") psp.flash = "票收下了；它还在回上一句，完事后再问。";
+        }
+      }
+      return pspRefresh(false).then(function () { if (psp.open) pspRender(); if (decision === "accept") pspSchedulePoll(); });
+    }).catch(function () {
+      psp.busy = ""; psp.flash = "处置小票没成功，稍后再试。"; pspRender();
+    });
+  }
+  function pspChat() {
+    if (psp.busy) return;
+    if (!state.sessionId) { psp.flash = "还没连上会话，稍后再试。"; pspRender(); return; }
+    psp.busy = "chat";
+    psp.flash = "正在问总管…";
+    pspRender();
+    api("/api/autonomy/chat", { method: "POST", headers: reqHeaders(), body: JSON.stringify({ session_id: state.sessionId, blocking: false }) })
+      .then(function (res) {
+        if (res && res.error) {
+          psp.busy = ""; psp.flash = pspErrText(res.error); pspRender(); return;
+        }
+        if (res && res.skipped === "busy") {
+          psp.busy = ""; psp.flash = "它还在想上一句，稍等…"; pspSchedulePoll(); pspRender(); return;
+        }
+        psp.flash = "";
+        pspSchedulePoll();
+        return pspRefresh(false).then(function () {
+          var chat = psp.data && psp.data.lead_chat;
+          if (chat && chat.status !== "pending") { psp.busy = ""; if (psp.open) pspRender(); }
+        });
+      }).catch(function () {
+        psp.busy = ""; psp.flash = "这次没接通，等会儿再试。"; pspRender();
+      });
+  }
+  function pspRender() {
+    var body = document.getElementById("pspBody");
+    if (!body) return;
+    var d = psp.data;
+    var sub = document.getElementById("pspSub");
+    var tickBtn = document.getElementById("pspTickBtn");
+    if (tickBtn) { tickBtn.disabled = psp.busy === "tick" || psp.busy === "decide"; tickBtn.textContent = psp.busy === "tick" ? "翻着…" : "让它转转"; }
+    if (!d) { body.innerHTML = '<div class="psp-empty">正在翻开手帐…</div>'; return; }
+    var w = d.world || {};
+    var t = d.ticket || null;
+    var lead = d.lead || {};
+    var leadNick = lead.nickname || "总管";
+    var counts = d.counts || {};
+    var chats = d.lead_chats || [];
+    if (sub) sub.textContent = d.day + " · 自主探索" + (d.enabled ? "已开" : "已关") + " · 只记不做，改什么等你点头";
+    var html = "";
+    if (psp.flash) html += '<div class="psp-flash">' + pspEsc(psp.flash) + '</div>';
+
+    // 1) 状态核
+    html += '<section class="psp-sec">' +
+      '<div class="psp-sec-head"><h4>现在的小桌</h4><span class="psp-chip">' + pspEsc(w.expression || "平静") + '</span></div>' +
+      '<div class="psp-mood-line">' + (w.text ? '“' + pspEsc(w.text) + '”' : '安安静静待着') + '</div>' +
+      '<div class="psp-bars">' + pspBar("精力", w.energy) + pspBar("好奇", w.curiosity) + pspBar("想陪人", w.social) + '</div>' +
+      '<div class="psp-goal">' + (w.micro_goal && w.micro_goal.title ? '今天给自己挑的小事：<b>' + pspEsc(w.micro_goal.title) + '</b>（' + Math.round((Number(w.micro_goal.progress || 0)) * 100) + '%）' : '今天还没给自己挑小事') + '</div>' +
+      '</section>';
+
+    // 2) 每日自由活动小票
+    html += '<section class="psp-sec psp-ticket-sec">' +
+      '<div class="psp-sec-head"><h4>今天的自由活动小票</h4>' +
+      (t ? '<span class="psp-chip psp-st-' + pspEsc(t.status) + '">' + pspEsc(t.status_label || t.status) + '</span>' : '<span class="psp-chip">还没有</span>') +
+      '</div>';
+    if (t) {
+      var looked = t.looked_at || [];
+      if (looked.length) {
+        html += '<div class="psp-looked"><span>它翻了：</span>' + looked.map(function (x) { return '<i>' + pspEsc(x) + '</i>'; }).join("") + '</div>';
+      }
+      html += '<div class="psp-wanted"><span>想改什么</span><p>' + pspEsc(t.wanted_change || "") + '</p></div>' +
+        '<div class="psp-suggest"><span>它的想法</span><p>' + pspEsc(t.suggestion || "") + '</p></div>';
+      var ev = t.evidence || [];
+      if (ev.length) {
+        html += '<ul class="psp-evidence">' + ev.slice(0, 4).map(function (e) {
+          var eb = typeof e === "string" ? { kind_label: "", text: e } : e;
+          return '<li>' + (eb.kind_label ? '<b>' + pspEsc(eb.kind_label) + '</b> ' : '') + pspEsc(eb.text || "") + '</li>';
+        }).join("") + '</ul>';
+      }
+      if (t.status === "pending") {
+        html += '<div class="psp-decide-row">' +
+          '<button type="button" class="psp-btn psp-btn-primary" data-psp-decide="accept"' + (psp.busy ? " disabled" : "") + '>收下，让总管出个主意</button>' +
+          '<button type="button" class="psp-btn" data-psp-decide="snooze"' + (psp.busy ? " disabled" : "") + '>先搁置</button>' +
+          '<button type="button" class="psp-btn psp-btn-ghost" data-psp-decide="reject"' + (psp.busy ? " disabled" : "") + '>拒绝</button>' +
+          '</div><div class="psp-note">收下也只是让总管给建议；不会自动改文件，也不会自动派活。</div>';
+      } else if (t.status === "accepted") {
+        html += '<div class="psp-note">已收下。它只会听总管的建议，真要做还得你点头。</div>';
+      } else if (t.status === "snoozed") {
+        html += '<div class="psp-note">先搁置了。今天再翻到新东西会更新内容；不会照这张票行动。</div>';
+      } else if (t.status === "rejected") {
+        html += '<div class="psp-note">已拒绝。它不会照这张票做任何事。</div>';
+      }
+    } else {
+      html += '<div class="psp-empty">今天还没写小票。点右上角「让它转转」，或等它空闲时自己翻手帐。</div>';
+      if (!d.enabled) html += '<div class="psp-note">自主探索开关在「AI 工作台设置 → 小桌自主探索」里。</div>';
+    }
+    html += '</section>';
+
+    // 3) 和总管聊两句
+    var latestChat = d.lead_chat;
+    html += '<section class="psp-sec">' +
+      '<div class="psp-sec-head"><h4>和' + pspEsc(leadNick) + '聊两句</h4>' +
+      '<button type="button" class="psp-btn psp-btn-soft" id="pspChatBtn"' + ((psp.busy || !lead.ready) ? " disabled" : "") + '>' +
+      pspEsc(psp.busy === "chat" ? "在想…" : "问问" + leadNick) + '</button></div>' +
+      '<div class="psp-note">只聊天给建议，不会派活或改文件；走独立会话（autonomy:: 前缀），不污染你的主聊天。</div>';
+    if (!lead.ready) {
+      html += '<div class="psp-empty">总管还没开启。去顶栏「AI 工作台设置」里接入小布或小豆后才能聊。</div>';
+    } else if (latestChat) {
+      var chatCls = latestChat.status === "ok" ? "ok" : (latestChat.status === "pending" ? "pending" : "failed");
+      html += '<div class="psp-chat ' + chatCls + '">' +
+        '<div class="psp-chat-head"><b>' + pspEsc(latestChat.lead_nickname || leadNick) + '</b><span>' + pspEsc(latestChat.kind_label || "") + ' · ' + pspEsc(pspTime(latestChat.created_at)) + '</span></div>' +
+        (latestChat.status === "pending" ? '<div class="psp-chat-reply">它正在想…</div>' :
+          (latestChat.status === "ok" ? '<div class="psp-chat-reply">' + pspEsc(latestChat.reply || "") + '</div>' :
+            '<div class="psp-chat-reply">这次没接通，等会儿再试。</div>')) +
+        '</div>';
+    } else {
+      html += '<div class="psp-empty">还没找过' + pspEsc(leadNick) + '。它无聊时会自己聊两句（每天最多 1 次），你也可以点上面按钮。</div>';
+    }
+    html += '</section>';
+
+    // 4) 今日手帐
+    var journal = d.journal || [];
+    html += '<section class="psp-sec">' +
+      '<div class="psp-sec-head"><h4>手帐</h4><span class="psp-muted">今天探索 ' + Number(counts.explored_today || 0) + '/' + Number(counts.daily_cap || 2) + ' 次</span></div>';
+    if (!journal.length) {
+      html += '<div class="psp-empty">还没有手帐。点「让它转转」，它会去翻约定、任务板、旧事和想法。</div>';
+    } else {
+      html += '<div class="psp-journal">' + journal.slice(0, 10).map(function (j) {
+        return '<div class="psp-jitem k-' + pspEsc(j.kind || "") + '">' +
+          '<div class="psp-jhead"><span class="psp-jkind">' + pspEsc(j.kind_label || j.kind || "") + '</span><b>' + pspEsc(j.title || "") + '</b><time>' + pspEsc(pspTime(j.created_at)) + '</time></div>' +
+          '<div class="psp-jbody">' + pspEsc(j.body || "") + '</div></div>';
+      }).join("") + '</div>';
+    }
+    html += '</section>';
+
+    // 5) 记忆核对入口
+    html += '<section class="psp-sec psp-links">' +
+      '<div class="psp-sec-head"><h4>记忆核对（可看、可删）</h4></div>' +
+      '<div class="psp-link-row">' +
+      '<button type="button" class="psp-link" data-psp-go="memory">记忆与可核对</button>' +
+      '<button type="button" class="psp-link" data-psp-go="galaxy">记忆星图</button>' +
+      '<button type="button" class="psp-link" data-psp-go="timeline">事件树</button>' +
+      '</div><div class="psp-note">记忆页里可以核对、关闭或删除；删除权一直归你。</div>' +
+      '</section>';
+    if (!d.enabled) {
+      html += '<div class="psp-off-note">自主探索开关关着：去顶栏「AI 工作台设置」→「小桌自主探索」打开。</div>';
+    }
+    body.innerHTML = html;
+
+    Array.prototype.forEach.call(body.querySelectorAll("[data-psp-decide]"), function (btn) {
+      btn.addEventListener("click", function () { pspDecide(btn.getAttribute("data-psp-decide")); });
+    });
+    Array.prototype.forEach.call(body.querySelectorAll("[data-psp-go]"), function (btn) {
+      btn.addEventListener("click", function () { pspGo(btn.getAttribute("data-psp-go")); });
+    });
+    var chatBtn = document.getElementById("pspChatBtn");
+    if (chatBtn) chatBtn.addEventListener("click", pspChat);
+  }
+
+  function initPetStatePanel() {
+    if (!petStateBtn) return;
+    var panel = document.getElementById("petStatePanel");
+    var closeBtn = document.getElementById("pspCloseBtn");
+    var mask = document.getElementById("pspMask");
+    var tickBtn = document.getElementById("pspTickBtn");
+    petStateBtn.addEventListener("click", function () {
+      if (psp.open) pspClose(); else pspOpen();
+    });
+    if (closeBtn) closeBtn.addEventListener("click", pspClose);
+    if (mask) mask.addEventListener("click", pspClose);
+    if (tickBtn) tickBtn.addEventListener("click", function (e) { e.stopPropagation(); pspTick(); });
+    document.addEventListener("keydown", function (e) {
+      if (e.key === "Escape" && psp.open) pspClose();
+    });
+    setTimeout(function () { pspRefresh(false); }, 1400);
+    setInterval(function () { if (!psp.open) pspRefresh(false); }, 45000);
+  }
+  initPetStatePanel();
 
 })();
 

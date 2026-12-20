@@ -42,11 +42,28 @@ CLI_ENTRIES = {
     "doubao": [str(NODE_EXE), str(CLI_ROOT / "node_modules/@bytedance/doubao-cli/scripts/run.cjs")],
 }
 
+# K321 昵称体系（与 app/assistant/nicknames.py 保持同步；本文件是独立 MCP 进程，不 import app 包）：
+# 桌宠=小桌；WorkBuddy=小布；千问(Qoder CN)=小千（接受 qwen_cn/qwen/千问 别名）；豆包=小豆；商汤小浣熊=小浣。
+PLATFORM_ALIASES = {
+    "qwen_cn": "qoder_cn", "qwen": "qoder_cn", "qianwen": "qoder_cn", "千问": "qoder_cn",
+    "qoder": "qoder_cn", "qodercn": "qoder_cn", "xiaoqian": "qoder_cn", "小千": "qoder_cn",
+    "work_buddy": "workbuddy", "xiaobu": "workbuddy", "小布": "workbuddy",
+    "doubao_acp": "doubao", "xiaodou": "doubao", "小豆": "doubao",
+    "xhx": "xiaohuanxiong", "xiaohuan": "xiaohuanxiong", "小浣": "xiaohuanxiong", "小浣熊": "xiaohuanxiong",
+}
+
+
+def normalize_platform(platform) -> str:
+    raw = str(platform or "").strip()
+    low = raw.lower()
+    return PLATFORM_ALIASES.get(low) or PLATFORM_ALIASES.get(raw) or low
+
+
 PLATFORMS = {
-    "workbuddy": {"label": "WorkBuddy", "available": True, "capabilities": ["docs", "ppt", "research", "coding"]},
-    "qoder_cn": {"label": "Qoder CN", "available": True, "capabilities": ["coding", "refactor", "tests"]},
-    "doubao": {"label": "豆包", "available": True, "capabilities": ["general", "office", "research", "coding"]},
-    "xiaohuanxiong": {"label": "商汤小浣熊", "available": True, "capabilities": ["excel", "data_analysis", "ppt"],
+    "workbuddy": {"label": "小布 · WorkBuddy", "available": True, "capabilities": ["docs", "ppt", "research", "coding"]},
+    "qoder_cn": {"label": "小千 · 千问（Qoder CN）", "available": True, "capabilities": ["coding", "refactor", "tests"]},
+    "doubao": {"label": "小豆 · 豆包", "available": True, "capabilities": ["general", "office", "research", "coding"]},
+    "xiaohuanxiong": {"label": "小浣 · 商汤小浣熊", "available": True, "capabilities": ["excel", "data_analysis", "ppt"],
                       "note": "Playwright Web 桥接（专用 Edge profile；访客模式可用；支持附件≤5个/80MB）"},
 }
 
@@ -117,6 +134,7 @@ def _xhx_bridge():
 
 
 def _platform_available(platform: str) -> tuple[bool, dict]:
+    platform = normalize_platform(platform)
     meta = PLATFORMS.get(platform) or {}
     if platform == "xiaohuanxiong":
         try:
@@ -580,7 +598,7 @@ def _models_for_platform(platform: str, refresh: bool = False) -> tuple[list[dic
 
 def get_model_catalog(platform: str = "", refresh: bool = False) -> dict:
     """返回各工作台可用模型/推理强度目录；platform 留空=全部。"""
-    platform = (platform or "").strip()
+    platform = normalize_platform(platform)
     if platform and platform not in PLATFORMS:
         raise ValueError(f"UNKNOWN_PLATFORM: {platform}")
     targets = [platform] if platform else list(PLATFORMS)
@@ -1562,6 +1580,7 @@ class Hub:
         return res
 
     def list_task_board(self, platform: str = "", limit: int = 30) -> dict:
+        platform = normalize_platform(platform)
         limit = max(1, min(int(limit), 100))
         self._compact_due_days()
         self._refresh_cards_from_tasks()
@@ -1658,6 +1677,7 @@ class Hub:
         return res
 
     def search_tasks(self, query: str = "", platform: str = "", status: str = "", limit: int = 10) -> dict:
+        platform = normalize_platform(platform)
         limit = max(1, min(int(limit), 30))
         self._compact_due_days()
         self._refresh_cards_from_tasks()
@@ -1795,12 +1815,14 @@ class Hub:
         return res
 
     def list_models(self, platform: str = "", refresh: bool = False) -> dict:
+        platform = normalize_platform(platform)
         res = get_model_catalog(platform, refresh=refresh)
         self._audit("list_models", {"platform": platform, "refresh": refresh},
                     {"platforms": list(res.get("platforms", {}))})
         return res
 
     def list_sessions(self, platform: str, query: str = "") -> dict:
+        platform = normalize_platform(platform)
         if platform not in PLATFORMS:
             raise ValueError(f"UNKNOWN_PLATFORM: {platform}")
         q = f"%{query.strip()}%"
@@ -1816,6 +1838,7 @@ class Hub:
                       files: list | None = None, risk: str = "low", parent_task_id: str = "",
                       model: str | None = None, reasoning_effort: str | None = None,
                       _thread_id: str = "", _turn_prompt: str = "") -> dict:
+        platform = normalize_platform(platform)
         if platform not in PLATFORMS:
             raise ValueError(f"UNKNOWN_PLATFORM: {platform}")
         meta = PLATFORMS[platform]
@@ -2041,7 +2064,7 @@ TOOL_DEFS = [
         "inputSchema": {
             "type": "object",
             "properties": {"platform": {"type": "string", "default": "",
-                                        "description": "留空列出全部；可选 workbuddy / qoder_cn / doubao / xiaohuanxiong"},
+                                        "description": "留空列出全部；可选 workbuddy / qoder_cn（别名 qwen_cn / 千问）/ doubao / xiaohuanxiong"},
                            "refresh": {"type": "boolean", "default": False,
                                        "description": "true=跳过缓存重新查询 CLI"}},
             "additionalProperties": False},

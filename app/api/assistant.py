@@ -14,7 +14,7 @@ from fastapi import APIRouter, File, HTTPException, Request, UploadFile
 from fastapi.responses import FileResponse, StreamingResponse
 from pydantic import BaseModel
 
-from ..assistant import hub_bridge, lead, setup_wizard
+from ..assistant import hub_bridge, lead, nicknames, setup_wizard
 from ..core.safe import log_exc as _log_exc
 
 router = APIRouter()
@@ -147,6 +147,9 @@ def assistant_setup_complete(req: SetupCompleteIn) -> dict:
 def assistant_status(session_id: str = "") -> dict:
     st = lead.status(session_id)
     st["pending_approvals"] = hub_bridge.list_pending_approvals()
+    # K323：最近任务状态气泡（只读 tasks：状态 + 工作台昵称 + 耗时，不编造成本）
+    st["bubbles"] = hub_bridge.recent_task_bubbles(6)
+    st["platform_nicknames"] = nicknames.public_map()
     return st
 
 
@@ -306,12 +309,16 @@ async def assistant_events(request: Request):
                 "type": "hello",
                 "enabled": lead.is_enabled(),
                 "lead": lead.lead_name(),
+                "lead_nickname": nicknames.lead_nickname(lead.lead_name()),
+                "lead_label": nicknames.lead_label(lead.lead_name()),
                 "lead_model": lead.lead_model(),
                 "lead_effort": lead.lead_effort(),
                 "platform_models": lead.platform_model_defaults(),
                 "available": lead.check_available(),
                 "hub_db": str(lead.hub_db_path()),
                 "approvals": await asyncio.to_thread(hub_bridge.list_pending_approvals),
+                "bubbles": await asyncio.to_thread(hub_bridge.recent_task_bubbles, 6),
+                "nicknames": nicknames.public_map(),
                 "replayed_from": replay_from,
             }
         yield _sse(await _hello())

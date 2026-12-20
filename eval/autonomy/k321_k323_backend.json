@@ -1,0 +1,117 @@
+{
+  "ok": true,
+  "total": 22,
+  "passed": 22,
+  "results": [
+    {
+      "name": "A1_nicknames_core",
+      "ok": true,
+      "detail": "{\"self\": {\"nickname\": \"小桌\", \"label\": \"小桌\"}, \"leads\": {\"workbuddy\": {\"nickname\": \"小布\", \"label\": \"小布 · WorkBuddy\"}, \"doubao\": {\"nickname\": \"小豆\", \"label\": \"小豆 · 豆包\"}}, \"platforms\": {\"workbuddy\": {\"nickname\": \"小布\", \"label\": \"小布 · WorkBuddy\"}, \"qoder_cn\": {\"nickname\": \"小千\", \"label\": \"小千 · 千问（Qoder CN）\"}, \"doubao\": {\"nickname\": \"小豆\", \"label\": \"小豆 · 豆包\"}, \"xiaohuanxiong\": {\"nickname\": \"小浣\", \"label\": \"小浣 · 小浣熊\"}}, \"aliases\": {\"qwen_cn\": \"qoder_cn\"}}"
+    },
+    {
+      "name": "A2_qwen_aliases_normalize",
+      "ok": true,
+      "detail": "{\"lead_wb\": \"小布 · WorkBuddy\", \"lead_db\": \"小豆 · 豆包\"}"
+    },
+    {
+      "name": "A3_hub_mcp_alias_sync",
+      "ok": true,
+      "detail": "{\"workbuddy\": \"小布 · WorkBuddy\", \"qoder_cn\": \"小千 · 千问（Qoder CN）\", \"doubao\": \"小豆 · 豆包\", \"xiaohuanxiong\": \"小浣 · 商汤小浣熊\"}"
+    },
+    {
+      "name": "A4_settings_defaults",
+      "ok": true,
+      "detail": "{\"assistant.autonomy_enabled\": true, \"assistant.autonomy_lead_chat\": true, \"assistant.autonomy_daily\": \"2\", \"assistant.lead\": \"workbuddy\"}"
+    },
+    {
+      "name": "A5_settings_labels_nick",
+      "ok": true,
+      "detail": "[{\"key\": \"voice.autoplay\", \"label\": \"自动播报\", \"type\": \"switch\", \"default\": true, \"desc\": \"打开后，小桌的每条回复都会自动朗读；关掉只显示文字，想听再点消息下面的「播放」。\"}, {\"key\": \"voice.source_hint\", \"label\": \"播报时补一句来源\", \"type\": \"switch\", \"default\": true, \"desc\": \"回复里用到网上查来的信息时，语音会先说一句「我刚查了一下」。关掉就只念正文。\"}, {\"key\": \"voice.speed\", \"label\": "
+    },
+    {
+      "name": "A6_prompts_nick_rules",
+      "ok": true,
+      "detail": "{\"orch_len\": 2186, \"auto_len\": 244}"
+    },
+    {
+      "name": "A7_setup_wizard_nick_and_old_substr",
+      "ok": true,
+      "detail": "{\"workbuddy\": \"小布 · WorkBuddy\", \"doubao\": \"小豆 · 豆包（ACP）\"}"
+    },
+    {
+      "name": "B1_bubbles_filter_probe_and_label",
+      "ok": true,
+      "detail": "[{\"task_id\": \"normal2\", \"platform\": \"workbuddy\", \"nickname\": \"小布\", \"platform_label\": \"小布 · WorkBuddy\", \"title\": \"把会议纪要整理成三栏表格\", \"status\": \"running\", \"status_label\": \"进行中\", \"created_at\": 1797756485375, \"updated_at\": 1797756493375, \"elapsed_ms\": 9004, \"error\": \"\"}, {\"task_id\": \"normal1\", \"platform\": \"qwen_cn\", \"nickname\": \"小千\", \"platform_label\": \"小千 · 千问（Qoder CN）\", \"title\": \"整理本周周报并生成周报.md\", \"status\": \"waiting_approval\", \"status_label\": \"待审批\", \"created_at\": 1797756464375, \"updated_at\": 1797756492375, \"elapsed_ms\": 30004, \"error\": \"\"}, {\"task_id\": \"normal3\", \"platform\": \"xiaohuanxiong\", \"nickname\": \"小浣\", \"platform_label\": \"小浣 · 小浣熊\", \"title\": \"统计门店销量并画图\", \"status\": \"done\", \"status_label\": \"完成\", \"created_at\": 1797756414375, \"updated_at\": 1797756488375, \"elapsed_ms\": 74000, \"error\": \"\"}]"
+    },
+    {
+      "name": "B2_probe_helpers",
+      "ok": true,
+      "detail": "probe filter sanity"
+    },
+    {
+      "name": "C1_tick_creates_journal_and_ticket",
+      "ok": true,
+      "detail": "{\"ok\": true, \"skipped\": \"\", \"created\": {\"id\": \"1fe4b0c84eb342ff\", \"session_id\": \"sid_k321\", \"day\": \"2026-12-20\", \"kind\": \"todo\", \"kind_label\": \"待办\", \"title\": \"待确认：小千《整理本周周报并生成周报.md》\", \"body\": \"任务板上，小千 · 千问（Qoder CN） 的《整理本周周报并生成周报.md》停在「待审批」，在等你点允许或拒绝。我不会替你点。\", \"source_type\": \"task\", \"source_id\": \"normal1\", \"evidence\": \"任务 normal1 · 待审批\", \"created_at\": 1797732000000}, \"ticket\": {\"id\": \"tkt_44c7c2847bcd\", \"session_id\": \"sid_k321\", \"day\": \"2026-12-20\", \"looked_at\": [\"待确认：小千《整理本周周报并生成周报.md》\"], \"evidence\": [{\"kind\": \"todo\", \"kind_label\": \"待办\", \"source\": \"normal1\", \"text\": \"任务 normal1 · 待审批\"}], \"wanted_change\": \"想提醒主人看一眼任务板上等你确认的那件事\", \"suggestion\": \"去上面的审批卡点「允许执行」或「拒绝」；不用让我自己动，也不用总管替你点。\", \"status\": \"pending\", \"created_at\": 1797732000000, \"updated_at\": 1797732000000, \"decided_at\": 0, \"lead_sent_at\": 0, \"announced_at\": 0, \"status_label\": \"等你看\"}, \"chat\": null}"
+    },
+    {
+      "name": "C2_journal_uses_nickname",
+      "ok": true,
+      "detail": "{\"id\": \"1fe4b0c84eb342ff\", \"session_id\": \"sid_k321\", \"day\": \"2026-12-20\", \"kind\": \"todo\", \"kind_label\": \"待办\", \"title\": \"待确认：小千《整理本周周报并生成周报.md》\", \"body\": \"任务板上，小千 · 千问（Qoder CN） 的《整理本周周报并生成周报.md》停在「待审批」，在等你点允许或拒绝。我不会替你点。\", \"source_type\": \"task\", \"source_id\": \"normal1\", \"evidence\": \"任务 normal1 · 待审批\", \"created_at\": 1797732000000}"
+    },
+    {
+      "name": "C3_probe_never_enters_journal",
+      "ok": true,
+      "detail": "{\"id\": \"f7e265ae76e44047\", \"session_id\": \"sid_k321\", \"day\": \"2026-12-20\", \"kind\": \"todo\", \"kind_label\": \"待办\", \"title\": \"在做：小布《把会议纪要整理成三栏表格》\", \"body\": \"任务板上，小布 · WorkBuddy 的《把会议纪要整理成三栏表格》还在进行中，已经过了约 1 分钟。我去看了一眼，没动它。\", \"source_type\": \"task\", \"source_id\": \"normal2\", \"evidence\": \"任务 normal2 · 进行中\", \"created_at\": 1797733800000}"
+    },
+    {
+      "name": "C4_overview_shape",
+      "ok": true,
+      "detail": "{\"counts\": {\"explored_today\": 2, \"daily_cap\": 2, \"chat_today\": 0, \"accepted_waiting\": 0, \"journal_total\": 2}, \"lead\": {\"id\": \"workbuddy\", \"nickname\": \"小布\", \"label\": \"小布 · WorkBuddy\", \"enabled\": true, \"ready\": true}, \"world_keys\": [\"action\", \"arousal\", \"autonomy\", \"competence\", \"curiosity\", \"energy\", \"expression\", \"micro_goal\"]}"
+    },
+    {
+      "name": "D1_accept_queues_note_chat",
+      "ok": true,
+      "detail": "{\"ok\": true, \"queued\": true, \"chat_id\": \"e40ebefa72fa454d\", \"kind\": \"note\"}"
+    },
+    {
+      "name": "D2_note_chat_isolated_and_recorded",
+      "ok": true,
+      "detail": "{\"chat\": {\"status\": \"ok\", \"kind\": \"note\", \"lead_nickname\": \"小布\", \"reply\": \"小布建议：先记下来，等主人有空再看，不要自动派活。\"}, \"call\": {\"session_id\": \"sid_k321\", \"content\": \"我在翻今天的小票，这张是主人收下的：\\n我想改的：想记着任务板上还在跑的那件事，等结果出来\\n我的想法：先不用做操作；等它跑完看文件卡片，如果卡太久再问总管。\\n依据：\\n- 待办：任务 normal2 · 进行中\\n- 待办：任务 normal1 \", \"lane\": \"autonomy\", \"internal\": true}}"
+    },
+    {
+      "name": "D3_note_written_to_journal",
+      "ok": true,
+      "detail": "[{\"kind\": \"lead_note\", \"title\": \"小布回我了（小票请教）\", \"body\": \"小布建议：先记下来，等主人有空再看，不要自动派活。\"}]"
+    },
+    {
+      "name": "D4_accepted_ticket_not_overwritten",
+      "ok": true,
+      "detail": "accepted"
+    },
+    {
+      "name": "D5_manual_chat_blocking",
+      "ok": true,
+      "detail": "{\"kind\": \"chat\", \"chat_status\": \"ok\", \"last_call\": {\"session_id\": \"sid_k321\", \"content\": \"主人现在没在电脑前，我在翻自己的手帐：\\n- [todo] 做完了：小浣《统计门店销量并画图》：任务板上，小浣 · 小浣熊 的《统计门店销量并画图》已经完成。结果在文件卡片里，我没动它。\\n- [todo] 在做：小布《把会议纪要整理成三栏表格\", \"lane\": \"autonomy\", \"internal\": true}}"
+    },
+    {
+      "name": "D6_reject_no_lead_call",
+      "ok": true,
+      "detail": "{\"ticket_status\": \"rejected\", \"calls\": 2}"
+    },
+    {
+      "name": "E1_night_gate",
+      "ok": true,
+      "detail": "night"
+    },
+    {
+      "name": "E2_disabled_gate",
+      "ok": true,
+      "detail": "disabled"
+    },
+    {
+      "name": "F1_ticket_line_bounded",
+      "ok": true,
+      "detail": "{\"len\": 59, \"line\": \"我今天自己翻了翻手帐，写了张小票：想记一笔自己的状态（现在是「平静」），今天自己待着也还行。想看就点顶栏「小桌状态」。\", \"after_announced\": \"\"}"
+    }
+  ]
+}

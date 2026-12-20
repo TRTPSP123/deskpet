@@ -15,7 +15,7 @@ import time
 from pathlib import Path
 
 from ..core.safe import log_exc as _log_exc
-from . import lead
+from . import lead, nicknames as _nick
 
 _HUB_MOD = None
 _HUB_MOD_LOCK = threading.Lock()
@@ -356,12 +356,109 @@ def get_artifact(artifact_id: str) -> dict | None:
 # ---------- K315：任务总板 / 待确认问题只读快照（供总管提示词与桌宠极简任务登记） ----------
 
 _PLATFORM_LABELS = {
-    "workbuddy": "WorkBuddy", "qoder_cn": "Qoder CN", "doubao": "豆包", "xiaohuanxiong": "小浣熊",
+    "workbuddy": _nick.label("workbuddy"), "qoder_cn": _nick.label("qoder_cn"),
+    "doubao": _nick.label("doubao"), "xiaohuanxiong": _nick.label("xiaohuanxiong"),
 }
 _STATUS_LABELS = {
     "running": "进行中", "queued": "进行中", "waiting_approval": "待审批",
     "done": "已完成", "failed": "失败", "cancelled": "已搁置",
 }
+# K323 气泡状态短标签（派活 / 待审批 / 完成 / 失败 / 搁置）。
+_BUBBLE_STATUS_LABELS = {
+    "queued": "进行中", "running": "进行中", "waiting_approval": "待审批",
+    "done": "完成", "failed": "失败", "cancelled": "搁置",
+}
+
+
+_PROBE_TASK_PATTERNS = (
+    "reply only ok", "only reply ok", "只回复 ok", "只回复ok", "回复ok即可",
+    "xhx_bridge_ok", "lead_doubao_check", "lead_qoder_check", "lead_workbuddy_check",
+    "lead_xiaohuanxiong_check", "lead_", "deskpet_real", "k315_real_day",
+    "deskpet-connect", "connectivity check", "p0_", "p1_", "p2_", "p3_", "p4_",
+)
+
+
+def is_probe_task(prompt: str) -> bool:
+    """K322：过滤探活/测试任务，避免旧 smoke 任务进手帐、小票和状态气泡。"""
+    t = " ".join(str(prompt or "").split()).lower()
+    if not t:
+        return True
+    for pat in _PROBE_TASK_PATTERNS:
+        if pat in t:
+            # lead_ 泛匹配只认形如 lead_xxx_check 的短探活句，避免误杀正常“帮我检查 lead”任务
+            if pat == "lead_":
+                import re as _re
+                if _re.search(r"lead_[a-z0-9_]+_check", t):
+                    return True
+                continue
+            if pat in ("p0_", "p1_", "p2_", "p3_", "p4_"):
+                import re as _re
+                if _re.match(r"^" + pat, t):
+                    return True
+                continue
+            return True
+    return False
+
+
+def recent_task_bubbles(limit: int = 6) -> list[dict]:
+    """K323：最近任务状态气泡（只读 Hub tasks，不含 prompt 全文/成本/密钥）。
+
+    真实 hub.sqlite3 的 tasks 表没有 token/cost 字段，所以气泡只展示：
+    状态 + 工作台昵称 + 标题 + 耗时，不编造成本。
+    """
+    try:
+        limit = max(1, min(int(limit), 20))
+    except Exception:
+        limit = 6
+    conn = None
+    try:
+        conn = _hub_read_conn()
+        if not conn or not _has_table(conn, "tasks"):
+            return []
+        cols = {r[1] for r in conn.execute("PRAGMA table_info(tasks)").fetchall()}
+        if not {"id", "platform", "prompt", "status"}.issubset(cols):
+            return []
+        created_col = "created_at" if "created_at" in cols else "0"
+        updated_col = "updated_at" if "updated_at" in cols else created_col
+        error_col = "error" if "error" in cols else "''"
+        order_col = "updated_at" if "updated_at" in cols else ("created_at" if "created_at" in cols else "rowid")
+        rows = conn.execute(
+            f"SELECT id, platform, prompt, status, {created_col} AS created_at, "
+            f"{updated_col} AS updated_at, {error_col} AS error "
+            f"FROM tasks ORDER BY {order_col} DESC LIMIT ?", (max(limit * 6, 40),)).fetchall()
+        now = int(time.time() * 1000)
+        out = []
+        for r in rows:
+            if len(out) >= limit:
+                break
+            if is_probe_task(r["prompt"]):
+                continue
+            raw = " ".join(str(r["prompt"] or "").split())
+            title = raw[:36] + ("…" if len(raw) > 36 else "")
+            st = str(r["status"] or "").strip() or "queued"
+            created = int(r["created_at"] or 0)
+            updated = int(r["updated_at"] or created or now)
+            end = updated if st in ("done", "failed", "cancelled") else now
+            platform = str(r["platform"] or "").strip().lower()
+            out.append({
+                "task_id": str(r["id"] or ""),
+                "platform": platform,
+                "nickname": _nick.nickname(platform),
+                "platform_label": _nick.label(platform),
+                "title": title or ("任务 " + str(r["id"] or "")),
+                "status": st,
+                "status_label": _BUBBLE_STATUS_LABELS.get(st, st or "未知"),
+                "created_at": created,
+                "updated_at": updated,
+                "elapsed_ms": max(0, end - created) if created else 0,
+                "error": str(r["error"] or "")[:160],
+            })
+        return out
+    except Exception:
+        return []
+    finally:
+        if conn is not None:
+            conn.close()
 
 
 def _has_table(conn, name: str) -> bool:

@@ -80,8 +80,12 @@ _LEAD_MODEL_SETTING_KEYS = {
     "doubao": ("assistant.lead_doubao_model", "assistant.lead_doubao_effort"),
 }
 
+from . import nicknames as _nick
+
 ORCHESTRATOR_PROMPT = (
     "你是「小桌」背后的 AI 工作台总管，用户只通过桌宠跟你说话。\n"
+    "昵称约定：桌宠叫「小桌」；WorkBuddy 总管叫「小布」，豆包总管叫「小豆」；下级工作台 WorkBuddy=小布、"
+    "千问(Qoder CN，也写作 qwen cn / qwen_cn)=小千、豆包=小豆、小浣熊=小浣。用户用昵称点名哪个就派哪个。\n"
     "规则：\n"
     "1. 普通闲聊、问答直接回答；凡是需要实际操作其他 AI 工作台（Qoder CN、WorkBuddy、豆包、小浣熊等）的任务，"
     "必须调用 workbench_hub MCP 工具，不能嘴上说派了却没调用。\n"
@@ -97,7 +101,8 @@ ORCHESTRATOR_PROMPT = (
     "然后用 wait_task(task_id, timeout_s=120) 等终态；后续修改用 resume_task(task_id, prompt, files=[...])。"
     "用户给出文件路径时放进 files（不要只写在 prompt 里）；小浣熊 Web 单任务最多 5 个附件、总大小 ≤80MB。"
     "如果用户消息末尾带【本轮窗口附件】列表，必须把对应绝对路径放进 files（Hub 对 CLI 工作台会复制到任务工作区，对小浣熊会真上传）。\n"
-    "4. 平台名只能是 workbuddy / qoder_cn / doubao / xiaohuanxiong。用户点名哪个就派哪个；没点名时按任务性质选："
+    "4. 平台名只能是 workbuddy / qoder_cn / doubao / xiaohuanxiong（用户说「小千」「千问」「qwen cn」「qwen_cn」都传 qoder_cn；"
+    "「小布」= workbuddy，「小豆」= doubao，「小浣」= xiaohuanxiong）。用户点名哪个就派哪个；没点名时按任务性质选："
     "代码/仓库/改文件→qoder_cn；办公文档/中文调研/综合整理→doubao 或 workbuddy；"
     "表格/数据分析/PPT→xiaohuanxiong（Web 桥接）。若 list_workbenches 显示目标平台 available=false，"
     "如实告诉用户原因（如登录过期/依赖缺失），不要假装已派。\n"
@@ -740,9 +745,19 @@ def _run_doubao(prompt: str, cwd: Path, remote_session_id: str) -> dict:
     return res
 
 
-def _error_reply(text: str) -> dict:
+AUTONOMY_CHAT_PROMPT = (
+    "你是桌宠「小桌」的 AI 工作台总管，现在是「自主时间」：小桌在自己的手帐里转悠，偶尔想找你聊两句或请教一件小事。\n"
+    "规则：\n"
+    "1. 只聊天、只给建议；不要派活（不要调用 workbench_hub），不要改文件、不要写代码或执行命令。\n"
+    "2. 小桌如果提到想改什么，只回复一个最小、可逆、可验收的第一步建议，并提醒「先写小票等主人点头」。\n"
+    "3. 用中文口语回复，不超过 100 字，不说教、不列长清单；不要向主人直接提问，你是在回复小桌。\n"
+    "4. 不要编造手帐里没有的事实；不确定就说不确定。\n"
+)
+
+
+def _error_reply(text: str, ok: bool = False) -> dict:
     return {"reply": text, "crisis": None, "source": "assistant_lead",
-            "emotion": "calm", "emotion_intensity": 0.0, "bracket": ""}
+            "emotion": "calm", "emotion_intensity": 0.0, "bracket": "", "ok": bool(ok)}
 
 
 def _attachment_block(attachments: list[dict] | None) -> str:
@@ -775,10 +790,18 @@ def _task_board_hint() -> str:
 
 
 def generate_reply(session_id: str, content: str,
-                   attachments: list[dict] | None = None) -> dict | None:
-    """总管模式开启时生成回复；未开启返回 None 让原桌宠链路继续。"""
+                   attachments: list[dict] | None = None,
+                   *, lane: str = "main", internal: bool = False) -> dict | None:
+    """总管模式开启时生成回复；未开启返回 None 让原桌宠链路继续。
+
+    K322：lane="autonomy" + internal=True 给桌宠「自主时间」用：
+    - 远程会话/日会话键隔离到 `autonomy::<sid>::<day>`，不会污染用户主聊天上下文；
+    - 用 AUTONOMY_CHAT_PROMPT，只聊天给建议，不带任务总板、不要求派活；
+    - 成功/失败在返回值里带 `ok`，调用方据此决定是否记入手帐。
+    """
     if not is_enabled():
         return None
+    storage_sid = session_id if lane == "main" else f"{lane}::{session_id}"
     lead = lead_name()
     if lead not in ("workbuddy", "doubao"):
         return _error_reply(
@@ -792,7 +815,7 @@ def generate_reply(session_id: str, content: str,
             return _run_doubao(prompt_text, ws, remote_id)
         return _run_workbuddy(prompt_text, ws, remote_id)
 
-    lock = _session_lock(_lead_storage_key(session_id))
+    lock = _session_lock(_lead_storage_key(storage_sid))
     with lock:
         ws = workspace_path()
         try:
@@ -800,7 +823,7 @@ def generate_reply(session_id: str, content: str,
         except Exception as exc:  # noqa: BLE001
             return _error_reply(f"总管工作目录建不了（{ws}）：{type(exc).__name__}: {exc}")
 
-        remote = get_remote_session(session_id, lead)
+        remote = get_remote_session(storage_sid, lead)
         att_block = _attachment_block(attachments)
         user_text = (content or "").strip()
         if not user_text and att_block:
@@ -808,6 +831,10 @@ def generate_reply(session_id: str, content: str,
         board_hint = _task_board_hint()
 
         def _compose(use_reminder: bool) -> str:
+            if internal:
+                head = AUTONOMY_CHAT_PROMPT + "\n"
+                mid = ""
+                return head + user_text
             head = HUB_REMINDER if use_reminder else (ORCHESTRATOR_PROMPT + "\n")
             mid = (board_hint + "\n") if board_hint else ""
             return head + mid + "用户说：" + user_text + att_block
@@ -818,14 +845,14 @@ def generate_reply(session_id: str, content: str,
         if remote and parsed.get("is_error") and not parsed.get("timed_out"):
             should_retry = (lead == "doubao") or (not parsed.get("parse_failed") and not parsed.get("session_id"))
             if should_retry:
-                _clear_remote_session(session_id, lead)
+                _clear_remote_session(storage_sid, lead)
                 remote = ""
                 prompt = _compose(False)
                 parsed = _run(prompt, "")
         # 新会话成功建出来就保存（即便本轮没拿到文本，也保留 sid 供下一轮续写/重开判断）
         new_sid = str(parsed.get("session_id") or "")
         if new_sid:
-            set_remote_session(session_id, lead, new_sid)
+            set_remote_session(storage_sid, lead, new_sid)
         reply = (parsed.get("reply") or "").strip()
         if parsed.get("timed_out"):
             reply = f"总管这轮超过 {timeout_s()} 秒还没回来，已中断。可以拆小一点再试，或者直接说「继续刚才那个」。"
@@ -835,7 +862,8 @@ def generate_reply(session_id: str, content: str,
                 reply = "总管没有返回内容（" + err[:200] + "）"
             else:
                 reply = "总管没有返回内容" + (f"（退出码 {parsed.get('exit_code')}）" if parsed.get("exit_code") else "")
-        return _error_reply(reply)
+        ok = bool(reply) and not parsed.get("timed_out") and not parsed.get("is_error")
+        return _error_reply(reply, ok=ok)
 
 
 def status(session_id: str = "") -> dict:
@@ -844,6 +872,9 @@ def status(session_id: str = "") -> dict:
     out = {
         "enabled": bool(cfg.get("assistant.enabled")),
         "lead": lead_name(),
+        "lead_nickname": _nick.lead_nickname(lead_name()),
+        "lead_label": _nick.lead_label(lead_name()),
+        "nicknames": _nick.public_map(),
         "available": avail,
         "hub_db_exists": hub_db_path().exists(),
         "timeout_s": timeout_s(),
