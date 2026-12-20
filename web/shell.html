@@ -496,7 +496,7 @@
   </div>
 
   <div id="main">
-    <div id="stage"><iframe id="frame" src="/index.html?v=20261220k"></iframe></div>
+    <div id="stage"><iframe id="frame" src="/index.html?v=20261220l"></iframe></div>
     <aside id="side">
       <div class="card" id="facebox">
         <img id="face" alt="小桌">
@@ -556,6 +556,21 @@
       <div id="callPill" hidden role="status" aria-live="polite" title="手机那头正在通话；电脑端不弹窗、不切页">
         <span class="cp-ico" aria-hidden="true">☎</span>
         <div class="cp-txt"><b>手机通话中</b><span id="callPillTime">00:00</span></div>
+      </div>
+      <!-- K331 工作台状态胶囊：只读 Hub 任务状态，点一下打开 AI 工作台设置；不抢焦点、不弹窗 -->
+      <button id="workPill" type="button" hidden title="点一下打开 AI 工作台设置">
+        <span id="workIco" class="wp-ico" aria-hidden="true">🧭</span>
+        <div class="wp-txt"><b id="workLabel"></b><span id="workTitle"></span></div>
+        <span class="wp-arrow" aria-hidden="true">›</span>
+      </button>
+      <!-- K331 轻提醒：喝水/起身；只在用户主动打开对应开关且到点后冒泡，安静时后端自动压住 -->
+      <div id="reminderBubble" hidden role="status" aria-live="polite">
+        <div class="rb-head"><span id="reminderIco" class="rb-ico" aria-hidden="true">💧</span><b id="reminderTitle"></b></div>
+        <div id="reminderText" class="rb-text"></div>
+        <div class="rb-actions">
+          <button id="reminderAck" type="button" class="rb-primary">喝过了</button>
+          <button id="reminderSnooze" type="button">等会儿</button>
+        </div>
       </div>
       <div id="who" class="live-card">
         <div class="live-top">
@@ -711,6 +726,46 @@
   #callPill .cp-txt { flex: 1; min-width: 0; display: flex; align-items: baseline; gap: 7px; }
   #callPill .cp-txt b { font-size: 12px; color: #1c5b3d; font-weight: 600; }
   #callPill .cp-txt span { font-size: 10.5px; color: #5e8c76; font-variant-numeric: tabular-nums; }
+  /* K331 工作台状态胶囊（点一下打开 AI 工作台设置） */
+  #workPill { display: flex; align-items: center; gap: 8px; width: 100%; padding: 6px 9px 6px 7px;
+    background: #fff; border: 1px solid #e6def8; border-radius: 999px; cursor: pointer; text-align: left;
+    font-family: inherit; box-shadow: 0 6px 18px rgba(54, 36, 104, .06); transition: border-color .15s, background .15s; }
+  #workPill[hidden] { display: none !important; }
+  #workPill:hover { background: #faf8ff; border-color: #d7c9f8; }
+  #workPill .wp-ico { flex: 0 0 auto; width: 24px; height: 24px; border-radius: 50%;
+    background: #efe9ff; display: flex; align-items: center; justify-content: center; font-size: 13px; }
+  #workPill .wp-txt { flex: 1; min-width: 0; display: flex; flex-direction: column; line-height: 1.35; }
+  #workPill .wp-txt b { font-size: 12px; color: #3d3358; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  #workPill .wp-txt span { font-size: 10.5px; color: #8b829c; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  #workPill .wp-arrow { flex: 0 0 auto; color: #b2a8c9; font-size: 15px; line-height: 1; }
+  #workPill[data-state="working"] { border-color: #d7ccff; background: #fbf9ff; }
+  #workPill[data-state="working"] .wp-ico { background: #e4d9ff; }
+  #workPill[data-state="waiting"] { border-color: #f0d9a8; background: #fffdf5; }
+  #workPill[data-state="waiting"] .wp-ico { background: #fff0c9; }
+  #workPill[data-state="done"] { border-color: #bfe3ce; background: #f7fdf9; }
+  #workPill[data-state="done"] .wp-ico { background: #dcf5e5; }
+  #workPill[data-state="failed"] { border-color: #efcbd1; background: #fff9fa; }
+  #workPill[data-state="failed"] .wp-ico { background: #ffe2e7; }
+  #facebox.work-working { box-shadow: 0 0 0 2px rgba(124, 92, 255, .16), 0 8px 22px rgba(54, 36, 104, .08); }
+  #facebox.work-flash { animation: workFlash 1.1s ease-out 1; }
+  @keyframes workFlash {
+    0% { box-shadow: 0 0 0 0 rgba(124, 92, 255, .42), 0 8px 22px rgba(54, 36, 104, .08); }
+    100% { box-shadow: 0 0 0 14px rgba(124, 92, 255, 0), 0 8px 22px rgba(54, 36, 104, .08); }
+  }
+  /* K331 轻提醒小纸条：只挂侧栏，不弹系统通知、不响铃 */
+  #reminderBubble { padding: 9px 11px 10px; background: linear-gradient(180deg, #f5fbff, #fff);
+    border: 1px solid #cfe3f7; border-radius: 13px; box-shadow: 0 8px 22px rgba(43, 98, 145, .09); }
+  #reminderBubble[hidden] { display: none !important; }
+  #reminderBubble .rb-head { display: flex; align-items: center; gap: 6px; margin-bottom: 3px; }
+  #reminderBubble .rb-ico { font-size: 14px; line-height: 1; }
+  #reminderBubble .rb-head b { font-size: 12.5px; color: #214a6e; font-weight: 700; }
+  #reminderBubble .rb-text { font-size: 11.5px; line-height: 1.55; color: #5c7288; }
+  #reminderBubble .rb-actions { display: flex; gap: 6px; margin-top: 8px; }
+  #reminderBubble .rb-actions button { flex: 1; border: 1px solid #cfe0f0; background: #fff; color: #356b95;
+    border-radius: 8px; padding: 5px 6px; font-size: 11.5px; cursor: pointer; font-family: inherit; }
+  #reminderBubble .rb-actions button.rb-primary { background: #4f8fc0; border-color: #4f8fc0; color: #fff; font-weight: 600; }
+  #reminderBubble .rb-actions button:hover { filter: brightness(.97); }
+  @media (prefers-reduced-motion: reduce) { #facebox.work-flash { animation: none !important; } }
   /* 专注到点提醒 */
   #focusToast { position: fixed; top: 76px; right: 16px; z-index: 130; max-width: 252px;
     background: #2f2550; color: #fff; border-radius: 14px; padding: 11px 13px; font-size: 13px;
@@ -916,7 +971,7 @@
 (function () {
   var frame = document.getElementById('frame');
   var PAGES = {
-    chat: '/index.html?v=20261220k',
+    chat: '/index.html?v=20261220l',
     memory: '/memory.html',
     diary: '/diary.html',
     galaxy: '/galaxy.html',
@@ -4880,7 +4935,13 @@
     get music() { return MUSIC; },
     openNotePanel: openNotePanel,
     closeNotePanel: closeNotePanel,
-    get note() { return NOTE; }
+    get note() { return NOTE; },
+    refreshWorkStatus: refreshWorkStatus,
+    paintWorkPill: paintWorkPill,
+    refreshReminders: refreshReminders,
+    paintReminder: paintReminder,
+    get workStatus() { return WORK_ST; },
+    get reminders() { return REM_ST; }
   };
 
   // 手机通话态（2026-12-17）：只轮询本地 /api/call/state，顶部/侧栏挂一枚绿色小胶囊。
@@ -4925,6 +4986,151 @@
   setInterval(refreshCallPill, 3000);
   document.addEventListener('visibilitychange', function () { if (!document.hidden) refreshCallPill(); });
   refreshCallPill();
+
+  // K331 工作台状态胶囊 + 轻提醒（下午调研落地：HermesPet/dsh-pet 的 agent 状态联动、鲸伴/Pophie 的轻提醒）
+  // 只读本地接口，不抢焦点、不弹系统通知；点工作胶囊打开 AI 工作台设置，提醒只挂侧栏。
+  var WORK_ST = { enabled: false, state: 'idle', key: '' };
+  function openWorkbenchFromShell() {
+    var f = document.getElementById('frame');
+    var click = function () {
+      if (!f) return;
+      try { f.contentWindow.postMessage({ navClick: 'asstCfgBtn' }, '*'); } catch (e) {}
+    };
+    if (cur === 'chat') { click(); return; }
+    switchTo('chat');
+    if (f) {
+      var onLoad = function () {
+        f.removeEventListener('load', onLoad);
+        setTimeout(click, 180);
+      };
+      f.addEventListener('load', onLoad);
+    }
+  }
+  function paintWorkPill(d) {
+    var pill = document.getElementById('workPill');
+    var ico = document.getElementById('workIco');
+    var lab = document.getElementById('workLabel');
+    var ttl = document.getElementById('workTitle');
+    var fb = document.getElementById('facebox');
+    var state = (d && d.enabled) ? String(d.state || 'idle') : 'off';
+    var show = state && state !== 'idle' && state !== 'off';
+    if (fb) fb.classList.toggle('work-working', state === 'working');
+    if (!pill) return;
+    if (!show) {
+      pill.hidden = true;
+      pill.removeAttribute('data-state');
+      WORK_ST.enabled = !!(d && d.enabled);
+      WORK_ST.state = state;
+      WORK_ST.key = '';
+      return;
+    }
+    var label = String((d && d.label) || '');
+    var title = String((d && d.title) || '');
+    var key = String((d && d.task_id) || '') + ':' + state + ':' + String((d && d.updated_at) || 0);
+    if (WORK_ST.key && WORK_ST.key !== key && (state === 'done' || state === 'failed') && fb) {
+      fb.classList.remove('work-flash');
+      void fb.offsetWidth;
+      fb.classList.add('work-flash');
+      setTimeout(function () { fb.classList.remove('work-flash'); }, 1250);
+    }
+    WORK_ST.key = key;
+    WORK_ST.enabled = !!(d && d.enabled);
+    WORK_ST.state = state;
+    pill.dataset.state = state;
+    if (ico) ico.textContent = state === 'working' ? '🧭' : state === 'waiting' ? '✋' : state === 'done' ? '✅' : '⚠️';
+    if (lab) lab.textContent = label || '工作台有动静';
+    if (ttl) ttl.textContent = title || (state === 'waiting' ? '点开看一眼审批' : '');
+    pill.hidden = false;
+    pill.title = (label ? label + (title ? '：' + title : '') + '；' : '') + '点一下打开 AI 工作台设置';
+  }
+  function refreshWorkStatus() {
+    if (document.hidden) return;
+    fetch('/api/pet/work-status', { cache: 'no-store' })
+      .then(function (r) { return r.json(); })
+      .then(paintWorkPill)
+      .catch(function () {});
+  }
+  (function wireWorkPill() {
+    var pill = document.getElementById('workPill');
+    if (pill) pill.addEventListener('click', function (e) {
+      if (e && e.stopPropagation) e.stopPropagation();
+      openWorkbenchFromShell();
+    });
+  })();
+
+  var REM_ST = { current: null, busy: false };
+  function paintReminder(d) {
+    var box = document.getElementById('reminderBubble');
+    if (!box) return;
+    var list = (d && d.reminders) || [];
+    var r = list.length ? list[0] : null;
+    if (!r) {
+      box.hidden = true;
+      box.removeAttribute('data-kind');
+      REM_ST.current = null;
+      return;
+    }
+    REM_ST.current = r;
+    box.dataset.kind = r.kind || '';
+    var ico = document.getElementById('reminderIco'); if (ico) ico.textContent = r.icon || '💧';
+    var ttl = document.getElementById('reminderTitle'); if (ttl) ttl.textContent = r.title || '歇一下';
+    var txt = document.getElementById('reminderText'); if (txt) txt.textContent = r.text || '';
+    var ack = document.getElementById('reminderAck'); if (ack) ack.textContent = r.cta || '好了';
+    box.hidden = false;
+  }
+  function refreshReminders() {
+    if (document.hidden || REM_ST.busy) return;
+    fetch('/api/pet/reminders/status', { cache: 'no-store' })
+      .then(function (r) { return r.json(); })
+      .then(paintReminder)
+      .catch(function () {});
+  }
+  function setReminderBusy(on) {
+    REM_ST.busy = !!on;
+    ['reminderAck', 'reminderSnooze'].forEach(function (id) {
+      var b = document.getElementById(id);
+      if (b) b.disabled = !!on;
+    });
+  }
+  function reminderAct(url, body) {
+    if (!REM_ST.current || REM_ST.busy) return;
+    var curRem = REM_ST.current;
+    var kind = curRem.kind;
+    var doneText = curRem.done || (kind === 'water' ? '喝过啦，继续加油。' : '起来活动过就好。');
+    setReminderBusy(true);
+    fetch(url, { method: 'POST', headers: { 'Content-Type': 'application/json' },
+                 body: JSON.stringify(body || { kind: kind }) })
+      .then(function (r) { return r.json(); })
+      .then(function (d) {
+        setReminderBusy(false);
+        paintReminder(d);
+        if (url.indexOf('/ack') >= 0) {
+          try { if (typeof flashWhisper === 'function') flashWhisper(doneText, 3200); } catch (e) {}
+        }
+      })
+      .catch(function () { setReminderBusy(false); });
+  }
+  (function wireReminders() {
+    var ack = document.getElementById('reminderAck');
+    var snz = document.getElementById('reminderSnooze');
+    if (ack) ack.addEventListener('click', function (e) {
+      if (e && e.stopPropagation) e.stopPropagation();
+      reminderAct('/api/pet/reminders/ack');
+    });
+    if (snz) snz.addEventListener('click', function (e) {
+      if (e && e.stopPropagation) e.stopPropagation();
+      reminderAct('/api/pet/reminders/snooze', { kind: REM_ST.current && REM_ST.current.kind, minutes: 10 });
+    });
+  })();
+  if (!FREEZE) {
+    setInterval(refreshWorkStatus, 12000);
+    setInterval(refreshReminders, 20000);
+    setTimeout(refreshWorkStatus, 1800);
+    setTimeout(refreshReminders, 2600);
+  }
+  document.addEventListener('visibilitychange', function () {
+    if (!document.hidden) { refreshWorkStatus(); refreshReminders(); }
+  });
 
   // I-1 透明桌宠入口：只在 Electron 外壳里出现（收起主窗 → 透明置顶只留形象）
   (function wireOverlayEntry() {

@@ -461,6 +461,73 @@ def recent_task_bubbles(limit: int = 6) -> list[dict]:
             conn.close()
 
 
+_WORK_DONE_FRESH_MS = 10 * 60 * 1000     # 完成后只亮 10 分钟
+_WORK_FAILED_FRESH_MS = 30 * 60 * 1000   # 失败后亮 30 分钟，方便回看
+
+
+def work_status(now_ms: int | None = None) -> dict:
+    """K331：桌宠侧栏的「工作台状态胶囊」（只读 Hub，不暴露 prompt 全文）。
+
+    状态优先级：waiting_approval（等你点一下）→ running/queued（正在干活）
+    → 最近的 failed/done（只亮一小会儿）→ idle。总管没启用时返回 off，前端隐藏。
+    这是下午调研 HermesPet/dsh-pet「桌宠跟着 agent 状态变」的本地低风险版：
+    只挂一小条状态 + 图标，不改桌宠主状态机，也不打断你的操作。
+    """
+    enabled = False
+    try:
+        from .. import settings_store as _ss
+        enabled = str(_ss.get("assistant.enabled", False)).strip().lower() not in (
+            "", "0", "false", "off", "no", "none")
+    except Exception:
+        enabled = False
+    base = {"enabled": enabled, "state": "idle" if enabled else "off", "label": "",
+            "title": "", "task_id": "", "nickname": "", "platform": "",
+            "platform_label": "", "status_label": "", "updated_at": 0, "elapsed_ms": 0}
+    if not enabled:
+        return base
+    rows = recent_task_bubbles(8)
+    now = int(now_ms if now_ms is not None else time.time() * 1000)
+    pick = None
+    state = ""
+    for r in rows:
+        st = str(r.get("status") or "")
+        if st == "waiting_approval":
+            pick, state = r, "waiting"
+            break
+        if st in ("running", "queued"):
+            pick, state = r, "working"
+            break
+    if pick is None:
+        for r in rows:
+            st = str(r.get("status") or "")
+            age = max(0, now - int(r.get("updated_at") or 0))
+            if st == "failed" and age <= _WORK_FAILED_FRESH_MS:
+                pick, state = r, "failed"
+                break
+            if st == "done" and age <= _WORK_DONE_FRESH_MS:
+                pick, state = r, "done"
+                break
+    if pick is None:
+        return base
+    nick = str(pick.get("nickname") or "总管")
+    if state == "working":
+        label = f"{nick}正在干活"
+    elif state == "waiting":
+        label = f"{nick}等你点一下"
+    elif state == "done":
+        label = f"{nick}刚忙完"
+    else:
+        label = f"{nick}这次没干成"
+    return {**base, "state": state, "label": label,
+            "title": str(pick.get("title") or ""),
+            "task_id": str(pick.get("task_id") or ""),
+            "nickname": nick, "platform": str(pick.get("platform") or ""),
+            "platform_label": str(pick.get("platform_label") or ""),
+            "status_label": str(pick.get("status_label") or ""),
+            "updated_at": int(pick.get("updated_at") or 0),
+            "elapsed_ms": int(pick.get("elapsed_ms") or 0)}
+
+
 def _has_table(conn, name: str) -> bool:
     try:
         return conn.execute(

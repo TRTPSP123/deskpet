@@ -21,7 +21,7 @@
     {
       "name": "D3b_api_manual_note_retry_after_failure_succeeds",
       "ok": true,
-      "detail": "{\"kind\": \"note\", \"chat\": {\"id\": \"fa65e22301c34520\", \"session_id\": \"sid_k328_note\", \"day\": \"2026-12-20\", \"kind\": \"note\", \"ticket_id\": \"tk_note1\", \"kind_label\": \"小票请教\", \"lead\": \"workbuddy\", \"lead_nickname\": \"小布\", \"status\": \"ok\", \"reply\": \"小布：先把旧事记在手帐里，别急着做。\", \"error\": \"\", \"created_at\": 1797773317109, \"updated_at\": 1797773317111}, \"lead_sent_at\": 1797773317111, \"calls\": 1}"
+      "detail": "{\"kind\": \"note\", \"chat\": {\"id\": \"263e5babfe564df1\", \"session_id\": \"sid_k328_note\", \"day\": \"2026-12-20\", \"kind\": \"note\", \"ticket_id\": \"tk_note1\", \"kind_label\": \"小票请教\", \"lead\": \"workbuddy\", \"lead_nickname\": \"小布\", \"status\": \"ok\", \"reply\": \"小布：先把旧事记在手帐里，别急着做。\", \"error\": \"\", \"created_at\": 1797774995223, \"updated_at\": 1797774995228}, \"lead_sent_at\": 1797774995228, \"calls\": 1}"
     },
     {
       "name": "D4_orphan_recovery_update_inside_lead_guard",

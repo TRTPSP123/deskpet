@@ -1,0 +1,271 @@
+{
+  "ok": true,
+  "total": 12,
+  "passed": 12,
+  "results": [
+    {
+      "name": "W1_work_pill_waiting",
+      "ok": true,
+      "detail": "{\"state\": \"waiting\", \"label\": \"小千等你点一下\", \"title\": \"整理本周周报并生成周报.md\", \"hidden\": false, \"titleAttr\": \"小千等你点一下：整理本周周报并生成周报.md；点一下打开 AI 工作台设置\", \"faceWorking\": false, \"overflow\": 0}"
+    },
+    {
+      "name": "W2_work_pill_opens_assistant_settings",
+      "ok": true,
+      "detail": "{\"src\": \"http://127.0.0.1:53138/index.html?v=20261220l\", \"panelVisible\": true, \"title\": \"AI 工作台设置\", \"mode\": \"settings-panel assistant-only\"}"
+    },
+    {
+      "name": "W3_work_pill_working_links_face",
+      "ok": true,
+      "detail": "{\"state\": \"working\", \"label\": \"小千正在干活\", \"title\": \"把会议纪要整理成三栏表格\", \"faceWorking\": true}"
+    },
+    {
+      "name": "W4_work_pill_done_flash",
+      "ok": true,
+      "detail": "{\"state\": \"done\", \"label\": \"小千刚忙完\", \"flash\": true, \"faceWorking\": false}"
+    },
+    {
+      "name": "W5_flash_ends_and_disabled_hides",
+      "ok": true,
+      "detail": "{\"flash_off\": true, \"hidden\": true}"
+    },
+    {
+      "name": "R1_water_bubble_shows",
+      "ok": true,
+      "detail": "{\"kind\": \"water\", \"title\": \"喝口水\", \"text\": \"忙了这么久，先喝两口水再继续吧。\", \"cta\": \"喝过了\", \"snooze\": \"等会儿\", \"hidden\": false, \"overflow\": 0}"
+    },
+    {
+      "name": "R2_ack_hides_and_restarts",
+      "ok": true,
+      "detail": "{\"status\": {\"ok\": true, \"enabled\": {\"water\": true, \"stand\": false}, \"intervals\": {\"water\": 30, \"stand\": 30}, \"quiet\": \"\", \"reminders\": [], \"items\": [{\"kind\": \"water\", \"enabled\": true, \"minutes\": 30, \"pending\": false, \"due\": false, \"suppressed\": \"\", \"next_at\": 1797776762523, \"snooze_until\": 0, \"last_done_at\": 1797774962523}, {\"kind\": \"stand\", \"enabled\": false, \"minutes\": 30, \"pending\": false, \"due\": false, \"suppressed\": \"\", \"next_at\": 0, \"snooze_until\": 0, \"last_done_at\": 0}]}, \"item\": {\"kind\": \"water\", \"enabled\": true, \"minutes\": 30, \"pending\": false, \"due\": false, \"suppressed\": \"\", \"next_at\": 1797776762523, \"snooze_until\": 0, \"last_done_at\": 1797774962523}}"
+    },
+    {
+      "name": "R3_stand_bubble_shows",
+      "ok": true,
+      "detail": "{\"kind\": \"stand\", \"title\": \"起来走两步\", \"cta\": \"起来走过了\"}"
+    },
+    {
+      "name": "R4_snooze_10_suppresses",
+      "ok": true,
+      "detail": "{\"status\": \"\", \"item\": {\"kind\": \"stand\", \"enabled\": true, \"minutes\": 30, \"pending\": true, \"due\": false, \"suppressed\": \"snoozed\", \"next_at\": 1797776762562, \"snooze_until\": 1797775562775, \"last_done_at\": 0}}"
+    },
+    {
+      "name": "R5_quiet_suppresses_then_releases",
+      "ok": true,
+      "detail": "{\"ui\": {\"hidden\": true, \"quiet\": \"\"}, \"status\": {\"ok\": true, \"enabled\": {\"water\": true, \"stand\": true}, \"intervals\": {\"water\": 30, \"stand\": 30}, \"quiet\": \"focus\", \"reminders\": [], \"items\": [{\"kind\": \"water\", \"enabled\": true, \"minutes\": 30, \"pending\": false, \"due\": false, \"suppressed\": \"\", \"next_at\": 1797776762523, \"snooze_until\": 0, \"last_done_at\": 1797774962523}, {\"kind\": \"stand\", \"enabled\": true, \"minutes\": 30, \"pending\": true, \"due\": false, \"suppressed\": \"focus\", \"next_at\": 1797776762810, \"snooze_until\": 0, \"last_done_at\": 0}]}}"
+    },
+    {
+      "name": "M1_mobile_390_no_overflow",
+      "ok": true,
+      "detail": "{\"overflow\": 0, \"sideOverflow\": 6, \"sideW\": 200, \"sideChildren\": [{\"id\": \"facebox\", \"w\": 171, \"right\": 376, \"sw\": 169}, {\"id\": \"faceTagBar\", \"w\": 171, \"right\": 376, \"sw\": 171}, {\"id\": \"musicPill\", \"w\": 0, \"right\": 0, \"sw\": 0}, {\"id\": \"callPill\", \"w\": 0, \"right\": 0, \"sw\": 0}, {\"id\": \"workPill\", \"w\": 171, \"right\": 376, \"sw\": 169}, {\"id\": \"reminderBubble\", \"w\": 171, \"right\": 376, \"sw\": 169}, {\"id\": \"who\", \"w\": 171, \"right\": 376, \"sw\": 169}, {\"id\": \"card trail-card\", \"w\": 171, \"right\": 376, \"sw\": 169}, {\"id\": \"stats\", \"w\": 171, \"right\": 376, \"sw\": 190}], \"workW\": 171, \"workRight\": 376, \"remW\": 171, \"remRight\": 376, \"sideRight\": 390, \"remVisible\": true}"
+    },
+    {
+      "name": "F1_no_js_errors",
+      "ok": true,
+      "detail": "[]"
+    }
+  ],
+  "info": {
+    "base": "http://127.0.0.1:53138",
+    "tmp": "D:\\Personal\\Temp\\dp-k331-pw-4ug1biqi",
+    "waiting": {
+      "state": "waiting",
+      "label": "小千等你点一下",
+      "title": "整理本周周报并生成周报.md",
+      "hidden": false,
+      "titleAttr": "小千等你点一下：整理本周周报并生成周报.md；点一下打开 AI 工作台设置",
+      "faceWorking": false,
+      "overflow": 0
+    },
+    "open_settings": {
+      "src": "http://127.0.0.1:53138/index.html?v=20261220l",
+      "panelVisible": true,
+      "title": "AI 工作台设置",
+      "mode": "settings-panel assistant-only"
+    },
+    "working": {
+      "state": "working",
+      "label": "小千正在干活",
+      "title": "把会议纪要整理成三栏表格",
+      "faceWorking": true
+    },
+    "done": {
+      "state": "done",
+      "label": "小千刚忙完",
+      "flash": true,
+      "faceWorking": false
+    },
+    "done_off": {
+      "flash_off": true,
+      "hidden": true
+    },
+    "water": {
+      "kind": "water",
+      "title": "喝口水",
+      "text": "忙了这么久，先喝两口水再继续吧。",
+      "cta": "喝过了",
+      "snooze": "等会儿",
+      "hidden": false,
+      "overflow": 0
+    },
+    "ack": {
+      "status": {
+        "ok": true,
+        "enabled": {
+          "water": true,
+          "stand": false
+        },
+        "intervals": {
+          "water": 30,
+          "stand": 30
+        },
+        "quiet": "",
+        "reminders": [],
+        "items": [
+          {
+            "kind": "water",
+            "enabled": true,
+            "minutes": 30,
+            "pending": false,
+            "due": false,
+            "suppressed": "",
+            "next_at": 1797776762523,
+            "snooze_until": 0,
+            "last_done_at": 1797774962523
+          },
+          {
+            "kind": "stand",
+            "enabled": false,
+            "minutes": 30,
+            "pending": false,
+            "due": false,
+            "suppressed": "",
+            "next_at": 0,
+            "snooze_until": 0,
+            "last_done_at": 0
+          }
+        ]
+      },
+      "item": {
+        "kind": "water",
+        "enabled": true,
+        "minutes": 30,
+        "pending": false,
+        "due": false,
+        "suppressed": "",
+        "next_at": 1797776762523,
+        "snooze_until": 0,
+        "last_done_at": 1797774962523
+      }
+    },
+    "quiet": {
+      "ui": {
+        "hidden": true,
+        "quiet": ""
+      },
+      "status": {
+        "ok": true,
+        "enabled": {
+          "water": true,
+          "stand": true
+        },
+        "intervals": {
+          "water": 30,
+          "stand": 30
+        },
+        "quiet": "focus",
+        "reminders": [],
+        "items": [
+          {
+            "kind": "water",
+            "enabled": true,
+            "minutes": 30,
+            "pending": false,
+            "due": false,
+            "suppressed": "",
+            "next_at": 1797776762523,
+            "snooze_until": 0,
+            "last_done_at": 1797774962523
+          },
+          {
+            "kind": "stand",
+            "enabled": true,
+            "minutes": 30,
+            "pending": true,
+            "due": false,
+            "suppressed": "focus",
+            "next_at": 1797776762810,
+            "snooze_until": 0,
+            "last_done_at": 0
+          }
+        ]
+      }
+    },
+    "mobile": {
+      "overflow": 0,
+      "sideOverflow": 6,
+      "sideW": 200,
+      "sideChildren": [
+        {
+          "id": "facebox",
+          "w": 171,
+          "right": 376,
+          "sw": 169
+        },
+        {
+          "id": "faceTagBar",
+          "w": 171,
+          "right": 376,
+          "sw": 171
+        },
+        {
+          "id": "musicPill",
+          "w": 0,
+          "right": 0,
+          "sw": 0
+        },
+        {
+          "id": "callPill",
+          "w": 0,
+          "right": 0,
+          "sw": 0
+        },
+        {
+          "id": "workPill",
+          "w": 171,
+          "right": 376,
+          "sw": 169
+        },
+        {
+          "id": "reminderBubble",
+          "w": 171,
+          "right": 376,
+          "sw": 169
+        },
+        {
+          "id": "who",
+          "w": 171,
+          "right": 376,
+          "sw": 169
+        },
+        {
+          "id": "card trail-card",
+          "w": 171,
+          "right": 376,
+          "sw": 169
+        },
+        {
+          "id": "stats",
+          "w": 171,
+          "right": 376,
+          "sw": 190
+        }
+      ],
+      "workW": 171,
+      "workRight": 376,
+      "remW": 171,
+      "remRight": 376,
+      "sideRight": 390,
+      "remVisible": true
+    }
+  }
+}

@@ -1,0 +1,87 @@
+{
+  "suite": "k331_backend",
+  "passed": 16,
+  "total": 16,
+  "results": [
+    {
+      "name": "A1_settings_schema_defaults",
+      "ok": true,
+      "detail": "{\"keys\": [\"reminder.water_on\", \"reminder.water_minutes\", \"reminder.stand_on\", \"reminder.stand_minutes\"], \"values\": {\"reminder.water_on\": false, \"reminder.water_minutes\": \"60\", \"reminder.stand_on\": false, \"reminder.stand_minutes\": \"60\"}}"
+    },
+    {
+      "name": "A2_routes_registered",
+      "ok": true,
+      "detail": "[\"/api/pet/action\", \"/api/pet/daily-note\", \"/api/pet/emotion\", \"/api/pet/interaction\", \"/api/pet/occasion\", \"/api/pet/reminders/ack\", \"/api/pet/reminders/snooze\", \"/api/pet/reminders/status\", \"/api/pet/report\", \"/api/pet/work-status\"]"
+    },
+    {
+      "name": "B1_default_off_silent",
+      "ok": true,
+      "detail": "{\"ok\": true, \"enabled\": {\"water\": false, \"stand\": false}, \"intervals\": {\"water\": 60, \"stand\": 60}, \"quiet\": \"\", \"reminders\": [], \"items\": [{\"kind\": \"water\", \"enabled\": false, \"minutes\": 60, \"pending\": false, \"due\": false, \"suppressed\": \"\", \"next_at\": 0, \"snooze_until\": 0, \"last_done_at\": 0}, {\"kind\": \"stand\", \"enabled\": false, \"minutes\": 60, \"pending\": false, \"due\": false, \"suppressed\": \"\", \"next_at\": 0, \"snooze_until\": 0, \"last_done_at\": 0}]}"
+    },
+    {
+      "name": "B2_enable_sets_first_due_after_interval",
+      "ok": true,
+      "detail": "{\"kind\": \"water\", \"enabled\": true, \"minutes\": 60, \"pending\": false, \"due\": false, \"suppressed\": \"\", \"next_at\": 1797735600000, \"snooze_until\": 0, \"last_done_at\": 0}"
+    },
+    {
+      "name": "B3_due_exactly_at_interval",
+      "ok": true,
+      "detail": "[{\"kind\": \"water\", \"icon\": \"💧\", \"title\": \"喝口水\", \"text\": \"忙了这么久，先喝两口水再继续吧。\", \"cta\": \"喝过了\", \"done\": \"喝过啦，继续加油。\", \"minutes\": 60, \"next_at\": 1797739200000}]"
+    },
+    {
+      "name": "B4_due_does_not_stack",
+      "ok": true,
+      "detail": "{\"kind\": \"water\", \"enabled\": true, \"minutes\": 60, \"pending\": true, \"due\": true, \"suppressed\": \"\", \"next_at\": 1797739200000, \"snooze_until\": 0, \"last_done_at\": 0}"
+    },
+    {
+      "name": "B5_snooze_10_then_back",
+      "ok": true,
+      "detail": "{\"snooze\": {\"kind\": \"water\", \"enabled\": true, \"minutes\": 60, \"pending\": true, \"due\": false, \"suppressed\": \"snoozed\", \"next_at\": 1797739200000, \"snooze_until\": 1797736205000, \"last_done_at\": 0}, \"mid\": {\"kind\": \"water\", \"enabled\": true, \"minutes\": 60, \"pending\": true, \"due\": false, \"suppressed\": \"snoozed\", \"next_at\": 1797739200000, \"snooze_until\": 1797736205000, \"last_done_at\": 0}, \"back\": [{\"kind\": \"water\", \"icon\": \"💧\", \"title\": \"喝口水\", \"text\": \"忙了这么久，先喝两口水再继续吧。\", \"cta\": \"喝过了\", \"done\": \"喝过啦，继续加油。\", \"minutes\": 60, \"next_at\": 1797739200000}]}"
+    },
+    {
+      "name": "B6_ack_restarts_timer",
+      "ok": true,
+      "detail": "{\"ack\": {\"kind\": \"water\", \"enabled\": true, \"minutes\": 60, \"pending\": false, \"due\": false, \"suppressed\": \"\", \"next_at\": 1797740100000, \"snooze_until\": 0, \"last_done_at\": 1797736500000}, \"next\": [{\"kind\": \"water\", \"icon\": \"💧\", \"title\": \"喝口水\", \"text\": \"忙了这么久，先喝两口水再继续吧。\", \"cta\": \"喝过了\", \"done\": \"喝过啦，继续加油。\", \"minutes\": 60, \"next_at\": 1797743700000}]}"
+    },
+    {
+      "name": "B7_quiet_suppresses_then_releases",
+      "ok": true,
+      "detail": "{\"quiet\": \"focus\", \"items\": [{\"kind\": \"water\", \"enabled\": true, \"minutes\": 60, \"pending\": false, \"due\": false, \"suppressed\": \"\", \"next_at\": 1797771600000, \"snooze_until\": 0, \"last_done_at\": 1797768000000}, {\"kind\": \"stand\", \"enabled\": true, \"minutes\": 30, \"pending\": true, \"due\": false, \"suppressed\": \"focus\", \"next_at\": 1797771600000, \"snooze_until\": 0, \"last_done_at\": 1797768000000}], \"after\": [{\"kind\": \"stand\", \"icon\": \"🌿\", \"title\": \"起来走两步\", \"text\": \"坐得有点久啦，站起来伸个懒腰吧。\", \"cta\": \"起来走过了\", \"done\": \"起来活动过就好。\", \"minutes\": 30, \"next_at\": 1797771600000}]}"
+    },
+    {
+      "name": "B8_disable_resets_and_clamp",
+      "ok": true,
+      "detail": "{\"off\": {\"kind\": \"water\", \"enabled\": false, \"minutes\": 60, \"pending\": false, \"due\": false, \"suppressed\": \"\", \"next_at\": 0, \"snooze_until\": 0, \"last_done_at\": 1797768000000}, \"reon\": {\"kind\": \"water\", \"enabled\": true, \"minutes\": 45, \"pending\": false, \"due\": false, \"suppressed\": \"\", \"next_at\": 1797774300000, \"snooze_until\": 0, \"last_done_at\": 1797768000000}}"
+    },
+    {
+      "name": "C1_assistant_off_hides_pill",
+      "ok": true,
+      "detail": "{\"enabled\": false, \"state\": \"off\", \"label\": \"\", \"title\": \"\", \"task_id\": \"\", \"nickname\": \"\", \"platform\": \"\", \"platform_label\": \"\", \"status_label\": \"\", \"updated_at\": 0, \"elapsed_ms\": 0}"
+    },
+    {
+      "name": "C2_enabled_no_tasks_idle",
+      "ok": true,
+      "detail": "{\"enabled\": true, \"state\": \"idle\", \"label\": \"\", \"title\": \"\", \"task_id\": \"\", \"nickname\": \"\", \"platform\": \"\", \"platform_label\": \"\", \"status_label\": \"\", \"updated_at\": 0, \"elapsed_ms\": 0}"
+    },
+    {
+      "name": "C3_running_priority_and_nickname",
+      "ok": true,
+      "detail": "{\"enabled\": true, \"state\": \"working\", \"label\": \"小千正在干活\", \"title\": \"把本周会议纪要整理成三栏表格并生成 markdown 文件\", \"task_id\": \"t_run\", \"nickname\": \"小千\", \"platform\": \"qoder_cn\", \"platform_label\": \"小千 · 千问（Qoder CN）\", \"status_label\": \"进行中\", \"updated_at\": 1797767998000, \"elapsed_ms\": 7119248}"
+    },
+    {
+      "name": "C4_waiting_beats_running",
+      "ok": true,
+      "detail": "{\"enabled\": true, \"state\": \"waiting\", \"label\": \"小豆等你点一下\", \"title\": \"要不要把旧图删掉\", \"task_id\": \"t_wait\", \"nickname\": \"小豆\", \"platform\": \"doubao\", \"platform_label\": \"小豆 · 豆包\", \"status_label\": \"待审批\", \"updated_at\": 1797767999500, \"elapsed_ms\": 7112251}"
+    },
+    {
+      "name": "C5_fresh_done_shows_then_expires",
+      "ok": true,
+      "detail": "{\"now\": {\"enabled\": true, \"state\": \"done\", \"label\": \"小豆刚忙完\", \"title\": \"要不要把旧图删掉\", \"task_id\": \"t_wait\", \"nickname\": \"小豆\", \"platform\": \"doubao\", \"platform_label\": \"小豆 · 豆包\", \"status_label\": \"完成\", \"updated_at\": 1797767999000, \"elapsed_ms\": 0}, \"later\": {\"enabled\": true, \"state\": \"idle\", \"label\": \"\", \"title\": \"\", \"task_id\": \"\", \"nickname\": \"\", \"platform\": \"\", \"platform_label\": \"\", \"status_label\": \"\", \"updated_at\": 0, \"elapsed_ms\": 0}}"
+    },
+    {
+      "name": "C6_fresh_failed_shows_then_expires",
+      "ok": true,
+      "detail": "{\"now\": {\"enabled\": true, \"state\": \"failed\", \"label\": \"小豆这次没干成\", \"title\": \"要不要把旧图删掉\", \"task_id\": \"t_wait\", \"nickname\": \"小豆\", \"platform\": \"doubao\", \"platform_label\": \"小豆 · 豆包\", \"status_label\": \"失败\", \"updated_at\": 1797767999000, \"elapsed_ms\": 0}, \"later\": {\"enabled\": true, \"state\": \"idle\", \"label\": \"\", \"title\": \"\", \"task_id\": \"\", \"nickname\": \"\", \"platform\": \"\", \"platform_label\": \"\", \"status_label\": \"\", \"updated_at\": 0, \"elapsed_ms\": 0}}"
+    }
+  ]
+}

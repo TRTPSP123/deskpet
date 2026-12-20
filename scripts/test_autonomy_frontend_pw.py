@@ -174,7 +174,7 @@ def main() -> int:
             pg.on("console", lambda m: errs.append("console:" + m.text) if m.type == "error" else None)
             bad_resp: list[str] = []
             pg.on("response", lambda r: bad_resp.append(f"{r.status} {r.url}") if r.status >= 400 else None)
-            pg.goto(base + "/index.html?v=20261220k", wait_until="domcontentloaded", timeout=30000)
+            pg.goto(base + "/index.html?v=20261220l", wait_until="domcontentloaded", timeout=30000)
             pg.wait_for_timeout(900)
             dismiss(pg)
             pg.wait_for_timeout(2400)
@@ -303,7 +303,7 @@ def main() -> int:
             ctx4 = browser.new_context(viewport={"width": 1280, "height": 900}, device_scale_factor=1)
             pg4 = ctx4.new_page()
             pg4.on("pageerror", lambda e: errs.append("retry-pageerror:" + str(e)))
-            pg4.goto(base + "/index.html?v=20261220k", wait_until="domcontentloaded", timeout=30000)
+            pg4.goto(base + "/index.html?v=20261220l", wait_until="domcontentloaded", timeout=30000)
             pg4.evaluate("() => { try { localStorage.setItem('deskpet_session_id', 'sid_pw_k328_retry'); } catch(e) {} }")
             pg4.reload(wait_until="domcontentloaded", timeout=30000)
             pg4.wait_for_timeout(900)
@@ -362,7 +362,7 @@ def main() -> int:
                         chat_req_bodies.append({})
 
             pg6.on("request", _on_chat_req)
-            pg6.goto(base + "/index.html?v=20261220k", wait_until="domcontentloaded", timeout=30000)
+            pg6.goto(base + "/index.html?v=20261220l", wait_until="domcontentloaded", timeout=30000)
             pg6.evaluate("() => { try { localStorage.setItem('deskpet_session_id', 'sid_pw_k330_chat'); } catch(e) {} }")
             pg6.reload(wait_until="domcontentloaded", timeout=30000)
             pg6.wait_for_timeout(800)
@@ -409,7 +409,7 @@ def main() -> int:
             ctx5 = browser.new_context(viewport={"width": 1280, "height": 900}, device_scale_factor=1)
             pg5 = ctx5.new_page()
             pg5.on("pageerror", lambda e: errs.append("poll-pageerror:" + str(e)))
-            pg5.goto(base + "/index.html?v=20261220k", wait_until="domcontentloaded", timeout=30000)
+            pg5.goto(base + "/index.html?v=20261220l", wait_until="domcontentloaded", timeout=30000)
             pg5.wait_for_timeout(700)
             dismiss(pg5)
             pg5.wait_for_timeout(1500)
@@ -494,7 +494,7 @@ def main() -> int:
             ctx2 = browser.new_context(viewport={"width": 390, "height": 844}, device_scale_factor=1)
             pg2 = ctx2.new_page()
             pg2.on("pageerror", lambda e: errs.append("m-pageerror:" + str(e)))
-            pg2.goto(base + "/index.html?v=20261220k", wait_until="domcontentloaded", timeout=30000)
+            pg2.goto(base + "/index.html?v=20261220l", wait_until="domcontentloaded", timeout=30000)
             pg2.wait_for_timeout(800)
             dismiss(pg2)
             pg2.wait_for_timeout(1800)
@@ -543,7 +543,7 @@ def main() -> int:
 
         # 壳子版本同步（避免旧 iframe 缓存）
         shell_txt = (ROOT / "web" / "shell.html").read_text(encoding="utf-8")
-        ck("P12_shell_iframe_version", "/index.html?v=20261220k" in shell_txt, "v=20261220k")
+        ck("P12_shell_iframe_version", "/index.html?v=20261220l" in shell_txt, "v=20261220l")
 
         out = {"ok": all(r["ok"] for r in RESULTS), "total": len(RESULTS),
                "passed": sum(1 for r in RESULTS if r["ok"]), "results": RESULTS, "info": info}

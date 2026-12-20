@@ -494,6 +494,60 @@ def pet_interaction(req: InteractionIn) -> dict:
         return {"ok": False, "error": type(exc).__name__}
 
 
+@router.get("/api/pet/work-status")
+def pet_work_status() -> dict:
+    """K331：桌宠侧栏的工作台状态胶囊（只读 Hub，最多返回 36 字任务标题）。"""
+    try:
+        from ..assistant import hub_bridge
+        return hub_bridge.work_status()
+    except Exception:
+        return {"enabled": False, "state": "off", "label": "", "title": "",
+                "task_id": "", "nickname": "", "platform": "", "platform_label": "",
+                "status_label": "", "updated_at": 0, "elapsed_ms": 0}
+
+
+class ReminderIn(BaseModel):
+    kind: str = ""
+    minutes: int = 10
+
+
+@router.get("/api/pet/reminders/status")
+def pet_reminders_status() -> dict:
+    """K331：轻提醒状态（喝水/起身）；轮询时懒触发，到点只返回一张小纸条。"""
+    from ..core import gentle_reminders
+    try:
+        return gentle_reminders.status()
+    except Exception as exc:  # noqa: BLE001
+        return {"ok": False, "enabled": {}, "intervals": {}, "quiet": "",
+                "reminders": [], "items": [], "error": type(exc).__name__}
+
+
+@router.post("/api/pet/reminders/ack")
+def pet_reminders_ack(req: ReminderIn) -> dict:
+    """K331：点「喝过了 / 起来走过了」——清挂起，从现在重新计时。"""
+    from ..core import gentle_reminders
+    try:
+        return gentle_reminders.ack(req.kind)
+    except ValueError as exc:
+        from fastapi import HTTPException
+        raise HTTPException(status_code=400, detail=str(exc)) from exc
+    except Exception as exc:  # noqa: BLE001
+        return {"ok": False, "error": type(exc).__name__}
+
+
+@router.post("/api/pet/reminders/snooze")
+def pet_reminders_snooze(req: ReminderIn) -> dict:
+    """K331：点「等会儿」——默认 10 分钟后再冒泡。"""
+    from ..core import gentle_reminders
+    try:
+        return gentle_reminders.snooze(req.kind, req.minutes)
+    except ValueError as exc:
+        from fastapi import HTTPException
+        raise HTTPException(status_code=400, detail=str(exc)) from exc
+    except Exception as exc:  # noqa: BLE001
+        return {"ok": False, "error": type(exc).__name__}
+
+
 @router.post("/api/debug/log")
 def debug_log(req: dict | None = None) -> dict:
     """界面自证用：把前端实际执行的换脸动作写进 logs/ui-debug.log（只追加，不读）。"""

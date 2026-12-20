@@ -340,6 +340,22 @@ SCHEMA: list[dict] = [
         ],
     },
     {
+        "group": "轻提醒",
+        "icon": "💧",
+        "items": [
+            {"key": "reminder.water_on", "label": "喝水轻提醒", "type": "switch", "default": False,
+             "desc": "打开后，隔一段时间在桌宠侧栏轻轻冒一张小纸条提醒你喝口水；点「喝过了」从现在重新计时，点「等会儿」10 分钟后再提醒。不弹系统通知、不响铃；专注/别打扰、全屏自动安静和深夜会自动压住，等安静结束再冒泡。默认关。"},
+            {"key": "reminder.water_minutes", "label": "喝水间隔", "type": "slider", "default": "60",
+             "min": 30, "max": 180, "step": 15, "unit": "分钟",
+             "desc": "两次喝水提醒之间隔多久。只影响下一次计时，已经在等你的那张小纸条不会因此消失。"},
+            {"key": "reminder.stand_on", "label": "起身活动轻提醒", "type": "switch", "default": False,
+             "desc": "打开后，隔一段时间在桌宠侧栏提醒你站起来走两步；点「起来走过了」重新计时。同样不弹系统通知、不响铃，安静时自动压住；默认关。"},
+            {"key": "reminder.stand_minutes", "label": "起身间隔", "type": "slider", "default": "60",
+             "min": 30, "max": 180, "step": 15, "unit": "分钟",
+             "desc": "两次起身提醒之间隔多久。久坐多的话可以调到 45 或 30 分钟。"},
+        ],
+    },
+    {
         "group": "记忆与隐私",
         "icon": "🧠",
         "items": [
