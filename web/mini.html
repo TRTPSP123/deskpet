@@ -23,15 +23,15 @@
     max-height:118px; overflow:hidden; word-break:break-word; font-size:12px; color:#3d3358;
   }
 
-  /* 点桌宠弹出的菜单 */
+  /* 点桌宠弹出的菜单（K359：7 项，压紧行高，底部不压桌宠） */
   #petMenu {
-    position:absolute; left:50%; top:8px; transform:translateX(-50%); z-index:12; width:180px;
+    position:absolute; left:50%; top:8px; transform:translateX(-50%); z-index:12; width:184px;
     background:rgba(255,255,255,.98); border:1px solid #e3dcf4; border-radius:14px;
-    padding:5px; box-shadow:0 10px 28px rgba(40,24,80,.2);
+    padding:4px; box-shadow:0 10px 28px rgba(40,24,80,.2);
   }
   #petMenu button {
     display:flex; align-items:center; gap:8px; width:100%; border:0; background:transparent;
-    text-align:left; font:inherit; font-size:13px; line-height:1.4; color:#3d3358; padding:4px 10px;
+    text-align:left; font:inherit; font-size:12.5px; line-height:1.3; color:#3d3358; padding:3px 9px;
     border-radius:9px; cursor:pointer;
   }
   #petMenu button:hover { background:#f3eeff; color:#5b43d6; }
@@ -78,6 +78,33 @@
   #mcActs button:hover { filter:brightness(.97); }
   #mcActs button:disabled { opacity:.45; cursor:default; filter:none; }
 
+  /* K359–K376：今天的小事卡片（紧凑、不横向溢出） */
+  #miniCard.card-life { max-height:248px; padding:6px 9px 6px; }
+  .card-life .mc-head #mcIco { font-size:13px; }
+  .card-life .mc-head b { font-size:12px; }
+  .card-life #mcClose { width:20px; height:20px; flex-basis:20px; line-height:20px; font-size:14px; }
+  .card-life #mcBody { margin-top:2px; font-size:11.5px; line-height:1.35; }
+  .card-life #mcBody .mu-note { font-size:10px; margin-top:1px; line-height:1.3; }
+  .card-life #mcActs { margin-top:5px; gap:3px; }
+  .card-life #mcActs button { min-width:48px; font-size:10.5px; padding:3px 6px; border-radius:7px; }
+  .mg-summary { display:flex; align-items:center; gap:6px; font-size:10.5px; color:var(--sub); line-height:1.25; }
+  .mg-summary b { color:#40345f; font-weight:700; }
+  .mg-goal { margin-top:2px; }
+  .mg-goal-top { display:flex; align-items:center; gap:4px; }
+  .mg-title { flex:1; min-width:0; font-size:11.5px; font-weight:600; color:#3a2d63; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; line-height:1.25; }
+  .mg-chip { flex:0 0 auto; font-size:9px; line-height:1.35; padding:0 4px; border-radius:999px; background:#f2edff; color:#6a50c9; }
+  .mg-chip.done { background:#e7f6ed; color:#2c8754; }
+  .mg-chip.aband { background:#f4f1f7; color:#9991aa; }
+  .mg-bar { height:3px; border-radius:2px; background:#eee9f8; overflow:hidden; margin-top:1px; }
+  .mg-bar i { display:block; height:100%; border-radius:2px; background:var(--purple); }
+  .mg-meta { font-size:9.5px; color:var(--sub); margin-top:0; line-height:1.25; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .mg-mood { display:flex; flex-wrap:wrap; gap:2px 3px; margin-top:3px; font-size:9.5px; color:#5a4e7a; line-height:1.35; }
+  .mg-mood span { background:#f7f4ff; border-radius:999px; padding:0 4px; white-space:nowrap; }
+  .mg-line { font-size:10px; color:var(--sub); margin-top:1px; line-height:1.3; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .mg-line b { color:#5a4e7a; font-weight:600; }
+  .mg-stale { color:#b26b16; }
+  .mg-empty { font-size:11px; color:#4a4166; line-height:1.4; }
+
   /* 只有它：正常状态下画面里只留桌宠形象 */
   #petWrap {
     position:absolute; left:50px; bottom:8px; width:200px; height:200px;
@@ -118,6 +145,7 @@
     <button id="miMusic" type="button" role="menuitem"><span class="ico">🎵</span><span>听歌控制</span></button>
     <button id="miWater" type="button" role="menuitem"><span class="ico">💧</span><span>提醒喝水</span></button>
     <button id="miWeather" type="button" role="menuitem"><span class="ico">🌤</span><span>今日天气</span></button>
+    <button id="miLife" type="button" role="menuitem"><span class="ico">🌱</span><span>今天的小事</span><span id="miLifeDot" class="udot" hidden aria-label="它今天做完了一件小事"></span></button>
     <div class="msep"></div>
     <button id="miRoom" type="button" role="menuitem"><span class="ico">🏠</span><span>回到房间</span></button>
     <button id="miHide" type="button" role="menuitem"><span class="ico">🙈</span><span>收进托盘</span></button>
@@ -400,6 +428,8 @@
   var musicPollTimer = 0, musicSig = "", lastMusic = null;
   var weatherPollTimer = 0, weatherSig = "", lastWeather = null;
   var waterPollTimer = 0, waterSig = "";
+  var lifePollTimer = 0, lifeSig = "", lastLife = null, lifeBusy = false, lifeFocusBusy = false, lifeRitualBusy = false;
+  var lifeRenderCount = 0, lifeMoodExpr = "", lifeBadge = false;
   var chatFocused = false, unreadCount = 0;
   function setUnread(n) {
     unreadCount = Math.max(0, Number(n || 0));
@@ -472,6 +502,13 @@
     clearInterval(waterPollTimer);
     waterPollTimer = 0;
     waterSig = "";
+    clearInterval(lifePollTimer);
+    lifePollTimer = 0;
+    lifeSig = "";
+    lifeBusy = false;
+    lifeFocusBusy = false;
+    lifeRitualBusy = false;
+    cardEl.classList.remove("card-life");
     cardEl.hidden = true;
     cardMode = "";
     musicBusy = false;
@@ -484,6 +521,8 @@
   // K335：对话窗收起时清掉所有临时层，保证画面里只剩桌宠形象
   function quietAll() {
     hideMenu(); hideCard(); hideBubble();
+    clearLive();
+    if (lifeMoodExpr) setPet(lifeMoodExpr);
     petWrap.classList.remove("talking");
     if (miniTalkTimer) { clearTimeout(miniTalkTimer); miniTalkTimer = 0; }
     refreshHot();
@@ -760,6 +799,304 @@
     }).catch(function () { waterBusy = false; loadWater(""); });
   }
 
+  /* ===== 今天的小事（K357–K376：D2 小目标 + D3 小仪式/专注陪伴 + 心情） ===== */
+  var MOOD_EXPR = { calm:"calm", happy:"happy", excited:"happy", down:"low", tired:"tired", angry:"angry" };
+  function lifeSigOf(d) {
+    if (!d || !d.ok) return "none";
+    var c = {};
+    c.day = d.day || "";
+    c.goals = d.goals || [];
+    c.stats = d.stats || {};
+    c.mood = d.mood || {};
+    c.ritual = d.ritual || {};
+    c.focus = d.focus || {};
+    c.preference = d.preference || "";
+    c.cd = Number((d.nudge && d.nudge.cooldown_until) || 0);
+    try { return JSON.stringify(c); } catch (e) { return String(Date.now()); }
+  }
+  function updateLifeBadge(d) {
+    var stats = (d && d.stats) || {};
+    var f = (d && d.focus) || {};
+    var done = Number(stats.done || 0) > 0;
+    var focusOn = !!f.on;
+    lifeBadge = !!(done || focusOn);
+    var dot = $("miLifeDot");
+    if (dot) {
+      dot.hidden = !lifeBadge;
+      dot.setAttribute("aria-label", done ? "它今天做完了一件小事" : (focusOn ? "它正安静陪着你" : "今天的小事"));
+    }
+    var btn = $("miLife");
+    if (btn) btn.title = done ? "它今天做完了一件小事" : (focusOn ? "它正安静陪你 25 分钟" : "今天的小事");
+  }
+  function applyLifeMood(mood) {
+    if (!mood) return;
+    var key = MOOD_EXPR[String(mood.mood_label || "")] || String(mood.expression || "") || "";
+    if (!key) return;
+    lifeMoodExpr = key;
+    if (!menuEl.hidden || !cardEl.hidden) return;
+    if (liveFreshForSetPet() || miniActionPlaying()) return;
+    setPet(key);
+  }
+  window.__miniLifeMood = function () { return { expr: lifeMoodExpr, cur: curExpr }; };
+  window.__miniApplyLifeMood = applyLifeMood;
+  function refreshAmbientLife() {
+    if (cardMode === "life") return;
+    api("/api/pet/micro-life", { cache: "no-store" }).then(function (d) {
+      if (!d || !d.ok || cardMode === "life") return;
+      lastAmbientLife = d;
+      applyLifeMood(d.mood || {});
+      updateLifeBadge(d);
+    }).catch(function () {});
+  }
+  var lastAmbientLife = null;
+  window.__miniLifeRefreshAmbient = refreshAmbientLife;
+  window.__miniLifeState = function () {
+    return {
+      mode: cardMode, hasTimer: !!lifePollTimer, sig: lifeSig,
+      busy: !!(lifeBusy || lifeFocusBusy || lifeRitualBusy),
+      renderCount: lifeRenderCount, day: (lastLife && lastLife.day) || "",
+      goals: (lastLife && lastLife.goals ? lastLife.goals.length : 0),
+      stale: !!mcBody.querySelector(".mg-stale"),
+      focusOn: !!(lastLife && lastLife.focus && lastLife.focus.on),
+      badge: !!lifeBadge, badgeVisible: !!(($("miLifeDot") || {}).hidden === false),
+      moodExpr: lifeMoodExpr, lifeClass: cardEl.classList.contains("card-life")
+    };
+  };
+  function pollLife() {
+    if (cardMode !== "life" || lifeBusy || lifeFocusBusy || lifeRitualBusy) return;
+    fetchLife(true);
+  }
+  window.__miniLifeRefresh = pollLife;
+  function openLifeCard() {
+    cardMode = "life";
+    lifeSig = "";
+    lastLife = null;
+    lifeBusy = false; lifeFocusBusy = false; lifeRitualBusy = false;
+    clearInterval(lifePollTimer);
+    lifePollTimer = setInterval(pollLife, 30000);
+    showCard("🌱", "今天的小事");
+    cardEl.classList.add("card-life");
+    mcBody.appendChild(line("正在看看它今天的小日子…", "mc-note"));
+    fetchLife();
+  }
+  function fetchLife(silent) {
+    if (cardMode !== "life") return;
+    api("/api/pet/micro-life", { cache: "no-store" }).then(function (d) {
+      if (cardMode !== "life") return;
+      if (!d || !d.ok) throw new Error("bad micro-life");
+      var sig = lifeSigOf(d);
+      if (silent && sig === lifeSig) return;
+      lifeSig = sig;
+      lastLife = d;
+      renderLife(d, "");
+      applyLifeMood(d.mood || {});
+      updateLifeBadge(d);
+    }).catch(function () {
+      if (cardMode !== "life" || silent) return;
+      if (lastLife) {
+        var old = mcBody.querySelector(".mg-stale");
+        if (old) old.remove();
+        mcBody.insertBefore(line("刚才没读到，先看上次的。", "mg-line mg-stale"), mcBody.firstChild);
+        return;
+      }
+      mcBody.innerHTML = "";
+      mcBody.appendChild(line("暂时没读到它今天的小事。", "mc-note"));
+      mcActs.innerHTML = "";
+      addAct("重试", true, function () { fetchLife(); });
+    });
+  }
+  function setLifeButtonsBusy(on) {
+    Array.prototype.forEach.call(mcActs.querySelectorAll("button"), function (b) { b.disabled = !!on; });
+  }
+  function renderLife(d, note) {
+    if (cardMode !== "life") return;
+    lifeRenderCount += 1;
+    mcBody.innerHTML = "";
+    if (note) mcBody.appendChild(line(note, "mu-note"));
+    var goals = d.goals || [], stats = d.stats || {};
+    var sum = document.createElement("div"); sum.className = "mg-summary";
+    var left = document.createElement("span");
+    left.appendChild(document.createTextNode("它自己今天挑的 "));
+    var bn = document.createElement("b"); bn.textContent = String(goals.length); left.appendChild(bn);
+    left.appendChild(document.createTextNode(" 件小事"));
+    var st = document.createElement("span");
+    st.textContent = "做完 " + Number(stats.done || 0) + "/" + Number(stats.total || goals.length);
+    sum.appendChild(left); sum.appendChild(st); mcBody.appendChild(sum);
+    if (!goals.length) {
+      mcBody.appendChild(line("它今天还没给自己挑小事。", "mg-empty"));
+      mcBody.appendChild(line("回到房间点一下状态面板，让它自己转转。", "mu-note"));
+    } else {
+      goals.forEach(function (g) {
+        var box = document.createElement("div"); box.className = "mg-goal";
+        box.setAttribute("data-goal-id", g.id || "");
+        var top = document.createElement("div"); top.className = "mg-goal-top";
+        var title = document.createElement("span"); title.className = "mg-title"; title.textContent = g.title || "一件小事";
+        var chip = document.createElement("span");
+        chip.className = "mg-chip" + (g.status === "done" ? " done" : (g.status === "abandoned" ? " aband" : ""));
+        chip.textContent = g.status === "done" ? "做完啦" : (g.status === "abandoned" ? "算了" : "进行中");
+        top.appendChild(title); top.appendChild(chip); box.appendChild(top);
+        var pct = Math.max(0, Math.min(100, Number(g.progress_pct || 0)));
+        var bar = document.createElement("div"); bar.className = "mg-bar";
+        bar.setAttribute("role", "progressbar"); bar.setAttribute("aria-valuemin", "0");
+        bar.setAttribute("aria-valuemax", "100"); bar.setAttribute("aria-valuenow", String(pct));
+        bar.setAttribute("aria-label", (g.title || "小事") + " 进度");
+        var fill = document.createElement("i"); fill.style.width = pct + "%"; bar.appendChild(fill); box.appendChild(bar);
+        var meta = document.createElement("div"); meta.className = "mg-meta";
+        meta.textContent = (g.status_text || "") + " · " + Number(g.progress_ticks || 0) + "/" + Number(g.target_ticks || 0);
+        box.appendChild(meta); mcBody.appendChild(box);
+      });
+    }
+    var mood = d.mood || {};
+    var mrow = document.createElement("div"); mrow.className = "mg-mood";
+    [["心情 " + (mood.mood_text || "平静")],
+     ["精力 " + Math.round(Number(mood.energy || 0) * 100) + "%"],
+     ["好奇 " + Math.round(Number(mood.curiosity || 0) * 100) + "%"],
+     ["胜任 " + Math.round(Number(mood.competence || 0) * 100) + "%"],
+     ["自主 " + Math.round(Number(mood.autonomy || 0) * 100) + "%"]].forEach(function (it) {
+      var sp = document.createElement("span"); sp.textContent = it[0]; mrow.appendChild(sp);
+    });
+    mcBody.appendChild(mrow);
+    var rit = d.ritual || {};
+    var rline = document.createElement("div"); rline.className = "mg-line mg-ritual";
+    if (rit.enabled === false) rline.textContent = "今日小仪式已关（回房间设置里可以再打开）。";
+    else if (rit.next) {
+      rline.textContent = "下一个小仪式：" + (rit.next.label || "") + " " + (rit.next.time || "") +
+        (rit.next.tomorrow ? "（明天）" : "") +
+        (rit.fired && rit.fired.length ? (" · 今天已演 " + rit.fired.length + " 个") : "");
+    } else rline.textContent = "今日小仪式：安静待着";
+    mcBody.appendChild(rline);
+    if (d.preference) {
+      var pl = document.createElement("div"); pl.className = "mg-line mg-pref";
+      pl.textContent = "它今天的小偏好：" + d.preference; mcBody.appendChild(pl);
+    }
+    var f = d.focus || {};
+    var fl = document.createElement("div"); fl.className = "mg-line mg-focus";
+    if (f.done_pending) fl.textContent = "安静陪结束了，起来走一走。";
+    else if (f.on) fl.textContent = "安静陪着：还剩 " + Math.max(1, Number(f.left_min || 1)) + " 分钟（这期间它不主动打扰你）。";
+    else fl.textContent = "想安静待会儿？可以陪它 25 分钟。";
+    mcBody.appendChild(fl);
+    mcActs.innerHTML = "";
+    var cdUntil = Number((d.nudge && d.nudge.cooldown_until) || 0);
+    var cdLeft = cdUntil > Date.now() ? Math.ceil((cdUntil - Date.now()) / 60000) : 0;
+    var noOpen = goals.length > 0 && Number(stats.open || 0) === 0;
+    if (noOpen) {
+      var label = Number(stats.done || 0) >= goals.length ? "今天的小事都做完啦" : "今天先到这里啦";
+      var ab = addAct(label, true, function () {}); ab.disabled = true;
+    }
+    else if (cdLeft > 0) { var cb = addAct("过 " + cdLeft + " 分钟再陪它", true, function () {}); cb.disabled = true; }
+    else if (goals.length) addAct("陪它做一小步", true, nudgeLife);
+    if (f.on) addAct("先到这里", false, endFocus);
+    else if (f.done_pending) addAct("知道啦", true, ackFocus);
+    else addAct("安静陪 25 分钟", false, startFocus);
+    addAct("刷新", false, function () { fetchLife(); });
+    if (rit.enabled === false) addAct("打开小仪式", false, function () { toggleRitual(true); });
+    else addAct("关掉小仪式", false, function () { toggleRitual(false); });
+    if (lifeBusy || lifeFocusBusy || lifeRitualBusy) setLifeButtonsBusy(true);
+  }
+  function renderLifeFromSnapshot(snap, note) {
+    if (!snap) return;
+    lifeSig = lifeSigOf(snap);
+    lastLife = snap;
+    renderLife(snap, note || "");
+    applyLifeMood(snap.mood || {});
+    updateLifeBadge(snap);
+  }
+  function nudgeLife() {
+    if (lifeBusy || lifeFocusBusy || lifeRitualBusy) return;
+    lifeBusy = true; setLifeButtonsBusy(true);
+    api("/api/pet/micro-life/nudge", { method: "POST", headers: { "Content-Type": "application/json" }, body: "{}" })
+      .then(function (d) {
+        lifeBusy = false;
+        if (cardMode !== "life") return;
+        if (d && d.ok && d.snapshot) renderLifeFromSnapshot(d.snapshot, d.line || "");
+        else if (lastLife) renderLife(lastLife, "它现在没动，等会儿再试试。");
+        else fetchLife();
+      }).catch(function () {
+        lifeBusy = false;
+        if (cardMode !== "life") return;
+        if (lastLife) renderLife(lastLife, "刚才没连上它，等会儿再试试。");
+        else fetchLife();
+      });
+  }
+  function applyFocusResponse(d, note) {
+    if (!lastLife) { fetchLife(); return; }
+    var f = { on: !!d.on, minutes: Number(d.minutes || 25), left_sec: Number(d.left_sec || 0),
+              left_min: Number(d.left_min || 0), done_pending: !!d.done_pending, until: Number(d.until || 0) };
+    var snap = JSON.parse(JSON.stringify(lastLife));
+    snap.focus = f;
+    renderLifeFromSnapshot(snap, note);
+  }
+  function startFocus() {
+    if (lifeBusy || lifeFocusBusy || lifeRitualBusy) return;
+    lifeFocusBusy = true; setLifeButtonsBusy(true);
+    api("/api/focus/session", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ minutes: 25 }) })
+      .then(function (d) {
+        lifeFocusBusy = false;
+        if (cardMode !== "life") return;
+        if (d && d.ok !== false) applyFocusResponse(d, "好，这 25 分钟它安静陪着你。");
+        else if (lastLife) renderLife(lastLife, "刚才没开始成，等会儿再试试。");
+      }).catch(function () {
+        lifeFocusBusy = false;
+        if (cardMode !== "life") return;
+        if (lastLife) renderLife(lastLife, "刚才没开始成，等会儿再试试。");
+        else fetchLife();
+      });
+  }
+  function endFocus() {
+    if (lifeBusy || lifeFocusBusy || lifeRitualBusy) return;
+    lifeFocusBusy = true; setLifeButtonsBusy(true);
+    api("/api/focus/session", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ minutes: 0 }) })
+      .then(function (d) {
+        lifeFocusBusy = false;
+        if (cardMode !== "life") return;
+        if (d && d.ok !== false) applyFocusResponse(d, "好，先到这里。");
+        else if (lastLife) renderLife(lastLife, "刚才没停下来，等会儿再试试。");
+      }).catch(function () {
+        lifeFocusBusy = false;
+        if (cardMode !== "life") return;
+        if (lastLife) renderLife(lastLife, "刚才没停下来，等会儿再试试。");
+      });
+  }
+  function ackFocus() {
+    if (lifeBusy || lifeFocusBusy || lifeRitualBusy) return;
+    lifeFocusBusy = true; setLifeButtonsBusy(true);
+    api("/api/focus/session/ack", { method: "POST", headers: { "Content-Type": "application/json" }, body: "{}" })
+      .then(function () {
+        lifeFocusBusy = false;
+        if (cardMode !== "life") return;
+        if (lastLife) {
+          var snap = JSON.parse(JSON.stringify(lastLife));
+          snap.focus = { on: false, minutes: Number((snap.focus && snap.focus.minutes) || 25), left_sec: 0, left_min: 0, done_pending: false, until: 0 };
+          renderLifeFromSnapshot(snap, "起来走一走，喝口水吧。");
+        }
+      }).catch(function () {
+        lifeFocusBusy = false;
+        if (cardMode !== "life") return;
+        if (lastLife) renderLife(lastLife, "刚才没连上它，等会儿再试试。");
+      });
+  }
+  function toggleRitual(on) {
+    if (lifeBusy || lifeFocusBusy || lifeRitualBusy) return;
+    lifeRitualBusy = true; setLifeButtonsBusy(true);
+    api("/api/settings", { method: "POST", headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ patch: { "ui.rituals": on ? "1" : "0" } }) })
+      .then(function () {
+        lifeRitualBusy = false;
+        if (cardMode !== "life") return;
+        if (lastLife) {
+          var snap = JSON.parse(JSON.stringify(lastLife));
+          snap.ritual = snap.ritual || {};
+          snap.ritual.enabled = !!on;
+          renderLifeFromSnapshot(snap, on ? "小仪式打开了。" : "今天的小仪式先关掉，它安静待着。");
+        } else fetchLife();
+      }).catch(function () {
+        lifeRitualBusy = false;
+        if (cardMode !== "life") return;
+        if (lastLife) renderLife(lastLife, "刚才没改成，等会儿再试试。");
+        else fetchLife();
+      });
+  }
+
   /* ===== 拖动 / 单击 ===== */
   var drag = null;
   petWrap.addEventListener("mousedown", function (e) {
@@ -816,6 +1153,7 @@
     $("miMusic").onclick = function () { hideMenu(); openMusicCard(); };
     $("miWater").onclick = function () { hideMenu(); openWaterCard(); };
     $("miWeather").onclick = function () { hideMenu(); openWeatherCard(); };
+    $("miLife").onclick = function () { hideMenu(); openLifeCard(); };
     $("miRoom").onclick = function () { hideMenu(); hideCard(); openRoom(); };
     $("miHide").onclick = function () {
       hideMenu(); hideCard();
@@ -903,6 +1241,8 @@
     });
     miniTalkTimer = 0;
     setInterval(function () { if (!document.hidden) loadPack(false).catch(function () {}); }, 12000);
+    refreshAmbientLife();
+    setInterval(function () { if (!document.hidden) refreshAmbientLife(); }, 60000);
   }
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", boot);
   else boot();

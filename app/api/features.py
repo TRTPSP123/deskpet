@@ -511,6 +511,27 @@ class ReminderIn(BaseModel):
     minutes: int = 10
 
 
+@router.get("/api/pet/micro-life")
+def pet_micro_life() -> dict:
+    """K357/K358：小窗「今天的小事」：D2 小目标 + 状态 + D3 小仪式 + 专注陪伴（只读、0 LLM）。"""
+    from ..core import micro_life
+    try:
+        return micro_life.snapshot()
+    except Exception as exc:  # noqa: BLE001
+        return {"ok": False, "error": type(exc).__name__, "goals": [], "stats": {},
+                "mood": {}, "ritual": {}, "focus": {}, "nudge": {}}
+
+
+@router.post("/api/pet/micro-life/nudge")
+def pet_micro_life_nudge() -> dict:
+    """K357：用户主动点「陪它做一小步」：今天开放的小目标各推进 1 tick（3 分钟冷却）。"""
+    from ..core import micro_life
+    try:
+        return micro_life.nudge()
+    except Exception as exc:  # noqa: BLE001
+        return {"ok": False, "error": type(exc).__name__}
+
+
 @router.get("/api/pet/reminders/status")
 def pet_reminders_status() -> dict:
     """K331：轻提醒状态（喝水/起身）；轮询时懒触发，到点只返回一张小纸条。"""

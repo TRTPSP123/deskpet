@@ -159,6 +159,72 @@ def main() -> int:
             pet.add_init_script(MOCK_PET)
             weather = {"mode": "no_city", "gets": 0, "fail_next": 0}
             music = {"mode": "none", "title": "晴天", "artist": "周杰伦", "app": "QQMusic.exe", "playing": True, "actions": [], "now_gets": 0, "control_posts": 0, "fail_next": 0}
+            life = {
+                "mode": "ok", "gets": 0, "nudge_posts": 0, "fail_next": 0, "nudge_fail_next": 0,
+                "g1_status": "open", "g1_prog": 0, "g2_status": "open", "g2_prog": 0,
+                "mood_label": "calm", "mood_text": "平静", "expression": "calm",
+                "ritual_enabled": True, "ritual_fired": [],
+                "focus": {"on": False, "minutes": 0, "left_sec": 0, "left_min": 0, "done_pending": False, "until": 0},
+                "preference": "今天有点偏爱靠窗的亮光", "cooldown_until": 0,
+                "nudge_reason": "ok", "focus_fail_next": 0,
+            }
+
+            def life_pct(prog, target, status):
+                if status == "done":
+                    return 100
+                return int(round(100.0 * max(0, min(target, prog)) / target))
+
+            def make_life():
+                gs = []
+                for gid, title, action, target, st_key, prog_key in [
+                    ("g1", "在窗口边来回走两圈", "peek", 16, "g1_status", "g1_prog"),
+                    ("g2", "慢慢眨几次眼，发会儿呆", "breathe", 16, "g2_status", "g2_prog"),
+                ]:
+                    status = life[st_key]
+                    prog = int(life[prog_key])
+                    pct = life_pct(prog, target, status)
+                    if status == "done":
+                        stext = "做完啦"
+                    elif status == "abandoned":
+                        stext = "没做完，算了"
+                    else:
+                        stext = f"做了个开头（{pct}%）"
+                    gs.append({"id": gid, "title": title, "action": action, "status": status,
+                               "status_text": stext, "progress_ticks": prog, "target_ticks": target,
+                               "progress_pct": pct, "done": status == "done"})
+                if life["mode"] == "empty":
+                    gs = []
+                stats = {"day": "2026-12-21", "total": len(gs),
+                         "done": sum(1 for g in gs if g["status"] == "done"),
+                         "abandoned": sum(1 for g in gs if g["status"] == "abandoned"),
+                         "open": sum(1 for g in gs if g["status"] == "open")}
+                return {
+                    "ok": True, "day": "2026-12-21", "now": 1797814800000,
+                    "goals": gs, "stats": stats,
+                    "mood": {"mood_label": life["mood_label"], "mood_text": life["mood_text"],
+                             "expression": life["expression"], "energy": 0.78, "valence": 0.05,
+                             "arousal": 0.35, "curiosity": 0.55, "competence": 0.5, "autonomy": 0.52},
+                    "ritual": {
+                        "enabled": bool(life["ritual_enabled"]), "day": "2026-12-21", "minute": 540,
+                        "slots": [
+                            {"id": "morning_peek", "label": "早上照个面", "time": "08:30", "action_id": "idle",
+                             "state": "missed", "fired_at": 0, "fired_hm": ""},
+                            {"id": "afternoon_stretch", "label": "下午伸个懒腰", "time": "15:00", "action_id": "bored",
+                             "state": "upcoming", "fired_at": 0, "fired_hm": ""},
+                            {"id": "night_winddown", "label": "夜里收个尾", "time": "22:30", "action_id": "write",
+                             "state": "upcoming", "fired_at": 0, "fired_hm": ""},
+                        ],
+                        "fired": list(life["ritual_fired"]),
+                        "next": {"id": "afternoon_stretch", "label": "下午伸个懒腰", "time": "15:00",
+                                 "action_id": "bored", "state": "upcoming", "fired_at": 0, "fired_hm": "",
+                                 "tomorrow": False},
+                    },
+                    "focus": dict(life["focus"]),
+                    "nudge": {"cooldown_until": int(life["cooldown_until"]), "cooldown_left_sec": 0},
+                    "preference": life["preference"],
+                    "limits_note": "不确定的事它会先问你；不会的事它会直接说不会。",
+                    "updated_at": 1797814800000,
+                }
 
             def music_now():
                 if music["mode"] == "none":
@@ -216,6 +282,89 @@ def main() -> int:
                             "data": {"city": "合肥", "desc": "晴", "temp": 12, "feels": 11, "humidity": 45, "wind": 6},
                         }
                     route.fulfill(status=200, content_type="application/json", body=json.dumps(body, ensure_ascii=False))
+                elif u.path == "/api/pet/micro-life":
+                    if route.request.method == "POST":
+                        route.continue_()
+                        return
+                    life["gets"] += 1
+                    if life.get("fail_next", 0) > 0:
+                        life["fail_next"] -= 1
+                        route.fulfill(status=500, content_type="application/json", body="{}")
+                        return
+                    if life["mode"] == "error":
+                        route.fulfill(status=500, content_type="application/json", body="{}")
+                        return
+                    route.fulfill(status=200, content_type="application/json",
+                                  body=json.dumps(make_life(), ensure_ascii=False))
+                elif u.path == "/api/pet/micro-life/nudge":
+                    life["nudge_posts"] += 1
+                    if life.get("nudge_fail_next", 0) > 0:
+                        life["nudge_fail_next"] -= 1
+                        route.fulfill(status=500, content_type="application/json",
+                                      body=json.dumps({"ok": False, "error": "mock boom"}))
+                        return
+                    reason = life.get("nudge_reason", "ok")
+                    if reason == "tired":
+                        body = {"ok": True, "result": {"nudged": False, "reason": "tired", "advanced": 0, "done": 0,
+                                                       "cooldown_until": 0, "cooldown_left_sec": 0},
+                                "snapshot": make_life(), "line": "它现在有点累，先让它歇会儿。"}
+                    elif reason == "cooldown":
+                        body = {"ok": True, "result": {"nudged": False, "reason": "cooldown", "advanced": 0, "done": 0,
+                                                       "cooldown_until": int(life["cooldown_until"]), "cooldown_left_sec": 120},
+                                "snapshot": make_life(), "line": "它刚往前走了一小步，过 2 分钟再陪它吧。"}
+                    else:
+                        if life["g1_status"] == "open":
+                            life["g1_prog"] = min(16, int(life["g1_prog"]) + 1)
+                            if life["g1_prog"] >= 16:
+                                life["g1_status"] = "done"
+                        if life["g2_status"] == "open":
+                            life["g2_prog"] = min(16, int(life["g2_prog"]) + 1)
+                            if life["g2_prog"] >= 16:
+                                life["g2_status"] = "done"
+                        life["cooldown_until"] = int(time.time() * 1000) + 180000
+                        body = {"ok": True,
+                                "result": {"nudged": True, "reason": "ok", "advanced": 2, "done": 0,
+                                           "cooldown_until": life["cooldown_until"], "cooldown_left_sec": 180},
+                                "snapshot": make_life(), "line": "小桌记下了：你陪它做了一小步。"}
+                    route.fulfill(status=200, content_type="application/json", body=json.dumps(body, ensure_ascii=False))
+                elif u.path == "/api/focus/session":
+                    if route.request.method != "POST":
+                        route.continue_()
+                        return
+                    if life.get("focus_fail_next", 0) > 0:
+                        life["focus_fail_next"] -= 1
+                        route.fulfill(status=500, content_type="application/json", body="{}")
+                        return
+                    try:
+                        minutes = int(json.loads(route.request.post_data or "{}").get("minutes", 25))
+                    except Exception:
+                        minutes = 25
+                    if minutes <= 0:
+                        life["focus"] = {"on": False, "minutes": int((life["focus"] or {}).get("minutes") or 25),
+                                         "left_sec": 0, "left_min": 0, "done_pending": False, "until": 0}
+                    else:
+                        life["focus"] = {"on": True, "minutes": minutes, "left_sec": minutes * 60,
+                                         "left_min": minutes, "done_pending": False,
+                                         "until": int(time.time() * 1000) + minutes * 60000}
+                    body = {"ok": True, **life["focus"]}
+                    route.fulfill(status=200, content_type="application/json", body=json.dumps(body, ensure_ascii=False))
+                elif u.path == "/api/focus/session/ack":
+                    life["focus"] = {"on": False, "minutes": int((life["focus"] or {}).get("minutes") or 25),
+                                     "left_sec": 0, "left_min": 0, "done_pending": False, "until": 0}
+                    route.fulfill(status=200, content_type="application/json", body=json.dumps({"ok": True}))
+                elif u.path == "/api/settings":
+                    raw = route.request.post_data or ""
+                    if route.request.method == "POST" and "ui.rituals" in raw:
+                        try:
+                            patch = json.loads(raw).get("patch") or {}
+                            val = str(patch.get("ui.rituals", "1")).lower()
+                            life["ritual_enabled"] = val not in ("0", "false", "off", "no", "")
+                        except Exception:
+                            pass
+                        route.fulfill(status=200, content_type="application/json",
+                                      body=json.dumps({"ok": True}, ensure_ascii=False))
+                    else:
+                        route.continue_()
                 else:
                     route.continue_()
 
@@ -223,6 +372,11 @@ def main() -> int:
             pet.route("**/api/petpack*", pet_route)
             pet.route("**/api/music/now*", pet_route)
             pet.route("**/api/music/control", pet_route)
+            pet.route("**/api/pet/micro-life*", pet_route)
+            pet.route("**/api/pet/micro-life/nudge", pet_route)
+            pet.route("**/api/focus/session*", pet_route)
+            pet.route("**/api/focus/session/ack", pet_route)
+            pet.route("**/api/settings", pet_route)
             pet.goto(base + "/mini.html", wait_until="domcontentloaded", timeout=30000)
             pet.wait_for_function("() => window.__miniUiState && window.__miniState && document.getElementById('pet').complete", timeout=15000)
             pet.wait_for_timeout(700)
@@ -271,16 +425,22 @@ def main() -> int:
             # M3 单击桌宠弹菜单
             pet.mouse.click(150, 300)
             pet.wait_for_function("() => !document.getElementById('petMenu').hidden", timeout=4000)
-            m3 = pet.evaluate("""() => ({
-              items: Array.prototype.map.call(document.querySelectorAll('#petMenu button'), function (b) { return b.textContent.trim(); }),
-              hidden: document.getElementById('petMenu').hidden,
-              overflow: document.documentElement.scrollWidth - window.innerWidth,
-              calls: window.__calls.slice()
-            })""")
+            m3 = pet.evaluate("""() => {
+              const mr = document.getElementById('petMenu').getBoundingClientRect();
+              const pr = document.getElementById('petWrap').getBoundingClientRect();
+              return {
+                items: Array.prototype.map.call(document.querySelectorAll('#petMenu button'), function (b) { return b.textContent.trim(); }),
+                hidden: document.getElementById('petMenu').hidden,
+                menuBottom: mr.bottom, petTop: pr.top,
+                overflow: document.documentElement.scrollWidth - window.innerWidth,
+                calls: window.__calls.slice()
+              };
+            }""")
             info["m3"] = m3
-            want_items = ["打开对话框", "听歌控制", "提醒喝水", "今日天气", "回到房间", "收进托盘"]
-            ck("M3_click_pet_opens_menu", not m3["hidden"] and len(m3["items"]) == 6
-               and all(w in " ".join(m3["items"]) for w in want_items) and m3["overflow"] <= 1
+            want_items = ["打开对话框", "听歌控制", "提醒喝水", "今日天气", "今天的小事", "回到房间", "收进托盘"]
+            ck("M3_click_pet_opens_menu", not m3["hidden"] and len(m3["items"]) == 7
+               and all(w in " ".join(m3["items"]) for w in want_items)
+               and m3["menuBottom"] <= m3["petTop"] + 1 and m3["overflow"] <= 1
                and ["dragStart"] in m3["calls"] and ["dragEnd"] in m3["calls"], m3)
             raw_menu = SHOT / f"raw_menu_{args.tag}.png"
             pet.screenshot(path=str(raw_menu), omit_background=True)
@@ -1042,14 +1202,442 @@ def main() -> int:
                and m14["petVisible"] and m14["bodyBg"] in ("rgba(0, 0, 0, 0)", "transparent")
                and m14["overflow"] <= 1, m14)
 
+            # ===== K357–K376 今天的小事（D2 小目标 + D3 小仪式/专注陪伴） =====
+            # M15a 打开卡片：2 件小事 + 进度条 + 心情 + 小仪式 + 小偏好 + 专注入口
+            pet.mouse.click(150, 300)
+            pet.wait_for_function("() => !document.getElementById('petMenu').hidden", timeout=4000)
+            pet.locator("#miLife").click()
+            pet.wait_for_function("() => !document.getElementById('miniCard').hidden && document.getElementById('mcTitle').textContent === '今天的小事' && document.querySelector('#miniCard .mg-title')", timeout=5000)
+            m15a = pet.evaluate("""() => ({
+              title: document.getElementById('mcTitle').textContent,
+              body: document.getElementById('mcBody').textContent,
+              goals: Array.from(document.querySelectorAll('#miniCard .mg-goal')).map(function (g) {
+                return {id: g.getAttribute('data-goal-id'), title: g.querySelector('.mg-title').textContent,
+                        chip: g.querySelector('.mg-chip').textContent, meta: g.querySelector('.mg-meta').textContent,
+                        bar: g.querySelector('.mg-bar').getAttribute('role'),
+                        now: g.querySelector('.mg-bar').getAttribute('aria-valuenow'),
+                        label: g.querySelector('.mg-bar').getAttribute('aria-label'),
+                        width: g.querySelector('.mg-bar i').style.width};
+              }),
+              mood: (document.querySelector('#miniCard .mg-mood') || {}).textContent || '',
+              ritual: (document.querySelector('#miniCard .mg-ritual') || {}).textContent || '',
+              pref: (document.querySelector('#miniCard .mg-pref') || {}).textContent || '',
+              focus: (document.querySelector('#miniCard .mg-focus') || {}).textContent || '',
+              acts: Array.from(document.querySelectorAll('#mcActs button')).map(function (b) { return b.textContent; }),
+              state: window.__miniLifeState(),
+              overflow: document.documentElement.scrollWidth - window.innerWidth
+            })""")
+            info["m15a"] = m15a
+            ck("M15a_life_card_open_content",
+               m15a["title"] == "今天的小事" and len(m15a["goals"]) == 2
+               and m15a["goals"][0]["title"] == "在窗口边来回走两圈"
+               and m15a["goals"][0]["chip"] == "进行中" and m15a["goals"][0]["bar"] == "progressbar"
+               and m15a["goals"][0]["now"] == "0" and m15a["goals"][0]["width"] == "0%"
+               and "做了个开头（0%） · 0/16" in m15a["goals"][0]["meta"]
+               and "心情 平静" in m15a["mood"] and "精力 78%" in m15a["mood"]
+               and "好奇 55%" in m15a["mood"] and "胜任 50%" in m15a["mood"] and "自主 52%" in m15a["mood"]
+               and "下一个小仪式：下午伸个懒腰 15:00" in m15a["ritual"]
+               and "它今天的小偏好：今天有点偏爱靠窗的亮光" in m15a["pref"]
+               and "想安静待会儿" in m15a["focus"]
+               and all(any(w in a for a in m15a["acts"]) for w in ["陪它做一小步", "安静陪 25 分钟", "刷新", "关掉小仪式"])
+               and m15a["state"]["hasTimer"] is True and m15a["state"]["lifeClass"] is True
+               and m15a["state"]["goals"] == 2 and m15a["overflow"] <= 1, m15a)
+            raw_life = SHOT / f"raw_life_card_{args.tag}.png"
+            pet.screenshot(path=str(raw_life), omit_background=True)
+            composite_pet(raw_life, SHOT / f"k334_life_card_{args.tag}.png")
+
+            # M15b 静默刷新：数据变化才重绘；同签名再刷不重绘
+            life["g1_prog"] = 8
+            life["mood_label"] = "happy"; life["mood_text"] = "开心"; life["expression"] = "happy"
+            pet.evaluate("() => window.__miniLifeRefresh()")
+            pet.wait_for_function("() => document.querySelector('#miniCard .mg-mood').textContent.includes('心情 开心') && document.querySelector('#miniCard .mg-goal .mg-meta').textContent.includes('8/16')", timeout=5000)
+            rc1 = pet.evaluate("() => window.__miniLifeState().renderCount")
+            g1 = life["gets"]
+            pet.evaluate("() => window.__miniLifeRefresh()")
+            pet.wait_for_timeout(350)
+            m15b = pet.evaluate("""() => ({rc: window.__miniLifeState().renderCount,
+              mood: document.querySelector('#miniCard .mg-mood').textContent,
+              meta: document.querySelector('#miniCard .mg-goal .mg-meta').textContent,
+              now: document.querySelector('#miniCard .mg-goal .mg-bar').getAttribute('aria-valuenow'),
+              width: document.querySelector('#miniCard .mg-goal .mg-bar i').style.width})""")
+            m15b.update({"rc_before": rc1, "gets_delta": life["gets"] - g1})
+            info["m15b"] = m15b
+            ck("M15b_life_refresh_and_same_sig_skip",
+               "心情 开心" in m15b["mood"] and "做了个开头（50%） · 8/16" in m15b["meta"]
+               and m15b["now"] == "50" and m15b["width"] == "50%"
+               and m15b["rc"] == m15b["rc_before"] and m15b["gets_delta"] >= 1, m15b)
+
+            # M15c 陪它做一小步：成功推进 1 tick，进入 3 分钟冷却且按钮禁用
+            np0 = life["nudge_posts"]
+            pet.locator("#mcActs button", has_text="陪它做一小步").click()
+            pet.wait_for_function("() => document.getElementById('mcBody').textContent.includes('小桌记下了') && document.getElementById('mcBody').textContent.includes('9/16')", timeout=5000)
+            m15c = pet.evaluate("""() => ({
+              body: document.getElementById('mcBody').textContent,
+              acts: Array.from(document.querySelectorAll('#mcActs button')).map(function (b) { return {t: b.textContent, d: b.disabled}; }),
+              goals: Array.from(document.querySelectorAll('#miniCard .mg-goal')).map(function (g) {
+                return {meta: g.querySelector('.mg-meta').textContent, now: g.querySelector('.mg-bar').getAttribute('aria-valuenow')};
+              }),
+              state: window.__miniLifeState(),
+              overflow: document.documentElement.scrollWidth - window.innerWidth
+            })""")
+            m15c["nudge_posts"] = life["nudge_posts"] - np0
+            m15c["compact"] = pet.evaluate("""() => { const c = document.getElementById('miniCard');
+              return {scrollH: c.scrollHeight, clientH: c.clientHeight, h: c.getBoundingClientRect().height}; }""")
+            info["m15c"] = m15c
+            cd_btn = [b for b in m15c["acts"] if "再陪它" in b["t"]]
+            ck("M15c_life_nudge_success_cooldown",
+               m15c["nudge_posts"] == 1 and "小桌记下了：你陪它做了一小步。" in m15c["body"]
+               and "做了个开头（56%） · 9/16" in m15c["goals"][0]["meta"] and m15c["goals"][0]["now"] == "56"
+               and "做了个开头（6%） · 1/16" in m15c["goals"][1]["meta"]
+               and len(cd_btn) == 1 and cd_btn[0]["d"] is True and "3 分钟" in cd_btn[0]["t"]
+               and m15c["state"]["busy"] is False and m15c["overflow"] <= 1
+               and m15c["compact"]["scrollH"] - m15c["compact"]["clientH"] <= 2
+               and m15c["compact"]["h"] <= 250, m15c)
+            raw_life2 = SHOT / f"raw_life_nudged_{args.tag}.png"
+            pet.screenshot(path=str(raw_life2), omit_background=True)
+            composite_pet(raw_life2, SHOT / f"k334_life_nudged_{args.tag}.png")
+
+            # M15d 陪它做一小步：请求中禁按钮；精力不足温和拒绝并恢复按钮
+            life["cooldown_until"] = 0
+            life["g1_prog"] = 10
+            pet.evaluate("() => window.__miniLifeRefresh()")
+            pet.wait_for_function("() => !document.getElementById('miniCard').hidden && Array.from(document.querySelectorAll('#mcActs button')).some(function (b) { return b.textContent === '陪它做一小步'; })", timeout=5000)
+            payload = {"ok": True, "result": {"nudged": True, "reason": "ok", "advanced": 2, "done": 0},
+                       "snapshot": make_life(), "line": "小桌记下了：你陪它做了一小步。"}
+            life["g2_prog"] = 2
+            payload["snapshot"] = make_life()
+            pet.evaluate("""(payload) => {
+              const orig = window.fetch;
+              window.__origFetchLife = orig;
+              window.__lifePayload = payload;
+              window.__lifeRelease = null;
+              window.fetch = function (url, opts) {
+                if (String(url).indexOf('/api/pet/micro-life/nudge') >= 0) {
+                  return new Promise(function (resolve) {
+                    window.__lifeRelease = function () {
+                      resolve(new Response(JSON.stringify(window.__lifePayload),
+                        {status: 200, headers: {'Content-Type': 'application/json'}}));
+                    };
+                  });
+                }
+                return orig.apply(this, arguments);
+              };
+            }""", payload)
+            pet.locator("#mcActs button", has_text="陪它做一小步").click()
+            pet.wait_for_function("() => window.__miniLifeState().busy === true", timeout=3000)
+            m15d_busy = pet.evaluate("""() => ({busy: window.__miniLifeState().busy,
+              disabled: Array.from(document.querySelectorAll('#mcActs button')).map(function (b) { return b.disabled; })})""")
+            pet.evaluate("() => window.__lifeRelease && window.__lifeRelease()")
+            pet.wait_for_function("() => window.__miniLifeState().busy === false && document.querySelector('#miniCard .mg-goal .mg-meta').textContent.includes('10/16')", timeout=4000)
+            pet.evaluate("() => { window.fetch = window.__origFetchLife; }")
+            m15d_after = pet.evaluate("""() => ({busy: window.__miniLifeState().busy,
+              disabled: Array.from(document.querySelectorAll('#mcActs button')).map(function (b) { return b.disabled; }),
+              meta: document.querySelector('#miniCard .mg-goal .mg-meta').textContent})""")
+            life["cooldown_until"] = 0
+            life["nudge_reason"] = "tired"
+            pet.evaluate("() => window.__miniLifeRefresh()")
+            pet.wait_for_function("() => Array.from(document.querySelectorAll('#mcActs button')).some(function (b) { return b.textContent === '陪它做一小步'; })", timeout=4000)
+            pet.locator("#mcActs button", has_text="陪它做一小步").click()
+            pet.wait_for_function("() => document.getElementById('mcBody').textContent.includes('有点累')", timeout=4000)
+            m15d_tired = pet.evaluate("""() => ({body: document.getElementById('mcBody').textContent,
+              meta: document.querySelector('#miniCard .mg-goal .mg-meta').textContent,
+              acts: Array.from(document.querySelectorAll('#mcActs button')).map(function (b) { return {t: b.textContent, d: b.disabled}; }),
+              busy: window.__miniLifeState().busy})""")
+            life["nudge_reason"] = "ok"; life["cooldown_until"] = 0
+            m15d = {"busy": m15d_busy, "after": m15d_after, "tired": m15d_tired}
+            info["m15d"] = m15d
+            ck("M15d_life_nudge_busy_and_tired",
+               all(m15d_busy["disabled"]) and m15d_busy["busy"] is True
+               and m15d_after["busy"] is False and not any(m15d_after["disabled"])
+               and "10/16" in m15d_after["meta"]
+               and "它现在有点累，先让它歇会儿。" in m15d_tired["body"]
+               and "10/16" in m15d_tired["meta"] and m15d_tired["busy"] is False
+               and any(b["t"] == "陪它做一小步" and not b["d"] for b in m15d_tired["acts"]), m15d)
+
+            # M15e 陪它做一小步失败：保留当前卡片、给可重试提示、按钮恢复
+            pet.evaluate("() => window.__miniLifeRefresh()")
+            pet.wait_for_timeout(250)
+            nposts_before = life["nudge_posts"]
+            life["nudge_fail_next"] = 1
+            pet.locator("#mcActs button", has_text="陪它做一小步").click()
+            pet.wait_for_function("() => document.getElementById('mcBody').textContent.includes('刚才没连上它')", timeout=4000)
+            m15e = pet.evaluate("""() => ({body: document.getElementById('mcBody').textContent,
+              meta: document.querySelector('#miniCard .mg-goal .mg-meta').textContent,
+              busy: window.__miniLifeState().busy,
+              disabled: Array.from(document.querySelectorAll('#mcActs button')).map(function (b) { return b.disabled; }),
+              overflow: document.documentElement.scrollWidth - window.innerWidth})""")
+            m15e["nudge_posts"] = life["nudge_posts"] - nposts_before
+            info["m15e"] = m15e
+            ck("M15e_life_nudge_failure_keeps_card",
+               "刚才没连上它，等会儿再试试。" in m15e["body"] and "10/16" in m15e["meta"]
+               and m15e["busy"] is False and not any(m15e["disabled"])
+               and m15e["nudge_posts"] == 1 and m15e["overflow"] <= 1, m15e)
+
+            # M15f 关卡片清轮询定时器与卡片样式；重新打开可恢复
+            before_timer = pet.evaluate("() => window.__miniLifeState().hasTimer")
+            pet.locator("#mcClose").click()
+            pet.wait_for_function("() => document.getElementById('miniCard').hidden", timeout=3000)
+            m15f = pet.evaluate("() => window.__miniLifeState()")
+            m15f["before_timer"] = before_timer
+            info["m15f"] = m15f
+            ck("M15f_life_timer_clears_on_close",
+               before_timer is True and m15f["hasTimer"] is False
+               and m15f["lifeClass"] is False and m15f["mode"] == "", m15f)
+
+            # M15g 首次失败给「重试」；手动刷新失败保留上次内容并加 stale 说明，成功后消失
+            life["mode"] = "error"
+            pet.mouse.click(150, 300)
+            pet.wait_for_function("() => !document.getElementById('petMenu').hidden", timeout=4000)
+            pet.locator("#miLife").click()
+            pet.wait_for_function("() => document.getElementById('mcBody').textContent.includes('暂时没读到它今天的小事')", timeout=5000)
+            m15g_err = pet.evaluate("""() => ({body: document.getElementById('mcBody').textContent,
+              acts: Array.from(document.querySelectorAll('#mcActs button')).map(function (b) { return b.textContent; })})""")
+            life["mode"] = "ok"
+            pet.locator("#mcActs button", has_text="重试").click()
+            pet.wait_for_function("() => document.querySelector('#miniCard .mg-goal') && document.querySelector('#miniCard .mg-title').textContent === '在窗口边来回走两圈'", timeout=5000)
+            life["fail_next"] = 1
+            pet.locator("#mcActs button", has_text="刷新").click()
+            pet.wait_for_function("() => document.querySelector('#miniCard .mg-stale') && document.querySelector('#miniCard .mg-stale').textContent.includes('刚才没读到')", timeout=4000)
+            m15g_stale = pet.evaluate("""() => ({body: document.getElementById('mcBody').textContent,
+              stale: document.querySelector('#miniCard .mg-stale').textContent,
+              staleCount: document.querySelectorAll('#miniCard .mg-stale').length,
+              goals: document.querySelectorAll('#miniCard .mg-goal').length,
+              overflow: document.documentElement.scrollWidth - window.innerWidth})""")
+            pet.locator("#mcActs button", has_text="刷新").click()
+            pet.wait_for_function("() => !document.querySelector('#miniCard .mg-stale') && document.querySelector('#miniCard .mg-goal')", timeout=5000)
+            m15g_after = pet.evaluate("() => ({stale: !!document.querySelector('#miniCard .mg-stale'), goals: document.querySelectorAll('#miniCard .mg-goal').length})")
+            m15g = {"err": m15g_err, "stale": m15g_stale, "after": m15g_after}
+            info["m15g"] = m15g
+            ck("M15g_life_error_retry_and_stale_keep",
+               "暂时没读到它今天的小事" in m15g_err["body"] and "重试" in m15g_err["acts"]
+               and "刚才没读到，先看上次的。" in m15g_stale["stale"] and m15g_stale["staleCount"] == 1
+               and m15g_stale["goals"] == 2 and "在窗口边来回走两圈" in m15g_stale["body"]
+               and m15g_stale["overflow"] <= 1 and m15g_after["stale"] is False and m15g_after["goals"] == 2, m15g)
+
+            # M15h 空态：没有目标不崩溃，给引导与刷新，不显示陪它按钮
+            life["mode"] = "empty"
+            pet.evaluate("() => window.__miniLifeRefresh()")
+            pet.wait_for_function("() => document.getElementById('mcBody').textContent.includes('还没给自己挑小事')", timeout=4000)
+            m15h = pet.evaluate("""() => ({body: document.getElementById('mcBody').textContent,
+              acts: Array.from(document.querySelectorAll('#mcActs button')).map(function (b) { return b.textContent; }),
+              goals: document.querySelectorAll('#miniCard .mg-goal').length,
+              overflow: document.documentElement.scrollWidth - window.innerWidth})""")
+            life["mode"] = "ok"
+            pet.evaluate("() => window.__miniLifeRefresh()")
+            pet.wait_for_function("() => document.querySelectorAll('#miniCard .mg-goal').length === 2", timeout=4000)
+            m15h["after_goals"] = pet.evaluate("() => document.querySelectorAll('#miniCard .mg-goal').length")
+            info["m15h"] = m15h
+            ck("M15h_life_empty_state",
+               "它今天还没给自己挑小事。" in m15h["body"] and m15h["goals"] == 0
+               and "刷新" in m15h["acts"] and "陪它做一小步" not in m15h["acts"]
+               and m15h["overflow"] <= 1 and m15h["after_goals"] == 2, m15h)
+
+            # M15i 做完 / 没做完状态：标签、进度、摘要同步
+            life["g1_status"] = "done"; life["g1_prog"] = 16
+            life["g2_status"] = "abandoned"; life["g2_prog"] = 3
+            pet.evaluate("() => window.__miniLifeRefresh()")
+            pet.wait_for_function("() => document.querySelectorAll('#miniCard .mg-goal')[0].querySelector('.mg-chip').textContent === '做完啦'", timeout=4000)
+            m15i = pet.evaluate("""() => ({
+              summary: document.querySelector('#miniCard .mg-summary').textContent,
+              goals: Array.from(document.querySelectorAll('#miniCard .mg-goal')).map(function (g) {
+                return {chip: g.querySelector('.mg-chip').textContent, meta: g.querySelector('.mg-meta').textContent,
+                        now: g.querySelector('.mg-bar').getAttribute('aria-valuenow'),
+                        width: g.querySelector('.mg-bar i').style.width};
+              }),
+              acts: Array.from(document.querySelectorAll('#mcActs button')).map(function (b) { return {t: b.textContent, d: b.disabled}; }),
+              overflow: document.documentElement.scrollWidth - window.innerWidth
+            })""")
+            info["m15i"] = m15i
+            ck("M15i_life_done_abandoned_states",
+               "做完 1/2" in m15i["summary"]
+               and m15i["goals"][0]["chip"] == "做完啦" and m15i["goals"][0]["now"] == "100" and m15i["goals"][0]["width"] == "100%"
+               and "做完啦 · 16/16" in m15i["goals"][0]["meta"]
+               and m15i["goals"][1]["chip"] == "算了" and m15i["goals"][1]["now"] == "19"
+               and "没做完，算了 · 3/16" in m15i["goals"][1]["meta"]
+               and any(b["t"] == "今天的小事都做完啦" and b["d"] for b in m15i["acts"]) is False
+               and m15i["overflow"] <= 1, m15i)
+            life["g1_status"] = "open"; life["g1_prog"] = 0
+            life["g2_status"] = "open"; life["g2_prog"] = 0
+            life["cooldown_until"] = 0
+            pet.evaluate("() => window.__miniLifeRefresh()")
+            pet.wait_for_function("() => document.querySelectorAll('#miniCard .mg-goal')[0].querySelector('.mg-chip').textContent === '进行中'", timeout=4000)
+
+            # M15j 安静陪 25 分钟：开始 → 倒计时 → 先到这里 → 回到未开始
+            pet.locator("#mcActs button", has_text="安静陪 25 分钟").click()
+            pet.wait_for_function("() => document.getElementById('mcBody').textContent.includes('还剩 25 分钟')", timeout=4000)
+            m15j_on = pet.evaluate("""() => ({body: document.getElementById('mcBody').textContent,
+              acts: Array.from(document.querySelectorAll('#mcActs button')).map(function (b) { return b.textContent; }),
+              focus: window.__miniLifeState().focusOn, overflow: document.documentElement.scrollWidth - window.innerWidth})""")
+            pet.locator("#mcActs button", has_text="先到这里").click()
+            pet.wait_for_function("() => document.getElementById('mcBody').textContent.includes('想安静待会儿')", timeout=4000)
+            m15j_off = pet.evaluate("""() => ({body: document.getElementById('mcBody').textContent,
+              acts: Array.from(document.querySelectorAll('#mcActs button')).map(function (b) { return b.textContent; })})""")
+            m15j = {"on": m15j_on, "off": m15j_off, "focus": life["focus"]}
+            info["m15j"] = m15j
+            ck("M15j_life_focus_start_end",
+               "好，这 25 分钟它安静陪着你。" in m15j_on["body"]
+               and "先到这里" in m15j_on["acts"] and m15j_on["focus"] is True
+               and "好，先到这里。" in m15j_off["body"] and "安静陪 25 分钟" in m15j_off["acts"]
+               and m15j["focus"]["on"] is False and m15j_on["overflow"] <= 1, m15j)
+            raw_life3 = SHOT / f"raw_life_focus_{args.tag}.png"
+            pet.screenshot(path=str(raw_life3), omit_background=True)
+            composite_pet(raw_life3, SHOT / f"k334_life_focus_{args.tag}.png")
+
+            # M15k 专注开始失败：保留卡片给提示、按钮恢复可点
+            life["focus_fail_next"] = 1
+            pet.locator("#mcActs button", has_text="安静陪 25 分钟").click()
+            pet.wait_for_function("() => document.getElementById('mcBody').textContent.includes('刚才没开始成')", timeout=4000)
+            m15k = pet.evaluate("""() => ({body: document.getElementById('mcBody').textContent,
+              acts: Array.from(document.querySelectorAll('#mcActs button')).map(function (b) { return {t: b.textContent, d: b.disabled}; }),
+              busy: window.__miniLifeState().busy})""")
+            info["m15k"] = m15k
+            ck("M15k_life_focus_failure_recover",
+               "刚才没开始成，等会儿再试试。" in m15k["body"] and "想安静待会儿" in m15k["body"]
+               and m15k["busy"] is False
+               and any(b["t"] == "安静陪 25 分钟" and not b["d"] for b in m15k["acts"]), m15k)
+
+            # M15l 专注到点 done_pending：显示结束提醒 → 知道啦 → ack 清掉
+            life["focus"] = {"on": False, "minutes": 25, "left_sec": 0, "left_min": 0, "done_pending": True, "until": 0}
+            pet.evaluate("() => window.__miniLifeRefresh()")
+            pet.wait_for_function("() => document.getElementById('mcBody').textContent.includes('安静陪结束了，起来走一走')", timeout=4000)
+            m15l_before = pet.evaluate("""() => ({body: document.getElementById('mcBody').textContent,
+              acts: Array.from(document.querySelectorAll('#mcActs button')).map(function (b) { return b.textContent; })})""")
+            pet.locator("#mcActs button", has_text="知道啦").click()
+            pet.wait_for_function("() => document.getElementById('mcBody').textContent.includes('起来走一走，喝口水吧') && Array.from(document.querySelectorAll('#mcActs button')).some(function (b) { return b.textContent === '安静陪 25 分钟'; })", timeout=4000)
+            m15l_after = pet.evaluate("""() => ({body: document.getElementById('mcBody').textContent,
+              acts: Array.from(document.querySelectorAll('#mcActs button')).map(function (b) { return b.textContent; })})""")
+            m15l = {"before": m15l_before, "after": m15l_after, "focus": life["focus"]}
+            info["m15l"] = m15l
+            ck("M15l_life_focus_done_ack",
+               "安静陪结束了，起来走一走。" in m15l_before["body"] and "知道啦" in m15l_before["acts"]
+               and "起来走一走，喝口水吧。" in m15l_after["body"] and "安静陪 25 分钟" in m15l_after["acts"]
+               and m15l["focus"]["done_pending"] is False, m15l)
+
+            # M15m 小仪式开关：关掉后显示已关，打开后恢复下一个仪式
+            pet.locator("#mcActs button", has_text="关掉小仪式").click()
+            pet.wait_for_function("() => document.getElementById('mcBody').textContent.includes('今日小仪式已关')", timeout=4000)
+            m15m_off = pet.evaluate("""() => ({body: document.getElementById('mcBody').textContent,
+              acts: Array.from(document.querySelectorAll('#mcActs button')).map(function (b) { return b.textContent; })})""")
+            pet.locator("#mcActs button", has_text="打开小仪式").click()
+            pet.wait_for_function("() => document.getElementById('mcBody').textContent.includes('下一个小仪式：下午伸个懒腰 15:00')", timeout=4000)
+            m15m_on = pet.evaluate("""() => ({body: document.getElementById('mcBody').textContent,
+              acts: Array.from(document.querySelectorAll('#mcActs button')).map(function (b) { return b.textContent; })})""")
+            m15m = {"off": m15m_off, "on": m15m_on, "enabled": life["ritual_enabled"]}
+            info["m15m"] = m15m
+            ck("M15m_life_ritual_toggle",
+               "今日小仪式已关（回房间设置里可以再打开）。" in m15m_off["body"] and "打开小仪式" in m15m_off["acts"]
+               and "好，先到这里" not in m15m_off["body"]
+               and "下一个小仪式：下午伸个懒腰 15:00" in m15m_on["body"] and "关掉小仪式" in m15m_on["acts"]
+               and m15m["enabled"] is True, m15m)
+
+            # M15n 卡片紧凑无滚动 + 进度条无障碍属性
+            pet.locator("#mcActs button", has_text="刷新").click()
+            pet.wait_for_function("() => !document.querySelector('#miniCard .mu-note') && document.querySelectorAll('#miniCard .mg-goal').length === 2", timeout=4000)
+            m15n = pet.evaluate("""() => {
+              const card = document.getElementById('miniCard');
+              const bars = Array.from(document.querySelectorAll('#miniCard .mg-bar'));
+              return {scrollW: card.scrollWidth, clientW: card.clientWidth,
+                      scrollH: card.scrollHeight, clientH: card.clientHeight,
+                      cardH: card.getBoundingClientRect().height,
+                      bars: bars.map(function (b) { return {role: b.getAttribute('role'), min: b.getAttribute('aria-valuemin'),
+                        max: b.getAttribute('aria-valuemax'), now: b.getAttribute('aria-valuenow'), label: b.getAttribute('aria-label')}; }),
+                      overflow: document.documentElement.scrollWidth - window.innerWidth};
+            }""")
+            info["m15n"] = m15n
+            ck("M15n_life_compact_no_scroll_and_aria",
+               m15n["scrollW"] - m15n["clientW"] <= 1 and m15n["scrollH"] - m15n["clientH"] <= 2
+               and m15n["overflow"] <= 1 and len(m15n["bars"]) == 2
+               and all(b["role"] == "progressbar" and b["min"] == "0" and b["max"] == "100" and b["label"] for b in m15n["bars"]), m15n)
+
+            # M15o Esc 收起卡片：回到只有桌宠，定时器清掉
+            pet.keyboard.press("Escape")
+            pet.wait_for_function("() => document.getElementById('miniCard').hidden", timeout=3000)
+            m15o = pet.evaluate("""() => {
+              const ui = window.__miniUiState();
+              const visible = Array.from(document.getElementById('stage').children).filter(function (el) {
+                return el.id !== 'petWrap' && !el.hidden && getComputedStyle(el).display !== 'none';
+              }).map(function (el) { return el.id; });
+              return {ui: ui, visible: visible, life: window.__miniLifeState(),
+                      overflow: document.documentElement.scrollWidth - window.innerWidth};
+            }""")
+            info["m15o"] = m15o
+            ck("M15o_life_esc_closes_to_pet",
+               not m15o["ui"]["cardOpen"] and not m15o["ui"]["menuOpen"] and m15o["visible"] == []
+               and m15o["life"]["hasTimer"] is False and m15o["overflow"] <= 1, m15o)
+
+            # M16 小窗自己的时间：心情同步切换表情；菜单打开时不抢动作，不冒泡不出声
+            life["mood_label"] = "happy"; life["mood_text"] = "开心"; life["expression"] = "happy"
+            pet.evaluate("() => window.__miniLifeRefreshAmbient()")
+            pet.wait_for_function("() => window.__miniLifeMood().expr === 'happy'", timeout=4000)
+            pet.wait_for_timeout(150)
+            m16_happy = pet.evaluate("""() => ({mood: window.__miniLifeMood(), state: window.__miniState(),
+              ui: window.__miniUiState(), overflow: document.documentElement.scrollWidth - window.innerWidth})""")
+            pet.mouse.click(150, 300)
+            pet.wait_for_function("() => !document.getElementById('petMenu').hidden", timeout=4000)
+            life["mood_label"] = "down"; life["mood_text"] = "低落"; life["expression"] = "low"
+            pet.evaluate("() => window.__miniLifeRefreshAmbient()")
+            pet.wait_for_timeout(250)
+            m16_menu = pet.evaluate("() => ({mood: window.__miniLifeMood(), cur: window.__miniLifeMood().cur})")
+            pet.mouse.click(150, 300)
+            pet.wait_for_function("() => document.getElementById('petMenu').hidden", timeout=4000)
+            pet.evaluate("() => window.__miniLifeRefreshAmbient()")
+            pet.wait_for_function("() => window.__miniLifeMood().expr === 'low' && window.__miniLifeMood().cur === 'low'", timeout=4000)
+            m16_low = pet.evaluate("() => ({mood: window.__miniLifeMood(), ui: window.__miniUiState(), state: window.__miniState()})")
+            life["mood_label"] = "calm"; life["mood_text"] = "平静"; life["expression"] = "calm"
+            pet.evaluate("() => window.__miniLifeRefreshAmbient()")
+            pet.wait_for_function("() => window.__miniLifeMood().expr === 'calm' && window.__miniLifeMood().cur === 'calm'", timeout=4000)
+            m16 = {"happy": m16_happy, "menu": m16_menu, "low": m16_low}
+            info["m16"] = m16
+            ck("M16_ambient_mood_sync_silent",
+               m16_happy["mood"]["expr"] == "happy" and m16_happy["mood"]["cur"] == "happy"
+               and "happy" in m16_happy["state"]["imgSrc"]
+               and not m16_happy["ui"]["bubbleOpen"] and not m16_happy["ui"]["cardOpen"] and m16_happy["overflow"] <= 1
+               and m16_menu["mood"]["expr"] == "low" and m16_menu["mood"]["cur"] == "happy"
+               and m16_low["mood"]["cur"] == "low" and not m16_low["ui"]["menuOpen"]
+               and not m16_low["ui"]["bubbleOpen"] and "low" in m16_low["state"]["imgSrc"], m16)
+
+            # M17 菜单小红点：做完小事或正在安静陪时显示；都恢复后隐藏
+            life["g1_status"] = "done"; life["g1_prog"] = 16
+            pet.evaluate("() => window.__miniLifeRefreshAmbient()")
+            pet.wait_for_function("() => window.__miniLifeState().badgeVisible === true", timeout=4000)
+            m17_on = pet.evaluate("""() => ({life: window.__miniLifeState(),
+              dotHidden: document.getElementById('miLifeDot').hidden,
+              title: document.getElementById('miLife').title,
+              aria: document.getElementById('miLifeDot').getAttribute('aria-label'),
+              ui: window.__miniUiState()})""")
+            life["g1_status"] = "open"; life["g1_prog"] = 0
+            life["focus"] = {"on": True, "minutes": 25, "left_sec": 1200, "left_min": 20, "done_pending": False, "until": 0}
+            pet.evaluate("() => window.__miniLifeRefreshAmbient()")
+            pet.wait_for_function("() => window.__miniLifeState().badgeVisible === true && document.getElementById('miLife').title.includes('安静陪')", timeout=4000)
+            m17_focus = pet.evaluate("() => ({life: window.__miniLifeState(), title: document.getElementById('miLife').title})")
+            life["focus"] = {"on": False, "minutes": 25, "left_sec": 0, "left_min": 0, "done_pending": False, "until": 0}
+            pet.evaluate("() => window.__miniLifeRefreshAmbient()")
+            pet.wait_for_function("() => window.__miniLifeState().badgeVisible === false", timeout=4000)
+            m17_off = pet.evaluate("""() => ({life: window.__miniLifeState(),
+              dotHidden: document.getElementById('miLifeDot').hidden,
+              title: document.getElementById('miLife').title, ui: window.__miniUiState()})""")
+            m17 = {"on": m17_on, "focus": m17_focus, "off": m17_off}
+            info["m17"] = m17
+            ck("M17_life_menu_badge",
+               m17_on["life"]["badgeVisible"] is True and m17_on["dotHidden"] is False
+               and "做完" in m17_on["title"] and "做完" in m17_on["aria"]
+               and not m17_on["ui"]["bubbleOpen"]
+               and m17_focus["life"]["badgeVisible"] is True and "安静陪" in m17_focus["title"]
+               and m17_off["life"]["badgeVisible"] is False and m17_off["dotHidden"] is True
+               and not m17_off["ui"]["bubbleOpen"], m17)
+
             # 静态约定：壳体标题/版本、main.js IPC、新页面文件
             shell_txt = (ROOT / "web" / "shell.html").read_text(encoding="utf-8")
             main_txt = (ROOT / "electron" / "app" / "main.js").read_text(encoding="utf-8")
             pre_txt = (ROOT / "electron" / "app" / "preload.js").read_text(encoding="utf-8")
             mini_txt = (ROOT / "web" / "mini.html").read_text(encoding="utf-8")
             chat_txt = (ROOT / "web" / "mini_chat.html").read_text(encoding="utf-8")
+            feat_txt = (ROOT / "app" / "api" / "features.py").read_text(encoding="utf-8")
+            life_txt = (ROOT / "app" / "core" / "micro_life.py").read_text(encoding="utf-8")
+            goals_txt = (ROOT / "app" / "core" / "micro_goals.py").read_text(encoding="utf-8")
+            rituals_txt = (ROOT / "app" / "core" / "rituals.py").read_text(encoding="utf-8")
             s1 = {"title": "只留桌宠" in shell_txt and "点它打开菜单" in shell_txt,
-                  "ver": "20261220s" in shell_txt and "20261220r" not in (ROOT / "web" / "shell.html").read_text(encoding="utf-8"),
+                  "ver": "20261221a" in shell_txt and "20261220r" not in (ROOT / "web" / "shell.html").read_text(encoding="utf-8"),
                   "ipc": all(k in main_txt for k in ["mini:show-chat", "mini:hide-chat", "mini:open-room", "mini:drag-start", "mini:drag-move", "mini:drag-end", "mini:ignore", "mini:quiet"]),
                   "preload": all(k in pre_txt for k in ["miniShowChat", "miniHideChat", "miniOpenRoom", "miniIgnore", "miniDragStart", "miniDragMove", "miniDragEnd", "onMiniQuiet"]),
                   "quiet_main": "function hideMiniChat()" in main_txt and "mini:quiet" in main_txt,
@@ -1074,6 +1662,16 @@ def main() -> int:
                   "history_retry": all(k in chat_txt for k in ["重新加载", "loadSessionAndRecent", "hist-retry"]),
                   "focus_refresh": "if (SID) poll();" in chat_txt and "refreshWork();" in chat_txt.split("window.addEventListener(\"focus\"")[1].split("});")[0],
                   "long_text_wrap": "overflow-wrap:anywhere" in chat_txt,
+                  "life_backend": all(k in feat_txt for k in ['"/api/pet/micro-life"', '"/api/pet/micro-life/nudge"'])
+                                and all(k in life_txt for k in ["def snapshot(", "def nudge("])
+                                and all(k in goals_txt for k in ["def day_snapshot(", "NUDGE_COOLDOWN_MS"])
+                                and "def today_status(" in rituals_txt,
+                  "life_card": all(k in mini_txt for k in ["miLife", "openLifeCard", "/api/pet/micro-life", "/api/pet/micro-life/nudge",
+                                                           "/api/focus/session", "陪它做一小步", "安静陪 25 分钟", "今天的小事",
+                                                           "mg-stale", "card-life", "mg-summary", "今日小仪式已关"]),
+                  "life_ambient": all(k in mini_txt for k in ["refreshAmbientLife", "__miniLifeMood", "updateLifeBadge",
+                                                              "miLifeDot", "lifePollTimer", "setInterval(pollLife, 30000)",
+                                                              "__miniQuiet", "clearLive();"]),
                   "main_chat": "createMiniChat" in main_txt and "mini_chat.html" in main_txt and "miniChatWin.destroy()" in main_txt}
             info["static"] = s1
             ck("S1_static_contracts", all(s1.values()), s1)

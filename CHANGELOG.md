@@ -8,6 +8,17 @@
 
 ## 未发布
 
+### K357–K376（2026-12-21）迷你窗「今天的小事」与氛围表情：二十轮连续完善（功能新增 / 体验完善 / Bug修复 / 文档）
+
+- **功能新增｜后台小日子搬进小窗**：`app/core/micro_goals.py` 新增 `day_snapshot / cooldown_state / nudge`（每天 2 件确定性小目标、每目标 16 ticks、3 分钟冷却、精力低温和拒绝、全完成/放弃文案）；`app/core/rituals.py` 新增只读 `today_status`（今日 3 个小仪式槽位）；新增 `app/core/micro_life.py` 聚合 goals/stats/mood/ritual/focus/nudge/preference；`app/api/features.py` 新增 `GET /api/pet/micro-life` 与 `POST /api/pet/micro-life/nudge`。`web/mini.html` 菜单 6 项 → 7 项，新增「🌱 今天的小事」卡片（目标进度 + 心情/精力/好奇/胜任/自主 + 下一个小仪式 + 当天小偏好），支持「陪它做一小步」、专注陪伴「安静陪 25 分钟 / 先到这里 / 知道啦」、卡片内关/开小仪式。新增 `scripts/test_k357_micro_life.py` **19/19 PASS**。
+- **功能新增｜小窗氛围表情与菜单红点**：`refreshAmbientLife()` 启动拉一次 + 每 60 秒（隐藏跳过）静默按后台 mood 切表情，不冒泡不出声；菜单/卡片/主窗动作镜像/动作播放时让路；`stats.done>0` 或 `focus.on` 时菜单「今天的小事」显示小红点并同步 title/aria-label；新增 M16、M17 覆盖。
+- **体验完善｜卡片生命周期与紧凑版式**：打开 30 秒静默轮询（同签名不重绘），关卡片/收起对话清定时器与 `card-life`；请求中禁全部按钮防连点；冷却按钮禁用并显示「过 N 分钟再陪它」；空态、全完成/全放弃、首载失败「重试」、手动刷新失败保留旧内容并显示唯一 `.mg-stale`；进度条 `role=progressbar` + `aria-valuemin/max/now/label`；Esc 收起回纯桌宠；卡片初始 223px、带提示 236px（上限 248px），不滚动不横向溢出。
+- **Bug修复｜开发中修两处新增路径问题**：① `quietAll()` 收起聊天时 `clearLive()` 并回到最近氛围表情，避免残留的 60 秒动作镜像表情压住小窗自己的心情；② 目标全为 abandoned 时修改「今天已做完」判断，改为「今天先到这里啦」，不再误显示「今天的小事都做完啦」。
+- **验证｜K357 后端 19/19 + K334 55/55 PASS + 全量旧回归**：`scripts/test_k357_micro_life.py` **19/19 PASS**（`eval/autonomy/k357_micro_life_backend.json` 5,256 B / SHA256 `6227D65A92D22F982ECCA310F1D5BBFF07BF453904653ED508C8A98A3A009E37`）；`scripts/test_k334_mini_layout_pw.py --tag k357` **55/55 PASS**（`eval/mini_k334/k334_mini_layout_pw.json` 80,251 B / SHA256 `442597A0E893DB1961CB39612D812B3E79D90DCB44283E7614B33265894BB7BC`；新增 M15a–M15o、M16、M17、S1 `life_backend/life_card/life_ambient`）；`scripts/test_k334_mini_layout.js` **6/6 PASS**；旧回归 K331 后端 17/17、K333 9/9、K332 9/9、自主探索前端 17/17（`v=20261221a`）；`node --check` 与 `py_compile scripts/test_k334_mini_layout_pw.py` 退出码 0。三张今天的小事合成图已 Read 目检：`eval/mini_k334/k334_life_card_k357.png`（63,523 B / `CEA150E0E00B3042ECF262ACA3E85971381878B758C2DFE9A9AE60CE9FBA03FA`）、`k334_life_nudged_k357.png`（61,760 B / `7C9DB63066BBA745F1F01F1F6F4FEDD68ECA639273585B17037261608FDB6FCB`）、`k334_life_focus_k357.png`（61,191 B / `3B75A3F578FBAE348AF384AA887F4D72F4E75CA3D533542B4D617BB188F3E148`）。
+- **体验完善｜资源版本**：`web/index.html`、`web/shell.html`、`scripts/test_autonomy_frontend_pw.py`、`scripts/test_k332_drop_pw.py`、`scripts/test_k333_paste_pw.py`、`scripts/test_k334_mini_layout_pw.py` 统一 `20261220s → 20261221a`。
+- **文档｜说明书与报告**：`docs/小桌使用说明书-2.1.18.md`（38,922 B / SHA256 `D7131E75A0048A22230ED46F1922426D59F225F066341664A26E2E8D8E616366`）与 `docs/小桌使用说明书.html`（61,978 B / SHA256 `4968FD4B43565A2FCEDBD0145F090567DB55A4180E9F66C8E8FC548B4A40CD24`）6.2 更新 7 项菜单并补充「今天的小事」全部入口/冷却/专注/小仪式/氛围表情/红点/错误恢复；报告 `eval/autonomy/K357-K376-今天的小事与氛围表情-20261221.md`（14,008 B / SHA256 `F9F92AEC7F84F10805F03E60D4E18C833A5E826373848CEBAF45217548A5A300`，F 盘 `待完善\` 同哈希副本）。
+- **打包发布 / 讨论决策｜仍未打包**：按「攒几天批量发版」口径，未升版本（`app/version.py` 仍 2.1.32）、未重打 `web.pak`/安装包、未上传 GitHub Release，`D:\DeskPet` 仍 2.1.32；方向取自调研 D2 微型目标/自己的小生活、D3 微仪式/共同节奏、D5 可读的有限性；守住 K335「收起对话只留桌宠」，所有新 UI 只在菜单/卡片，轮询随关闭清理，精力低不硬推、不弹系统通知不响铃；验收为 Playwright mock + 真后端微目标临时库，打包前建议实机点一遍卡片与 Esc 收起。
+
 ### K338–K356（2026-12-20）迷你窗与对话侧栏连续 20 轮完善（功能新增 / 体验完善 / Bug修复 / 文档）
 
 - **功能新增｜工作状态条计数与多任务提示**：`app/assistant/hub_bridge.py` 的 `work_status()` 增加 `waiting_count`、`working_count` 与 `active_items`（最多 5 条，只含昵称/标题/状态，不含 prompt 全文）；`web/mini_chat.html` 状态条胶囊显示「待审批 2 / 进行中 3」，悬停提示追加「还有 小千：另一件等你确认的任务｜…」。新增 `M10b`、K331 后端 `C4b`。

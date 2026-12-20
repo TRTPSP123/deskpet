@@ -63,6 +63,74 @@ def _payload(r: dict) -> dict:
     }
 
 
+def _hm(start_min: int) -> str:
+    h, m = divmod(int(start_min), 60)
+    return f"{h:02d}:{m:02d}"
+
+
+def today_status(conn=None, now_ms: int | None = None) -> dict:
+    """K358：只读的今日小仪式状态（给「今天的小事」卡片看，不触发、不写日志）。
+
+    返回 enabled / slots（done|now|upcoming|missed）/ next（下一个或明天第一个）/
+    fired（今天已触发的时间）。全部空也安全。
+    """
+    if conn is None:
+        conn = db.get_conn()
+    now = int(now_ms if now_ms is not None else time.time() * 1000)
+    day, minute = _day_and_minute(now)
+    fired_map: dict[str, int] = {}
+    try:
+        _ensure_table(conn)
+        rows = conn.execute(
+            "SELECT ritual_id, fired_at FROM ritual_log WHERE day_key=?", (day,)).fetchall()
+        for r in rows:
+            fired_map[str(r["ritual_id"])] = int(r["fired_at"] or 0)
+    except Exception:
+        fired_map = {}
+    slots = []
+    for r in RITUALS:
+        start = int(r["start_min"])
+        rid = str(r["id"])
+        fired_at = int(fired_map.get(rid) or 0)
+        if fired_at > 0:
+            state = "done"
+        elif start <= minute < start + WINDOW_MIN:
+            state = "now"
+        elif minute < start:
+            state = "upcoming"
+        else:
+            state = "missed"
+        slots.append({
+            "id": rid, "label": r["label"], "time": _hm(start),
+            "start_min": start, "action_id": r["action_id"], "state": state,
+            "fired_at": fired_at, "fired_hm": _hm_from_ms(fired_at) if fired_at else "",
+        })
+    next_slot = None
+    for s in slots:
+        if s["state"] in ("now", "upcoming"):
+            next_slot = s
+            break
+    next_tomorrow = False
+    if next_slot is None and slots:
+        next_slot = slots[0]
+        next_tomorrow = True
+    fired = [{"id": s["id"], "label": s["label"], "hm": s["fired_hm"]}
+             for s in slots if s["fired_at"] > 0]
+    return {
+        "enabled": enabled(), "day": day, "minute": minute,
+        "slots": slots, "fired": fired,
+        "next": ({**next_slot, "tomorrow": next_tomorrow} if next_slot else None),
+    }
+
+
+def _hm_from_ms(ts_ms: int) -> str:
+    try:
+        dt = datetime.fromtimestamp(int(ts_ms) / 1000.0, _TZ)
+        return dt.strftime("%H:%M")
+    except Exception:
+        return ""
+
+
 def current(conn=None, now_ms: int | None = None) -> dict | None:
     """返回当前窗口内应触发/正在维持的小仪式；没有就返回 None（完全安静）。"""
     if not enabled():

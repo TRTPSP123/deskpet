@@ -237,7 +237,7 @@ def main() -> int:
 
             # P7 未开启总管时，对话页输入框粘贴图片仍保留原「粘贴预览」行为，不被新逻辑劫持
             pg_dis = ctx.new_page(); pg_dis.on("pageerror", lambda e: errs.append("disabled-chat:" + str(e)))
-            pg_dis.goto(base + "/index.html?v=20261220s", wait_until="domcontentloaded", timeout=30000)
+            pg_dis.goto(base + "/index.html?v=20261221a", wait_until="domcontentloaded", timeout=30000)
             pg_dis.wait_for_timeout(700)
             try: pg_dis.add_style_tag(content=".ob-mask,#genderPick,#stylePick,#onboard{display:none!important}")
             except Exception: pass

@@ -8,6 +8,7 @@
 """
 from __future__ import annotations
 
+import math
 import time
 import uuid
 from datetime import datetime, timedelta, timezone
@@ -180,6 +181,10 @@ def material_for_diary(day: str | None = None) -> list[str]:
         return []
 
 
+NUDGE_COOLDOWN_MS = 3 * 60 * 1000
+NUDGE_KEY = "ui.micro_life_nudge_at"
+
+
 def stats_for_day(conn, day: str | None = None) -> dict:
     rows = goal_rows(conn, day or day_key())
     return {
@@ -189,3 +194,107 @@ def stats_for_day(conn, day: str | None = None) -> dict:
         "abandoned": sum(1 for r in rows if r.get("status") == "abandoned"),
         "open": sum(1 for r in rows if r.get("status") == "open"),
     }
+
+
+def day_snapshot(conn, now_ms: int | None = None, *, ensure: bool = True) -> dict:
+    """K357：给桌宠小窗「今天的小事」卡片用的只读日快照（不调模型、不发消息）。"""
+    now = int(now_ms if now_ms is not None else _now_ms())
+    d = day_key(now)
+    _ensure_table(conn)
+    if ensure:
+        try:
+            ensure_day(conn, now)
+        except Exception:
+            pass
+    rows = goal_rows(conn, d)
+    goals = []
+    for r in rows:
+        target = max(1, int(r.get("target_ticks") or 20))
+        prog = max(0, min(target, int(r.get("progress_ticks") or 0)))
+        status = str(r.get("status") or "open")
+        if status == "done":
+            pct = 100
+            state_text = "做完啦"
+        elif status == "abandoned":
+            pct = int(round(100.0 * prog / target))
+            state_text = "没做完，算了"
+        else:
+            pct = int(round(100.0 * prog / target))
+            state_text = "做了个开头（%d%%）" % pct
+        goals.append({
+            "id": r["id"], "title": r["title"], "action": r.get("action") or "breathe",
+            "status": status, "status_text": state_text,
+            "progress_ticks": prog, "target_ticks": target,
+            "progress_pct": pct, "done": status == "done",
+        })
+    return {"day": d, "goals": goals, "stats": stats_for_day(conn, d)}
+
+
+def cooldown_state(now_ms: int | None = None) -> dict:
+    now = int(now_ms if now_ms is not None else _now_ms())
+    try:
+        from .. import settings_store
+        last = int(float(settings_store.get(NUDGE_KEY, "0") or 0))
+    except Exception:
+        last = 0
+    until = last + NUDGE_COOLDOWN_MS if last else 0
+    left = max(0, until - now) if until else 0
+    return {"cooldown_until": until if left > 0 else 0,
+            "cooldown_left_sec": int(math.ceil(left / 1000.0)) if left > 0 else 0}
+
+
+def nudge(conn, now_ms: int | None = None) -> dict:
+    """K357：用户点「陪它做一小步」——把今天开放的小目标各推进 1 tick。
+
+    约束：3 分钟冷却；精力太低/太需要休息时不硬推（返回 tired，不写惩罚）；
+    只写 micro_goals + world_state 小增量，不发任何主动消息、不向用户派任务。
+    """
+    now = int(now_ms if now_ms is not None else _now_ms())
+    cd = cooldown_state(now)
+    if cd["cooldown_left_sec"] > 0:
+        return {"nudged": False, "reason": "cooldown", "advanced": 0, "done": 0, **cd}
+    try:
+        ensure_day(conn, now)
+    except Exception:
+        pass
+    try:
+        from . import world_state as ws
+        st = ws.ensure_state(conn, now)
+    except Exception:
+        st = {}
+    energy = float(st.get("energy") or 0.78)
+    rest = float(st.get("rest") or 0.35)
+    if energy < 0.22 or rest >= 0.80:
+        return {"nudged": False, "reason": "tired", "advanced": 0, "done": 0,
+                "cooldown_until": 0, "cooldown_left_sec": 0}
+    d = day_key(now)
+    rows = [r for r in goal_rows(conn, d) if r.get("status") == "open"]
+    if not rows:
+        return {"nudged": False, "reason": "all_done", "advanced": 0, "done": 0,
+                "cooldown_until": 0, "cooldown_left_sec": 0}
+    finished = 0
+    with db._lock:
+        for r in rows:
+            prog = int(r.get("progress_ticks") or 0) + 1
+            target = max(1, int(r.get("target_ticks") or 20))
+            if prog >= target:
+                conn.execute(
+                    "UPDATE micro_goals SET progress_ticks=?, status='done', updated_at=?, "
+                    "finished_at=? WHERE id=?", (prog, now, now, r["id"]))
+                finished += 1
+            else:
+                conn.execute(
+                    "UPDATE micro_goals SET progress_ticks=?, updated_at=? WHERE id=?",
+                    (prog, now, r["id"]))
+        conn.commit()
+    if finished:
+        _apply(conn, {"competence": 0.03 * finished, "autonomy": 0.01 * finished},
+               f"micro_goal:nudge_done:{d}:{finished}", now)
+    try:
+        from .. import settings_store
+        settings_store.set(NUDGE_KEY, str(now))
+    except Exception:
+        pass
+    until = now + NUDGE_COOLDOWN_MS
+    return {"nudged": True, "reason": "ok", "advanced": len(rows), "done": finished,
+            "cooldown_until": until, "cooldown_left_sec": int(NUDGE_COOLDOWN_MS / 1000)}

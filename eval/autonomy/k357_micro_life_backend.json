@@ -1,0 +1,103 @@
+{
+  "script": "test_k357_micro_life.py",
+  "generated_at": "2026-12-21 03:07:32",
+  "passed": 19,
+  "total": 19,
+  "results": [
+    {
+      "name": "A1_routes_registered",
+      "ok": true,
+      "detail": "[\"/api/pet/micro-life\", \"/api/pet/micro-life/nudge\"]"
+    },
+    {
+      "name": "A2_snapshot_two_open_goals",
+      "ok": true,
+      "detail": "{\"stats\": {\"day\": \"2026-12-21\", \"total\": 2, \"done\": 0, \"abandoned\": 0, \"open\": 2}, \"goals\": [\"在窗口边来回走两圈\", \"慢慢眨几次眼，发会儿呆\"]}"
+    },
+    {
+      "name": "A3_goal_fields_progress_zero",
+      "ok": true,
+      "detail": "[{\"id\": \"goal_20261221_0\", \"title\": \"在窗口边来回走两圈\", \"action\": \"peek\", \"status\": \"open\", \"status_text\": \"做了个开头（0%）\", \"progress_ticks\": 0, \"target_ticks\": 16, \"progress_pct\": 0, \"done\": false}, {\"id\": \"goal_20261221_1\", \"title\": \"慢慢眨几次眼，发会儿呆\", \"action\": \"breathe\", \"status\": \"open\", \"status_text\": \"做了个开头（0%）\", \"progress_ticks\": 0, \"target_ticks\": 16, \"progress_pct\": 0, \"done\": false}]"
+    },
+    {
+      "name": "A4_mood_snapshot",
+      "ok": true,
+      "detail": "{\"mood_label\": \"calm\", \"mood_text\": \"平静\", \"expression\": \"calm\", \"energy\": 0.78, \"valence\": 0.05, \"arousal\": 0.35, \"curiosity\": 0.55, \"competence\": 0.5, \"autonomy\": 0.52}"
+    },
+    {
+      "name": "A5_ritual_status_morning_missed_next_afternoon",
+      "ok": true,
+      "detail": "{\"id\": \"afternoon_stretch\", \"label\": \"下午伸个懒腰\", \"time\": \"15:00\", \"start_min\": 900, \"action_id\": \"bored\", \"state\": \"upcoming\", \"fired_at\": 0, \"fired_hm\": \"\", \"tomorrow\": false}"
+    },
+    {
+      "name": "A6_ritual_window_now",
+      "ok": true,
+      "detail": "{\"id\": \"afternoon_stretch\", \"label\": \"下午伸个懒腰\", \"time\": \"15:00\", \"start_min\": 900, \"action_id\": \"bored\", \"state\": \"now\", \"fired_at\": 0, \"fired_hm\": \"\", \"tomorrow\": false}"
+    },
+    {
+      "name": "A7_nudge_advances_one_tick_both",
+      "ok": true,
+      "detail": "{\"nudged\": true, \"reason\": \"ok\", \"advanced\": 2, \"done\": 0, \"cooldown_until\": 1797814980000, \"cooldown_left_sec\": 180}"
+    },
+    {
+      "name": "A8_nudge_cooldown_blocks",
+      "ok": true,
+      "detail": "{\"nudged\": false, \"reason\": \"cooldown\", \"advanced\": 0, \"done\": 0, \"cooldown_until\": 1797814980000, \"cooldown_left_sec\": 179}"
+    },
+    {
+      "name": "A9_nudge_after_cooldown",
+      "ok": true,
+      "detail": "{\"nudged\": true, \"reason\": \"ok\", \"advanced\": 2, \"done\": 0, \"cooldown_until\": 1797815161000, \"cooldown_left_sec\": 180}"
+    },
+    {
+      "name": "A10_nudge_completes_goal",
+      "ok": true,
+      "detail": "{\"goal\": {\"id\": \"goal_20261221_0\", \"title\": \"在窗口边来回走两圈\", \"action\": \"peek\", \"status\": \"done\", \"status_text\": \"做完啦\", \"progress_ticks\": 16, \"target_ticks\": 16, \"progress_pct\": 100, \"done\": true}, \"done\": 1, \"comp\": [0.5, 0.53]}"
+    },
+    {
+      "name": "A11_tired_soft_refusal",
+      "ok": true,
+      "detail": "{\"nudged\": false, \"reason\": \"tired\", \"advanced\": 0, \"done\": 0, \"cooldown_until\": 0, \"cooldown_left_sec\": 0}"
+    },
+    {
+      "name": "A12_all_done_soft_message",
+      "ok": true,
+      "detail": "{\"nudged\": false, \"reason\": \"all_done\", \"advanced\": 0, \"done\": 0, \"cooldown_until\": 0, \"cooldown_left_sec\": 0}"
+    },
+    {
+      "name": "A13_ritual_fired_marked_done",
+      "ok": true,
+      "detail": "{\"slot\": {\"id\": \"afternoon_stretch\", \"label\": \"下午伸个懒腰\", \"time\": \"15:00\", \"start_min\": 900, \"action_id\": \"bored\", \"state\": \"done\", \"fired_at\": 1797836700000, \"fired_hm\": \"15:05\"}, \"fired\": [{\"id\": \"afternoon_stretch\", \"label\": \"下午伸个懒腰\", \"hm\": \"15:05\"}]}"
+    },
+    {
+      "name": "A14_preference_deterministic_limits_no_messages",
+      "ok": true,
+      "detail": "{\"pref\": \"今天喜欢把小角落理得整整齐齐\", \"messages\": [0, 0]}"
+    },
+    {
+      "name": "A15_focus_status_passed_through",
+      "ok": true,
+      "detail": "{\"on\": true, \"minutes\": 25, \"left_sec\": 1500, \"left_min\": 25, \"done_pending\": false, \"until\": 1797795152112}"
+    },
+    {
+      "name": "A16_focus_done_pending_passed",
+      "ok": true,
+      "detail": "{\"on\": false, \"minutes\": 25, \"left_sec\": 0, \"left_min\": 0, \"done_pending\": true, \"until\": 1797793592112}"
+    },
+    {
+      "name": "A17_next_day_new_goals_old_abandoned",
+      "ok": true,
+      "detail": "{\"day\": \"2026-12-22\", \"goals\": [\"慢慢眨几次眼，发会儿呆\", \"看看窗边有没有新东西\"]}"
+    },
+    {
+      "name": "A18_route_functions_ok",
+      "ok": true,
+      "detail": "{\"get\": \"2026-12-21\", \"post\": {\"nudged\": false, \"reason\": \"all_done\", \"advanced\": 0, \"done\": 0, \"cooldown_until\": 0, \"cooldown_left_sec\": 0}}"
+    },
+    {
+      "name": "A19_ritual_disabled_flag",
+      "ok": true,
+      "detail": "false"
+    }
+  ]
+}

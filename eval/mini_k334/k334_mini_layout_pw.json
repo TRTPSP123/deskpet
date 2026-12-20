@@ -1,7 +1,7 @@
 {
   "ok": true,
-  "total": 38,
-  "passed": 38,
+  "total": 55,
+  "passed": 55,
   "results": [
     {
       "name": "M1_pet_only_default",
@@ -16,7 +16,7 @@
     {
       "name": "M3_click_pet_opens_menu",
       "ok": true,
-      "detail": "{\"items\": [\"💬打开对话框\", \"🎵听歌控制\", \"💧提醒喝水\", \"🌤今日天气\", \"🏠回到房间\", \"🙈收进托盘\"], \"hidden\": false, \"overflow\": 0, \"calls\": [[\"ignore\", false], [\"ignore\", true], [\"ignore\", false], [\"dragStart\"], [\"dragEnd\"], [\"ignore\", false]]}"
+      "detail": "{\"items\": [\"💬打开对话框\", \"🎵听歌控制\", \"💧提醒喝水\", \"🌤今日天气\", \"🌱今天的小事\", \"🏠回到房间\", \"🙈收进托盘\"], \"hidden\": false, \"menuBottom\": 182.75, \"petTop\": 192, \"overflow\": 0, \"calls\": [[\"ignore\", false], [\"ignore\", true], [\"ignore\", false], [\"dragStart\"], [\"dragEnd\"], [\"ignore\", false]]}"
     },
     {
       "name": "M4_drag_moves_without_menu",
@@ -36,7 +36,7 @@
     {
       "name": "M7_weather_ok_card",
       "ok": true,
-      "detail": "{\"title\": \"今日天气\", \"body\": \"12°合肥 · 晴湿度 45% · 风 6km/h更新于 00:12 · 每 5 分钟自动刷新\", \"temp\": \"12°\", \"desc\": \"合肥 · 晴\", \"acts\": [\"刷新\"], \"cardRect\": [8, 8, 284, 138.140625], \"overflow\": 0}"
+      "detail": "{\"title\": \"今日天气\", \"body\": \"12°合肥 · 晴湿度 45% · 风 6km/h更新于 03:10 · 每 5 分钟自动刷新\", \"temp\": \"12°\", \"desc\": \"合肥 · 晴\", \"acts\": [\"刷新\"], \"cardRect\": [8, 8, 284, 138.140625], \"overflow\": 0}"
     },
     {
       "name": "M7b_card_is_hotzone",
@@ -51,7 +51,7 @@
     {
       "name": "M7f_weather_updated_line_and_auto_refresh",
       "ok": true,
-      "detail": "{\"updated\": \"更新于 00:12 · 每 5 分钟自动刷新\", \"ui\": {\"temp\": \"15°\", \"desc\": \"合肥 · 多云\", \"meta\": \"体感 17° · 湿度 60% · 风 8km/h\", \"updated\": \"更新于 00:12 · 每 5 分钟自动刷新\", \"timer\": true, \"overflow\": 0}, \"gets\": 2, \"timer_after\": false}"
+      "detail": "{\"updated\": \"更新于 03:10 · 每 5 分钟自动刷新\", \"ui\": {\"temp\": \"15°\", \"desc\": \"合肥 · 多云\", \"meta\": \"体感 17° · 湿度 60% · 风 8km/h\", \"updated\": \"更新于 03:10 · 每 5 分钟自动刷新\", \"timer\": true, \"overflow\": 0}, \"gets\": 2, \"timer_after\": false}"
     },
     {
       "name": "M7c_music_no_session",
@@ -81,22 +81,22 @@
     {
       "name": "M8b_water_enable_timer",
       "ok": true,
-      "detail": "{\"ui\": {\"body\": \"已开启喝水提醒。定时喝水提醒已开：每 60 分钟一次，约 60 分钟后提醒你。下次提醒：01:12\", \"acts\": [\"我现在喝过啦\", \"10 分钟后再提醒\", \"关闭定时\"]}, \"setting\": \"1\", \"status\": {\"kind\": \"water\", \"enabled\": true, \"minutes\": 60, \"pending\": false, \"due\": false, \"suppressed\": \"\", \"next_at\": 1797786773968, \"snooze_until\": 0, \"last_done_at\": 0}}"
+      "detail": "{\"ui\": {\"body\": \"已开启喝水提醒。定时喝水提醒已开：每 60 分钟一次，约 60 分钟后提醒你。下次提醒：04:11\", \"acts\": [\"我现在喝过啦\", \"10 分钟后再提醒\", \"关闭定时\"]}, \"setting\": \"1\", \"status\": {\"kind\": \"water\", \"enabled\": true, \"minutes\": 60, \"pending\": false, \"due\": false, \"suppressed\": \"\", \"next_at\": 1797797462676, \"snooze_until\": 0, \"last_done_at\": 0}}"
     },
     {
       "name": "M8c_water_ack_restarts",
       "ok": true,
-      "detail": "{\"ui\": \"喝过啦，已从现在重新计时。定时喝水提醒已开：每 60 分钟一次，约 60 分钟后提醒你。下次提醒：01:12上次喝过：00:12\", \"item\": {\"kind\": \"water\", \"enabled\": true, \"minutes\": 60, \"pending\": false, \"due\": false, \"suppressed\": \"\", \"next_at\": 1797786774152, \"snooze_until\": 0, \"last_done_at\": 1797783174152}}"
+      "detail": "{\"ui\": \"喝过啦，已从现在重新计时。定时喝水提醒已开：每 60 分钟一次，约 60 分钟后提醒你。下次提醒：04:11上次喝过：03:11\", \"item\": {\"kind\": \"water\", \"enabled\": true, \"minutes\": 60, \"pending\": false, \"due\": false, \"suppressed\": \"\", \"next_at\": 1797797462841, \"snooze_until\": 0, \"last_done_at\": 1797793862841}}"
     },
     {
       "name": "M8d_water_snooze",
       "ok": true,
-      "detail": "{\"ui\": \"好，10 分钟后再提醒你。定时喝水提醒已开：每 60 分钟一次（现在是安静时段或已延后，到点先压着）。下次提醒：00:22上次喝过：00:12\", \"item\": {\"kind\": \"water\", \"enabled\": true, \"minutes\": 60, \"pending\": true, \"due\": false, \"suppressed\": \"snoozed\", \"next_at\": 1797786774152, \"snooze_until\": 1797783774222, \"last_done_at\": 1797783174152}}"
+      "detail": "{\"ui\": \"好，10 分钟后再提醒你。定时喝水提醒已开：每 60 分钟一次（现在是安静时段或已延后，到点先压着）。下次提醒：03:21上次喝过：03:11\", \"item\": {\"kind\": \"water\", \"enabled\": true, \"minutes\": 60, \"pending\": true, \"due\": false, \"suppressed\": \"snoozed\", \"next_at\": 1797797462841, \"snooze_until\": 1797794462912, \"last_done_at\": 1797793862841}}"
     },
     {
       "name": "M8f_water_auto_refresh_while_open",
       "ok": true,
-      "detail": "{\"before\": \"好，10 分钟后再提醒你。定时喝水提醒已开：每 60 分钟一次（现在是安静时段或已延后，到点先压着）。下次提醒：00:22上次喝过：00:12\", \"after\": {\"body\": \"定时喝水提醒已开：每 60 分钟一次，约 60 分钟后提醒你。下次提醒：01:12上次喝过：00:12\", \"state\": {\"hasTimer\": true, \"sig\": \"{\\\"ok\\\":true,\\\"enabled\\\":{\\\"water\\\":true,\\\"stand\\\":false},\\\"intervals\\\":{\\\"water\\\":60,\\\"stand\\\":60},\\\"quiet\\\":\\\"\\\",\\\"reminders\\\":[],\\\"items\\\":[{\\\"kind\\\":\\\"water\\\",\\\"enabled\\\":true,\\\"minutes\\\":60,\\\"pending\\\":false,\\\"due\\\":false,\\\"suppressed\\\":\\\"\\\",\\\"next_at\\\":1797786774264,\\\"snooze_until\\\":0,\\\"last_done_at\\\":1797783174264},{\\\"kind\\\":\\\"stand\\\",\\\"enabled\\\":false,\\\"minutes\\\":60,\\\"pending\\\":false,\\\"due\\\":false,\\\"suppressed\\\":\\\"\\\",\\\"next_at\\\":0,\\\"snooze_until\\\":0,\\\"last_done_at\\\":0}]}\", \"busy\": false}, \"overflow\": 0}, \"last_before\": 1797783174152, \"last_after\": 1797783174264}"
+      "detail": "{\"before\": \"好，10 分钟后再提醒你。定时喝水提醒已开：每 60 分钟一次（现在是安静时段或已延后，到点先压着）。下次提醒：03:21上次喝过：03:11\", \"after\": {\"body\": \"定时喝水提醒已开：每 60 分钟一次，约 60 分钟后提醒你。下次提醒：04:11上次喝过：03:11\", \"state\": {\"hasTimer\": true, \"sig\": \"{\\\"ok\\\":true,\\\"enabled\\\":{\\\"water\\\":true,\\\"stand\\\":false},\\\"intervals\\\":{\\\"water\\\":60,\\\"stand\\\":60},\\\"quiet\\\":\\\"\\\",\\\"reminders\\\":[],\\\"items\\\":[{\\\"kind\\\":\\\"water\\\",\\\"enabled\\\":true,\\\"minutes\\\":60,\\\"pending\\\":false,\\\"due\\\":false,\\\"suppressed\\\":\\\"\\\",\\\"next_at\\\":1797797462952,\\\"snooze_until\\\":0,\\\"last_done_at\\\":1797793862952},{\\\"kind\\\":\\\"stand\\\",\\\"enabled\\\":false,\\\"minutes\\\":60,\\\"pending\\\":false,\\\"due\\\":false,\\\"suppressed\\\":\\\"\\\",\\\"next_at\\\":0,\\\"snooze_until\\\":0,\\\"last_done_at\\\":0}]}\", \"busy\": false}, \"overflow\": 0}, \"last_before\": 1797793862841, \"last_after\": 1797793862952}"
     },
     {
       "name": "M8h_water_busy_disables_buttons",
@@ -106,7 +106,7 @@
     {
       "name": "M8e_water_disable_timer",
       "ok": true,
-      "detail": "{\"ui\": \"已关闭定时喝水提醒。该喝口水啦。定时提醒还没开，点下面可以开启每 60 分钟的喝水提醒。上次喝过：00:12\", \"setting\": \"0\"}"
+      "detail": "{\"ui\": \"已关闭定时喝水提醒。该喝口水啦。定时提醒还没开，点下面可以开启每 60 分钟的喝水提醒。上次喝过：03:11\", \"setting\": \"0\"}"
     },
     {
       "name": "M8g_water_timer_stops_on_close",
@@ -121,7 +121,7 @@
     {
       "name": "M10_chat_send_reply_and_broadcast",
       "ok": true,
-      "detail": "{\"rows\": 4, \"bubbles\": [\"今天也要记得喝水呀。\", \"我在呢\", \"在吗\", \"收到啦，我陪你聊会儿。\"], \"say\": \"{\\\"text\\\":\\\"收到啦，我陪你聊会儿。\\\",\\\"emotion\\\":\\\"happy\\\",\\\"at\\\":1797783174817,\\\"seq\\\":4}\"}"
+      "detail": "{\"rows\": 4, \"bubbles\": [\"今天也要记得喝水呀。\", \"我在呢\", \"在吗\", \"收到啦，我陪你聊会儿。\"], \"say\": \"{\\\"text\\\":\\\"收到啦，我陪你聊会儿。\\\",\\\"emotion\\\":\\\"happy\\\",\\\"at\\\":1797793863478,\\\"seq\\\":4}\"}"
     },
     {
       "name": "M10b_work_status_strip",
@@ -161,12 +161,12 @@
     {
       "name": "M11_pet_bubble_and_emotion",
       "ok": true,
-      "detail": "{\"ui\": {\"menuOpen\": false, \"cardOpen\": false, \"cardTitle\": \"提醒喝水\", \"cardText\": \"已关闭定时喝水提醒。该喝口水啦。定时提醒还没开，点下面可以开启每 60 分钟的喝水提醒。上次喝过：00:12\", \"bubbleOpen\": true, \"bubbleText\": \"收到啦，我陪你聊会儿。\", \"talking\": false}, \"mini\": {\"packId\": \"\", \"packVideo\": \"\", \"packCover\": \"\", \"live\": null, \"vidOn\": false, \"vidSrc\": \"\", \"vidPaused\": true, \"vidLoop\": true, \"imgOff\": false, \"imgSrc\": \"/icons/avatar-bot-happy.png\"}, \"petSrc\": \"/icons/avatar-bot-happy.png\"}"
+      "detail": "{\"ui\": {\"menuOpen\": false, \"cardOpen\": false, \"cardTitle\": \"提醒喝水\", \"cardText\": \"已关闭定时喝水提醒。该喝口水啦。定时提醒还没开，点下面可以开启每 60 分钟的喝水提醒。上次喝过：03:11\", \"bubbleOpen\": true, \"bubbleText\": \"收到啦，我陪你聊会儿。\", \"talking\": false}, \"mini\": {\"packId\": \"\", \"packVideo\": \"\", \"packCover\": \"\", \"live\": null, \"vidOn\": false, \"vidSrc\": \"\", \"vidPaused\": true, \"vidLoop\": true, \"imgOff\": false, \"imgSrc\": \"/icons/avatar-bot-happy.png\"}, \"petSrc\": \"/icons/avatar-bot-happy.png\"}"
     },
     {
       "name": "M12_pet_mirror_still_works",
       "ok": true,
-      "detail": "{\"live\": {\"url\": \"/icons/avatar-bot-happy.png\", \"loop\": true, \"state\": \"happy\", \"at\": 1797783176898}, \"imgSrc\": \"/icons/avatar-bot-happy.png\", \"talking_on\": true, \"talking_off\": false}"
+      "detail": "{\"live\": {\"url\": \"/icons/avatar-bot-happy.png\", \"loop\": true, \"state\": \"happy\", \"at\": 1797793865552}, \"imgSrc\": \"/icons/avatar-bot-happy.png\", \"talking_on\": true, \"talking_off\": false}"
     },
     {
       "name": "M13a_escape_hides_chat",
@@ -181,12 +181,97 @@
     {
       "name": "M14_quiet_after_chat_close",
       "ok": true,
-      "detail": "{\"ui\": {\"menuOpen\": false, \"cardOpen\": false, \"cardTitle\": \"提醒喝水\", \"cardText\": \"已关闭定时喝水提醒。该喝口水啦。定时提醒还没开，点下面可以开启每 60 分钟的喝水提醒。上次喝过：00:12\", \"bubbleOpen\": false, \"bubbleText\": \"收起来啦\", \"talking\": false}, \"visible\": [], \"talkDisplay\": \"none\", \"wrapTitle\": null, \"petVisible\": true, \"bodyBg\": \"rgba(0, 0, 0, 0)\", \"overflow\": 0}"
+      "detail": "{\"ui\": {\"menuOpen\": false, \"cardOpen\": false, \"cardTitle\": \"提醒喝水\", \"cardText\": \"已关闭定时喝水提醒。该喝口水啦。定时提醒还没开，点下面可以开启每 60 分钟的喝水提醒。上次喝过：03:11\", \"bubbleOpen\": false, \"bubbleText\": \"收起来啦\", \"talking\": false}, \"visible\": [], \"talkDisplay\": \"none\", \"wrapTitle\": null, \"petVisible\": true, \"bodyBg\": \"rgba(0, 0, 0, 0)\", \"overflow\": 0}"
+    },
+    {
+      "name": "M15a_life_card_open_content",
+      "ok": true,
+      "detail": "{\"title\": \"今天的小事\", \"body\": \"它自己今天挑的 2 件小事做完 0/2在窗口边来回走两圈进行中做了个开头（0%） · 0/16慢慢眨几次眼，发会儿呆进行中做了个开头（0%） · 0/16心情 平静精力 78%好奇 55%胜任 50%自主 52%下一个小仪式：下午伸个懒腰 15:00它今天的小偏好：今天有点偏爱靠窗的亮光想安静待会儿？可以陪它 25 分钟。\", \"goals\": [{\"id\": \"g1\", \"title\": \"在窗口边来回走两圈\", \"chip\": \"进行中\", \"meta\": \"做了个开头（0%） · 0/16\", \"bar\": \"progressbar\", \"now\": \"0\", \"label\": \"在窗口边来回走两圈 进度\", \"width\": \"0%\"}, {\"id\": \"g2\", \"title\": \"慢慢眨几次眼，发会儿呆\", \"chip\": \"进行中\", \"meta\": \"做了个开头（0%） · 0/16\", \"bar\": \"progressbar\", \"now\": \"0\", \"label\": \"慢慢眨几次眼，发会儿呆 进度\", \"width\": \"0%\"}], \"mood\": \"心情 平静精力 78%好奇 55%胜任 50%自主 52%\", \"ritual\": \"下一个小仪式：下午伸个懒腰 15:00\", \"pref\": \"它今天的小偏好：今天有点偏爱靠窗的亮光\", \"focus\": \"想安静待会儿？可以陪它 25 分钟。\", \"acts\": [\"陪它做一小步\", \"安静陪 25 分钟\", \"刷新\", \"关掉小仪式\"], \"state\": {\"mode\": \"life\", \"hasTimer\": true, \"sig\": \"{\\\"day\\\":\\\"2026-12-21\\\",\\\"goals\\\":[{\\\"id\\\":\\\"g1\\\",\\\"title\\\":\\\"在窗口边来回走两圈\\\",\\\"action\\\":\\\"peek\\\",\\\"status\\\":\\\"open\\\",\\\"status_text\\\":\\\"做了个开头（0%）\\\",\\\"progress_ticks\\\":0,\\\"target_ticks\\\":16,\\\"progress_pct\\\":0,\\\"done\\\":false},{\\\"id\\\":\\\"g2\\\",\\\"title\\\":\\\"慢慢眨几次眼，发会儿呆\\\",\\\"action\\\":\\\"breathe\\\",\\\"status\\\":\\\"open\\\",\\\"status_text\\\":\\\"做了个开头（0%）\\\",\\\"progress_ticks\\\":0,\\\"target_ticks\\\":16,\\\"progress_pct\\\":0,\\\"done\\\":false}],\\\"stats\\\":{\\\"day\\\":\\\"2026-12-21\\\",\\\"total\\\":2,\\\"done\\\":0,\\\"abandoned\\\":0,\\\"open\\\":2},\\\"mood\\\":{\\\"mood_label\\\":\\\"calm\\\",\\\"mood_text\\\":\\\"平静\\\",\\\"expression\\\":\\\"calm\\\",\\\"energy\\\":0.78,\\\"valence\\\":0.05,\\\"arousal\\\":0.35,\\\"curiosity\\\":0.55,\\\"competence\\\":0.5,\\\"autonomy\\\":0.52},\\\"ritual\\\":{\\\"enabled\\\":true,\\\"day\\\":\\\"2026-12-21\\\",\\\"minute\\\":540,\\\"slots\\\":[{\\\"id\\\":\\\"morning_peek\\\",\\\"label\\\":\\\"早上照个面\\\",\\\"time\\\":\\\"08:30\\\",\\\"action_id\\\":\\\"idle\\\",\\\"state\\\":\\\"missed\\\",\\\"fired_at\\\":0,\\\"fired_hm\\\":\\\"\\\"},{\\\"id\\\":\\\"afternoon_stretch\\\",\\\"label\\\":\\\"下午伸个懒腰\\\",\\\"time\\\":\\\"15:00\\\",\\\"action_id\\\":\\\"bored\\\",\\\"state\\\":\\\"upcoming\\\",\\\"fired_at\\\":0,\\\"fired_hm\\\":\\\"\\"
+    },
+    {
+      "name": "M15b_life_refresh_and_same_sig_skip",
+      "ok": true,
+      "detail": "{\"rc\": 2, \"mood\": \"心情 开心精力 78%好奇 55%胜任 50%自主 52%\", \"meta\": \"做了个开头（50%） · 8/16\", \"now\": \"50\", \"width\": \"50%\", \"rc_before\": 2, \"gets_delta\": 1}"
+    },
+    {
+      "name": "M15c_life_nudge_success_cooldown",
+      "ok": true,
+      "detail": "{\"body\": \"小桌记下了：你陪它做了一小步。它自己今天挑的 2 件小事做完 0/2在窗口边来回走两圈进行中做了个开头（56%） · 9/16慢慢眨几次眼，发会儿呆进行中做了个开头（6%） · 1/16心情 开心精力 78%好奇 55%胜任 50%自主 52%下一个小仪式：下午伸个懒腰 15:00它今天的小偏好：今天有点偏爱靠窗的亮光想安静待会儿？可以陪它 25 分钟。\", \"acts\": [{\"t\": \"过 3 分钟再陪它\", \"d\": true}, {\"t\": \"安静陪 25 分钟\", \"d\": false}, {\"t\": \"刷新\", \"d\": false}, {\"t\": \"关掉小仪式\", \"d\": false}], \"goals\": [{\"meta\": \"做了个开头（56%） · 9/16\", \"now\": \"56\"}, {\"meta\": \"做了个开头（6%） · 1/16\", \"now\": \"6\"}], \"state\": {\"mode\": \"life\", \"hasTimer\": true, \"sig\": \"{\\\"day\\\":\\\"2026-12-21\\\",\\\"goals\\\":[{\\\"id\\\":\\\"g1\\\",\\\"title\\\":\\\"在窗口边来回走两圈\\\",\\\"action\\\":\\\"peek\\\",\\\"status\\\":\\\"open\\\",\\\"status_text\\\":\\\"做了个开头（56%）\\\",\\\"progress_ticks\\\":9,\\\"target_ticks\\\":16,\\\"progress_pct\\\":56,\\\"done\\\":false},{\\\"id\\\":\\\"g2\\\",\\\"title\\\":\\\"慢慢眨几次眼，发会儿呆\\\",\\\"action\\\":\\\"breathe\\\",\\\"status\\\":\\\"open\\\",\\\"status_text\\\":\\\"做了个开头（6%）\\\",\\\"progress_ticks\\\":1,\\\"target_ticks\\\":16,\\\"progress_pct\\\":6,\\\"done\\\":false}],\\\"stats\\\":{\\\"day\\\":\\\"2026-12-21\\\",\\\"total\\\":2,\\\"done\\\":0,\\\"abandoned\\\":0,\\\"open\\\":2},\\\"mood\\\":{\\\"mood_label\\\":\\\"happy\\\",\\\"mood_text\\\":\\\"开心\\\",\\\"expression\\\":\\\"happy\\\",\\\"energy\\\":0.78,\\\"valence\\\":0.05,\\\"arousal\\\":0.35,\\\"curiosity\\\":0.55,\\\"competence\\\":0.5,\\\"autonomy\\\":0.52},\\\"ritual\\\":{\\\"enabled\\\":true,\\\"day\\\":\\\"2026-12-21\\\",\\\"minute\\\":540,\\\"slots\\\":[{\\\"id\\\":\\\"morning_peek\\\",\\\"label\\\":\\\"早上照个面\\\",\\\"time\\\":\\\"08:30\\\",\\\"action_id\\\":\\\"idle\\\",\\\"state\\\":\\\"missed\\\",\\\"fired_at\\\":0,\\\"fired_hm\\\":\\\"\\\"},{\\\"id\\\":\\\"afternoon_stretch\\\",\\\"label\\\":\\\"下午伸个懒腰\\\",\\\"time\\\":\\\"15:00\\\",\\\"action_id\\\":\\\"bored\\\",\\\"state\\\":\\\"upcoming\\\",\\\"fired_at\\\":0,\\\"fired_hm\\\":\\\"\\\"},{\\\"id\\\":\\\"night_winddown\\\",\\\"label\\\":\\\"夜里收个尾\\\",\\\"time\\\":\\\"22:30\\\",\\\"action_id\\\":\\\"write\\\",\\\"state\\\":\\\"upcoming\\\",\\\"fired_at\\\":0,\\\"fired_hm\\\":\\\"\\\"}],\\\"fired\\\":[],\\\"next\\\":{\\\"id\\\":\\\"afternoon_stretch\\\",\\\"label\\\":\\\"下午伸个懒腰\\\",\\\"time\\\":\\\"15:00\\\",\\\"action_id\\\":\\\"bored\\\",\\\"state\\\":\\\"u"
+    },
+    {
+      "name": "M15d_life_nudge_busy_and_tired",
+      "ok": true,
+      "detail": "{\"busy\": {\"busy\": true, \"disabled\": [true, true, true, true]}, \"after\": {\"busy\": false, \"disabled\": [false, false, false, false], \"meta\": \"做了个开头（62%） · 10/16\"}, \"tired\": {\"body\": \"它现在有点累，先让它歇会儿。它自己今天挑的 2 件小事做完 0/2在窗口边来回走两圈进行中做了个开头（62%） · 10/16慢慢眨几次眼，发会儿呆进行中做了个开头（12%） · 2/16心情 开心精力 78%好奇 55%胜任 50%自主 52%下一个小仪式：下午伸个懒腰 15:00它今天的小偏好：今天有点偏爱靠窗的亮光想安静待会儿？可以陪它 25 分钟。\", \"meta\": \"做了个开头（62%） · 10/16\", \"acts\": [{\"t\": \"陪它做一小步\", \"d\": false}, {\"t\": \"安静陪 25 分钟\", \"d\": false}, {\"t\": \"刷新\", \"d\": false}, {\"t\": \"关掉小仪式\", \"d\": false}], \"busy\": false}}"
+    },
+    {
+      "name": "M15e_life_nudge_failure_keeps_card",
+      "ok": true,
+      "detail": "{\"body\": \"刚才没连上它，等会儿再试试。它自己今天挑的 2 件小事做完 0/2在窗口边来回走两圈进行中做了个开头（62%） · 10/16慢慢眨几次眼，发会儿呆进行中做了个开头（12%） · 2/16心情 开心精力 78%好奇 55%胜任 50%自主 52%下一个小仪式：下午伸个懒腰 15:00它今天的小偏好：今天有点偏爱靠窗的亮光想安静待会儿？可以陪它 25 分钟。\", \"meta\": \"做了个开头（62%） · 10/16\", \"busy\": false, \"disabled\": [false, false, false, false], \"overflow\": 0, \"nudge_posts\": 1}"
+    },
+    {
+      "name": "M15f_life_timer_clears_on_close",
+      "ok": true,
+      "detail": "{\"mode\": \"\", \"hasTimer\": false, \"sig\": \"\", \"busy\": false, \"renderCount\": 7, \"day\": \"2026-12-21\", \"goals\": 2, \"stale\": false, \"focusOn\": false, \"badge\": false, \"badgeVisible\": false, \"moodExpr\": \"happy\", \"lifeClass\": false, \"before_timer\": true}"
+    },
+    {
+      "name": "M15g_life_error_retry_and_stale_keep",
+      "ok": true,
+      "detail": "{\"err\": {\"body\": \"暂时没读到它今天的小事。\", \"acts\": [\"重试\"]}, \"stale\": {\"body\": \"刚才没读到，先看上次的。它自己今天挑的 2 件小事做完 0/2在窗口边来回走两圈进行中做了个开头（62%） · 10/16慢慢眨几次眼，发会儿呆进行中做了个开头（12%） · 2/16心情 开心精力 78%好奇 55%胜任 50%自主 52%下一个小仪式：下午伸个懒腰 15:00它今天的小偏好：今天有点偏爱靠窗的亮光想安静待会儿？可以陪它 25 分钟。\", \"stale\": \"刚才没读到，先看上次的。\", \"staleCount\": 1, \"goals\": 2, \"overflow\": 0}, \"after\": {\"stale\": false, \"goals\": 2}}"
+    },
+    {
+      "name": "M15h_life_empty_state",
+      "ok": true,
+      "detail": "{\"body\": \"它自己今天挑的 0 件小事做完 0/0它今天还没给自己挑小事。回到房间点一下状态面板，让它自己转转。心情 开心精力 78%好奇 55%胜任 50%自主 52%下一个小仪式：下午伸个懒腰 15:00它今天的小偏好：今天有点偏爱靠窗的亮光想安静待会儿？可以陪它 25 分钟。\", \"acts\": [\"安静陪 25 分钟\", \"刷新\", \"关掉小仪式\"], \"goals\": 0, \"overflow\": 0, \"after_goals\": 2}"
+    },
+    {
+      "name": "M15i_life_done_abandoned_states",
+      "ok": true,
+      "detail": "{\"summary\": \"它自己今天挑的 2 件小事做完 1/2\", \"goals\": [{\"chip\": \"做完啦\", \"meta\": \"做完啦 · 16/16\", \"now\": \"100\", \"width\": \"100%\"}, {\"chip\": \"算了\", \"meta\": \"没做完，算了 · 3/16\", \"now\": \"19\", \"width\": \"19%\"}], \"acts\": [{\"t\": \"今天先到这里啦\", \"d\": true}, {\"t\": \"安静陪 25 分钟\", \"d\": false}, {\"t\": \"刷新\", \"d\": false}, {\"t\": \"关掉小仪式\", \"d\": false}], \"overflow\": 0}"
+    },
+    {
+      "name": "M15j_life_focus_start_end",
+      "ok": true,
+      "detail": "{\"on\": {\"body\": \"好，这 25 分钟它安静陪着你。它自己今天挑的 2 件小事做完 0/2在窗口边来回走两圈进行中做了个开头（0%） · 0/16慢慢眨几次眼，发会儿呆进行中做了个开头（0%） · 0/16心情 开心精力 78%好奇 55%胜任 50%自主 52%下一个小仪式：下午伸个懒腰 15:00它今天的小偏好：今天有点偏爱靠窗的亮光安静陪着：还剩 25 分钟（这期间它不主动打扰你）。\", \"acts\": [\"陪它做一小步\", \"先到这里\", \"刷新\", \"关掉小仪式\"], \"focus\": true, \"overflow\": 0}, \"off\": {\"body\": \"好，先到这里。它自己今天挑的 2 件小事做完 0/2在窗口边来回走两圈进行中做了个开头（0%） · 0/16慢慢眨几次眼，发会儿呆进行中做了个开头（0%） · 0/16心情 开心精力 78%好奇 55%胜任 50%自主 52%下一个小仪式：下午伸个懒腰 15:00它今天的小偏好：今天有点偏爱靠窗的亮光想安静待会儿？可以陪它 25 分钟。\", \"acts\": [\"陪它做一小步\", \"安静陪 25 分钟\", \"刷新\", \"关掉小仪式\"]}, \"focus\": {\"on\": false, \"minutes\": 25, \"left_sec\": 0, \"left_min\": 0, \"done_pending\": false, \"until\": 0}}"
+    },
+    {
+      "name": "M15k_life_focus_failure_recover",
+      "ok": true,
+      "detail": "{\"body\": \"刚才没开始成，等会儿再试试。它自己今天挑的 2 件小事做完 0/2在窗口边来回走两圈进行中做了个开头（0%） · 0/16慢慢眨几次眼，发会儿呆进行中做了个开头（0%） · 0/16心情 开心精力 78%好奇 55%胜任 50%自主 52%下一个小仪式：下午伸个懒腰 15:00它今天的小偏好：今天有点偏爱靠窗的亮光想安静待会儿？可以陪它 25 分钟。\", \"acts\": [{\"t\": \"陪它做一小步\", \"d\": false}, {\"t\": \"安静陪 25 分钟\", \"d\": false}, {\"t\": \"刷新\", \"d\": false}, {\"t\": \"关掉小仪式\", \"d\": false}], \"busy\": false}"
+    },
+    {
+      "name": "M15l_life_focus_done_ack",
+      "ok": true,
+      "detail": "{\"before\": {\"body\": \"它自己今天挑的 2 件小事做完 0/2在窗口边来回走两圈进行中做了个开头（0%） · 0/16慢慢眨几次眼，发会儿呆进行中做了个开头（0%） · 0/16心情 开心精力 78%好奇 55%胜任 50%自主 52%下一个小仪式：下午伸个懒腰 15:00它今天的小偏好：今天有点偏爱靠窗的亮光安静陪结束了，起来走一走。\", \"acts\": [\"陪它做一小步\", \"知道啦\", \"刷新\", \"关掉小仪式\"]}, \"after\": {\"body\": \"起来走一走，喝口水吧。它自己今天挑的 2 件小事做完 0/2在窗口边来回走两圈进行中做了个开头（0%） · 0/16慢慢眨几次眼，发会儿呆进行中做了个开头（0%） · 0/16心情 开心精力 78%好奇 55%胜任 50%自主 52%下一个小仪式：下午伸个懒腰 15:00它今天的小偏好：今天有点偏爱靠窗的亮光想安静待会儿？可以陪它 25 分钟。\", \"acts\": [\"陪它做一小步\", \"安静陪 25 分钟\", \"刷新\", \"关掉小仪式\"]}, \"focus\": {\"on\": false, \"minutes\": 25, \"left_sec\": 0, \"left_min\": 0, \"done_pending\": false, \"until\": 0}}"
+    },
+    {
+      "name": "M15m_life_ritual_toggle",
+      "ok": true,
+      "detail": "{\"off\": {\"body\": \"今天的小仪式先关掉，它安静待着。它自己今天挑的 2 件小事做完 0/2在窗口边来回走两圈进行中做了个开头（0%） · 0/16慢慢眨几次眼，发会儿呆进行中做了个开头（0%） · 0/16心情 开心精力 78%好奇 55%胜任 50%自主 52%今日小仪式已关（回房间设置里可以再打开）。它今天的小偏好：今天有点偏爱靠窗的亮光想安静待会儿？可以陪它 25 分钟。\", \"acts\": [\"陪它做一小步\", \"安静陪 25 分钟\", \"刷新\", \"打开小仪式\"]}, \"on\": {\"body\": \"小仪式打开了。它自己今天挑的 2 件小事做完 0/2在窗口边来回走两圈进行中做了个开头（0%） · 0/16慢慢眨几次眼，发会儿呆进行中做了个开头（0%） · 0/16心情 开心精力 78%好奇 55%胜任 50%自主 52%下一个小仪式：下午伸个懒腰 15:00它今天的小偏好：今天有点偏爱靠窗的亮光想安静待会儿？可以陪它 25 分钟。\", \"acts\": [\"陪它做一小步\", \"安静陪 25 分钟\", \"刷新\", \"关掉小仪式\"]}, \"enabled\": true}"
+    },
+    {
+      "name": "M15n_life_compact_no_scroll_and_aria",
+      "ok": true,
+      "detail": "{\"scrollW\": 282, \"clientW\": 282, \"scrollH\": 221, \"clientH\": 221, \"cardH\": 223.4375, \"bars\": [{\"role\": \"progressbar\", \"min\": \"0\", \"max\": \"100\", \"now\": \"0\", \"label\": \"在窗口边来回走两圈 进度\"}, {\"role\": \"progressbar\", \"min\": \"0\", \"max\": \"100\", \"now\": \"0\", \"label\": \"慢慢眨几次眼，发会儿呆 进度\"}], \"overflow\": 0}"
+    },
+    {
+      "name": "M15o_life_esc_closes_to_pet",
+      "ok": true,
+      "detail": "{\"ui\": {\"menuOpen\": false, \"cardOpen\": false, \"cardTitle\": \"今天的小事\", \"cardText\": \"它自己今天挑的 2 件小事做完 0/2在窗口边来回走两圈进行中做了个开头（0%） · 0/16慢慢眨几次眼，发会儿呆进行中做了个开头（0%） · 0/16心情 开心精力 78%好奇 55%胜任 50%自主 52%下一个小仪式：下午伸个懒腰 15:00它今天的小偏好：今天有点偏爱靠窗的亮光想安静待会儿？可以陪它 25 分钟。\", \"bubbleOpen\": false, \"bubbleText\": \"收起来啦\", \"talking\": false}, \"visible\": [], \"life\": {\"mode\": \"\", \"hasTimer\": false, \"sig\": \"\", \"busy\": false, \"renderCount\": 21, \"day\": \"2026-12-21\", \"goals\": 2, \"stale\": false, \"focusOn\": false, \"badge\": false, \"badgeVisible\": false, \"moodExpr\": \"happy\", \"lifeClass\": false}, \"overflow\": 0}"
+    },
+    {
+      "name": "M16_ambient_mood_sync_silent",
+      "ok": true,
+      "detail": "{\"happy\": {\"mood\": {\"expr\": \"happy\", \"cur\": \"happy\"}, \"state\": {\"packId\": \"\", \"packVideo\": \"\", \"packCover\": \"\", \"live\": null, \"vidOn\": false, \"vidSrc\": \"\", \"vidPaused\": true, \"vidLoop\": true, \"imgOff\": false, \"imgSrc\": \"/icons/avatar-bot-happy.png\"}, \"ui\": {\"menuOpen\": false, \"cardOpen\": false, \"cardTitle\": \"今天的小事\", \"cardText\": \"它自己今天挑的 2 件小事做完 0/2在窗口边来回走两圈进行中做了个开头（0%） · 0/16慢慢眨几次眼，发会儿呆进行中做了个开头（0%） · 0/16心情 开心精力 78%好奇 55%胜任 50%自主 52%下一个小仪式：下午伸个懒腰 15:00它今天的小偏好：今天有点偏爱靠窗的亮光想安静待会儿？可以陪它 25 分钟。\", \"bubbleOpen\": false, \"bubbleText\": \"收起来啦\", \"talking\": false}, \"overflow\": 0}, \"menu\": {\"mood\": {\"expr\": \"low\", \"cur\": \"happy\"}, \"cur\": \"happy\"}, \"low\": {\"mood\": {\"expr\": \"low\", \"cur\": \"low\"}, \"ui\": {\"menuOpen\": false, \"cardOpen\": false, \"cardTitle\": \"今天的小事\", \"cardText\": \"它自己今天挑的 2 件小事做完 0/2在窗口边来回走两圈进行中做了个开头（0%） · 0/16慢慢眨几次眼，发会儿呆进行中做了个开头（0%） · 0/16心情 开心精力 78%好奇 55%胜任 50%自主 52%下一个小仪式：下午伸个懒腰 15:00它今天的小偏好：今天有点偏爱靠窗的亮光想安静待会儿？可以陪它 25 分钟。\", \"bubbleOpen\": false, \"bubbleText\": \"收起来啦\", \"talking\": false}, \"state\": {\"packId\": \"\", \"packVideo\": \"\", \"packCover\": \"\", \"live\": null, \"vidOn\": false, \"vidSrc\": \"\", \"vidPaused\": true, \"vidLoop\": true, \"imgOff\": false, \"imgSrc\": \"/icons/avatar-bot-low.png\"}}}"
+    },
+    {
+      "name": "M17_life_menu_badge",
+      "ok": true,
+      "detail": "{\"on\": {\"life\": {\"mode\": \"\", \"hasTimer\": false, \"sig\": \"\", \"busy\": false, \"renderCount\": 21, \"day\": \"2026-12-21\", \"goals\": 2, \"stale\": false, \"focusOn\": false, \"badge\": true, \"badgeVisible\": true, \"moodExpr\": \"calm\", \"lifeClass\": false}, \"dotHidden\": false, \"title\": \"它今天做完了一件小事\", \"aria\": \"它今天做完了一件小事\", \"ui\": {\"menuOpen\": false, \"cardOpen\": false, \"cardTitle\": \"今天的小事\", \"cardText\": \"它自己今天挑的 2 件小事做完 0/2在窗口边来回走两圈进行中做了个开头（0%） · 0/16慢慢眨几次眼，发会儿呆进行中做了个开头（0%） · 0/16心情 开心精力 78%好奇 55%胜任 50%自主 52%下一个小仪式：下午伸个懒腰 15:00它今天的小偏好：今天有点偏爱靠窗的亮光想安静待会儿？可以陪它 25 分钟。\", \"bubbleOpen\": false, \"bubbleText\": \"收起来啦\", \"talking\": false}}, \"focus\": {\"life\": {\"mode\": \"\", \"hasTimer\": false, \"sig\": \"\", \"busy\": false, \"renderCount\": 21, \"day\": \"2026-12-21\", \"goals\": 2, \"stale\": false, \"focusOn\": false, \"badge\": true, \"badgeVisible\": true, \"moodExpr\": \"calm\", \"lifeClass\": false}, \"title\": \"它正安静陪你 25 分钟\"}, \"off\": {\"life\": {\"mode\": \"\", \"hasTimer\": false, \"sig\": \"\", \"busy\": false, \"renderCount\": 21, \"day\": \"2026-12-21\", \"goals\": 2, \"stale\": false, \"focusOn\": false, \"badge\": false, \"badgeVisible\": false, \"moodExpr\": \"calm\", \"lifeClass\": false}, \"dotHidden\": true, \"title\": \"今天的小事\", \"ui\": {\"menuOpen\": false, \"cardOpen\": false, \"cardTitle\": \"今天的小事\", \"cardText\": \"它自己今天挑的 2 件小事做完 0/2在窗口边来回走两圈进行中做了个开头（0%） · 0/16慢慢眨几次眼，发会儿呆进行中做了个开头（0%） · 0/16心情 开心精力 78%好奇 55%胜任 50%自主 52%下一个小仪式：下午伸个懒腰 15:00它今天的小偏好：今天有点偏爱靠窗的亮光想安静待会儿？可以陪它 25 分钟。\", \"bubbleOpen\": false, \"bubbleText\": \"收起来啦\", \"talking\": false}}}"
     },
     {
       "name": "S1_static_contracts",
       "ok": true,
-      "detail": "{\"title\": true, \"ver\": true, \"ipc\": true, \"preload\": true, \"quiet_main\": true, \"music_card\": true, \"music_auto\": true, \"water_time\": true, \"water_auto\": true, \"water_busy\": true, \"weather_stale\": true, \"weather_auto\": true, \"work_strip\": true, \"input_history\": true, \"retry_send\": true, \"work_elapsed\": true, \"work_counts\": true, \"unread_dot\": true, \"unread_count\": true, \"music_busy\": true, \"ime_guard\": true, \"esc_hide\": true, \"history_retry\": true, \"focus_refresh\": true, \"long_text_wrap\": true, \"main_chat\": true}"
+      "detail": "{\"title\": true, \"ver\": true, \"ipc\": true, \"preload\": true, \"quiet_main\": true, \"music_card\": true, \"music_auto\": true, \"water_time\": true, \"water_auto\": true, \"water_busy\": true, \"weather_stale\": true, \"weather_auto\": true, \"work_strip\": true, \"input_history\": true, \"retry_send\": true, \"work_elapsed\": true, \"work_counts\": true, \"unread_dot\": true, \"unread_count\": true, \"music_busy\": true, \"ime_guard\": true, \"esc_hide\": true, \"history_retry\": true, \"focus_refresh\": true, \"long_text_wrap\": true, \"life_backend\": true, \"life_card\": true, \"life_ambient\": true, \"main_chat\": true}"
     },
     {
       "name": "F1_no_js_errors",
@@ -195,9 +280,9 @@
     }
   ],
   "info": {
-    "base": "http://127.0.0.1:64518",
-    "tmp": "D:\\Personal\\Temp\\dp-k334-pw-hx5r7d2h",
-    "tag": "k334",
+    "base": "http://127.0.0.1:56630",
+    "tmp": "D:\\Personal\\Temp\\dp-k334-pw-pcp3nhsb",
+    "tag": "k357",
     "m1": {
       "bg": "rgba(0, 0, 0, 0)",
       "htmlBg": "rgba(0, 0, 0, 0)",
@@ -238,10 +323,13 @@
         "🎵听歌控制",
         "💧提醒喝水",
         "🌤今日天气",
+        "🌱今天的小事",
         "🏠回到房间",
         "🙈收进托盘"
       ],
       "hidden": false,
+      "menuBottom": 182.75,
+      "petTop": 192,
       "overflow": 0,
       "calls": [
         [
@@ -335,7 +423,7 @@
     },
     "m7": {
       "title": "今日天气",
-      "body": "12°合肥 · 晴湿度 45% · 风 6km/h更新于 00:12 · 每 5 分钟自动刷新",
+      "body": "12°合肥 · 晴湿度 45% · 风 6km/h更新于 03:10 · 每 5 分钟自动刷新",
       "temp": "12°",
       "desc": "合肥 · 晴",
       "acts": [
@@ -364,12 +452,12 @@
       "overflow": 0
     },
     "m7f": {
-      "updated": "更新于 00:12 · 每 5 分钟自动刷新",
+      "updated": "更新于 03:10 · 每 5 分钟自动刷新",
       "ui": {
         "temp": "15°",
         "desc": "合肥 · 多云",
         "meta": "体感 17° · 湿度 60% · 风 8km/h",
-        "updated": "更新于 00:12 · 每 5 分钟自动刷新",
+        "updated": "更新于 03:10 · 每 5 分钟自动刷新",
         "timer": true,
         "overflow": 0
       },
@@ -486,7 +574,7 @@
     },
     "m8_enabled": {
       "ui": {
-        "body": "已开启喝水提醒。定时喝水提醒已开：每 60 分钟一次，约 60 分钟后提醒你。下次提醒：01:12",
+        "body": "已开启喝水提醒。定时喝水提醒已开：每 60 分钟一次，约 60 分钟后提醒你。下次提醒：04:11",
         "acts": [
           "我现在喝过啦",
           "10 分钟后再提醒",
@@ -501,13 +589,13 @@
         "pending": false,
         "due": false,
         "suppressed": "",
-        "next_at": 1797786773968,
+        "next_at": 1797797462676,
         "snooze_until": 0,
         "last_done_at": 0
       }
     },
     "m8_ack": {
-      "ui": "喝过啦，已从现在重新计时。定时喝水提醒已开：每 60 分钟一次，约 60 分钟后提醒你。下次提醒：01:12上次喝过：00:12",
+      "ui": "喝过啦，已从现在重新计时。定时喝水提醒已开：每 60 分钟一次，约 60 分钟后提醒你。下次提醒：04:11上次喝过：03:11",
       "item": {
         "kind": "water",
         "enabled": true,
@@ -515,13 +603,13 @@
         "pending": false,
         "due": false,
         "suppressed": "",
-        "next_at": 1797786774152,
+        "next_at": 1797797462841,
         "snooze_until": 0,
-        "last_done_at": 1797783174152
+        "last_done_at": 1797793862841
       }
     },
     "m8_snooze": {
-      "ui": "好，10 分钟后再提醒你。定时喝水提醒已开：每 60 分钟一次（现在是安静时段或已延后，到点先压着）。下次提醒：00:22上次喝过：00:12",
+      "ui": "好，10 分钟后再提醒你。定时喝水提醒已开：每 60 分钟一次（现在是安静时段或已延后，到点先压着）。下次提醒：03:21上次喝过：03:11",
       "item": {
         "kind": "water",
         "enabled": true,
@@ -529,24 +617,24 @@
         "pending": true,
         "due": false,
         "suppressed": "snoozed",
-        "next_at": 1797786774152,
-        "snooze_until": 1797783774222,
-        "last_done_at": 1797783174152
+        "next_at": 1797797462841,
+        "snooze_until": 1797794462912,
+        "last_done_at": 1797793862841
       }
     },
     "m8f": {
-      "before": "好，10 分钟后再提醒你。定时喝水提醒已开：每 60 分钟一次（现在是安静时段或已延后，到点先压着）。下次提醒：00:22上次喝过：00:12",
+      "before": "好，10 分钟后再提醒你。定时喝水提醒已开：每 60 分钟一次（现在是安静时段或已延后，到点先压着）。下次提醒：03:21上次喝过：03:11",
       "after": {
-        "body": "定时喝水提醒已开：每 60 分钟一次，约 60 分钟后提醒你。下次提醒：01:12上次喝过：00:12",
+        "body": "定时喝水提醒已开：每 60 分钟一次，约 60 分钟后提醒你。下次提醒：04:11上次喝过：03:11",
         "state": {
           "hasTimer": true,
-          "sig": "{\"ok\":true,\"enabled\":{\"water\":true,\"stand\":false},\"intervals\":{\"water\":60,\"stand\":60},\"quiet\":\"\",\"reminders\":[],\"items\":[{\"kind\":\"water\",\"enabled\":true,\"minutes\":60,\"pending\":false,\"due\":false,\"suppressed\":\"\",\"next_at\":1797786774264,\"snooze_until\":0,\"last_done_at\":1797783174264},{\"kind\":\"stand\",\"enabled\":false,\"minutes\":60,\"pending\":false,\"due\":false,\"suppressed\":\"\",\"next_at\":0,\"snooze_until\":0,\"last_done_at\":0}]}",
+          "sig": "{\"ok\":true,\"enabled\":{\"water\":true,\"stand\":false},\"intervals\":{\"water\":60,\"stand\":60},\"quiet\":\"\",\"reminders\":[],\"items\":[{\"kind\":\"water\",\"enabled\":true,\"minutes\":60,\"pending\":false,\"due\":false,\"suppressed\":\"\",\"next_at\":1797797462952,\"snooze_until\":0,\"last_done_at\":1797793862952},{\"kind\":\"stand\",\"enabled\":false,\"minutes\":60,\"pending\":false,\"due\":false,\"suppressed\":\"\",\"next_at\":0,\"snooze_until\":0,\"last_done_at\":0}]}",
           "busy": false
         },
         "overflow": 0
       },
-      "last_before": 1797783174152,
-      "last_after": 1797783174264
+      "last_before": 1797793862841,
+      "last_after": 1797793862952
     },
     "m8h": {
       "busy": {
@@ -568,7 +656,7 @@
       }
     },
     "m8_disable": {
-      "ui": "已关闭定时喝水提醒。该喝口水啦。定时提醒还没开，点下面可以开启每 60 分钟的喝水提醒。上次喝过：00:12",
+      "ui": "已关闭定时喝水提醒。该喝口水啦。定时提醒还没开，点下面可以开启每 60 分钟的喝水提醒。上次喝过：03:11",
       "setting": "0"
     },
     "m8_timer_after_close": false,
@@ -627,7 +715,7 @@
         "在吗",
         "收到啦，我陪你聊会儿。"
       ],
-      "say": "{\"text\":\"收到啦，我陪你聊会儿。\",\"emotion\":\"happy\",\"at\":1797783174817,\"seq\":4}"
+      "say": "{\"text\":\"收到啦，我陪你聊会儿。\",\"emotion\":\"happy\",\"at\":1797793863478,\"seq\":4}"
     },
     "m10b": {
       "waiting": {
@@ -804,7 +892,7 @@
         "menuOpen": false,
         "cardOpen": false,
         "cardTitle": "提醒喝水",
-        "cardText": "已关闭定时喝水提醒。该喝口水啦。定时提醒还没开，点下面可以开启每 60 分钟的喝水提醒。上次喝过：00:12",
+        "cardText": "已关闭定时喝水提醒。该喝口水啦。定时提醒还没开，点下面可以开启每 60 分钟的喝水提醒。上次喝过：03:11",
         "bubbleOpen": true,
         "bubbleText": "收到啦，我陪你聊会儿。",
         "talking": false
@@ -828,7 +916,7 @@
         "url": "/icons/avatar-bot-happy.png",
         "loop": true,
         "state": "happy",
-        "at": 1797783176898
+        "at": 1797793865552
       },
       "imgSrc": "/icons/avatar-bot-happy.png",
       "talking_on": true,
@@ -859,7 +947,7 @@
         "menuOpen": false,
         "cardOpen": false,
         "cardTitle": "提醒喝水",
-        "cardText": "已关闭定时喝水提醒。该喝口水啦。定时提醒还没开，点下面可以开启每 60 分钟的喝水提醒。上次喝过：00:12",
+        "cardText": "已关闭定时喝水提醒。该喝口水啦。定时提醒还没开，点下面可以开启每 60 分钟的喝水提醒。上次喝过：03:11",
         "bubbleOpen": false,
         "bubbleText": "收起来啦",
         "talking": false
@@ -870,6 +958,553 @@
       "petVisible": true,
       "bodyBg": "rgba(0, 0, 0, 0)",
       "overflow": 0
+    },
+    "m15a": {
+      "title": "今天的小事",
+      "body": "它自己今天挑的 2 件小事做完 0/2在窗口边来回走两圈进行中做了个开头（0%） · 0/16慢慢眨几次眼，发会儿呆进行中做了个开头（0%） · 0/16心情 平静精力 78%好奇 55%胜任 50%自主 52%下一个小仪式：下午伸个懒腰 15:00它今天的小偏好：今天有点偏爱靠窗的亮光想安静待会儿？可以陪它 25 分钟。",
+      "goals": [
+        {
+          "id": "g1",
+          "title": "在窗口边来回走两圈",
+          "chip": "进行中",
+          "meta": "做了个开头（0%） · 0/16",
+          "bar": "progressbar",
+          "now": "0",
+          "label": "在窗口边来回走两圈 进度",
+          "width": "0%"
+        },
+        {
+          "id": "g2",
+          "title": "慢慢眨几次眼，发会儿呆",
+          "chip": "进行中",
+          "meta": "做了个开头（0%） · 0/16",
+          "bar": "progressbar",
+          "now": "0",
+          "label": "慢慢眨几次眼，发会儿呆 进度",
+          "width": "0%"
+        }
+      ],
+      "mood": "心情 平静精力 78%好奇 55%胜任 50%自主 52%",
+      "ritual": "下一个小仪式：下午伸个懒腰 15:00",
+      "pref": "它今天的小偏好：今天有点偏爱靠窗的亮光",
+      "focus": "想安静待会儿？可以陪它 25 分钟。",
+      "acts": [
+        "陪它做一小步",
+        "安静陪 25 分钟",
+        "刷新",
+        "关掉小仪式"
+      ],
+      "state": {
+        "mode": "life",
+        "hasTimer": true,
+        "sig": "{\"day\":\"2026-12-21\",\"goals\":[{\"id\":\"g1\",\"title\":\"在窗口边来回走两圈\",\"action\":\"peek\",\"status\":\"open\",\"status_text\":\"做了个开头（0%）\",\"progress_ticks\":0,\"target_ticks\":16,\"progress_pct\":0,\"done\":false},{\"id\":\"g2\",\"title\":\"慢慢眨几次眼，发会儿呆\",\"action\":\"breathe\",\"status\":\"open\",\"status_text\":\"做了个开头（0%）\",\"progress_ticks\":0,\"target_ticks\":16,\"progress_pct\":0,\"done\":false}],\"stats\":{\"day\":\"2026-12-21\",\"total\":2,\"done\":0,\"abandoned\":0,\"open\":2},\"mood\":{\"mood_label\":\"calm\",\"mood_text\":\"平静\",\"expression\":\"calm\",\"energy\":0.78,\"valence\":0.05,\"arousal\":0.35,\"curiosity\":0.55,\"competence\":0.5,\"autonomy\":0.52},\"ritual\":{\"enabled\":true,\"day\":\"2026-12-21\",\"minute\":540,\"slots\":[{\"id\":\"morning_peek\",\"label\":\"早上照个面\",\"time\":\"08:30\",\"action_id\":\"idle\",\"state\":\"missed\",\"fired_at\":0,\"fired_hm\":\"\"},{\"id\":\"afternoon_stretch\",\"label\":\"下午伸个懒腰\",\"time\":\"15:00\",\"action_id\":\"bored\",\"state\":\"upcoming\",\"fired_at\":0,\"fired_hm\":\"\"},{\"id\":\"night_winddown\",\"label\":\"夜里收个尾\",\"time\":\"22:30\",\"action_id\":\"write\",\"state\":\"upcoming\",\"fired_at\":0,\"fired_hm\":\"\"}],\"fired\":[],\"next\":{\"id\":\"afternoon_stretch\",\"label\":\"下午伸个懒腰\",\"time\":\"15:00\",\"action_id\":\"bored\",\"state\":\"upcoming\",\"fired_at\":0,\"fired_hm\":\"\",\"tomorrow\":false}},\"focus\":{\"on\":false,\"minutes\":0,\"left_sec\":0,\"left_min\":0,\"done_pending\":false,\"until\":0},\"preference\":\"今天有点偏爱靠窗的亮光\",\"cd\":0}",
+        "busy": false,
+        "renderCount": 1,
+        "day": "2026-12-21",
+        "goals": 2,
+        "stale": false,
+        "focusOn": false,
+        "badge": false,
+        "badgeVisible": false,
+        "moodExpr": "calm",
+        "lifeClass": true
+      },
+      "overflow": 0
+    },
+    "m15b": {
+      "rc": 2,
+      "mood": "心情 开心精力 78%好奇 55%胜任 50%自主 52%",
+      "meta": "做了个开头（50%） · 8/16",
+      "now": "50",
+      "width": "50%",
+      "rc_before": 2,
+      "gets_delta": 1
+    },
+    "m15c": {
+      "body": "小桌记下了：你陪它做了一小步。它自己今天挑的 2 件小事做完 0/2在窗口边来回走两圈进行中做了个开头（56%） · 9/16慢慢眨几次眼，发会儿呆进行中做了个开头（6%） · 1/16心情 开心精力 78%好奇 55%胜任 50%自主 52%下一个小仪式：下午伸个懒腰 15:00它今天的小偏好：今天有点偏爱靠窗的亮光想安静待会儿？可以陪它 25 分钟。",
+      "acts": [
+        {
+          "t": "过 3 分钟再陪它",
+          "d": true
+        },
+        {
+          "t": "安静陪 25 分钟",
+          "d": false
+        },
+        {
+          "t": "刷新",
+          "d": false
+        },
+        {
+          "t": "关掉小仪式",
+          "d": false
+        }
+      ],
+      "goals": [
+        {
+          "meta": "做了个开头（56%） · 9/16",
+          "now": "56"
+        },
+        {
+          "meta": "做了个开头（6%） · 1/16",
+          "now": "6"
+        }
+      ],
+      "state": {
+        "mode": "life",
+        "hasTimer": true,
+        "sig": "{\"day\":\"2026-12-21\",\"goals\":[{\"id\":\"g1\",\"title\":\"在窗口边来回走两圈\",\"action\":\"peek\",\"status\":\"open\",\"status_text\":\"做了个开头（56%）\",\"progress_ticks\":9,\"target_ticks\":16,\"progress_pct\":56,\"done\":false},{\"id\":\"g2\",\"title\":\"慢慢眨几次眼，发会儿呆\",\"action\":\"breathe\",\"status\":\"open\",\"status_text\":\"做了个开头（6%）\",\"progress_ticks\":1,\"target_ticks\":16,\"progress_pct\":6,\"done\":false}],\"stats\":{\"day\":\"2026-12-21\",\"total\":2,\"done\":0,\"abandoned\":0,\"open\":2},\"mood\":{\"mood_label\":\"happy\",\"mood_text\":\"开心\",\"expression\":\"happy\",\"energy\":0.78,\"valence\":0.05,\"arousal\":0.35,\"curiosity\":0.55,\"competence\":0.5,\"autonomy\":0.52},\"ritual\":{\"enabled\":true,\"day\":\"2026-12-21\",\"minute\":540,\"slots\":[{\"id\":\"morning_peek\",\"label\":\"早上照个面\",\"time\":\"08:30\",\"action_id\":\"idle\",\"state\":\"missed\",\"fired_at\":0,\"fired_hm\":\"\"},{\"id\":\"afternoon_stretch\",\"label\":\"下午伸个懒腰\",\"time\":\"15:00\",\"action_id\":\"bored\",\"state\":\"upcoming\",\"fired_at\":0,\"fired_hm\":\"\"},{\"id\":\"night_winddown\",\"label\":\"夜里收个尾\",\"time\":\"22:30\",\"action_id\":\"write\",\"state\":\"upcoming\",\"fired_at\":0,\"fired_hm\":\"\"}],\"fired\":[],\"next\":{\"id\":\"afternoon_stretch\",\"label\":\"下午伸个懒腰\",\"time\":\"15:00\",\"action_id\":\"bored\",\"state\":\"upcoming\",\"fired_at\":0,\"fired_hm\":\"\",\"tomorrow\":false}},\"focus\":{\"on\":false,\"minutes\":0,\"left_sec\":0,\"left_min\":0,\"done_pending\":false,\"until\":0},\"preference\":\"今天有点偏爱靠窗的亮光\",\"cd\":1797794051210}",
+        "busy": false,
+        "renderCount": 3,
+        "day": "2026-12-21",
+        "goals": 2,
+        "stale": false,
+        "focusOn": false,
+        "badge": false,
+        "badgeVisible": false,
+        "moodExpr": "happy",
+        "lifeClass": true
+      },
+      "overflow": 0,
+      "nudge_posts": 1,
+      "compact": {
+        "scrollH": 234,
+        "clientH": 234,
+        "h": 236.4375
+      }
+    },
+    "m15d": {
+      "busy": {
+        "busy": true,
+        "disabled": [
+          true,
+          true,
+          true,
+          true
+        ]
+      },
+      "after": {
+        "busy": false,
+        "disabled": [
+          false,
+          false,
+          false,
+          false
+        ],
+        "meta": "做了个开头（62%） · 10/16"
+      },
+      "tired": {
+        "body": "它现在有点累，先让它歇会儿。它自己今天挑的 2 件小事做完 0/2在窗口边来回走两圈进行中做了个开头（62%） · 10/16慢慢眨几次眼，发会儿呆进行中做了个开头（12%） · 2/16心情 开心精力 78%好奇 55%胜任 50%自主 52%下一个小仪式：下午伸个懒腰 15:00它今天的小偏好：今天有点偏爱靠窗的亮光想安静待会儿？可以陪它 25 分钟。",
+        "meta": "做了个开头（62%） · 10/16",
+        "acts": [
+          {
+            "t": "陪它做一小步",
+            "d": false
+          },
+          {
+            "t": "安静陪 25 分钟",
+            "d": false
+          },
+          {
+            "t": "刷新",
+            "d": false
+          },
+          {
+            "t": "关掉小仪式",
+            "d": false
+          }
+        ],
+        "busy": false
+      }
+    },
+    "m15e": {
+      "body": "刚才没连上它，等会儿再试试。它自己今天挑的 2 件小事做完 0/2在窗口边来回走两圈进行中做了个开头（62%） · 10/16慢慢眨几次眼，发会儿呆进行中做了个开头（12%） · 2/16心情 开心精力 78%好奇 55%胜任 50%自主 52%下一个小仪式：下午伸个懒腰 15:00它今天的小偏好：今天有点偏爱靠窗的亮光想安静待会儿？可以陪它 25 分钟。",
+      "meta": "做了个开头（62%） · 10/16",
+      "busy": false,
+      "disabled": [
+        false,
+        false,
+        false,
+        false
+      ],
+      "overflow": 0,
+      "nudge_posts": 1
+    },
+    "m15f": {
+      "mode": "",
+      "hasTimer": false,
+      "sig": "",
+      "busy": false,
+      "renderCount": 7,
+      "day": "2026-12-21",
+      "goals": 2,
+      "stale": false,
+      "focusOn": false,
+      "badge": false,
+      "badgeVisible": false,
+      "moodExpr": "happy",
+      "lifeClass": false,
+      "before_timer": true
+    },
+    "m15g": {
+      "err": {
+        "body": "暂时没读到它今天的小事。",
+        "acts": [
+          "重试"
+        ]
+      },
+      "stale": {
+        "body": "刚才没读到，先看上次的。它自己今天挑的 2 件小事做完 0/2在窗口边来回走两圈进行中做了个开头（62%） · 10/16慢慢眨几次眼，发会儿呆进行中做了个开头（12%） · 2/16心情 开心精力 78%好奇 55%胜任 50%自主 52%下一个小仪式：下午伸个懒腰 15:00它今天的小偏好：今天有点偏爱靠窗的亮光想安静待会儿？可以陪它 25 分钟。",
+        "stale": "刚才没读到，先看上次的。",
+        "staleCount": 1,
+        "goals": 2,
+        "overflow": 0
+      },
+      "after": {
+        "stale": false,
+        "goals": 2
+      }
+    },
+    "m15h": {
+      "body": "它自己今天挑的 0 件小事做完 0/0它今天还没给自己挑小事。回到房间点一下状态面板，让它自己转转。心情 开心精力 78%好奇 55%胜任 50%自主 52%下一个小仪式：下午伸个懒腰 15:00它今天的小偏好：今天有点偏爱靠窗的亮光想安静待会儿？可以陪它 25 分钟。",
+      "acts": [
+        "安静陪 25 分钟",
+        "刷新",
+        "关掉小仪式"
+      ],
+      "goals": 0,
+      "overflow": 0,
+      "after_goals": 2
+    },
+    "m15i": {
+      "summary": "它自己今天挑的 2 件小事做完 1/2",
+      "goals": [
+        {
+          "chip": "做完啦",
+          "meta": "做完啦 · 16/16",
+          "now": "100",
+          "width": "100%"
+        },
+        {
+          "chip": "算了",
+          "meta": "没做完，算了 · 3/16",
+          "now": "19",
+          "width": "19%"
+        }
+      ],
+      "acts": [
+        {
+          "t": "今天先到这里啦",
+          "d": true
+        },
+        {
+          "t": "安静陪 25 分钟",
+          "d": false
+        },
+        {
+          "t": "刷新",
+          "d": false
+        },
+        {
+          "t": "关掉小仪式",
+          "d": false
+        }
+      ],
+      "overflow": 0
+    },
+    "m15j": {
+      "on": {
+        "body": "好，这 25 分钟它安静陪着你。它自己今天挑的 2 件小事做完 0/2在窗口边来回走两圈进行中做了个开头（0%） · 0/16慢慢眨几次眼，发会儿呆进行中做了个开头（0%） · 0/16心情 开心精力 78%好奇 55%胜任 50%自主 52%下一个小仪式：下午伸个懒腰 15:00它今天的小偏好：今天有点偏爱靠窗的亮光安静陪着：还剩 25 分钟（这期间它不主动打扰你）。",
+        "acts": [
+          "陪它做一小步",
+          "先到这里",
+          "刷新",
+          "关掉小仪式"
+        ],
+        "focus": true,
+        "overflow": 0
+      },
+      "off": {
+        "body": "好，先到这里。它自己今天挑的 2 件小事做完 0/2在窗口边来回走两圈进行中做了个开头（0%） · 0/16慢慢眨几次眼，发会儿呆进行中做了个开头（0%） · 0/16心情 开心精力 78%好奇 55%胜任 50%自主 52%下一个小仪式：下午伸个懒腰 15:00它今天的小偏好：今天有点偏爱靠窗的亮光想安静待会儿？可以陪它 25 分钟。",
+        "acts": [
+          "陪它做一小步",
+          "安静陪 25 分钟",
+          "刷新",
+          "关掉小仪式"
+        ]
+      },
+      "focus": {
+        "on": false,
+        "minutes": 25,
+        "left_sec": 0,
+        "left_min": 0,
+        "done_pending": false,
+        "until": 0
+      }
+    },
+    "m15k": {
+      "body": "刚才没开始成，等会儿再试试。它自己今天挑的 2 件小事做完 0/2在窗口边来回走两圈进行中做了个开头（0%） · 0/16慢慢眨几次眼，发会儿呆进行中做了个开头（0%） · 0/16心情 开心精力 78%好奇 55%胜任 50%自主 52%下一个小仪式：下午伸个懒腰 15:00它今天的小偏好：今天有点偏爱靠窗的亮光想安静待会儿？可以陪它 25 分钟。",
+      "acts": [
+        {
+          "t": "陪它做一小步",
+          "d": false
+        },
+        {
+          "t": "安静陪 25 分钟",
+          "d": false
+        },
+        {
+          "t": "刷新",
+          "d": false
+        },
+        {
+          "t": "关掉小仪式",
+          "d": false
+        }
+      ],
+      "busy": false
+    },
+    "m15l": {
+      "before": {
+        "body": "它自己今天挑的 2 件小事做完 0/2在窗口边来回走两圈进行中做了个开头（0%） · 0/16慢慢眨几次眼，发会儿呆进行中做了个开头（0%） · 0/16心情 开心精力 78%好奇 55%胜任 50%自主 52%下一个小仪式：下午伸个懒腰 15:00它今天的小偏好：今天有点偏爱靠窗的亮光安静陪结束了，起来走一走。",
+        "acts": [
+          "陪它做一小步",
+          "知道啦",
+          "刷新",
+          "关掉小仪式"
+        ]
+      },
+      "after": {
+        "body": "起来走一走，喝口水吧。它自己今天挑的 2 件小事做完 0/2在窗口边来回走两圈进行中做了个开头（0%） · 0/16慢慢眨几次眼，发会儿呆进行中做了个开头（0%） · 0/16心情 开心精力 78%好奇 55%胜任 50%自主 52%下一个小仪式：下午伸个懒腰 15:00它今天的小偏好：今天有点偏爱靠窗的亮光想安静待会儿？可以陪它 25 分钟。",
+        "acts": [
+          "陪它做一小步",
+          "安静陪 25 分钟",
+          "刷新",
+          "关掉小仪式"
+        ]
+      },
+      "focus": {
+        "on": false,
+        "minutes": 25,
+        "left_sec": 0,
+        "left_min": 0,
+        "done_pending": false,
+        "until": 0
+      }
+    },
+    "m15m": {
+      "off": {
+        "body": "今天的小仪式先关掉，它安静待着。它自己今天挑的 2 件小事做完 0/2在窗口边来回走两圈进行中做了个开头（0%） · 0/16慢慢眨几次眼，发会儿呆进行中做了个开头（0%） · 0/16心情 开心精力 78%好奇 55%胜任 50%自主 52%今日小仪式已关（回房间设置里可以再打开）。它今天的小偏好：今天有点偏爱靠窗的亮光想安静待会儿？可以陪它 25 分钟。",
+        "acts": [
+          "陪它做一小步",
+          "安静陪 25 分钟",
+          "刷新",
+          "打开小仪式"
+        ]
+      },
+      "on": {
+        "body": "小仪式打开了。它自己今天挑的 2 件小事做完 0/2在窗口边来回走两圈进行中做了个开头（0%） · 0/16慢慢眨几次眼，发会儿呆进行中做了个开头（0%） · 0/16心情 开心精力 78%好奇 55%胜任 50%自主 52%下一个小仪式：下午伸个懒腰 15:00它今天的小偏好：今天有点偏爱靠窗的亮光想安静待会儿？可以陪它 25 分钟。",
+        "acts": [
+          "陪它做一小步",
+          "安静陪 25 分钟",
+          "刷新",
+          "关掉小仪式"
+        ]
+      },
+      "enabled": true
+    },
+    "m15n": {
+      "scrollW": 282,
+      "clientW": 282,
+      "scrollH": 221,
+      "clientH": 221,
+      "cardH": 223.4375,
+      "bars": [
+        {
+          "role": "progressbar",
+          "min": "0",
+          "max": "100",
+          "now": "0",
+          "label": "在窗口边来回走两圈 进度"
+        },
+        {
+          "role": "progressbar",
+          "min": "0",
+          "max": "100",
+          "now": "0",
+          "label": "慢慢眨几次眼，发会儿呆 进度"
+        }
+      ],
+      "overflow": 0
+    },
+    "m15o": {
+      "ui": {
+        "menuOpen": false,
+        "cardOpen": false,
+        "cardTitle": "今天的小事",
+        "cardText": "它自己今天挑的 2 件小事做完 0/2在窗口边来回走两圈进行中做了个开头（0%） · 0/16慢慢眨几次眼，发会儿呆进行中做了个开头（0%） · 0/16心情 开心精力 78%好奇 55%胜任 50%自主 52%下一个小仪式：下午伸个懒腰 15:00它今天的小偏好：今天有点偏爱靠窗的亮光想安静待会儿？可以陪它 25 分钟。",
+        "bubbleOpen": false,
+        "bubbleText": "收起来啦",
+        "talking": false
+      },
+      "visible": [],
+      "life": {
+        "mode": "",
+        "hasTimer": false,
+        "sig": "",
+        "busy": false,
+        "renderCount": 21,
+        "day": "2026-12-21",
+        "goals": 2,
+        "stale": false,
+        "focusOn": false,
+        "badge": false,
+        "badgeVisible": false,
+        "moodExpr": "happy",
+        "lifeClass": false
+      },
+      "overflow": 0
+    },
+    "m16": {
+      "happy": {
+        "mood": {
+          "expr": "happy",
+          "cur": "happy"
+        },
+        "state": {
+          "packId": "",
+          "packVideo": "",
+          "packCover": "",
+          "live": null,
+          "vidOn": false,
+          "vidSrc": "",
+          "vidPaused": true,
+          "vidLoop": true,
+          "imgOff": false,
+          "imgSrc": "/icons/avatar-bot-happy.png"
+        },
+        "ui": {
+          "menuOpen": false,
+          "cardOpen": false,
+          "cardTitle": "今天的小事",
+          "cardText": "它自己今天挑的 2 件小事做完 0/2在窗口边来回走两圈进行中做了个开头（0%） · 0/16慢慢眨几次眼，发会儿呆进行中做了个开头（0%） · 0/16心情 开心精力 78%好奇 55%胜任 50%自主 52%下一个小仪式：下午伸个懒腰 15:00它今天的小偏好：今天有点偏爱靠窗的亮光想安静待会儿？可以陪它 25 分钟。",
+          "bubbleOpen": false,
+          "bubbleText": "收起来啦",
+          "talking": false
+        },
+        "overflow": 0
+      },
+      "menu": {
+        "mood": {
+          "expr": "low",
+          "cur": "happy"
+        },
+        "cur": "happy"
+      },
+      "low": {
+        "mood": {
+          "expr": "low",
+          "cur": "low"
+        },
+        "ui": {
+          "menuOpen": false,
+          "cardOpen": false,
+          "cardTitle": "今天的小事",
+          "cardText": "它自己今天挑的 2 件小事做完 0/2在窗口边来回走两圈进行中做了个开头（0%） · 0/16慢慢眨几次眼，发会儿呆进行中做了个开头（0%） · 0/16心情 开心精力 78%好奇 55%胜任 50%自主 52%下一个小仪式：下午伸个懒腰 15:00它今天的小偏好：今天有点偏爱靠窗的亮光想安静待会儿？可以陪它 25 分钟。",
+          "bubbleOpen": false,
+          "bubbleText": "收起来啦",
+          "talking": false
+        },
+        "state": {
+          "packId": "",
+          "packVideo": "",
+          "packCover": "",
+          "live": null,
+          "vidOn": false,
+          "vidSrc": "",
+          "vidPaused": true,
+          "vidLoop": true,
+          "imgOff": false,
+          "imgSrc": "/icons/avatar-bot-low.png"
+        }
+      }
+    },
+    "m17": {
+      "on": {
+        "life": {
+          "mode": "",
+          "hasTimer": false,
+          "sig": "",
+          "busy": false,
+          "renderCount": 21,
+          "day": "2026-12-21",
+          "goals": 2,
+          "stale": false,
+          "focusOn": false,
+          "badge": true,
+          "badgeVisible": true,
+          "moodExpr": "calm",
+          "lifeClass": false
+        },
+        "dotHidden": false,
+        "title": "它今天做完了一件小事",
+        "aria": "它今天做完了一件小事",
+        "ui": {
+          "menuOpen": false,
+          "cardOpen": false,
+          "cardTitle": "今天的小事",
+          "cardText": "它自己今天挑的 2 件小事做完 0/2在窗口边来回走两圈进行中做了个开头（0%） · 0/16慢慢眨几次眼，发会儿呆进行中做了个开头（0%） · 0/16心情 开心精力 78%好奇 55%胜任 50%自主 52%下一个小仪式：下午伸个懒腰 15:00它今天的小偏好：今天有点偏爱靠窗的亮光想安静待会儿？可以陪它 25 分钟。",
+          "bubbleOpen": false,
+          "bubbleText": "收起来啦",
+          "talking": false
+        }
+      },
+      "focus": {
+        "life": {
+          "mode": "",
+          "hasTimer": false,
+          "sig": "",
+          "busy": false,
+          "renderCount": 21,
+          "day": "2026-12-21",
+          "goals": 2,
+          "stale": false,
+          "focusOn": false,
+          "badge": true,
+          "badgeVisible": true,
+          "moodExpr": "calm",
+          "lifeClass": false
+        },
+        "title": "它正安静陪你 25 分钟"
+      },
+      "off": {
+        "life": {
+          "mode": "",
+          "hasTimer": false,
+          "sig": "",
+          "busy": false,
+          "renderCount": 21,
+          "day": "2026-12-21",
+          "goals": 2,
+          "stale": false,
+          "focusOn": false,
+          "badge": false,
+          "badgeVisible": false,
+          "moodExpr": "calm",
+          "lifeClass": false
+        },
+        "dotHidden": true,
+        "title": "今天的小事",
+        "ui": {
+          "menuOpen": false,
+          "cardOpen": false,
+          "cardTitle": "今天的小事",
+          "cardText": "它自己今天挑的 2 件小事做完 0/2在窗口边来回走两圈进行中做了个开头（0%） · 0/16慢慢眨几次眼，发会儿呆进行中做了个开头（0%） · 0/16心情 开心精力 78%好奇 55%胜任 50%自主 52%下一个小仪式：下午伸个懒腰 15:00它今天的小偏好：今天有点偏爱靠窗的亮光想安静待会儿？可以陪它 25 分钟。",
+          "bubbleOpen": false,
+          "bubbleText": "收起来啦",
+          "talking": false
+        }
+      }
     },
     "static": {
       "title": true,
@@ -897,6 +1532,9 @@
       "history_retry": true,
       "focus_refresh": true,
       "long_text_wrap": true,
+      "life_backend": true,
+      "life_card": true,
+      "life_ambient": true,
       "main_chat": true
     }
   }
