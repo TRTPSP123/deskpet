@@ -531,6 +531,10 @@ function showMiniChat() {
 
 function hideMiniChat() {
   if (miniChatWin && !miniChatWin.isDestroyed()) miniChatWin.hide();
+  // K335：对话框收起后，桌宠窗立刻清掉气泡/说话点/菜单/卡片，只留桌宠形象
+  if (miniWin && !miniWin.isDestroyed() && miniWin.webContents && !miniWin.webContents.isDestroyed()) {
+    try { miniWin.webContents.send("mini:quiet"); } catch (e) {}
+  }
 }
 
 function openMiniRoom() {

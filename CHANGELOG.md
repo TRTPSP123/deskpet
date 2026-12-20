@@ -8,6 +8,15 @@
 
 ## 未发布
 
+### K335（2026-12-20）收起对话后只留桌宠：静默清空气泡/说话点/悬停提示（体验完善 / 文档）
+
+- **体验完善｜收起对话立即只剩桌宠形象**：`electron/app/main.js` 的 `hideMiniChat()` 在隐藏 `miniChatWin` 后向 `miniWin` 发送 `mini:quiet`；`electron/app/preload.js` 新增 `onMiniQuiet(cb)` 监听；`web/mini.html` 新增 `quietAll()`（隐藏 `#petMenu/#miniCard/#petBubble`、移除 `talking` 并清掉 `miniTalkTimer`）并注册 `bridge.onMiniQuiet(quietAll)`；移除 `#petWrap` 的 `title` 悬停提示（不再出现「点我打开菜单 · 按住拖动」浮字）。正常态/收起对话后桌宠窗透明，无标题栏、无输入框、无边框底色、无任何可见附加层，画面里只剩桌宠形象。
+- **体验完善｜资源版本同步**：`web/index.html`、`web/shell.html`、`scripts/test_autonomy_frontend_pw.py`、`scripts/test_k332_drop_pw.py`、`scripts/test_k333_paste_pw.py`、`scripts/test_k334_mini_layout_pw.py` 资源版本 `20261220o → 20261220p`。
+- **Bug修复｜本轮无产品 Bug 修复**：首次实现 `quietAll()` 时误引用了 `boot()` 内部的 `miniTalkTimer` 导致 `ReferenceError`，已把 `miniTalkTimer` 提升为页面级变量并复跑通过。
+- **验证｜K334 21/21 PASS（新增 M14）+ 受影响旧回归全过**：`scripts/test_k334_mini_layout_pw.py --tag k334` **21/21 PASS**（`eval/mini_k334/k334_mini_layout_pw.json` 14,084 B / SHA256 `03BE773195F2F1AA0B3B0149006CD690BA625C28D436012F95E58F6944412892`）：M1 增加 `wrapTitle=null` 与 `talking=false` 检查，新增 M14 模拟对话窗收起通知后 `#stage` 除 `#petWrap` 外无任何可见子元素、`bubbleOpen/cardOpen/menuOpen/talking` 全为 false、`#miniTalk` 为 `none`、桌宠仍可见且 body 透明；S1 静态检查新增 `mini:quiet`、`onMiniQuiet`、`quiet_main`。`scripts/test_k334_mini_layout.js` **6/6 PASS**；受影响旧回归：K333 9/9、K332 9/9、自主探索前端 17/17（`v=20261220p`）；`node --check`（main/preload/mini 内联脚本）与 `py_compile` 退出码 0。
+- **文档｜说明书与验收报告**：`docs/小桌使用说明书-2.1.18.md`（36,318 B / SHA256 `5B9705DF74C13000A62B4F9721E7523AE6731FD8A836BA31C44126CD322B97A5`）与 `docs/小桌使用说明书.html`（59,278 B / `AFA33A0C17B45C630B8BE5510526B301B5F828404E06CD90C695836D8CD1FD31`）6.2 补充「收起对话后气泡/说话点/菜单/卡片/悬停提示立刻清掉，只留桌宠」；报告 `eval/autonomy/K335-收起对话后只留桌宠-20261220.md`。
+- **打包发布 / 讨论决策｜仍未打包**：按「攒几天批量发版」口径，本轮未升版本（`app/version.py` 仍 2.1.32）、未重打 `web.pak`/安装包、未上传 GitHub Release；`D:\DeskPet` 仍 2.1.32。讨论决策：不新增独立「极简模式」开关，直接把「收起对话框 = 只剩桌宠」作为迷你窗默认行为；截图里的淡紫底只是验收合成图展示透明区域用的桌面底色，真实 Electron 窗口 `transparent:true` + `backgroundColor` 透明，没有矩形底板或边框。
+
 ### K334（2026-12-20）迷你窗改版：桌宠独立小窗 + 旁边独立对话侧栏（功能新增 / 体验完善 / 文档）
 
 - **功能新增｜桌宠独立透明小窗**：`electron/app/mini-layout.js` 新增停靠纯函数 `dockMiniChatBounds(pet, work, w, h)` 与常量（桌宠 `300×400`、对话 `344×470`、间距 4、边距 8）；`electron/app/main.js` 把 `miniWin` 改为透明无边框置顶小窗（`focusable:false`、`skipTaskbar`、`backgroundThrottling:false`），空白处 `setIgnoreMouseEvents(true,{forward:true})` 穿透，桌宠/菜单/卡片热区接管点击；`web/mini.html` 重写为纯桌宠页（`#petBubble`、`#petMenu`、`#miniCard`），支持拖动（16px² 阈值，未移动视为点击）、右键/Esc/点外面收菜单；单击桌宠弹五项菜单：打开对话框 / 提醒喝水 / 今日天气 / 回到房间 / 收进托盘。

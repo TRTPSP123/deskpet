@@ -120,7 +120,7 @@
     <div id="mcActs"></div>
   </div>
 
-  <div id="petWrap" title="点我打开菜单 · 按住拖动">
+  <div id="petWrap">
     <img id="pet" alt="小桌" src="/icons/avatar-bot.png">
     <video id="petVid" muted loop playsinline></video>
     <span id="miniTalk" aria-hidden="true"><i></i><i></i><i></i></span>
@@ -387,7 +387,7 @@
   }, true);
 
   /* ===== 气泡 / 卡片 ===== */
-  var bubbleTimer = 0, weatherTimer = 0, weatherRetry = 0, cardMode = "", waterBusy = false;
+  var bubbleTimer = 0, weatherTimer = 0, weatherRetry = 0, cardMode = "", waterBusy = false, miniTalkTimer = 0;
   function hideBubble() {
     if (bubbleTimer) clearTimeout(bubbleTimer);
     bubbleEl.hidden = true;
@@ -442,6 +442,14 @@
     if (typeof bridge.miniOpenRoom === "function") bridge.miniOpenRoom();
     else if (typeof bridge.openRoom === "function") bridge.openRoom();
   }
+  // K335：对话窗收起时清掉所有临时层，保证画面里只剩桌宠形象
+  function quietAll() {
+    hideMenu(); hideCard(); hideBubble();
+    petWrap.classList.remove("talking");
+    if (miniTalkTimer) { clearTimeout(miniTalkTimer); miniTalkTimer = 0; }
+    refreshHot();
+  }
+  window.__miniQuiet = quietAll;
 
   /* ===== 今日天气 ===== */
   function openWeatherCard() {
@@ -612,6 +620,7 @@
 
   /* ===== 启动 ===== */
   function boot() {
+    if (typeof bridge.onMiniQuiet === "function") bridge.onMiniQuiet(quietAll);
     $("miChat").onclick = function () {
       hideMenu();
       if (typeof bridge.miniShowChat === "function") bridge.miniShowChat();
@@ -699,7 +708,7 @@
         }
       }
     });
-    var miniTalkTimer = 0;
+    miniTalkTimer = 0;
     setInterval(function () { if (!document.hidden) loadPack(false).catch(function () {}); }, 12000);
   }
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", boot);

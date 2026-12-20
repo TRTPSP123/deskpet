@@ -58,6 +58,7 @@ window.deskpetWin = {
   miniShowChat: function () { window.__calls.push(['showChat']); },
   miniHideChat: function () { window.__calls.push(['hideChat']); },
   miniOpenRoom: function () { window.__calls.push(['openRoom']); },
+  onMiniQuiet: function (cb) { window.__quietCb = cb; },
   hideToTray: function () { window.__calls.push(['hideToTray']); },
   hideMiniWindow: function () { window.__calls.push(['hideMiniWindow']); }
 };
@@ -190,6 +191,8 @@ def main() -> int:
                       bubbleHidden: document.getElementById('petBubble').hidden,
                       hasBubbles: !!document.getElementById('bubbles'), hasComposer: !!document.getElementById('composer'),
                       hasBar: !!document.getElementById('bar'),
+                      wrapTitle: document.getElementById('petWrap').getAttribute('title'),
+                      talking: document.getElementById('petWrap').classList.contains('talking'),
                       petWrap: [r.left, r.top, r.width, r.height], petSize: [pr.offsetWidth, pr.offsetHeight],
                       petSrc: pr.getAttribute('src'),
                       overflow: document.documentElement.scrollWidth - window.innerWidth};
@@ -197,7 +200,8 @@ def main() -> int:
             info["m1"] = m1
             ck("M1_pet_only_default", m1["bg"] in ("rgba(0, 0, 0, 0)", "transparent")
                and m1["htmlBg"] in ("rgba(0, 0, 0, 0)", "transparent")
-               and m1["menuHidden"] and m1["cardHidden"] and m1["bubbleHidden"]
+               and m1["menuHidden"] and m1["cardHidden"] and m1["bubbleHidden"] and not m1["talking"]
+               and m1["wrapTitle"] is None
                and not m1["hasBubbles"] and not m1["hasComposer"] and not m1["hasBar"]
                and m1["petSize"] == [190, 190] and m1["overflow"] <= 1, m1)
             raw_pet = SHOT / f"raw_pet_only_{args.tag}.png"
@@ -475,14 +479,44 @@ def main() -> int:
             ck("M13_chat_buttons", "hideChat" in m13["calls"] and "openRoom" in m13["calls"]
                and any("voice.autoplay" in (p.get("patch") or {}) for p in m13["posts"]) and m13["autoPlay"] is True, m13)
 
+            # M14 收起对话后只剩桌宠：气泡/说话点/菜单/卡片全部清掉，petWrap 无悬停提示
+            chat.evaluate("""() => {
+                localStorage.setItem('deskpet.mini.say', JSON.stringify({text:'收起来啦', emotion:'happy', at:Date.now(), seq:Date.now()}));
+                localStorage.setItem('deskpet.mini.talk', '1');
+            }""")
+            pet.wait_for_function("() => { const s = window.__miniUiState(); return s.bubbleOpen && s.talking; }", timeout=3000)
+            pet.evaluate("() => { if (typeof window.__quietCb === 'function') window.__quietCb(); else window.__miniQuiet(); }")
+            pet.wait_for_timeout(150)
+            m14 = pet.evaluate("""() => {
+                const ui = window.__miniUiState();
+                const stage = document.getElementById('stage');
+                const visible = Array.from(stage.children).filter(function (el) {
+                    return el.id !== 'petWrap' && !el.hidden && getComputedStyle(el).display !== 'none';
+                }).map(function (el) { return el.id; });
+                const tw = getComputedStyle(document.getElementById('miniTalk')).display;
+                const pr = document.getElementById('pet').getBoundingClientRect();
+                return {ui: ui, visible: visible, talkDisplay: tw,
+                        wrapTitle: document.getElementById('petWrap').getAttribute('title'),
+                        petVisible: pr.width > 0 && pr.height > 0,
+                        bodyBg: getComputedStyle(document.body).backgroundColor,
+                        overflow: document.documentElement.scrollWidth - window.innerWidth};
+            }""")
+            info["m14"] = m14
+            ck("M14_quiet_after_chat_close", (not m14["ui"]["menuOpen"]) and (not m14["ui"]["cardOpen"])
+               and (not m14["ui"]["bubbleOpen"]) and (not m14["ui"]["talking"])
+               and m14["visible"] == [] and m14["talkDisplay"] == "none" and m14["wrapTitle"] is None
+               and m14["petVisible"] and m14["bodyBg"] in ("rgba(0, 0, 0, 0)", "transparent")
+               and m14["overflow"] <= 1, m14)
+
             # 静态约定：壳体标题/版本、main.js IPC、新页面文件
             shell_txt = (ROOT / "web" / "shell.html").read_text(encoding="utf-8")
             main_txt = (ROOT / "electron" / "app" / "main.js").read_text(encoding="utf-8")
             pre_txt = (ROOT / "electron" / "app" / "preload.js").read_text(encoding="utf-8")
             s1 = {"title": "只留桌宠" in shell_txt and "点它打开菜单" in shell_txt,
-                  "ver": "20261220o" in shell_txt and "20261220n" not in (ROOT / "web" / "shell.html").read_text(encoding="utf-8"),
-                  "ipc": all(k in main_txt for k in ["mini:show-chat", "mini:hide-chat", "mini:open-room", "mini:drag-start", "mini:drag-move", "mini:drag-end", "mini:ignore"]),
-                  "preload": all(k in pre_txt for k in ["miniShowChat", "miniHideChat", "miniOpenRoom", "miniIgnore", "miniDragStart", "miniDragMove", "miniDragEnd"]),
+                  "ver": "20261220p" in shell_txt and "20261220o" not in (ROOT / "web" / "shell.html").read_text(encoding="utf-8"),
+                  "ipc": all(k in main_txt for k in ["mini:show-chat", "mini:hide-chat", "mini:open-room", "mini:drag-start", "mini:drag-move", "mini:drag-end", "mini:ignore", "mini:quiet"]),
+                  "preload": all(k in pre_txt for k in ["miniShowChat", "miniHideChat", "miniOpenRoom", "miniIgnore", "miniDragStart", "miniDragMove", "miniDragEnd", "onMiniQuiet"]),
+                  "quiet_main": "function hideMiniChat()" in main_txt and "mini:quiet" in main_txt,
                   "main_chat": "createMiniChat" in main_txt and "mini_chat.html" in main_txt and "miniChatWin.destroy()" in main_txt}
             info["static"] = s1
             ck("S1_static_contracts", all(s1.values()), s1)

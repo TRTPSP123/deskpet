@@ -1,12 +1,12 @@
 {
   "ok": true,
-  "total": 20,
-  "passed": 20,
+  "total": 21,
+  "passed": 21,
   "results": [
     {
       "name": "M1_pet_only_default",
       "ok": true,
-      "detail": "{\"bg\": \"rgba(0, 0, 0, 0)\", \"htmlBg\": \"rgba(0, 0, 0, 0)\", \"menuHidden\": true, \"cardHidden\": true, \"bubbleHidden\": true, \"hasBubbles\": false, \"hasComposer\": false, \"hasBar\": false, \"petWrap\": [50, 192, 200, 200], \"petSize\": [190, 190], \"petSrc\": \"/icons/avatar-bot.png\", \"overflow\": 0}"
+      "detail": "{\"bg\": \"rgba(0, 0, 0, 0)\", \"htmlBg\": \"rgba(0, 0, 0, 0)\", \"menuHidden\": true, \"cardHidden\": true, \"bubbleHidden\": true, \"hasBubbles\": false, \"hasComposer\": false, \"hasBar\": false, \"wrapTitle\": null, \"talking\": false, \"petWrap\": [50, 192, 200, 200], \"petSize\": [190, 190], \"petSrc\": \"/icons/avatar-bot.png\", \"overflow\": 0}"
     },
     {
       "name": "M2_click_through_hotzone",
@@ -51,17 +51,17 @@
     {
       "name": "M8b_water_enable_timer",
       "ok": true,
-      "detail": "{\"ui\": {\"body\": \"已开启喝水提醒。定时喝水提醒已开：每 60 分钟一次，约 60 分钟后提醒你。\", \"acts\": [\"我现在喝过啦\", \"10 分钟后再提醒\", \"关闭定时\"]}, \"setting\": \"1\", \"status\": {\"kind\": \"water\", \"enabled\": true, \"minutes\": 60, \"pending\": false, \"due\": false, \"suppressed\": \"\", \"next_at\": 1797781757344, \"snooze_until\": 0, \"last_done_at\": 0}}"
+      "detail": "{\"ui\": {\"body\": \"已开启喝水提醒。定时喝水提醒已开：每 60 分钟一次，约 60 分钟后提醒你。\", \"acts\": [\"我现在喝过啦\", \"10 分钟后再提醒\", \"关闭定时\"]}, \"setting\": \"1\", \"status\": {\"kind\": \"water\", \"enabled\": true, \"minutes\": 60, \"pending\": false, \"due\": false, \"suppressed\": \"\", \"next_at\": 1797783191313, \"snooze_until\": 0, \"last_done_at\": 0}}"
     },
     {
       "name": "M8c_water_ack_restarts",
       "ok": true,
-      "detail": "{\"ui\": \"喝过啦，已从现在重新计时。定时喝水提醒已开：每 60 分钟一次，约 60 分钟后提醒你。\", \"item\": {\"kind\": \"water\", \"enabled\": true, \"minutes\": 60, \"pending\": false, \"due\": false, \"suppressed\": \"\", \"next_at\": 1797781757524, \"snooze_until\": 0, \"last_done_at\": 1797778157524}}"
+      "detail": "{\"ui\": \"喝过啦，已从现在重新计时。定时喝水提醒已开：每 60 分钟一次，约 60 分钟后提醒你。\", \"item\": {\"kind\": \"water\", \"enabled\": true, \"minutes\": 60, \"pending\": false, \"due\": false, \"suppressed\": \"\", \"next_at\": 1797783191478, \"snooze_until\": 0, \"last_done_at\": 1797779591478}}"
     },
     {
       "name": "M8d_water_snooze",
       "ok": true,
-      "detail": "{\"ui\": \"好，10 分钟后再提醒你。定时喝水提醒已开：每 60 分钟一次（现在是安静时段或已延后，到点先压着）。\", \"item\": {\"kind\": \"water\", \"enabled\": true, \"minutes\": 60, \"pending\": true, \"due\": false, \"suppressed\": \"snoozed\", \"next_at\": 1797781757524, \"snooze_until\": 1797778757614, \"last_done_at\": 1797778157524}}"
+      "detail": "{\"ui\": \"好，10 分钟后再提醒你。定时喝水提醒已开：每 60 分钟一次（现在是安静时段或已延后，到点先压着）。\", \"item\": {\"kind\": \"water\", \"enabled\": true, \"minutes\": 60, \"pending\": true, \"due\": false, \"suppressed\": \"snoozed\", \"next_at\": 1797783191478, \"snooze_until\": 1797780191550, \"last_done_at\": 1797779591478}}"
     },
     {
       "name": "M8e_water_disable_timer",
@@ -76,7 +76,7 @@
     {
       "name": "M10_chat_send_reply_and_broadcast",
       "ok": true,
-      "detail": "{\"rows\": 4, \"bubbles\": [\"今天也要记得喝水呀。\", \"我在呢\", \"在吗\", \"收到啦，我陪你聊会儿。\"], \"say\": \"{\\\"text\\\":\\\"收到啦，我陪你聊会儿。\\\",\\\"emotion\\\":\\\"happy\\\",\\\"at\\\":1797778158046,\\\"seq\\\":4}\"}"
+      "detail": "{\"rows\": 4, \"bubbles\": [\"今天也要记得喝水呀。\", \"我在呢\", \"在吗\", \"收到啦，我陪你聊会儿。\"], \"say\": \"{\\\"text\\\":\\\"收到啦，我陪你聊会儿。\\\",\\\"emotion\\\":\\\"happy\\\",\\\"at\\\":1797779591977,\\\"seq\\\":4}\"}"
     },
     {
       "name": "M11_pet_bubble_and_emotion",
@@ -86,7 +86,7 @@
     {
       "name": "M12_pet_mirror_still_works",
       "ok": true,
-      "detail": "{\"live\": {\"url\": \"/icons/avatar-bot-happy.png\", \"loop\": true, \"state\": \"happy\", \"at\": 1797778158936}, \"imgSrc\": \"/icons/avatar-bot-happy.png\", \"talking_on\": true, \"talking_off\": false}"
+      "detail": "{\"live\": {\"url\": \"/icons/avatar-bot-happy.png\", \"loop\": true, \"state\": \"happy\", \"at\": 1797779592893}, \"imgSrc\": \"/icons/avatar-bot-happy.png\", \"talking_on\": true, \"talking_off\": false}"
     },
     {
       "name": "M13_chat_buttons",
@@ -94,9 +94,14 @@
       "detail": "{\"calls\": [\"hideChat\", \"openRoom\"], \"posts\": [{\"patch\": {\"voice.autoplay\": true}}], \"autoPlay\": true}"
     },
     {
+      "name": "M14_quiet_after_chat_close",
+      "ok": true,
+      "detail": "{\"ui\": {\"menuOpen\": false, \"cardOpen\": false, \"cardTitle\": \"提醒喝水\", \"cardText\": \"已关闭定时喝水提醒。该喝口水啦。定时提醒还没开，点下面可以开启每 60 分钟的喝水提醒。\", \"bubbleOpen\": false, \"bubbleText\": \"收起来啦\", \"talking\": false}, \"visible\": [], \"talkDisplay\": \"none\", \"wrapTitle\": null, \"petVisible\": true, \"bodyBg\": \"rgba(0, 0, 0, 0)\", \"overflow\": 0}"
+    },
+    {
       "name": "S1_static_contracts",
       "ok": true,
-      "detail": "{\"title\": true, \"ver\": true, \"ipc\": true, \"preload\": true, \"main_chat\": true}"
+      "detail": "{\"title\": true, \"ver\": true, \"ipc\": true, \"preload\": true, \"quiet_main\": true, \"main_chat\": true}"
     },
     {
       "name": "F1_no_js_errors",
@@ -105,8 +110,8 @@
     }
   ],
   "info": {
-    "base": "http://127.0.0.1:57796",
-    "tmp": "D:\\Personal\\Temp\\dp-k334-pw-3t5vozi6",
+    "base": "http://127.0.0.1:59393",
+    "tmp": "D:\\Personal\\Temp\\dp-k334-pw-bq3ros96",
     "tag": "k334",
     "m1": {
       "bg": "rgba(0, 0, 0, 0)",
@@ -117,6 +122,8 @@
       "hasBubbles": false,
       "hasComposer": false,
       "hasBar": false,
+      "wrapTitle": null,
+      "talking": false,
       "petWrap": [
         50,
         192,
@@ -252,7 +259,7 @@
         "pending": false,
         "due": false,
         "suppressed": "",
-        "next_at": 1797781757344,
+        "next_at": 1797783191313,
         "snooze_until": 0,
         "last_done_at": 0
       }
@@ -266,9 +273,9 @@
         "pending": false,
         "due": false,
         "suppressed": "",
-        "next_at": 1797781757524,
+        "next_at": 1797783191478,
         "snooze_until": 0,
-        "last_done_at": 1797778157524
+        "last_done_at": 1797779591478
       }
     },
     "m8_snooze": {
@@ -280,9 +287,9 @@
         "pending": true,
         "due": false,
         "suppressed": "snoozed",
-        "next_at": 1797781757524,
-        "snooze_until": 1797778757614,
-        "last_done_at": 1797778157524
+        "next_at": 1797783191478,
+        "snooze_until": 1797780191550,
+        "last_done_at": 1797779591478
       }
     },
     "m8_disable": {
@@ -315,7 +322,7 @@
         "在吗",
         "收到啦，我陪你聊会儿。"
       ],
-      "say": "{\"text\":\"收到啦，我陪你聊会儿。\",\"emotion\":\"happy\",\"at\":1797778158046,\"seq\":4}"
+      "say": "{\"text\":\"收到啦，我陪你聊会儿。\",\"emotion\":\"happy\",\"at\":1797779591977,\"seq\":4}"
     },
     "m11": {
       "ui": {
@@ -346,7 +353,7 @@
         "url": "/icons/avatar-bot-happy.png",
         "loop": true,
         "state": "happy",
-        "at": 1797778158936
+        "at": 1797779592893
       },
       "imgSrc": "/icons/avatar-bot-happy.png",
       "talking_on": true,
@@ -366,11 +373,29 @@
       ],
       "autoPlay": true
     },
+    "m14": {
+      "ui": {
+        "menuOpen": false,
+        "cardOpen": false,
+        "cardTitle": "提醒喝水",
+        "cardText": "已关闭定时喝水提醒。该喝口水啦。定时提醒还没开，点下面可以开启每 60 分钟的喝水提醒。",
+        "bubbleOpen": false,
+        "bubbleText": "收起来啦",
+        "talking": false
+      },
+      "visible": [],
+      "talkDisplay": "none",
+      "wrapTitle": null,
+      "petVisible": true,
+      "bodyBg": "rgba(0, 0, 0, 0)",
+      "overflow": 0
+    },
     "static": {
       "title": true,
       "ver": true,
       "ipc": true,
       "preload": true,
+      "quiet_main": true,
       "main_chat": true
     }
   }
