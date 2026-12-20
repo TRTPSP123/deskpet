@@ -56,7 +56,7 @@
   .pref-search-empty { padding: 18px 4px; color: var(--muted); font-size: 13.5px; }
   .pref-row.search-hidden, .pref-group.search-hidden { display: none !important; }
 </style>
-  <link rel="stylesheet" href="/app.css?v=20261220l">
+  <link rel="stylesheet" href="/app.css?v=20261220m">
   <style>:root{color-scheme:light}</style>
 
 <style>
@@ -921,9 +921,17 @@ fetch('/api/settings',{cache:'no-store'}).then(function(r){return r.json();}).th
     <div class="robot-hint" id="robotHint">双击屏幕退出 · 点一下看按钮</div>
   </div>
 
+  <div id="asstDropMask" hidden aria-hidden="true">
+    <div class="adm-card">
+      <div class="adm-ico">↓</div>
+      <b id="asstDropTitle">松手，把文件交给小桌</b>
+      <span id="asstDropSub">发给 AI 工作台总管 · 最多 8 个，单个不超过 100MB</span>
+    </div>
+  </div>
+
   <script src="/sym.js"></script>
   <script src="/sound_pan.js"></script>
-  <script src="/app.js?v=20261220l"></script>
+  <script src="/app.js?v=20261220m"></script>
   <script src="/onboarding.js?v=20261121art"></script>
   <link rel="stylesheet" href="/mobile.css?v=20261204full1">
 

@@ -1278,6 +1278,7 @@ function linkify(text) {
         .then(function (d) {
           if (d && d.file && d.file.path) {
             asst.pendingFiles.push({ name: d.file.name, path: d.file.path, size: d.file.size });
+            try { if (window.parent && window.parent !== window) window.parent.postMessage({ asstFileQueued: 1 }, "*"); } catch (e) {}
           } else {
             throw new Error("服务端没有返回附件路径");
           }
@@ -7227,11 +7228,15 @@ function linkify(text) {
   });
   inputEl.addEventListener("input", autoResize);
 
-  /* K314：AI 工作台总管的窗口附件（选文件 / 拖拽上传） */
+  /* K314：AI 工作台总管的窗口附件（选文件 / 拖拽上传）
+     K332：不再只认输入栏——文件拖到对话页任意位置都弹遮罩并交给总管；壳那边拖进的文件通过 postMessage 转过来 */
   (function bindAsstAttachments() {
     var btn = document.getElementById("asstAttachBtn");
     var fi = document.getElementById("asstFileInput");
     var bar = document.querySelector(".inputbar");
+    var mask = document.getElementById("asstDropMask");
+    var offTimer = 0;
+    var depth = 0;
     if (btn && fi) {
       btn.addEventListener("click", function () {
         if (asst.enabled && asst.uploading === 0) fi.click();
@@ -7241,34 +7246,80 @@ function linkify(text) {
         fi.value = "";
       });
     }
-    if (bar) {
-      var hasFiles = function (e) {
-        var dt = e.dataTransfer;
-        if (!dt) return false;
-        if (dt.types && Array.prototype.indexOf.call(dt.types, "Files") >= 0) return true;
-        return !!(dt.files && dt.files.length);
-      };
-      var stop = function (e) { e.preventDefault(); e.stopPropagation(); };
-      bar.addEventListener("dragenter", function (e) {
-        if (!hasFiles(e)) return;
-        stop(e);
-        if (asst.enabled) bar.classList.add("dragging");
-      });
-      bar.addEventListener("dragover", function (e) {
-        if (!hasFiles(e)) return;
-        stop(e);
-        if (asst.enabled) bar.classList.add("dragging");
-      });
-      bar.addEventListener("dragleave", function (e) {
-        if (!bar.contains(e.relatedTarget)) bar.classList.remove("dragging");
-      });
-      bar.addEventListener("drop", function (e) {
-        if (!hasFiles(e)) return;
-        stop(e);
-        bar.classList.remove("dragging");
-        if (asst.enabled) asstUploadFiles(e.dataTransfer.files);
-      });
+    function hasFiles(e) {
+      var dt = e && e.dataTransfer;
+      if (!dt) return false;
+      if (dt.types && Array.prototype.indexOf.call(dt.types, "Files") >= 0) return true;
+      return !!(dt.files && dt.files.length);
     }
+    function paintMask(state) {
+      if (!mask) return;
+      clearTimeout(offTimer); offTimer = 0;
+      mask.dataset.state = state || "on";
+      var t = document.getElementById("asstDropTitle");
+      var sub = document.getElementById("asstDropSub");
+      if (state === "off") {
+        if (t) t.textContent = "先开启 AI 工作台总管";
+        if (sub) sub.textContent = "点顶栏 AI 工作台按钮开启后，再把文件拖进来";
+      } else {
+        if (t) t.textContent = "松手，把文件交给小桌";
+        if (sub) sub.textContent = "发给 AI 工作台总管 · 最多 8 个，单个不超过 100MB";
+      }
+      mask.hidden = false;
+    }
+    function hideMask() { if (mask) mask.hidden = true; }
+    function hideMaskLater(ms) {
+      clearTimeout(offTimer);
+      offTimer = setTimeout(function () { offTimer = 0; hideMask(); }, ms);
+    }
+    function acceptFiles(files) {
+      var arr = Array.prototype.slice.call(files || []);
+      if (!arr.length) return;
+      if (!asst.enabled) { paintMask("off"); hideMaskLater(2400); return; }
+      asstUploadFiles(arr);
+    }
+    document.addEventListener("dragenter", function (e) {
+      if (!hasFiles(e)) return;
+      e.preventDefault();
+      depth += 1;
+      if (!offTimer) paintMask(asst.enabled ? "on" : "off");
+      if (bar) bar.classList.toggle("dragging", asst.enabled && !!(e.target && e.target.closest && e.target.closest(".inputbar")));
+    });
+    document.addEventListener("dragover", function (e) {
+      if (!hasFiles(e)) return;
+      e.preventDefault();
+      try { e.dataTransfer.dropEffect = "copy"; } catch (err) {}
+      if (mask && mask.hidden) paintMask(asst.enabled ? "on" : "off");
+      if (bar) bar.classList.toggle("dragging", asst.enabled && !!(e.target && e.target.closest && e.target.closest(".inputbar")));
+    });
+    document.addEventListener("dragleave", function (e) {
+      if (!hasFiles(e)) return;
+      depth = Math.max(0, depth - 1);
+      if (depth === 0 && (!e.relatedTarget || !document.documentElement.contains(e.relatedTarget))) {
+        if (!offTimer) hideMask();
+        if (bar) bar.classList.remove("dragging");
+      }
+    });
+    window.addEventListener("dragleave", function (e) {
+      if (!e.relatedTarget) {
+        depth = 0;
+        if (!offTimer) hideMask();
+        if (bar) bar.classList.remove("dragging");
+      }
+    });
+    document.addEventListener("drop", function (e) {
+      if (!hasFiles(e)) return;
+      e.preventDefault();
+      depth = 0;
+      if (!offTimer) hideMask();
+      if (bar) bar.classList.remove("dragging");
+      acceptFiles(e.dataTransfer && e.dataTransfer.files);
+    });
+    window.addEventListener("message", function (ev) {
+      var d = ev && ev.data;
+      if (!d || !d.asstDropFiles) return;
+      acceptFiles(d.asstDropFiles);
+    });
   })();
 
   boot();

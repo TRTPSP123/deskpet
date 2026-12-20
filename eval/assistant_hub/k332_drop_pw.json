@@ -1,0 +1,113 @@
+{
+  "ok": true,
+  "total": 9,
+  "passed": 9,
+  "results": [
+    {
+      "name": "D1_shell_drag_mask",
+      "ok": true,
+      "detail": "{\"state\": \"on\", \"title\": \"松手，把文件交给小桌\", \"sub\": \"发给 AI 工作台总管 · 最多 8 个，单个不超过 100MB\", \"hidden\": false, \"overflow\": 0}"
+    },
+    {
+      "name": "D2_shell_drop_attaches",
+      "ok": true,
+      "detail": "{\"names\": [\"周报草稿.txt\"], \"whisper\": \"收到附件啦，补充一句要做什么，再发给我就行。\", \"uploads\": [\"94fe004b78_周报草稿.txt\"]}"
+    },
+    {
+      "name": "D3_chat_anywhere_drag_mask",
+      "ok": true,
+      "detail": "{\"state\": \"on\", \"title\": \"松手，把文件交给小桌\", \"hidden\": false, \"overflow\": 0}"
+    },
+    {
+      "name": "D4_chat_anywhere_drop_attaches",
+      "ok": true,
+      "detail": "[\"周报草稿.txt\", \"会议纪要.txt\", \"预算表.csv\"]"
+    },
+    {
+      "name": "D5_cross_page_drop_returns_to_chat",
+      "ok": true,
+      "detail": "{\"names\": [\"跨页附件.txt\"], \"url\": \"http://127.0.0.1:54718/index.html?v=20261220m\"}"
+    },
+    {
+      "name": "D6_disabled_shows_hint_no_upload",
+      "ok": true,
+      "detail": "{\"drag\": {\"state\": \"off\", \"title\": \"先开启 AI 工作台总管\", \"hidden\": false}, \"drop\": {\"state\": \"off\", \"title\": \"先开启 AI 工作台总管\", \"hidden\": false}, \"names\": [\"跨页附件.txt\"]}"
+    },
+    {
+      "name": "D6b_disabled_hint_auto_hides",
+      "ok": true,
+      "detail": "hidden"
+    },
+    {
+      "name": "D7_mobile_390_drop_mask_fits",
+      "ok": true,
+      "detail": "{\"overflow\": 0, \"cardW\": 328, \"left\": 31, \"right\": 359}"
+    },
+    {
+      "name": "F1_no_js_errors",
+      "ok": true,
+      "detail": "[]"
+    }
+  ],
+  "info": {
+    "base": "http://127.0.0.1:54718",
+    "tmp": "D:\\Personal\\Temp\\dp-k332-pw-y0u6qpsi",
+    "upload_dir": "D:\\Personal\\Temp\\dp-k332-pw-y0u6qpsi\\assistant\\hub-data\\uploads",
+    "d1": {
+      "state": "on",
+      "title": "松手，把文件交给小桌",
+      "sub": "发给 AI 工作台总管 · 最多 8 个，单个不超过 100MB",
+      "hidden": false,
+      "overflow": 0
+    },
+    "d2": {
+      "names": [
+        "周报草稿.txt"
+      ],
+      "whisper": "收到附件啦，补充一句要做什么，再发给我就行。",
+      "uploads": [
+        "94fe004b78_周报草稿.txt"
+      ]
+    },
+    "d3_mask": {
+      "state": "on",
+      "title": "松手，把文件交给小桌",
+      "hidden": false,
+      "overflow": 0
+    },
+    "d4": {
+      "names": [
+        "周报草稿.txt",
+        "会议纪要.txt",
+        "预算表.csv"
+      ]
+    },
+    "d5": {
+      "names": [
+        "跨页附件.txt"
+      ],
+      "url": "http://127.0.0.1:54718/index.html?v=20261220m"
+    },
+    "d6": {
+      "drag": {
+        "state": "off",
+        "title": "先开启 AI 工作台总管",
+        "hidden": false
+      },
+      "drop": {
+        "state": "off",
+        "title": "先开启 AI 工作台总管",
+        "hidden": false
+      },
+      "names": [
+        "跨页附件.txt"
+      ]
+    },
+    "d7": {
+      "overflow": 0,
+      "cardW": 328,
+      "left": 31,
+      "right": 359
+    }
+  }
+}

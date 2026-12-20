@@ -496,7 +496,7 @@
   </div>
 
   <div id="main">
-    <div id="stage"><iframe id="frame" src="/index.html?v=20261220l"></iframe></div>
+    <div id="stage"><iframe id="frame" src="/index.html?v=20261220m"></iframe></div>
     <aside id="side">
       <div class="card" id="facebox">
         <img id="face" alt="小桌">
@@ -766,6 +766,19 @@
   #reminderBubble .rb-actions button.rb-primary { background: #4f8fc0; border-color: #4f8fc0; color: #fff; font-weight: 600; }
   #reminderBubble .rb-actions button:hover { filter: brightness(.97); }
   @media (prefers-reduced-motion: reduce) { #facebox.work-flash { animation: none !important; } }
+  /* K332 全窗口拖放：侧栏/顶栏也能把文件交给小桌 */
+  #dropMask { position: fixed; inset: 0; z-index: 145; display: flex; align-items: center; justify-content: center;
+    padding: 20px; pointer-events: none; background: rgba(124, 92, 255, .10); }
+  #dropMask[hidden] { display: none !important; }
+  #dropMask .dm-card { width: min(360px, 84vw); padding: 22px 18px; border-radius: 18px;
+    border: 2px dashed #a48cff; background: rgba(255, 255, 255, .97);
+    box-shadow: 0 18px 48px rgba(50, 30, 100, .22); text-align: center;
+    display: flex; flex-direction: column; align-items: center; gap: 7px; }
+  #dropMask .dm-ico { font-size: 24px; line-height: 1; }
+  #dropMask b { font-size: 15px; color: #3d2a73; }
+  #dropMask span { font-size: 12px; line-height: 1.55; color: #8375a3; }
+  #dropMask[data-state="off"] .dm-card { border-color: #e6b56a; background: #fffdf7; }
+  #dropMask[data-state="off"] b { color: #8a5a12; }
   /* 专注到点提醒 */
   #focusToast { position: fixed; top: 76px; right: 16px; z-index: 130; max-width: 252px;
     background: #2f2550; color: #fff; border-radius: 14px; padding: 11px 13px; font-size: 13px;
@@ -967,11 +980,19 @@
   </div>
 </div>
 
+<div id="dropMask" hidden aria-hidden="true">
+  <div class="dm-card">
+    <div class="dm-ico">↓</div>
+    <b id="dropTitle">松手，把文件交给小桌</b>
+    <span id="dropSub">发给 AI 工作台总管 · 最多 8 个，单个不超过 100MB</span>
+  </div>
+</div>
+
 <script>
 (function () {
   var frame = document.getElementById('frame');
   var PAGES = {
-    chat: '/index.html?v=20261220l',
+    chat: '/index.html?v=20261220m',
     memory: '/memory.html',
     diary: '/diary.html',
     galaxy: '/galaxy.html',
@@ -4989,7 +5010,7 @@
 
   // K331 工作台状态胶囊 + 轻提醒（下午调研落地：HermesPet/dsh-pet 的 agent 状态联动、鲸伴/Pophie 的轻提醒）
   // 只读本地接口，不抢焦点、不弹系统通知；点工作胶囊打开 AI 工作台设置，提醒只挂侧栏。
-  var WORK_ST = { enabled: false, state: 'idle', key: '' };
+  var WORK_ST = { enabled: false, loaded: false, state: 'idle', key: '' };
   function openWorkbenchFromShell() {
     var f = document.getElementById('frame');
     var click = function () {
@@ -5013,6 +5034,7 @@
     var ttl = document.getElementById('workTitle');
     var fb = document.getElementById('facebox');
     var state = (d && d.enabled) ? String(d.state || 'idle') : 'off';
+    WORK_ST.loaded = true;
     var show = state && state !== 'idle' && state !== 'off';
     if (fb) fb.classList.toggle('work-working', state === 'working');
     if (!pill) return;
@@ -5122,6 +5144,96 @@
       reminderAct('/api/pet/reminders/snooze', { kind: REM_ST.current && REM_ST.current.kind, minutes: 10 });
     });
   })();
+  // K332 全窗口拖放：侧栏/顶栏/任意页拖入文件 → 交给对话页 AI 工作台附件
+  (function wireFileDropEverywhere() {
+    var mask = document.getElementById('dropMask');
+    var depth = 0, offTimer = 0;
+    function hasFiles(e) {
+      var dt = e && e.dataTransfer;
+      if (!dt) return false;
+      if (dt.types && Array.prototype.indexOf.call(dt.types, 'Files') >= 0) return true;
+      return !!(dt.files && dt.files.length);
+    }
+    function paint(state) {
+      if (!mask) return;
+      clearTimeout(offTimer); offTimer = 0;
+      mask.dataset.state = state || 'on';
+      var t = document.getElementById('dropTitle'), sub = document.getElementById('dropSub');
+      if (state === 'off') {
+        if (t) t.textContent = '先开启 AI 工作台总管';
+        if (sub) sub.textContent = '打开「AI 工作台设置」开启总管后，再把文件拖进来';
+      } else {
+        if (t) t.textContent = '松手，把文件交给小桌';
+        if (sub) sub.textContent = '发给 AI 工作台总管 · 最多 8 个，单个不超过 100MB';
+      }
+      mask.hidden = false;
+    }
+    function hide() { if (mask) mask.hidden = true; }
+    function hideLater(ms) {
+      clearTimeout(offTimer);
+      offTimer = setTimeout(function () { offTimer = 0; hide(); }, ms);
+    }
+    function assistantOff() {
+      return WORK_ST.state === 'off' || !!(WORK_ST.loaded && !WORK_ST.enabled);
+    }
+    function routeFiles(files) {
+      var arr = Array.prototype.slice.call(files || []);
+      if (!arr.length) return;
+      if (assistantOff()) { paint('off'); hideLater(2600); return; }
+      var send = function () {
+        try {
+          if (frame && frame.contentWindow) frame.contentWindow.postMessage({ asstDropFiles: arr }, '*');
+        } catch (e) {
+          try { if (typeof flashWhisper === 'function') flashWhisper('文件没传过去，再拖一次试试', 3200); } catch (e2) {}
+        }
+      };
+      if (cur !== 'chat') {
+        switchTo('chat');
+        var done = false;
+        var once = function () {
+          if (done) return;
+          done = true;
+          if (frame) frame.removeEventListener('load', once);
+          setTimeout(send, 180);
+        };
+        if (frame) frame.addEventListener('load', once);
+        setTimeout(once, 1400);
+      } else send();
+    }
+    window.addEventListener('dragenter', function (e) {
+      if (!hasFiles(e)) return;
+      e.preventDefault();
+      depth += 1;
+      if (!offTimer) paint(assistantOff() ? 'off' : 'on');
+    });
+    window.addEventListener('dragover', function (e) {
+      if (!hasFiles(e)) return;
+      e.preventDefault();
+      try { e.dataTransfer.dropEffect = 'copy'; } catch (err) {}
+      if (mask && mask.hidden) paint(assistantOff() ? 'off' : 'on');
+    });
+    window.addEventListener('dragleave', function (e) {
+      if (!hasFiles(e)) return;
+      depth = Math.max(0, depth - 1);
+      if (depth === 0 && (!e.relatedTarget || !document.documentElement.contains(e.relatedTarget))) {
+        if (!offTimer) hide();
+      }
+    });
+    window.addEventListener('drop', function (e) {
+      if (!hasFiles(e)) return;
+      e.preventDefault();
+      depth = 0;
+      if (!offTimer) hide();
+      routeFiles(e.dataTransfer && e.dataTransfer.files);
+    });
+    window.addEventListener('message', function (ev) {
+      var d = ev && ev.data || {};
+      if (d.asstFileQueued) {
+        try { if (typeof flashWhisper === 'function') flashWhisper('收到附件啦，补充一句要做什么，再发给我就行。', 3400); } catch (e) {}
+      }
+    });
+  })();
+
   if (!FREEZE) {
     setInterval(refreshWorkStatus, 12000);
     setInterval(refreshReminders, 20000);
