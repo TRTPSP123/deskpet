@@ -84,6 +84,27 @@ def _sync_card_status(conn, task_id: str, status: str) -> None:
         pass
 
 
+def _refresh_boards() -> None:
+    """K315d：桌宠 UI 侧审批/拒绝/失败改完 DB 后，立即重写任务卡/平台总板文件。"""
+    try:
+        dbp = _db_path()
+        if not dbp.exists():
+            return
+        mod = _load_hub_module()
+        fn = getattr(mod, "_render_all_boards", None)
+        if not callable(fn):
+            return
+        conn = sqlite3.connect(str(dbp), timeout=15)
+        try:
+            conn.row_factory = sqlite3.Row
+            conn.execute("PRAGMA busy_timeout=5000")
+            fn(conn)
+        finally:
+            conn.close()
+    except Exception as exc:  # noqa: BLE001
+        _log_exc("assistant.hub_bridge.refresh_boards", exc)
+
+
 def list_pending_approvals() -> list[dict]:
     dbp = _db_path()
     if not dbp.exists():
@@ -133,6 +154,7 @@ def decide_approval(task_id: str, decision: str, note: str = "") -> dict:
                          (task_id, "task.rejected", "rejected_by_deskpet_ui" + (f" | {note}" if note else ""), now))
             _sync_card_status(conn, task_id, "cancelled")
             conn.commit()
+            _refresh_boards()
             return {"ok": True, "task_id": task_id, "decision": "reject", "status": "cancelled"}
         # 先确认 Hub 脚本可加载，再写库放行，避免状态改成 queued 却没人执行
         _load_hub_module()
@@ -142,6 +164,7 @@ def decide_approval(task_id: str, decision: str, note: str = "") -> dict:
                      (task_id, "task.approved", "approved_by_deskpet_ui" + (f" | {note}" if note else ""), now))
         _sync_card_status(conn, task_id, "queued")
         conn.commit()
+        _refresh_boards()
     except ApprovalError:
         raise
     except Exception as exc:  # noqa: BLE001
@@ -180,6 +203,7 @@ def _mark_worker_failed(db_path: str, task_id: str, error: str) -> None:
         _sync_card_status(conn, task_id, "failed")
         conn.commit()
         conn.close()
+        _refresh_boards()
     except Exception as exc:  # noqa: BLE001
         _log_exc("assistant.hub_bridge.mark_failed", exc)
 

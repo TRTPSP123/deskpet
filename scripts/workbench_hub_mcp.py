@@ -2308,6 +2308,10 @@ def execute_queued_task(db_path: str, task_id: str) -> dict:
         conn.commit()
         if cur.rowcount != 1:
             return {"ok": False, "error": "STATUS_RACE"}
+        try:
+            _render_all_boards(conn)
+        except Exception:
+            pass
         if hub_mode() == "mock":
             platform = row["platform"]
             sid = row["session_id"]
@@ -2324,6 +2328,11 @@ def execute_queued_task(db_path: str, task_id: str) -> dict:
             conn.execute("INSERT INTO events(task_id,type,detail,at) VALUES(?,?,?,?)",
                          (task_id, "task.completed", "mock", now_ms()))
             conn.commit()
+            try:
+                _after_task_finalized(conn, task_id)
+                conn.commit()
+            except Exception:
+                pass
             return {"ok": True, "task_id": task_id, "executor": "mock"}
     finally:
         conn.close()

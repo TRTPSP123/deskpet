@@ -1,0 +1,179 @@
+{
+  "tag": "20261220_k315d",
+  "at": "2026-12-20T10:48:42",
+  "total": 33,
+  "passed": 33,
+  "failed": 0,
+  "results": [
+    {
+      "name": "A1_cli_file_staged_and_prompt_uses_copy",
+      "ok": true,
+      "detail": "{\"res\": {\"task_id\": \"task_af0b584d6afe\", \"status\": \"done\", \"platform\": \"workbuddy\", \"session_id\": \"sess_186b552444\", \"requires_approval\": false, \"executor\": \"mock\", \"mock\": true, \"model\": \"\", \"reasoning_effort\": \"\", \"thread_id\": \"task_af0b584d6afe\", \"files\": 1}, \"files\": [\"D:\\\\Personal\\\\Temp\\\\dp-assistant-p8-j02vu436\\\\ws-wb\\\\.hub_attachments\\\\task_af0b584d6afe\\\\note.txt\"], \"status\": \"done\"}"
+    },
+    {
+      "name": "A2_staged_hidden_dir_not_scanned_as_artifacts",
+      "ok": true,
+      "detail": "{}"
+    },
+    {
+      "name": "A3_duplicate_names_deduped_and_contents_kept",
+      "ok": true,
+      "detail": "{\"names\": [\"same.txt\", \"same_1.txt\"], \"files\": [\"D:\\\\Personal\\\\Temp\\\\dp-assistant-p8-j02vu436\\\\ws-dup\\\\.hub_attachments\\\\task_d399fc687ec0\\\\same.txt\", \"D:\\\\Personal\\\\Temp\\\\dp-assistant-p8-j02vu436\\\\ws-dup\\\\.hub_attachments\\\\task_d399fc687ec0\\\\same_1.txt\"]}"
+    },
+    {
+      "name": "A4_missing_file_fails_and_no_task_inserted",
+      "ok": true,
+      "detail": "{\"msg\": \"FILE_NOT_FOUND: D:\\\\Personal\\\\Temp\\\\dp-assistant-p8-j02vu436\\\\no_such_file.txt\", \"count\": 2}"
+    },
+    {
+      "name": "A5_xhx_keeps_original_path_no_staging",
+      "ok": true,
+      "detail": "{\"files\": [\"D:\\\\Personal\\\\Temp\\\\dp-assistant-p8-j02vu436\\\\src\\\\note.txt\"], \"res\": {\"task_id\": \"task_0d0e76a908b9\", \"status\": \"done\", \"platform\": \"xiaohuanxiong\", \"session_id\": \"sess_5f0a9f210a\", \"requires_approval\": false, \"executor\": \"mock\", \"mock\": true, \"model\": \"\", \"reasoning_effort\": \"\", \"thread_id\": \"task_0d0e76a908b9\", \"files\": 1}}"
+    },
+    {
+      "name": "B1_list_task_artifacts_join_platform_status",
+      "ok": true,
+      "detail": "[{\"id\": \"art_k314_1\", \"task_id\": \"task_af0b584d6afe\", \"path\": \"D:\\\\Personal\\\\Temp\\\\dp-assistant-p8-j02vu436\\\\artifacts\\\\report.md\", \"kind\": \"file\", \"title\": \"report.md\", \"created_at\": 1000, \"platform\": \"workbuddy\", \"task_status\": \"done\"}, {\"id\": \"art_k314_missing\", \"task_id\": \"task_af0b584d6afe\", \"path\": \"D:\\\\Personal\\\\Temp\\\\dp-assistant-p8-j02vu436\\\\artifacts\\\\gone.txt\", \"kind\": \"file\", \"title\": \"gone.txt\", \"created_at\": 2000, \"platform\": \"workbuddy\", \"task_status\": \"done\"}]"
+    },
+    {
+      "name": "B2_recent_artifacts_desc_and_get_by_id",
+      "ok": true,
+      "detail": "{\"recent0\": {\"id\": \"art_k314_missing\", \"task_id\": \"task_af0b584d6afe\", \"path\": \"D:\\\\Personal\\\\Temp\\\\dp-assistant-p8-j02vu436\\\\artifacts\\\\gone.txt\", \"kind\": \"file\", \"title\": \"gone.txt\", \"created_at\": 2000, \"platform\": \"workbuddy\", \"task_status\": \"done\"}, \"got\": {\"id\": \"art_k314_1\", \"task_id\": \"task_af0b584d6afe\", \"path\": \"D:\\\\Personal\\\\Temp\\\\dp-assistant-p8-j02vu436\\\\artifacts\\\\report.md\", \"kind\": \"file\", \"title\": \"report.md\", \"created_at\": 1000, \"platform\": \"workbuddy\", \"task_status\": \"done\"}}"
+    },
+    {
+      "name": "B3_missing_db_returns_empty",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "C1_upload_success_into_managed_dir_with_safe_name",
+      "ok": true,
+      "detail": "{\"status\": 200, \"body\": {\"ok\": true, \"file\": {\"name\": \"周报 2026_.txt\", \"path\": \"D:\\\\Personal\\\\Temp\\\\dp-assistant-p8-j02vu436\\\\uploads\\\\20261220\\\\23b9bcf379_周报 2026_.txt\", \"size\": 19}}}"
+    },
+    {
+      "name": "C2_upload_empty_rejected_400",
+      "ok": true,
+      "detail": "{\"detail\":\"附件是空文件\"}"
+    },
+    {
+      "name": "C3_upload_over_limit_413_and_cleaned",
+      "ok": true,
+      "detail": "{\"status\": 413, \"body\": \"{\\\"detail\\\":\\\"单个附件不能超过 100MB\\\"}\", \"n\": [1, 1]}"
+    },
+    {
+      "name": "C4_safe_upload_name_strips_traversal_and_bad_chars",
+      "ok": true,
+      "detail": "[\"evil_.txt\", \"a_b_.md\"]"
+    },
+    {
+      "name": "C5_recent_artifacts_api_payload_exists_size_url",
+      "ok": true,
+      "detail": "{\"art_k314_missing\": {\"id\": \"art_k314_missing\", \"task_id\": \"task_af0b584d6afe\", \"title\": \"gone.txt\", \"path\": \"D:\\\\Personal\\\\Temp\\\\dp-assistant-p8-j02vu436\\\\artifacts\\\\gone.txt\", \"kind\": \"file\", \"created_at\": 2000, \"platform\": \"workbuddy\", \"task_status\": \"done\", \"exists\": false, \"size\": 0, \"download_url\": \"/api/assistant/artifacts/art_k314_missing/download\"}, \"art_k314_1\": {\"id\": \"art_k314_1\", \"task_id\": \"task_af0b584d6afe\", \"title\": \"report.md\", \"path\": \"D:\\\\Personal\\\\Temp\\\\dp-assistant-p8-j02vu436\\\\artifacts\\\\report.md\", \"kind\": \"file\", \"created_at\": 1000, \"platform\": \"workbuddy\", \"task_status\": \"done\", \"exists\": true, \"size\": 15, \"download_url\": \"/api/assistant/artifacts/art_k314_1/download\"}}"
+    },
+    {
+      "name": "C6_recent_artifacts_limit_applied",
+      "ok": true,
+      "detail": "[{\"id\": \"art_k314_missing\", \"task_id\": \"task_af0b584d6afe\", \"title\": \"gone.txt\", \"path\": \"D:\\\\Personal\\\\Temp\\\\dp-assistant-p8-j02vu436\\\\artifacts\\\\gone.txt\", \"kind\": \"file\", \"created_at\": 2000, \"platform\": \"workbuddy\", \"task_status\": \"done\", \"exists\": false, \"size\": 0, \"download_url\": \"/api/assistant/artifacts/art_k314_missing/download\"}]"
+    },
+    {
+      "name": "C7_task_artifacts_api",
+      "ok": true,
+      "detail": "[{\"id\": \"art_k314_1\", \"task_id\": \"task_af0b584d6afe\", \"title\": \"report.md\", \"path\": \"D:\\\\Personal\\\\Temp\\\\dp-assistant-p8-j02vu436\\\\artifacts\\\\report.md\", \"kind\": \"file\", \"created_at\": 1000, \"platform\": \"workbuddy\", \"task_status\": \"done\", \"exists\": true, \"size\": 15, \"download_url\": \"/api/assistant/artifacts/art_k314_1/download\"}, {\"id\": \"art_k314_missing\", \"task_id\": \"task_af0b584d6afe\", \"title\": \"gone.txt\", \"path\": \"D:\\\\Personal\\\\Temp\\\\dp-assistant-p8-j02vu436\\\\artifacts\\\\gone.txt\", \"kind\": \"file\", \"created_at\": 2000, \"platform\": \"workbuddy\", \"task_status\": \"done\", \"exists\": false, \"size\": 0, \"download_url\": \"/api/assistant/artifacts/art_k314_missing/download\"}]"
+    },
+    {
+      "name": "C8_artifact_download_returns_file",
+      "ok": true,
+      "detail": "status=200 len=15"
+    },
+    {
+      "name": "C9_artifact_download_missing_404_and_unknown_404",
+      "ok": true,
+      "detail": "{\"missing\": \"{\\\"detail\\\":\\\"产物文件已不存在或已移动\\\"}\", \"unknown\": \"{\\\"detail\\\":\\\"产物不存在\\\"}\"}"
+    },
+    {
+      "name": "C10_artifact_open_calls_explorer_and_404_when_gone",
+      "ok": true,
+      "detail": "{\"op\": \"{\\\"ok\\\":true,\\\"artifact_id\\\":\\\"art_k314_1\\\",\\\"path\\\":\\\"D:\\\\\\\\Personal\\\\\\\\Temp\\\\\\\\dp-assistant-p8-j02vu436\\\\\\\\artifacts\\\\\\\\report.md\\\"}\", \"revealed\": [\"D:\\\\Personal\\\\Temp\\\\dp-assistant-p8-j02vu436\\\\artifacts\\\\report.md\"], \"missing\": 404}"
+    },
+    {
+      "name": "D1_attachment_normalize_validation",
+      "ok": true,
+      "detail": "{\"rel\": \"400: 附件路径必须是绝对路径\", \"nf\": \"400: 附件不存在：x\", \"many\": \"400: 单条消息最多带 8 个附件\", \"bad\": \"400: 附件格式不正确\"}"
+    },
+    {
+      "name": "D2_attachment_rejected_when_assistant_disabled",
+      "ok": true,
+      "detail": "{\"detail\":\"附件目前只支持 AI 工作台总管模式，请先在设置里开启 AI 工作台助理\"}"
+    },
+    {
+      "name": "D3_message_with_attachment_passes_normalized_to_reply",
+      "ok": true,
+      "detail": "{\"status\": 200, \"calls\": [{\"session_id\": \"e32f38d396b24649b23450c0cc6521ae\", \"content\": \"帮我整理这份文档\", \"origin\": \"self\", \"attachments\": [{\"name\": \"周报 2026_.txt\", \"path\": \"D:\\\\Personal\\\\Temp\\\\dp-assistant-p8-j02vu436\\\\uploads\\\\20261220\\\\23b9bcf379_周报 2026_.txt\", \"size\": 19}]}]}"
+    },
+    {
+      "name": "D4_attachment_persisted_and_returned_in_history",
+      "ok": true,
+      "detail": "[{\"id\": \"bd0ddaddaf5644aeac5a20d6f87ca8f7\", \"seq\": 1, \"role\": \"user\", \"content\": \"帮我整理这份文档\", \"content_type\": \"text\", \"input_mode\": \"text\", \"time\": 1797734920740, \"source\": \"\", \"audio\": \"\", \"audio_ms\": 0, \"speaker\": \"\", \"bracket\": \"\", \"attachments\": [{\"name\": \"周报 2026_.txt\", \"path\": \"D:\\\\Personal\\\\Temp\\\\dp-assistant-p8-j02vu436\\\\uploads\\\\20261220\\\\23b9bcf379_周报 2026_.txt\", \"size\": 19}]}]"
+    },
+    {
+      "name": "D5_attachment_only_message_allowed",
+      "ok": true,
+      "detail": "{\"ack\":{\"client_msg_id\":\"p8-msg-2\",\"seq\":3,\"message_id\":\"3df09503de48494ab9b030c0fc1464f3\"},\"reply\":{\"seq\":4,\"message_id\":\"4f0a6b1dfa524d58a5a4e6f6db7bab00\",\"content\":\"收到附件，已交给总管。\",\"content_type\":\"tex"
+    },
+    {
+      "name": "D6_store_roundtrip_attachments_list",
+      "ok": true,
+      "detail": "[{\"name\": \"a.txt\", \"path\": \"D:\\\\Personal\\\\Temp\\\\dp-assistant-p8-j02vu436\\\\src\\\\note.txt\", \"size\": 21}]"
+    },
+    {
+      "name": "D7_reply_forwards_attachments_to_lead",
+      "ok": true,
+      "detail": "[{\"sid\": \"p8-hook\", \"content\": \"看这个文件\", \"attachments\": [{\"name\": \"n.txt\", \"path\": \"D:\\\\Personal\\\\Temp\\\\dp-assistant-p8-j02vu436\\\\src\\\\note.txt\", \"size\": 1}]}]"
+    },
+    {
+      "name": "E1_orchestrator_prompt_updated_keeps_old_required_phrases",
+      "ok": true,
+      "detail": "prompt_len=1969"
+    },
+    {
+      "name": "E2_attachment_block_shape",
+      "ok": true,
+      "detail": "\n\n【本轮窗口附件】（本地绝对路径）\n- 周报.txt: D:\\Personal\\Temp\\dp-assistant-p8-j02vu436\\uploads\\20261220\\23b9bcf379_周报 2026_.txt\n派活时必须把这些绝对路径原样放进 dispatch_task/resume_task 的 files 参数（不要只写文件名）；普通问答可直接按路径读取。"
+    },
+    {
+      "name": "E3_lead_prompt_contains_user_text_and_attachment_block",
+      "ok": true,
+      "detail": "0:48\n用法：用户提到/指代某个任务时用 search_tasks(query) 或 get_task_card(thread_id) 查看任务卡；不确定是哪个任务时调用 ask_task_clarification 向用户确认，不能猜；新任务才 dispatch_task。\n用户说：帮我分析这份附件\n\n【本轮窗口附件】（本地绝对路径）\n- 周报.txt: D:\\Personal\\Temp\\dp-assistant-p8-j02vu436\\uploads\\20261220\\23b9bcf379_周报 2026_.txt\n派活时必须把这些绝对路径原样放进 dispatch_task/resume_task 的 files 参数（不要只写文件名）；普通问答可直接按路径读取。"
+    },
+    {
+      "name": "E4_lead_attachment_only_gets_fallback_sentence",
+      "ok": true,
+      "detail": " 查看任务卡；不确定是哪个任务时调用 ask_task_clarification 向用户确认，不能猜；新任务才 dispatch_task。\n用户说：（用户只发了附件，没有文字说明）\n\n【本轮窗口附件】（本地绝对路径）\n- 周报.txt: D:\\Personal\\Temp\\dp-assistant-p8-j02vu436\\uploads\\20261220\\23b9bcf379_周报 2026_.txt\n派活时必须把这些绝对路径原样放进 dispatch_task/resume_task 的 files 参数（不要只写文件名）；普通问答可直接按路径读取。"
+    },
+    {
+      "name": "F1_html_has_attach_button_input_pending_artifacts",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "F2_js_helpers_and_api_endpoints_wired",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "F3_css_k314_classes_present",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "F4_app_js_syntax_check",
+      "ok": true,
+      "detail": "rc=0 err="
+    }
+  ],
+  "env": {
+    "tmp": "D:\\Personal\\Temp\\dp-assistant-p8-j02vu436",
+    "upload_dir": "D:\\Personal\\Temp\\dp-assistant-p8-j02vu436\\uploads",
+    "hub_mode": "mock"
+  }
+}
