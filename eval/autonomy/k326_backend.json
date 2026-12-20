@@ -11,7 +11,7 @@
     {
       "name": "W2_unmarked_stale_external_ignored_when_pak_exists",
       "ok": true,
-      "detail": "{\"ext_mtime\": 1797854695.7346048, \"pak_mtime\": 1800000000.0}"
+      "detail": "{\"ext_mtime\": 1797856319.6187568, \"pak_mtime\": 1800000000.0}"
     },
     {
       "name": "W3_old_hot_version_ignored",
@@ -46,12 +46,12 @@
     {
       "name": "W9_tools_release_hot_writes_marker",
       "ok": true,
-      "detail": "{\"ok\": true, \"marker\": {\"version\": \"2.1.32\", \"at\": 1797768300}, \"version\": \"2.1.32\"}"
+      "detail": "{\"ok\": true, \"marker\": {\"version\": \"2.1.32\", \"at\": 1797769927}, \"version\": \"2.1.32\"}"
     },
     {
       "name": "W10_hot_marker_orders_vs_pak_mtime",
       "ok": true,
-      "detail": "{\"hot_at\": 1797768300, \"win_old_pak\": true, \"lose_new_pak\": false}"
+      "detail": "{\"hot_at\": 1797769927, \"win_old_pak\": true, \"lose_new_pak\": false}"
     },
     {
       "name": "W11_main_delegates_to_web_bundle",
@@ -81,7 +81,7 @@
     {
       "name": "K4_overview_journal_is_today_only",
       "ok": true,
-      "detail": "{\"journal_ids\": [\"8ccb03ecd54d48f8\", \"95fd8df293754474\", \"f4addfd7c1974c46\", \"ec5ddf8132234256\"], \"titles\": [\"自己待了一会儿\", \"做完了：小浣《画图》\", \"在做：小布《整理会议纪要》\", \"待确认：小千《整理周报》\"], \"total\": 5, \"today\": \"2026-12-20\"}"
+      "detail": "{\"journal_ids\": [\"b1e51c70056d4fa7\", \"69512adbaeec46a1\", \"b5af7f27516e4657\", \"8d50b909db044b6c\"], \"titles\": [\"自己待了一会儿\", \"做完了：小浣《画图》\", \"在做：小布《整理会议纪要》\", \"待确认：小千《整理周报》\"], \"total\": 5, \"today\": \"2026-12-20\"}"
     },
     {
       "name": "K5_fullscreen_auto_gate_and_manual_bypass",

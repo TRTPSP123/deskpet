@@ -99,6 +99,26 @@ def main() -> int:
     dconn.execute("INSERT INTO sessions(id, created_at, last_active_at, status) VALUES(?,?,?,?)", (sid, now - 3600000, now - 3600000, "active"))
     dconn.commit()
 
+    # K328：第二个会话预置「已收下的小票 + 上次请教失败」，用来验证面板的再问一次按钮
+    from app.assistant import autonomy as _au
+    _au._ensure(dconn)
+    sid_retry = "sid_pw_k328_retry"
+    dconn.execute("INSERT INTO sessions(id, created_at, last_active_at, status) VALUES(?,?,?,?)",
+                  (sid_retry, now - 3600000, now - 3600000, "active"))
+    dconn.execute(
+        "INSERT INTO autonomy_tickets(id, session_id, day, looked_at, evidence, wanted_change, suggestion, "
+        "status, created_at, updated_at, decided_at, lead_sent_at, announced_at) VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?)",
+        ("tk_pw_retry", sid_retry, _au.day_key(now), json.dumps(["想起：旧事"], ensure_ascii=False),
+         json.dumps([{"kind": "recall", "kind_label": "回忆", "text": "旧事 e1"}], ensure_ascii=False),
+         "想把这条旧事接着放在心里，别彻底忘了", "不用马上处理。", "accepted",
+         now - 5000, now - 2000, now - 2000, 0, now - 5000))
+    dconn.execute(
+        "INSERT INTO autonomy_lead_chats(id, session_id, day, kind, ticket_id, lead, lead_nickname, status, "
+        "prompt, reply, error, created_at, updated_at) VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?)",
+        ("chat_pw_retry_fail", sid_retry, _au.day_key(now), "note", "tk_pw_retry", "workbuddy", "小布",
+         "failed", "旧的小票提示", "", "timeout", now - 1000, now - 1000))
+    dconn.commit()
+
     # 总管替身（不消耗真实模型/不要求登录）；校验 lane/internal
     from app.assistant import lead
     def fake_reply(session_id, content, attachments=None, *, lane="main", internal=False):
@@ -135,7 +155,7 @@ def main() -> int:
             pg.on("console", lambda m: errs.append("console:" + m.text) if m.type == "error" else None)
             bad_resp: list[str] = []
             pg.on("response", lambda r: bad_resp.append(f"{r.status} {r.url}") if r.status >= 400 else None)
-            pg.goto(base + "/index.html?v=20261220h", wait_until="domcontentloaded", timeout=30000)
+            pg.goto(base + "/index.html?v=20261220i", wait_until="domcontentloaded", timeout=30000)
             pg.wait_for_timeout(900)
             dismiss(pg)
             pg.wait_for_timeout(2400)
@@ -260,11 +280,60 @@ def main() -> int:
             ck("P9_go_memory_link", "memory.html" in pg.url, pg.url)
             ctx.close()
 
+            # K328：已收下但上次请教失败的小票 → 面板显示再问一次，点后成功且按钮消失
+            ctx4 = browser.new_context(viewport={"width": 1280, "height": 900}, device_scale_factor=1)
+            pg4 = ctx4.new_page()
+            pg4.on("pageerror", lambda e: errs.append("retry-pageerror:" + str(e)))
+            pg4.goto(base + "/index.html?v=20261220i", wait_until="domcontentloaded", timeout=30000)
+            pg4.evaluate("() => { try { localStorage.setItem('deskpet_session_id', 'sid_pw_k328_retry'); } catch(e) {} }")
+            pg4.reload(wait_until="domcontentloaded", timeout=30000)
+            pg4.wait_for_timeout(900)
+            dismiss(pg4)
+            pg4.wait_for_timeout(2200)
+            pg4.click("#petStateBtn")
+            pg4.wait_for_function("""() => {
+              const b=document.getElementById('pspBody'), n=document.getElementById('pspNoteBtn');
+              return !!(b && document.querySelector('.psp-st-accepted') && n && !n.disabled);
+            }""", timeout=12000)
+            retry_before = pg4.evaluate("""() => {
+              const sec=document.querySelector('.psp-ticket-sec'), n=document.getElementById('pspNoteBtn');
+              return {chip:(sec&&sec.querySelector('.psp-chip')||{}).textContent||'', sec:(sec||{}).innerText||'',
+                      btn:n?n.textContent:'', btnDisabled:n?!!n.disabled:true};
+            }""")
+            pg4.screenshot(path=str(shot_dir / f"k328_retry_ticket_{args.tag}.png"), full_page=False)
+            n_before = len(CALLS)
+            pg4.click("#pspNoteBtn")
+            pg4.wait_for_function("""() => {
+              const c=document.querySelector('.psp-chat.ok'), b=document.getElementById('pspNoteBtn'), sec=document.querySelector('.psp-ticket-sec');
+              return !!(c && c.textContent.indexOf('周报目录') >= 0 && !b && sec && sec.innerText.indexOf('总管已经给了建议') >= 0);
+            }""", timeout=15000)
+            retry_after = pg4.evaluate("""() => {
+              const sec=document.querySelector('.psp-ticket-sec'), c=document.querySelector('.psp-chat.ok');
+              return {chip:(sec&&sec.querySelector('.psp-chip')||{}).textContent||'', sec:(sec||{}).innerText||'',
+                      chat:(c||{}).innerText||'', noteBtn:!!document.getElementById('pspNoteBtn')};
+            }""")
+            pg4.screenshot(path=str(shot_dir / f"k328_retry_done_{args.tag}.png"), full_page=False)
+            retry_last = CALLS[-1] if CALLS else {}
+            info["retry"] = {"before": retry_before, "after": retry_after, "n_before": n_before,
+                             "n_after": len(CALLS), "last": retry_last}
+            ck("P6b_accepted_ticket_retry_after_failure",
+               retry_before["chip"] == "已收下" and "上次没接通总管" in retry_before["sec"]
+               and retry_before["btn"] == "再问一次小布" and not retry_before["btnDisabled"]
+               and retry_after["chip"] == "已收下" and "总管已经给了建议" in retry_after["sec"]
+               and not retry_after["noteBtn"] and "周报目录" in retry_after["chat"]
+               and "小票请教" in retry_after["chat"]
+               and len(CALLS) > n_before and retry_last.get("lane") == "autonomy"
+               and retry_last.get("internal") is True and "我在翻今天的小票" in retry_last.get("content", ""),
+               {"before": {"chip": retry_before["chip"], "btn": retry_before["btn"], "disabled": retry_before["btnDisabled"]},
+                "after": {"chip": retry_after["chip"], "noteBtn": retry_after["noteBtn"]},
+                "n_before": n_before, "n_after": len(CALLS), "last": retry_last})
+            ctx4.close()
+
             # 手机 390×844 截图 + 顶栏不溢出
             ctx2 = browser.new_context(viewport={"width": 390, "height": 844}, device_scale_factor=1)
             pg2 = ctx2.new_page()
             pg2.on("pageerror", lambda e: errs.append("m-pageerror:" + str(e)))
-            pg2.goto(base + "/index.html?v=20261220h", wait_until="domcontentloaded", timeout=30000)
+            pg2.goto(base + "/index.html?v=20261220i", wait_until="domcontentloaded", timeout=30000)
             pg2.wait_for_timeout(800)
             dismiss(pg2)
             pg2.wait_for_timeout(1800)
@@ -313,7 +382,7 @@ def main() -> int:
 
         # 壳子版本同步（避免旧 iframe 缓存）
         shell_txt = (ROOT / "web" / "shell.html").read_text(encoding="utf-8")
-        ck("P12_shell_iframe_version", "/index.html?v=20261220h" in shell_txt, "v=20261220h")
+        ck("P12_shell_iframe_version", "/index.html?v=20261220i" in shell_txt, "v=20261220i")
 
         out = {"ok": all(r["ok"] for r in RESULTS), "total": len(RESULTS),
                "passed": sum(1 for r in RESULTS if r["ok"]), "results": RESULTS, "info": info}

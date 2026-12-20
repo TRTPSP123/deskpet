@@ -1,7 +1,7 @@
 {
   "ok": true,
-  "total": 14,
-  "passed": 14,
+  "total": 15,
+  "passed": 15,
   "results": [
     {
       "name": "P1_topbar_state_button",
@@ -11,7 +11,7 @@
     {
       "name": "P2_task_bubbles_filter_and_nick",
       "ok": true,
-      "detail": "{\"bar\": \"assistant-bar\", \"items\": [{\"cls\": \"asst-bubble st-running\", \"text\": \"小布把会议纪要整理成三栏表格进行中18 秒×\"}, {\"cls\": \"asst-bubble st-waiting_approval\", \"text\": \"小千整理本周周报并生成周报.md待审批39 秒×\"}], \"sub\": \"小布 · WorkBuddy 总管在线 · 可派活给下级工作台\"}"
+      "detail": "{\"bar\": \"assistant-bar\", \"items\": [{\"cls\": \"asst-bubble st-running\", \"text\": \"小布把会议纪要整理成三栏表格进行中13 秒×\"}, {\"cls\": \"asst-bubble st-waiting_approval\", \"text\": \"小千整理本周周报并生成周报.md待审批34 秒×\"}], \"sub\": \"小布 · WorkBuddy 总管在线 · 可派活给下级工作台\"}"
     },
     {
       "name": "P3_lead_subtitle_nick",
@@ -36,12 +36,12 @@
     {
       "name": "P6_accept_ticket_and_lead_reply",
       "ok": true,
-      "detail": "{\"chip\": \"已收下\", \"chat\": \"小布\\n小票请教 · 20:04\\n小布：先把周报目录和文件名核对一遍，别急着自己改。\", \"calls\": [{\"session_id\": \"sid_pw_k322\", \"content\": \"主人现在没在电脑前，我在翻自己的手帐：\\n- [todo] 待确认：小千《整理本周周报并生成周报.md》：任务板上，小千 · 千问（Qoder CN） 的《整理本周周报并生成周报.md》停在「待审批」，在等你点允许或拒绝。我不会替你点。\\n我现在是「平静」的样子，有点闲，想跟你聊两句：你觉得我可以先记下或先弄明白哪件小事？只回一句；不要派活、不要改文件、不要执行\", \"lane\": \"autonomy\", \"internal\": true}, {\"session_id\": \"92310c8d66b94b8e8b8e752e6ecc22e7\", \"content\": \"我在翻今天的小票，这张是主人收下的：\\n我想改的：想提醒主人看一眼任务板上等你确认的那件事\\n我的想法：去上面的审批卡点「允许执行」或「拒绝」；不用让我自己动，也不用总管替你点。\\n依据：\\n- 待办：任务 normal1 · 待审批\\n请只给我一个最小、可逆、可验收的第一步建议，并提醒我先写小票等主人点头；不要派活、不要改文件、不要执行命令。\", \"lane\": \"autonomy\", \"internal\": true}]}"
+      "detail": "{\"chip\": \"已收下\", \"chat\": \"小布\\n小票请教 · 20:31\\n小布：先把周报目录和文件名核对一遍，别急着自己改。\", \"calls\": [{\"session_id\": \"sid_pw_k322\", \"content\": \"主人现在没在电脑前，我在翻自己的手帐：\\n- [todo] 待确认：小千《整理本周周报并生成周报.md》：任务板上，小千 · 千问（Qoder CN） 的《整理本周周报并生成周报.md》停在「待审批」，在等你点允许或拒绝。我不会替你点。\\n我现在是「平静」的样子，有点闲，想跟你聊两句：你觉得我可以先记下或先弄明白哪件小事？只回一句；不要派活、不要改文件、不要执行\", \"lane\": \"autonomy\", \"internal\": true}, {\"session_id\": \"399fbab3a64242d8ae4a74ecfb57ba0d\", \"content\": \"我在翻今天的小票，这张是主人收下的：\\n我想改的：想提醒主人看一眼任务板上等你确认的那件事\\n我的想法：去上面的审批卡点「允许执行」或「拒绝」；不用让我自己动，也不用总管替你点。\\n依据：\\n- 待办：任务 normal1 · 待审批\\n请只给我一个最小、可逆、可验收的第一步建议，并提醒我先写小票等主人点头；不要派活、不要改文件、不要执行命令。\", \"lane\": \"autonomy\", \"internal\": true}]}"
     },
     {
       "name": "P7_manual_chat_isolated_lane",
       "ok": true,
-      "detail": "{\"n_before\": 2, \"n_after\": 3, \"last\": {\"session_id\": \"92310c8d66b94b8e8b8e752e6ecc22e7\", \"content\": \"主人现在没在电脑前，我在翻自己的手帐：\\n- [todo] 待确认：小千《整理本周周报并生成周报.md》：任务板上，小千 · 千问（Qoder CN） 的《整理本周周报并生成周报.md》停在「待审批」，在等你点允许或拒绝。我不会替你点。\\n我现在是「平静」的样子，有点闲，想跟你聊两句：你觉得我可以先记下或先弄明白哪件小事？只回一句；不要派活、不要改文件、不要执行\", \"lane\": \"autonomy\", \"internal\": true}}"
+      "detail": "{\"n_before\": 2, \"n_after\": 3, \"last\": {\"session_id\": \"399fbab3a64242d8ae4a74ecfb57ba0d\", \"content\": \"主人现在没在电脑前，我在翻自己的手帐：\\n- [todo] 待确认：小千《整理本周周报并生成周报.md》：任务板上，小千 · 千问（Qoder CN） 的《整理本周周报并生成周报.md》停在「待审批」，在等你点允许或拒绝。我不会替你点。\\n我现在是「平静」的样子，有点闲，想跟你聊两句：你觉得我可以先记下或先弄明白哪件小事？只回一句；不要派活、不要改文件、不要执行\", \"lane\": \"autonomy\", \"internal\": true}}"
     },
     {
       "name": "P8_badge_clears_after_decision",
@@ -51,7 +51,12 @@
     {
       "name": "P9_go_memory_link",
       "ok": true,
-      "detail": "http://127.0.0.1:61499/memory.html"
+      "detail": "http://127.0.0.1:63320/memory.html"
+    },
+    {
+      "name": "P6b_accepted_ticket_retry_after_failure",
+      "ok": true,
+      "detail": "{\"before\": {\"chip\": \"已收下\", \"btn\": \"再问一次小布\", \"disabled\": false}, \"after\": {\"chip\": \"已收下\", \"noteBtn\": false}, \"n_before\": 3, \"n_after\": 4, \"last\": {\"session_id\": \"sid_pw_k328_retry\", \"content\": \"我在翻今天的小票，这张是主人收下的：\\n我想改的：想把这条旧事接着放在心里，别彻底忘了\\n我的想法：不用马上处理。\\n依据：\\n- 回忆：旧事 e1\\n请只给我一个最小、可逆、可验收的第一步建议，并提醒我先写小票等主人点头；不要派活、不要改文件、不要执行命令。\", \"lane\": \"autonomy\", \"internal\": true}}"
     },
     {
       "name": "P10_mobile_390_topbar_and_panel",
@@ -61,7 +66,7 @@
     {
       "name": "P13_shell_panel_switches_to_memory",
       "ok": true,
-      "detail": "{\"src\": \"http://127.0.0.1:61499/memory.html\", \"tab\": \"记忆\"}"
+      "detail": "{\"src\": \"http://127.0.0.1:63320/memory.html\", \"tab\": \"记忆\"}"
     },
     {
       "name": "P11_no_js_errors",
@@ -71,12 +76,12 @@
     {
       "name": "P12_shell_iframe_version",
       "ok": true,
-      "detail": "v=20261220h"
+      "detail": "v=20261220i"
     }
   ],
   "info": {
-    "base": "http://127.0.0.1:61499",
-    "tmp": "D:\\Personal\\Temp\\dp-autonomy-pw-7zu27fll",
+    "base": "http://127.0.0.1:63320",
+    "tmp": "D:\\Personal\\Temp\\dp-autonomy-pw-rrmav_0b",
     "top": {
       "btn": true,
       "title": "小桌状态与手帐",
@@ -90,11 +95,11 @@
       "items": [
         {
           "cls": "asst-bubble st-running",
-          "text": "小布把会议纪要整理成三栏表格进行中18 秒×"
+          "text": "小布把会议纪要整理成三栏表格进行中13 秒×"
         },
         {
           "cls": "asst-bubble st-waiting_approval",
-          "text": "小千整理本周周报并生成周报.md待审批39 秒×"
+          "text": "小千整理本周周报并生成周报.md待审批34 秒×"
         }
       ],
       "sub": "小布 · WorkBuddy 总管在线 · 可派活给下级工作台"
@@ -116,7 +121,7 @@
     },
     "accept": {
       "chip": "已收下",
-      "chat": "小布\n小票请教 · 20:04\n小布：先把周报目录和文件名核对一遍，别急着自己改。",
+      "chat": "小布\n小票请教 · 20:31\n小布：先把周报目录和文件名核对一遍，别急着自己改。",
       "calls": [
         {
           "session_id": "sid_pw_k322",
@@ -125,18 +130,46 @@
           "internal": true
         },
         {
-          "session_id": "92310c8d66b94b8e8b8e752e6ecc22e7",
+          "session_id": "399fbab3a64242d8ae4a74ecfb57ba0d",
           "content": "我在翻今天的小票，这张是主人收下的：\n我想改的：想提醒主人看一眼任务板上等你确认的那件事\n我的想法：去上面的审批卡点「允许执行」或「拒绝」；不用让我自己动，也不用总管替你点。\n依据：\n- 待办：任务 normal1 · 待审批\n请只给我一个最小、可逆、可验收的第一步建议，并提醒我先写小票等主人点头；不要派活、不要改文件、不要执行命令。",
           "lane": "autonomy",
           "internal": true
         },
         {
-          "session_id": "92310c8d66b94b8e8b8e752e6ecc22e7",
+          "session_id": "399fbab3a64242d8ae4a74ecfb57ba0d",
           "content": "主人现在没在电脑前，我在翻自己的手帐：\n- [todo] 待确认：小千《整理本周周报并生成周报.md》：任务板上，小千 · 千问（Qoder CN） 的《整理本周周报并生成周报.md》停在「待审批」，在等你点允许或拒绝。我不会替你点。\n我现在是「平静」的样子，有点闲，想跟你聊两句：你觉得我可以先记下或先弄明白哪件小事？只回一句；不要派活、不要改文件、不要执行",
+          "lane": "autonomy",
+          "internal": true
+        },
+        {
+          "session_id": "sid_pw_k328_retry",
+          "content": "我在翻今天的小票，这张是主人收下的：\n我想改的：想把这条旧事接着放在心里，别彻底忘了\n我的想法：不用马上处理。\n依据：\n- 回忆：旧事 e1\n请只给我一个最小、可逆、可验收的第一步建议，并提醒我先写小票等主人点头；不要派活、不要改文件、不要执行命令。",
           "lane": "autonomy",
           "internal": true
         }
       ]
+    },
+    "retry": {
+      "before": {
+        "chip": "已收下",
+        "sec": "今天的自由活动小票\n已收下\n它翻了：\n想起：旧事\n想改什么\n\n想把这条旧事接着放在心里，别彻底忘了\n\n它的想法\n\n不用马上处理。\n\n回忆 旧事 e1\n已收下；上次没接通总管，可以再点一次让总管出主意。\n再问一次小布\n只请总管给一个最小建议；不会自动改文件，也不会自动派活。",
+        "btn": "再问一次小布",
+        "btnDisabled": false
+      },
+      "after": {
+        "chip": "已收下",
+        "sec": "今天的自由活动小票\n已收下\n它翻了：\n想起：旧事\n想改什么\n\n想把这条旧事接着放在心里，别彻底忘了\n\n它的想法\n\n不用马上处理。\n\n回忆 旧事 e1\n已收下。总管已经给了建议，真要做还得你点头。",
+        "chat": "小布\n小票请教 · 20:31\n小布：先把周报目录和文件名核对一遍，别急着自己改。",
+        "noteBtn": false
+      },
+      "n_before": 3,
+      "n_after": 4,
+      "last": {
+        "session_id": "sid_pw_k328_retry",
+        "content": "我在翻今天的小票，这张是主人收下的：\n我想改的：想把这条旧事接着放在心里，别彻底忘了\n我的想法：不用马上处理。\n依据：\n- 回忆：旧事 e1\n请只给我一个最小、可逆、可验收的第一步建议，并提醒我先写小票等主人点头；不要派活、不要改文件、不要执行命令。",
+        "lane": "autonomy",
+        "internal": true
+      }
     },
     "mobile": {
       "top": {

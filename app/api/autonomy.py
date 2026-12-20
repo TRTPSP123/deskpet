@@ -22,6 +22,8 @@ class AutonomyTickIn(BaseModel):
 class AutonomyChatIn(BaseModel):
     session_id: str = ""
     blocking: bool = False
+    kind: str = ""
+    ticket_id: str = ""
 
 
 @router.get("/api/autonomy/overview")
@@ -42,5 +44,6 @@ def autonomy_decide(ticket_id: str, req: TicketDecisionIn) -> dict:
 
 @router.post("/api/autonomy/chat")
 def autonomy_chat(req: AutonomyChatIn) -> dict:
-    """用户手动点「问问总管」：走独立会话，只聊天给建议。"""
-    return autonomy.chat_with_lead(req.session_id, manual=True, blocking=bool(req.blocking))
+    """用户手动点「问问总管」/「再问一次小票」：走独立会话，只聊天给建议。"""
+    return autonomy.chat_with_lead(req.session_id, manual=True, blocking=bool(req.blocking),
+                                   kind=req.kind, ticket_id=req.ticket_id)

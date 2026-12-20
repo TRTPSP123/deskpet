@@ -493,9 +493,13 @@ def _compose_ticket(entries: list[dict], world: dict) -> tuple[list[str], list[d
         elif "进行中" in body:
             wanted = "想记着任务板上还在跑的那件事，等结果出来"
             suggestion = "先不用做操作；等它跑完看文件卡片，如果卡太久再问总管。"
-        else:
+        elif "已经完成" in body:
             wanted = "想记住任务板上那件已经做完的事"
             suggestion = "有空看一眼结果或产物就行，不用马上做什么。"
+        else:
+            # K328：已搁置/取消/未知状态不再误写成「已经做完」。
+            wanted = "想记着任务板上那件还没收尾的事"
+            suggestion = "先不用做什么；要不要重新安排或放下，你自己决定。"
     elif kind == "promise":
         wanted = "想把这条约定记牢，到点别漏提醒"
         suggestion = "先什么都不用做；如果到点没收到提醒，再检查提醒开关或免打扰是不是开着。"
@@ -526,10 +530,17 @@ def ensure_ticket(session_id: str, now_ms: int | None = None, force: bool = Fals
         return existing
     if existing and existing.get("status") in ("accepted", "rejected"):
         return existing
+    # K328：直接查探索类手帐（最多 4 条），总管回话再多也挤不掉「它翻了什么」；
+    # 只有当天一条探索手帐都没有时才回退到混合记录（兼容旧库/手工数据）。
     rows = conn.execute(
         "SELECT * FROM autonomy_journal WHERE session_id=? AND day=? AND kind IN "
-        "('recall','promise','todo','idea','observe','lead_chat','lead_note') "
-        "ORDER BY created_at DESC LIMIT 8", (sid, day)).fetchall()
+        "('recall','promise','todo','idea','observe') ORDER BY created_at DESC LIMIT 4",
+        (sid, day)).fetchall()
+    if not rows:
+        rows = conn.execute(
+            "SELECT * FROM autonomy_journal WHERE session_id=? AND day=? AND kind IN "
+            "('recall','promise','todo','idea','observe','lead_chat','lead_note') "
+            "ORDER BY created_at DESC LIMIT 8", (sid, day)).fetchall()
     if not rows:
         return existing
     entries = [{"id": r["id"], "kind": r["kind"], "kind_label": KIND_LABELS.get(r["kind"], r["kind"]),
@@ -677,16 +688,22 @@ def _recover_orphan_pending(conn, sid: str, now_ms: int) -> int:
 
     标记为 failed/interrupted，面板不再一直显示「它正在想…」，也允许马上重新提问。
     """
-    with _LEAD_GUARD:
-        if sid in _LEAD_INFLIGHT:
-            return 0
+    # K328：检查 _LEAD_INFLIGHT 与标记遗留 pending 放在同一把锁里，避免刚开的新对话
+    # 在「检查完→执行 UPDATE」的窗口里被误标成 interrupted。
     try:
-        cur = conn.execute(
-            "UPDATE autonomy_lead_chats SET status='failed', error='interrupted', updated_at=? "
-            "WHERE session_id=? AND status='pending'", (int(now_ms), sid))
-        conn.commit()
-        return int(cur.rowcount or 0)
+        with _LEAD_GUARD:
+            if sid in _LEAD_INFLIGHT:
+                return 0
+            cur = conn.execute(
+                "UPDATE autonomy_lead_chats SET status='failed', error='interrupted', updated_at=? "
+                "WHERE session_id=? AND status='pending'", (int(now_ms), sid))
+            conn.commit()
+            return int(cur.rowcount or 0)
     except Exception:
+        try:
+            conn.rollback()
+        except Exception:
+            pass
         return 0
 
 
@@ -757,6 +774,10 @@ def chat_with_lead(session_id: str = "", manual: bool = False, blocking: bool = 
     sid = resolve_session(session_id)
     now = int(now_ms if now_ms is not None else _now_ms())
     day = day_key(now)
+    kind = str(kind or "").strip().lower()
+    ticket_id = str(ticket_id or "").strip()
+    if ticket_id and not kind:
+        kind = "note"
     if not sid:
         return {"ok": False, "error": "no_session"}
     # K327：先清理上次进程遗留的 pending，避免自动小票请教被 _has_chat_for_ticket 误判“已试过”。
@@ -779,15 +800,23 @@ def chat_with_lead(session_id: str = "", manual: bool = False, blocking: bool = 
             kind = "chat"
     elif kind == "note":
         if ticket_id:
+            # K328：面板「再问一次」按 ticket_id 精确重试；只允许已收下的票，不替待确认/已拒绝的票越权请教。
             trow = conn.execute("SELECT * FROM autonomy_tickets WHERE id=? AND session_id=?",
                                 (ticket_id, sid)).fetchone()
+            ticket = _ticket_row_to_dict(trow)
+            if not ticket:
+                return {"ok": False, "error": "ticket_not_found"}
+            if str(ticket.get("status") or "") != "accepted":
+                return {"ok": False, "error": "ticket_not_accepted"}
         else:
             trow = conn.execute(
                 "SELECT * FROM autonomy_tickets WHERE session_id=? AND status='accepted' AND lead_sent_at=0 "
                 "ORDER BY updated_at ASC LIMIT 1", (sid,)).fetchone()
-        ticket = _ticket_row_to_dict(trow)
-        if not ticket:
-            kind = "chat"
+            ticket = _ticket_row_to_dict(trow)
+            if not ticket:
+                kind = "chat"
+    else:
+        kind = "chat"
 
     if not manual:
         if kind == "chat" and not _flag(cfg, "assistant.autonomy_lead_chat", True):
@@ -876,7 +905,6 @@ def _has_chat_for_ticket(conn, sid: str, ticket_id: str) -> bool:
 def _run_lead_job(chat_id: str, sid: str, prompt: str, kind: str, ticket_id: str,
                   lead_name: str, lead_nick: str) -> None:
     conn = db.get_conn()
-    now = _now_ms()
     try:
         # 给自动去重一个稳定标记（不改发给总管的正文）
         res = lead.generate_reply(sid, prompt, lane="autonomy", internal=True)
@@ -900,7 +928,7 @@ def _run_lead_job(chat_id: str, sid: str, prompt: str, kind: str, ticket_id: str
             err = str((res or {}).get("reply") or "no_reply")[:240]
             conn.execute(
                 "UPDATE autonomy_lead_chats SET status='failed', error=?, updated_at=? WHERE id=?",
-                (err, now, chat_id))
+                (err, _now_ms(), chat_id))
             conn.commit()
     except Exception as exc:  # noqa: BLE001
         try:

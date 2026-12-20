@@ -31,12 +31,12 @@
     {
       "name": "C4c_manual_chat_recovers_orphan_and_creates_new",
       "ok": true,
-      "detail": "{\"res\": {\"ok\": true, \"chat\": {\"id\": \"12bda1cfcb1e4a98\", \"session_id\": \"sid_k327_orphan\", \"day\": \"2026-12-20\", \"kind\": \"chat\", \"ticket_id\": \"\", \"kind_label\": \"随便聊聊\", \"lead\": \"workbuddy\", \"lead_nickname\": \"小布\", \"status\": \"ok\", \"reply\": \"小布：先记下来，别急着动手。\", \"error\": \"\", \"created_at\": 1797732001000, \"updated_at\": 1797768253968}}, \"old2\": {\"status\": \"failed\", \"error\": \"interrupted\"}, \"calls\": [{\"session_id\": \"sid_k327_orphan\", \"lane\": \"autonomy\", \"internal\": true, \"content\": \"主人现在没在电脑前，我在翻自己的手帐：\\n- 今天手帐还是空的\\n我现在是「平静」的样子，今天给自己挑的小事是「安静坐一会儿，听一会儿风扇声」。有点闲，想跟你聊两句：你觉得我可以先记下或先弄明白哪件小事？只回一句；不要派活、不要改文件、不要执行\"}]}"
+      "detail": "{\"res\": {\"ok\": true, \"chat\": {\"id\": \"2df231e3fb3d4d91\", \"session_id\": \"sid_k327_orphan\", \"day\": \"2026-12-20\", \"kind\": \"chat\", \"ticket_id\": \"\", \"kind_label\": \"随便聊聊\", \"lead\": \"workbuddy\", \"lead_nickname\": \"小布\", \"status\": \"ok\", \"reply\": \"小布：先记下来，别急着动手。\", \"error\": \"\", \"created_at\": 1797732001000, \"updated_at\": 1797769919299}}, \"old2\": {\"status\": \"failed\", \"error\": \"interrupted\"}, \"calls\": [{\"session_id\": \"sid_k327_orphan\", \"lane\": \"autonomy\", \"internal\": true, \"content\": \"主人现在没在电脑前，我在翻自己的手帐：\\n- 今天手帐还是空的\\n我现在是「平静」的样子，今天给自己挑的小事是「安静坐一会儿，听一会儿风扇声」。有点闲，想跟你聊两句：你觉得我可以先记下或先弄明白哪件小事？只回一句；不要派活、不要改文件、不要执行\"}]}"
     },
     {
       "name": "C5_interrupted_note_not_counted_and_auto_retry_works",
       "ok": true,
-      "detail": "{\"pre_has\": false, \"kind\": \"note\", \"chat\": {\"id\": \"8eeb47c9196540ad\", \"session_id\": \"sid_k327_auto\", \"day\": \"2026-12-20\", \"kind\": \"note\", \"ticket_id\": \"tk_auto1\", \"kind_label\": \"小票请教\", \"lead\": \"workbuddy\", \"lead_nickname\": \"小布\", \"status\": \"ok\", \"reply\": \"小布：先记下来，别急着动手。\", \"error\": \"\", \"created_at\": 1797732000000, \"updated_at\": 1797768253970}, \"lead_sent_at\": 1797768253970, \"calls\": 2}"
+      "detail": "{\"pre_has\": false, \"kind\": \"note\", \"chat\": {\"id\": \"15f0ed02073942ad\", \"session_id\": \"sid_k327_auto\", \"day\": \"2026-12-20\", \"kind\": \"note\", \"ticket_id\": \"tk_auto1\", \"kind_label\": \"小票请教\", \"lead\": \"workbuddy\", \"lead_nickname\": \"小布\", \"status\": \"ok\", \"reply\": \"小布：先记下来，别急着动手。\", \"error\": \"\", \"created_at\": 1797732000000, \"updated_at\": 1797769919301}, \"lead_sent_at\": 1797769919301, \"calls\": 2}"
     }
   ]
 }

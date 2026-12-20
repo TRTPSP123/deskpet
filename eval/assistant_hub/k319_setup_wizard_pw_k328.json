@@ -1,0 +1,152 @@
+{
+  "tag": "k328",
+  "passed": 6,
+  "total": 6,
+  "results": [
+    {
+      "name": "W1_wizard_visible_in_dedicated_settings",
+      "ok": true,
+      "detail": "{\"assistantOnly\": true, \"wizardVisible\": true, \"groupCount\": 1, \"promptLen\": 1358, \"prompt\": \"你是我的桌面宠物「小桌」的 WorkBuddy 总管接入助手（总管昵称「小布」）。请直接在本机按顺序完成，不要只解释：\\n1. 检查 WorkBuddy CLI 是否可用：\\n   & 'C:\\\\Users\\\\Zz\\\\.workbuddy\\\\binaries\\\\node\\\\versions\\\\22.23.4-6\\\\node.exe' 'F:\\\\AITools\\\\cli\\\\node_modules\\\\@tencent-ai\\\\codebuddy-code\\\\bin\\\\codebuddy' --version\\n   如果提示文件不存在：先确认本机有 node/npm（WorkBuddy 桌面端通常自带 Node）；再执行 npm install --prefix 'F:\\\\AITools\\\\cli' @tencent-ai/codebuddy-code，装完后再在正确位置找 codebuddy 入口并告诉我实际路径。\\n2. 如果尚未登录：运行 & 'C:\\\\Users\\\\Z\", \"chips\": [{\"lead\": \"workbuddy\", \"on\": true}, {\"lead\": \"doubao\", \"on\": false}]}"
+    },
+    {
+      "name": "W2_doubao_prepare_generates_config_db_prompt",
+      "ok": true,
+      "detail": "{\"config_exists\": true, \"db_size\": 65536, \"env\": {\"SystemRoot\": \"C:\\\\WINDOWS\", \"windir\": \"C:\\\\WINDOWS\", \"SystemDrive\": \"C:\", \"ComSpec\": \"C:\\\\WINDOWS\\\\system32\\\\cmd.exe\", \"PATH\": \"F:\\\\AITools\\\\cli;C:\\\\Users\\\\Zz\\\\.workbuddy\\\\binaries\\\\node\\\\versions\\\\22.23.4-6;C:\\\\Users\\\\Zz\\\\AppData\\\\Local\\\\Doubao\\\\User Data\\\\Default\\\\connector_runtime\\\\shims;C:\\\\Users\\\\Zz\\\\AppData\\\\Local\\\\Doubao\\\\User Data\\\\Default\\\\connector_runtime\\\\tool_prefix\\\\bin;C:\\\\Users\\\\Zz\\\\AppData\\\\Local\\\\Doubao\\\\User Data\\\\Default\\\\connector_runtime\\\\tool_prefix;C:\\\\Users\\\\Zz\\\\AppData\\\\Local\\\\Doubao\\\\User Data\\\\Default\\\\connector_runtime\\\\artifacts;C:\\\\Users\\\\Zz\\\\AppData\\\\Local\\\\Doubao\\\\User Data\\\\Default\\\\sandbox_envs_dir\\\\envs\\\\8524a952-f207-41e3-8686-812a7eef1996\\\\override_dlcs\\\\bin;C:\\\\Users\\\\Zz\\\\AppData\\\\Local\\\\Doubao\\\\User Data\\\\Default\\\\sandbox_envs_dir\\\\envs\\\\8524a952-f207-41e3-8686-812a7eef1996\\\\override_dlcs;C:\\\\Users\\\\Zz\\\\AppData\\\\Local\\\\Doubao\\\\User Data\\\\Default\\\\sandbox_envs_dir\\\\envs\\\\8524a952-f207-41e3-8686-812a7eef1996\\\\override\\\\bin;C:\\\\Users\\\\Zz\\\\AppData\\\\Local\\\\Doubao\\\\User Data\\\\Default\\\\sandbox_envs_dir\\\\envs\\\\8524a952-f207-41e3-8686-812a7eef1996\\\\override;C:\\\\Users\\\\Zz\\\\AppData\\\\Local\\\\Doubao\\\\User Data\\\\sandbox_runtime\\\\bases\\\\443d029cf52a32ab98529bf54f395ce1\\\\node_modules\\\\.bin;C:\\\\Users\\\\Zz\\\\AppData\\\\Local\\\\Doubao\\\\User Data\\\\sandbox_runtime\\\\bases\\\\443d029cf52a32ab98529bf54f395ce1\\\\python\\\\Scripts;C:\\\\Users\\\\Zz\\\\AppData\\\\Local\\\\Doubao\\\\User Data\\\\sandbox_runtime\\\\bases\\\\443d029cf52a32ab98529bf54f395ce1\\\\python;C:\\\\Users\\\\Zz\\\\AppData\\\\Local\\\\Doubao\\\\User Data\\\\sandbox_runtime\\\\bases\\\\443d"
+    },
+    {
+      "name": "W3_copy_arms_waiting_state",
+      "ok": true,
+      "detail": "{\"api\": {\"lead\": \"doubao\", \"armed\": true, \"available\": true, \"login_ok\": null, \"enabled\": false}, \"ui\": {\"notice\": \"已复制接入指令。去粘贴给 小豆 · 豆包（ACP） 的对话框；扫码登录完成后这里会自动显示「已接入」。\", \"state\": \"等待登录…\", \"lead\": true}}"
+    },
+    {
+      "name": "W4_login_detected_auto_enables_lead",
+      "ok": true,
+      "detail": "{\"api\": {\"lead\": \"doubao\", \"armed\": false, \"login_ok\": true, \"enabled\": true}, \"settings\": {\"enabled\": true, \"lead\": \"doubao\"}, \"ui\": {\"state\": \"已接入\", \"notice\": \"已接入！小豆 · 豆包（ACP） 已登录并启用为总管，现在可以直接回聊天里使唤小桌了。\", \"disableBtn\": true, \"switchChecked\": true}}"
+    },
+    {
+      "name": "W5_disable_stays_off_even_after_refresh",
+      "ok": true,
+      "detail": "{\"api\": {\"armed\": false, \"login_ok\": true, \"enabled\": false}, \"settings\": {\"enabled\": false, \"lead\": \"doubao\"}}"
+    },
+    {
+      "name": "W6_workbuddy_prompt_and_no_js_errors",
+      "ok": true,
+      "detail": "{\"prompt_head\": \"你是我的桌面宠物「小桌」的 WorkBuddy 总管接入助手（总管昵称「小布」）。请直接在本机按顺序完成，不要只解释：\\n1. 检查 WorkBuddy CLI 是否可用：\\n   & 'C:\\\\Users\\\\Zz\\\\.workbuddy\\\\binaries\\\\node\\\\versions\\\\22.23.4-6\\\\node.exe' 'F:\\\\AITools\\\\cli\\\\node_modules\\\\@tencent-ai\\\\codebuddy-code\\\\bin\\\\codebuddy' --version\\n   如果提示文件不存在：先确认本机有 node/npm（WorkBuddy 桌面端通常自带 Node）；再执行 npm install --prefix 'F:\\\\AITools\\\\cli' @tencent-ai/codebuddy-code，装完后再在正确位置找 codebuddy 入口并告诉我实际路径。\\n2. 如果尚未登录：运行 & 'C:\\\\Users\\\\Zz\\\\.workbuddy\\\\binaries\\\\node\\\\versions\\\\22.23.4-6\\\\node.exe' 'F:\\\\AITools\\\\cli\\\\node_mod\", \"errors\": []}"
+    }
+  ],
+  "info": {
+    "url": "http://127.0.0.1:63628/",
+    "port": 63628,
+    "tmp": "D:\\Personal\\Temp\\dp-setup-wizard-pw-0gi9qat1",
+    "w1": {
+      "assistantOnly": true,
+      "wizardVisible": true,
+      "groupCount": 1,
+      "promptLen": 1358,
+      "prompt": "你是我的桌面宠物「小桌」的 WorkBuddy 总管接入助手（总管昵称「小布」）。请直接在本机按顺序完成，不要只解释：\n1. 检查 WorkBuddy CLI 是否可用：\n   & 'C:\\Users\\Zz\\.workbuddy\\binaries\\node\\versions\\22.23.4-6\\node.exe' 'F:\\AITools\\cli\\node_modules\\@tencent-ai\\codebuddy-code\\bin\\codebuddy' --version\n   如果提示文件不存在：先确认本机有 node/npm（WorkBuddy 桌面端通常自带 Node）；再执行 npm install --prefix 'F:\\AITools\\cli' @tencent-ai/codebuddy-code，装完后再在正确位置找 codebuddy 入口并告诉我实际路径。\n2. 如果尚未登录：运行 & 'C:\\Users\\Z",
+      "chips": [
+        {
+          "lead": "workbuddy",
+          "on": true
+        },
+        {
+          "lead": "doubao",
+          "on": false
+        }
+      ]
+    },
+    "w2": {
+      "cfg": {
+        "mcpServers": {
+          "workbench_hub": {
+            "command": "E:\\2026-11-16-19-34-31\\deskpet-server\\dist\\hub\\DeskPetHub.exe",
+            "args": [],
+            "env": {
+              "SystemRoot": "C:\\WINDOWS",
+              "windir": "C:\\WINDOWS",
+              "SystemDrive": "C:",
+              "ComSpec": "C:\\WINDOWS\\system32\\cmd.exe",
+              "PATH": "F:\\AITools\\cli;C:\\Users\\Zz\\.workbuddy\\binaries\\node\\versions\\22.23.4-6;C:\\Users\\Zz\\AppData\\Local\\Doubao\\User Data\\Default\\connector_runtime\\shims;C:\\Users\\Zz\\AppData\\Local\\Doubao\\User Data\\Default\\connector_runtime\\tool_prefix\\bin;C:\\Users\\Zz\\AppData\\Local\\Doubao\\User Data\\Default\\connector_runtime\\tool_prefix;C:\\Users\\Zz\\AppData\\Local\\Doubao\\User Data\\Default\\connector_runtime\\artifacts;C:\\Users\\Zz\\AppData\\Local\\Doubao\\User Data\\Default\\sandbox_envs_dir\\envs\\8524a952-f207-41e3-8686-812a7eef1996\\override_dlcs\\bin;C:\\Users\\Zz\\AppData\\Local\\Doubao\\User Data\\Default\\sandbox_envs_dir\\envs\\8524a952-f207-41e3-8686-812a7eef1996\\override_dlcs;C:\\Users\\Zz\\AppData\\Local\\Doubao\\User Data\\Default\\sandbox_envs_dir\\envs\\8524a952-f207-41e3-8686-812a7eef1996\\override\\bin;C:\\Users\\Zz\\AppData\\Local\\Doubao\\User Data\\Default\\sandbox_envs_dir\\envs\\8524a952-f207-41e3-8686-812a7eef1996\\override;C:\\Users\\Zz\\AppData\\Local\\Doubao\\User Data\\sandbox_runtime\\bases\\443d029cf52a32ab98529bf54f395ce1\\node_modules\\.bin;C:\\Users\\Zz\\AppData\\Local\\Doubao\\User Data\\sandbox_runtime\\bases\\443d029cf52a32ab98529bf54f395ce1\\python\\Scripts;C:\\Users\\Zz\\AppData\\Local\\Doubao\\User Data\\sandbox_runtime\\bases\\443d029cf52a32ab98529bf54f395ce1\\python;C:\\Users\\Zz\\AppData\\Local\\Doubao\\User Data\\sandbox_runtime\\bases\\443d029cf52a32ab98529bf54f395ce1\\node;C:\\Users\\Zz\\AppData\\Local\\Doubao\\User Data\\sandbox_runtime\\bases\\443d029cf52a32ab98529bf54f395ce1\\bin;C:\\Users\\Zz\\AppData\\Local\\Doubao\\User Data\\sandbox_runtime\\bases\\443d029cf52a32ab98529bf54f395ce1;C:\\Users\\Zz\\AppData\\Local\\Doubao\\User Data\\sandbox_runtime\\bases\\443d029cf52a32ab98529bf54f395ce1\\pwsh;C:\\Windows\\system32;C:\\Windows;C:\\Windows\\System32\\Wbem;C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\;C:\\Windows\\System32\\OpenSSH\\;C:\\Program Files (x86)\\NVIDIA Corporation\\PhysX\\Common;D:\\pycSafefile\\x64;C:\\Program Files\\dotnet\\;C:\\Program Files\\nodejs\\;C:\\Users\\Zz\\.qoder-cn\\entry;C:\\Users\\Zz\\AppData\\Local\\Microsoft\\WindowsApps;E:\\Microsoft VS Code\\bin;D:\\;C:\\Users\\Zz\\AppData\\Roaming\\npm;F:\\AITools\\cli;C:\\Users\\Zz\\.workbuddy\\binaries\\node\\versions\\22.23.4-6",
+              "PATHEXT": ".COM;.EXE;.BAT;.CMD;.VBS;.VBE;.JS;.JSE;.WSF;.WSH;.MSC;.CPL",
+              "TEMP": "D:\\Personal\\Temp",
+              "TMP": "D:\\Personal\\Temp",
+              "USERPROFILE": "C:\\Users\\Zz",
+              "APPDATA": "D:\\Personal\\Temp\\dp-setup-wizard-pw-0gi9qat1\\appdata",
+              "LOCALAPPDATA": "C:\\Users\\Zz\\AppData\\Local",
+              "HOMEDRIVE": "C:",
+              "HOMEPATH": "\\Users\\Zz",
+              "USERNAME": "Zz",
+              "USERDOMAIN": "DESKTOP-KTUAU1C",
+              "ProgramFiles": "C:\\Program Files",
+              "ProgramFiles(x86)": "C:\\Program Files (x86)",
+              "ProgramW6432": "C:\\Program Files",
+              "ProgramData": "C:\\ProgramData",
+              "CommonProgramFiles": "C:\\Program Files\\Common Files",
+              "CommonProgramFiles(x86)": "C:\\Program Files (x86)\\Common Files",
+              "NUMBER_OF_PROCESSORS": "12",
+              "PROCESSOR_ARCHITECTURE": "AMD64",
+              "OS": "Windows_NT",
+              "WORKBENCH_HUB_DB": "D:\\Personal\\Temp\\dp-setup-wizard-pw-0gi9qat1\\assistant\\hub-data\\hub.sqlite3",
+              "WORKBENCH_HUB_WORKSPACE": "D:\\Personal\\Temp\\dp-setup-wizard-pw-0gi9qat1\\assistant\\hub-workspaces",
+              "WORKBENCH_HUB_CLI_ROOT": "F:\\AITools\\cli",
+              "WORKBENCH_HUB_NODE": "C:\\Users\\Zz\\.workbuddy\\binaries\\node\\versions\\22.23.4-6\\node.exe",
+              "WORKBENCH_HUB_MODE": "real",
+              "PYTHONUTF8": "1",
+              "WORKBENCH_HUB_XHX_PYTHON": "F:\\AITools\\playwright-runtime\\Scripts\\python.exe"
+            }
+          }
+        }
+      },
+      "state": "待接入",
+      "prompt_head": "你是我的桌面宠物「小桌」的豆包 ACP 总管接入助手。请直接在本机按顺序完成，不要只解释：\n1. 检查豆包 CLI 是否可用：& 'C:\\Users\\Zz\\AppData\\Local\\doubao_cli\\app\\current\\doubao.exe' --version\n   如果文件不存在：用本机已有 Node/npm 执行 npm install --prefix 'F:\\AITools\\cli' @bytedance/doubao-cli（postinstall 会下载豆包运行时）；装完后再运行一次 --version 并把实际路径告诉我。\n2. 运行登录：& 'C:\\Users\\Zz\\AppData\\Local\\doubao_cli\\app\\current\\doubao.exe' login --qr=full（或 login --qr=png 生成二维码图片），把二维码/链接展示给我用手机豆包或飞书 App 扫码确认。\n3. 运行登录校验：& 'C:\\Users\\Zz\\AppData\\Local\\doubao_cli\\app\\current\\doubao.exe' auth"
+    },
+    "w3": {
+      "api": {
+        "lead": "doubao",
+        "armed": true,
+        "available": true,
+        "login_ok": null,
+        "enabled": false
+      },
+      "ui": {
+        "notice": "已复制接入指令。去粘贴给 小豆 · 豆包（ACP） 的对话框；扫码登录完成后这里会自动显示「已接入」。",
+        "state": "等待登录…",
+        "lead": true
+      }
+    },
+    "w4": {
+      "api": {
+        "lead": "doubao",
+        "armed": false,
+        "login_ok": true,
+        "enabled": true
+      },
+      "settings": {
+        "enabled": true,
+        "lead": "doubao"
+      },
+      "ui": {
+        "state": "已接入",
+        "notice": "已接入！小豆 · 豆包（ACP） 已登录并启用为总管，现在可以直接回聊天里使唤小桌了。",
+        "disableBtn": true,
+        "switchChecked": true
+      }
+    },
+    "screenshot": "E:\\2026-11-16-19-34-31\\deskpet-server\\eval\\assistant_hub\\k319_setup_wizard_k328.png",
+    "w5": {
+      "api": {
+        "armed": false,
+        "login_ok": true,
+        "enabled": false
+      },
+      "settings": {
+        "enabled": false,
+        "lead": "doubao"
+      }
+    },
+    "w6": {
+      "prompt_head": "你是我的桌面宠物「小桌」的 WorkBuddy 总管接入助手（总管昵称「小布」）。请直接在本机按顺序完成，不要只解释：\n1. 检查 WorkBuddy CLI 是否可用：\n   & 'C:\\Users\\Zz\\.workbuddy\\binaries\\node\\versions\\22.23.4-6\\node.exe' 'F:\\AITools\\cli\\node_modules\\@tencent-ai\\codebuddy-code\\bin\\codebuddy' --version\n   如果提示文件不存在：先确认本机有 node/npm（WorkBuddy 桌面端通常自带 Node）；再执行 npm install --prefix 'F:\\AITools\\cli' @tencent-ai/codebuddy-code，装完后再在正确位置找 codebuddy 入口并告诉我实际路径。\n2. 如果尚未登录：运行 & 'C:\\Users\\Zz\\.workbuddy\\binaries\\node\\versions\\22.23.4-6\\node.exe' 'F:\\AITools\\cli\\node_mod",
+      "errors": []
+    }
+  }
+}

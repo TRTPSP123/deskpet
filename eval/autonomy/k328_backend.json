@@ -1,0 +1,32 @@
+{
+  "ok": true,
+  "total": 5,
+  "passed": 5,
+  "results": [
+    {
+      "name": "D1_ticket_explore_entries_not_crowded_by_lead_chat",
+      "ok": true,
+      "detail": "{\"wanted\": \"想把这条旧事接着放在心里，别彻底忘了\", \"looked_at\": [\"想起：去年一起看过的展\", \"一个想法：把照片按年份归档\", \"做完了：小布《把会议纪要整理成三栏表格》\", \"约定：周末一起收拾书架\"], \"evidence_kinds\": [\"recall\", \"idea\", \"todo\", \"promise\"]}"
+    },
+    {
+      "name": "D2_cancelled_task_ticket_not_mislabeled_done",
+      "ok": true,
+      "detail": "{\"created\": {\"source\": \"t_cancel\", \"body\": \"任务板上，小布 · WorkBuddy 的《整理旧合同并归档》现在是「搁置」。\"}, \"ticket\": {\"wanted_change\": \"想记着任务板上那件还没收尾的事\", \"suggestion\": \"先不用做什么；要不要重新安排或放下，你自己决定。\"}}"
+    },
+    {
+      "name": "D3a_explicit_note_rejects_unsent_or_missing_ticket",
+      "ok": true,
+      "detail": "{\"pending\": {\"ok\": false, \"error\": \"ticket_not_accepted\"}, \"missing\": {\"ok\": false, \"error\": \"ticket_not_found\"}, \"rejected\": {\"ok\": false, \"error\": \"ticket_not_accepted\"}, \"calls\": 0}"
+    },
+    {
+      "name": "D3b_api_manual_note_retry_after_failure_succeeds",
+      "ok": true,
+      "detail": "{\"kind\": \"note\", \"chat\": {\"id\": \"c57d25fc0d3f468d\", \"session_id\": \"sid_k328_note\", \"day\": \"2026-12-20\", \"kind\": \"note\", \"ticket_id\": \"tk_note1\", \"kind_label\": \"小票请教\", \"lead\": \"workbuddy\", \"lead_nickname\": \"小布\", \"status\": \"ok\", \"reply\": \"小布：先把旧事记在手帐里，别急着做。\", \"error\": \"\", \"created_at\": 1797769810796, \"updated_at\": 1797769810798}, \"lead_sent_at\": 1797769810798, \"calls\": 1}"
+    },
+    {
+      "name": "D4_orphan_recovery_update_inside_lead_guard",
+      "ok": true,
+      "detail": "{\"recovered\": 1, \"locked_on_update\": true, \"row\": {\"status\": \"failed\", \"error\": \"interrupted\"}}"
+    }
+  ]
+}
