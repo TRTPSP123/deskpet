@@ -482,10 +482,20 @@ def work_status(now_ms: int | None = None) -> dict:
         enabled = False
     base = {"enabled": enabled, "state": "idle" if enabled else "off", "label": "",
             "title": "", "task_id": "", "nickname": "", "platform": "",
-            "platform_label": "", "status_label": "", "updated_at": 0, "elapsed_ms": 0}
+            "platform_label": "", "status_label": "", "updated_at": 0, "elapsed_ms": 0,
+            "waiting_count": 0, "working_count": 0, "active_items": []}
     if not enabled:
         return base
-    rows = recent_task_bubbles(8)
+    rows = recent_task_bubbles(20)
+    waiting_rows = [r for r in rows if str(r.get("status") or "") == "waiting_approval"]
+    working_rows = [r for r in rows if str(r.get("status") or "") in ("running", "queued")]
+    waiting_count = len(waiting_rows)
+    working_count = len(working_rows)
+    active_items = [{
+        "task_id": str(r.get("task_id") or ""), "title": str(r.get("title") or ""),
+        "nickname": str(r.get("nickname") or "总管"), "status": str(r.get("status") or ""),
+        "status_label": str(r.get("status_label") or ""),
+    } for r in (waiting_rows + working_rows)[:5]]
     now = int(now_ms if now_ms is not None else time.time() * 1000)
     pick = None
     state = ""
@@ -508,7 +518,8 @@ def work_status(now_ms: int | None = None) -> dict:
                 pick, state = r, "done"
                 break
     if pick is None:
-        return base
+        return {**base, "waiting_count": waiting_count, "working_count": working_count,
+                "active_items": active_items}
     nick = str(pick.get("nickname") or "总管")
     if state == "working":
         label = f"{nick}正在干活"
@@ -525,7 +536,9 @@ def work_status(now_ms: int | None = None) -> dict:
             "platform_label": str(pick.get("platform_label") or ""),
             "status_label": str(pick.get("status_label") or ""),
             "updated_at": int(pick.get("updated_at") or 0),
-            "elapsed_ms": int(pick.get("elapsed_ms") or 0)}
+            "elapsed_ms": int(pick.get("elapsed_ms") or 0),
+            "waiting_count": waiting_count, "working_count": working_count,
+            "active_items": active_items}
 
 
 def _has_table(conn, name: str) -> bool:

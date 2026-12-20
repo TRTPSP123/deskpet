@@ -1,7 +1,7 @@
 {
   "suite": "k331_backend",
-  "passed": 16,
-  "total": 16,
+  "passed": 17,
+  "total": 17,
   "results": [
     {
       "name": "A1_settings_schema_defaults",
@@ -56,32 +56,37 @@
     {
       "name": "C1_assistant_off_hides_pill",
       "ok": true,
-      "detail": "{\"enabled\": false, \"state\": \"off\", \"label\": \"\", \"title\": \"\", \"task_id\": \"\", \"nickname\": \"\", \"platform\": \"\", \"platform_label\": \"\", \"status_label\": \"\", \"updated_at\": 0, \"elapsed_ms\": 0}"
+      "detail": "{\"enabled\": false, \"state\": \"off\", \"label\": \"\", \"title\": \"\", \"task_id\": \"\", \"nickname\": \"\", \"platform\": \"\", \"platform_label\": \"\", \"status_label\": \"\", \"updated_at\": 0, \"elapsed_ms\": 0, \"waiting_count\": 0, \"working_count\": 0, \"active_items\": []}"
     },
     {
       "name": "C2_enabled_no_tasks_idle",
       "ok": true,
-      "detail": "{\"enabled\": true, \"state\": \"idle\", \"label\": \"\", \"title\": \"\", \"task_id\": \"\", \"nickname\": \"\", \"platform\": \"\", \"platform_label\": \"\", \"status_label\": \"\", \"updated_at\": 0, \"elapsed_ms\": 0}"
+      "detail": "{\"enabled\": true, \"state\": \"idle\", \"label\": \"\", \"title\": \"\", \"task_id\": \"\", \"nickname\": \"\", \"platform\": \"\", \"platform_label\": \"\", \"status_label\": \"\", \"updated_at\": 0, \"elapsed_ms\": 0, \"waiting_count\": 0, \"working_count\": 0, \"active_items\": []}"
     },
     {
       "name": "C3_running_priority_and_nickname",
       "ok": true,
-      "detail": "{\"enabled\": true, \"state\": \"working\", \"label\": \"小千正在干活\", \"title\": \"把本周会议纪要整理成三栏表格并生成 markdown 文件\", \"task_id\": \"t_run\", \"nickname\": \"小千\", \"platform\": \"qoder_cn\", \"platform_label\": \"小千 · 千问（Qoder CN）\", \"status_label\": \"进行中\", \"updated_at\": 1797767998000, \"elapsed_ms\": 7119248}"
+      "detail": "{\"enabled\": true, \"state\": \"working\", \"label\": \"小千正在干活\", \"title\": \"把本周会议纪要整理成三栏表格并生成 markdown 文件\", \"task_id\": \"t_run\", \"nickname\": \"小千\", \"platform\": \"qoder_cn\", \"platform_label\": \"小千 · 千问（Qoder CN）\", \"status_label\": \"进行中\", \"updated_at\": 1797767998000, \"elapsed_ms\": 14980827, \"waiting_count\": 0, \"working_count\": 1, \"active_items\": [{\"task_id\": \"t_run\", \"title\": \"把本周会议纪要整理成三栏表格并生成 markdown 文件\", \"nickname\": \"小千\", \"status\": \"running\", \"status_label\": \"进行中\"}]}"
     },
     {
       "name": "C4_waiting_beats_running",
       "ok": true,
-      "detail": "{\"enabled\": true, \"state\": \"waiting\", \"label\": \"小豆等你点一下\", \"title\": \"要不要把旧图删掉\", \"task_id\": \"t_wait\", \"nickname\": \"小豆\", \"platform\": \"doubao\", \"platform_label\": \"小豆 · 豆包\", \"status_label\": \"待审批\", \"updated_at\": 1797767999500, \"elapsed_ms\": 7112251}"
+      "detail": "{\"enabled\": true, \"state\": \"waiting\", \"label\": \"小豆等你点一下\", \"title\": \"要不要把旧图删掉\", \"task_id\": \"t_wait\", \"nickname\": \"小豆\", \"platform\": \"doubao\", \"platform_label\": \"小豆 · 豆包\", \"status_label\": \"待审批\", \"updated_at\": 1797767999500, \"elapsed_ms\": 14973831, \"waiting_count\": 1, \"working_count\": 1, \"active_items\": [{\"task_id\": \"t_wait\", \"title\": \"要不要把旧图删掉\", \"nickname\": \"小豆\", \"status\": \"waiting_approval\", \"status_label\": \"待审批\"}, {\"task_id\": \"t_run\", \"title\": \"把本周会议纪要整理成三栏表格并生成 markdown 文件\", \"nickname\": \"小千\", \"status\": \"running\", \"status_label\": \"进行中\"}]}"
+    },
+    {
+      "name": "C4b_work_counts_waiting_and_working",
+      "ok": true,
+      "detail": "{\"waiting_count\": 2, \"working_count\": 1, \"active_items\": [{\"task_id\": \"t_wait2\", \"title\": \"另一件等你确认的事\", \"nickname\": \"小千\", \"status\": \"waiting_approval\", \"status_label\": \"待审批\"}, {\"task_id\": \"t_wait\", \"title\": \"要不要把旧图删掉\", \"nickname\": \"小豆\", \"status\": \"waiting_approval\", \"status_label\": \"待审批\"}, {\"task_id\": \"t_run\", \"title\": \"把本周会议纪要整理成三栏表格并生成 markdown 文件\", \"nickname\": \"小千\", \"status\": \"running\", \"status_label\": \"进行中\"}], \"ws\": {\"enabled\": true, \"state\": \"waiting\", \"label\": \"小千等你点一下\", \"title\": \"另一件等你确认的事\", \"task_id\": \"t_wait2\", \"nickname\": \"小千\", \"platform\": \"qoder_cn\", \"platform_label\": \"小千 · 千问（Qoder CN）\", \"status_label\": \"待审批\", \"updated_at\": 1797767999600, \"elapsed_ms\": 14973734, \"waiting_count\": 2, \"working_count\": 1, \"active_items\": [{\"task_id\": \"t_wait2\", \"title\": \"另一件等你确认的事\", \"nickname\": \"小千\", \"status\": \"waiting_approval\", \"status_label\": \"待审批\"}, {\"task_id\": \"t_wait\", \"title\": \"要不要把旧图删掉\", \"nickname\": \"小豆\", \"status\": \"waiting_approval\", \"status_label\": \"待审批\"}, {\"task_id\": \"t_run\", \"title\": \"把本周会议纪要整理成三栏表格并生成 markdown 文件\", \"nickname\": \"小千\", \"status\": \"running\", \"status_label\": \"进行中\"}]}}"
     },
     {
       "name": "C5_fresh_done_shows_then_expires",
       "ok": true,
-      "detail": "{\"now\": {\"enabled\": true, \"state\": \"done\", \"label\": \"小豆刚忙完\", \"title\": \"要不要把旧图删掉\", \"task_id\": \"t_wait\", \"nickname\": \"小豆\", \"platform\": \"doubao\", \"platform_label\": \"小豆 · 豆包\", \"status_label\": \"完成\", \"updated_at\": 1797767999000, \"elapsed_ms\": 0}, \"later\": {\"enabled\": true, \"state\": \"idle\", \"label\": \"\", \"title\": \"\", \"task_id\": \"\", \"nickname\": \"\", \"platform\": \"\", \"platform_label\": \"\", \"status_label\": \"\", \"updated_at\": 0, \"elapsed_ms\": 0}}"
+      "detail": "{\"now\": {\"enabled\": true, \"state\": \"done\", \"label\": \"小豆刚忙完\", \"title\": \"要不要把旧图删掉\", \"task_id\": \"t_wait\", \"nickname\": \"小豆\", \"platform\": \"doubao\", \"platform_label\": \"小豆 · 豆包\", \"status_label\": \"完成\", \"updated_at\": 1797767999000, \"elapsed_ms\": 0, \"waiting_count\": 0, \"working_count\": 0, \"active_items\": []}, \"later\": {\"enabled\": true, \"state\": \"idle\", \"label\": \"\", \"title\": \"\", \"task_id\": \"\", \"nickname\": \"\", \"platform\": \"\", \"platform_label\": \"\", \"status_label\": \"\", \"updated_at\": 0, \"elapsed_ms\": 0, \"waiting_count\": 0, \"working_count\": 0, \"active_items\": []}}"
     },
     {
       "name": "C6_fresh_failed_shows_then_expires",
       "ok": true,
-      "detail": "{\"now\": {\"enabled\": true, \"state\": \"failed\", \"label\": \"小豆这次没干成\", \"title\": \"要不要把旧图删掉\", \"task_id\": \"t_wait\", \"nickname\": \"小豆\", \"platform\": \"doubao\", \"platform_label\": \"小豆 · 豆包\", \"status_label\": \"失败\", \"updated_at\": 1797767999000, \"elapsed_ms\": 0}, \"later\": {\"enabled\": true, \"state\": \"idle\", \"label\": \"\", \"title\": \"\", \"task_id\": \"\", \"nickname\": \"\", \"platform\": \"\", \"platform_label\": \"\", \"status_label\": \"\", \"updated_at\": 0, \"elapsed_ms\": 0}}"
+      "detail": "{\"now\": {\"enabled\": true, \"state\": \"failed\", \"label\": \"小豆这次没干成\", \"title\": \"要不要把旧图删掉\", \"task_id\": \"t_wait\", \"nickname\": \"小豆\", \"platform\": \"doubao\", \"platform_label\": \"小豆 · 豆包\", \"status_label\": \"失败\", \"updated_at\": 1797767999000, \"elapsed_ms\": 0, \"waiting_count\": 0, \"working_count\": 0, \"active_items\": []}, \"later\": {\"enabled\": true, \"state\": \"idle\", \"label\": \"\", \"title\": \"\", \"task_id\": \"\", \"nickname\": \"\", \"platform\": \"\", \"platform_label\": \"\", \"status_label\": \"\", \"updated_at\": 0, \"elapsed_ms\": 0, \"waiting_count\": 0, \"working_count\": 0, \"active_items\": []}}"
     }
   ]
 }

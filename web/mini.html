@@ -36,6 +36,8 @@
   }
   #petMenu button:hover { background:#f3eeff; color:#5b43d6; }
   #petMenu button .ico { width:18px; text-align:center; flex:0 0 18px; }
+  #petMenu button .udot { width:7px; height:7px; border-radius:50%; background:#e5484d; flex:0 0 7px; margin-left:auto; box-shadow:0 0 0 2px rgba(229,72,77,.16); }
+  #petMenu #miChat.has-unread { color:#5b43d6; font-weight:600; }
   #petMenu .msep { height:1px; background:#eee8f8; margin:4px 6px; }
 
   /* 天气 / 喝水卡片 */
@@ -66,6 +68,7 @@
   .mu-sub { font-size:11px; color:var(--sub); margin-top:2px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
   .mu-state { display:inline-block; margin-left:5px; padding:1px 6px; border-radius:999px; background:#f2edff; color:#6a50c9; font-size:10px; vertical-align:middle; }
   .mu-note { color:var(--sub); font-size:11px; margin-top:3px; }
+  .wx-updated { color:var(--sub); font-size:10px; margin-top:3px; }
   #mcActs { display:flex; flex-wrap:wrap; gap:5px; margin-top:8px; }
   #mcActs button {
     flex:1 1 auto; min-width:64px; border:1px solid #e3dcf4; background:#fff; color:#5b43d6;
@@ -73,6 +76,7 @@
   }
   #mcActs button.primary { background:var(--purple); border-color:var(--purple); color:#fff; font-weight:600; }
   #mcActs button:hover { filter:brightness(.97); }
+  #mcActs button:disabled { opacity:.45; cursor:default; filter:none; }
 
   /* 只有它：正常状态下画面里只留桌宠形象 */
   #petWrap {
@@ -110,7 +114,7 @@
   <div id="petBubble" hidden role="status" aria-live="polite"></div>
 
   <div id="petMenu" hidden role="menu" aria-label="小桌菜单">
-    <button id="miChat" type="button" role="menuitem"><span class="ico">💬</span><span>打开对话框</span></button>
+    <button id="miChat" type="button" role="menuitem"><span class="ico">💬</span><span id="miChatTxt">打开对话框</span><span id="miChatDot" class="udot" hidden aria-label="有未读新消息"></span></button>
     <button id="miMusic" type="button" role="menuitem"><span class="ico">🎵</span><span>听歌控制</span></button>
     <button id="miWater" type="button" role="menuitem"><span class="ico">💧</span><span>提醒喝水</span></button>
     <button id="miWeather" type="button" role="menuitem"><span class="ico">🌤</span><span>今日天气</span></button>
@@ -393,6 +397,26 @@
 
   /* ===== 气泡 / 卡片 ===== */
   var bubbleTimer = 0, weatherTimer = 0, weatherRetry = 0, cardMode = "", waterBusy = false, musicBusy = false, miniTalkTimer = 0;
+  var musicPollTimer = 0, musicSig = "", lastMusic = null;
+  var weatherPollTimer = 0, weatherSig = "", lastWeather = null;
+  var waterPollTimer = 0, waterSig = "";
+  var chatFocused = false, unreadCount = 0;
+  function setUnread(n) {
+    unreadCount = Math.max(0, Number(n || 0));
+    var dot = $("miChatDot");
+    if (dot) dot.hidden = unreadCount <= 0;
+    var btn = $("miChat");
+    if (btn) btn.classList.toggle("has-unread", unreadCount > 0);
+    var txt = $("miChatTxt");
+    if (txt) txt.textContent = "打开对话框" + (unreadCount > 0 ? "（" + unreadCount + "）" : "");
+    if (btn) {
+      btn.title = unreadCount > 0 ? (unreadCount + " 条未读新消息") : "打开对话框";
+      btn.setAttribute("aria-label", unreadCount > 0 ? ("打开对话框，有 " + unreadCount + " 条未读新消息") : "打开对话框");
+    }
+  }
+  window.__miniUnreadState = function () {
+    return { count: unreadCount, dot: !!(($("miChatDot") || {}).hidden === false), chatFocused: chatFocused };
+  };
   function hideBubble() {
     if (bubbleTimer) clearTimeout(bubbleTimer);
     bubbleEl.hidden = true;
@@ -439,6 +463,15 @@
   }
   function hideCard() {
     clearTimeout(weatherTimer);
+    clearInterval(weatherPollTimer);
+    weatherPollTimer = 0;
+    weatherSig = "";
+    clearInterval(musicPollTimer);
+    musicPollTimer = 0;
+    musicSig = "";
+    clearInterval(waterPollTimer);
+    waterPollTimer = 0;
+    waterSig = "";
     cardEl.hidden = true;
     cardMode = "";
     musicBusy = false;
@@ -458,17 +491,38 @@
   window.__miniQuiet = quietAll;
 
   /* ===== 今日天气 ===== */
+  function weatherSigOf(d) {
+    if (!d || !d.city) return "no_city";
+    var x = d.data || {};
+    if (!d.data) return "pending";
+    return [x.city || d.city || "", x.desc || "", x.temp, x.feels, x.humidity, x.wind].join("|");
+  }
+  function clockHM(ts) {
+    var n = ts ? new Date(Number(ts)) : new Date();
+    return (n.getHours() < 10 ? "0" : "") + n.getHours() + ":" + (n.getMinutes() < 10 ? "0" : "") + n.getMinutes();
+  }
+  function pollWeather() {
+    if (cardMode !== "weather") return;
+    fetchWeather(true);
+  }
+  window.__miniPollWeather = pollWeather;
+  window.__miniWeatherState = function () { return { hasTimer: !!weatherPollTimer, sig: weatherSig }; };
   function openWeatherCard() {
-    cardMode = "weather"; weatherRetry = 0;
+    cardMode = "weather"; weatherRetry = 0; weatherSig = ""; lastWeather = null;
+    clearInterval(weatherPollTimer);
+    weatherPollTimer = setInterval(pollWeather, 300000);
     showCard("🌤", "今日天气");
     mcBody.appendChild(line("正在看看窗外…", "mc-note"));
     fetchWeather();
   }
-  function fetchWeather() {
+  function fetchWeather(silent) {
     clearTimeout(weatherTimer);
     api("/api/weather", { cache: "no-store" }).then(function (d) {
       if (cardMode !== "weather") return;
+      var sig = weatherSigOf(d);
+      if (silent && sig === weatherSig) return;
       if (!d || !d.city) {
+        weatherSig = sig;
         mcBody.innerHTML = "";
         mcBody.appendChild(line("还没设置城市。", ""));
         mcBody.appendChild(line("到主窗口的设置里填一下城市，就能在这里看今日天气啦。", "mc-note"));
@@ -477,16 +531,20 @@
         return;
       }
       if (!d.data) {
+        if (silent && weatherSig && weatherSig !== "pending" && weatherSig !== "no_city") return;
+        weatherSig = sig;
         mcBody.innerHTML = "";
         mcBody.appendChild(line("正在查「" + d.city + "」的天气…", "mc-note"));
         mcActs.innerHTML = "";
-        addAct("刷新", false, fetchWeather);
-        if (weatherRetry < 3) {
+        addAct("刷新", false, function () { fetchWeather(); });
+        if (!silent && weatherRetry < 3) {
           weatherRetry += 1;
-          weatherTimer = setTimeout(fetchWeather, 2500);
+          weatherTimer = setTimeout(function () { fetchWeather(); }, 2500);
         }
         return;
       }
+      weatherSig = sig;
+      lastWeather = d;
       var x = d.data || {};
       mcBody.innerHTML = "";
       var main = document.createElement("div"); main.className = "wx-main";
@@ -504,47 +562,70 @@
       box.appendChild(desc); box.appendChild(meta);
       main.appendChild(temp); main.appendChild(box);
       mcBody.appendChild(main);
+      mcBody.appendChild(line("更新于 " + clockHM() + " · 每 5 分钟自动刷新", "wx-updated"));
       mcActs.innerHTML = "";
-      addAct("刷新", false, fetchWeather);
+      addAct("刷新", false, function () { fetchWeather(); });
     }).catch(function () {
-      if (cardMode !== "weather") return;
+      if (cardMode !== "weather" || silent) return;
+      if (lastWeather) {
+        var stale = mcBody.querySelector(".wx-stale");
+        if (stale) stale.remove();
+        mcBody.appendChild(line("刚才没刷到，先看上次的天气。", "mu-note wx-stale"));
+        return;
+      }
       mcBody.innerHTML = "";
       mcBody.appendChild(line("天气暂时没查到，等会儿再试试。", "mc-note"));
       mcActs.innerHTML = "";
-      addAct("重试", true, fetchWeather);
+      addAct("重试", true, function () { fetchWeather(); });
     });
   }
 
   /* ===== 听歌控制（复用 K320 的 /api/music/now + /api/music/control） ===== */
+  function musicSigOf(d) {
+    if (!d || !d.ok || !d.has_session || !d.title || d.status === "none" || d.status === "closed") return "none";
+    return [d.title || "", d.artist || "", d.app || "", d.playing ? "1" : "0", d.status || ""].join("|");
+  }
+  function pollMusic() {
+    if (cardMode !== "music" || musicBusy) return;
+    fetchMusic(true);
+  }
   function openMusicCard() {
     cardMode = "music";
     musicBusy = false;
+    musicSig = "";
+    lastMusic = null;
+    clearInterval(musicPollTimer);
+    musicPollTimer = setInterval(pollMusic, 5000);
     showCard("🎵", "听歌控制");
     mcBody.appendChild(line("正在看看播放器…", "mc-note"));
     fetchMusic();
   }
-  function fetchMusic() {
+  function fetchMusic(silent) {
     if (cardMode !== "music") return;
     api("/api/music/now", { cache: "no-store" }).then(function (d) {
       if (cardMode !== "music") return;
-      renderMusic(d);
+      renderMusic(d, "", !!silent);
     }).catch(function () {
-      if (cardMode !== "music") return;
+      if (cardMode !== "music" || silent) return;
       mcBody.innerHTML = "";
       mcBody.appendChild(line("暂时读不到播放器。", "mu-note"));
       mcActs.innerHTML = "";
-      addAct("刷新", true, fetchMusic);
+      addAct("刷新", true, function () { fetchMusic(); });
     });
   }
-  function renderMusic(d, note) {
+  function renderMusic(d, note, quiet) {
     if (cardMode !== "music") return;
+    lastMusic = d;
+    var sig = musicSigOf(d);
+    if (quiet && !note && sig === musicSig) return;
+    musicSig = sig;
     mcBody.innerHTML = "";
     if (!d || !d.ok || !d.has_session || !d.title || d.status === "none" || d.status === "closed") {
       mcBody.appendChild(line("现在没有正在播放的音乐。", ""));
       mcBody.appendChild(line("打开 QQ 音乐 / 网易云音乐 / 浏览器网页音频后，点刷新试试。", "mu-note"));
       if (note) mcBody.appendChild(line(note, "mu-note"));
       mcActs.innerHTML = "";
-      addAct("刷新", true, fetchMusic);
+      addAct("刷新", true, function () { fetchMusic(); });
       return;
     }
     var title = document.createElement("div"); title.className = "mu-title"; title.textContent = d.title;
@@ -558,44 +639,70 @@
     addAct("⏮ 上一首", false, function () { musicControl("prev"); });
     addAct(d.playing ? "⏸ 暂停" : "▶ 播放", true, function () { musicControl("toggle"); });
     addAct("⏭ 下一首", false, function () { musicControl("next"); });
-    addAct("刷新", false, fetchMusic);
+    addAct("刷新", false, function () { fetchMusic(); });
+    if (musicBusy) setMusicButtonsBusy(true);
   }
+  function setMusicButtonsBusy(on) {
+    Array.prototype.forEach.call(mcActs.querySelectorAll("button"), function (b) {
+      b.disabled = !!on;
+    });
+  }
+  window.__miniMusicState = function () {
+    return { busy: musicBusy, sig: musicSig, lastTitle: (lastMusic && lastMusic.title) || "" };
+  };
   function musicControl(action) {
     if (musicBusy) return;
     musicBusy = true;
+    setMusicButtonsBusy(true);
     api("/api/music/control", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ action: action }) })
       .then(function (d) {
         musicBusy = false;
         if (cardMode !== "music") return;
         if (d && d.now) renderMusic(d.now);
-        else fetchMusic();
+        else { setMusicButtonsBusy(false); fetchMusic(); }
       }).catch(function () {
         musicBusy = false;
-        if (cardMode === "music") fetchMusic();
+        if (cardMode !== "music") return;
+        if (lastMusic) renderMusic(lastMusic, "刚才没切成，播放器没响应，再点一次试试。");
+        else { setMusicButtonsBusy(false); fetchMusic(); }
       });
   }
 
   /* ===== 提醒喝水（复用 K331 的 /api/pet/reminders/*） ===== */
+  function pollWater() {
+    if (cardMode !== "water" || waterBusy) return;
+    loadWater("", true);
+  }
+  window.__miniWaterRefresh = pollWater;
+  window.__miniWaterState = function () { return { hasTimer: !!waterPollTimer, sig: waterSig, busy: !!waterBusy }; };
   function openWaterCard() {
     cardMode = "water";
+    waterBusy = false;
+    waterSig = "";
+    clearInterval(waterPollTimer);
+    waterPollTimer = setInterval(pollWater, 30000);
     showCard("💧", "提醒喝水");
     mcBody.appendChild(line("看看喝水提醒的状态…", "mc-note"));
     loadWater("");
   }
-  function loadWater(note) {
+  function loadWater(note, silent) {
     if (cardMode !== "water") return;
     api("/api/pet/reminders/status", { cache: "no-store" }).then(function (d) {
       if (cardMode !== "water") return;
-      renderWater(d, note || "");
+      renderWater(d, note || "", !!silent);
     }).catch(function () {
-      if (cardMode !== "water") return;
+      if (cardMode !== "water" || silent) return;
       mcBody.innerHTML = "";
       mcBody.appendChild(line("暂时读不到提醒状态。", "mc-note"));
       mcActs.innerHTML = "";
       addAct("重试", true, function () { loadWater(""); });
     });
   }
-  function renderWater(d, note) {
+  function renderWater(d, note, silent) {
+    if (cardMode !== "water") return;
+    var wsig = JSON.stringify(d || {});
+    if (silent && !note && wsig === waterSig) return;
+    waterSig = wsig;
     var en = !!(d && d.enabled && d.enabled.water);
     var minutes = (d && d.intervals && d.intervals.water) || 60;
     var item = ((d && d.items) || []).filter(function (x) { return x.kind === "water"; })[0] || {};
@@ -603,12 +710,16 @@
     if (note) mcBody.appendChild(line(note, ""));
     if (en) {
       var left = Math.max(0, Math.ceil((Number(item.next_at || 0) - Date.now()) / 60000));
+      var nextAt = (item.pending && item.suppressed === "snoozed" && Number(item.snooze_until || 0) > Date.now())
+        ? Number(item.snooze_until) : Number(item.next_at || 0);
       if (item.pending && !item.suppressed) mcBody.appendChild(line("该喝水啦，先喝两口水再继续吧。", ""));
       else if (item.suppressed) mcBody.appendChild(line("定时喝水提醒已开：每 " + minutes + " 分钟一次（现在是安静时段或已延后，到点先压着）。", "mc-note"));
       else mcBody.appendChild(line("定时喝水提醒已开：每 " + minutes + " 分钟一次" + (left > 0 ? "，约 " + left + " 分钟后提醒你。" : "。"), "mc-note"));
     } else {
       mcBody.appendChild(line("该喝口水啦。定时提醒还没开，点下面可以开启每 " + minutes + " 分钟的喝水提醒。", ""));
     }
+    if (en && nextAt > 0) mcBody.appendChild(line("下次提醒：" + clockHM(nextAt), "mu-note"));
+    if (Number(item.last_done_at || 0) > 0) mcBody.appendChild(line("上次喝过：" + clockHM(item.last_done_at), "mu-note"));
     mcActs.innerHTML = "";
     addAct("我现在喝过啦", true, function () { waterAct("ack"); });
     if (en) {
@@ -618,9 +729,15 @@
       addAct("开启定时提醒", false, function () { waterToggle(true); });
     }
   }
+  function setWaterButtonsBusy(on) {
+    Array.prototype.forEach.call(mcActs.querySelectorAll("button"), function (b) {
+      b.disabled = !!on;
+    });
+  }
   function waterAct(kind) {
     if (waterBusy) return;
     waterBusy = true;
+    setWaterButtonsBusy(true);
     var url = kind === "ack" ? "/api/pet/reminders/ack" : "/api/pet/reminders/snooze";
     var body = kind === "ack" ? { kind: "water" } : { kind: "water", minutes: 10 };
     api(url, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) })
@@ -633,6 +750,7 @@
   function waterToggle(on) {
     if (waterBusy) return;
     waterBusy = true;
+    setWaterButtonsBusy(true);
     api("/api/settings", {
       method: "POST", headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ patch: { "reminder.water_on": on ? "1" : "0" } })
@@ -689,9 +807,12 @@
     if (typeof bridge.onMiniQuiet === "function") bridge.onMiniQuiet(quietAll);
     $("miChat").onclick = function () {
       hideMenu();
+      setUnread(0);
       if (typeof bridge.miniShowChat === "function") bridge.miniShowChat();
       else openRoom();
     };
+    try { chatFocused = localStorage.getItem("deskpet.mini.chatfocus") === "1"; } catch (e) { chatFocused = false; }
+    if (chatFocused) setUnread(0);
     $("miMusic").onclick = function () { hideMenu(); openMusicCard(); };
     $("miWater").onclick = function () { hideMenu(); openWaterCard(); };
     $("miWeather").onclick = function () { hideMenu(); openWeatherCard(); };
@@ -757,12 +878,17 @@
           if (liveMirror && liveMirror.pack && liveMirror.pack !== packId) clearLive();
         }
       }
+      if (e.key === "deskpet.mini.chatfocus") {
+        chatFocused = e.newValue === "1";
+        if (chatFocused) setUnread(0);
+      }
       if (e.key === "deskpet.mini.say") {
         var msg = null;
         try { msg = JSON.parse(e.newValue || "null"); } catch (err) {}
         if (msg && msg.text && Date.now() - Number(msg.at || 0) < 15000) {
           showBubble(msg.text);
           if (msg.emotion) setPet(msg.emotion);
+          if (!chatFocused) setUnread(unreadCount + 1);
         }
       }
       if (e.key === "deskpet.mini.talk") {

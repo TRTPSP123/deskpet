@@ -49,6 +49,7 @@
   #workStrip .wtitle {
     flex:1 1 auto; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; color:#6f6889;
   }
+  #workStrip .wtime { flex:0 0 auto; font-size:10px; color:var(--sub); white-space:nowrap; }
   #workStrip .wgo { flex:0 0 auto; color:#7a5cff; font-weight:700; }
   #workStrip.st-waiting { background:#fff5e6; }
   #workStrip.st-waiting .wdot { background:#e69b2e; }
@@ -70,12 +71,18 @@
   .row.me { justify-content:flex-end; }
   .bub {
     flex:0 1 auto; max-width:min(272px, 84vw); padding:7px 10px; border-radius:12px; font-size:13.5px;
-    white-space:pre-wrap; word-break:break-word;
+    white-space:pre-wrap; word-break:break-word; overflow-wrap:anywhere;
   }
   .row.bot .bub { background:#fff; border:1px solid var(--line); border-bottom-left-radius:5px; }
   .row.me .bub { background:var(--purple); color:#fff; border-bottom-right-radius:5px; }
   .bracket { font-size:11px; color:var(--sub); margin-bottom:2px; }
-  .sys { font-size:12px; color:var(--sub); text-align:center; padding:2px 0; }
+  .sys { font-size:12px; color:var(--sub); text-align:center; padding:2px 0; overflow-wrap:anywhere; }
+  .sys-btn {
+    margin-left:6px; border:1px solid #d9d0f5; background:#fbfaff; color:var(--purple);
+    border-radius:999px; padding:1px 8px; font:inherit; font-size:11px; cursor:pointer;
+  }
+  .sys-btn:hover { background:#efeaff; }
+  .sys-btn:disabled { opacity:.5; cursor:default; }
   .typing { font-size:12px; color:var(--sub); padding:2px 12px 4px; display:none; }
   .playbtn {
     display:inline-flex; align-items:center; gap:3px; margin-top:3px;
@@ -131,6 +138,7 @@
     <span class="wdot"></span>
     <span id="workLabel" class="wlabel"></span>
     <span id="workChip" class="wchip" hidden></span>
+    <span id="workTime" class="wtime" hidden></span>
     <span id="workTitle" class="wtitle" hidden></span>
     <span class="wgo">→</span>
   </button>
@@ -156,6 +164,7 @@
   var typingEl = $("typing"), micBtn = $("btnMic"), soundBtn = $("btnSound");
   var SID = "", lastSeq = 0, busy = false, prefs = {};
   var autoPlay = true, player = null, playerBtn = null, playerClip = "";
+  var sentHistory = [], histIdx = -1, histDraft = "";
   var workStrip = $("workStrip");
   var workState = { loaded: false, enabled: false, state: "off", label: "", title: "", status_label: "", task_id: "", nickname: "" };
   var WORK_LABELS = { waiting: "待审批", working: "进行中", done: "完成", failed: "失败" };
@@ -296,6 +305,26 @@
     d.textContent = text;
     bubblesEl.appendChild(d);
     bubblesEl.scrollTop = bubblesEl.scrollHeight;
+    return d;
+  }
+
+  function addRetrySys(text, retryFn, label) {
+    var d = document.createElement("div");
+    d.className = "sys sys-retry";
+    d.appendChild(document.createTextNode(text));
+    var b = document.createElement("button");
+    b.type = "button";
+    b.className = "sys-btn";
+    b.textContent = label || "再试一次";
+    b.onclick = function () {
+      if (busy) return;
+      d.remove();
+      retryFn();
+    };
+    d.appendChild(b);
+    bubblesEl.appendChild(d);
+    bubblesEl.scrollTop = bubblesEl.scrollHeight;
+    return d;
   }
 
   function loadRecent() {
@@ -308,6 +337,19 @@
           addMsg({ role: m.role, content: m.content, seq: m.seq, bracket: m.bracket, audio: m.audio, emotion: m.emotion });
         });
       });
+  }
+  function showHistoryRetry(msg) {
+    if (bubblesEl.querySelector(".hist-retry")) return;
+    var d = addRetrySys(msg, function () { loadSessionAndRecent(); }, "重新加载");
+    d.classList.add("hist-retry");
+  }
+  function loadSessionAndRecent() {
+    return api("/api/session/current").then(function (d) {
+      SID = d.session_id;
+      return loadRecent();
+    }).catch(function () {
+      showHistoryRetry("还没连上它，历史消息没加载出来。");
+    });
   }
 
   // 它主动说话也能看见：定时拉最后几条，只补新出现的；新回复同时让桌宠冒泡
@@ -332,10 +374,16 @@
   }
 
   /* ===== 发消息：文字和语音共用一条路 ===== */
-  function send(textOverride, extra) {
+  function send(textOverride, extra, isRetry) {
     var text = (textOverride != null ? textOverride : inp.value) || "";
     text = String(text).trim();
     if (!text || busy || !SID) return;
+    if (!isRetry) {
+      if (sentHistory[sentHistory.length - 1] !== text) sentHistory.push(text);
+      if (sentHistory.length > 50) sentHistory.shift();
+    }
+    histIdx = -1;
+    histDraft = "";
     busy = true;
     sendBtn.disabled = true;
     typingEl.style.display = "block";
@@ -349,7 +397,7 @@
       body.audio_ms = extra.audio_ms || 0;
       body.speaker = extra.speaker || "";
     }
-    addMsg({ role: "user", content: text, seq: 0, audio: body.audio || "" });
+    if (!isRetry) addMsg({ role: "user", content: text, seq: 0, audio: body.audio || "" });
     api("/api/message", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
@@ -370,11 +418,13 @@
       }
     }).catch(function () {
       typingEl.style.display = "none";
-      addSys("没发出去，检查一下它还在不在");
+      addRetrySys(isRetry ? "还是没发出去，看看它还在不在" : "没发出去，检查一下它还在不在",
+                  function () { send(text, extra, true); });
     }).then(function () {
       busy = false;
       sendBtn.disabled = false;
       inp.focus();
+      refreshWork();
     });
   }
 
@@ -501,13 +551,27 @@
   }
 
   /* ===== K337 工作台状态条（复用 K331 /api/pet/work-status，只读） ===== */
+  function workFmtElapsed(ms) {
+    ms = Math.max(0, Number(ms || 0));
+    if (ms < 1000) return "刚刚";
+    var s = Math.floor(ms / 1000);
+    if (s < 60) return s + " 秒";
+    if (s < 3600) return Math.floor(s / 60) + " 分钟";
+    if (s < 86400) return Math.floor(s / 3600) + " 小时";
+    return Math.floor(s / 86400) + " 天";
+  }
   function paintWork(d) {
     d = d || {};
     var st = d.state || "off";
+    var elapsed = Number(d.elapsed_ms || 0);
+    var waitingCount = Math.max(0, Number(d.waiting_count || 0));
+    var workingCount = Math.max(0, Number(d.working_count || 0));
     workState = {
       loaded: true, enabled: !!d.enabled, state: st, label: d.label || "",
       title: d.title || "", status_label: d.status_label || WORK_LABELS[st] || "",
-      task_id: d.task_id || "", nickname: d.nickname || ""
+      task_id: d.task_id || "", nickname: d.nickname || "", elapsed_ms: elapsed,
+      waiting_count: waitingCount, working_count: workingCount,
+      active_items: Array.isArray(d.active_items) ? d.active_items : []
     };
     var show = workState.enabled && st !== "idle" && st !== "off" && !!workState.label;
     workStrip.hidden = !show;
@@ -515,11 +579,24 @@
     if (!show) return;
     $("workLabel").textContent = workState.label;
     var chipText = workState.status_label || WORK_LABELS[st] || "";
+    var more = st === "waiting" ? waitingCount : (st === "working" ? workingCount : 0);
+    if (more > 1) chipText += " " + more;
     $("workChip").textContent = chipText;
     $("workChip").hidden = !chipText;
+    var timeText = elapsed > 0 ? ((st === "waiting" || st === "working") ? "已用 " : "耗时 ") + workFmtElapsed(elapsed) : "";
+    $("workTime").textContent = timeText;
+    $("workTime").hidden = !timeText;
     $("workTitle").textContent = workState.title || "";
     $("workTitle").hidden = !workState.title;
-    workStrip.title = workState.label + (workState.title ? "：" + workState.title : "") + "（点这里回房间处理）";
+    var others = workState.active_items.filter(function (x) {
+      return x && x.task_id && x.task_id !== workState.task_id;
+    }).slice(0, 3).map(function (x) {
+      return (x.nickname || "总管") + "：" + (x.title || "任务");
+    });
+    workStrip.title = workState.label + (workState.title ? "：" + workState.title : "")
+      + (more > 1 ? "（共 " + more + " 项" + (st === "waiting" ? "待审批" : "进行中") + "）" : "")
+      + (others.length ? "；还有 " + others.join("｜") : "")
+      + "（点这里回房间处理）";
     workStrip.setAttribute("data-state", st);
   }
   function refreshWork() {
@@ -536,23 +613,48 @@
       title: $("who").textContent,
       rows: bubblesEl.querySelectorAll(".row").length,
       bubbles: Array.prototype.map.call(bubblesEl.querySelectorAll(".bub"), function (b) { return b.textContent; }),
+      historyLen: sentHistory.length,
       work: {
         loaded: workState.loaded, enabled: workState.enabled, state: workState.state,
         label: $("workLabel").textContent, title: $("workTitle").textContent,
-        status_label: $("workChip").textContent, hidden: workStrip.hidden
+        status_label: $("workChip").textContent, time: $("workTime").textContent,
+        hidden: workStrip.hidden, elapsed_ms: workState.elapsed_ms,
+        waiting_count: workState.waiting_count || 0, working_count: workState.working_count || 0,
+        active_items_count: (workState.active_items || []).length
       }
     };
   };
 
+  function markChatFocus(on) {
+    try { localStorage.setItem("deskpet.mini.chatfocus", on ? "1" : "0"); } catch (e) {}
+  }
+
   function boot() {
     $("btnHide").onclick = function () {
+      markChatFocus(false);
       if (typeof bridge.miniHideChat === "function") bridge.miniHideChat();
       else if (typeof bridge.hideMiniWindow === "function") bridge.hideMiniWindow();
     };
     $("btnRoom").onclick = function () {
+      markChatFocus(false);
       if (typeof bridge.miniOpenRoom === "function") bridge.miniOpenRoom();
       else if (typeof bridge.openRoom === "function") bridge.openRoom();
     };
+    window.addEventListener("focus", function () {
+      markChatFocus(true);
+      refreshWork();
+      if (SID) poll();
+    });
+    window.addEventListener("blur", function () { markChatFocus(false); });
+    document.addEventListener("visibilitychange", function () {
+      var vis = !document.hidden && document.hasFocus();
+      markChatFocus(vis);
+      if (!document.hidden) {
+        refreshWork();
+        if (SID) poll();
+      }
+    });
+    markChatFocus(!!document.hasFocus());
     workStrip.onclick = function () {
       if (typeof bridge.miniOpenRoom === "function") bridge.miniOpenRoom();
       else if (typeof bridge.openRoom === "function") bridge.openRoom();
@@ -565,7 +667,34 @@
       saveSound(autoPlay);
       if (!autoPlay) stopPlayback();
     };
+    inp.addEventListener("input", function () {
+      if (histIdx !== -1) { histIdx = -1; histDraft = ""; }
+    });
+    document.addEventListener("keydown", function (e) {
+      if (e.key !== "Escape" || e.isComposing) return;
+      markChatFocus(false);
+      if (typeof bridge.miniHideChat === "function") bridge.miniHideChat();
+      else if (typeof bridge.hideMiniWindow === "function") bridge.hideMiniWindow();
+    });
     inp.addEventListener("keydown", function (e) {
+      if (e.isComposing || e.keyCode === 229) return;
+      if (e.key === "ArrowUp" && !e.shiftKey && !e.ctrlKey && !e.metaKey && !e.altKey) {
+        if (!sentHistory.length) return;
+        e.preventDefault();
+        if (histIdx === -1) { histDraft = inp.value; histIdx = sentHistory.length - 1; }
+        else if (histIdx > 0) histIdx -= 1;
+        inp.value = sentHistory[histIdx];
+        try { inp.setSelectionRange(inp.value.length, inp.value.length); } catch (err) {}
+        return;
+      }
+      if (e.key === "ArrowDown" && !e.shiftKey && !e.ctrlKey && !e.metaKey && !e.altKey) {
+        if (histIdx === -1) return;
+        e.preventDefault();
+        if (histIdx < sentHistory.length - 1) { histIdx += 1; inp.value = sentHistory[histIdx]; }
+        else { histIdx = -1; inp.value = histDraft; histDraft = ""; }
+        try { inp.setSelectionRange(inp.value.length, inp.value.length); } catch (err) {}
+        return;
+      }
       if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); send(); }
     });
 
@@ -580,12 +709,7 @@
       if (nm) $("who").textContent = nm;
     }).catch(function () {});
 
-    api("/api/session/current").then(function (d) {
-      SID = d.session_id;
-      return loadRecent();
-    }).catch(function () {
-      addSys("还没连上它");
-    });
+    loadSessionAndRecent();
 
     refreshWork();
     setInterval(refreshWork, 10000);

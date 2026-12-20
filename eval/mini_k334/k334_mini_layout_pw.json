@@ -1,7 +1,7 @@
 {
   "ok": true,
-  "total": 24,
-  "passed": 24,
+  "total": 38,
+  "passed": 38,
   "results": [
     {
       "name": "M1_pet_only_default",
@@ -26,7 +26,7 @@
     {
       "name": "M5_menu_open_chat_bridge",
       "ok": true,
-      "detail": "{\"calls\": [[\"ignore\", true], [\"showChat\"]], \"menuHidden\": true}"
+      "detail": "{\"calls\": [[\"ignore\", true], [\"showChat\"]], \"menuHidden\": true, \"unread\": {\"count\": 0, \"dot\": false, \"chatFocused\": false}, \"text\": \"打开对话框\", \"unread_before\": {\"state\": {\"count\": 1, \"dot\": true, \"chatFocused\": false}, \"cls\": \"has-unread\", \"text\": \"打开对话框（1）\", \"aria\": \"打开对话框，有 1 条未读新消息\"}, \"focused\": {\"count\": 0, \"dot\": false, \"chatFocused\": true}}"
     },
     {
       "name": "M6_weather_no_city_guide",
@@ -36,12 +36,22 @@
     {
       "name": "M7_weather_ok_card",
       "ok": true,
-      "detail": "{\"title\": \"今日天气\", \"body\": \"12°合肥 · 晴湿度 45% · 风 6km/h\", \"temp\": \"12°\", \"desc\": \"合肥 · 晴\", \"acts\": [\"刷新\"], \"cardRect\": [8, 8, 284, 119.640625], \"overflow\": 0}"
+      "detail": "{\"title\": \"今日天气\", \"body\": \"12°合肥 · 晴湿度 45% · 风 6km/h更新于 00:12 · 每 5 分钟自动刷新\", \"temp\": \"12°\", \"desc\": \"合肥 · 晴\", \"acts\": [\"刷新\"], \"cardRect\": [8, 8, 284, 138.140625], \"overflow\": 0}"
     },
     {
       "name": "M7b_card_is_hotzone",
       "ok": true,
       "detail": "[\"ignore\", false]"
+    },
+    {
+      "name": "M7h_weather_refresh_failure_keeps_last",
+      "ok": true,
+      "detail": "{\"temp\": \"15°\", \"desc\": \"合肥 · 多云\", \"stale\": \"刚才没刷到，先看上次的天气。\", \"staleCount\": 1, \"acts\": [\"刷新\"], \"overflow\": 0}"
+    },
+    {
+      "name": "M7f_weather_updated_line_and_auto_refresh",
+      "ok": true,
+      "detail": "{\"updated\": \"更新于 00:12 · 每 5 分钟自动刷新\", \"ui\": {\"temp\": \"15°\", \"desc\": \"合肥 · 多云\", \"meta\": \"体感 17° · 湿度 60% · 风 8km/h\", \"updated\": \"更新于 00:12 · 每 5 分钟自动刷新\", \"timer\": true, \"overflow\": 0}, \"gets\": 2, \"timer_after\": false}"
     },
     {
       "name": "M7c_music_no_session",
@@ -54,6 +64,16 @@
       "detail": "{\"initial\": {\"title\": \"听歌控制\", \"song\": \"晴天正在播放\", \"sub\": \"周杰伦 · QQMusic.exe\", \"acts\": [\"⏮ 上一首\", \"⏸ 暂停\", \"⏭ 下一首\", \"刷新\"]}, \"after_next\": {\"song\": \"稻香正在播放\", \"state\": \"正在播放\"}, \"after_pause\": {\"state\": \"已暂停\", \"acts\": [\"⏮ 上一首\", \"▶ 播放\", \"⏭ 下一首\", \"刷新\"], \"overflow\": 0}, \"actions\": [\"next\", \"toggle\"]}"
     },
     {
+      "name": "M7g_music_busy_disable_and_error_keep",
+      "ok": true,
+      "detail": "{\"busy\": {\"state\": {\"busy\": true, \"sig\": \"稻香|周杰伦|QQMusic.exe|0|paused\", \"lastTitle\": \"稻香\"}, \"disabled\": [true, true, true, true]}, \"after\": {\"state\": {\"busy\": false, \"sig\": \"稻香|周杰伦|QQMusic.exe|1|playing\", \"lastTitle\": \"稻香\"}, \"disabled\": [false, false, false, false]}, \"fail\": {\"title\": \"稻香正在播放\", \"state\": \"正在播放\", \"note\": \"刚才没切成，播放器没响应，再点一次试试。\", \"busy\": false, \"disabled\": [false, false, false, false], \"overflow\": 0}, \"control_posts\": 1, \"fail_left\": 0}"
+    },
+    {
+      "name": "M7e_music_auto_sync_and_stop",
+      "ok": true,
+      "detail": "{\"auto\": {\"song\": \"七里香已暂停\", \"state\": \"已暂停\", \"acts\": [\"⏮ 上一首\", \"▶ 播放\", \"⏭ 下一首\", \"刷新\"]}, \"gets_before\": 2, \"gets_auto\": 3, \"gets_closed\": 3, \"gets_after\": 3}"
+    },
+    {
       "name": "M8a_water_card_disabled",
       "ok": true,
       "detail": "{\"title\": \"提醒喝水\", \"body\": \"该喝口水啦。定时提醒还没开，点下面可以开启每 60 分钟的喝水提醒。\", \"acts\": [\"我现在喝过啦\", \"开启定时提醒\"]}"
@@ -61,47 +81,97 @@
     {
       "name": "M8b_water_enable_timer",
       "ok": true,
-      "detail": "{\"ui\": {\"body\": \"已开启喝水提醒。定时喝水提醒已开：每 60 分钟一次，约 60 分钟后提醒你。\", \"acts\": [\"我现在喝过啦\", \"10 分钟后再提醒\", \"关闭定时\"]}, \"setting\": \"1\", \"status\": {\"kind\": \"water\", \"enabled\": true, \"minutes\": 60, \"pending\": false, \"due\": false, \"suppressed\": \"\", \"next_at\": 1797784921385, \"snooze_until\": 0, \"last_done_at\": 0}}"
+      "detail": "{\"ui\": {\"body\": \"已开启喝水提醒。定时喝水提醒已开：每 60 分钟一次，约 60 分钟后提醒你。下次提醒：01:12\", \"acts\": [\"我现在喝过啦\", \"10 分钟后再提醒\", \"关闭定时\"]}, \"setting\": \"1\", \"status\": {\"kind\": \"water\", \"enabled\": true, \"minutes\": 60, \"pending\": false, \"due\": false, \"suppressed\": \"\", \"next_at\": 1797786773968, \"snooze_until\": 0, \"last_done_at\": 0}}"
     },
     {
       "name": "M8c_water_ack_restarts",
       "ok": true,
-      "detail": "{\"ui\": \"喝过啦，已从现在重新计时。定时喝水提醒已开：每 60 分钟一次，约 60 分钟后提醒你。\", \"item\": {\"kind\": \"water\", \"enabled\": true, \"minutes\": 60, \"pending\": false, \"due\": false, \"suppressed\": \"\", \"next_at\": 1797784921551, \"snooze_until\": 0, \"last_done_at\": 1797781321551}}"
+      "detail": "{\"ui\": \"喝过啦，已从现在重新计时。定时喝水提醒已开：每 60 分钟一次，约 60 分钟后提醒你。下次提醒：01:12上次喝过：00:12\", \"item\": {\"kind\": \"water\", \"enabled\": true, \"minutes\": 60, \"pending\": false, \"due\": false, \"suppressed\": \"\", \"next_at\": 1797786774152, \"snooze_until\": 0, \"last_done_at\": 1797783174152}}"
     },
     {
       "name": "M8d_water_snooze",
       "ok": true,
-      "detail": "{\"ui\": \"好，10 分钟后再提醒你。定时喝水提醒已开：每 60 分钟一次（现在是安静时段或已延后，到点先压着）。\", \"item\": {\"kind\": \"water\", \"enabled\": true, \"minutes\": 60, \"pending\": true, \"due\": false, \"suppressed\": \"snoozed\", \"next_at\": 1797784921551, \"snooze_until\": 1797781921622, \"last_done_at\": 1797781321551}}"
+      "detail": "{\"ui\": \"好，10 分钟后再提醒你。定时喝水提醒已开：每 60 分钟一次（现在是安静时段或已延后，到点先压着）。下次提醒：00:22上次喝过：00:12\", \"item\": {\"kind\": \"water\", \"enabled\": true, \"minutes\": 60, \"pending\": true, \"due\": false, \"suppressed\": \"snoozed\", \"next_at\": 1797786774152, \"snooze_until\": 1797783774222, \"last_done_at\": 1797783174152}}"
+    },
+    {
+      "name": "M8f_water_auto_refresh_while_open",
+      "ok": true,
+      "detail": "{\"before\": \"好，10 分钟后再提醒你。定时喝水提醒已开：每 60 分钟一次（现在是安静时段或已延后，到点先压着）。下次提醒：00:22上次喝过：00:12\", \"after\": {\"body\": \"定时喝水提醒已开：每 60 分钟一次，约 60 分钟后提醒你。下次提醒：01:12上次喝过：00:12\", \"state\": {\"hasTimer\": true, \"sig\": \"{\\\"ok\\\":true,\\\"enabled\\\":{\\\"water\\\":true,\\\"stand\\\":false},\\\"intervals\\\":{\\\"water\\\":60,\\\"stand\\\":60},\\\"quiet\\\":\\\"\\\",\\\"reminders\\\":[],\\\"items\\\":[{\\\"kind\\\":\\\"water\\\",\\\"enabled\\\":true,\\\"minutes\\\":60,\\\"pending\\\":false,\\\"due\\\":false,\\\"suppressed\\\":\\\"\\\",\\\"next_at\\\":1797786774264,\\\"snooze_until\\\":0,\\\"last_done_at\\\":1797783174264},{\\\"kind\\\":\\\"stand\\\",\\\"enabled\\\":false,\\\"minutes\\\":60,\\\"pending\\\":false,\\\"due\\\":false,\\\"suppressed\\\":\\\"\\\",\\\"next_at\\\":0,\\\"snooze_until\\\":0,\\\"last_done_at\\\":0}]}\", \"busy\": false}, \"overflow\": 0}, \"last_before\": 1797783174152, \"last_after\": 1797783174264}"
+    },
+    {
+      "name": "M8h_water_busy_disables_buttons",
+      "ok": true,
+      "detail": "{\"busy\": {\"busy\": true, \"disabled\": [true, true, true]}, \"after\": {\"busy\": false, \"disabled\": [false, false, false], \"overflow\": 0}}"
     },
     {
       "name": "M8e_water_disable_timer",
       "ok": true,
-      "detail": "{\"ui\": \"已关闭定时喝水提醒。该喝口水啦。定时提醒还没开，点下面可以开启每 60 分钟的喝水提醒。\", \"setting\": \"0\"}"
+      "detail": "{\"ui\": \"已关闭定时喝水提醒。该喝口水啦。定时提醒还没开，点下面可以开启每 60 分钟的喝水提醒。上次喝过：00:12\", \"setting\": \"0\"}"
+    },
+    {
+      "name": "M8g_water_timer_stops_on_close",
+      "ok": true,
+      "detail": "false"
     },
     {
       "name": "M9_chat_panel_standalone",
       "ok": true,
-      "detail": "{\"state\": {\"sid\": \"k334-s1\", \"busy\": false, \"autoPlay\": false, \"title\": \"汤圆\", \"rows\": 2, \"bubbles\": [\"今天也要记得喝水呀。\", \"我在呢\"], \"work\": {\"loaded\": true, \"enabled\": true, \"state\": \"idle\", \"label\": \"\", \"title\": \"\", \"status_label\": \"\", \"hidden\": true}}, \"hasPet\": false, \"composerVisible\": true, \"barTitle\": \"汤圆对话 🔇 ▣ ×\", \"work\": {\"loaded\": true, \"enabled\": true, \"state\": \"idle\", \"label\": \"\", \"title\": \"\", \"status_label\": \"\", \"hidden\": true}, \"overflow\": 0, \"bg\": \"rgb(246, 244, 251)\"}"
+      "detail": "{\"state\": {\"sid\": \"k334-s1\", \"busy\": false, \"autoPlay\": false, \"title\": \"汤圆\", \"rows\": 2, \"bubbles\": [\"今天也要记得喝水呀。\", \"我在呢\"], \"historyLen\": 0, \"work\": {\"loaded\": true, \"enabled\": true, \"state\": \"idle\", \"label\": \"\", \"title\": \"\", \"status_label\": \"\", \"time\": \"\", \"hidden\": true, \"elapsed_ms\": 0, \"waiting_count\": 0, \"working_count\": 0, \"active_items_count\": 0}}, \"hasPet\": false, \"composerVisible\": true, \"barTitle\": \"汤圆对话 🔇 ▣ ×\", \"work\": {\"loaded\": true, \"enabled\": true, \"state\": \"idle\", \"label\": \"\", \"title\": \"\", \"status_label\": \"\", \"time\": \"\", \"hidden\": true, \"elapsed_ms\": 0, \"waiting_count\": 0, \"working_count\": 0, \"active_items_count\": 0}, \"overflow\": 0, \"bg\": \"rgb(246, 244, 251)\"}"
     },
     {
       "name": "M10_chat_send_reply_and_broadcast",
       "ok": true,
-      "detail": "{\"rows\": 4, \"bubbles\": [\"今天也要记得喝水呀。\", \"我在呢\", \"在吗\", \"收到啦，我陪你聊会儿。\"], \"say\": \"{\\\"text\\\":\\\"收到啦，我陪你聊会儿。\\\",\\\"emotion\\\":\\\"happy\\\",\\\"at\\\":1797781322012,\\\"seq\\\":4}\"}"
+      "detail": "{\"rows\": 4, \"bubbles\": [\"今天也要记得喝水呀。\", \"我在呢\", \"在吗\", \"收到啦，我陪你聊会儿。\"], \"say\": \"{\\\"text\\\":\\\"收到啦，我陪你聊会儿。\\\",\\\"emotion\\\":\\\"happy\\\",\\\"at\\\":1797783174817,\\\"seq\\\":4}\"}"
     },
     {
       "name": "M10b_work_status_strip",
       "ok": true,
-      "detail": "{\"waiting\": {\"hidden\": false, \"cls\": \"st-waiting\", \"label\": \"小布等你点一下\", \"chip\": \"待审批\", \"chipHidden\": false, \"title\": \"整理本周周报并生成周报.md\", \"tip\": \"小布等你点一下：整理本周周报并生成周报.md（点这里回房间处理）\", \"work\": {\"loaded\": true, \"enabled\": true, \"state\": \"waiting\", \"label\": \"小布等你点一下\", \"title\": \"整理本周周报并生成周报.md\", \"status_label\": \"待审批\", \"hidden\": false}, \"overflow\": 0}, \"calls\": [\"openRoom\"], \"working\": {\"hidden\": false, \"cls\": \"st-working\", \"label\": \"小布正在干活\", \"chip\": \"进行中\", \"chipHidden\": false, \"title\": \"汇总今天的会议纪要\", \"tip\": \"小布正在干活：汇总今天的会议纪要（点这里回房间处理）\", \"work\": {\"loaded\": true, \"enabled\": true, \"state\": \"working\", \"label\": \"小布正在干活\", \"title\": \"汇总今天的会议纪要\", \"status_label\": \"进行中\", \"hidden\": false}, \"overflow\": 0}, \"idle\": {\"hidden\": true, \"cls\": \"\", \"label\": \"小布正在干活\", \"chip\": \"进行中\", \"chipHidden\": false, \"title\": \"汇总今天的会议纪要\", \"tip\": \"小布正在干活：汇总今天的会议纪要（点这里回房间处理）\", \"work\": {\"loaded\": true, \"enabled\": true, \"state\": \"idle\", \"label\": \"小布正在干活\", \"title\": \"汇总今天的会议纪要\", \"status_label\": \"进行中\", \"hidden\": true}, \"overflow\": 0}}"
+      "detail": "{\"waiting\": {\"hidden\": false, \"cls\": \"st-waiting\", \"label\": \"小布等你点一下\", \"chip\": \"待审批 2\", \"chipHidden\": false, \"time\": \"已用 32 秒\", \"timeHidden\": false, \"title\": \"整理本周周报并生成周报.md\", \"tip\": \"小布等你点一下：整理本周周报并生成周报.md（共 2 项待审批）；还有 小千：另一件等你确认的任务（点这里回房间处理）\", \"work\": {\"loaded\": true, \"enabled\": true, \"state\": \"waiting\", \"label\": \"小布等你点一下\", \"title\": \"整理本周周报并生成周报.md\", \"status_label\": \"待审批 2\", \"time\": \"已用 32 秒\", \"hidden\": false, \"elapsed_ms\": 32000, \"waiting_count\": 2, \"working_count\": 0, \"active_items_count\": 2}, \"overflow\": 0}, \"calls\": [\"openRoom\"], \"working\": {\"hidden\": false, \"cls\": \"st-working\", \"label\": \"小布正在干活\", \"chip\": \"进行中 3\", \"chipHidden\": false, \"time\": \"已用 11 秒\", \"timeHidden\": false, \"title\": \"汇总今天的会议纪要\", \"tip\": \"小布正在干活：汇总今天的会议纪要（共 3 项进行中）；还有 小豆：整理竞品对比表（点这里回房间处理）\", \"work\": {\"loaded\": true, \"enabled\": true, \"state\": \"working\", \"label\": \"小布正在干活\", \"title\": \"汇总今天的会议纪要\", \"status_label\": \"进行中 3\", \"time\": \"已用 11 秒\", \"hidden\": false, \"elapsed_ms\": 11000, \"waiting_count\": 0, \"working_count\": 3, \"active_items_count\": 2}, \"overflow\": 0}, \"idle\": {\"hidden\": true, \"cls\": \"\", \"label\": \"小布正在干活\", \"chip\": \"进行中 3\", \"chipHidden\": false, \"time\": \"已用 11 秒\", \"timeHidden\": false, \"title\": \"汇总今天的会议纪要\", \"tip\": \"小布正在干活：汇总今天的会议纪要（共 3 项进行中）；还有 小豆：整理竞品对比表（点这里回房间处理）\", \"work\": {\"loaded\": true, \"enabled\": true, \"state\": \"idle\", \"label\": \"小布正在干活\", \"title\": \"汇总今天的会议纪要\", \"status_label\": \"进行中 3\", \"time\": \"已用 11 秒\", \"hidden\": true, \"elapsed_ms\": 0, \"waiting_count\": 0, \"working_count\": 0, \"active_items_count\": 0}, \"overflow\": 0}}"
+    },
+    {
+      "name": "M10c_input_history_recall",
+      "ok": true,
+      "detail": "{\"up1\": \"在吗\", \"draft\": \"草稿别丢\", \"len\": 2, \"up2\": \"第二条\", \"up3\": \"在吗\", \"down1\": \"第二条\", \"down2\": \"\", \"work_gets_before\": 5, \"work_gets_after\": 6, \"overflow\": 0}"
+    },
+    {
+      "name": "M10d_send_failure_retry",
+      "ok": true,
+      "detail": "{\"fail\": {\"sys\": \"没发出去，检查一下它还在不在再试一次\", \"btn\": \"再试一次\", \"rows\": 7, \"typing\": \"none\", \"sendDisabled\": false, \"overflow\": 0}, \"ok\": {\"rows\": 8, \"historyLen\": 3, \"bubbles\": [\"今天也要记得喝水呀。\", \"我在呢\", \"在吗\", \"收到啦，我陪你聊会儿。\", \"第二条\", \"收到啦，我陪你聊会儿。\", \"这条会失败吗\", \"收到啦，我陪你聊会儿。\"], \"sysRetry\": false, \"userFailBubbles\": 1, \"overflow\": 0}, \"posts\": 2}"
+    },
+    {
+      "name": "M10e_ime_composing_guard",
+      "ok": true,
+      "detail": "{\"rows\": 8, \"busy\": false, \"value\": \"正在拼音\", \"overflow\": 0, \"posts\": 0}"
+    },
+    {
+      "name": "M10f_history_load_retry",
+      "ok": true,
+      "detail": "{\"msg_fail\": {\"text\": \"还没连上它，历史消息没加载出来。重新加载\", \"btn\": \"重新加载\", \"rows\": 0, \"overflow\": 0}, \"msg_ok\": {\"rows\": 8, \"retry\": false, \"bubbles\": [\"今天也要记得喝水呀。\", \"我在呢\", \"在吗\", \"收到啦，我陪你聊会儿。\", \"第二条\", \"收到啦，我陪你聊会儿。\", \"这条会失败吗\", \"收到啦，我陪你聊会儿。\"], \"overflow\": 0}, \"cur_btn\": \"重新加载\", \"cur_ok\": {\"rows\": 8, \"retry\": false}}"
+    },
+    {
+      "name": "M10g_focus_refreshes_status_and_messages",
+      "ok": true,
+      "detail": "{\"work_delta\": 1, \"msg_delta\": 1, \"rows\": 8, \"overflow\": 0}"
+    },
+    {
+      "name": "M10h_long_text_wrap_no_overflow",
+      "ok": true,
+      "detail": "{\"rows\": 8, \"pageOverflow\": 0, \"bubOverflow\": 0, \"bubText\": \"https://example.com/aaaaaaaaaaaaaaaaaaaa\"}"
     },
     {
       "name": "M11_pet_bubble_and_emotion",
       "ok": true,
-      "detail": "{\"ui\": {\"menuOpen\": false, \"cardOpen\": false, \"cardTitle\": \"提醒喝水\", \"cardText\": \"已关闭定时喝水提醒。该喝口水啦。定时提醒还没开，点下面可以开启每 60 分钟的喝水提醒。\", \"bubbleOpen\": true, \"bubbleText\": \"收到啦，我陪你聊会儿。\", \"talking\": false}, \"mini\": {\"packId\": \"\", \"packVideo\": \"\", \"packCover\": \"\", \"live\": null, \"vidOn\": false, \"vidSrc\": \"\", \"vidPaused\": true, \"vidLoop\": true, \"imgOff\": false, \"imgSrc\": \"/icons/avatar-bot-happy.png\"}, \"petSrc\": \"/icons/avatar-bot-happy.png\"}"
+      "detail": "{\"ui\": {\"menuOpen\": false, \"cardOpen\": false, \"cardTitle\": \"提醒喝水\", \"cardText\": \"已关闭定时喝水提醒。该喝口水啦。定时提醒还没开，点下面可以开启每 60 分钟的喝水提醒。上次喝过：00:12\", \"bubbleOpen\": true, \"bubbleText\": \"收到啦，我陪你聊会儿。\", \"talking\": false}, \"mini\": {\"packId\": \"\", \"packVideo\": \"\", \"packCover\": \"\", \"live\": null, \"vidOn\": false, \"vidSrc\": \"\", \"vidPaused\": true, \"vidLoop\": true, \"imgOff\": false, \"imgSrc\": \"/icons/avatar-bot-happy.png\"}, \"petSrc\": \"/icons/avatar-bot-happy.png\"}"
     },
     {
       "name": "M12_pet_mirror_still_works",
       "ok": true,
-      "detail": "{\"live\": {\"url\": \"/icons/avatar-bot-happy.png\", \"loop\": true, \"state\": \"happy\", \"at\": 1797781323166}, \"imgSrc\": \"/icons/avatar-bot-happy.png\", \"talking_on\": true, \"talking_off\": false}"
+      "detail": "{\"live\": {\"url\": \"/icons/avatar-bot-happy.png\", \"loop\": true, \"state\": \"happy\", \"at\": 1797783176898}, \"imgSrc\": \"/icons/avatar-bot-happy.png\", \"talking_on\": true, \"talking_off\": false}"
+    },
+    {
+      "name": "M13a_escape_hides_chat",
+      "ok": true,
+      "detail": "{\"ime\": [], \"esc\": [\"hideChat\"]}"
     },
     {
       "name": "M13_chat_buttons",
@@ -111,12 +181,12 @@
     {
       "name": "M14_quiet_after_chat_close",
       "ok": true,
-      "detail": "{\"ui\": {\"menuOpen\": false, \"cardOpen\": false, \"cardTitle\": \"提醒喝水\", \"cardText\": \"已关闭定时喝水提醒。该喝口水啦。定时提醒还没开，点下面可以开启每 60 分钟的喝水提醒。\", \"bubbleOpen\": false, \"bubbleText\": \"收起来啦\", \"talking\": false}, \"visible\": [], \"talkDisplay\": \"none\", \"wrapTitle\": null, \"petVisible\": true, \"bodyBg\": \"rgba(0, 0, 0, 0)\", \"overflow\": 0}"
+      "detail": "{\"ui\": {\"menuOpen\": false, \"cardOpen\": false, \"cardTitle\": \"提醒喝水\", \"cardText\": \"已关闭定时喝水提醒。该喝口水啦。定时提醒还没开，点下面可以开启每 60 分钟的喝水提醒。上次喝过：00:12\", \"bubbleOpen\": false, \"bubbleText\": \"收起来啦\", \"talking\": false}, \"visible\": [], \"talkDisplay\": \"none\", \"wrapTitle\": null, \"petVisible\": true, \"bodyBg\": \"rgba(0, 0, 0, 0)\", \"overflow\": 0}"
     },
     {
       "name": "S1_static_contracts",
       "ok": true,
-      "detail": "{\"title\": true, \"ver\": true, \"ipc\": true, \"preload\": true, \"quiet_main\": true, \"music_card\": true, \"work_strip\": true, \"main_chat\": true}"
+      "detail": "{\"title\": true, \"ver\": true, \"ipc\": true, \"preload\": true, \"quiet_main\": true, \"music_card\": true, \"music_auto\": true, \"water_time\": true, \"water_auto\": true, \"water_busy\": true, \"weather_stale\": true, \"weather_auto\": true, \"work_strip\": true, \"input_history\": true, \"retry_send\": true, \"work_elapsed\": true, \"work_counts\": true, \"unread_dot\": true, \"unread_count\": true, \"music_busy\": true, \"ime_guard\": true, \"esc_hide\": true, \"history_retry\": true, \"focus_refresh\": true, \"long_text_wrap\": true, \"main_chat\": true}"
     },
     {
       "name": "F1_no_js_errors",
@@ -125,8 +195,8 @@
     }
   ],
   "info": {
-    "base": "http://127.0.0.1:61466",
-    "tmp": "D:\\Personal\\Temp\\dp-k334-pw-dhx2e4uj",
+    "base": "http://127.0.0.1:64518",
+    "tmp": "D:\\Personal\\Temp\\dp-k334-pw-hx5r7d2h",
     "tag": "k334",
     "m1": {
       "bg": "rgba(0, 0, 0, 0)",
@@ -221,6 +291,39 @@
       ],
       "menuHidden": true
     },
+    "m5": {
+      "calls": [
+        [
+          "ignore",
+          true
+        ],
+        [
+          "showChat"
+        ]
+      ],
+      "menuHidden": true,
+      "unread": {
+        "count": 0,
+        "dot": false,
+        "chatFocused": false
+      },
+      "text": "打开对话框",
+      "unread_before": {
+        "state": {
+          "count": 1,
+          "dot": true,
+          "chatFocused": false
+        },
+        "cls": "has-unread",
+        "text": "打开对话框（1）",
+        "aria": "打开对话框，有 1 条未读新消息"
+      },
+      "focused": {
+        "count": 0,
+        "dot": false,
+        "chatFocused": true
+      }
+    },
     "m6": {
       "title": "今日天气",
       "body": "还没设置城市。到主窗口的设置里填一下城市，就能在这里看今日天气啦。",
@@ -232,7 +335,7 @@
     },
     "m7": {
       "title": "今日天气",
-      "body": "12°合肥 · 晴湿度 45% · 风 6km/h",
+      "body": "12°合肥 · 晴湿度 45% · 风 6km/h更新于 00:12 · 每 5 分钟自动刷新",
       "temp": "12°",
       "desc": "合肥 · 晴",
       "acts": [
@@ -242,7 +345,7 @@
         8,
         8,
         284,
-        119.640625
+        138.140625
       ],
       "overflow": 0
     },
@@ -250,6 +353,29 @@
       "ignore",
       false
     ],
+    "m7h": {
+      "temp": "15°",
+      "desc": "合肥 · 多云",
+      "stale": "刚才没刷到，先看上次的天气。",
+      "staleCount": 1,
+      "acts": [
+        "刷新"
+      ],
+      "overflow": 0
+    },
+    "m7f": {
+      "updated": "更新于 00:12 · 每 5 分钟自动刷新",
+      "ui": {
+        "temp": "15°",
+        "desc": "合肥 · 多云",
+        "meta": "体感 17° · 湿度 60% · 风 8km/h",
+        "updated": "更新于 00:12 · 每 5 分钟自动刷新",
+        "timer": true,
+        "overflow": 0
+      },
+      "gets": 2,
+      "timer_after": false
+    },
     "m7c": {
       "title": "听歌控制",
       "body": "现在没有正在播放的音乐。打开 QQ 音乐 / 网易云音乐 / 浏览器网页音频后，点刷新试试。",
@@ -287,8 +413,68 @@
       },
       "actions": [
         "next",
-        "toggle"
+        "toggle",
+        "next"
       ]
+    },
+    "m7g": {
+      "busy": {
+        "state": {
+          "busy": true,
+          "sig": "稻香|周杰伦|QQMusic.exe|0|paused",
+          "lastTitle": "稻香"
+        },
+        "disabled": [
+          true,
+          true,
+          true,
+          true
+        ]
+      },
+      "after": {
+        "state": {
+          "busy": false,
+          "sig": "稻香|周杰伦|QQMusic.exe|1|playing",
+          "lastTitle": "稻香"
+        },
+        "disabled": [
+          false,
+          false,
+          false,
+          false
+        ]
+      },
+      "fail": {
+        "title": "稻香正在播放",
+        "state": "正在播放",
+        "note": "刚才没切成，播放器没响应，再点一次试试。",
+        "busy": false,
+        "disabled": [
+          false,
+          false,
+          false,
+          false
+        ],
+        "overflow": 0
+      },
+      "control_posts": 1,
+      "fail_left": 0
+    },
+    "m7e": {
+      "auto": {
+        "song": "七里香已暂停",
+        "state": "已暂停",
+        "acts": [
+          "⏮ 上一首",
+          "▶ 播放",
+          "⏭ 下一首",
+          "刷新"
+        ]
+      },
+      "gets_before": 2,
+      "gets_auto": 3,
+      "gets_closed": 3,
+      "gets_after": 3
     },
     "m8_disabled": {
       "title": "提醒喝水",
@@ -300,7 +486,7 @@
     },
     "m8_enabled": {
       "ui": {
-        "body": "已开启喝水提醒。定时喝水提醒已开：每 60 分钟一次，约 60 分钟后提醒你。",
+        "body": "已开启喝水提醒。定时喝水提醒已开：每 60 分钟一次，约 60 分钟后提醒你。下次提醒：01:12",
         "acts": [
           "我现在喝过啦",
           "10 分钟后再提醒",
@@ -315,13 +501,13 @@
         "pending": false,
         "due": false,
         "suppressed": "",
-        "next_at": 1797784921385,
+        "next_at": 1797786773968,
         "snooze_until": 0,
         "last_done_at": 0
       }
     },
     "m8_ack": {
-      "ui": "喝过啦，已从现在重新计时。定时喝水提醒已开：每 60 分钟一次，约 60 分钟后提醒你。",
+      "ui": "喝过啦，已从现在重新计时。定时喝水提醒已开：每 60 分钟一次，约 60 分钟后提醒你。下次提醒：01:12上次喝过：00:12",
       "item": {
         "kind": "water",
         "enabled": true,
@@ -329,13 +515,13 @@
         "pending": false,
         "due": false,
         "suppressed": "",
-        "next_at": 1797784921551,
+        "next_at": 1797786774152,
         "snooze_until": 0,
-        "last_done_at": 1797781321551
+        "last_done_at": 1797783174152
       }
     },
     "m8_snooze": {
-      "ui": "好，10 分钟后再提醒你。定时喝水提醒已开：每 60 分钟一次（现在是安静时段或已延后，到点先压着）。",
+      "ui": "好，10 分钟后再提醒你。定时喝水提醒已开：每 60 分钟一次（现在是安静时段或已延后，到点先压着）。下次提醒：00:22上次喝过：00:12",
       "item": {
         "kind": "water",
         "enabled": true,
@@ -343,15 +529,49 @@
         "pending": true,
         "due": false,
         "suppressed": "snoozed",
-        "next_at": 1797784921551,
-        "snooze_until": 1797781921622,
-        "last_done_at": 1797781321551
+        "next_at": 1797786774152,
+        "snooze_until": 1797783774222,
+        "last_done_at": 1797783174152
+      }
+    },
+    "m8f": {
+      "before": "好，10 分钟后再提醒你。定时喝水提醒已开：每 60 分钟一次（现在是安静时段或已延后，到点先压着）。下次提醒：00:22上次喝过：00:12",
+      "after": {
+        "body": "定时喝水提醒已开：每 60 分钟一次，约 60 分钟后提醒你。下次提醒：01:12上次喝过：00:12",
+        "state": {
+          "hasTimer": true,
+          "sig": "{\"ok\":true,\"enabled\":{\"water\":true,\"stand\":false},\"intervals\":{\"water\":60,\"stand\":60},\"quiet\":\"\",\"reminders\":[],\"items\":[{\"kind\":\"water\",\"enabled\":true,\"minutes\":60,\"pending\":false,\"due\":false,\"suppressed\":\"\",\"next_at\":1797786774264,\"snooze_until\":0,\"last_done_at\":1797783174264},{\"kind\":\"stand\",\"enabled\":false,\"minutes\":60,\"pending\":false,\"due\":false,\"suppressed\":\"\",\"next_at\":0,\"snooze_until\":0,\"last_done_at\":0}]}",
+          "busy": false
+        },
+        "overflow": 0
+      },
+      "last_before": 1797783174152,
+      "last_after": 1797783174264
+    },
+    "m8h": {
+      "busy": {
+        "busy": true,
+        "disabled": [
+          true,
+          true,
+          true
+        ]
+      },
+      "after": {
+        "busy": false,
+        "disabled": [
+          false,
+          false,
+          false
+        ],
+        "overflow": 0
       }
     },
     "m8_disable": {
-      "ui": "已关闭定时喝水提醒。该喝口水啦。定时提醒还没开，点下面可以开启每 60 分钟的喝水提醒。",
+      "ui": "已关闭定时喝水提醒。该喝口水啦。定时提醒还没开，点下面可以开启每 60 分钟的喝水提醒。上次喝过：00:12",
       "setting": "0"
     },
+    "m8_timer_after_close": false,
     "m9": {
       "state": {
         "sid": "k334-s1",
@@ -363,6 +583,7 @@
           "今天也要记得喝水呀。",
           "我在呢"
         ],
+        "historyLen": 0,
         "work": {
           "loaded": true,
           "enabled": true,
@@ -370,7 +591,12 @@
           "label": "",
           "title": "",
           "status_label": "",
-          "hidden": true
+          "time": "",
+          "hidden": true,
+          "elapsed_ms": 0,
+          "waiting_count": 0,
+          "working_count": 0,
+          "active_items_count": 0
         }
       },
       "hasPet": false,
@@ -383,7 +609,12 @@
         "label": "",
         "title": "",
         "status_label": "",
-        "hidden": true
+        "time": "",
+        "hidden": true,
+        "elapsed_ms": 0,
+        "waiting_count": 0,
+        "working_count": 0,
+        "active_items_count": 0
       },
       "overflow": 0,
       "bg": "rgb(246, 244, 251)"
@@ -396,25 +627,32 @@
         "在吗",
         "收到啦，我陪你聊会儿。"
       ],
-      "say": "{\"text\":\"收到啦，我陪你聊会儿。\",\"emotion\":\"happy\",\"at\":1797781322012,\"seq\":4}"
+      "say": "{\"text\":\"收到啦，我陪你聊会儿。\",\"emotion\":\"happy\",\"at\":1797783174817,\"seq\":4}"
     },
     "m10b": {
       "waiting": {
         "hidden": false,
         "cls": "st-waiting",
         "label": "小布等你点一下",
-        "chip": "待审批",
+        "chip": "待审批 2",
         "chipHidden": false,
+        "time": "已用 32 秒",
+        "timeHidden": false,
         "title": "整理本周周报并生成周报.md",
-        "tip": "小布等你点一下：整理本周周报并生成周报.md（点这里回房间处理）",
+        "tip": "小布等你点一下：整理本周周报并生成周报.md（共 2 项待审批）；还有 小千：另一件等你确认的任务（点这里回房间处理）",
         "work": {
           "loaded": true,
           "enabled": true,
           "state": "waiting",
           "label": "小布等你点一下",
           "title": "整理本周周报并生成周报.md",
-          "status_label": "待审批",
-          "hidden": false
+          "status_label": "待审批 2",
+          "time": "已用 32 秒",
+          "hidden": false,
+          "elapsed_ms": 32000,
+          "waiting_count": 2,
+          "working_count": 0,
+          "active_items_count": 2
         },
         "overflow": 0
       },
@@ -425,18 +663,25 @@
         "hidden": false,
         "cls": "st-working",
         "label": "小布正在干活",
-        "chip": "进行中",
+        "chip": "进行中 3",
         "chipHidden": false,
+        "time": "已用 11 秒",
+        "timeHidden": false,
         "title": "汇总今天的会议纪要",
-        "tip": "小布正在干活：汇总今天的会议纪要（点这里回房间处理）",
+        "tip": "小布正在干活：汇总今天的会议纪要（共 3 项进行中）；还有 小豆：整理竞品对比表（点这里回房间处理）",
         "work": {
           "loaded": true,
           "enabled": true,
           "state": "working",
           "label": "小布正在干活",
           "title": "汇总今天的会议纪要",
-          "status_label": "进行中",
-          "hidden": false
+          "status_label": "进行中 3",
+          "time": "已用 11 秒",
+          "hidden": false,
+          "elapsed_ms": 11000,
+          "waiting_count": 0,
+          "working_count": 3,
+          "active_items_count": 2
         },
         "overflow": 0
       },
@@ -444,28 +689,122 @@
         "hidden": true,
         "cls": "",
         "label": "小布正在干活",
-        "chip": "进行中",
+        "chip": "进行中 3",
         "chipHidden": false,
+        "time": "已用 11 秒",
+        "timeHidden": false,
         "title": "汇总今天的会议纪要",
-        "tip": "小布正在干活：汇总今天的会议纪要（点这里回房间处理）",
+        "tip": "小布正在干活：汇总今天的会议纪要（共 3 项进行中）；还有 小豆：整理竞品对比表（点这里回房间处理）",
         "work": {
           "loaded": true,
           "enabled": true,
           "state": "idle",
           "label": "小布正在干活",
           "title": "汇总今天的会议纪要",
-          "status_label": "进行中",
-          "hidden": true
+          "status_label": "进行中 3",
+          "time": "已用 11 秒",
+          "hidden": true,
+          "elapsed_ms": 0,
+          "waiting_count": 0,
+          "working_count": 0,
+          "active_items_count": 0
         },
         "overflow": 0
       }
+    },
+    "m10c": {
+      "up1": "在吗",
+      "draft": "草稿别丢",
+      "len": 2,
+      "up2": "第二条",
+      "up3": "在吗",
+      "down1": "第二条",
+      "down2": "",
+      "work_gets_before": 5,
+      "work_gets_after": 6,
+      "overflow": 0
+    },
+    "m10d": {
+      "fail": {
+        "sys": "没发出去，检查一下它还在不在再试一次",
+        "btn": "再试一次",
+        "rows": 7,
+        "typing": "none",
+        "sendDisabled": false,
+        "overflow": 0
+      },
+      "ok": {
+        "rows": 8,
+        "historyLen": 3,
+        "bubbles": [
+          "今天也要记得喝水呀。",
+          "我在呢",
+          "在吗",
+          "收到啦，我陪你聊会儿。",
+          "第二条",
+          "收到啦，我陪你聊会儿。",
+          "这条会失败吗",
+          "收到啦，我陪你聊会儿。"
+        ],
+        "sysRetry": false,
+        "userFailBubbles": 1,
+        "overflow": 0
+      },
+      "posts": 2
+    },
+    "m10e": {
+      "rows": 8,
+      "busy": false,
+      "value": "正在拼音",
+      "overflow": 0,
+      "posts": 0
+    },
+    "m10f": {
+      "msg_fail": {
+        "text": "还没连上它，历史消息没加载出来。重新加载",
+        "btn": "重新加载",
+        "rows": 0,
+        "overflow": 0
+      },
+      "msg_ok": {
+        "rows": 8,
+        "retry": false,
+        "bubbles": [
+          "今天也要记得喝水呀。",
+          "我在呢",
+          "在吗",
+          "收到啦，我陪你聊会儿。",
+          "第二条",
+          "收到啦，我陪你聊会儿。",
+          "这条会失败吗",
+          "收到啦，我陪你聊会儿。"
+        ],
+        "overflow": 0
+      },
+      "cur_btn": "重新加载",
+      "cur_ok": {
+        "rows": 8,
+        "retry": false
+      }
+    },
+    "m10g": {
+      "work_delta": 1,
+      "msg_delta": 1,
+      "rows": 8,
+      "overflow": 0
+    },
+    "m10h": {
+      "rows": 8,
+      "pageOverflow": 0,
+      "bubOverflow": 0,
+      "bubText": "https://example.com/aaaaaaaaaaaaaaaaaaaa"
     },
     "m11": {
       "ui": {
         "menuOpen": false,
         "cardOpen": false,
         "cardTitle": "提醒喝水",
-        "cardText": "已关闭定时喝水提醒。该喝口水啦。定时提醒还没开，点下面可以开启每 60 分钟的喝水提醒。",
+        "cardText": "已关闭定时喝水提醒。该喝口水啦。定时提醒还没开，点下面可以开启每 60 分钟的喝水提醒。上次喝过：00:12",
         "bubbleOpen": true,
         "bubbleText": "收到啦，我陪你聊会儿。",
         "talking": false
@@ -489,11 +828,17 @@
         "url": "/icons/avatar-bot-happy.png",
         "loop": true,
         "state": "happy",
-        "at": 1797781323166
+        "at": 1797783176898
       },
       "imgSrc": "/icons/avatar-bot-happy.png",
       "talking_on": true,
       "talking_off": false
+    },
+    "m13_esc": {
+      "ime": [],
+      "esc": [
+        "hideChat"
+      ]
     },
     "m13": {
       "calls": [
@@ -514,7 +859,7 @@
         "menuOpen": false,
         "cardOpen": false,
         "cardTitle": "提醒喝水",
-        "cardText": "已关闭定时喝水提醒。该喝口水啦。定时提醒还没开，点下面可以开启每 60 分钟的喝水提醒。",
+        "cardText": "已关闭定时喝水提醒。该喝口水啦。定时提醒还没开，点下面可以开启每 60 分钟的喝水提醒。上次喝过：00:12",
         "bubbleOpen": false,
         "bubbleText": "收起来啦",
         "talking": false
@@ -533,7 +878,25 @@
       "preload": true,
       "quiet_main": true,
       "music_card": true,
+      "music_auto": true,
+      "water_time": true,
+      "water_auto": true,
+      "water_busy": true,
+      "weather_stale": true,
+      "weather_auto": true,
       "work_strip": true,
+      "input_history": true,
+      "retry_send": true,
+      "work_elapsed": true,
+      "work_counts": true,
+      "unread_dot": true,
+      "unread_count": true,
+      "music_busy": true,
+      "ime_guard": true,
+      "esc_hide": true,
+      "history_retry": true,
+      "focus_refresh": true,
+      "long_text_wrap": true,
       "main_chat": true
     }
   }

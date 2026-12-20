@@ -8,6 +8,18 @@
 
 ## 未发布
 
+### K338–K356（2026-12-20）迷你窗与对话侧栏连续 20 轮完善（功能新增 / 体验完善 / Bug修复 / 文档）
+
+- **功能新增｜工作状态条计数与多任务提示**：`app/assistant/hub_bridge.py` 的 `work_status()` 增加 `waiting_count`、`working_count` 与 `active_items`（最多 5 条，只含昵称/标题/状态，不含 prompt 全文）；`web/mini_chat.html` 状态条胶囊显示「待审批 2 / 进行中 3」，悬停提示追加「还有 小千：另一件等你确认的任务｜…」。新增 `M10b`、K331 后端 `C4b`。
+- **功能新增｜菜单未读计数**：对话窗不在前台时收到新消息，桌宠菜单「打开对话框」出现红点与「打开对话框（N）」计数、title/aria-label 同步，点开即清零；对话窗在前台收到消息不标未读（`deskpet.mini.chatfocus` 跨窗同步），S1 `unread_dot`/`unread_count` 校验。
+- **体验完善｜卡片状态与自动刷新**：听歌卡打开期间每 5 秒自动跟随外部切歌/暂停；天气卡显示「更新于 HH:MM · 每 5 分钟自动刷新」；喝水卡显示「下次提醒 / 上次喝过」并每 30 秒静默刷新；关卡片均清定时器；同签名静默轮询不重绘。
+- **体验完善｜对话输入与无障碍**：`↑/↓` 回捞发送历史（最多 50 条、保留草稿）；状态条显示已用/耗时，发送结束立即刷新；对话窗 `focus`/`visibilitychange` 回前台立即刷新状态与新消息；`Esc` 收起对话窗（组词中不误触）；超长链接/无空格文本 `overflow-wrap:anywhere` 不撑出横向滚动。
+- **Bug修复｜请求忙与失败可恢复**：中文输入法 `isComposing/keyCode 229` 时 Enter/↑ 不误发送、不抢历史；发送失败「再试一次」原样重发且不重复气泡；历史加载失败显示「重新加载」；听歌/喝水控制请求中禁用按钮防连点，听歌失败保留当前歌曲并提示「刚才没切成…」，天气手动刷新失败保留上次天气并提示「刚才没刷到…」。
+- **验证｜K334 38/38 PASS + K331 后端 17/17 PASS**：`scripts/test_k334_mini_layout_pw.py --tag k334` **38/38 PASS**（`eval/mini_k334/k334_mini_layout_pw.json` 36,215 B / SHA256 `255B4DAFF3AC6A987A3EA26DD02D47A9CDBCD86849AEBD16A8F41C459D242B8A`）；`scripts/test_k331_research.py` **17/17 PASS**（`eval/autonomy/k331_backend.json` 10,577 B / SHA256 `9D12F074EB2AD04E07D12F85F6392534F2BCA7191627F9B4E9874743775D6601`）；`scripts/test_k334_mini_layout.js` **6/6 PASS**；旧回归 K333 9/9、K332 9/9、自主探索前端 17/17（`v=20261220s`，首次 P6b 旧 case 超时后原样重跑通过）；`node --check` 与 `py_compile` 退出码 0。
+- **体验完善｜资源版本**：`web/index.html`、`web/shell.html`、`scripts/test_autonomy_frontend_pw.py`、`scripts/test_k332_drop_pw.py`、`scripts/test_k333_paste_pw.py`、`scripts/test_k334_mini_layout_pw.py` 统一 `20261220r → 20261220s`。
+- **文档｜说明书与报告**：`docs/小桌使用说明书-2.1.18.md`（37,973 B / SHA256 `E95741574EF0CD35DB42D76F99F09A261799FC7A1F3D750EBE129A93EC085D6A`）与 `docs/小桌使用说明书.html`（61,022 B / SHA256 `7BC505B6982BE1DCF0CF0F1E57F820E137B4DFF44842E574EC9B3605AB7CBBBC`）6.2 补充状态条计数/耗时、对话窗输入与未读、三张卡片刷新与防连点；报告 `eval/autonomy/K338-K356-迷你窗二十轮连续完善-20261220.md`（9,265 B / SHA256 `3BFC80C26C59C90EEE0289F3FD0FA9EB819D7252EADAEE79FFD91DD91E68C3D1`，F 盘 `待完善\` 同哈希副本）。
+- **打包发布 / 讨论决策｜仍未打包**：按「攒几天批量发版」口径，未升版本（`app/version.py` 仍 2.1.32）、未重打 `web.pak`/安装包、未上传 GitHub Release，`D:\DeskPet` 仍 2.1.32；继续守住「收起对话只留桌宠」，轮询全部随卡片关闭清理，后端只增只读聚合字段不改数据模型/设置项；验收仍为 Playwright mock + 真后端 reminders，打包前建议实机走一遍卡片点击与双击穿透。
+
 ### K337（2026-12-20）迷你对话侧栏新增总管工作状态条（功能新增 / 体验完善 / 文档）
 
 - **功能新增｜迷你对话侧栏工作状态条**：`web/mini_chat.html` 标题栏下新增 `#workStrip`，复用 K331 只读接口 `GET /api/pet/work-status`（启动拉一次 + 每 10 秒刷新）：总管启用且有待审批/进行中/刚忙完/没干成时显示「状态点 + 小布等你点一下/正在干活 + 待审批/进行中/完成/失败胶囊 + 任务标题 + →」，待审批橙色高亮；点状态条回房间处理；空闲或关闭总管自动隐藏，桌宠小窗仍保持纯桌宠不加装饰。

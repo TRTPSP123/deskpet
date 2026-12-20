@@ -194,9 +194,20 @@ def main() -> int:
     ws = hub_bridge.work_status(now_ms=now)
     ck("C4_waiting_beats_running",
        ws["state"] == "waiting" and ws["task_id"] == "t_wait" and ws["nickname"] == "小豆"
-       and ws["label"] == "小豆等你点一下",
+       and ws["label"] == "小豆等你点一下"
+       and ws.get("waiting_count") == 1 and ws.get("working_count") == 1,
        ws)
-    hc.execute("UPDATE tasks SET status='cancelled', updated_at=? WHERE id='t_run'", (now - 800,))
+    hc.execute("INSERT INTO tasks VALUES(?,?,?,?,?,?,?)",
+               ("t_wait2", "qoder_cn", "另一件等你确认的事", "waiting_approval", now - 900, now - 400, ""))
+    hc.commit()
+    ws = hub_bridge.work_status(now_ms=now)
+    ck("C4b_work_counts_waiting_and_working",
+       ws["state"] == "waiting" and ws.get("waiting_count") == 2 and ws.get("working_count") == 1
+       and len(ws.get("active_items") or []) == 3
+       and {x.get("task_id") for x in (ws.get("active_items") or [])} == {"t_wait", "t_wait2", "t_run"},
+       {"waiting_count": ws.get("waiting_count"), "working_count": ws.get("working_count"),
+        "active_items": ws.get("active_items"), "ws": ws})
+    hc.execute("UPDATE tasks SET status='cancelled', updated_at=? WHERE id IN ('t_run','t_wait2')", (now - 800,))
     hc.execute("UPDATE tasks SET status='done', updated_at=? WHERE id='t_wait'", (now - 1000,))
     hc.commit()
     ws = hub_bridge.work_status(now_ms=now)
