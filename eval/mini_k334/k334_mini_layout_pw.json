@@ -1,7 +1,7 @@
 {
   "ok": true,
-  "total": 23,
-  "passed": 23,
+  "total": 24,
+  "passed": 24,
   "results": [
     {
       "name": "M1_pet_only_default",
@@ -61,17 +61,17 @@
     {
       "name": "M8b_water_enable_timer",
       "ok": true,
-      "detail": "{\"ui\": {\"body\": \"已开启喝水提醒。定时喝水提醒已开：每 60 分钟一次，约 60 分钟后提醒你。\", \"acts\": [\"我现在喝过啦\", \"10 分钟后再提醒\", \"关闭定时\"]}, \"setting\": \"1\", \"status\": {\"kind\": \"water\", \"enabled\": true, \"minutes\": 60, \"pending\": false, \"due\": false, \"suppressed\": \"\", \"next_at\": 1797784373603, \"snooze_until\": 0, \"last_done_at\": 0}}"
+      "detail": "{\"ui\": {\"body\": \"已开启喝水提醒。定时喝水提醒已开：每 60 分钟一次，约 60 分钟后提醒你。\", \"acts\": [\"我现在喝过啦\", \"10 分钟后再提醒\", \"关闭定时\"]}, \"setting\": \"1\", \"status\": {\"kind\": \"water\", \"enabled\": true, \"minutes\": 60, \"pending\": false, \"due\": false, \"suppressed\": \"\", \"next_at\": 1797784921385, \"snooze_until\": 0, \"last_done_at\": 0}}"
     },
     {
       "name": "M8c_water_ack_restarts",
       "ok": true,
-      "detail": "{\"ui\": \"喝过啦，已从现在重新计时。定时喝水提醒已开：每 60 分钟一次，约 60 分钟后提醒你。\", \"item\": {\"kind\": \"water\", \"enabled\": true, \"minutes\": 60, \"pending\": false, \"due\": false, \"suppressed\": \"\", \"next_at\": 1797784373750, \"snooze_until\": 0, \"last_done_at\": 1797780773750}}"
+      "detail": "{\"ui\": \"喝过啦，已从现在重新计时。定时喝水提醒已开：每 60 分钟一次，约 60 分钟后提醒你。\", \"item\": {\"kind\": \"water\", \"enabled\": true, \"minutes\": 60, \"pending\": false, \"due\": false, \"suppressed\": \"\", \"next_at\": 1797784921551, \"snooze_until\": 0, \"last_done_at\": 1797781321551}}"
     },
     {
       "name": "M8d_water_snooze",
       "ok": true,
-      "detail": "{\"ui\": \"好，10 分钟后再提醒你。定时喝水提醒已开：每 60 分钟一次（现在是安静时段或已延后，到点先压着）。\", \"item\": {\"kind\": \"water\", \"enabled\": true, \"minutes\": 60, \"pending\": true, \"due\": false, \"suppressed\": \"snoozed\", \"next_at\": 1797784373750, \"snooze_until\": 1797781373822, \"last_done_at\": 1797780773750}}"
+      "detail": "{\"ui\": \"好，10 分钟后再提醒你。定时喝水提醒已开：每 60 分钟一次（现在是安静时段或已延后，到点先压着）。\", \"item\": {\"kind\": \"water\", \"enabled\": true, \"minutes\": 60, \"pending\": true, \"due\": false, \"suppressed\": \"snoozed\", \"next_at\": 1797784921551, \"snooze_until\": 1797781921622, \"last_done_at\": 1797781321551}}"
     },
     {
       "name": "M8e_water_disable_timer",
@@ -81,12 +81,17 @@
     {
       "name": "M9_chat_panel_standalone",
       "ok": true,
-      "detail": "{\"state\": {\"sid\": \"k334-s1\", \"busy\": false, \"autoPlay\": false, \"title\": \"汤圆\", \"rows\": 2, \"bubbles\": [\"今天也要记得喝水呀。\", \"我在呢\"]}, \"hasPet\": false, \"composerVisible\": true, \"barTitle\": \"汤圆对话 🔇 ▣ ×\", \"overflow\": 0, \"bg\": \"rgb(246, 244, 251)\"}"
+      "detail": "{\"state\": {\"sid\": \"k334-s1\", \"busy\": false, \"autoPlay\": false, \"title\": \"汤圆\", \"rows\": 2, \"bubbles\": [\"今天也要记得喝水呀。\", \"我在呢\"], \"work\": {\"loaded\": true, \"enabled\": true, \"state\": \"idle\", \"label\": \"\", \"title\": \"\", \"status_label\": \"\", \"hidden\": true}}, \"hasPet\": false, \"composerVisible\": true, \"barTitle\": \"汤圆对话 🔇 ▣ ×\", \"work\": {\"loaded\": true, \"enabled\": true, \"state\": \"idle\", \"label\": \"\", \"title\": \"\", \"status_label\": \"\", \"hidden\": true}, \"overflow\": 0, \"bg\": \"rgb(246, 244, 251)\"}"
     },
     {
       "name": "M10_chat_send_reply_and_broadcast",
       "ok": true,
-      "detail": "{\"rows\": 4, \"bubbles\": [\"今天也要记得喝水呀。\", \"我在呢\", \"在吗\", \"收到啦，我陪你聊会儿。\"], \"say\": \"{\\\"text\\\":\\\"收到啦，我陪你聊会儿。\\\",\\\"emotion\\\":\\\"happy\\\",\\\"at\\\":1797780774230,\\\"seq\\\":4}\"}"
+      "detail": "{\"rows\": 4, \"bubbles\": [\"今天也要记得喝水呀。\", \"我在呢\", \"在吗\", \"收到啦，我陪你聊会儿。\"], \"say\": \"{\\\"text\\\":\\\"收到啦，我陪你聊会儿。\\\",\\\"emotion\\\":\\\"happy\\\",\\\"at\\\":1797781322012,\\\"seq\\\":4}\"}"
+    },
+    {
+      "name": "M10b_work_status_strip",
+      "ok": true,
+      "detail": "{\"waiting\": {\"hidden\": false, \"cls\": \"st-waiting\", \"label\": \"小布等你点一下\", \"chip\": \"待审批\", \"chipHidden\": false, \"title\": \"整理本周周报并生成周报.md\", \"tip\": \"小布等你点一下：整理本周周报并生成周报.md（点这里回房间处理）\", \"work\": {\"loaded\": true, \"enabled\": true, \"state\": \"waiting\", \"label\": \"小布等你点一下\", \"title\": \"整理本周周报并生成周报.md\", \"status_label\": \"待审批\", \"hidden\": false}, \"overflow\": 0}, \"calls\": [\"openRoom\"], \"working\": {\"hidden\": false, \"cls\": \"st-working\", \"label\": \"小布正在干活\", \"chip\": \"进行中\", \"chipHidden\": false, \"title\": \"汇总今天的会议纪要\", \"tip\": \"小布正在干活：汇总今天的会议纪要（点这里回房间处理）\", \"work\": {\"loaded\": true, \"enabled\": true, \"state\": \"working\", \"label\": \"小布正在干活\", \"title\": \"汇总今天的会议纪要\", \"status_label\": \"进行中\", \"hidden\": false}, \"overflow\": 0}, \"idle\": {\"hidden\": true, \"cls\": \"\", \"label\": \"小布正在干活\", \"chip\": \"进行中\", \"chipHidden\": false, \"title\": \"汇总今天的会议纪要\", \"tip\": \"小布正在干活：汇总今天的会议纪要（点这里回房间处理）\", \"work\": {\"loaded\": true, \"enabled\": true, \"state\": \"idle\", \"label\": \"小布正在干活\", \"title\": \"汇总今天的会议纪要\", \"status_label\": \"进行中\", \"hidden\": true}, \"overflow\": 0}}"
     },
     {
       "name": "M11_pet_bubble_and_emotion",
@@ -96,7 +101,7 @@
     {
       "name": "M12_pet_mirror_still_works",
       "ok": true,
-      "detail": "{\"live\": {\"url\": \"/icons/avatar-bot-happy.png\", \"loop\": true, \"state\": \"happy\", \"at\": 1797780775064}, \"imgSrc\": \"/icons/avatar-bot-happy.png\", \"talking_on\": true, \"talking_off\": false}"
+      "detail": "{\"live\": {\"url\": \"/icons/avatar-bot-happy.png\", \"loop\": true, \"state\": \"happy\", \"at\": 1797781323166}, \"imgSrc\": \"/icons/avatar-bot-happy.png\", \"talking_on\": true, \"talking_off\": false}"
     },
     {
       "name": "M13_chat_buttons",
@@ -111,7 +116,7 @@
     {
       "name": "S1_static_contracts",
       "ok": true,
-      "detail": "{\"title\": true, \"ver\": true, \"ipc\": true, \"preload\": true, \"quiet_main\": true, \"music_card\": true, \"main_chat\": true}"
+      "detail": "{\"title\": true, \"ver\": true, \"ipc\": true, \"preload\": true, \"quiet_main\": true, \"music_card\": true, \"work_strip\": true, \"main_chat\": true}"
     },
     {
       "name": "F1_no_js_errors",
@@ -120,8 +125,8 @@
     }
   ],
   "info": {
-    "base": "http://127.0.0.1:60642",
-    "tmp": "D:\\Personal\\Temp\\dp-k334-pw-y4lve9id",
+    "base": "http://127.0.0.1:61466",
+    "tmp": "D:\\Personal\\Temp\\dp-k334-pw-dhx2e4uj",
     "tag": "k334",
     "m1": {
       "bg": "rgba(0, 0, 0, 0)",
@@ -310,7 +315,7 @@
         "pending": false,
         "due": false,
         "suppressed": "",
-        "next_at": 1797784373603,
+        "next_at": 1797784921385,
         "snooze_until": 0,
         "last_done_at": 0
       }
@@ -324,9 +329,9 @@
         "pending": false,
         "due": false,
         "suppressed": "",
-        "next_at": 1797784373750,
+        "next_at": 1797784921551,
         "snooze_until": 0,
-        "last_done_at": 1797780773750
+        "last_done_at": 1797781321551
       }
     },
     "m8_snooze": {
@@ -338,9 +343,9 @@
         "pending": true,
         "due": false,
         "suppressed": "snoozed",
-        "next_at": 1797784373750,
-        "snooze_until": 1797781373822,
-        "last_done_at": 1797780773750
+        "next_at": 1797784921551,
+        "snooze_until": 1797781921622,
+        "last_done_at": 1797781321551
       }
     },
     "m8_disable": {
@@ -357,11 +362,29 @@
         "bubbles": [
           "今天也要记得喝水呀。",
           "我在呢"
-        ]
+        ],
+        "work": {
+          "loaded": true,
+          "enabled": true,
+          "state": "idle",
+          "label": "",
+          "title": "",
+          "status_label": "",
+          "hidden": true
+        }
       },
       "hasPet": false,
       "composerVisible": true,
       "barTitle": "汤圆对话 🔇 ▣ ×",
+      "work": {
+        "loaded": true,
+        "enabled": true,
+        "state": "idle",
+        "label": "",
+        "title": "",
+        "status_label": "",
+        "hidden": true
+      },
       "overflow": 0,
       "bg": "rgb(246, 244, 251)"
     },
@@ -373,7 +396,69 @@
         "在吗",
         "收到啦，我陪你聊会儿。"
       ],
-      "say": "{\"text\":\"收到啦，我陪你聊会儿。\",\"emotion\":\"happy\",\"at\":1797780774230,\"seq\":4}"
+      "say": "{\"text\":\"收到啦，我陪你聊会儿。\",\"emotion\":\"happy\",\"at\":1797781322012,\"seq\":4}"
+    },
+    "m10b": {
+      "waiting": {
+        "hidden": false,
+        "cls": "st-waiting",
+        "label": "小布等你点一下",
+        "chip": "待审批",
+        "chipHidden": false,
+        "title": "整理本周周报并生成周报.md",
+        "tip": "小布等你点一下：整理本周周报并生成周报.md（点这里回房间处理）",
+        "work": {
+          "loaded": true,
+          "enabled": true,
+          "state": "waiting",
+          "label": "小布等你点一下",
+          "title": "整理本周周报并生成周报.md",
+          "status_label": "待审批",
+          "hidden": false
+        },
+        "overflow": 0
+      },
+      "calls": [
+        "openRoom"
+      ],
+      "working": {
+        "hidden": false,
+        "cls": "st-working",
+        "label": "小布正在干活",
+        "chip": "进行中",
+        "chipHidden": false,
+        "title": "汇总今天的会议纪要",
+        "tip": "小布正在干活：汇总今天的会议纪要（点这里回房间处理）",
+        "work": {
+          "loaded": true,
+          "enabled": true,
+          "state": "working",
+          "label": "小布正在干活",
+          "title": "汇总今天的会议纪要",
+          "status_label": "进行中",
+          "hidden": false
+        },
+        "overflow": 0
+      },
+      "idle": {
+        "hidden": true,
+        "cls": "",
+        "label": "小布正在干活",
+        "chip": "进行中",
+        "chipHidden": false,
+        "title": "汇总今天的会议纪要",
+        "tip": "小布正在干活：汇总今天的会议纪要（点这里回房间处理）",
+        "work": {
+          "loaded": true,
+          "enabled": true,
+          "state": "idle",
+          "label": "小布正在干活",
+          "title": "汇总今天的会议纪要",
+          "status_label": "进行中",
+          "hidden": true
+        },
+        "overflow": 0
+      }
     },
     "m11": {
       "ui": {
@@ -404,7 +489,7 @@
         "url": "/icons/avatar-bot-happy.png",
         "loop": true,
         "state": "happy",
-        "at": 1797780775064
+        "at": 1797781323166
       },
       "imgSrc": "/icons/avatar-bot-happy.png",
       "talking_on": true,
@@ -448,6 +533,7 @@
       "preload": true,
       "quiet_main": true,
       "music_card": true,
+      "work_strip": true,
       "main_chat": true
     }
   }

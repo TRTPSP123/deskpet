@@ -8,6 +8,15 @@
 
 ## 未发布
 
+### K337（2026-12-20）迷你对话侧栏新增总管工作状态条（功能新增 / 体验完善 / 文档）
+
+- **功能新增｜迷你对话侧栏工作状态条**：`web/mini_chat.html` 标题栏下新增 `#workStrip`，复用 K331 只读接口 `GET /api/pet/work-status`（启动拉一次 + 每 10 秒刷新）：总管启用且有待审批/进行中/刚忙完/没干成时显示「状态点 + 小布等你点一下/正在干活 + 待审批/进行中/完成/失败胶囊 + 任务标题 + →」，待审批橙色高亮；点状态条回房间处理；空闲或关闭总管自动隐藏，桌宠小窗仍保持纯桌宠不加装饰。
+- **体验完善｜资源版本同步**：`web/index.html`、`web/shell.html`、`scripts/test_autonomy_frontend_pw.py`、`scripts/test_k332_drop_pw.py`、`scripts/test_k333_paste_pw.py`、`scripts/test_k334_mini_layout_pw.py` 资源版本 `20261220q → 20261220r`。
+- **Bug修复｜本轮无产品 Bug 修复**。
+- **验证｜K334 24/24 PASS（新增 M10b）**：`scripts/test_k334_mini_layout_pw.py --tag k334` **24/24 PASS**（`eval/mini_k334/k334_mini_layout_pw.json` 20,408 B / SHA256 `534688C33C86E569F7B0742F3DE2F7BD119437333CC4DC89A8B289810590885E`）：M9 断言初始状态条隐藏；新增 `M10b_work_status_strip` 覆盖待审批（橙、标题、悬停提示、点条触发 `openRoom`）→ 进行中 → idle 隐藏，均无横向溢出；S1 增加 `work_strip`。`scripts/test_k334_mini_layout.js` **6/6 PASS**；旧回归 K333 9/9、K332 9/9、自主探索前端 17/17（`v=20261220r`，首次运行 P6b 等待超时后原样重跑通过）。
+- **文档｜说明书与报告**：`docs/小桌使用说明书-2.1.18.md`（37,014 B / SHA256 `535CAB03394EBEE26BF962E5969C89CFEBC4B6B521AB4072A7EB272CB74458FA`）与 `docs/小桌使用说明书.html`（60,014 B / `CD830B9C22E24223FEA718E4AC0545E26C9BF9007C04B44D35F55F4B083AD2AB`）6.2 补充状态条说明；报告 `eval/autonomy/K337-迷你对话侧栏工作状态条-20261220.md`。
+- **打包发布 / 讨论决策｜仍未打包**：未升版本（`app/version.py` 仍 2.1.32）、未重打 `web.pak`/安装包、未上传 GitHub Release；状态条只放在对话侧栏，避免破坏「收起对话后只留桌宠」的纯桌宠画面。
+
 ### K336（2026-12-20）迷你窗新增听歌控制卡片：点桌宠直接切歌（功能新增 / 体验完善 / 文档）
 
 - **功能新增｜迷你窗听歌控制**：`web/mini.html` 菜单新增「🎵 听歌控制」（6 项，位于「打开对话框」与「提醒喝水」之间），复用 K320 的 `GET /api/music/now` 与 `POST /api/music/control`（`prev/toggle/next`）。播放中显示歌名、播放/暂停状态胶囊、歌手与软件来源，提供「⏮ 上一首 / ⏸ 暂停或 ▶ 播放 / ⏭ 下一首 / 刷新」；无会话或读不到播放器时提示「现在没有正在播放的音乐」并给「刷新」。`musicBusy` 防连点，控制成功后用返回的 `now` 立即重绘；不改后端、数据模型或设置项。

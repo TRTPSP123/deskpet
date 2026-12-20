@@ -33,6 +33,32 @@
   #bar button.close:hover { background:#ffe5e5; color:#c0392b; }
   #bar button.off { opacity:.4; }
 
+  /* K337 工作台状态条：总管在干活/等你审批时出现在标题栏下方，点一下回房间处理 */
+  #workStrip {
+    flex:0 0 auto; display:flex; align-items:center; gap:6px; width:100%;
+    border:0; border-bottom:1px solid var(--line); background:#f4f1ff;
+    padding:6px 10px; text-align:left; font:inherit; font-size:11.5px; color:#4a4166; cursor:pointer;
+  }
+  #workStrip:hover { background:#ece7ff; }
+  #workStrip .wdot { width:7px; height:7px; border-radius:50%; background:#9b93b5; flex:0 0 7px; }
+  #workStrip .wlabel { font-weight:700; white-space:nowrap; flex:0 0 auto; }
+  #workStrip .wchip {
+    flex:0 0 auto; padding:1px 6px; border-radius:999px; font-size:10px;
+    background:#ece8fa; color:#6a50c9; white-space:nowrap;
+  }
+  #workStrip .wtitle {
+    flex:1 1 auto; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; color:#6f6889;
+  }
+  #workStrip .wgo { flex:0 0 auto; color:#7a5cff; font-weight:700; }
+  #workStrip.st-waiting { background:#fff5e6; }
+  #workStrip.st-waiting .wdot { background:#e69b2e; }
+  #workStrip.st-waiting .wchip { background:#ffe7c2; color:#9a5b00; }
+  #workStrip.st-working .wdot { background:#7a5cff; }
+  #workStrip.st-done .wdot { background:#2fa57a; }
+  #workStrip.st-failed .wdot { background:#d95757; }
+  #workStrip.st-failed .wchip { background:#ffe1e1; color:#b23b3b; }
+  #workStrip.st-done .wchip { background:#e2f4ec; color:#237a5c; }
+
   /* 气泡区 */
   #bubbles {
     flex:1 1 auto; overflow-y:auto; padding:10px 10px 6px;
@@ -101,6 +127,14 @@
     </div>
   </div>
 
+  <button id="workStrip" type="button" hidden>
+    <span class="wdot"></span>
+    <span id="workLabel" class="wlabel"></span>
+    <span id="workChip" class="wchip" hidden></span>
+    <span id="workTitle" class="wtitle" hidden></span>
+    <span class="wgo">→</span>
+  </button>
+
   <div id="bubbles"></div>
   <div id="typing" class="typing">…正在回</div>
 
@@ -122,6 +156,9 @@
   var typingEl = $("typing"), micBtn = $("btnMic"), soundBtn = $("btnSound");
   var SID = "", lastSeq = 0, busy = false, prefs = {};
   var autoPlay = true, player = null, playerBtn = null, playerClip = "";
+  var workStrip = $("workStrip");
+  var workState = { loaded: false, enabled: false, state: "off", label: "", title: "", status_label: "", task_id: "", nickname: "" };
+  var WORK_LABELS = { waiting: "待审批", working: "进行中", done: "完成", failed: "失败" };
 
   function api(path, opt) {
     return fetch(path, opt).then(function (r) {
@@ -463,12 +500,47 @@
     }).catch(function () {});
   }
 
+  /* ===== K337 工作台状态条（复用 K331 /api/pet/work-status，只读） ===== */
+  function paintWork(d) {
+    d = d || {};
+    var st = d.state || "off";
+    workState = {
+      loaded: true, enabled: !!d.enabled, state: st, label: d.label || "",
+      title: d.title || "", status_label: d.status_label || WORK_LABELS[st] || "",
+      task_id: d.task_id || "", nickname: d.nickname || ""
+    };
+    var show = workState.enabled && st !== "idle" && st !== "off" && !!workState.label;
+    workStrip.hidden = !show;
+    workStrip.className = show ? ("st-" + st) : "";
+    if (!show) return;
+    $("workLabel").textContent = workState.label;
+    var chipText = workState.status_label || WORK_LABELS[st] || "";
+    $("workChip").textContent = chipText;
+    $("workChip").hidden = !chipText;
+    $("workTitle").textContent = workState.title || "";
+    $("workTitle").hidden = !workState.title;
+    workStrip.title = workState.label + (workState.title ? "：" + workState.title : "") + "（点这里回房间处理）";
+    workStrip.setAttribute("data-state", st);
+  }
+  function refreshWork() {
+    return api("/api/pet/work-status", { cache: "no-store" }).then(function (d) {
+      paintWork(d);
+      return workState;
+    }).catch(function () { return workState; });
+  }
+
+  window.__miniChatRefreshWork = refreshWork;
   window.__miniChatState = function () {
     return {
       sid: SID, busy: busy, autoPlay: autoPlay,
       title: $("who").textContent,
       rows: bubblesEl.querySelectorAll(".row").length,
-      bubbles: Array.prototype.map.call(bubblesEl.querySelectorAll(".bub"), function (b) { return b.textContent; })
+      bubbles: Array.prototype.map.call(bubblesEl.querySelectorAll(".bub"), function (b) { return b.textContent; }),
+      work: {
+        loaded: workState.loaded, enabled: workState.enabled, state: workState.state,
+        label: $("workLabel").textContent, title: $("workTitle").textContent,
+        status_label: $("workChip").textContent, hidden: workStrip.hidden
+      }
     };
   };
 
@@ -478,6 +550,10 @@
       else if (typeof bridge.hideMiniWindow === "function") bridge.hideMiniWindow();
     };
     $("btnRoom").onclick = function () {
+      if (typeof bridge.miniOpenRoom === "function") bridge.miniOpenRoom();
+      else if (typeof bridge.openRoom === "function") bridge.openRoom();
+    };
+    workStrip.onclick = function () {
       if (typeof bridge.miniOpenRoom === "function") bridge.miniOpenRoom();
       else if (typeof bridge.openRoom === "function") bridge.openRoom();
     };
@@ -511,6 +587,8 @@
       addSys("还没连上它");
     });
 
+    refreshWork();
+    setInterval(refreshWork, 10000);
     setInterval(poll, 6000);
     setTimeout(function () { inp.focus(); }, 300);
   }

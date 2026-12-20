@@ -10,7 +10,8 @@
   M8 提醒喝水卡：未开启→开启定时→喝过了 ack→10 分钟后再提醒 snooze→关闭定时（真实后端接口）；
   M9 侧栏对话窗 mini_chat.html：独立无桌宠、历史消息、发送后收到回复并广播给桌宠；
   M10 桌宠跨窗收到气泡/情绪/说话条，迷你窗动作镜像 __miniState 仍保留；
-  F1 无 JS 报错；另附 shell 版本/标题静态检查与桌面合成图。
+  M10b 对话侧栏工作台状态条（待审批/进行中/回房间处理）；
+  F1 无 JS 报错；另附版本/标题静态检查与桌面合成图。
 """
 from __future__ import annotations
 
@@ -454,7 +455,9 @@ def main() -> int:
                 {"role": "assistant", "content": "今天也要记得喝水呀。", "seq": 1, "bracket": "", "emotion": "happy"},
                 {"role": "user", "content": "我在呢", "seq": 2},
             ]
-            chat_state = {"settings_posts": [], "auto_play": False}
+            chat_state = {"settings_posts": [], "auto_play": False,
+                          "work": {"enabled": True, "state": "idle", "label": "", "title": "",
+                                   "status_label": "", "task_id": "", "nickname": ""}}
 
             chat = ctx.new_page()
             chat.on("pageerror", lambda e: errs.append("chat:" + str(e)))
@@ -478,6 +481,8 @@ def main() -> int:
                         body = {"values": {"voice.autoplay": chat_state["auto_play"]}}
                 elif path == "/api/session/current":
                     body = {"session_id": "k334-s1"}
+                elif path == "/api/pet/work-status":
+                    body = chat_state["work"]
                 elif path.startswith("/api/session/k334-s1/messages"):
                     body = {"messages": chat_msgs[-8:]}
                 elif path == "/api/message" and method == "POST":
@@ -500,13 +505,14 @@ def main() -> int:
               hasPet: !!document.querySelector('#petWrap, #pet, #petVid'),
               composerVisible: !!document.querySelector('#composer') && getComputedStyle(document.getElementById('composer')).display !== 'none',
               barTitle: document.getElementById('bar').textContent.replace(/\\s+/g, ' ').trim(),
+              work: window.__miniChatState().work,
               overflow: document.documentElement.scrollWidth - window.innerWidth,
               bg: getComputedStyle(document.body).backgroundColor
             })""")
             info["m9"] = m9
             ck("M9_chat_panel_standalone", not m9["hasPet"] and m9["composerVisible"]
                and m9["state"]["rows"] == 2 and "今天也要记得喝水呀。" in m9["state"]["bubbles"]
-               and m9["overflow"] <= 1 and m9["bg"] != "rgba(0, 0, 0, 0)", m9)
+               and m9["work"]["hidden"] is True and m9["overflow"] <= 1 and m9["bg"] != "rgba(0, 0, 0, 0)", m9)
 
             chat.locator("#inp").fill("在吗")
             chat.locator("#inp").press("Enter")
@@ -518,6 +524,53 @@ def main() -> int:
             chat_shot = SHOT / f"k334_chat_panel_{args.tag}.png"
             chat.screenshot(path=str(chat_shot))
             composite_desktop(raw_pet, chat_shot, SHOT / f"k334_side_by_side_{args.tag}.png")
+
+            # M10b K337 工作台状态条：待审批高亮→点条回房间；进行中；关闭后隐藏
+            def read_work():
+                return chat.evaluate("""() => ({
+                  hidden: document.getElementById('workStrip').hidden,
+                  cls: document.getElementById('workStrip').className,
+                  label: document.getElementById('workLabel').textContent,
+                  chip: document.getElementById('workChip').textContent,
+                  chipHidden: document.getElementById('workChip').hidden,
+                  title: document.getElementById('workTitle').textContent,
+                  tip: document.getElementById('workStrip').title,
+                  work: window.__miniChatState().work,
+                  overflow: document.documentElement.scrollWidth - window.innerWidth
+                })""")
+            chat_state["work"] = {"enabled": True, "state": "waiting", "label": "小布等你点一下",
+                                  "title": "整理本周周报并生成周报.md", "status_label": "待审批",
+                                  "task_id": "t-wait", "nickname": "小布", "platform": "workbuddy",
+                                  "platform_label": "WorkBuddy", "updated_at": 0, "elapsed_ms": 32000}
+            chat.evaluate("() => window.__miniChatRefreshWork()")
+            chat.wait_for_function("() => !document.getElementById('workStrip').hidden && document.getElementById('workLabel').textContent === '小布等你点一下'", timeout=5000)
+            w_wait = read_work()
+            work_shot = SHOT / f"k334_chat_work_waiting_{args.tag}.png"
+            chat.screenshot(path=str(work_shot))
+            chat.evaluate("() => { window.__chatCalls = []; }")
+            chat.locator("#workStrip").click()
+            chat.wait_for_timeout(120)
+            w_calls = chat.evaluate("() => window.__chatCalls.slice()")
+            chat_state["work"] = {"enabled": True, "state": "working", "label": "小布正在干活",
+                                  "title": "汇总今天的会议纪要", "status_label": "进行中",
+                                  "task_id": "t-run", "nickname": "小布", "platform": "workbuddy",
+                                  "platform_label": "WorkBuddy", "updated_at": 0, "elapsed_ms": 11000}
+            chat.evaluate("() => window.__miniChatRefreshWork()")
+            chat.wait_for_function("() => document.getElementById('workLabel').textContent === '小布正在干活'", timeout=5000)
+            w_run = read_work()
+            chat_state["work"] = {"enabled": True, "state": "idle", "label": "", "title": "", "status_label": "", "task_id": "", "nickname": ""}
+            chat.evaluate("() => window.__miniChatRefreshWork()")
+            chat.wait_for_function("() => document.getElementById('workStrip').hidden", timeout=5000)
+            w_idle = read_work()
+            m10b = {"waiting": w_wait, "calls": w_calls, "working": w_run, "idle": w_idle}
+            info["m10b"] = m10b
+            ck("M10b_work_status_strip",
+               w_wait["hidden"] is False and "st-waiting" in w_wait["cls"] and w_wait["chip"] == "待审批"
+               and w_wait["title"] == "整理本周周报并生成周报.md" and "回房间处理" in w_wait["tip"]
+               and "openRoom" in w_calls
+               and w_run["hidden"] is False and "st-working" in w_run["cls"] and w_run["chip"] == "进行中"
+               and w_run["title"] == "汇总今天的会议纪要"
+               and w_idle["hidden"] is True and all(x["overflow"] <= 1 for x in (w_wait, w_run, w_idle)), m10b)
 
             # M11 桌宠收到对话窗广播：气泡 + 情绪（happy 内置差分）+ 说话条；并验证动作镜像仍保留
             pet.wait_for_function("() => { const s = window.__miniUiState(); return s.bubbleOpen && s.bubbleText.includes('收到啦'); }", timeout=5000)
@@ -592,12 +645,14 @@ def main() -> int:
             main_txt = (ROOT / "electron" / "app" / "main.js").read_text(encoding="utf-8")
             pre_txt = (ROOT / "electron" / "app" / "preload.js").read_text(encoding="utf-8")
             mini_txt = (ROOT / "web" / "mini.html").read_text(encoding="utf-8")
+            chat_txt = (ROOT / "web" / "mini_chat.html").read_text(encoding="utf-8")
             s1 = {"title": "只留桌宠" in shell_txt and "点它打开菜单" in shell_txt,
-                  "ver": "20261220q" in shell_txt and "20261220p" not in (ROOT / "web" / "shell.html").read_text(encoding="utf-8"),
+                  "ver": "20261220r" in shell_txt and "20261220q" not in (ROOT / "web" / "shell.html").read_text(encoding="utf-8"),
                   "ipc": all(k in main_txt for k in ["mini:show-chat", "mini:hide-chat", "mini:open-room", "mini:drag-start", "mini:drag-move", "mini:drag-end", "mini:ignore", "mini:quiet"]),
                   "preload": all(k in pre_txt for k in ["miniShowChat", "miniHideChat", "miniOpenRoom", "miniIgnore", "miniDragStart", "miniDragMove", "miniDragEnd", "onMiniQuiet"]),
                   "quiet_main": "function hideMiniChat()" in main_txt and "mini:quiet" in main_txt,
                   "music_card": all(k in mini_txt for k in ["miMusic", "openMusicCard", "/api/music/now", "/api/music/control", "听歌控制"]),
+                  "work_strip": all(k in chat_txt for k in ["workStrip", "/api/pet/work-status", "refreshWork", "workLabel", "点这里回房间处理"]),
                   "main_chat": "createMiniChat" in main_txt and "mini_chat.html" in main_txt and "miniChatWin.destroy()" in main_txt}
             info["static"] = s1
             ck("S1_static_contracts", all(s1.values()), s1)
