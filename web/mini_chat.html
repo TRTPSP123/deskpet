@@ -1,0 +1,523 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>小桌 · 对话框</title>
+<style>
+  :root { --purple:#7a5cff; --ink:#2f2b3d; --sub:#8b869c; --line:#e9e5f4; }
+  * { box-sizing:border-box; }
+  [hidden] { display:none !important; }
+  html,body { height:100%; margin:0; background:#f6f4fb; overflow:hidden; }
+  body {
+    font:14px/1.55 "Microsoft YaHei UI","Microsoft YaHei",system-ui,sans-serif;
+    color:var(--ink);
+  }
+  #card { height:100%; display:flex; flex-direction:column; border-radius:12px; overflow:hidden; }
+
+  /* 顶上一条：拖窗口用，按钮不参与拖动 */
+  #bar {
+    height:36px; flex:0 0 36px; display:flex; align-items:center;
+    padding:0 6px 0 12px; -webkit-app-region:drag;
+    background:linear-gradient(180deg,#fbfaff,#f6f4fb);
+    border-bottom:1px solid var(--line);
+  }
+  #who { font-size:12.5px; font-weight:700; color:#4a4166; letter-spacing:.3px; }
+  #chatTag { font-size:10.5px; color:var(--sub); margin-left:6px; }
+  #bar .acts { margin-left:auto; display:flex; gap:2px; -webkit-app-region:no-drag; }
+  #bar button {
+    width:26px; height:24px; border:0; border-radius:6px; background:transparent;
+    color:var(--sub); font-size:14px; cursor:pointer; line-height:1;
+  }
+  #bar button:hover { background:#ece8fa; color:var(--ink); }
+  #bar button.close:hover { background:#ffe5e5; color:#c0392b; }
+  #bar button.off { opacity:.4; }
+
+  /* 气泡区 */
+  #bubbles {
+    flex:1 1 auto; overflow-y:auto; padding:10px 10px 6px;
+    display:flex; flex-direction:column; gap:6px; scrollbar-width:thin;
+  }
+  #bubbles::-webkit-scrollbar { width:6px; }
+  #bubbles::-webkit-scrollbar-thumb { background:#ded7f2; border-radius:3px; }
+  .row { display:flex; width:100%; }
+  .row.me { justify-content:flex-end; }
+  .bub {
+    flex:0 1 auto; max-width:min(272px, 84vw); padding:7px 10px; border-radius:12px; font-size:13.5px;
+    white-space:pre-wrap; word-break:break-word;
+  }
+  .row.bot .bub { background:#fff; border:1px solid var(--line); border-bottom-left-radius:5px; }
+  .row.me .bub { background:var(--purple); color:#fff; border-bottom-right-radius:5px; }
+  .bracket { font-size:11px; color:var(--sub); margin-bottom:2px; }
+  .sys { font-size:12px; color:var(--sub); text-align:center; padding:2px 0; }
+  .typing { font-size:12px; color:var(--sub); padding:2px 12px 4px; display:none; }
+  .playbtn {
+    display:inline-flex; align-items:center; gap:3px; margin-top:3px;
+    border:1px solid var(--line); background:#fbfaff; color:var(--purple);
+    border-radius:9px; font-size:11px; padding:2px 7px; cursor:pointer;
+  }
+  .playbtn:hover { border-color:var(--purple); }
+  .playbtn.on { background:#efeaff; }
+
+  /* 输入 */
+  #composer {
+    flex:0 0 auto; display:flex; gap:6px; padding:8px 10px 4px;
+    border-top:1px solid var(--line); background:#fff;
+  }
+  #btnMic {
+    flex:0 0 34px; height:34px; border:1px solid var(--line); border-radius:17px;
+    background:#fbfaff; color:var(--sub); font-size:14px; cursor:pointer; line-height:32px;
+    padding:0;
+  }
+  #btnMic:hover { border-color:var(--purple); color:var(--purple); }
+  #btnMic.recording {
+    background:#ffe9ee; border-color:#e0627a; color:#d33a55;
+    animation:pulse 1.1s ease-in-out infinite;
+  }
+  @keyframes pulse { 0%,100%{box-shadow:0 0 0 0 rgba(224,98,122,.35)} 50%{box-shadow:0 0 0 6px rgba(224,98,122,0)} }
+  #inp {
+    flex:1; height:34px; border:1px solid var(--line); border-radius:17px;
+    padding:0 12px; font:13.5px/34px inherit; outline:none; background:#fbfaff;
+    min-width:0;
+  }
+  #inp:focus { border-color:var(--purple); background:#fff; }
+  #inp.rec { border-color:#e0627a; background:#fff7f8; }
+  #send {
+    flex:0 0 56px; height:34px; border:0; border-radius:17px; background:var(--purple);
+    color:#fff; font-size:13px; cursor:pointer;
+  }
+  #send:disabled { opacity:.45; cursor:default; }
+  #hint { flex:0 0 auto; text-align:center; font-size:11px; color:#b2acc4; padding:2px 0 6px; background:#fff; }
+</style>
+</head>
+<body>
+<div id="card">
+  <div id="bar">
+    <span id="who">小桌</span><span id="chatTag">对话</span>
+    <div class="acts">
+      <button id="btnSound" title="自动播放语音（开/关）">🔊</button>
+      <button id="btnRoom" title="打开房间">▣</button>
+      <button id="btnHide" class="close" title="收起对话框（桌宠还在）">×</button>
+    </div>
+  </div>
+
+  <div id="bubbles"></div>
+  <div id="typing" class="typing">…正在回</div>
+
+  <div id="composer">
+    <button id="btnMic" title="点一下开始录，再点一下发送（也可以直接打字）">🎤</button>
+    <input id="inp" placeholder="说句话…" autocomplete="off" spellcheck="false">
+    <button id="send">发送</button>
+  </div>
+  <div id="hint">Enter 发送 · 🎤 说话 · 收起后桌宠还在</div>
+</div>
+
+<script src="/sound_pan.js"></script>
+<script>
+(function () {
+  "use strict";
+  var $ = function (id) { return document.getElementById(id); };
+  var bridge = window.deskpetWin || {};
+  var bubblesEl = $("bubbles"), inp = $("inp"), sendBtn = $("send");
+  var typingEl = $("typing"), micBtn = $("btnMic"), soundBtn = $("btnSound");
+  var SID = "", lastSeq = 0, busy = false, prefs = {};
+  var autoPlay = true, player = null, playerBtn = null, playerClip = "";
+
+  function api(path, opt) {
+    return fetch(path, opt).then(function (r) {
+      if (!r.ok) throw new Error("HTTP " + r.status);
+      return r.json();
+    });
+  }
+
+  // 和桌宠小窗（同一个 localStorage 源）通信：新回复冒泡 + 情绪联动 + 说话条
+  function notifyPet(m) {
+    try {
+      localStorage.setItem("deskpet.mini.say", JSON.stringify({
+        text: String((m && m.content) || ""), emotion: (m && m.emotion) || "", at: Date.now(), seq: (m && m.seq) || 0
+      }));
+    } catch (e) {}
+  }
+  function setTalk(on) {
+    try { localStorage.setItem("deskpet.mini.talk", on ? "1" : "0"); } catch (e) {}
+  }
+
+  /* ===== 语音播放：气泡里的「▶ 语音」，外加自动播报 ===== */
+  function stopPlayback() {
+    if (player) { try { player.pause(); } catch (e) {} }
+    try { if (window.speechSynthesis) window.speechSynthesis.cancel(); } catch (e) {}
+    sysSpeaking = false;
+    setTalk(false);
+    if (playerBtn) { playerBtn.classList.remove("on"); playerBtn.textContent = "▶ 语音"; }
+    playerBtn = null; playerClip = "";
+  }
+  var sysSpeaking = false;
+  function speakBySystem(text, onend) {
+    var done = false;
+    sysSpeaking = true;
+    function finish() {
+      if (done) return;
+      done = true;
+      sysSpeaking = false;
+      setTalk(false);
+      if (onend) { try { onend(); } catch (e) {} }
+    }
+    try {
+      if (!window.speechSynthesis || !window.SpeechSynthesisUtterance) { finish(); return; }
+      window.speechSynthesis.cancel();
+      var u = new SpeechSynthesisUtterance(String(text || ""));
+      u.lang = "zh-CN";
+      u.onend = finish;
+      u.onerror = finish;
+      window.speechSynthesis.speak(u);
+      setTimeout(finish, Math.max(8000, String(text || "").length * 360));
+    } catch (e) { finish(); }
+  }
+  function playSrc(src, btn, key) {
+    if (!src) return;
+    if (player && playerClip === key && !player.paused) { stopPlayback(); return; }
+    stopPlayback();
+    player = player || new Audio();
+    playerBtn = btn || null; playerClip = key;
+    player.src = src;
+    if (window.DeskPetPan) window.DeskPetPan.apply(player);
+    setTalk(true);
+    if (playerBtn) { playerBtn.classList.add("on"); playerBtn.textContent = "⏸ 播放中"; }
+    player.onended = stopPlayback;
+    var _pp = player.play();
+    if (_pp && _pp.catch) _pp.catch(function () {
+      setTalk(false);
+      if (playerBtn) { playerBtn.classList.remove("on"); playerBtn.textContent = "▶ 语音"; }
+    });
+  }
+  function togglePlay(clip, btn) {
+    if (!clip) return;
+    playSrc("/api/voice/clip/" + encodeURIComponent(clip), btn, "clip:" + clip);
+  }
+  // 念之前先洗一遍：动作括号、链接、emoji 不该读出来（和房间窗 cleanForSpeech 同一套规矩）
+  function cleanForSpeech(text) {
+    if (!text) return "";
+    var t = String(text);
+    t = t.replace(/\[([^\]]+)\]\(([^)]+)\)/g, "$1");
+    t = t.replace(/https?:\/\/\S+/gi, "");
+    t = t.replace(/www\.[^\s，。；、]+/gi, "");
+    t = t.replace(/[（(][^）)]{1,24}[）)]/g, "");
+    t = t.replace(/[\u{1F000}-\u{1FAFF}\u{2600}-\u{27BF}\u{2B00}-\u{2BFF}\u{FE0F}\u{200D}]/gu, "");
+    if (!/[\u4e00-\u9fa5a-zA-Z0-9]/.test(t)) return "";
+    return t.replace(/\s{2,}/g, " ").trim();
+  }
+  function speakReply(text, emotion, seq, btn) {
+    var t = cleanForSpeech(text);
+    if (!t) return;
+    api("/api/voice/tts", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ text: t, emotion: emotion || "calm", session_id: SID, seq: seq || 0 })
+    }).then(function (d) {
+      if (!d || !d.ok || !d.audio) {
+        if (d && d.system) { speakBySystem(t); return; }
+        if (d && d.error) addSys(d.error);
+        return;
+      }
+      playSrc("data:audio/" + (d.format || "mp3") + ";base64," + d.audio, btn, "tts:" + (seq || 0));
+    }).catch(function () {});
+  }
+
+  function addMsg(m) {
+    var row = document.createElement("div");
+    row.className = "row " + (m.role === "user" ? "me" : "bot");
+    var wrap = document.createElement("div");
+    if (m.role !== "user" && m.bracket) {
+      var b = document.createElement("div");
+      b.className = "bracket";
+      b.textContent = m.bracket;
+      wrap.appendChild(b);
+    }
+    var bub = document.createElement("div");
+    bub.className = "bub";
+    bub.textContent = m.content || "";
+    wrap.appendChild(bub);
+    if (m.audio) {
+      var pb = document.createElement("button");
+      pb.className = "playbtn";
+      pb.textContent = "▶ 语音";
+      pb.title = "听这条语音";
+      pb.onclick = function () { togglePlay(m.audio, pb); };
+      wrap.appendChild(pb);
+    }
+    row.appendChild(wrap);
+    bubblesEl.appendChild(row);
+    var s = Number(m.seq);
+    if (s > 0) lastSeq = Math.max(lastSeq, s);
+    bubblesEl.scrollTop = bubblesEl.scrollHeight;
+    return pb || null;
+  }
+
+  function addSys(text) {
+    var d = document.createElement("div");
+    d.className = "sys";
+    d.textContent = text;
+    bubblesEl.appendChild(d);
+    bubblesEl.scrollTop = bubblesEl.scrollHeight;
+  }
+
+  function loadRecent() {
+    if (!SID) return Promise.resolve();
+    return api("/api/session/" + encodeURIComponent(SID) + "/messages?recent=1&limit=8")
+      .then(function (d) {
+        bubblesEl.innerHTML = "";
+        lastSeq = 0;
+        (d.messages || []).forEach(function (m) {
+          addMsg({ role: m.role, content: m.content, seq: m.seq, bracket: m.bracket, audio: m.audio, emotion: m.emotion });
+        });
+      });
+  }
+
+  // 它主动说话也能看见：定时拉最后几条，只补新出现的；新回复同时让桌宠冒泡
+  function poll() {
+    if (!SID || busy) return;
+    api("/api/session/" + encodeURIComponent(SID) + "/messages?recent=1&limit=4")
+      .then(function (d) {
+        var lastBot = null;
+        (d.messages || []).forEach(function (m) {
+          if (Number(m.seq) > lastSeq) {
+            var pb = addMsg({ role: m.role, content: m.content, seq: m.seq, bracket: m.bracket, audio: m.audio });
+            if (m.role !== "user") lastBot = { m: m, pb: pb };
+          }
+        });
+        if (lastBot) notifyPet(lastBot.m);
+        // 一次只念最后一条，几条同时到就叠着念了
+        if (lastBot && autoPlay) {
+          if (lastBot.m.audio) togglePlay(lastBot.m.audio, lastBot.pb);
+          else speakReply(lastBot.m.content, lastBot.m.emotion, lastBot.m.seq, lastBot.pb);
+        }
+      }).catch(function () {});
+  }
+
+  /* ===== 发消息：文字和语音共用一条路 ===== */
+  function send(textOverride, extra) {
+    var text = (textOverride != null ? textOverride : inp.value) || "";
+    text = String(text).trim();
+    if (!text || busy || !SID) return;
+    busy = true;
+    sendBtn.disabled = true;
+    typingEl.style.display = "block";
+    if (textOverride == null) inp.value = "";
+    var cid = "mini-" + Date.now() + "-" + Math.random().toString(36).slice(2, 8);
+    var body = { session_id: SID, content: text, client_msg_id: cid, input_mode: "text" };
+    if (extra && extra.audio) {
+      body.input_mode = "voice";
+      body.content_type = "voice";
+      body.audio = extra.audio;
+      body.audio_ms = extra.audio_ms || 0;
+      body.speaker = extra.speaker || "";
+    }
+    addMsg({ role: "user", content: text, seq: 0, audio: body.audio || "" });
+    api("/api/message", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(body)
+    }).then(function (r) {
+      typingEl.style.display = "none";
+      if (r && r.reply && r.reply.content) {
+        var pb = addMsg({ role: "assistant", content: r.reply.content, seq: r.reply.seq,
+                          bracket: r.reply.bracket, emotion: r.reply.emotion, audio: r.reply.audio });
+        notifyPet(r.reply);
+        if (autoPlay) {
+          if (r.reply.audio) togglePlay(r.reply.audio, pb);
+          else speakReply(r.reply.content, r.reply.emotion, r.reply.seq, pb);
+        }
+        loadRecent();
+      } else {
+        addSys((r && r.system_warning && r.system_warning.content) || "（它这会儿没接话）");
+      }
+    }).catch(function () {
+      typingEl.style.display = "none";
+      addSys("没发出去，检查一下它还在不在");
+    }).then(function () {
+      busy = false;
+      sendBtn.disabled = false;
+      inp.focus();
+    });
+  }
+
+  /* ===== 录音：点一下开录，再点一下结束并发送 ===== */
+  var mediaRecorder = null, chunks = [], recStart = 0, recMs = 0, recTimer = null, recSec = 0;
+  var recording = false, voiceStarting = false;
+
+  async function blobToWav(blob) {
+    var ab = await blob.arrayBuffer();
+    var ctx = new (window.AudioContext || window.webkitAudioContext)();
+    var decoded = await ctx.decodeAudioData(ab);
+    var sr = 16000;
+    var off = new OfflineAudioContext(1, Math.ceil(decoded.duration * sr), sr);
+    var src = off.createBufferSource();
+    src.buffer = decoded;
+    src.connect(off.destination);
+    src.start();
+    var rendered = await off.startRendering();
+    ctx.close();
+    return encodeWav(rendered);
+  }
+  function encodeWav(buffer) {
+    var numCh = 1, sr = buffer.sampleRate, bits = 16;
+    var data = buffer.getChannelData(0);
+    var buf = new ArrayBuffer(44 + data.length * 2);
+    var view = new DataView(buf);
+    function wstr(off, s) { for (var i = 0; i < s.length; i++) view.setUint8(off + i, s.charCodeAt(i)); }
+    wstr(0, "RIFF"); view.setUint32(4, 36 + data.length * 2, true); wstr(8, "WAVE");
+    wstr(12, "fmt "); view.setUint32(16, 16, true); view.setUint16(20, 1, true);
+    view.setUint16(22, numCh, true); view.setUint32(24, sr, true);
+    view.setUint32(28, sr * numCh * 2, true); view.setUint16(32, numCh * 2, true);
+    view.setUint16(34, bits, true);
+    wstr(36, "data"); view.setUint32(40, data.length * 2, true);
+    var off = 44;
+    for (var i = 0; i < data.length; i++, off += 2) {
+      var s = Math.max(-1, Math.min(1, data[i]));
+      view.setInt16(off, s < 0 ? s * 0x8000 : s * 0x7fff, true);
+    }
+    return new Blob([view], { type: "audio/wav" });
+  }
+
+  function micTip(msg) { addSys(msg); }
+  function stopRecTimer() {
+    if (recTimer) { clearInterval(recTimer); recTimer = null; }
+    inp.classList.remove("rec");
+  }
+  function startRecTimer() {
+    recSec = 0;
+    inp.classList.add("rec");
+    inp.placeholder = "正在听…再点 🎤 就发送";
+    recTimer = setInterval(function () {
+      recSec += 1;
+      var m = Math.floor(recSec / 60), s = recSec % 60;
+      inp.placeholder = "正在听 " + m + ":" + (s < 10 ? "0" : "") + s + " · 再点 🎤 发送";
+    }, 1000);
+  }
+
+  function toggleVoice() {
+    if (recording) { try { mediaRecorder.stop(); } catch (e) {} return; }
+    if (voiceStarting) return;
+    if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) { micTip("这台机器没给麦克风权限，先在系统设置里允许"); return; }
+    if (typeof MediaRecorder === "undefined") { micTip("这个环境不支持录音，用房间窗的🎤试试"); return; }
+    voiceStarting = true;
+    navigator.mediaDevices.getUserMedia({ audio: true }).then(function (stream) {
+      voiceStarting = false;
+      chunks = [];
+      mediaRecorder = new MediaRecorder(stream);
+      mediaRecorder.ondataavailable = function (e) { if (e.data.size) chunks.push(e.data); };
+      mediaRecorder.onstop = function () {
+        recording = false;
+        micBtn.classList.remove("recording");
+        stopRecTimer();
+        inp.disabled = false;
+        inp.placeholder = "说句话…";
+        stream.getTracks().forEach(function (t) { t.stop(); });
+        recMs = recStart ? Math.max(300, Date.now() - recStart) : 0;
+        var blob = new Blob(chunks, { type: mediaRecorder.mimeType || "audio/webm" });
+        handleRecorded(blob);
+      };
+      recStart = Date.now();
+      mediaRecorder.start();
+      recording = true;
+      micBtn.classList.add("recording");
+      inp.disabled = true;
+      startRecTimer();
+    }).catch(function () {
+      voiceStarting = false;
+      stopRecTimer();
+      inp.disabled = false;
+      inp.placeholder = "说句话…";
+      micTip("麦克风没打开——检查系统/安全软件有没有拦住");
+    });
+  }
+
+  async function handleRecorded(blob) {
+    try {
+      var wav = await blobToWav(blob);
+      var ms = recMs;
+      var fd = new FormData();
+      fd.append("file", wav, "voice.wav");
+      fd.append("duration_ms", String(ms || 0));
+      var res = await fetch("/api/voice/clip", { method: "POST", body: fd });
+      var data = await res.json();
+      if (!data.clip) { micTip(data.error || "语音没录上，再试一次"); return; }
+      if (!data.ok || !data.text) { micTip(data.error || "没听清，再说一遍？"); return; }
+      send(data.text, { audio: data.clip, audio_ms: data.ms || ms || 0, speaker: data.speaker });
+    } catch (e) {
+      micTip("语音识别失败：" + (e && e.message ? e.message : e));
+    }
+  }
+
+  /* ===== 自动播报开关（和设置里的「自动播报」同一个值） ===== */
+  function paintSound() {
+    soundBtn.textContent = autoPlay ? "🔊" : "🔇";
+    soundBtn.classList.toggle("off", !autoPlay);
+    soundBtn.title = autoPlay ? "自动播放语音：开" : "自动播放语音：关";
+  }
+  function saveSound(on) {
+    fetch("/api/settings", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ patch: { "voice.autoplay": !!on } })
+    }).catch(function () {});
+  }
+
+  window.__miniChatState = function () {
+    return {
+      sid: SID, busy: busy, autoPlay: autoPlay,
+      title: $("who").textContent,
+      rows: bubblesEl.querySelectorAll(".row").length,
+      bubbles: Array.prototype.map.call(bubblesEl.querySelectorAll(".bub"), function (b) { return b.textContent; })
+    };
+  };
+
+  function boot() {
+    $("btnHide").onclick = function () {
+      if (typeof bridge.miniHideChat === "function") bridge.miniHideChat();
+      else if (typeof bridge.hideMiniWindow === "function") bridge.hideMiniWindow();
+    };
+    $("btnRoom").onclick = function () {
+      if (typeof bridge.miniOpenRoom === "function") bridge.miniOpenRoom();
+      else if (typeof bridge.openRoom === "function") bridge.openRoom();
+    };
+    sendBtn.onclick = function () { send(); };
+    micBtn.onclick = toggleVoice;
+    soundBtn.onclick = function () {
+      autoPlay = !autoPlay;
+      paintSound();
+      saveSound(autoPlay);
+      if (!autoPlay) stopPlayback();
+    };
+    inp.addEventListener("keydown", function (e) {
+      if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); send(); }
+    });
+
+    api("/api/settings").then(function (d) {
+      prefs = (d && d.values) || {};
+      var v = prefs["voice.autoplay"];
+      autoPlay = !(v === false || v === "0" || v === "false" || v === 0);
+      paintSound();
+    }).catch(function () {});
+    api("/api/settings/profile").then(function (d) {
+      var nm = (d.bot_nickname || "").trim();
+      if (nm) $("who").textContent = nm;
+    }).catch(function () {});
+
+    api("/api/session/current").then(function (d) {
+      SID = d.session_id;
+      return loadRecent();
+    }).catch(function () {
+      addSys("还没连上它");
+    });
+
+    setInterval(poll, 6000);
+    setTimeout(function () { inp.focus(); }, 300);
+  }
+
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", boot);
+  else boot();
+})();
+</script>
+</body>
+</html>

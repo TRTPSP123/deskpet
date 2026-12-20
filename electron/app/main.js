@@ -12,10 +12,15 @@ const { spawn } = require("child_process");
 const http = require("http");
 const path = require("path");
 const fs = require("fs");
+const {
+  MINI_PET_W, MINI_PET_H, MINI_CHAT_W, MINI_CHAT_H, dockMiniChatBounds,
+} = require("./mini-layout");
 
 const DEFAULT_URL = "http://127.0.0.1:8600";
 let win = null;
 let miniWin = null;
+let miniChatWin = null;      // K334：迷你桌宠旁边的对话侧栏（独立小窗，默认藏）
+let miniDrag = null;
 let overlayWin = null;       // 2026-12-17 I-1：透明置顶桌宠窗（可选模式，默认关）
 let overlayDrag = null;
 let tray = null;
@@ -492,16 +497,61 @@ function showMini() {
   miniWin.focus();
 }
 
+// K334：迷你窗拆成两个独立小窗——桌宠小窗只显示桌宠；点桌宠「打开对话框」时，
+// 把对话侧栏停在桌宠左边或右边（优先右边，放不下换左边），不再把聊天叠在宠物下面。
+function primaryWorkDip() {
+  const d = screen.getPrimaryDisplay();
+  const work = d.workArea;
+  const sc = d.scaleFactor || 1;
+  const dipW = d.size.width / sc;
+  if (Math.abs(work.width - d.size.width) < 2 && Math.abs(dipW - d.size.width) > 2) {
+    return { x: Math.round(work.x / sc), y: Math.round(work.y / sc),
+      width: Math.round(work.width / sc), height: Math.round(work.height / sc) };
+  }
+  return work;
+}
+
+function dockMiniChat() {
+  if (!miniWin || miniWin.isDestroyed() || !miniChatWin || miniChatWin.isDestroyed()) return null;
+  const cur = miniChatWin.getBounds();
+  const w = Math.max(300, cur.width || MINI_CHAT_W);
+  const h = Math.max(380, cur.height || MINI_CHAT_H);
+  const b = dockMiniChatBounds(miniWin.getBounds(), primaryWorkDip(), w, h);
+  miniChatWin.setBounds({ x: b.x, y: b.y, width: w, height: h });
+  return b;
+}
+
+function showMiniChat() {
+  if (!miniWin || miniWin.isDestroyed()) createMini();
+  if (!miniChatWin || miniChatWin.isDestroyed()) createMiniChat();
+  dockMiniChat();
+  miniChatWin.show();
+  miniChatWin.focus();
+}
+
+function hideMiniChat() {
+  if (miniChatWin && !miniChatWin.isDestroyed()) miniChatWin.hide();
+}
+
+function openMiniRoom() {
+  hideMiniChat();
+  if (miniWin && !miniWin.isDestroyed()) miniWin.hide();
+  showRoom();
+}
+
 function hideAll() {
   if (overlayWin && !overlayWin.isDestroyed()) overlayWin.hide();
+  hideMiniChat();
   if (miniWin && !miniWin.isDestroyed()) miniWin.hide();
   if (win && !win.isDestroyed()) win.hide();
 }
 
 // 2026-12-07：房间窗顶栏「▭」→ 开迷你窗，同时把大窗收起来。
 // 以前只能从托盘菜单进迷你窗，等于让人先跑到右下角绕一圈。
+// K334：进入迷你窗时默认只显示桌宠，对话侧栏先收起（点桌宠再打开）。
 function enterMini() {
   showMini();
+  hideMiniChat();
   if (win && !win.isDestroyed()) win.hide();
 }
 
@@ -539,27 +589,72 @@ function createMini() {
   if (miniWin && !miniWin.isDestroyed()) { miniWin.show(); return; }
   const base = baseUrl();
   const st = readMiniState();
-  const work = screen.getPrimaryDisplay().workArea;
-  const w = 360, h = 520;
+  const useWork = primaryWorkDip();
+  const w = MINI_PET_W, h = MINI_PET_H;
   // 默认贴右下角：eworkArea 在这台 150% 缩放的机器上可能是物理像素，按主窗口同样的办法折算
-  const sc = screen.getPrimaryDisplay().scaleFactor || 1;
-  const dipW = screen.getPrimaryDisplay().size.width / sc;
-  const useWork = (Math.abs(work.width - screen.getPrimaryDisplay().size.width) < 2 &&
-                   Math.abs(dipW - screen.getPrimaryDisplay().size.width) > 2)
-    ? { x: Math.round(work.x / sc), y: Math.round(work.y / sc),
-        width: Math.round(work.width / sc), height: Math.round(work.height / sc) }
-    : work;
-  const x = st ? st.x : useWork.x + useWork.width - w - 24;
-  const y = st ? st.y : useWork.y + useWork.height - h - 24;
+  const x = st ? st.x : useWork.x + useWork.width - w - 16;
+  const y = st ? st.y : useWork.y + useWork.height - h - 12;
 
+  // K334：迷你窗只剩桌宠本身——透明、无边框、置顶、空白处点击穿透；点桌宠弹菜单。
   miniWin = new BrowserWindow({
     width: w, height: h, x, y,
-    minWidth: 320, minHeight: 420,
+    frame: false,
+    transparent: true,
+    resizable: false,
+    maximizable: false,
+    fullscreenable: false,
+    skipTaskbar: true,          // 它是屏幕上的一个小东西，不占你任务栏
+    alwaysOnTop: true,
+    hasShadow: false,
+    focusable: false,
+    backgroundColor: "#00000000",
+    icon: path.join(__dirname, "app.ico"),
+    show: false,
+    webPreferences: {
+      preload: path.join(__dirname, "preload.js"),
+      contextIsolation: true,
+      nodeIntegration: false,
+      backgroundThrottling: false,
+    },
+  });
+
+  miniWin.setAlwaysOnTop(true, "floating");
+  miniWin.setIgnoreMouseEvents(true, { forward: true });
+  miniWin.once("ready-to-show", () => {
+    if (miniWin && !miniWin.isDestroyed()) {
+      try { miniWin.showInactive(); } catch (e) { miniWin.show(); }
+    }
+  });
+  miniWin.on("move", () => {
+    if (miniSaveTimer) clearTimeout(miniSaveTimer);
+    miniSaveTimer = setTimeout(() => { miniSaveTimer = null; saveMiniState(); }, 500);
+  });
+  miniWin.on("close", (e) => {
+    // 迷你窗的"关"也只是收起来：后端还在、托盘还在；对话侧栏一起收。
+    if (!closing) { e.preventDefault(); hideMiniChat(); miniWin.hide(); }
+  });
+  miniWin.on("closed", () => { miniWin = null; });
+  miniWin.loadURL(base + "/mini.html?t=" + Date.now());
+  // 对话侧栏提前建好但先藏着：它继续轮询新回复/自动播报，桌宠也能收到气泡。
+  createMiniChat();
+}
+
+function createMiniChat() {
+  if (miniChatWin && !miniChatWin.isDestroyed()) return miniChatWin;
+  const base = baseUrl();
+  const w = MINI_CHAT_W, h = MINI_CHAT_H;
+  let pos = { x: 0, y: 0, width: w, height: h };
+  try {
+    if (miniWin && !miniWin.isDestroyed()) pos = dockMiniChatBounds(miniWin.getBounds(), primaryWorkDip(), w, h);
+  } catch (e) { /* 屏幕信息读不到时用默认大小，显示前还会再 dock 一次 */ }
+  miniChatWin = new BrowserWindow({
+    width: w, height: h, x: pos.x, y: pos.y,
+    minWidth: 300, minHeight: 380,
     frame: false,
     resizable: true,
     maximizable: false,
     fullscreenable: false,
-    skipTaskbar: true,          // 它是屏幕上的一个小东西，不占你任务栏
+    skipTaskbar: true,
     alwaysOnTop: true,
     backgroundColor: "#f6f4fb",
     icon: path.join(__dirname, "app.ico"),
@@ -568,22 +663,16 @@ function createMini() {
       preload: path.join(__dirname, "preload.js"),
       contextIsolation: true,
       nodeIntegration: false,
-      nodeIntegrationInSubFrames: true,
+      backgroundThrottling: false,
     },
   });
-
-  miniWin.setAlwaysOnTop(true, "floating");
-  miniWin.once("ready-to-show", () => { miniWin.show(); });
-  miniWin.on("move", () => {
-    if (miniSaveTimer) clearTimeout(miniSaveTimer);
-    miniSaveTimer = setTimeout(() => { miniSaveTimer = null; saveMiniState(); }, 500);
+  miniChatWin.setAlwaysOnTop(true, "floating");
+  miniChatWin.on("close", (e) => {
+    if (!closing) { e.preventDefault(); miniChatWin.hide(); }
   });
-  miniWin.on("close", (e) => {
-    // 迷你窗的"关"也只是收起来：后端还在、托盘还在
-    if (!closing) { e.preventDefault(); miniWin.hide(); }
-  });
-  miniWin.on("closed", () => { miniWin = null; });
-  miniWin.loadURL(base + "/mini.html?t=" + Date.now());
+  miniChatWin.on("closed", () => { miniChatWin = null; });
+  miniChatWin.loadURL(base + "/mini_chat.html?t=" + Date.now());
+  return miniChatWin;
 }
 
 /* ==================== 2026-12-17 I-1：透明置顶桌宠窗 ====================
@@ -750,6 +839,7 @@ async function quitAll() {
   } catch (e) { /* 退出流程不因为一步失败卡住 */ }
   try { if (tray) { tray.destroy(); tray = null; } } catch (e) {}
   if (overlayWin && !overlayWin.isDestroyed()) overlayWin.destroy();
+  if (miniChatWin && !miniChatWin.isDestroyed()) miniChatWin.destroy();
   if (miniWin && !miniWin.isDestroyed()) miniWin.destroy();
   if (win && !win.isDestroyed()) win.destroy();
   app.quit();
@@ -810,6 +900,32 @@ app.whenReady().then(() => {
   ipcMain.on("win:hide-all", () => { hideAll(); });
   ipcMain.on("mini:show", () => { showMini(); });
   ipcMain.on("mini:hide", () => { if (miniWin && !miniWin.isDestroyed()) miniWin.hide(); });
+  // K334：迷你桌宠独立小窗 + 旁边对话侧栏
+  ipcMain.on("mini:show-chat", () => { showMiniChat(); });
+  ipcMain.on("mini:hide-chat", () => { hideMiniChat(); });
+  ipcMain.on("mini:open-room", () => { openMiniRoom(); });
+  ipcMain.on("mini:ignore", (_e, ignore) => {
+    if (miniWin && !miniWin.isDestroyed()) {
+      try { miniWin.setIgnoreMouseEvents(!!ignore, { forward: true }); } catch (e) {}
+    }
+  });
+  ipcMain.on("mini:drag-start", () => {
+    if (!miniWin || miniWin.isDestroyed()) return;
+    const c = screen.getCursorScreenPoint();
+    const b = miniWin.getBounds();
+    miniDrag = { dx: c.x - b.x, dy: c.y - b.y };
+  });
+  ipcMain.on("mini:drag-move", () => {
+    if (!miniWin || miniWin.isDestroyed() || !miniDrag) return;
+    const c = screen.getCursorScreenPoint();
+    miniWin.setPosition(Math.round(c.x - miniDrag.dx), Math.round(c.y - miniDrag.dy));
+    if (miniChatWin && !miniChatWin.isDestroyed() && miniChatWin.isVisible()) dockMiniChat();
+  });
+  ipcMain.on("mini:drag-end", () => {
+    miniDrag = null;
+    saveMiniState();
+    if (miniChatWin && !miniChatWin.isDestroyed() && miniChatWin.isVisible()) dockMiniChat();
+  });
   // I-1 透明桌宠窗：开关/穿透/拖动/返回房间（只操作本桌面窗口，不读屏、不上传）
   ipcMain.on("overlay:enter", () => { enterOverlay(); });
   ipcMain.on("overlay:ignore", (_e, ignore) => {

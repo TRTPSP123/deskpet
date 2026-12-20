@@ -12,6 +12,14 @@ contextBridge.exposeInMainWorld("deskpetWin", {
   enterMini: () => ipcRenderer.send("win:enter-mini"),
   showMini: () => ipcRenderer.send("mini:show"),
   hideMiniWindow: () => ipcRenderer.send("mini:hide"),
+  // K334：迷你窗新形态——桌宠独立小窗 + 旁边对话侧栏
+  miniShowChat: () => ipcRenderer.send("mini:show-chat"),
+  miniHideChat: () => ipcRenderer.send("mini:hide-chat"),
+  miniOpenRoom: () => ipcRenderer.send("mini:open-room"),
+  miniIgnore: (ignore) => ipcRenderer.send("mini:ignore", !!ignore),
+  miniDragStart: () => ipcRenderer.send("mini:drag-start"),
+  miniDragMove: () => ipcRenderer.send("mini:drag-move"),
+  miniDragEnd: () => ipcRenderer.send("mini:drag-end"),
   // I-1 透明桌宠窗：只留桌宠在桌面（可选模式）
   enterOverlay: () => ipcRenderer.send("overlay:enter"),
   overlayIgnore: (ignore) => ipcRenderer.send("overlay:ignore", !!ignore),

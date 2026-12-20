@@ -1,0 +1,377 @@
+{
+  "ok": true,
+  "total": 20,
+  "passed": 20,
+  "results": [
+    {
+      "name": "M1_pet_only_default",
+      "ok": true,
+      "detail": "{\"bg\": \"rgba(0, 0, 0, 0)\", \"htmlBg\": \"rgba(0, 0, 0, 0)\", \"menuHidden\": true, \"cardHidden\": true, \"bubbleHidden\": true, \"hasBubbles\": false, \"hasComposer\": false, \"hasBar\": false, \"petWrap\": [50, 192, 200, 200], \"petSize\": [190, 190], \"petSrc\": \"/icons/avatar-bot.png\", \"overflow\": 0}"
+    },
+    {
+      "name": "M2_click_through_hotzone",
+      "ok": true,
+      "detail": "{\"on_pet\": [\"ignore\", false], \"blank\": [\"ignore\", true]}"
+    },
+    {
+      "name": "M3_click_pet_opens_menu",
+      "ok": true,
+      "detail": "{\"items\": [\"💬打开对话框\", \"💧提醒喝水\", \"🌤今日天气\", \"🏠回到房间\", \"🙈收进托盘\"], \"hidden\": false, \"overflow\": 0, \"calls\": [[\"ignore\", false], [\"ignore\", true], [\"ignore\", false], [\"dragStart\"], [\"dragEnd\"], [\"ignore\", false]]}"
+    },
+    {
+      "name": "M4_drag_moves_without_menu",
+      "ok": true,
+      "detail": "{\"calls\": [[\"dragStart\"], [\"dragMove\"], [\"dragMove\"], [\"dragMove\"], [\"dragMove\"], [\"dragEnd\"]], \"menuHidden\": true}"
+    },
+    {
+      "name": "M5_menu_open_chat_bridge",
+      "ok": true,
+      "detail": "{\"calls\": [[\"ignore\", true], [\"showChat\"]], \"menuHidden\": true}"
+    },
+    {
+      "name": "M6_weather_no_city_guide",
+      "ok": true,
+      "detail": "{\"title\": \"今日天气\", \"body\": \"还没设置城市。到主窗口的设置里填一下城市，就能在这里看今日天气啦。\", \"acts\": [\"回主窗口设置\"], \"menuHidden\": true, \"overflow\": 0}"
+    },
+    {
+      "name": "M7_weather_ok_card",
+      "ok": true,
+      "detail": "{\"title\": \"今日天气\", \"body\": \"12°合肥 · 晴湿度 45% · 风 6km/h\", \"temp\": \"12°\", \"desc\": \"合肥 · 晴\", \"acts\": [\"刷新\"], \"cardRect\": [8, 8, 284, 119.640625], \"overflow\": 0}"
+    },
+    {
+      "name": "M7b_card_is_hotzone",
+      "ok": true,
+      "detail": "[\"ignore\", false]"
+    },
+    {
+      "name": "M8a_water_card_disabled",
+      "ok": true,
+      "detail": "{\"title\": \"提醒喝水\", \"body\": \"该喝口水啦。定时提醒还没开，点下面可以开启每 60 分钟的喝水提醒。\", \"acts\": [\"我现在喝过啦\", \"开启定时提醒\"]}"
+    },
+    {
+      "name": "M8b_water_enable_timer",
+      "ok": true,
+      "detail": "{\"ui\": {\"body\": \"已开启喝水提醒。定时喝水提醒已开：每 60 分钟一次，约 60 分钟后提醒你。\", \"acts\": [\"我现在喝过啦\", \"10 分钟后再提醒\", \"关闭定时\"]}, \"setting\": \"1\", \"status\": {\"kind\": \"water\", \"enabled\": true, \"minutes\": 60, \"pending\": false, \"due\": false, \"suppressed\": \"\", \"next_at\": 1797781757344, \"snooze_until\": 0, \"last_done_at\": 0}}"
+    },
+    {
+      "name": "M8c_water_ack_restarts",
+      "ok": true,
+      "detail": "{\"ui\": \"喝过啦，已从现在重新计时。定时喝水提醒已开：每 60 分钟一次，约 60 分钟后提醒你。\", \"item\": {\"kind\": \"water\", \"enabled\": true, \"minutes\": 60, \"pending\": false, \"due\": false, \"suppressed\": \"\", \"next_at\": 1797781757524, \"snooze_until\": 0, \"last_done_at\": 1797778157524}}"
+    },
+    {
+      "name": "M8d_water_snooze",
+      "ok": true,
+      "detail": "{\"ui\": \"好，10 分钟后再提醒你。定时喝水提醒已开：每 60 分钟一次（现在是安静时段或已延后，到点先压着）。\", \"item\": {\"kind\": \"water\", \"enabled\": true, \"minutes\": 60, \"pending\": true, \"due\": false, \"suppressed\": \"snoozed\", \"next_at\": 1797781757524, \"snooze_until\": 1797778757614, \"last_done_at\": 1797778157524}}"
+    },
+    {
+      "name": "M8e_water_disable_timer",
+      "ok": true,
+      "detail": "{\"ui\": \"已关闭定时喝水提醒。该喝口水啦。定时提醒还没开，点下面可以开启每 60 分钟的喝水提醒。\", \"setting\": \"0\"}"
+    },
+    {
+      "name": "M9_chat_panel_standalone",
+      "ok": true,
+      "detail": "{\"state\": {\"sid\": \"k334-s1\", \"busy\": false, \"autoPlay\": false, \"title\": \"汤圆\", \"rows\": 2, \"bubbles\": [\"今天也要记得喝水呀。\", \"我在呢\"]}, \"hasPet\": false, \"composerVisible\": true, \"barTitle\": \"汤圆对话 🔇 ▣ ×\", \"overflow\": 0, \"bg\": \"rgb(246, 244, 251)\"}"
+    },
+    {
+      "name": "M10_chat_send_reply_and_broadcast",
+      "ok": true,
+      "detail": "{\"rows\": 4, \"bubbles\": [\"今天也要记得喝水呀。\", \"我在呢\", \"在吗\", \"收到啦，我陪你聊会儿。\"], \"say\": \"{\\\"text\\\":\\\"收到啦，我陪你聊会儿。\\\",\\\"emotion\\\":\\\"happy\\\",\\\"at\\\":1797778158046,\\\"seq\\\":4}\"}"
+    },
+    {
+      "name": "M11_pet_bubble_and_emotion",
+      "ok": true,
+      "detail": "{\"ui\": {\"menuOpen\": false, \"cardOpen\": false, \"cardTitle\": \"提醒喝水\", \"cardText\": \"已关闭定时喝水提醒。该喝口水啦。定时提醒还没开，点下面可以开启每 60 分钟的喝水提醒。\", \"bubbleOpen\": true, \"bubbleText\": \"收到啦，我陪你聊会儿。\", \"talking\": false}, \"mini\": {\"packId\": \"\", \"packVideo\": \"\", \"packCover\": \"\", \"live\": null, \"vidOn\": false, \"vidSrc\": \"\", \"vidPaused\": true, \"vidLoop\": true, \"imgOff\": false, \"imgSrc\": \"/icons/avatar-bot-happy.png\"}, \"petSrc\": \"/icons/avatar-bot-happy.png\"}"
+    },
+    {
+      "name": "M12_pet_mirror_still_works",
+      "ok": true,
+      "detail": "{\"live\": {\"url\": \"/icons/avatar-bot-happy.png\", \"loop\": true, \"state\": \"happy\", \"at\": 1797778158936}, \"imgSrc\": \"/icons/avatar-bot-happy.png\", \"talking_on\": true, \"talking_off\": false}"
+    },
+    {
+      "name": "M13_chat_buttons",
+      "ok": true,
+      "detail": "{\"calls\": [\"hideChat\", \"openRoom\"], \"posts\": [{\"patch\": {\"voice.autoplay\": true}}], \"autoPlay\": true}"
+    },
+    {
+      "name": "S1_static_contracts",
+      "ok": true,
+      "detail": "{\"title\": true, \"ver\": true, \"ipc\": true, \"preload\": true, \"main_chat\": true}"
+    },
+    {
+      "name": "F1_no_js_errors",
+      "ok": true,
+      "detail": "[]"
+    }
+  ],
+  "info": {
+    "base": "http://127.0.0.1:57796",
+    "tmp": "D:\\Personal\\Temp\\dp-k334-pw-3t5vozi6",
+    "tag": "k334",
+    "m1": {
+      "bg": "rgba(0, 0, 0, 0)",
+      "htmlBg": "rgba(0, 0, 0, 0)",
+      "menuHidden": true,
+      "cardHidden": true,
+      "bubbleHidden": true,
+      "hasBubbles": false,
+      "hasComposer": false,
+      "hasBar": false,
+      "petWrap": [
+        50,
+        192,
+        200,
+        200
+      ],
+      "petSize": [
+        190,
+        190
+      ],
+      "petSrc": "/icons/avatar-bot.png",
+      "overflow": 0
+    },
+    "m2": {
+      "on_pet": [
+        "ignore",
+        false
+      ],
+      "blank": [
+        "ignore",
+        true
+      ]
+    },
+    "m3": {
+      "items": [
+        "💬打开对话框",
+        "💧提醒喝水",
+        "🌤今日天气",
+        "🏠回到房间",
+        "🙈收进托盘"
+      ],
+      "hidden": false,
+      "overflow": 0,
+      "calls": [
+        [
+          "ignore",
+          false
+        ],
+        [
+          "ignore",
+          true
+        ],
+        [
+          "ignore",
+          false
+        ],
+        [
+          "dragStart"
+        ],
+        [
+          "dragEnd"
+        ],
+        [
+          "ignore",
+          false
+        ]
+      ]
+    },
+    "m4": {
+      "calls": [
+        [
+          "dragStart"
+        ],
+        [
+          "dragMove"
+        ],
+        [
+          "dragMove"
+        ],
+        [
+          "dragMove"
+        ],
+        [
+          "dragMove"
+        ],
+        [
+          "dragEnd"
+        ]
+      ],
+      "menuHidden": true
+    },
+    "m6": {
+      "title": "今日天气",
+      "body": "还没设置城市。到主窗口的设置里填一下城市，就能在这里看今日天气啦。",
+      "acts": [
+        "回主窗口设置"
+      ],
+      "menuHidden": true,
+      "overflow": 0
+    },
+    "m7": {
+      "title": "今日天气",
+      "body": "12°合肥 · 晴湿度 45% · 风 6km/h",
+      "temp": "12°",
+      "desc": "合肥 · 晴",
+      "acts": [
+        "刷新"
+      ],
+      "cardRect": [
+        8,
+        8,
+        284,
+        119.640625
+      ],
+      "overflow": 0
+    },
+    "m7_hot": [
+      "ignore",
+      false
+    ],
+    "m8_disabled": {
+      "title": "提醒喝水",
+      "body": "该喝口水啦。定时提醒还没开，点下面可以开启每 60 分钟的喝水提醒。",
+      "acts": [
+        "我现在喝过啦",
+        "开启定时提醒"
+      ]
+    },
+    "m8_enabled": {
+      "ui": {
+        "body": "已开启喝水提醒。定时喝水提醒已开：每 60 分钟一次，约 60 分钟后提醒你。",
+        "acts": [
+          "我现在喝过啦",
+          "10 分钟后再提醒",
+          "关闭定时"
+        ]
+      },
+      "setting": "1",
+      "status": {
+        "kind": "water",
+        "enabled": true,
+        "minutes": 60,
+        "pending": false,
+        "due": false,
+        "suppressed": "",
+        "next_at": 1797781757344,
+        "snooze_until": 0,
+        "last_done_at": 0
+      }
+    },
+    "m8_ack": {
+      "ui": "喝过啦，已从现在重新计时。定时喝水提醒已开：每 60 分钟一次，约 60 分钟后提醒你。",
+      "item": {
+        "kind": "water",
+        "enabled": true,
+        "minutes": 60,
+        "pending": false,
+        "due": false,
+        "suppressed": "",
+        "next_at": 1797781757524,
+        "snooze_until": 0,
+        "last_done_at": 1797778157524
+      }
+    },
+    "m8_snooze": {
+      "ui": "好，10 分钟后再提醒你。定时喝水提醒已开：每 60 分钟一次（现在是安静时段或已延后，到点先压着）。",
+      "item": {
+        "kind": "water",
+        "enabled": true,
+        "minutes": 60,
+        "pending": true,
+        "due": false,
+        "suppressed": "snoozed",
+        "next_at": 1797781757524,
+        "snooze_until": 1797778757614,
+        "last_done_at": 1797778157524
+      }
+    },
+    "m8_disable": {
+      "ui": "已关闭定时喝水提醒。该喝口水啦。定时提醒还没开，点下面可以开启每 60 分钟的喝水提醒。",
+      "setting": "0"
+    },
+    "m9": {
+      "state": {
+        "sid": "k334-s1",
+        "busy": false,
+        "autoPlay": false,
+        "title": "汤圆",
+        "rows": 2,
+        "bubbles": [
+          "今天也要记得喝水呀。",
+          "我在呢"
+        ]
+      },
+      "hasPet": false,
+      "composerVisible": true,
+      "barTitle": "汤圆对话 🔇 ▣ ×",
+      "overflow": 0,
+      "bg": "rgb(246, 244, 251)"
+    },
+    "m10": {
+      "rows": 4,
+      "bubbles": [
+        "今天也要记得喝水呀。",
+        "我在呢",
+        "在吗",
+        "收到啦，我陪你聊会儿。"
+      ],
+      "say": "{\"text\":\"收到啦，我陪你聊会儿。\",\"emotion\":\"happy\",\"at\":1797778158046,\"seq\":4}"
+    },
+    "m11": {
+      "ui": {
+        "menuOpen": false,
+        "cardOpen": false,
+        "cardTitle": "提醒喝水",
+        "cardText": "已关闭定时喝水提醒。该喝口水啦。定时提醒还没开，点下面可以开启每 60 分钟的喝水提醒。",
+        "bubbleOpen": true,
+        "bubbleText": "收到啦，我陪你聊会儿。",
+        "talking": false
+      },
+      "mini": {
+        "packId": "",
+        "packVideo": "",
+        "packCover": "",
+        "live": null,
+        "vidOn": false,
+        "vidSrc": "",
+        "vidPaused": true,
+        "vidLoop": true,
+        "imgOff": false,
+        "imgSrc": "/icons/avatar-bot-happy.png"
+      },
+      "petSrc": "/icons/avatar-bot-happy.png"
+    },
+    "m12": {
+      "live": {
+        "url": "/icons/avatar-bot-happy.png",
+        "loop": true,
+        "state": "happy",
+        "at": 1797778158936
+      },
+      "imgSrc": "/icons/avatar-bot-happy.png",
+      "talking_on": true,
+      "talking_off": false
+    },
+    "m13": {
+      "calls": [
+        "hideChat",
+        "openRoom"
+      ],
+      "posts": [
+        {
+          "patch": {
+            "voice.autoplay": true
+          }
+        }
+      ],
+      "autoPlay": true
+    },
+    "static": {
+      "title": true,
+      "ver": true,
+      "ipc": true,
+      "preload": true,
+      "main_chat": true
+    }
+  }
+}
