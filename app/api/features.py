@@ -583,6 +583,18 @@ def pet_daybook_bookmark(req: DaybookMarkIn) -> dict:
         return {"ok": False, "error": type(exc).__name__}
 
 
+@router.get("/api/pet/weekbook")
+def pet_weekbook(end: str = "") -> dict:
+    """K417/K422：小窗「它的一周」：最近七天的小本小历（只读、0 LLM）。"""
+    from ..core import weekbook
+    try:
+        return weekbook.snapshot(end=end)
+    except Exception as exc:  # noqa: BLE001
+        return {"ok": False, "error": type(exc).__name__, "days": [], "totals": {},
+                "summary": "", "highlight": None, "prev_end": "", "next_end": "",
+                "limits_note": ""}
+
+
 @router.get("/api/pet/reminders/status")
 def pet_reminders_status() -> dict:
     """K331：轻提醒状态（喝水/起身）；轮询时懒触发，到点只返回一张小纸条。"""

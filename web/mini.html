@@ -78,15 +78,15 @@
   #mcActs button:hover { filter:brightness(.97); }
   #mcActs button:disabled { opacity:.45; cursor:default; filter:none; }
 
-  /* K359–K376：今天的小事卡片（紧凑、不横向溢出）；K390：小发现卡片共用紧凑骨架；K397–K416：小本卡片共用 */
-  #miniCard.card-life, #miniCard.card-walk, #miniCard.card-book { max-height:248px; padding:6px 9px 6px; }
-  .card-life .mc-head #mcIco, .card-walk .mc-head #mcIco, .card-book .mc-head #mcIco { font-size:13px; }
-  .card-life .mc-head b, .card-walk .mc-head b, .card-book .mc-head b { font-size:12px; }
-  .card-life #mcClose, .card-walk #mcClose, .card-book #mcClose { width:20px; height:20px; flex-basis:20px; line-height:20px; font-size:14px; }
-  .card-life #mcBody, .card-walk #mcBody, .card-book #mcBody { margin-top:2px; font-size:11.5px; line-height:1.35; }
-  .card-life #mcBody .mu-note, .card-walk #mcBody .mu-note, .card-book #mcBody .mu-note { font-size:10px; margin-top:1px; line-height:1.3; }
-  .card-life #mcActs, .card-walk #mcActs, .card-book #mcActs { margin-top:5px; gap:3px; }
-  .card-life #mcActs button, .card-walk #mcActs button, .card-book #mcActs button { min-width:48px; font-size:10.5px; padding:3px 6px; border-radius:7px; }
+  /* K359–K376：今天的小事卡片（紧凑、不横向溢出）；K390：小发现卡片共用紧凑骨架；K397–K416：小本卡片共用；K417–K436：一周小历共用 */
+  #miniCard.card-life, #miniCard.card-walk, #miniCard.card-book, #miniCard.card-week { max-height:248px; padding:6px 9px 6px; }
+  .card-life .mc-head #mcIco, .card-walk .mc-head #mcIco, .card-book .mc-head #mcIco, .card-week .mc-head #mcIco { font-size:13px; }
+  .card-life .mc-head b, .card-walk .mc-head b, .card-book .mc-head b, .card-week .mc-head b { font-size:12px; }
+  .card-life #mcClose, .card-walk #mcClose, .card-book #mcClose, .card-week #mcClose { width:20px; height:20px; flex-basis:20px; line-height:20px; font-size:14px; }
+  .card-life #mcBody, .card-walk #mcBody, .card-book #mcBody, .card-week #mcBody { margin-top:2px; font-size:11.5px; line-height:1.35; }
+  .card-life #mcBody .mu-note, .card-walk #mcBody .mu-note, .card-book #mcBody .mu-note, .card-week #mcBody .mu-note { font-size:10px; margin-top:1px; line-height:1.3; }
+  .card-life #mcActs, .card-walk #mcActs, .card-book #mcActs, .card-week #mcActs { margin-top:5px; gap:3px; }
+  .card-life #mcActs button, .card-walk #mcActs button, .card-book #mcActs button, .card-week #mcActs button { min-width:48px; font-size:10.5px; padding:3px 6px; border-radius:7px; }
   .mg-summary { display:flex; align-items:center; gap:6px; font-size:10.5px; color:var(--sub); line-height:1.25; }
   .mg-summary b { color:#40345f; font-weight:700; }
   .mg-goal { margin-top:2px; }
@@ -137,6 +137,24 @@
     border-radius:999px; background:#f5f0ff; color:#6a50c9; font-size:9.5px; line-height:1.25;
     white-space:nowrap; overflow:hidden; text-overflow:ellipsis;
   }
+  /* K417–K436：它的一周（七天小历 + 汇总 + 最想留下的一页） */
+  .wb-sum { font-size:11px; color:#40345f; line-height:1.25; margin-top:1px; display:-webkit-box; -webkit-line-clamp:3; -webkit-box-orient:vertical; overflow:hidden; }
+  .wb-days { display:flex; gap:2px; margin-top:2px; }
+  .wb-day { flex:1; min-width:0; height:34px; border:1px solid #eee8fb; background:#faf8ff; border-radius:7px; padding:0; cursor:pointer; font-family:inherit; display:flex; flex-direction:column; align-items:center; justify-content:center; position:relative; color:#5a4e7a; }
+  .wb-day:hover { filter:brightness(.98); }
+  .wb-day .wb-wd { font-size:8.5px; line-height:1.1; color:#8b869c; }
+  .wb-day .wb-num { font-size:10.5px; line-height:1.15; font-weight:700; color:#3a2d63; }
+  .wb-day.today { border-color:#b9a6ff; background:#f5f0ff; }
+  .wb-day .wb-dot { position:absolute; bottom:2px; width:3px; height:3px; border-radius:50%; background:#8a72e6; }
+  .wb-day.bookmarked .wb-dot { width:4px; height:4px; background:#e3a13b; }
+  .wb-pick { margin-top:2px; }
+  .wb-pick button, .wb-pick span { display:block; width:100%; box-sizing:border-box; text-align:left; padding:3px 6px; border:1px solid #eee8fb; border-radius:8px; background:#fff; color:#5b43d6; font-size:10px; line-height:1.25; white-space:normal; word-break:break-word; font-family:inherit; }
+  .wb-pick button { cursor:pointer; }
+  .wb-pick button:hover { filter:brightness(.98); }
+  .wb-pick span { color:#8b869c; }
+  .card-week #mcBody .mb-limits { font-size:9px; line-height:1.2; margin-top:0; }
+  .card-week #mcActs { margin-top:4px; }
+  .wb-stale { color:#b26b16; }
 
   /* 只有它：正常状态下画面里只留桌宠形象 */
   #petWrap {
@@ -466,6 +484,7 @@
   var lifeRenderCount = 0, lifeMoodExpr = "", lifeBadge = false;
   var walkPollTimer = 0, walkSig = "", lastWalk = null, walkBusy = false, walkRenderCount = 0;
   var bookPollTimer = 0, bookSig = "", lastBook = null, bookBusy = false, bookRenderCount = 0, bookDay = "";
+  var weekPollTimer = 0, weekSig = "", lastWeek = null, weekBusy = false, weekRenderCount = 0, weekEnd = "";
   var chatFocused = false, unreadCount = 0;
   function setUnread(n) {
     unreadCount = Math.max(0, Number(n || 0));
@@ -554,9 +573,15 @@
     bookSig = "";
     bookBusy = false;
     bookDay = "";
+    clearInterval(weekPollTimer);
+    weekPollTimer = 0;
+    weekSig = "";
+    weekBusy = false;
+    weekEnd = "";
     cardEl.classList.remove("card-life");
     cardEl.classList.remove("card-walk");
     cardEl.classList.remove("card-book");
+    cardEl.classList.remove("card-week");
     cardEl.hidden = true;
     cardMode = "";
     musicBusy = false;
@@ -1180,6 +1205,11 @@
     bookSig = "";
     bookBusy = false;
     bookDay = "";
+    clearInterval(weekPollTimer);
+    weekPollTimer = 0;
+    weekSig = "";
+    weekBusy = false;
+    weekEnd = "";
     cardMode = "walk";
     walkSig = "";
     lastWalk = null;
@@ -1187,7 +1217,7 @@
     clearInterval(walkPollTimer);
     walkPollTimer = setInterval(pollWalk, 30000);
     showCard("✨", "小发现");
-    cardEl.classList.remove("card-life", "card-book");
+    cardEl.classList.remove("card-life", "card-book", "card-week");
     cardEl.classList.add("card-walk");
     mcBody.appendChild(line("正在看看它今天转到哪儿了…", "mc-note"));
     fetchWalk();
@@ -1340,6 +1370,11 @@
     walkPollTimer = 0;
     walkSig = "";
     walkBusy = false;
+    clearInterval(weekPollTimer);
+    weekPollTimer = 0;
+    weekSig = "";
+    weekBusy = false;
+    weekEnd = "";
     cardMode = "book";
     bookDay = day || "";
     bookSig = "";
@@ -1348,7 +1383,7 @@
     clearInterval(bookPollTimer);
     bookPollTimer = setInterval(pollBook, 30000);
     showCard("📒", "它的小本");
-    cardEl.classList.remove("card-life", "card-walk");
+    cardEl.classList.remove("card-life", "card-walk", "card-week");
     cardEl.classList.add("card-book");
     mcBody.appendChild(line("正在翻它的小本…", "mc-note"));
     fetchBook();
@@ -1469,6 +1504,7 @@
     mcActs.innerHTML = "";
     var bk = addAct(e.bookmarked ? "把折角展平" : "给这页折个角", true, function () { toggleBookmark(!e.bookmarked); });
     bk.setAttribute("aria-pressed", e.bookmarked ? "true" : "false");
+    addAct("这一周", false, function () { openWeekCard((lastBook && lastBook.day) || bookDay || ""); });
     addAct("回到小发现", false, function () { openWalkCard(); });
     addAct("刷新", false, function () { fetchBook(); });
     if (bookBusy) setBookButtonsBusy(true);
@@ -1498,6 +1534,191 @@
       if (lastBook) renderBook(lastBook, "刚才没折上，等会儿再试试。");
       else fetchBook();
     });
+  }
+
+  /* ===== 它的一周（K417–K436：最近七天小历 / 汇总 / 最想留下的一页） ===== */
+  function weekSigOf(d) {
+    if (!d || !d.ok) return "none";
+    var c = {
+      end: d.end_day || "", start: d.start_day || "", today: d.today || "",
+      current: !!d.is_current, prev: d.prev_end || "", next: d.next_end || "",
+      range: d.range_text || "", totals: d.totals || {}, summary: d.summary || "",
+      highlight: d.highlight || null, limits: d.limits_note || "",
+      days: (d.days || []).map(function (x) {
+        return [x.day, x.weekday_short, x.is_today, x.has_any, x.has_mark, x.bookmarked,
+          x.goals_total, x.goals_done, x.goals_open, x.rituals_done, x.walks_count];
+      })
+    };
+    try { return JSON.stringify(c); } catch (err) { return String(Date.now()); }
+  }
+  window.__miniWeekState = function () {
+    var h = (lastWeek && lastWeek.highlight) || null;
+    return {
+      mode: cardMode, hasTimer: !!weekPollTimer, sig: weekSig, busy: !!weekBusy,
+      renderCount: weekRenderCount, endDay: (lastWeek && lastWeek.end_day) || "",
+      startDay: (lastWeek && lastWeek.start_day) || "", isCurrent: !!(lastWeek && lastWeek.is_current),
+      prevEnd: (lastWeek && lastWeek.prev_end) || "", nextEnd: (lastWeek && lastWeek.next_end) || "",
+      daysCount: lastWeek ? (lastWeek.days || []).length : 0,
+      highlightDay: h ? (h.day || "") : "", stale: !!mcBody.querySelector(".wb-stale"),
+      weekClass: cardEl.classList.contains("card-week")
+    };
+  };
+  function pollWeek() {
+    if (cardMode !== "week" || weekBusy) return;
+    fetchWeek(true);
+  }
+  window.__miniWeekRefresh = pollWeek;
+  function openWeekCard(end) {
+    clearInterval(walkPollTimer);
+    walkPollTimer = 0;
+    walkSig = "";
+    walkBusy = false;
+    clearInterval(bookPollTimer);
+    bookPollTimer = 0;
+    bookSig = "";
+    bookBusy = false;
+    bookDay = "";
+    cardMode = "week";
+    weekEnd = end || "";
+    weekSig = "";
+    lastWeek = null;
+    weekBusy = false;
+    clearInterval(weekPollTimer);
+    weekPollTimer = setInterval(pollWeek, 30000);
+    showCard("🗓️", "它的一周");
+    cardEl.classList.remove("card-life", "card-walk", "card-book");
+    cardEl.classList.add("card-week");
+    mcBody.appendChild(line("正在翻这一周的小本…", "mc-note"));
+    fetchWeek();
+  }
+  function fetchWeek(silent) {
+    if (cardMode !== "week") return;
+    var url = "/api/pet/weekbook" + (weekEnd ? ("?end=" + encodeURIComponent(weekEnd)) : "");
+    api(url, { cache: "no-store" }).then(function (d) {
+      if (cardMode !== "week") return;
+      if (!d || !d.ok) throw new Error("bad weekbook");
+      var sig = weekSigOf(d);
+      if (silent && sig === weekSig) return;
+      weekSig = sig;
+      lastWeek = d;
+      weekEnd = d.end_day || weekEnd;
+      renderWeek(d, "");
+    }).catch(function () {
+      if (cardMode !== "week" || silent) return;
+      if (lastWeek) {
+        var old = mcBody.querySelector(".wb-stale");
+        if (old) old.remove();
+        mcBody.insertBefore(line("刚才没翻到，先看上次那周。", "mu-note wb-stale"), mcBody.firstChild);
+        return;
+      }
+      mcBody.innerHTML = "";
+      mcBody.appendChild(line("暂时没翻到这一周的小本。", "mc-note"));
+      mcActs.innerHTML = "";
+      addAct("重试", true, function () { fetchWeek(); });
+    });
+  }
+  function openWeekDay(end) {
+    if (weekBusy) return;
+    weekEnd = end || "";
+    weekSig = "";
+    lastWeek = null;
+    clearInterval(weekPollTimer);
+    weekPollTimer = setInterval(pollWeek, 30000);
+    mcBody.innerHTML = "";
+    mcActs.innerHTML = "";
+    mcBody.appendChild(line("正在翻另一周的小本…", "mc-note"));
+    fetchWeek();
+  }
+  function setWeekButtonsBusy(on) {
+    Array.prototype.forEach.call(mcActs.querySelectorAll("button"), function (b) { b.disabled = !!on; });
+    Array.prototype.forEach.call(mcBody.querySelectorAll(".mb-nav button"), function (b) {
+      b.disabled = !!on || b.dataset.navEmpty === "1";
+    });
+    Array.prototype.forEach.call(mcBody.querySelectorAll(".wb-day, .wb-pick button"), function (b) {
+      b.disabled = !!on;
+    });
+  }
+  function renderWeek(d, note) {
+    if (cardMode !== "week") return;
+    weekRenderCount += 1;
+    mcBody.innerHTML = "";
+    if (note) mcBody.appendChild(line(note, "mu-note"));
+    var nav = document.createElement("div");
+    nav.className = "mb-nav";
+    var prev = document.createElement("button");
+    prev.type = "button"; prev.textContent = "‹";
+    prev.setAttribute("aria-label", d.prev_end ? "上一周" : "没有更早的一周了");
+    prev.title = d.prev_end ? "翻到上一周" : "没有更早的一周了";
+    prev.dataset.navEmpty = d.prev_end ? "0" : "1";
+    prev.disabled = weekBusy || !d.prev_end;
+    prev.onclick = function () { if (!weekBusy && d.prev_end) openWeekDay(d.prev_end); };
+    var date = document.createElement("div");
+    date.className = "mb-date";
+    date.textContent = (d.range_text || "") + (d.is_current ? " · 最近七天" : "");
+    var next = document.createElement("button");
+    next.type = "button"; next.textContent = "›";
+    next.setAttribute("aria-label", d.next_end ? "下一周" : "已经是最新的一周了");
+    next.title = d.next_end ? "翻到下一周" : "已经是最新的一周了";
+    next.dataset.navEmpty = d.next_end ? "0" : "1";
+    next.disabled = weekBusy || !d.next_end;
+    next.onclick = function () { if (!weekBusy && d.next_end) openWeekDay(d.next_end); };
+    nav.appendChild(prev); nav.appendChild(date); nav.appendChild(next);
+    mcBody.appendChild(nav);
+    mcBody.appendChild(line(d.summary || "这一周的小本还是空白的，安安静静也算一周。", "wb-sum"));
+    var strip = document.createElement("div");
+    strip.className = "wb-days";
+    (d.days || []).forEach(function (x) {
+      var btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "wb-day" + (x.is_today ? " today" : "") + (x.bookmarked ? " bookmarked" : "");
+      btn.dataset.day = x.day || "";
+      var marks = [];
+      if (x.is_today) marks.push("今天");
+      if (x.bookmarked) marks.push("折过角");
+      else if (x.has_mark) marks.push("有记录");
+      var lab = (x.day_short || x.day || "") + " " + (x.weekday || "") +
+        (marks.length ? "，" + marks.join("，") : "，空白页");
+      btn.setAttribute("aria-label", lab);
+      btn.title = lab;
+      var wd = document.createElement("span");
+      wd.className = "wb-wd"; wd.textContent = x.weekday_short || "";
+      var num = document.createElement("span");
+      num.className = "wb-num"; num.textContent = x.day_num || "";
+      btn.appendChild(wd); btn.appendChild(num);
+      if (x.has_mark || x.bookmarked) {
+        var dot = document.createElement("span"); dot.className = "wb-dot"; btn.appendChild(dot);
+      }
+      btn.disabled = weekBusy;
+      btn.onclick = function () { if (!weekBusy) openBookCard(x.day); };
+      strip.appendChild(btn);
+    });
+    mcBody.appendChild(strip);
+    var h = d.highlight || null;
+    var pick = document.createElement("div");
+    pick.className = "wb-pick";
+    if (h && h.day) {
+      var hb = document.createElement("button");
+      hb.type = "button";
+      hb.textContent = "最想留下的一页：" + (h.day_short || h.day) +
+        (h.weekday ? " " + h.weekday : "") + " · " + (h.reason || "");
+      hb.title = h.note || hb.textContent;
+      hb.setAttribute("aria-label", hb.textContent);
+      hb.disabled = weekBusy;
+      hb.onclick = function () { if (!weekBusy) openBookCard(h.day); };
+      pick.appendChild(hb);
+    } else {
+      var hs = document.createElement("span");
+      hs.textContent = "这一周还没有哪一页留着字。";
+      pick.appendChild(hs);
+    }
+    mcBody.appendChild(pick);
+    mcBody.appendChild(line(d.limits_note || "一周小历只把最近七天的小本收在一起，不排名，也不催你。", "mg-line mb-limits"));
+    mcActs.innerHTML = "";
+    addAct("回到小本", true, function () {
+      openBookCard((lastWeek && lastWeek.end_day) || weekEnd || "");
+    });
+    addAct("刷新", false, function () { fetchWeek(); });
+    if (weekBusy) setWeekButtonsBusy(true);
   }
 
   /* ===== 拖动 / 单击 ===== */

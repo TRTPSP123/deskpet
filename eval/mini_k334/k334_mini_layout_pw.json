@@ -1,7 +1,7 @@
 {
   "ok": true,
-  "total": 71,
-  "passed": 71,
+  "total": 79,
+  "passed": 79,
   "results": [
     {
       "name": "M1_pet_only_default",
@@ -36,7 +36,7 @@
     {
       "name": "M7_weather_ok_card",
       "ok": true,
-      "detail": "{\"title\": \"今日天气\", \"body\": \"12°合肥 · 晴湿度 45% · 风 6km/h更新于 07:13 · 每 5 分钟自动刷新\", \"temp\": \"12°\", \"desc\": \"合肥 · 晴\", \"acts\": [\"刷新\"], \"cardRect\": [8, 8, 284, 138.140625], \"overflow\": 0}"
+      "detail": "{\"title\": \"今日天气\", \"body\": \"12°合肥 · 晴湿度 45% · 风 6km/h更新于 07:51 · 每 5 分钟自动刷新\", \"temp\": \"12°\", \"desc\": \"合肥 · 晴\", \"acts\": [\"刷新\"], \"cardRect\": [8, 8, 284, 138.140625], \"overflow\": 0}"
     },
     {
       "name": "M7b_card_is_hotzone",
@@ -51,7 +51,7 @@
     {
       "name": "M7f_weather_updated_line_and_auto_refresh",
       "ok": true,
-      "detail": "{\"updated\": \"更新于 07:13 · 每 5 分钟自动刷新\", \"ui\": {\"temp\": \"15°\", \"desc\": \"合肥 · 多云\", \"meta\": \"体感 17° · 湿度 60% · 风 8km/h\", \"updated\": \"更新于 07:13 · 每 5 分钟自动刷新\", \"timer\": true, \"overflow\": 0}, \"gets\": 2, \"timer_after\": false}"
+      "detail": "{\"updated\": \"更新于 07:51 · 每 5 分钟自动刷新\", \"ui\": {\"temp\": \"15°\", \"desc\": \"合肥 · 多云\", \"meta\": \"体感 17° · 湿度 60% · 风 8km/h\", \"updated\": \"更新于 07:51 · 每 5 分钟自动刷新\", \"timer\": true, \"overflow\": 0}, \"gets\": 2, \"timer_after\": false}"
     },
     {
       "name": "M7c_music_no_session",
@@ -81,22 +81,22 @@
     {
       "name": "M8b_water_enable_timer",
       "ok": true,
-      "detail": "{\"ui\": {\"body\": \"已开启喝水提醒。定时喝水提醒已开：每 60 分钟一次，约 60 分钟后提醒你。下次提醒：08:14\", \"acts\": [\"我现在喝过啦\", \"10 分钟后再提醒\", \"关闭定时\"]}, \"setting\": \"1\", \"status\": {\"kind\": \"water\", \"enabled\": true, \"minutes\": 60, \"pending\": false, \"due\": false, \"suppressed\": \"\", \"next_at\": 1797812047817, \"snooze_until\": 0, \"last_done_at\": 0}}"
+      "detail": "{\"ui\": {\"body\": \"已开启喝水提醒。定时喝水提醒已开：每 60 分钟一次，约 60 分钟后提醒你。下次提醒：08:51\", \"acts\": [\"我现在喝过啦\", \"10 分钟后再提醒\", \"关闭定时\"]}, \"setting\": \"1\", \"status\": {\"kind\": \"water\", \"enabled\": true, \"minutes\": 60, \"pending\": false, \"due\": false, \"suppressed\": \"\", \"next_at\": 1797814301420, \"snooze_until\": 0, \"last_done_at\": 0}}"
     },
     {
       "name": "M8c_water_ack_restarts",
       "ok": true,
-      "detail": "{\"ui\": \"喝过啦，已从现在重新计时。定时喝水提醒已开：每 60 分钟一次，约 60 分钟后提醒你。下次提醒：08:14上次喝过：07:14\", \"item\": {\"kind\": \"water\", \"enabled\": true, \"minutes\": 60, \"pending\": false, \"due\": false, \"suppressed\": \"\", \"next_at\": 1797812048014, \"snooze_until\": 0, \"last_done_at\": 1797808448014}}"
+      "detail": "{\"ui\": \"喝过啦，已从现在重新计时。定时喝水提醒已开：每 60 分钟一次，约 60 分钟后提醒你。下次提醒：08:51上次喝过：07:51\", \"item\": {\"kind\": \"water\", \"enabled\": true, \"minutes\": 60, \"pending\": false, \"due\": false, \"suppressed\": \"\", \"next_at\": 1797814301602, \"snooze_until\": 0, \"last_done_at\": 1797810701602}}"
     },
     {
       "name": "M8d_water_snooze",
       "ok": true,
-      "detail": "{\"ui\": \"好，10 分钟后再提醒你。定时喝水提醒已开：每 60 分钟一次（现在是安静时段或已延后，到点先压着）。下次提醒：07:24上次喝过：07:14\", \"item\": {\"kind\": \"water\", \"enabled\": true, \"minutes\": 60, \"pending\": true, \"due\": false, \"suppressed\": \"snoozed\", \"next_at\": 1797812048014, \"snooze_until\": 1797809048102, \"last_done_at\": 1797808448014}}"
+      "detail": "{\"ui\": \"好，10 分钟后再提醒你。定时喝水提醒已开：每 60 分钟一次（现在是安静时段或已延后，到点先压着）。下次提醒：08:01上次喝过：07:51\", \"item\": {\"kind\": \"water\", \"enabled\": true, \"minutes\": 60, \"pending\": true, \"due\": false, \"suppressed\": \"snoozed\", \"next_at\": 1797814301602, \"snooze_until\": 1797811301695, \"last_done_at\": 1797810701602}}"
     },
     {
       "name": "M8f_water_auto_refresh_while_open",
       "ok": true,
-      "detail": "{\"before\": \"好，10 分钟后再提醒你。定时喝水提醒已开：每 60 分钟一次（现在是安静时段或已延后，到点先压着）。下次提醒：07:24上次喝过：07:14\", \"after\": {\"body\": \"定时喝水提醒已开：每 60 分钟一次，约 60 分钟后提醒你。下次提醒：08:14上次喝过：07:14\", \"state\": {\"hasTimer\": true, \"sig\": \"{\\\"ok\\\":true,\\\"enabled\\\":{\\\"water\\\":true,\\\"stand\\\":false},\\\"intervals\\\":{\\\"water\\\":60,\\\"stand\\\":60},\\\"quiet\\\":\\\"\\\",\\\"reminders\\\":[],\\\"items\\\":[{\\\"kind\\\":\\\"water\\\",\\\"enabled\\\":true,\\\"minutes\\\":60,\\\"pending\\\":false,\\\"due\\\":false,\\\"suppressed\\\":\\\"\\\",\\\"next_at\\\":1797812048178,\\\"snooze_until\\\":0,\\\"last_done_at\\\":1797808448178},{\\\"kind\\\":\\\"stand\\\",\\\"enabled\\\":false,\\\"minutes\\\":60,\\\"pending\\\":false,\\\"due\\\":false,\\\"suppressed\\\":\\\"\\\",\\\"next_at\\\":0,\\\"snooze_until\\\":0,\\\"last_done_at\\\":0}]}\", \"busy\": false}, \"overflow\": 0}, \"last_before\": 1797808448014, \"last_after\": 1797808448178}"
+      "detail": "{\"before\": \"好，10 分钟后再提醒你。定时喝水提醒已开：每 60 分钟一次（现在是安静时段或已延后，到点先压着）。下次提醒：08:01上次喝过：07:51\", \"after\": {\"body\": \"定时喝水提醒已开：每 60 分钟一次，约 60 分钟后提醒你。下次提醒：08:51上次喝过：07:51\", \"state\": {\"hasTimer\": true, \"sig\": \"{\\\"ok\\\":true,\\\"enabled\\\":{\\\"water\\\":true,\\\"stand\\\":false},\\\"intervals\\\":{\\\"water\\\":60,\\\"stand\\\":60},\\\"quiet\\\":\\\"\\\",\\\"reminders\\\":[],\\\"items\\\":[{\\\"kind\\\":\\\"water\\\",\\\"enabled\\\":true,\\\"minutes\\\":60,\\\"pending\\\":false,\\\"due\\\":false,\\\"suppressed\\\":\\\"\\\",\\\"next_at\\\":1797814301756,\\\"snooze_until\\\":0,\\\"last_done_at\\\":1797810701756},{\\\"kind\\\":\\\"stand\\\",\\\"enabled\\\":false,\\\"minutes\\\":60,\\\"pending\\\":false,\\\"due\\\":false,\\\"suppressed\\\":\\\"\\\",\\\"next_at\\\":0,\\\"snooze_until\\\":0,\\\"last_done_at\\\":0}]}\", \"busy\": false}, \"overflow\": 0}, \"last_before\": 1797810701602, \"last_after\": 1797810701756}"
     },
     {
       "name": "M8h_water_busy_disables_buttons",
@@ -106,7 +106,7 @@
     {
       "name": "M8e_water_disable_timer",
       "ok": true,
-      "detail": "{\"ui\": \"已关闭定时喝水提醒。该喝口水啦。定时提醒还没开，点下面可以开启每 60 分钟的喝水提醒。上次喝过：07:14\", \"setting\": \"0\"}"
+      "detail": "{\"ui\": \"已关闭定时喝水提醒。该喝口水啦。定时提醒还没开，点下面可以开启每 60 分钟的喝水提醒。上次喝过：07:51\", \"setting\": \"0\"}"
     },
     {
       "name": "M8g_water_timer_stops_on_close",
@@ -121,7 +121,7 @@
     {
       "name": "M10_chat_send_reply_and_broadcast",
       "ok": true,
-      "detail": "{\"rows\": 4, \"bubbles\": [\"今天也要记得喝水呀。\", \"我在呢\", \"在吗\", \"收到啦，我陪你聊会儿。\"], \"say\": \"{\\\"text\\\":\\\"收到啦，我陪你聊会儿。\\\",\\\"emotion\\\":\\\"happy\\\",\\\"at\\\":1797808448579,\\\"seq\\\":4}\"}"
+      "detail": "{\"rows\": 4, \"bubbles\": [\"今天也要记得喝水呀。\", \"我在呢\", \"在吗\", \"收到啦，我陪你聊会儿。\"], \"say\": \"{\\\"text\\\":\\\"收到啦，我陪你聊会儿。\\\",\\\"emotion\\\":\\\"happy\\\",\\\"at\\\":1797810702214,\\\"seq\\\":4}\"}"
     },
     {
       "name": "M10b_work_status_strip",
@@ -161,12 +161,12 @@
     {
       "name": "M11_pet_bubble_and_emotion",
       "ok": true,
-      "detail": "{\"ui\": {\"menuOpen\": false, \"cardOpen\": false, \"cardTitle\": \"提醒喝水\", \"cardText\": \"已关闭定时喝水提醒。该喝口水啦。定时提醒还没开，点下面可以开启每 60 分钟的喝水提醒。上次喝过：07:14\", \"bubbleOpen\": true, \"bubbleText\": \"收到啦，我陪你聊会儿。\", \"talking\": false}, \"mini\": {\"packId\": \"\", \"packVideo\": \"\", \"packCover\": \"\", \"live\": null, \"vidOn\": false, \"vidSrc\": \"\", \"vidPaused\": true, \"vidLoop\": true, \"imgOff\": false, \"imgSrc\": \"/icons/avatar-bot-happy.png\"}, \"petSrc\": \"/icons/avatar-bot-happy.png\"}"
+      "detail": "{\"ui\": {\"menuOpen\": false, \"cardOpen\": false, \"cardTitle\": \"提醒喝水\", \"cardText\": \"已关闭定时喝水提醒。该喝口水啦。定时提醒还没开，点下面可以开启每 60 分钟的喝水提醒。上次喝过：07:51\", \"bubbleOpen\": true, \"bubbleText\": \"收到啦，我陪你聊会儿。\", \"talking\": false}, \"mini\": {\"packId\": \"\", \"packVideo\": \"\", \"packCover\": \"\", \"live\": null, \"vidOn\": false, \"vidSrc\": \"\", \"vidPaused\": true, \"vidLoop\": true, \"imgOff\": false, \"imgSrc\": \"/icons/avatar-bot-happy.png\"}, \"petSrc\": \"/icons/avatar-bot-happy.png\"}"
     },
     {
       "name": "M12_pet_mirror_still_works",
       "ok": true,
-      "detail": "{\"live\": {\"url\": \"/icons/avatar-bot-happy.png\", \"loop\": true, \"state\": \"happy\", \"at\": 1797808450658}, \"imgSrc\": \"/icons/avatar-bot-happy.png\", \"talking_on\": true, \"talking_off\": false}"
+      "detail": "{\"live\": {\"url\": \"/icons/avatar-bot-happy.png\", \"loop\": true, \"state\": \"happy\", \"at\": 1797810704224}, \"imgSrc\": \"/icons/avatar-bot-happy.png\", \"talking_on\": true, \"talking_off\": false}"
     },
     {
       "name": "M13a_escape_hides_chat",
@@ -181,7 +181,7 @@
     {
       "name": "M14_quiet_after_chat_close",
       "ok": true,
-      "detail": "{\"ui\": {\"menuOpen\": false, \"cardOpen\": false, \"cardTitle\": \"提醒喝水\", \"cardText\": \"已关闭定时喝水提醒。该喝口水啦。定时提醒还没开，点下面可以开启每 60 分钟的喝水提醒。上次喝过：07:14\", \"bubbleOpen\": false, \"bubbleText\": \"收起来啦\", \"talking\": false}, \"visible\": [], \"talkDisplay\": \"none\", \"wrapTitle\": null, \"petVisible\": true, \"bodyBg\": \"rgba(0, 0, 0, 0)\", \"overflow\": 0}"
+      "detail": "{\"ui\": {\"menuOpen\": false, \"cardOpen\": false, \"cardTitle\": \"提醒喝水\", \"cardText\": \"已关闭定时喝水提醒。该喝口水啦。定时提醒还没开，点下面可以开启每 60 分钟的喝水提醒。上次喝过：07:51\", \"bubbleOpen\": false, \"bubbleText\": \"收起来啦\", \"talking\": false}, \"visible\": [], \"talkDisplay\": \"none\", \"wrapTitle\": null, \"petVisible\": true, \"bodyBg\": \"rgba(0, 0, 0, 0)\", \"overflow\": 0}"
     },
     {
       "name": "M15a_life_card_open_content",
@@ -311,32 +311,32 @@
     {
       "name": "M19a_book_today_page_compact",
       "ok": true,
-      "detail": "{\"title\": \"它的小本\", \"body\": \"‹12月21日 · 周一 · 今天›小事 1/2小发现 2 圈小仪式 1 个今天它做完了 1 件小事，还有 1 件留在手边，在桌边转了 2 圈，带回《桌面上的路》，照面了 1 个小仪式。小事：认真伸几个懒腰（做完了） · 安静坐一会儿，听一会儿风扇声（还在手边）《把待办翻个面》小念头 · 09:00它把今天的小事翻到背面看了看，发现没做完的那面也没那么吓人。《桌面上的路》小实验 · 09:10它沿着桌边走了半圈，给每天看惯的地方换了个顺序。今天的小偏好：今天更愿意慢慢来，不急着一下子做完小本只记桌边发生过的小事，不联网，也不替谁下结论。\", \"date\": \"12月21日 · 周一 · 今天\", \"acts\": [{\"t\": \"给这页折个角\", \"d\": false, \"pr\": \"false\"}, {\"t\": \"回到小发现\", \"d\": false, \"pr\": null}, {\"t\": \"刷新\", \"d\": false, \"pr\": null}], \"nav\": [{\"al\": \"前一天\", \"d\": false}, {\"al\": \"已经是最新的一页了\", \"d\": true}], \"menuHidden\": true, \"overflow\": 0, \"scrollW\": 282, \"clientW\": 282, \"scrollH\": 232, \"clientH\": 232, \"cardH\": 233.921875, \"state\": {\"mode\": \"book\", \"hasTimer\": true, \"sig\": \"{\\\"day\\\":\\\"2026-12-21\\\",\\\"is_today\\\":true,\\\"prev\\\":\\\"2026-12-20\\\",\\\"next\\\":\\\"\\\",\\\"days_count\\\":3,\\\"summary\\\":{\\\"goals_total\\\":2,\\\"goals_done\\\":1,\\\"goals_abandoned\\\":0,\\\"goals_open\\\":1,\\\"rituals_done\\\":1,\\\"walks_count\\\":2,\\\"has_any\\\":true},\\\"goals\\\":[{\\\"id\\\":\\\"bg1\\\",\\\"title\\\":\\\"认真伸几个懒腰\\\",\\\"action\\\":\\\"yawn\\\",\\\"status\\\":\\\"done\\\",\\\"status_text\\\":\\\"做完了\\\",\\\"progress_ticks\\\":16,\\\"target_ticks\\\":16},{\\\"id\\\":\\\"bg2\\\",\\\"title\\\":\\\"安静坐一会儿，听一会儿风扇声\\\",\\\"action\\\":\\\"sit\\\",\\\"status\\\":\\\"open\\\",\\\"status_text\\\":\\\"还在手边\\\",\\\"progress_ticks\\\":5,\\\"target_ticks\\\":18}],\\\"rituals\\\":[{\\\"id\\\":\\\"morning_peek\\\",\\\"label\\\":\\\"早上照个面\\\",\\\"hm\\\":\\\"08:30\\\"}],\\\"discoveries\\\":[{\\\"id\\\":\\\"bw1\\\",\\\"seq\\\":1,\\\"title\\\":\\\"把待办翻个面\\\",\\\"detail\\\":\\\"它把今天的小事翻到背面看了看，发现没做完的那面也没那么吓人。\\\",\\\"action\\\":\\\"bored\\\",\\\"source\\\":\\\"小念头\\\",\\\"hm\\\":\\\"09:00\\\"},{\\\"id\\\":\\\"bw2\\\",\\\"seq\\\":2,\\\"title\\\":\\\"桌面上的路\\\",\\\"detail\\\":\\\"它沿着桌边走了半圈，给每天看惯的地方换了个顺序。\\\",\\\"action\\\":\\\"peek\\\",\\\"source\\\":\\\"小实验\\\",\\\"hm\\\":\\\"09:10\\\"}],\\\"preference\\\":\\\"今天更愿意慢慢来，不急着一下子做完\\\",\\\"note\\\":\\\"今天它做完了 1 件小事，还有 1 件留在手边，在桌边转了 2 圈，带回《桌面上的路》，照面了 1 个小仪式。\\\",\\\"bookmarked\\\":false,\\\"limits\\\":\\\"小本只记桌边发生过的小事，不联网，也不替谁下结论"
+      "detail": "{\"title\": \"它的小本\", \"body\": \"‹12月21日 · 周一 · 今天›小事 1/2小发现 2 圈小仪式 1 个今天它做完了 1 件小事，还有 1 件留在手边，在桌边转了 2 圈，带回《桌面上的路》，照面了 1 个小仪式。小事：认真伸几个懒腰（做完了） · 安静坐一会儿，听一会儿风扇声（还在手边）《把待办翻个面》小念头 · 09:00它把今天的小事翻到背面看了看，发现没做完的那面也没那么吓人。《桌面上的路》小实验 · 09:10它沿着桌边走了半圈，给每天看惯的地方换了个顺序。今天的小偏好：今天更愿意慢慢来，不急着一下子做完小本只记桌边发生过的小事，不联网，也不替谁下结论。\", \"date\": \"12月21日 · 周一 · 今天\", \"acts\": [{\"t\": \"给这页折个角\", \"d\": false, \"pr\": \"false\"}, {\"t\": \"这一周\", \"d\": false, \"pr\": null}, {\"t\": \"回到小发现\", \"d\": false, \"pr\": null}, {\"t\": \"刷新\", \"d\": false, \"pr\": null}], \"nav\": [{\"al\": \"前一天\", \"d\": false}, {\"al\": \"已经是最新的一页了\", \"d\": true}], \"menuHidden\": true, \"overflow\": 0, \"scrollW\": 282, \"clientW\": 282, \"scrollH\": 232, \"clientH\": 232, \"cardH\": 233.921875, \"state\": {\"mode\": \"book\", \"hasTimer\": true, \"sig\": \"{\\\"day\\\":\\\"2026-12-21\\\",\\\"is_today\\\":true,\\\"prev\\\":\\\"2026-12-20\\\",\\\"next\\\":\\\"\\\",\\\"days_count\\\":3,\\\"summary\\\":{\\\"goals_total\\\":2,\\\"goals_done\\\":1,\\\"goals_abandoned\\\":0,\\\"goals_open\\\":1,\\\"rituals_done\\\":1,\\\"walks_count\\\":2,\\\"has_any\\\":true},\\\"goals\\\":[{\\\"id\\\":\\\"bg1\\\",\\\"title\\\":\\\"认真伸几个懒腰\\\",\\\"action\\\":\\\"yawn\\\",\\\"status\\\":\\\"done\\\",\\\"status_text\\\":\\\"做完了\\\",\\\"progress_ticks\\\":16,\\\"target_ticks\\\":16},{\\\"id\\\":\\\"bg2\\\",\\\"title\\\":\\\"安静坐一会儿，听一会儿风扇声\\\",\\\"action\\\":\\\"sit\\\",\\\"status\\\":\\\"open\\\",\\\"status_text\\\":\\\"还在手边\\\",\\\"progress_ticks\\\":5,\\\"target_ticks\\\":18}],\\\"rituals\\\":[{\\\"id\\\":\\\"morning_peek\\\",\\\"label\\\":\\\"早上照个面\\\",\\\"hm\\\":\\\"08:30\\\"}],\\\"discoveries\\\":[{\\\"id\\\":\\\"bw1\\\",\\\"seq\\\":1,\\\"title\\\":\\\"把待办翻个面\\\",\\\"detail\\\":\\\"它把今天的小事翻到背面看了看，发现没做完的那面也没那么吓人。\\\",\\\"action\\\":\\\"bored\\\",\\\"source\\\":\\\"小念头\\\",\\\"hm\\\":\\\"09:00\\\"},{\\\"id\\\":\\\"bw2\\\",\\\"seq\\\":2,\\\"title\\\":\\\"桌面上的路\\\",\\\"detail\\\":\\\"它沿着桌边走了半圈，给每天看惯的地方换了个顺序。\\\",\\\"action\\\":\\\"peek\\\",\\\"source\\\":\\\"小实验\\\",\\\"hm\\\":\\\"09:10\\\"}],\\\"preference\\\":\\\"今天更愿意慢慢来，不急着一下子做完\\\",\\\"note\\\":\\\"今天它做完了 1 件小事，还有 1 件留在手边，在桌边转了 2 圈，带回《桌面上的路》，照面了 1 个小仪式。\\\",\\\"bookmarked\\\":false"
     },
     {
       "name": "M19b_bookmark_busy_and_marked_state",
       "ok": true,
-      "detail": "{\"busy\": {\"busy\": true, \"acts\": [{\"t\": \"给这页折个角\", \"d\": true}, {\"t\": \"回到小发现\", \"d\": true}, {\"t\": \"刷新\", \"d\": true}], \"nav\": [true, true]}, \"after\": {\"body\": \"给这页折了个角。‹🔖 12月21日 · 周一 · 今天›小事 1/2小发现 2 圈小仪式 1 个今天它做完了 1 件小事，还有 1 件留在手边，在桌边转了 2 圈，带回《桌面上的路》，照面了 1 个小仪式。小事：认真伸几个懒腰（做完了） · 安静坐一会儿，听一会儿风扇声（还在手边）《把待办翻个面》小念头 · 09:00它把今天的小事翻到背面看了看，发现没做完的那面也没那么吓人。《桌面上的路》小实验 · 09:10它沿着桌边走了半圈，给每天看惯的地方换了个顺序。今天的小偏好：今天更愿意慢慢来，不急着一下子做完小本只记桌边发生过的小事，不联网，也不替谁下结论。\", \"date\": \"🔖 12月21日 · 周一 · 今天\", \"acts\": [{\"t\": \"把折角展平\", \"d\": false, \"pr\": \"true\"}, {\"t\": \"回到小发现\", \"d\": false, \"pr\": null}, {\"t\": \"刷新\", \"d\": false, \"pr\": null}], \"state\": {\"mode\": \"book\", \"hasTimer\": true, \"sig\": \"{\\\"day\\\":\\\"2026-12-21\\\",\\\"is_today\\\":true,\\\"prev\\\":\\\"2026-12-20\\\",\\\"next\\\":\\\"\\\",\\\"days_count\\\":3,\\\"summary\\\":{\\\"goals_total\\\":2,\\\"goals_done\\\":1,\\\"goals_abandoned\\\":0,\\\"goals_open\\\":1,\\\"rituals_done\\\":1,\\\"walks_count\\\":2,\\\"has_any\\\":true},\\\"goals\\\":[{\\\"id\\\":\\\"bg1\\\",\\\"title\\\":\\\"认真伸几个懒腰\\\",\\\"action\\\":\\\"yawn\\\",\\\"status\\\":\\\"done\\\",\\\"status_text\\\":\\\"做完了\\\",\\\"progress_ticks\\\":16,\\\"target_ticks\\\":16},{\\\"id\\\":\\\"bg2\\\",\\\"title\\\":\\\"安静坐一会儿，听一会儿风扇声\\\",\\\"action\\\":\\\"sit\\\",\\\"status\\\":\\\"open\\\",\\\"status_text\\\":\\\"还在手边\\\",\\\"progress_ticks\\\":5,\\\"target_ticks\\\":18}],\\\"rituals\\\":[{\\\"id\\\":\\\"morning_peek\\\",\\\"label\\\":\\\"早上照个面\\\",\\\"hm\\\":\\\"08:30\\\"}],\\\"discoveries\\\":[{\\\"id\\\":\\\"bw1\\\",\\\"seq\\\":1,\\\"title\\\":\\\"把待办翻个面\\\",\\\"detail\\\":\\\"它把今天的小事翻到背面看了看，发现没做完的那面也没那么吓人。\\\",\\\"action\\\":\\\"bored\\\",\\\"source\\\":\\\"小念头\\\",\\\"hm\\\":\\\"09:00\\\"},{\\\"id\\\":\\\"bw2\\\",\\\"seq\\\":2,\\\"title\\\":\\\"桌面上的路\\\",\\\"detail\\\":\\\"它沿着桌边走了半圈，给每天看惯的地方换了个顺序。\\\",\\\"action\\\":\\\"peek\\\",\\\"source\\\":\\\"小实验\\\",\\\"hm\\\":\\\"09:10\\\"}],\\\"preference\\\":\\\"今天更愿意慢慢来，不急着一下子做完\\\",\\\"note\\\":\\\"今天它做完了 1 件小事，还有 1 件留在手边，在桌边转了 2 圈，带回《桌面上的路》，照面了 1 个小仪式。\\\",\\\"bookmarked\\\":true,\\\"limits\\\":\\\"小本只记桌边发生过的小事，不联网，也不替谁下结论。\\\"}\", \"busy\": false, \"renderCount\": 2, \"day\": \"2026"
+      "detail": "{\"busy\": {\"busy\": true, \"acts\": [{\"t\": \"给这页折个角\", \"d\": true}, {\"t\": \"这一周\", \"d\": true}, {\"t\": \"回到小发现\", \"d\": true}, {\"t\": \"刷新\", \"d\": true}], \"nav\": [true, true]}, \"after\": {\"body\": \"给这页折了个角。‹🔖 12月21日 · 周一 · 今天›小事 1/2小发现 2 圈小仪式 1 个今天它做完了 1 件小事，还有 1 件留在手边，在桌边转了 2 圈，带回《桌面上的路》，照面了 1 个小仪式。小事：认真伸几个懒腰（做完了） · 安静坐一会儿，听一会儿风扇声（还在手边）《把待办翻个面》小念头 · 09:00它把今天的小事翻到背面看了看，发现没做完的那面也没那么吓人。《桌面上的路》小实验 · 09:10它沿着桌边走了半圈，给每天看惯的地方换了个顺序。今天的小偏好：今天更愿意慢慢来，不急着一下子做完小本只记桌边发生过的小事，不联网，也不替谁下结论。\", \"date\": \"🔖 12月21日 · 周一 · 今天\", \"acts\": [{\"t\": \"把折角展平\", \"d\": false, \"pr\": \"true\"}, {\"t\": \"这一周\", \"d\": false, \"pr\": null}, {\"t\": \"回到小发现\", \"d\": false, \"pr\": null}, {\"t\": \"刷新\", \"d\": false, \"pr\": null}], \"state\": {\"mode\": \"book\", \"hasTimer\": true, \"sig\": \"{\\\"day\\\":\\\"2026-12-21\\\",\\\"is_today\\\":true,\\\"prev\\\":\\\"2026-12-20\\\",\\\"next\\\":\\\"\\\",\\\"days_count\\\":3,\\\"summary\\\":{\\\"goals_total\\\":2,\\\"goals_done\\\":1,\\\"goals_abandoned\\\":0,\\\"goals_open\\\":1,\\\"rituals_done\\\":1,\\\"walks_count\\\":2,\\\"has_any\\\":true},\\\"goals\\\":[{\\\"id\\\":\\\"bg1\\\",\\\"title\\\":\\\"认真伸几个懒腰\\\",\\\"action\\\":\\\"yawn\\\",\\\"status\\\":\\\"done\\\",\\\"status_text\\\":\\\"做完了\\\",\\\"progress_ticks\\\":16,\\\"target_ticks\\\":16},{\\\"id\\\":\\\"bg2\\\",\\\"title\\\":\\\"安静坐一会儿，听一会儿风扇声\\\",\\\"action\\\":\\\"sit\\\",\\\"status\\\":\\\"open\\\",\\\"status_text\\\":\\\"还在手边\\\",\\\"progress_ticks\\\":5,\\\"target_ticks\\\":18}],\\\"rituals\\\":[{\\\"id\\\":\\\"morning_peek\\\",\\\"label\\\":\\\"早上照个面\\\",\\\"hm\\\":\\\"08:30\\\"}],\\\"discoveries\\\":[{\\\"id\\\":\\\"bw1\\\",\\\"seq\\\":1,\\\"title\\\":\\\"把待办翻个面\\\",\\\"detail\\\":\\\"它把今天的小事翻到背面看了看，发现没做完的那面也没那么吓人。\\\",\\\"action\\\":\\\"bored\\\",\\\"source\\\":\\\"小念头\\\",\\\"hm\\\":\\\"09:00\\\"},{\\\"id\\\":\\\"bw2\\\",\\\"seq\\\":2,\\\"title\\\":\\\"桌面上的路\\\",\\\"detail\\\":\\\"它沿着桌边走了半圈，给每天看惯的地方换了个顺序。\\\",\\\"action\\\":\\\"peek\\\",\\\"source\\\":\\\"小实验\\\",\\\"hm\\\":\\\"09:10\\\"}],\\\"preference\\\":\\\"今天更愿意慢慢来，不急着一下子做完\\\",\\\"note\\\":\\\"今天它做完了 1 件小事，还有 1 件留在手边，在桌边转了 2 圈，带回《桌面上的路》，照面了 1 个小仪式。\\\",\\\"bookmarked\\\":true,\\\"limits\\\":\\\"小本只记桌边发生过的小事，"
     },
     {
       "name": "M19c_prev_day_read_and_navigation",
       "ok": true,
-      "detail": "{\"body\": \"‹12月20日 · 周日›小事 2/2小发现 1 圈小仪式 1 个那天它做完了 2 件小事，在桌边转了 1 圈，带回《慢半拍的光》，照面了 1 个小仪式。小事：看看窗边有没有新东西（做完了） · 把面前的小角落理一理（做完了）《慢半拍的光》桌边观察 · 10:05它发现：下午的光比上午慢半拍，适合把动作也放慢一点。那天的小偏好：今天有点偏爱靠窗的亮光小本只记桌边发生过的小事，不联网，也不替谁下结论。\", \"date\": \"12月20日 · 周日\", \"acts\": [{\"t\": \"给这页折个角\", \"d\": false}, {\"t\": \"回到小发现\", \"d\": false}, {\"t\": \"刷新\", \"d\": false}], \"nav\": [{\"al\": \"前一天\", \"d\": false}, {\"al\": \"后一天\", \"d\": false}], \"state\": {\"mode\": \"book\", \"hasTimer\": true, \"sig\": \"{\\\"day\\\":\\\"2026-12-20\\\",\\\"is_today\\\":false,\\\"prev\\\":\\\"2026-12-19\\\",\\\"next\\\":\\\"2026-12-21\\\",\\\"days_count\\\":3,\\\"summary\\\":{\\\"goals_total\\\":2,\\\"goals_done\\\":2,\\\"goals_abandoned\\\":0,\\\"goals_open\\\":0,\\\"rituals_done\\\":1,\\\"walks_count\\\":1,\\\"has_any\\\":true},\\\"goals\\\":[{\\\"id\\\":\\\"bg3\\\",\\\"title\\\":\\\"看看窗边有没有新东西\\\",\\\"action\\\":\\\"look_around\\\",\\\"status\\\":\\\"done\\\",\\\"status_text\\\":\\\"做完了\\\",\\\"progress_ticks\\\":18,\\\"target_ticks\\\":18},{\\\"id\\\":\\\"bg4\\\",\\\"title\\\":\\\"把面前的小角落理一理\\\",\\\"action\\\":\\\"breathe\\\",\\\"status\\\":\\\"done\\\",\\\"status_text\\\":\\\"做完了\\\",\\\"progress_ticks\\\":18,\\\"target_ticks\\\":18}],\\\"rituals\\\":[{\\\"id\\\":\\\"afternoon_stretch\\\",\\\"label\\\":\\\"下午伸个懒腰\\\",\\\"hm\\\":\\\"15:00\\\"}],\\\"discoveries\\\":[{\\\"id\\\":\\\"bw0\\\",\\\"seq\\\":1,\\\"title\\\":\\\"慢半拍的光\\\",\\\"detail\\\":\\\"它发现：下午的光比上午慢半拍，适合把动作也放慢一点。\\\",\\\"action\\\":\\\"peek\\\",\\\"source\\\":\\\"桌边观察\\\",\\\"hm\\\":\\\"10:05\\\"}],\\\"preference\\\":\\\"今天有点偏爱靠窗的亮光\\\",\\\"note\\\":\\\"那天它做完了 2 件小事，在桌边转了 1 圈，带回《慢半拍的光》，照面了 1 个小仪式。\\\",\\\"bookmarked\\\":false,\\\"limits\\\":\\\"小本只记桌边发生过的小事，不联网，也不替谁下结论。\\\"}\", \"busy\": false, \"renderCount\": 3, \"day\": \"2026-12-20\", \"bookDay\": \"2026-12-20\", \"bookmarked\": false, \"stale\": false, \"bookClass\": true, \"daysCount\": 3}, \"overflow\": 0, \"scrollW\": 282, \"clientW\": 282, \"scrollH\": 188, \"clientH\": 188, \"cardH\": 189.796875}"
+      "detail": "{\"body\": \"‹12月20日 · 周日›小事 2/2小发现 1 圈小仪式 1 个那天它做完了 2 件小事，在桌边转了 1 圈，带回《慢半拍的光》，照面了 1 个小仪式。小事：看看窗边有没有新东西（做完了） · 把面前的小角落理一理（做完了）《慢半拍的光》桌边观察 · 10:05它发现：下午的光比上午慢半拍，适合把动作也放慢一点。那天的小偏好：今天有点偏爱靠窗的亮光小本只记桌边发生过的小事，不联网，也不替谁下结论。\", \"date\": \"12月20日 · 周日\", \"acts\": [{\"t\": \"给这页折个角\", \"d\": false}, {\"t\": \"这一周\", \"d\": false}, {\"t\": \"回到小发现\", \"d\": false}, {\"t\": \"刷新\", \"d\": false}], \"nav\": [{\"al\": \"前一天\", \"d\": false}, {\"al\": \"后一天\", \"d\": false}], \"state\": {\"mode\": \"book\", \"hasTimer\": true, \"sig\": \"{\\\"day\\\":\\\"2026-12-20\\\",\\\"is_today\\\":false,\\\"prev\\\":\\\"2026-12-19\\\",\\\"next\\\":\\\"2026-12-21\\\",\\\"days_count\\\":3,\\\"summary\\\":{\\\"goals_total\\\":2,\\\"goals_done\\\":2,\\\"goals_abandoned\\\":0,\\\"goals_open\\\":0,\\\"rituals_done\\\":1,\\\"walks_count\\\":1,\\\"has_any\\\":true},\\\"goals\\\":[{\\\"id\\\":\\\"bg3\\\",\\\"title\\\":\\\"看看窗边有没有新东西\\\",\\\"action\\\":\\\"look_around\\\",\\\"status\\\":\\\"done\\\",\\\"status_text\\\":\\\"做完了\\\",\\\"progress_ticks\\\":18,\\\"target_ticks\\\":18},{\\\"id\\\":\\\"bg4\\\",\\\"title\\\":\\\"把面前的小角落理一理\\\",\\\"action\\\":\\\"breathe\\\",\\\"status\\\":\\\"done\\\",\\\"status_text\\\":\\\"做完了\\\",\\\"progress_ticks\\\":18,\\\"target_ticks\\\":18}],\\\"rituals\\\":[{\\\"id\\\":\\\"afternoon_stretch\\\",\\\"label\\\":\\\"下午伸个懒腰\\\",\\\"hm\\\":\\\"15:00\\\"}],\\\"discoveries\\\":[{\\\"id\\\":\\\"bw0\\\",\\\"seq\\\":1,\\\"title\\\":\\\"慢半拍的光\\\",\\\"detail\\\":\\\"它发现：下午的光比上午慢半拍，适合把动作也放慢一点。\\\",\\\"action\\\":\\\"peek\\\",\\\"source\\\":\\\"桌边观察\\\",\\\"hm\\\":\\\"10:05\\\"}],\\\"preference\\\":\\\"今天有点偏爱靠窗的亮光\\\",\\\"note\\\":\\\"那天它做完了 2 件小事，在桌边转了 1 圈，带回《慢半拍的光》，照面了 1 个小仪式。\\\",\\\"bookmarked\\\":false,\\\"limits\\\":\\\"小本只记桌边发生过的小事，不联网，也不替谁下结论。\\\"}\", \"busy\": false, \"renderCount\": 3, \"day\": \"2026-12-20\", \"bookDay\": \"2026-12-20\", \"bookmarked\": false, \"stale\": false, \"bookClass\": true, \"daysCount\": 3}, \"overflow\": 0, \"scrollW\": 282, \"clientW\": 282, \"scrollH\": 188, \"clientH\": 188, \"cardH\": 189.796875}"
     },
     {
       "name": "M19d_empty_day_and_nav_back_today",
       "ok": true,
-      "detail": "{\"empty\": {\"body\": \"‹12月19日 · 周六›小事 0/0小发现 0 圈小仪式 0 个那天它没走远，安安静静待着，也算一天。这一天的小本没有夹小发现。那天的小偏好：今天喜欢把小角落理得整整齐齐小本只记桌边发生过的小事，不联网，也不替谁下结论。\", \"date\": \"12月19日 · 周六\", \"acts\": [\"给这页折个角\", \"回到小发现\", \"刷新\"], \"nav\": [{\"al\": \"没有更早的页了\", \"d\": true}, {\"al\": \"后一天\", \"d\": false}], \"state\": {\"mode\": \"book\", \"hasTimer\": true, \"sig\": \"{\\\"day\\\":\\\"2026-12-19\\\",\\\"is_today\\\":false,\\\"prev\\\":\\\"\\\",\\\"next\\\":\\\"2026-12-20\\\",\\\"days_count\\\":3,\\\"summary\\\":{\\\"goals_total\\\":0,\\\"goals_done\\\":0,\\\"goals_abandoned\\\":0,\\\"goals_open\\\":0,\\\"rituals_done\\\":0,\\\"walks_count\\\":0,\\\"has_any\\\":false},\\\"goals\\\":[],\\\"rituals\\\":[],\\\"discoveries\\\":[],\\\"preference\\\":\\\"今天喜欢把小角落理得整整齐齐\\\",\\\"note\\\":\\\"那天它没走远，安安静静待着，也算一天。\\\",\\\"bookmarked\\\":false,\\\"limits\\\":\\\"小本只记桌边发生过的小事，不联网，也不替谁下结论。\\\"}\", \"busy\": false, \"renderCount\": 4, \"day\": \"2026-12-19\", \"bookDay\": \"2026-12-19\", \"bookmarked\": false, \"stale\": false, \"bookClass\": true, \"daysCount\": 3}, \"overflow\": 0, \"scrollW\": 282, \"clientW\": 282, \"scrollH\": 147, \"clientH\": 147, \"cardH\": 149.125}, \"back\": {\"date\": \"🔖 12月21日 · 周一 · 今天\", \"state\": {\"mode\": \"book\", \"hasTimer\": true, \"sig\": \"{\\\"day\\\":\\\"2026-12-21\\\",\\\"is_today\\\":true,\\\"prev\\\":\\\"2026-12-20\\\",\\\"next\\\":\\\"\\\",\\\"days_count\\\":3,\\\"summary\\\":{\\\"goals_total\\\":2,\\\"goals_done\\\":1,\\\"goals_abandoned\\\":0,\\\"goals_open\\\":1,\\\"rituals_done\\\":1,\\\"walks_count\\\":2,\\\"has_any\\\":true},\\\"goals\\\":[{\\\"id\\\":\\\"bg1\\\",\\\"title\\\":\\\"认真伸几个懒腰\\\",\\\"action\\\":\\\"yawn\\\",\\\"status\\\":\\\"done\\\",\\\"status_text\\\":\\\"做完了\\\",\\\"progress_ticks\\\":16,\\\"target_ticks\\\":16},{\\\"id\\\":\\\"bg2\\\",\\\"title\\\":\\\"安静坐一会儿，听一会儿风扇声\\\",\\\"action\\\":\\\"sit\\\",\\\"status\\\":\\\"open\\\",\\\"status_text\\\":\\\"还在手边\\\",\\\"progress_ticks\\\":5,\\\"target_ticks\\\":18}],\\\"rituals\\\":[{\\\"id\\\":\\\"morning_peek\\\",\\\"label\\\":\\\"早上照个面\\\",\\\"hm\\\":\\\"08:30\\\"}],\\\"discoveries\\\":[{\\\"id\\\":\\\"bw1\\\",\\\"seq\\\":1,\\\"title\\\":\\\"把待办翻个面\\\",\\\"detail\\\":\\\"它把今天的小事翻到背面看了看，发现没做完的那面也没那么吓"
+      "detail": "{\"empty\": {\"body\": \"‹12月19日 · 周六›小事 0/0小发现 0 圈小仪式 0 个那天它没走远，安安静静待着，也算一天。这一天的小本没有夹小发现。那天的小偏好：今天喜欢把小角落理得整整齐齐小本只记桌边发生过的小事，不联网，也不替谁下结论。\", \"date\": \"12月19日 · 周六\", \"acts\": [\"给这页折个角\", \"这一周\", \"回到小发现\", \"刷新\"], \"nav\": [{\"al\": \"没有更早的页了\", \"d\": true}, {\"al\": \"后一天\", \"d\": false}], \"state\": {\"mode\": \"book\", \"hasTimer\": true, \"sig\": \"{\\\"day\\\":\\\"2026-12-19\\\",\\\"is_today\\\":false,\\\"prev\\\":\\\"\\\",\\\"next\\\":\\\"2026-12-20\\\",\\\"days_count\\\":3,\\\"summary\\\":{\\\"goals_total\\\":0,\\\"goals_done\\\":0,\\\"goals_abandoned\\\":0,\\\"goals_open\\\":0,\\\"rituals_done\\\":0,\\\"walks_count\\\":0,\\\"has_any\\\":false},\\\"goals\\\":[],\\\"rituals\\\":[],\\\"discoveries\\\":[],\\\"preference\\\":\\\"今天喜欢把小角落理得整整齐齐\\\",\\\"note\\\":\\\"那天它没走远，安安静静待着，也算一天。\\\",\\\"bookmarked\\\":false,\\\"limits\\\":\\\"小本只记桌边发生过的小事，不联网，也不替谁下结论。\\\"}\", \"busy\": false, \"renderCount\": 4, \"day\": \"2026-12-19\", \"bookDay\": \"2026-12-19\", \"bookmarked\": false, \"stale\": false, \"bookClass\": true, \"daysCount\": 3}, \"overflow\": 0, \"scrollW\": 282, \"clientW\": 282, \"scrollH\": 147, \"clientH\": 147, \"cardH\": 149.125}, \"back\": {\"date\": \"🔖 12月21日 · 周一 · 今天\", \"state\": {\"mode\": \"book\", \"hasTimer\": true, \"sig\": \"{\\\"day\\\":\\\"2026-12-21\\\",\\\"is_today\\\":true,\\\"prev\\\":\\\"2026-12-20\\\",\\\"next\\\":\\\"\\\",\\\"days_count\\\":3,\\\"summary\\\":{\\\"goals_total\\\":2,\\\"goals_done\\\":1,\\\"goals_abandoned\\\":0,\\\"goals_open\\\":1,\\\"rituals_done\\\":1,\\\"walks_count\\\":2,\\\"has_any\\\":true},\\\"goals\\\":[{\\\"id\\\":\\\"bg1\\\",\\\"title\\\":\\\"认真伸几个懒腰\\\",\\\"action\\\":\\\"yawn\\\",\\\"status\\\":\\\"done\\\",\\\"status_text\\\":\\\"做完了\\\",\\\"progress_ticks\\\":16,\\\"target_ticks\\\":16},{\\\"id\\\":\\\"bg2\\\",\\\"title\\\":\\\"安静坐一会儿，听一会儿风扇声\\\",\\\"action\\\":\\\"sit\\\",\\\"status\\\":\\\"open\\\",\\\"status_text\\\":\\\"还在手边\\\",\\\"progress_ticks\\\":5,\\\"target_ticks\\\":18}],\\\"rituals\\\":[{\\\"id\\\":\\\"morning_peek\\\",\\\"label\\\":\\\"早上照个面\\\",\\\"hm\\\":\\\"08:30\\\"}],\\\"discoveries\\\":[{\\\"id\\\":\\\"bw1\\\",\\\"seq\\\":1,\\\"title\\\":\\\"把待办翻个面\\\",\\\"detail\\\":\\\"它把今天的小事翻到背面看了看，发现没做完的"
     },
     {
       "name": "M19e_bookmark_fail_keeps_old_then_retry_unmark",
       "ok": true,
-      "detail": "{\"fail\": {\"body\": \"刚才没折上，等会儿再试试。‹🔖 12月21日 · 周一 · 今天›小事 1/2小发现 2 圈小仪式 1 个今天它做完了 1 件小事，还有 1 件留在手边，在桌边转了 2 圈，带回《桌面上的路》，照面了 1 个小仪式。小事：认真伸几个懒腰（做完了） · 安静坐一会儿，听一会儿风扇声（还在手边）《把待办翻个面》小念头 · 09:00它把今天的小事翻到背面看了看，发现没做完的那面也没那么吓人。《桌面上的路》小实验 · 09:10它沿着桌边走了半圈，给每天看惯的地方换了个顺序。今天的小偏好：今天更愿意慢慢来，不急着一下子做完小本只记桌边发生过的小事，不联网，也不替谁下结论。\", \"acts\": [{\"t\": \"把折角展平\", \"d\": false, \"pr\": \"true\"}, {\"t\": \"回到小发现\", \"d\": false, \"pr\": null}, {\"t\": \"刷新\", \"d\": false, \"pr\": null}], \"state\": {\"mode\": \"book\", \"hasTimer\": true, \"sig\": \"{\\\"day\\\":\\\"2026-12-21\\\",\\\"is_today\\\":true,\\\"prev\\\":\\\"2026-12-20\\\",\\\"next\\\":\\\"\\\",\\\"days_count\\\":3,\\\"summary\\\":{\\\"goals_total\\\":2,\\\"goals_done\\\":1,\\\"goals_abandoned\\\":0,\\\"goals_open\\\":1,\\\"rituals_done\\\":1,\\\"walks_count\\\":2,\\\"has_any\\\":true},\\\"goals\\\":[{\\\"id\\\":\\\"bg1\\\",\\\"title\\\":\\\"认真伸几个懒腰\\\",\\\"action\\\":\\\"yawn\\\",\\\"status\\\":\\\"done\\\",\\\"status_text\\\":\\\"做完了\\\",\\\"progress_ticks\\\":16,\\\"target_ticks\\\":16},{\\\"id\\\":\\\"bg2\\\",\\\"title\\\":\\\"安静坐一会儿，听一会儿风扇声\\\",\\\"action\\\":\\\"sit\\\",\\\"status\\\":\\\"open\\\",\\\"status_text\\\":\\\"还在手边\\\",\\\"progress_ticks\\\":5,\\\"target_ticks\\\":18}],\\\"rituals\\\":[{\\\"id\\\":\\\"morning_peek\\\",\\\"label\\\":\\\"早上照个面\\\",\\\"hm\\\":\\\"08:30\\\"}],\\\"discoveries\\\":[{\\\"id\\\":\\\"bw1\\\",\\\"seq\\\":1,\\\"title\\\":\\\"把待办翻个面\\\",\\\"detail\\\":\\\"它把今天的小事翻到背面看了看，发现没做完的那面也没那么吓人。\\\",\\\"action\\\":\\\"bored\\\",\\\"source\\\":\\\"小念头\\\",\\\"hm\\\":\\\"09:00\\\"},{\\\"id\\\":\\\"bw2\\\",\\\"seq\\\":2,\\\"title\\\":\\\"桌面上的路\\\",\\\"detail\\\":\\\"它沿着桌边走了半圈，给每天看惯的地方换了个顺序。\\\",\\\"action\\\":\\\"peek\\\",\\\"source\\\":\\\"小实验\\\",\\\"hm\\\":\\\"09:10\\\"}],\\\"preference\\\":\\\"今天更愿意慢慢来，不急着一下子做完\\\",\\\"note\\\":\\\"今天它做完了 1 件小事，还有 1 件留在手边，在桌边转了 2 圈，带回《桌面上的路》，照面了 1 个小仪式。\\\",\\\"bookmarked\\\":true,\\\"limits\\\":\\\"小本只记桌边发生过的小事，不联网，也不替谁下结论。\\\"}\", \"busy\": false, \"renderCount\": 7, \"day\": \"2026-12-21\", \"bookDay\": \"2026-12-21\", \"bookmarked\": true, \"stale\": false, \"bookClass\": true, \"daysCount\": 3}, \"stale\": 0}, \"off\": {\"body\": \"折角展平了。‹12月21日 · 周一 · 今天›"
+      "detail": "{\"fail\": {\"body\": \"刚才没折上，等会儿再试试。‹🔖 12月21日 · 周一 · 今天›小事 1/2小发现 2 圈小仪式 1 个今天它做完了 1 件小事，还有 1 件留在手边，在桌边转了 2 圈，带回《桌面上的路》，照面了 1 个小仪式。小事：认真伸几个懒腰（做完了） · 安静坐一会儿，听一会儿风扇声（还在手边）《把待办翻个面》小念头 · 09:00它把今天的小事翻到背面看了看，发现没做完的那面也没那么吓人。《桌面上的路》小实验 · 09:10它沿着桌边走了半圈，给每天看惯的地方换了个顺序。今天的小偏好：今天更愿意慢慢来，不急着一下子做完小本只记桌边发生过的小事，不联网，也不替谁下结论。\", \"acts\": [{\"t\": \"把折角展平\", \"d\": false, \"pr\": \"true\"}, {\"t\": \"这一周\", \"d\": false, \"pr\": null}, {\"t\": \"回到小发现\", \"d\": false, \"pr\": null}, {\"t\": \"刷新\", \"d\": false, \"pr\": null}], \"state\": {\"mode\": \"book\", \"hasTimer\": true, \"sig\": \"{\\\"day\\\":\\\"2026-12-21\\\",\\\"is_today\\\":true,\\\"prev\\\":\\\"2026-12-20\\\",\\\"next\\\":\\\"\\\",\\\"days_count\\\":3,\\\"summary\\\":{\\\"goals_total\\\":2,\\\"goals_done\\\":1,\\\"goals_abandoned\\\":0,\\\"goals_open\\\":1,\\\"rituals_done\\\":1,\\\"walks_count\\\":2,\\\"has_any\\\":true},\\\"goals\\\":[{\\\"id\\\":\\\"bg1\\\",\\\"title\\\":\\\"认真伸几个懒腰\\\",\\\"action\\\":\\\"yawn\\\",\\\"status\\\":\\\"done\\\",\\\"status_text\\\":\\\"做完了\\\",\\\"progress_ticks\\\":16,\\\"target_ticks\\\":16},{\\\"id\\\":\\\"bg2\\\",\\\"title\\\":\\\"安静坐一会儿，听一会儿风扇声\\\",\\\"action\\\":\\\"sit\\\",\\\"status\\\":\\\"open\\\",\\\"status_text\\\":\\\"还在手边\\\",\\\"progress_ticks\\\":5,\\\"target_ticks\\\":18}],\\\"rituals\\\":[{\\\"id\\\":\\\"morning_peek\\\",\\\"label\\\":\\\"早上照个面\\\",\\\"hm\\\":\\\"08:30\\\"}],\\\"discoveries\\\":[{\\\"id\\\":\\\"bw1\\\",\\\"seq\\\":1,\\\"title\\\":\\\"把待办翻个面\\\",\\\"detail\\\":\\\"它把今天的小事翻到背面看了看，发现没做完的那面也没那么吓人。\\\",\\\"action\\\":\\\"bored\\\",\\\"source\\\":\\\"小念头\\\",\\\"hm\\\":\\\"09:00\\\"},{\\\"id\\\":\\\"bw2\\\",\\\"seq\\\":2,\\\"title\\\":\\\"桌面上的路\\\",\\\"detail\\\":\\\"它沿着桌边走了半圈，给每天看惯的地方换了个顺序。\\\",\\\"action\\\":\\\"peek\\\",\\\"source\\\":\\\"小实验\\\",\\\"hm\\\":\\\"09:10\\\"}],\\\"preference\\\":\\\"今天更愿意慢慢来，不急着一下子做完\\\",\\\"note\\\":\\\"今天它做完了 1 件小事，还有 1 件留在手边，在桌边转了 2 圈，带回《桌面上的路》，照面了 1 个小仪式。\\\",\\\"bookmarked\\\":true,\\\"limits\\\":\\\"小本只记桌边发生过的小事，不联网，也不替谁下结论。\\\"}\", \"busy\": false, \"renderCount\": 7, \"day\": \"2026-12-21\", \"bookDay\": \"2026-12-21\", \"bookmarked\": true, \"stale\": false, \"bookClass\": true, \"daysCount\": 3}, \"stale\": 0}, \"of"
     },
     {
       "name": "M19f_refresh_failure_stale_and_silent_poll",
       "ok": true,
-      "detail": "{\"same\": {\"rc\": 8, \"gets\": 0}, \"stale\": {\"body\": \"刚才没翻到，先看上次那页。折角展平了。‹12月21日 · 周一 · 今天›小事 1/2小发现 2 圈小仪式 1 个今天它做完了 1 件小事，还有 1 件留在手边，在桌边转了 2 圈，带回《桌面上的路》，照面了 1 个小仪式。小事：认真伸几个懒腰（做完了） · 安静坐一会儿，听一会儿风扇声（还在手边）《把待办翻个面》小念头 · 09:00它把今天的小事翻到背面看了看，发现没做完的那面也没那么吓人。《桌面上的路》小实验 · 09:10它沿着桌边走了半圈，给每天看惯的地方换了个顺序。今天的小偏好：今天更愿意慢慢来，不急着一下子做完小本只记桌边发生过的小事，不联网，也不替谁下结论。\", \"stale\": 1, \"acts\": [{\"t\": \"给这页折个角\", \"d\": false}, {\"t\": \"回到小发现\", \"d\": false}, {\"t\": \"刷新\", \"d\": false}], \"state\": {\"mode\": \"book\", \"hasTimer\": true, \"sig\": \"{\\\"day\\\":\\\"2026-12-21\\\",\\\"is_today\\\":true,\\\"prev\\\":\\\"2026-12-20\\\",\\\"next\\\":\\\"\\\",\\\"days_count\\\":3,\\\"summary\\\":{\\\"goals_total\\\":2,\\\"goals_done\\\":1,\\\"goals_abandoned\\\":0,\\\"goals_open\\\":1,\\\"rituals_done\\\":1,\\\"walks_count\\\":2,\\\"has_any\\\":true},\\\"goals\\\":[{\\\"id\\\":\\\"bg1\\\",\\\"title\\\":\\\"认真伸几个懒腰\\\",\\\"action\\\":\\\"yawn\\\",\\\"status\\\":\\\"done\\\",\\\"status_text\\\":\\\"做完了\\\",\\\"progress_ticks\\\":16,\\\"target_ticks\\\":16},{\\\"id\\\":\\\"bg2\\\",\\\"title\\\":\\\"安静坐一会儿，听一会儿风扇声\\\",\\\"action\\\":\\\"sit\\\",\\\"status\\\":\\\"open\\\",\\\"status_text\\\":\\\"还在手边\\\",\\\"progress_ticks\\\":5,\\\"target_ticks\\\":18}],\\\"rituals\\\":[{\\\"id\\\":\\\"morning_peek\\\",\\\"label\\\":\\\"早上照个面\\\",\\\"hm\\\":\\\"08:30\\\"}],\\\"discoveries\\\":[{\\\"id\\\":\\\"bw1\\\",\\\"seq\\\":1,\\\"title\\\":\\\"把待办翻个面\\\",\\\"detail\\\":\\\"它把今天的小事翻到背面看了看，发现没做完的那面也没那么吓人。\\\",\\\"action\\\":\\\"bored\\\",\\\"source\\\":\\\"小念头\\\",\\\"hm\\\":\\\"09:00\\\"},{\\\"id\\\":\\\"bw2\\\",\\\"seq\\\":2,\\\"title\\\":\\\"桌面上的路\\\",\\\"detail\\\":\\\"它沿着桌边走了半圈，给每天看惯的地方换了个顺序。\\\",\\\"action\\\":\\\"peek\\\",\\\"source\\\":\\\"小实验\\\",\\\"hm\\\":\\\"09:10\\\"}],\\\"preference\\\":\\\"今天更愿意慢慢来，不急着一下子做完\\\",\\\"note\\\":\\\"今天它做完了 1 件小事，还有 1 件留在手边，在桌边转了 2 圈，带回《桌面上的路》，照面了 1 个小仪式。\\\",\\\"bookmarked\\\":false,\\\"limits\\\":\\\"小本只记桌边发生过的小事，不联网，也不替谁下结论。\\\"}\", \"busy\": false, \"renderCount\": 8, \"day\": \"2026-12-21\", \"bookDay\": \"2026-12-21\", \"bookmarked\": false, \"stale\": true, \"bookClass\": true, \"daysCount\": 3}}, \"changed\": {\"rc\": 10, \"state\": {\"mode\": \"b"
+      "detail": "{\"same\": {\"rc\": 8, \"gets\": 0}, \"stale\": {\"body\": \"刚才没翻到，先看上次那页。折角展平了。‹12月21日 · 周一 · 今天›小事 1/2小发现 2 圈小仪式 1 个今天它做完了 1 件小事，还有 1 件留在手边，在桌边转了 2 圈，带回《桌面上的路》，照面了 1 个小仪式。小事：认真伸几个懒腰（做完了） · 安静坐一会儿，听一会儿风扇声（还在手边）《把待办翻个面》小念头 · 09:00它把今天的小事翻到背面看了看，发现没做完的那面也没那么吓人。《桌面上的路》小实验 · 09:10它沿着桌边走了半圈，给每天看惯的地方换了个顺序。今天的小偏好：今天更愿意慢慢来，不急着一下子做完小本只记桌边发生过的小事，不联网，也不替谁下结论。\", \"stale\": 1, \"acts\": [{\"t\": \"给这页折个角\", \"d\": false}, {\"t\": \"这一周\", \"d\": false}, {\"t\": \"回到小发现\", \"d\": false}, {\"t\": \"刷新\", \"d\": false}], \"state\": {\"mode\": \"book\", \"hasTimer\": true, \"sig\": \"{\\\"day\\\":\\\"2026-12-21\\\",\\\"is_today\\\":true,\\\"prev\\\":\\\"2026-12-20\\\",\\\"next\\\":\\\"\\\",\\\"days_count\\\":3,\\\"summary\\\":{\\\"goals_total\\\":2,\\\"goals_done\\\":1,\\\"goals_abandoned\\\":0,\\\"goals_open\\\":1,\\\"rituals_done\\\":1,\\\"walks_count\\\":2,\\\"has_any\\\":true},\\\"goals\\\":[{\\\"id\\\":\\\"bg1\\\",\\\"title\\\":\\\"认真伸几个懒腰\\\",\\\"action\\\":\\\"yawn\\\",\\\"status\\\":\\\"done\\\",\\\"status_text\\\":\\\"做完了\\\",\\\"progress_ticks\\\":16,\\\"target_ticks\\\":16},{\\\"id\\\":\\\"bg2\\\",\\\"title\\\":\\\"安静坐一会儿，听一会儿风扇声\\\",\\\"action\\\":\\\"sit\\\",\\\"status\\\":\\\"open\\\",\\\"status_text\\\":\\\"还在手边\\\",\\\"progress_ticks\\\":5,\\\"target_ticks\\\":18}],\\\"rituals\\\":[{\\\"id\\\":\\\"morning_peek\\\",\\\"label\\\":\\\"早上照个面\\\",\\\"hm\\\":\\\"08:30\\\"}],\\\"discoveries\\\":[{\\\"id\\\":\\\"bw1\\\",\\\"seq\\\":1,\\\"title\\\":\\\"把待办翻个面\\\",\\\"detail\\\":\\\"它把今天的小事翻到背面看了看，发现没做完的那面也没那么吓人。\\\",\\\"action\\\":\\\"bored\\\",\\\"source\\\":\\\"小念头\\\",\\\"hm\\\":\\\"09:00\\\"},{\\\"id\\\":\\\"bw2\\\",\\\"seq\\\":2,\\\"title\\\":\\\"桌面上的路\\\",\\\"detail\\\":\\\"它沿着桌边走了半圈，给每天看惯的地方换了个顺序。\\\",\\\"action\\\":\\\"peek\\\",\\\"source\\\":\\\"小实验\\\",\\\"hm\\\":\\\"09:10\\\"}],\\\"preference\\\":\\\"今天更愿意慢慢来，不急着一下子做完\\\",\\\"note\\\":\\\"今天它做完了 1 件小事，还有 1 件留在手边，在桌边转了 2 圈，带回《桌面上的路》，照面了 1 个小仪式。\\\",\\\"bookmarked\\\":false,\\\"limits\\\":\\\"小本只记桌边发生过的小事，不联网，也不替谁下结论。\\\"}\", \"busy\": false, \"renderCount\": 8, \"day\": \"2026-12-21\", \"bookDay\": \"2026-12-21\", \"bookmarked\": false, \"stale\": true, \"bookClass\": true, \"daysCount\": 3}}, \"changed\": {\"rc\""
     },
     {
       "name": "M19g_first_load_fail_and_retry",
@@ -349,9 +349,49 @@
       "detail": "{\"back\": {\"state\": {\"mode\": \"walk\", \"hasTimer\": false, \"sig\": \"\", \"busy\": false, \"renderCount\": 12, \"day\": \"2026-12-21\", \"bookDay\": \"\", \"bookmarked\": false, \"stale\": false, \"bookClass\": false, \"daysCount\": 3}, \"walk\": {\"mode\": \"walk\", \"hasTimer\": true, \"sig\": \"{\\\"day\\\":\\\"2026-12-21\\\",\\\"today\\\":{\\\"count\\\":0,\\\"cap\\\":3,\\\"left\\\":3,\\\"latest\\\":null,\\\"items\\\":[]},\\\"recent\\\":[{\\\"id\\\":\\\"w_prev1\\\",\\\"day\\\":\\\"2026-12-20\\\",\\\"day_short\\\":\\\"12月20日\\\",\\\"seq\\\":1,\\\"title\\\":\\\"慢半拍的光\\\",\\\"detail\\\":\\\"它发现：下午的光比上午慢半拍。\\\",\\\"action\\\":\\\"peek\\\",\\\"source\\\":\\\"桌边观察\\\",\\\"created_at\\\":1797728400000,\\\"hm\\\":\\\"09:00\\\"},{\\\"id\\\":\\\"w_prev2\\\",\\\"day\\\":\\\"2026-12-19\\\",\\\"day_short\\\":\\\"12月19日\\\",\\\"seq\\\":1,\\\"title\\\":\\\"写下一行就够\\\",\\\"detail\\\":\\\"它写下短短一行，纸面反而清爽了。\\\",\\\"action\\\":\\\"write\\\",\\\"source\\\":\\\"小实验\\\",\\\"created_at\\\":1797642000000,\\\"hm\\\":\\\"09:00\\\"}],\\\"stats\\\":{\\\"total\\\":3,\\\"days\\\":2,\\\"today_count\\\":0,\\\"cap\\\":3},\\\"cd\\\":0,\\\"mood\\\":{\\\"mood_label\\\":\\\"calm\\\",\\\"mood_text\\\":\\\"平静\\\",\\\"expression\\\":\\\"calm\\\",\\\"energy\\\":0.78,\\\"rest\\\":0.35,\\\"curiosity\\\":0.55,\\\"competence\\\":0.5,\\\"autonomy\\\":0.5},\\\"limits\\\":\\\"它只在桌边和手边转一转，不联网、不编外面的大事。\\\"}\", \"busy\": false, \"renderCount\": 14, \"day\": \"2026-12-21\", \"count\": 0, \"latestTitle\": \"\", \"stale\": false, \"walkClass\": true}, \"title\": \"小发现\"}, \"esc\": {\"visible\": [], \"state\": {\"mode\": \"\", \"hasTimer\": false, \"sig\": \"\", \"busy\": false, \"renderCount\": 13, \"day\": \"2026-12-21\", \"bookDay\": \"\", \"bookmarked\": false, \"stale\": false, \"bookClass\": false, \"daysCount\": 3}, \"walk\": {\"mode\": \"\", \"hasTimer\": false, \"sig\": \"\", \"busy\": false, \"renderCount\": 14, \"day\": \"2026-12-21\", \"count\": 0, \"latestTitle\": \"\", \"stale\": false, \"walkClass\": false}, \"ui\": {\"menuOpen\": false, \"cardOpen\": false, \"cardTitle\": \"它的小本\", \"cardText\": \"‹12月21日 · 周一 · 今天›小事 1/2小发现 2 圈小仪式 1 个今天它做完了 1 件小事，还有 1 件留在手边，在桌边转了 2 圈，带回《桌面上的路》，照面了 1 个小仪式。小事：认真伸几个懒腰"
     },
     {
+      "name": "M20a_week_current_compact",
+      "ok": true,
+      "detail": "{\"title\": \"它的一周\", \"body\": \"‹12月15日 – 12月21日 · 最近七天›这一周它做完了 5 件小事，还有 1 件留在手边，在桌边转了 4 圈，带回 4 个小发现，照面了 4 个小仪式，给 2 页折了角。二15三16四17五18六19日20一21最想留下的一页：12月21日 周一 · 你给它折过角。一周小历只把最近七天的小本收在一起，不排名，也不催你。\", \"date\": \"12月15日 – 12月21日 · 最近七天\", \"sum\": \"这一周它做完了 5 件小事，还有 1 件留在手边，在桌边转了 4 圈，带回 4 个小发现，照面了 4 个小仪式，给 2 页折了角。\", \"acts\": [{\"t\": \"回到小本\", \"d\": false}, {\"t\": \"刷新\", \"d\": false}], \"nav\": [{\"al\": \"上一周\", \"d\": false}, {\"al\": \"已经是最新的一周了\", \"d\": true}], \"days\": [{\"day\": \"2026-12-15\", \"al\": \"12月15日 周二，有记录\", \"cls\": \"wb-day\", \"d\": false, \"wd\": \"二\", \"num\": \"15\", \"dot\": true}, {\"day\": \"2026-12-16\", \"al\": \"12月16日 周三，空白页\", \"cls\": \"wb-day\", \"d\": false, \"wd\": \"三\", \"num\": \"16\", \"dot\": false}, {\"day\": \"2026-12-17\", \"al\": \"12月17日 周四，有记录\", \"cls\": \"wb-day\", \"d\": false, \"wd\": \"四\", \"num\": \"17\", \"dot\": true}, {\"day\": \"2026-12-18\", \"al\": \"12月18日 周五，有记录\", \"cls\": \"wb-day\", \"d\": false, \"wd\": \"五\", \"num\": \"18\", \"dot\": true}, {\"day\": \"2026-12-19\", \"al\": \"12月19日 周六，折过角\", \"cls\": \"wb-day bookmarked\", \"d\": false, \"wd\": \"六\", \"num\": \"19\", \"dot\": true}, {\"day\": \"2026-12-20\", \"al\": \"12月20日 周日，有记录\", \"cls\": \"wb-day\", \"d\": false, \"wd\": \"日\", \"num\": \"20\", \"dot\": true}, {\"day\": \"2026-12-21\", \"al\": \"12月21日 周一，今天，折过角\", \"cls\": \"wb-day today bookmarked\", \"d\": false, \"wd\": \"一\", \"num\": \"21\", \"dot\": true}], \"pick\": \"最想留下的一页：12月21日 周一 · 你给它折过角。\", \"pickDisabled\": false, \"dots\": 6, \"menuHidden\": true, \"overflow\": 0, \"scrollW\": 282, \"clientW\": 282, \"scrollH\": 192, \"clientH\": 192, \"cardH\": 193.546875, \"state\": {\"mode\": \"week\", \"hasTimer\": true, \"sig\": \"{\\\"end\\\":\\\"2026-12-21\\\",\\\"start\\\":\\\"2026-12-15\\\",\\\"today\\\":\\\"2026-12-21\\\",\\\"current\\\":true,\\\"prev\\\":\\\"2026-12-14\\\",\\\"next\\\":\\\"\\\",\\\"range\\\":\\\"12月15日 – 12月21日\\\",\\\"totals\\\":{\\\"goals_total\\\":7,\\\"goals_done\\\":5,\\\"goals_abandoned\\\":1,\\\"goals_open\\\":1,\\\"rituals_done\\\":4,\\\"walks_count\\\":4,\\\"days_with_r"
+    },
+    {
+      "name": "M20b_chip_and_highlight_jump_to_book",
+      "ok": true,
+      "detail": "{\"book\": {\"date\": \"12月20日 · 周日\", \"title\": \"它的小本\", \"acts\": [\"给这页折个角\", \"这一周\", \"回到小发现\", \"刷新\"], \"state\": {\"mode\": \"book\", \"hasTimer\": true, \"sig\": \"{\\\"day\\\":\\\"2026-12-20\\\",\\\"is_today\\\":false,\\\"prev\\\":\\\"2026-12-19\\\",\\\"next\\\":\\\"2026-12-21\\\",\\\"days_count\\\":3,\\\"summary\\\":{\\\"goals_total\\\":2,\\\"goals_done\\\":2,\\\"goals_abandoned\\\":0,\\\"goals_open\\\":0,\\\"rituals_done\\\":1,\\\"walks_count\\\":1,\\\"has_any\\\":true},\\\"goals\\\":[{\\\"id\\\":\\\"bg3\\\",\\\"title\\\":\\\"看看窗边有没有新东西\\\",\\\"action\\\":\\\"look_around\\\",\\\"status\\\":\\\"done\\\",\\\"status_text\\\":\\\"做完了\\\",\\\"progress_ticks\\\":18,\\\"target_ticks\\\":18},{\\\"id\\\":\\\"bg4\\\",\\\"title\\\":\\\"把面前的小角落理一理\\\",\\\"action\\\":\\\"breathe\\\",\\\"status\\\":\\\"done\\\",\\\"status_text\\\":\\\"做完了\\\",\\\"progress_ticks\\\":18,\\\"target_ticks\\\":18}],\\\"rituals\\\":[{\\\"id\\\":\\\"afternoon_stretch\\\",\\\"label\\\":\\\"下午伸个懒腰\\\",\\\"hm\\\":\\\"15:00\\\"}],\\\"discoveries\\\":[{\\\"id\\\":\\\"bw0\\\",\\\"seq\\\":1,\\\"title\\\":\\\"慢半拍的光\\\",\\\"detail\\\":\\\"它发现：下午的光比上午慢半拍，适合把动作也放慢一点。\\\",\\\"action\\\":\\\"peek\\\",\\\"source\\\":\\\"桌边观察\\\",\\\"hm\\\":\\\"10:05\\\"}],\\\"preference\\\":\\\"今天有点偏爱靠窗的亮光\\\",\\\"note\\\":\\\"那天它做完了 2 件小事，在桌边转了 1 圈，带回《慢半拍的光》，照面了 1 个小仪式。\\\",\\\"bookmarked\\\":false,\\\"limits\\\":\\\"小本只记桌边发生过的小事，不联网，也不替谁下结论。\\\"}\", \"busy\": false, \"renderCount\": 15, \"day\": \"2026-12-20\", \"bookDay\": \"2026-12-20\", \"bookmarked\": false, \"stale\": false, \"bookClass\": true, \"daysCount\": 3}, \"weekState\": {\"mode\": \"book\", \"hasTimer\": false, \"sig\": \"\", \"busy\": false, \"renderCount\": 1, \"endDay\": \"2026-12-21\", \"startDay\": \"2026-12-15\", \"isCurrent\": true, \"prevEnd\": \"2026-12-14\", \"nextEnd\": \"\", \"daysCount\": 7, \"highlightDay\": \"2026-12-21\", \"stale\": false, \"weekClass\": false}}, \"jump\": {\"date\": \"12月21日 · 周一 · 今天\", \"title\": \"它的小本\", \"state\": {\"mode\": \"book\", \"hasTimer\": true, \"sig\": \"{\\\"day\\\":\\\"2026-12-21\\\",\\\"is_today\\\":true,\\\"prev\\\":\\\"2026-12-20\\\",\\\"next\\\":\\\"\\\",\\\"days_count\\\":3,\\\"summary\\\":{\\\"goals_total\\\":2,\\\"goals_done\\\""
+    },
+    {
+      "name": "M20c_prev_week_fallback_highlight_and_nav",
+      "ok": true,
+      "detail": "{\"body\": \"‹12月8日 – 12月14日›这一周它做完了 2 件小事，在桌边转了 2 圈，带回 1 个小发现，照面了 1 个小仪式。二8三9四10五11六12日13一14最想留下的一页：12月14日 周一 · 这一周记得最多的一页。一周小历只把最近七天的小本收在一起，不排名，也不催你。\", \"date\": \"12月8日 – 12月14日\", \"sum\": \"这一周它做完了 2 件小事，在桌边转了 2 圈，带回 1 个小发现，照面了 1 个小仪式。\", \"nav\": [{\"al\": \"没有更早的一周了\", \"d\": true}, {\"al\": \"下一周\", \"d\": false}], \"pick\": \"最想留下的一页：12月14日 周一 · 这一周记得最多的一页。\", \"dots\": 2, \"daysCount\": 7, \"acts\": [\"回到小本\", \"刷新\"], \"state\": {\"mode\": \"week\", \"hasTimer\": true, \"sig\": \"{\\\"end\\\":\\\"2026-12-14\\\",\\\"start\\\":\\\"2026-12-08\\\",\\\"today\\\":\\\"2026-12-21\\\",\\\"current\\\":false,\\\"prev\\\":\\\"\\\",\\\"next\\\":\\\"2026-12-21\\\",\\\"range\\\":\\\"12月8日 – 12月14日\\\",\\\"totals\\\":{\\\"goals_total\\\":2,\\\"goals_done\\\":2,\\\"goals_abandoned\\\":0,\\\"goals_open\\\":0,\\\"rituals_done\\\":1,\\\"walks_count\\\":2,\\\"days_with_records\\\":2,\\\"bookmarked_days\\\":0,\\\"active_days\\\":2},\\\"summary\\\":\\\"这一周它做完了 2 件小事，在桌边转了 2 圈，带回 1 个小发现，照面了 1 个小仪式。\\\",\\\"highlight\\\":{\\\"day\\\":\\\"2026-12-14\\\",\\\"day_short\\\":\\\"12月14日\\\",\\\"weekday\\\":\\\"周一\\\",\\\"reason\\\":\\\"这一周记得最多的一页。\\\",\\\"note\\\":\\\"那天它做完了 1 件小事，在桌边转了 2 圈，带回《慢半拍的光》，照面了 1 个小仪式。\\\"},\\\"limits\\\":\\\"一周小历只把最近七天的小本收在一起，不排名，也不催你。\\\",\\\"days\\\":[[\\\"2026-12-08\\\",\\\"二\\\",false,false,false,false,0,0,0,0,0],[\\\"2026-12-09\\\",\\\"三\\\",false,true,true,false,1,1,0,0,0],[\\\"2026-12-10\\\",\\\"四\\\",false,false,false,false,0,0,0,0,0],[\\\"2026-12-11\\\",\\\"五\\\",false,false,false,false,0,0,0,0,0],[\\\"2026-12-12\\\",\\\"六\\\",false,false,false,false,0,0,0,0,0],[\\\"2026-12-13\\\",\\\"日\\\",false,false,false,false,0,0,0,0,0],[\\\"2026-12-14\\\",\\\"一\\\",false,true,true,false,1,1,0,1,2]]}\", \"busy\": false, \"renderCount\": 4, \"endDay\": \"2026-12-14\", \"startDay\": \"2026-12-08\", \"isCurrent\": false, \"prevEnd\": \"\", \"nextEnd\": \"2026-12-21\", \"daysCount\": 7, \"highlightDay\": \"2026-12-14\", \"stale\": false, \"weekClass\": true}, \"overflow\": 0, \"scrollW\": 282, \"clientW\": 282, \"scrollH\": 190, \"clientH\": 190, \"cardH\": 192.296875}"
+    },
+    {
+      "name": "M20d_next_week_to_current_and_back_to_book",
+      "ok": true,
+      "detail": "{\"cur\": {\"date\": \"12月15日 – 12月21日 · 最近七天\", \"nav\": [{\"al\": \"上一周\", \"d\": false}, {\"al\": \"已经是最新的一周了\", \"d\": true}], \"state\": {\"mode\": \"week\", \"hasTimer\": true, \"sig\": \"{\\\"end\\\":\\\"2026-12-21\\\",\\\"start\\\":\\\"2026-12-15\\\",\\\"today\\\":\\\"2026-12-21\\\",\\\"current\\\":true,\\\"prev\\\":\\\"2026-12-14\\\",\\\"next\\\":\\\"\\\",\\\"range\\\":\\\"12月15日 – 12月21日\\\",\\\"totals\\\":{\\\"goals_total\\\":7,\\\"goals_done\\\":5,\\\"goals_abandoned\\\":1,\\\"goals_open\\\":1,\\\"rituals_done\\\":4,\\\"walks_count\\\":4,\\\"days_with_records\\\":5,\\\"bookmarked_days\\\":2,\\\"active_days\\\":6},\\\"summary\\\":\\\"这一周它做完了 5 件小事，还有 1 件留在手边，在桌边转了 4 圈，带回 4 个小发现，照面了 4 个小仪式，给 2 页折了角。\\\",\\\"highlight\\\":{\\\"day\\\":\\\"2026-12-21\\\",\\\"day_short\\\":\\\"12月21日\\\",\\\"weekday\\\":\\\"周一\\\",\\\"reason\\\":\\\"你给它折过角。\\\",\\\"note\\\":\\\"今天它做完了 1 件小事，还有 1 件留在手边，在桌边转了 2 圈，带回《桌面上的路》，照面了 1 个小仪式。\\\"},\\\"limits\\\":\\\"一周小历只把最近七天的小本收在一起，不排名，也不催你。\\\",\\\"days\\\":[[\\\"2026-12-15\\\",\\\"二\\\",false,true,true,false,1,1,0,1,0],[\\\"2026-12-16\\\",\\\"三\\\",false,false,false,false,0,0,0,0,0],[\\\"2026-12-17\\\",\\\"四\\\",false,true,true,false,0,0,0,0,1],[\\\"2026-12-18\\\",\\\"五\\\",false,true,true,false,2,1,0,1,0],[\\\"2026-12-19\\\",\\\"六\\\",false,false,true,true,0,0,0,0,0],[\\\"2026-12-20\\\",\\\"日\\\",false,true,true,false,2,2,0,1,1],[\\\"2026-12-21\\\",\\\"一\\\",true,true,true,true,2,1,1,1,2]]}\", \"busy\": false, \"renderCount\": 5, \"endDay\": \"2026-12-21\", \"startDay\": \"2026-12-15\", \"isCurrent\": true, \"prevEnd\": \"2026-12-14\", \"nextEnd\": \"\", \"daysCount\": 7, \"highlightDay\": \"2026-12-21\", \"stale\": false, \"weekClass\": true}}, \"book\": {\"date\": \"12月21日 · 周一 · 今天\", \"state\": {\"mode\": \"book\", \"hasTimer\": true, \"sig\": \"{\\\"day\\\":\\\"2026-12-21\\\",\\\"is_today\\\":true,\\\"prev\\\":\\\"2026-12-20\\\",\\\"next\\\":\\\"\\\",\\\"days_count\\\":3,\\\"summary\\\":{\\\"goals_total\\\":2,\\\"goals_done\\\":1,\\\"goals_abandoned\\\":0,\\\"goals_open\\\":1,\\\"rituals_done\\\":1,\\\"walks_count\\\":2,\\\"has_any\\\":true},\\\"goals\\\":[{\\\"id\\\":\\\"bg1\\\",\\\"title\\\":\\"
+    },
+    {
+      "name": "M20e_silent_poll_same_sig_and_changed_sig",
+      "ok": true,
+      "detail": "{\"same\": {\"rc\": 6, \"h\": \"2026-12-21\"}, \"changed\": {\"rc\": 7, \"state\": {\"mode\": \"week\", \"hasTimer\": true, \"sig\": \"{\\\"end\\\":\\\"2026-12-21\\\",\\\"start\\\":\\\"2026-12-15\\\",\\\"today\\\":\\\"2026-12-21\\\",\\\"current\\\":true,\\\"prev\\\":\\\"2026-12-14\\\",\\\"next\\\":\\\"\\\",\\\"range\\\":\\\"12月15日 – 12月21日\\\",\\\"totals\\\":{\\\"goals_total\\\":7,\\\"goals_done\\\":5,\\\"goals_abandoned\\\":1,\\\"goals_open\\\":1,\\\"rituals_done\\\":4,\\\"walks_count\\\":4,\\\"days_with_records\\\":5,\\\"bookmarked_days\\\":1,\\\"active_days\\\":6},\\\"summary\\\":\\\"这一周它做完了 5 件小事，还有 1 件留在手边，在桌边转了 4 圈，带回 4 个小发现，照面了 4 个小仪式，给 1 页折了角。\\\",\\\"highlight\\\":{\\\"day\\\":\\\"2026-12-19\\\",\\\"day_short\\\":\\\"12月19日\\\",\\\"weekday\\\":\\\"周六\\\",\\\"reason\\\":\\\"你给它折过角。\\\",\\\"note\\\":\\\"那天它没走远，安安静静待着，也算一天。\\\"},\\\"limits\\\":\\\"一周小历只把最近七天的小本收在一起，不排名，也不催你。\\\",\\\"days\\\":[[\\\"2026-12-15\\\",\\\"二\\\",false,true,true,false,1,1,0,1,0],[\\\"2026-12-16\\\",\\\"三\\\",false,false,false,false,0,0,0,0,0],[\\\"2026-12-17\\\",\\\"四\\\",false,true,true,false,0,0,0,0,1],[\\\"2026-12-18\\\",\\\"五\\\",false,true,true,false,2,1,0,1,0],[\\\"2026-12-19\\\",\\\"六\\\",false,false,true,true,0,0,0,0,0],[\\\"2026-12-20\\\",\\\"日\\\",false,true,true,false,2,2,0,1,1],[\\\"2026-12-21\\\",\\\"一\\\",true,true,true,false,2,1,1,1,2]]}\", \"busy\": false, \"renderCount\": 7, \"endDay\": \"2026-12-21\", \"startDay\": \"2026-12-15\", \"isCurrent\": true, \"prevEnd\": \"2026-12-14\", \"nextEnd\": \"\", \"daysCount\": 7, \"highlightDay\": \"2026-12-19\", \"stale\": false, \"weekClass\": true}, \"sum\": \"这一周它做完了 5 件小事，还有 1 件留在手边，在桌边转了 4 圈，带回 4 个小发现，照面了 4 个小仪式，给 1 页折了角。\", \"pick\": \"最想留下的一页：12月19日 周六 · 你给它折过角。\", \"cls21\": \"wb-day today\", \"cls19\": \"wb-day bookmarked\"}, \"rc0\": 6, \"gets\": 3}"
+    },
+    {
+      "name": "M20f_refresh_failure_stale_and_recover",
+      "ok": true,
+      "detail": "{\"stale\": {\"body\": \"刚才没翻到，先看上次那周。‹12月15日 – 12月21日 · 最近七天›这一周它做完了 5 件小事，还有 1 件留在手边，在桌边转了 4 圈，带回 4 个小发现，照面了 4 个小仪式，给 2 页折了角。二15三16四17五18六19日20一21最想留下的一页：12月21日 周一 · 你给它折过角。一周小历只把最近七天的小本收在一起，不排名，也不催你。\", \"stale\": 1, \"pick\": \"最想留下的一页：12月21日 周一 · 你给它折过角。\", \"acts\": [{\"t\": \"回到小本\", \"d\": false}, {\"t\": \"刷新\", \"d\": false}], \"state\": {\"mode\": \"week\", \"hasTimer\": true, \"sig\": \"{\\\"end\\\":\\\"2026-12-21\\\",\\\"start\\\":\\\"2026-12-15\\\",\\\"today\\\":\\\"2026-12-21\\\",\\\"current\\\":true,\\\"prev\\\":\\\"2026-12-14\\\",\\\"next\\\":\\\"\\\",\\\"range\\\":\\\"12月15日 – 12月21日\\\",\\\"totals\\\":{\\\"goals_total\\\":7,\\\"goals_done\\\":5,\\\"goals_abandoned\\\":1,\\\"goals_open\\\":1,\\\"rituals_done\\\":4,\\\"walks_count\\\":4,\\\"days_with_records\\\":5,\\\"bookmarked_days\\\":2,\\\"active_days\\\":6},\\\"summary\\\":\\\"这一周它做完了 5 件小事，还有 1 件留在手边，在桌边转了 4 圈，带回 4 个小发现，照面了 4 个小仪式，给 2 页折了角。\\\",\\\"highlight\\\":{\\\"day\\\":\\\"2026-12-21\\\",\\\"day_short\\\":\\\"12月21日\\\",\\\"weekday\\\":\\\"周一\\\",\\\"reason\\\":\\\"你给它折过角。\\\",\\\"note\\\":\\\"今天它做完了 1 件小事，还有 1 件留在手边，在桌边转了 2 圈，带回《桌面上的路》，照面了 1 个小仪式。\\\"},\\\"limits\\\":\\\"一周小历只把最近七天的小本收在一起，不排名，也不催你。\\\",\\\"days\\\":[[\\\"2026-12-15\\\",\\\"二\\\",false,true,true,false,1,1,0,1,0],[\\\"2026-12-16\\\",\\\"三\\\",false,false,false,false,0,0,0,0,0],[\\\"2026-12-17\\\",\\\"四\\\",false,true,true,false,0,0,0,0,1],[\\\"2026-12-18\\\",\\\"五\\\",false,true,true,false,2,1,0,1,0],[\\\"2026-12-19\\\",\\\"六\\\",false,false,true,true,0,0,0,0,0],[\\\"2026-12-20\\\",\\\"日\\\",false,true,true,false,2,2,0,1,1],[\\\"2026-12-21\\\",\\\"一\\\",true,true,true,true,2,1,1,1,2]]}\", \"busy\": false, \"renderCount\": 8, \"endDay\": \"2026-12-21\", \"startDay\": \"2026-12-15\", \"isCurrent\": true, \"prevEnd\": \"2026-12-14\", \"nextEnd\": \"\", \"daysCount\": 7, \"highlightDay\": \"2026-12-21\", \"stale\": true, \"weekClass\": true}}, \"ok\": {\"stale\": 0, \"state\": {\"mode\": \"week\", \"hasTimer\": true, \"sig\": \"{\\\"end\\\":\\\"2026-12-21\\\",\\\"start\\\":\\\"2026-12-15\\\",\\\"today\\\":\\\"2026-12-21\\\",\\\"current\\\":true,\\\"p"
+    },
+    {
+      "name": "M20g_first_load_fail_and_retry",
+      "ok": true,
+      "detail": "{\"err\": {\"body\": \"暂时没翻到这一周的小本。\", \"acts\": [{\"t\": \"重试\", \"d\": false}], \"stale\": 0, \"state\": {\"mode\": \"week\", \"hasTimer\": true, \"sig\": \"\", \"busy\": false, \"renderCount\": 9, \"endDay\": \"\", \"startDay\": \"\", \"isCurrent\": false, \"prevEnd\": \"\", \"nextEnd\": \"\", \"daysCount\": 0, \"highlightDay\": \"\", \"stale\": false, \"weekClass\": true}}, \"ok\": {\"body\": \"‹12月15日 – 12月21日 · 最近七天›这一周它做完了 5 件小事，还有 1 件留在手边，在桌边转了 4 圈，带回 4 个小发现，照面了 4 个小仪式，给 2 页折了角。二15三16四17五18六19日20一21最想留下的一页：12月21日 周一 · 你给它折过角。一周小历只把最近七天的小本收在一起，不排名，也不催你。\", \"acts\": [\"回到小本\", \"刷新\"], \"state\": {\"mode\": \"week\", \"hasTimer\": true, \"sig\": \"{\\\"end\\\":\\\"2026-12-21\\\",\\\"start\\\":\\\"2026-12-15\\\",\\\"today\\\":\\\"2026-12-21\\\",\\\"current\\\":true,\\\"prev\\\":\\\"2026-12-14\\\",\\\"next\\\":\\\"\\\",\\\"range\\\":\\\"12月15日 – 12月21日\\\",\\\"totals\\\":{\\\"goals_total\\\":7,\\\"goals_done\\\":5,\\\"goals_abandoned\\\":1,\\\"goals_open\\\":1,\\\"rituals_done\\\":4,\\\"walks_count\\\":4,\\\"days_with_records\\\":5,\\\"bookmarked_days\\\":2,\\\"active_days\\\":6},\\\"summary\\\":\\\"这一周它做完了 5 件小事，还有 1 件留在手边，在桌边转了 4 圈，带回 4 个小发现，照面了 4 个小仪式，给 2 页折了角。\\\",\\\"highlight\\\":{\\\"day\\\":\\\"2026-12-21\\\",\\\"day_short\\\":\\\"12月21日\\\",\\\"weekday\\\":\\\"周一\\\",\\\"reason\\\":\\\"你给它折过角。\\\",\\\"note\\\":\\\"今天它做完了 1 件小事，还有 1 件留在手边，在桌边转了 2 圈，带回《桌面上的路》，照面了 1 个小仪式。\\\"},\\\"limits\\\":\\\"一周小历只把最近七天的小本收在一起，不排名，也不催你。\\\",\\\"days\\\":[[\\\"2026-12-15\\\",\\\"二\\\",false,true,true,false,1,1,0,1,0],[\\\"2026-12-16\\\",\\\"三\\\",false,false,false,false,0,0,0,0,0],[\\\"2026-12-17\\\",\\\"四\\\",false,true,true,false,0,0,0,0,1],[\\\"2026-12-18\\\",\\\"五\\\",false,true,true,false,2,1,0,1,0],[\\\"2026-12-19\\\",\\\"六\\\",false,false,true,true,0,0,0,0,0],[\\\"2026-12-20\\\",\\\"日\\\",false,true,true,false,2,2,0,1,1],[\\\"2026-12-21\\\",\\\"一\\\",true,true,true,true,2,1,1,1,2]]}\", \"busy\": false, \"renderCount\": 10, \"endDay\": \"2026-12-21\", \"startDay\": \"2026-12-15\", \"isCurrent\": true, \"prevEnd\": \"2026-12-14\", \"nextEnd\": \"\", \"daysCount\": 7, \"highlightDay\":"
+    },
+    {
+      "name": "M20h_esc_cleanup_only_pet",
+      "ok": true,
+      "detail": "{\"visible\": [], \"week\": {\"mode\": \"\", \"hasTimer\": false, \"sig\": \"\", \"busy\": false, \"renderCount\": 10, \"endDay\": \"2026-12-21\", \"startDay\": \"2026-12-15\", \"isCurrent\": true, \"prevEnd\": \"2026-12-14\", \"nextEnd\": \"\", \"daysCount\": 7, \"highlightDay\": \"2026-12-21\", \"stale\": false, \"weekClass\": false}, \"book\": {\"mode\": \"\", \"hasTimer\": false, \"sig\": \"\", \"busy\": false, \"renderCount\": 18, \"day\": \"2026-12-21\", \"bookDay\": \"\", \"bookmarked\": false, \"stale\": false, \"bookClass\": false, \"daysCount\": 3}, \"walk\": {\"mode\": \"\", \"hasTimer\": false, \"sig\": \"\", \"busy\": false, \"renderCount\": 16, \"day\": \"2026-12-21\", \"count\": 0, \"latestTitle\": \"\", \"stale\": false, \"walkClass\": false}, \"ui\": {\"menuOpen\": false, \"cardOpen\": false, \"cardTitle\": \"它的一周\", \"cardText\": \"‹12月15日 – 12月21日 · 最近七天›这一周它做完了 5 件小事，还有 1 件留在手边，在桌边转了 4 圈，带回 4 个小发现，照面了 4 个小仪式，给 2 页折了角。二15三16四17五18六19日20一21最想留下的一页：12月21日 周一 · 你给它折过角。一周小历只把最近七天的小本收在一起，不排名，也不催你。\", \"bubbleOpen\": false, \"bubbleText\": \"收起来啦\", \"talking\": false}, \"overflow\": 0}"
+    },
+    {
       "name": "S1_static_contracts",
       "ok": true,
-      "detail": "{\"title\": true, \"ver\": true, \"ipc\": true, \"preload\": true, \"quiet_main\": true, \"music_card\": true, \"music_auto\": true, \"water_time\": true, \"water_auto\": true, \"water_busy\": true, \"weather_stale\": true, \"weather_auto\": true, \"work_strip\": true, \"input_history\": true, \"retry_send\": true, \"work_elapsed\": true, \"work_counts\": true, \"unread_dot\": true, \"unread_count\": true, \"music_busy\": true, \"ime_guard\": true, \"esc_hide\": true, \"history_retry\": true, \"focus_refresh\": true, \"long_text_wrap\": true, \"life_backend\": true, \"life_card\": true, \"life_ambient\": true, \"walk_backend\": true, \"walk_card\": true, \"book_backend\": true, \"book_card\": true, \"main_chat\": true}"
+      "detail": "{\"title\": true, \"ver\": true, \"ipc\": true, \"preload\": true, \"quiet_main\": true, \"music_card\": true, \"music_auto\": true, \"water_time\": true, \"water_auto\": true, \"water_busy\": true, \"weather_stale\": true, \"weather_auto\": true, \"work_strip\": true, \"input_history\": true, \"retry_send\": true, \"work_elapsed\": true, \"work_counts\": true, \"unread_dot\": true, \"unread_count\": true, \"music_busy\": true, \"ime_guard\": true, \"esc_hide\": true, \"history_retry\": true, \"focus_refresh\": true, \"long_text_wrap\": true, \"life_backend\": true, \"life_card\": true, \"life_ambient\": true, \"walk_backend\": true, \"walk_card\": true, \"book_backend\": true, \"book_card\": true, \"week_backend\": true, \"week_card\": true, \"main_chat\": true}"
     },
     {
       "name": "F1_no_js_errors",
@@ -360,9 +400,9 @@
     }
   ],
   "info": {
-    "base": "http://127.0.0.1:51492",
-    "tmp": "D:\\Personal\\Temp\\dp-k334-pw-n_3xlviq",
-    "tag": "k397",
+    "base": "http://127.0.0.1:53427",
+    "tmp": "D:\\Personal\\Temp\\dp-k334-pw-ykqa8x23",
+    "tag": "k417",
     "m1": {
       "bg": "rgba(0, 0, 0, 0)",
       "htmlBg": "rgba(0, 0, 0, 0)",
@@ -504,7 +544,7 @@
     },
     "m7": {
       "title": "今日天气",
-      "body": "12°合肥 · 晴湿度 45% · 风 6km/h更新于 07:13 · 每 5 分钟自动刷新",
+      "body": "12°合肥 · 晴湿度 45% · 风 6km/h更新于 07:51 · 每 5 分钟自动刷新",
       "temp": "12°",
       "desc": "合肥 · 晴",
       "acts": [
@@ -533,12 +573,12 @@
       "overflow": 0
     },
     "m7f": {
-      "updated": "更新于 07:13 · 每 5 分钟自动刷新",
+      "updated": "更新于 07:51 · 每 5 分钟自动刷新",
       "ui": {
         "temp": "15°",
         "desc": "合肥 · 多云",
         "meta": "体感 17° · 湿度 60% · 风 8km/h",
-        "updated": "更新于 07:13 · 每 5 分钟自动刷新",
+        "updated": "更新于 07:51 · 每 5 分钟自动刷新",
         "timer": true,
         "overflow": 0
       },
@@ -655,7 +695,7 @@
     },
     "m8_enabled": {
       "ui": {
-        "body": "已开启喝水提醒。定时喝水提醒已开：每 60 分钟一次，约 60 分钟后提醒你。下次提醒：08:14",
+        "body": "已开启喝水提醒。定时喝水提醒已开：每 60 分钟一次，约 60 分钟后提醒你。下次提醒：08:51",
         "acts": [
           "我现在喝过啦",
           "10 分钟后再提醒",
@@ -670,13 +710,13 @@
         "pending": false,
         "due": false,
         "suppressed": "",
-        "next_at": 1797812047817,
+        "next_at": 1797814301420,
         "snooze_until": 0,
         "last_done_at": 0
       }
     },
     "m8_ack": {
-      "ui": "喝过啦，已从现在重新计时。定时喝水提醒已开：每 60 分钟一次，约 60 分钟后提醒你。下次提醒：08:14上次喝过：07:14",
+      "ui": "喝过啦，已从现在重新计时。定时喝水提醒已开：每 60 分钟一次，约 60 分钟后提醒你。下次提醒：08:51上次喝过：07:51",
       "item": {
         "kind": "water",
         "enabled": true,
@@ -684,13 +724,13 @@
         "pending": false,
         "due": false,
         "suppressed": "",
-        "next_at": 1797812048014,
+        "next_at": 1797814301602,
         "snooze_until": 0,
-        "last_done_at": 1797808448014
+        "last_done_at": 1797810701602
       }
     },
     "m8_snooze": {
-      "ui": "好，10 分钟后再提醒你。定时喝水提醒已开：每 60 分钟一次（现在是安静时段或已延后，到点先压着）。下次提醒：07:24上次喝过：07:14",
+      "ui": "好，10 分钟后再提醒你。定时喝水提醒已开：每 60 分钟一次（现在是安静时段或已延后，到点先压着）。下次提醒：08:01上次喝过：07:51",
       "item": {
         "kind": "water",
         "enabled": true,
@@ -698,24 +738,24 @@
         "pending": true,
         "due": false,
         "suppressed": "snoozed",
-        "next_at": 1797812048014,
-        "snooze_until": 1797809048102,
-        "last_done_at": 1797808448014
+        "next_at": 1797814301602,
+        "snooze_until": 1797811301695,
+        "last_done_at": 1797810701602
       }
     },
     "m8f": {
-      "before": "好，10 分钟后再提醒你。定时喝水提醒已开：每 60 分钟一次（现在是安静时段或已延后，到点先压着）。下次提醒：07:24上次喝过：07:14",
+      "before": "好，10 分钟后再提醒你。定时喝水提醒已开：每 60 分钟一次（现在是安静时段或已延后，到点先压着）。下次提醒：08:01上次喝过：07:51",
       "after": {
-        "body": "定时喝水提醒已开：每 60 分钟一次，约 60 分钟后提醒你。下次提醒：08:14上次喝过：07:14",
+        "body": "定时喝水提醒已开：每 60 分钟一次，约 60 分钟后提醒你。下次提醒：08:51上次喝过：07:51",
         "state": {
           "hasTimer": true,
-          "sig": "{\"ok\":true,\"enabled\":{\"water\":true,\"stand\":false},\"intervals\":{\"water\":60,\"stand\":60},\"quiet\":\"\",\"reminders\":[],\"items\":[{\"kind\":\"water\",\"enabled\":true,\"minutes\":60,\"pending\":false,\"due\":false,\"suppressed\":\"\",\"next_at\":1797812048178,\"snooze_until\":0,\"last_done_at\":1797808448178},{\"kind\":\"stand\",\"enabled\":false,\"minutes\":60,\"pending\":false,\"due\":false,\"suppressed\":\"\",\"next_at\":0,\"snooze_until\":0,\"last_done_at\":0}]}",
+          "sig": "{\"ok\":true,\"enabled\":{\"water\":true,\"stand\":false},\"intervals\":{\"water\":60,\"stand\":60},\"quiet\":\"\",\"reminders\":[],\"items\":[{\"kind\":\"water\",\"enabled\":true,\"minutes\":60,\"pending\":false,\"due\":false,\"suppressed\":\"\",\"next_at\":1797814301756,\"snooze_until\":0,\"last_done_at\":1797810701756},{\"kind\":\"stand\",\"enabled\":false,\"minutes\":60,\"pending\":false,\"due\":false,\"suppressed\":\"\",\"next_at\":0,\"snooze_until\":0,\"last_done_at\":0}]}",
           "busy": false
         },
         "overflow": 0
       },
-      "last_before": 1797808448014,
-      "last_after": 1797808448178
+      "last_before": 1797810701602,
+      "last_after": 1797810701756
     },
     "m8h": {
       "busy": {
@@ -737,7 +777,7 @@
       }
     },
     "m8_disable": {
-      "ui": "已关闭定时喝水提醒。该喝口水啦。定时提醒还没开，点下面可以开启每 60 分钟的喝水提醒。上次喝过：07:14",
+      "ui": "已关闭定时喝水提醒。该喝口水啦。定时提醒还没开，点下面可以开启每 60 分钟的喝水提醒。上次喝过：07:51",
       "setting": "0"
     },
     "m8_timer_after_close": false,
@@ -796,7 +836,7 @@
         "在吗",
         "收到啦，我陪你聊会儿。"
       ],
-      "say": "{\"text\":\"收到啦，我陪你聊会儿。\",\"emotion\":\"happy\",\"at\":1797808448579,\"seq\":4}"
+      "say": "{\"text\":\"收到啦，我陪你聊会儿。\",\"emotion\":\"happy\",\"at\":1797810702214,\"seq\":4}"
     },
     "m10b": {
       "waiting": {
@@ -973,7 +1013,7 @@
         "menuOpen": false,
         "cardOpen": false,
         "cardTitle": "提醒喝水",
-        "cardText": "已关闭定时喝水提醒。该喝口水啦。定时提醒还没开，点下面可以开启每 60 分钟的喝水提醒。上次喝过：07:14",
+        "cardText": "已关闭定时喝水提醒。该喝口水啦。定时提醒还没开，点下面可以开启每 60 分钟的喝水提醒。上次喝过：07:51",
         "bubbleOpen": true,
         "bubbleText": "收到啦，我陪你聊会儿。",
         "talking": false
@@ -997,7 +1037,7 @@
         "url": "/icons/avatar-bot-happy.png",
         "loop": true,
         "state": "happy",
-        "at": 1797808450658
+        "at": 1797810704224
       },
       "imgSrc": "/icons/avatar-bot-happy.png",
       "talking_on": true,
@@ -1028,7 +1068,7 @@
         "menuOpen": false,
         "cardOpen": false,
         "cardTitle": "提醒喝水",
-        "cardText": "已关闭定时喝水提醒。该喝口水啦。定时提醒还没开，点下面可以开启每 60 分钟的喝水提醒。上次喝过：07:14",
+        "cardText": "已关闭定时喝水提醒。该喝口水啦。定时提醒还没开，点下面可以开启每 60 分钟的喝水提醒。上次喝过：07:51",
         "bubbleOpen": false,
         "bubbleText": "收起来啦",
         "talking": false
@@ -1134,7 +1174,7 @@
       "state": {
         "mode": "life",
         "hasTimer": true,
-        "sig": "{\"day\":\"2026-12-21\",\"goals\":[{\"id\":\"g1\",\"title\":\"在窗口边来回走两圈\",\"action\":\"peek\",\"status\":\"open\",\"status_text\":\"做了个开头（56%）\",\"progress_ticks\":9,\"target_ticks\":16,\"progress_pct\":56,\"done\":false},{\"id\":\"g2\",\"title\":\"慢慢眨几次眼，发会儿呆\",\"action\":\"breathe\",\"status\":\"open\",\"status_text\":\"做了个开头（6%）\",\"progress_ticks\":1,\"target_ticks\":16,\"progress_pct\":6,\"done\":false}],\"stats\":{\"day\":\"2026-12-21\",\"total\":2,\"done\":0,\"abandoned\":0,\"open\":2},\"mood\":{\"mood_label\":\"happy\",\"mood_text\":\"开心\",\"expression\":\"happy\",\"energy\":0.78,\"valence\":0.05,\"arousal\":0.35,\"curiosity\":0.55,\"competence\":0.5,\"autonomy\":0.52},\"ritual\":{\"enabled\":true,\"day\":\"2026-12-21\",\"minute\":540,\"slots\":[{\"id\":\"morning_peek\",\"label\":\"早上照个面\",\"time\":\"08:30\",\"action_id\":\"idle\",\"state\":\"missed\",\"fired_at\":0,\"fired_hm\":\"\"},{\"id\":\"afternoon_stretch\",\"label\":\"下午伸个懒腰\",\"time\":\"15:00\",\"action_id\":\"bored\",\"state\":\"upcoming\",\"fired_at\":0,\"fired_hm\":\"\"},{\"id\":\"night_winddown\",\"label\":\"夜里收个尾\",\"time\":\"22:30\",\"action_id\":\"write\",\"state\":\"upcoming\",\"fired_at\":0,\"fired_hm\":\"\"}],\"fired\":[],\"next\":{\"id\":\"afternoon_stretch\",\"label\":\"下午伸个懒腰\",\"time\":\"15:00\",\"action_id\":\"bored\",\"state\":\"upcoming\",\"fired_at\":0,\"fired_hm\":\"\",\"tomorrow\":false}},\"focus\":{\"on\":false,\"minutes\":0,\"left_sec\":0,\"left_min\":0,\"done_pending\":false,\"until\":0},\"preference\":\"今天有点偏爱靠窗的亮光\",\"cd\":1797808636316}",
+        "sig": "{\"day\":\"2026-12-21\",\"goals\":[{\"id\":\"g1\",\"title\":\"在窗口边来回走两圈\",\"action\":\"peek\",\"status\":\"open\",\"status_text\":\"做了个开头（56%）\",\"progress_ticks\":9,\"target_ticks\":16,\"progress_pct\":56,\"done\":false},{\"id\":\"g2\",\"title\":\"慢慢眨几次眼，发会儿呆\",\"action\":\"breathe\",\"status\":\"open\",\"status_text\":\"做了个开头（6%）\",\"progress_ticks\":1,\"target_ticks\":16,\"progress_pct\":6,\"done\":false}],\"stats\":{\"day\":\"2026-12-21\",\"total\":2,\"done\":0,\"abandoned\":0,\"open\":2},\"mood\":{\"mood_label\":\"happy\",\"mood_text\":\"开心\",\"expression\":\"happy\",\"energy\":0.78,\"valence\":0.05,\"arousal\":0.35,\"curiosity\":0.55,\"competence\":0.5,\"autonomy\":0.52},\"ritual\":{\"enabled\":true,\"day\":\"2026-12-21\",\"minute\":540,\"slots\":[{\"id\":\"morning_peek\",\"label\":\"早上照个面\",\"time\":\"08:30\",\"action_id\":\"idle\",\"state\":\"missed\",\"fired_at\":0,\"fired_hm\":\"\"},{\"id\":\"afternoon_stretch\",\"label\":\"下午伸个懒腰\",\"time\":\"15:00\",\"action_id\":\"bored\",\"state\":\"upcoming\",\"fired_at\":0,\"fired_hm\":\"\"},{\"id\":\"night_winddown\",\"label\":\"夜里收个尾\",\"time\":\"22:30\",\"action_id\":\"write\",\"state\":\"upcoming\",\"fired_at\":0,\"fired_hm\":\"\"}],\"fired\":[],\"next\":{\"id\":\"afternoon_stretch\",\"label\":\"下午伸个懒腰\",\"time\":\"15:00\",\"action_id\":\"bored\",\"state\":\"upcoming\",\"fired_at\":0,\"fired_hm\":\"\",\"tomorrow\":false}},\"focus\":{\"on\":false,\"minutes\":0,\"left_sec\":0,\"left_min\":0,\"done_pending\":false,\"until\":0},\"preference\":\"今天有点偏爱靠窗的亮光\",\"cd\":1797810889859}",
         "busy": false,
         "renderCount": 3,
         "day": "2026-12-21",
@@ -1928,6 +1968,11 @@
           "pr": "false"
         },
         {
+          "t": "这一周",
+          "d": false,
+          "pr": null
+        },
+        {
           "t": "回到小发现",
           "d": false,
           "pr": null
@@ -1999,6 +2044,10 @@
             "d": true
           },
           {
+            "t": "这一周",
+            "d": true
+          },
+          {
             "t": "回到小发现",
             "d": true
           },
@@ -2020,6 +2069,11 @@
             "t": "把折角展平",
             "d": false,
             "pr": "true"
+          },
+          {
+            "t": "这一周",
+            "d": false,
+            "pr": null
           },
           {
             "t": "回到小发现",
@@ -2060,6 +2114,10 @@
       "acts": [
         {
           "t": "给这页折个角",
+          "d": false
+        },
+        {
+          "t": "这一周",
           "d": false
         },
         {
@@ -2107,6 +2165,7 @@
         "date": "12月19日 · 周六",
         "acts": [
           "给这页折个角",
+          "这一周",
           "回到小发现",
           "刷新"
         ],
@@ -2167,6 +2226,11 @@
             "pr": "true"
           },
           {
+            "t": "这一周",
+            "d": false,
+            "pr": null
+          },
+          {
             "t": "回到小发现",
             "d": false,
             "pr": null
@@ -2200,6 +2264,11 @@
             "t": "给这页折个角",
             "d": false,
             "pr": "false"
+          },
+          {
+            "t": "这一周",
+            "d": false,
+            "pr": null
           },
           {
             "t": "回到小发现",
@@ -2239,6 +2308,10 @@
         "acts": [
           {
             "t": "给这页折个角",
+            "d": false
+          },
+          {
+            "t": "这一周",
             "d": false
           },
           {
@@ -2334,6 +2407,7 @@
         },
         "acts": [
           "给这页折个角",
+          "这一周",
           "回到小发现",
           "刷新"
         ]
@@ -2407,6 +2481,535 @@
         "overflow": 0
       }
     },
+    "m20a": {
+      "title": "它的一周",
+      "body": "‹12月15日 – 12月21日 · 最近七天›这一周它做完了 5 件小事，还有 1 件留在手边，在桌边转了 4 圈，带回 4 个小发现，照面了 4 个小仪式，给 2 页折了角。二15三16四17五18六19日20一21最想留下的一页：12月21日 周一 · 你给它折过角。一周小历只把最近七天的小本收在一起，不排名，也不催你。",
+      "date": "12月15日 – 12月21日 · 最近七天",
+      "sum": "这一周它做完了 5 件小事，还有 1 件留在手边，在桌边转了 4 圈，带回 4 个小发现，照面了 4 个小仪式，给 2 页折了角。",
+      "acts": [
+        {
+          "t": "回到小本",
+          "d": false
+        },
+        {
+          "t": "刷新",
+          "d": false
+        }
+      ],
+      "nav": [
+        {
+          "al": "上一周",
+          "d": false
+        },
+        {
+          "al": "已经是最新的一周了",
+          "d": true
+        }
+      ],
+      "days": [
+        {
+          "day": "2026-12-15",
+          "al": "12月15日 周二，有记录",
+          "cls": "wb-day",
+          "d": false,
+          "wd": "二",
+          "num": "15",
+          "dot": true
+        },
+        {
+          "day": "2026-12-16",
+          "al": "12月16日 周三，空白页",
+          "cls": "wb-day",
+          "d": false,
+          "wd": "三",
+          "num": "16",
+          "dot": false
+        },
+        {
+          "day": "2026-12-17",
+          "al": "12月17日 周四，有记录",
+          "cls": "wb-day",
+          "d": false,
+          "wd": "四",
+          "num": "17",
+          "dot": true
+        },
+        {
+          "day": "2026-12-18",
+          "al": "12月18日 周五，有记录",
+          "cls": "wb-day",
+          "d": false,
+          "wd": "五",
+          "num": "18",
+          "dot": true
+        },
+        {
+          "day": "2026-12-19",
+          "al": "12月19日 周六，折过角",
+          "cls": "wb-day bookmarked",
+          "d": false,
+          "wd": "六",
+          "num": "19",
+          "dot": true
+        },
+        {
+          "day": "2026-12-20",
+          "al": "12月20日 周日，有记录",
+          "cls": "wb-day",
+          "d": false,
+          "wd": "日",
+          "num": "20",
+          "dot": true
+        },
+        {
+          "day": "2026-12-21",
+          "al": "12月21日 周一，今天，折过角",
+          "cls": "wb-day today bookmarked",
+          "d": false,
+          "wd": "一",
+          "num": "21",
+          "dot": true
+        }
+      ],
+      "pick": "最想留下的一页：12月21日 周一 · 你给它折过角。",
+      "pickDisabled": false,
+      "dots": 6,
+      "menuHidden": true,
+      "overflow": 0,
+      "scrollW": 282,
+      "clientW": 282,
+      "scrollH": 192,
+      "clientH": 192,
+      "cardH": 193.546875,
+      "state": {
+        "mode": "week",
+        "hasTimer": true,
+        "sig": "{\"end\":\"2026-12-21\",\"start\":\"2026-12-15\",\"today\":\"2026-12-21\",\"current\":true,\"prev\":\"2026-12-14\",\"next\":\"\",\"range\":\"12月15日 – 12月21日\",\"totals\":{\"goals_total\":7,\"goals_done\":5,\"goals_abandoned\":1,\"goals_open\":1,\"rituals_done\":4,\"walks_count\":4,\"days_with_records\":5,\"bookmarked_days\":2,\"active_days\":6},\"summary\":\"这一周它做完了 5 件小事，还有 1 件留在手边，在桌边转了 4 圈，带回 4 个小发现，照面了 4 个小仪式，给 2 页折了角。\",\"highlight\":{\"day\":\"2026-12-21\",\"day_short\":\"12月21日\",\"weekday\":\"周一\",\"reason\":\"你给它折过角。\",\"note\":\"今天它做完了 1 件小事，还有 1 件留在手边，在桌边转了 2 圈，带回《桌面上的路》，照面了 1 个小仪式。\"},\"limits\":\"一周小历只把最近七天的小本收在一起，不排名，也不催你。\",\"days\":[[\"2026-12-15\",\"二\",false,true,true,false,1,1,0,1,0],[\"2026-12-16\",\"三\",false,false,false,false,0,0,0,0,0],[\"2026-12-17\",\"四\",false,true,true,false,0,0,0,0,1],[\"2026-12-18\",\"五\",false,true,true,false,2,1,0,1,0],[\"2026-12-19\",\"六\",false,false,true,true,0,0,0,0,0],[\"2026-12-20\",\"日\",false,true,true,false,2,2,0,1,1],[\"2026-12-21\",\"一\",true,true,true,true,2,1,1,1,2]]}",
+        "busy": false,
+        "renderCount": 1,
+        "endDay": "2026-12-21",
+        "startDay": "2026-12-15",
+        "isCurrent": true,
+        "prevEnd": "2026-12-14",
+        "nextEnd": "",
+        "daysCount": 7,
+        "highlightDay": "2026-12-21",
+        "stale": false,
+        "weekClass": true
+      },
+      "bookState": {
+        "mode": "week",
+        "hasTimer": false,
+        "sig": "",
+        "busy": false,
+        "renderCount": 14,
+        "day": "2026-12-21",
+        "bookDay": "",
+        "bookmarked": false,
+        "stale": false,
+        "bookClass": false,
+        "daysCount": 3
+      },
+      "walkState": {
+        "mode": "week",
+        "hasTimer": false,
+        "sig": "",
+        "busy": false,
+        "renderCount": 15,
+        "day": "2026-12-21",
+        "count": 0,
+        "latestTitle": "",
+        "stale": false,
+        "walkClass": false
+      },
+      "ui": {
+        "menuOpen": false,
+        "cardOpen": true,
+        "cardTitle": "它的一周",
+        "cardText": "‹12月15日 – 12月21日 · 最近七天›这一周它做完了 5 件小事，还有 1 件留在手边，在桌边转了 4 圈，带回 4 个小发现，照面了 4 个小仪式，给 2 页折了角。二15三16四17五18六19日20一21最想留下的一页：12月21日 周一 · 你给它折过角。一周小历只把最近七天的小本收在一起，不排名，也不催你。",
+        "bubbleOpen": false,
+        "bubbleText": "收起来啦",
+        "talking": false
+      }
+    },
+    "m20b": {
+      "book": {
+        "date": "12月20日 · 周日",
+        "title": "它的小本",
+        "acts": [
+          "给这页折个角",
+          "这一周",
+          "回到小发现",
+          "刷新"
+        ],
+        "state": {
+          "mode": "book",
+          "hasTimer": true,
+          "sig": "{\"day\":\"2026-12-20\",\"is_today\":false,\"prev\":\"2026-12-19\",\"next\":\"2026-12-21\",\"days_count\":3,\"summary\":{\"goals_total\":2,\"goals_done\":2,\"goals_abandoned\":0,\"goals_open\":0,\"rituals_done\":1,\"walks_count\":1,\"has_any\":true},\"goals\":[{\"id\":\"bg3\",\"title\":\"看看窗边有没有新东西\",\"action\":\"look_around\",\"status\":\"done\",\"status_text\":\"做完了\",\"progress_ticks\":18,\"target_ticks\":18},{\"id\":\"bg4\",\"title\":\"把面前的小角落理一理\",\"action\":\"breathe\",\"status\":\"done\",\"status_text\":\"做完了\",\"progress_ticks\":18,\"target_ticks\":18}],\"rituals\":[{\"id\":\"afternoon_stretch\",\"label\":\"下午伸个懒腰\",\"hm\":\"15:00\"}],\"discoveries\":[{\"id\":\"bw0\",\"seq\":1,\"title\":\"慢半拍的光\",\"detail\":\"它发现：下午的光比上午慢半拍，适合把动作也放慢一点。\",\"action\":\"peek\",\"source\":\"桌边观察\",\"hm\":\"10:05\"}],\"preference\":\"今天有点偏爱靠窗的亮光\",\"note\":\"那天它做完了 2 件小事，在桌边转了 1 圈，带回《慢半拍的光》，照面了 1 个小仪式。\",\"bookmarked\":false,\"limits\":\"小本只记桌边发生过的小事，不联网，也不替谁下结论。\"}",
+          "busy": false,
+          "renderCount": 15,
+          "day": "2026-12-20",
+          "bookDay": "2026-12-20",
+          "bookmarked": false,
+          "stale": false,
+          "bookClass": true,
+          "daysCount": 3
+        },
+        "weekState": {
+          "mode": "book",
+          "hasTimer": false,
+          "sig": "",
+          "busy": false,
+          "renderCount": 1,
+          "endDay": "2026-12-21",
+          "startDay": "2026-12-15",
+          "isCurrent": true,
+          "prevEnd": "2026-12-14",
+          "nextEnd": "",
+          "daysCount": 7,
+          "highlightDay": "2026-12-21",
+          "stale": false,
+          "weekClass": false
+        }
+      },
+      "jump": {
+        "date": "12月21日 · 周一 · 今天",
+        "title": "它的小本",
+        "state": {
+          "mode": "book",
+          "hasTimer": true,
+          "sig": "{\"day\":\"2026-12-21\",\"is_today\":true,\"prev\":\"2026-12-20\",\"next\":\"\",\"days_count\":3,\"summary\":{\"goals_total\":2,\"goals_done\":1,\"goals_abandoned\":0,\"goals_open\":1,\"rituals_done\":1,\"walks_count\":2,\"has_any\":true},\"goals\":[{\"id\":\"bg1\",\"title\":\"认真伸几个懒腰\",\"action\":\"yawn\",\"status\":\"done\",\"status_text\":\"做完了\",\"progress_ticks\":16,\"target_ticks\":16},{\"id\":\"bg2\",\"title\":\"安静坐一会儿，听一会儿风扇声\",\"action\":\"sit\",\"status\":\"open\",\"status_text\":\"还在手边\",\"progress_ticks\":5,\"target_ticks\":18}],\"rituals\":[{\"id\":\"morning_peek\",\"label\":\"早上照个面\",\"hm\":\"08:30\"}],\"discoveries\":[{\"id\":\"bw1\",\"seq\":1,\"title\":\"把待办翻个面\",\"detail\":\"它把今天的小事翻到背面看了看，发现没做完的那面也没那么吓人。\",\"action\":\"bored\",\"source\":\"小念头\",\"hm\":\"09:00\"},{\"id\":\"bw2\",\"seq\":2,\"title\":\"桌面上的路\",\"detail\":\"它沿着桌边走了半圈，给每天看惯的地方换了个顺序。\",\"action\":\"peek\",\"source\":\"小实验\",\"hm\":\"09:10\"}],\"preference\":\"今天更愿意慢慢来，不急着一下子做完\",\"note\":\"今天它做完了 1 件小事，还有 1 件留在手边，在桌边转了 2 圈，带回《桌面上的路》，照面了 1 个小仪式。\",\"bookmarked\":false,\"limits\":\"小本只记桌边发生过的小事，不联网，也不替谁下结论。\"}",
+          "busy": false,
+          "renderCount": 16,
+          "day": "2026-12-21",
+          "bookDay": "2026-12-21",
+          "bookmarked": false,
+          "stale": false,
+          "bookClass": true,
+          "daysCount": 3
+        },
+        "weekState": {
+          "mode": "book",
+          "hasTimer": false,
+          "sig": "",
+          "busy": false,
+          "renderCount": 2,
+          "endDay": "2026-12-21",
+          "startDay": "2026-12-15",
+          "isCurrent": true,
+          "prevEnd": "2026-12-14",
+          "nextEnd": "",
+          "daysCount": 7,
+          "highlightDay": "2026-12-21",
+          "stale": false,
+          "weekClass": false
+        }
+      }
+    },
+    "m20c": {
+      "body": "‹12月8日 – 12月14日›这一周它做完了 2 件小事，在桌边转了 2 圈，带回 1 个小发现，照面了 1 个小仪式。二8三9四10五11六12日13一14最想留下的一页：12月14日 周一 · 这一周记得最多的一页。一周小历只把最近七天的小本收在一起，不排名，也不催你。",
+      "date": "12月8日 – 12月14日",
+      "sum": "这一周它做完了 2 件小事，在桌边转了 2 圈，带回 1 个小发现，照面了 1 个小仪式。",
+      "nav": [
+        {
+          "al": "没有更早的一周了",
+          "d": true
+        },
+        {
+          "al": "下一周",
+          "d": false
+        }
+      ],
+      "pick": "最想留下的一页：12月14日 周一 · 这一周记得最多的一页。",
+      "dots": 2,
+      "daysCount": 7,
+      "acts": [
+        "回到小本",
+        "刷新"
+      ],
+      "state": {
+        "mode": "week",
+        "hasTimer": true,
+        "sig": "{\"end\":\"2026-12-14\",\"start\":\"2026-12-08\",\"today\":\"2026-12-21\",\"current\":false,\"prev\":\"\",\"next\":\"2026-12-21\",\"range\":\"12月8日 – 12月14日\",\"totals\":{\"goals_total\":2,\"goals_done\":2,\"goals_abandoned\":0,\"goals_open\":0,\"rituals_done\":1,\"walks_count\":2,\"days_with_records\":2,\"bookmarked_days\":0,\"active_days\":2},\"summary\":\"这一周它做完了 2 件小事，在桌边转了 2 圈，带回 1 个小发现，照面了 1 个小仪式。\",\"highlight\":{\"day\":\"2026-12-14\",\"day_short\":\"12月14日\",\"weekday\":\"周一\",\"reason\":\"这一周记得最多的一页。\",\"note\":\"那天它做完了 1 件小事，在桌边转了 2 圈，带回《慢半拍的光》，照面了 1 个小仪式。\"},\"limits\":\"一周小历只把最近七天的小本收在一起，不排名，也不催你。\",\"days\":[[\"2026-12-08\",\"二\",false,false,false,false,0,0,0,0,0],[\"2026-12-09\",\"三\",false,true,true,false,1,1,0,0,0],[\"2026-12-10\",\"四\",false,false,false,false,0,0,0,0,0],[\"2026-12-11\",\"五\",false,false,false,false,0,0,0,0,0],[\"2026-12-12\",\"六\",false,false,false,false,0,0,0,0,0],[\"2026-12-13\",\"日\",false,false,false,false,0,0,0,0,0],[\"2026-12-14\",\"一\",false,true,true,false,1,1,0,1,2]]}",
+        "busy": false,
+        "renderCount": 4,
+        "endDay": "2026-12-14",
+        "startDay": "2026-12-08",
+        "isCurrent": false,
+        "prevEnd": "",
+        "nextEnd": "2026-12-21",
+        "daysCount": 7,
+        "highlightDay": "2026-12-14",
+        "stale": false,
+        "weekClass": true
+      },
+      "overflow": 0,
+      "scrollW": 282,
+      "clientW": 282,
+      "scrollH": 190,
+      "clientH": 190,
+      "cardH": 192.296875
+    },
+    "m20d": {
+      "cur": {
+        "date": "12月15日 – 12月21日 · 最近七天",
+        "nav": [
+          {
+            "al": "上一周",
+            "d": false
+          },
+          {
+            "al": "已经是最新的一周了",
+            "d": true
+          }
+        ],
+        "state": {
+          "mode": "week",
+          "hasTimer": true,
+          "sig": "{\"end\":\"2026-12-21\",\"start\":\"2026-12-15\",\"today\":\"2026-12-21\",\"current\":true,\"prev\":\"2026-12-14\",\"next\":\"\",\"range\":\"12月15日 – 12月21日\",\"totals\":{\"goals_total\":7,\"goals_done\":5,\"goals_abandoned\":1,\"goals_open\":1,\"rituals_done\":4,\"walks_count\":4,\"days_with_records\":5,\"bookmarked_days\":2,\"active_days\":6},\"summary\":\"这一周它做完了 5 件小事，还有 1 件留在手边，在桌边转了 4 圈，带回 4 个小发现，照面了 4 个小仪式，给 2 页折了角。\",\"highlight\":{\"day\":\"2026-12-21\",\"day_short\":\"12月21日\",\"weekday\":\"周一\",\"reason\":\"你给它折过角。\",\"note\":\"今天它做完了 1 件小事，还有 1 件留在手边，在桌边转了 2 圈，带回《桌面上的路》，照面了 1 个小仪式。\"},\"limits\":\"一周小历只把最近七天的小本收在一起，不排名，也不催你。\",\"days\":[[\"2026-12-15\",\"二\",false,true,true,false,1,1,0,1,0],[\"2026-12-16\",\"三\",false,false,false,false,0,0,0,0,0],[\"2026-12-17\",\"四\",false,true,true,false,0,0,0,0,1],[\"2026-12-18\",\"五\",false,true,true,false,2,1,0,1,0],[\"2026-12-19\",\"六\",false,false,true,true,0,0,0,0,0],[\"2026-12-20\",\"日\",false,true,true,false,2,2,0,1,1],[\"2026-12-21\",\"一\",true,true,true,true,2,1,1,1,2]]}",
+          "busy": false,
+          "renderCount": 5,
+          "endDay": "2026-12-21",
+          "startDay": "2026-12-15",
+          "isCurrent": true,
+          "prevEnd": "2026-12-14",
+          "nextEnd": "",
+          "daysCount": 7,
+          "highlightDay": "2026-12-21",
+          "stale": false,
+          "weekClass": true
+        }
+      },
+      "book": {
+        "date": "12月21日 · 周一 · 今天",
+        "state": {
+          "mode": "book",
+          "hasTimer": true,
+          "sig": "{\"day\":\"2026-12-21\",\"is_today\":true,\"prev\":\"2026-12-20\",\"next\":\"\",\"days_count\":3,\"summary\":{\"goals_total\":2,\"goals_done\":1,\"goals_abandoned\":0,\"goals_open\":1,\"rituals_done\":1,\"walks_count\":2,\"has_any\":true},\"goals\":[{\"id\":\"bg1\",\"title\":\"认真伸几个懒腰\",\"action\":\"yawn\",\"status\":\"done\",\"status_text\":\"做完了\",\"progress_ticks\":16,\"target_ticks\":16},{\"id\":\"bg2\",\"title\":\"安静坐一会儿，听一会儿风扇声\",\"action\":\"sit\",\"status\":\"open\",\"status_text\":\"还在手边\",\"progress_ticks\":5,\"target_ticks\":18}],\"rituals\":[{\"id\":\"morning_peek\",\"label\":\"早上照个面\",\"hm\":\"08:30\"}],\"discoveries\":[{\"id\":\"bw1\",\"seq\":1,\"title\":\"把待办翻个面\",\"detail\":\"它把今天的小事翻到背面看了看，发现没做完的那面也没那么吓人。\",\"action\":\"bored\",\"source\":\"小念头\",\"hm\":\"09:00\"},{\"id\":\"bw2\",\"seq\":2,\"title\":\"桌面上的路\",\"detail\":\"它沿着桌边走了半圈，给每天看惯的地方换了个顺序。\",\"action\":\"peek\",\"source\":\"小实验\",\"hm\":\"09:10\"}],\"preference\":\"今天更愿意慢慢来，不急着一下子做完\",\"note\":\"今天它做完了 1 件小事，还有 1 件留在手边，在桌边转了 2 圈，带回《桌面上的路》，照面了 1 个小仪式。\",\"bookmarked\":false,\"limits\":\"小本只记桌边发生过的小事，不联网，也不替谁下结论。\"}",
+          "busy": false,
+          "renderCount": 17,
+          "day": "2026-12-21",
+          "bookDay": "2026-12-21",
+          "bookmarked": false,
+          "stale": false,
+          "bookClass": true,
+          "daysCount": 3
+        },
+        "weekState": {
+          "mode": "book",
+          "hasTimer": false,
+          "sig": "",
+          "busy": false,
+          "renderCount": 5,
+          "endDay": "2026-12-21",
+          "startDay": "2026-12-15",
+          "isCurrent": true,
+          "prevEnd": "2026-12-14",
+          "nextEnd": "",
+          "daysCount": 7,
+          "highlightDay": "2026-12-21",
+          "stale": false,
+          "weekClass": false
+        }
+      }
+    },
+    "m20e": {
+      "same": {
+        "rc": 6,
+        "h": "2026-12-21"
+      },
+      "changed": {
+        "rc": 7,
+        "state": {
+          "mode": "week",
+          "hasTimer": true,
+          "sig": "{\"end\":\"2026-12-21\",\"start\":\"2026-12-15\",\"today\":\"2026-12-21\",\"current\":true,\"prev\":\"2026-12-14\",\"next\":\"\",\"range\":\"12月15日 – 12月21日\",\"totals\":{\"goals_total\":7,\"goals_done\":5,\"goals_abandoned\":1,\"goals_open\":1,\"rituals_done\":4,\"walks_count\":4,\"days_with_records\":5,\"bookmarked_days\":1,\"active_days\":6},\"summary\":\"这一周它做完了 5 件小事，还有 1 件留在手边，在桌边转了 4 圈，带回 4 个小发现，照面了 4 个小仪式，给 1 页折了角。\",\"highlight\":{\"day\":\"2026-12-19\",\"day_short\":\"12月19日\",\"weekday\":\"周六\",\"reason\":\"你给它折过角。\",\"note\":\"那天它没走远，安安静静待着，也算一天。\"},\"limits\":\"一周小历只把最近七天的小本收在一起，不排名，也不催你。\",\"days\":[[\"2026-12-15\",\"二\",false,true,true,false,1,1,0,1,0],[\"2026-12-16\",\"三\",false,false,false,false,0,0,0,0,0],[\"2026-12-17\",\"四\",false,true,true,false,0,0,0,0,1],[\"2026-12-18\",\"五\",false,true,true,false,2,1,0,1,0],[\"2026-12-19\",\"六\",false,false,true,true,0,0,0,0,0],[\"2026-12-20\",\"日\",false,true,true,false,2,2,0,1,1],[\"2026-12-21\",\"一\",true,true,true,false,2,1,1,1,2]]}",
+          "busy": false,
+          "renderCount": 7,
+          "endDay": "2026-12-21",
+          "startDay": "2026-12-15",
+          "isCurrent": true,
+          "prevEnd": "2026-12-14",
+          "nextEnd": "",
+          "daysCount": 7,
+          "highlightDay": "2026-12-19",
+          "stale": false,
+          "weekClass": true
+        },
+        "sum": "这一周它做完了 5 件小事，还有 1 件留在手边，在桌边转了 4 圈，带回 4 个小发现，照面了 4 个小仪式，给 1 页折了角。",
+        "pick": "最想留下的一页：12月19日 周六 · 你给它折过角。",
+        "cls21": "wb-day today",
+        "cls19": "wb-day bookmarked"
+      },
+      "rc0": 6,
+      "gets": 3
+    },
+    "m20f": {
+      "stale": {
+        "body": "刚才没翻到，先看上次那周。‹12月15日 – 12月21日 · 最近七天›这一周它做完了 5 件小事，还有 1 件留在手边，在桌边转了 4 圈，带回 4 个小发现，照面了 4 个小仪式，给 2 页折了角。二15三16四17五18六19日20一21最想留下的一页：12月21日 周一 · 你给它折过角。一周小历只把最近七天的小本收在一起，不排名，也不催你。",
+        "stale": 1,
+        "pick": "最想留下的一页：12月21日 周一 · 你给它折过角。",
+        "acts": [
+          {
+            "t": "回到小本",
+            "d": false
+          },
+          {
+            "t": "刷新",
+            "d": false
+          }
+        ],
+        "state": {
+          "mode": "week",
+          "hasTimer": true,
+          "sig": "{\"end\":\"2026-12-21\",\"start\":\"2026-12-15\",\"today\":\"2026-12-21\",\"current\":true,\"prev\":\"2026-12-14\",\"next\":\"\",\"range\":\"12月15日 – 12月21日\",\"totals\":{\"goals_total\":7,\"goals_done\":5,\"goals_abandoned\":1,\"goals_open\":1,\"rituals_done\":4,\"walks_count\":4,\"days_with_records\":5,\"bookmarked_days\":2,\"active_days\":6},\"summary\":\"这一周它做完了 5 件小事，还有 1 件留在手边，在桌边转了 4 圈，带回 4 个小发现，照面了 4 个小仪式，给 2 页折了角。\",\"highlight\":{\"day\":\"2026-12-21\",\"day_short\":\"12月21日\",\"weekday\":\"周一\",\"reason\":\"你给它折过角。\",\"note\":\"今天它做完了 1 件小事，还有 1 件留在手边，在桌边转了 2 圈，带回《桌面上的路》，照面了 1 个小仪式。\"},\"limits\":\"一周小历只把最近七天的小本收在一起，不排名，也不催你。\",\"days\":[[\"2026-12-15\",\"二\",false,true,true,false,1,1,0,1,0],[\"2026-12-16\",\"三\",false,false,false,false,0,0,0,0,0],[\"2026-12-17\",\"四\",false,true,true,false,0,0,0,0,1],[\"2026-12-18\",\"五\",false,true,true,false,2,1,0,1,0],[\"2026-12-19\",\"六\",false,false,true,true,0,0,0,0,0],[\"2026-12-20\",\"日\",false,true,true,false,2,2,0,1,1],[\"2026-12-21\",\"一\",true,true,true,true,2,1,1,1,2]]}",
+          "busy": false,
+          "renderCount": 8,
+          "endDay": "2026-12-21",
+          "startDay": "2026-12-15",
+          "isCurrent": true,
+          "prevEnd": "2026-12-14",
+          "nextEnd": "",
+          "daysCount": 7,
+          "highlightDay": "2026-12-21",
+          "stale": true,
+          "weekClass": true
+        }
+      },
+      "ok": {
+        "stale": 0,
+        "state": {
+          "mode": "week",
+          "hasTimer": true,
+          "sig": "{\"end\":\"2026-12-21\",\"start\":\"2026-12-15\",\"today\":\"2026-12-21\",\"current\":true,\"prev\":\"2026-12-14\",\"next\":\"\",\"range\":\"12月15日 – 12月21日\",\"totals\":{\"goals_total\":7,\"goals_done\":5,\"goals_abandoned\":1,\"goals_open\":1,\"rituals_done\":4,\"walks_count\":4,\"days_with_records\":5,\"bookmarked_days\":2,\"active_days\":6},\"summary\":\"这一周它做完了 5 件小事，还有 1 件留在手边，在桌边转了 4 圈，带回 4 个小发现，照面了 4 个小仪式，给 2 页折了角。\",\"highlight\":{\"day\":\"2026-12-21\",\"day_short\":\"12月21日\",\"weekday\":\"周一\",\"reason\":\"你给它折过角。\",\"note\":\"今天它做完了 1 件小事，还有 1 件留在手边，在桌边转了 2 圈，带回《桌面上的路》，照面了 1 个小仪式。\"},\"limits\":\"一周小历只把最近七天的小本收在一起，不排名，也不催你。\",\"days\":[[\"2026-12-15\",\"二\",false,true,true,false,1,1,0,1,0],[\"2026-12-16\",\"三\",false,false,false,false,0,0,0,0,0],[\"2026-12-17\",\"四\",false,true,true,false,0,0,0,0,1],[\"2026-12-18\",\"五\",false,true,true,false,2,1,0,1,0],[\"2026-12-19\",\"六\",false,false,true,true,0,0,0,0,0],[\"2026-12-20\",\"日\",false,true,true,false,2,2,0,1,1],[\"2026-12-21\",\"一\",true,true,true,true,2,1,1,1,2]]}",
+          "busy": false,
+          "renderCount": 9,
+          "endDay": "2026-12-21",
+          "startDay": "2026-12-15",
+          "isCurrent": true,
+          "prevEnd": "2026-12-14",
+          "nextEnd": "",
+          "daysCount": 7,
+          "highlightDay": "2026-12-21",
+          "stale": false,
+          "weekClass": true
+        }
+      }
+    },
+    "m20g": {
+      "err": {
+        "body": "暂时没翻到这一周的小本。",
+        "acts": [
+          {
+            "t": "重试",
+            "d": false
+          }
+        ],
+        "stale": 0,
+        "state": {
+          "mode": "week",
+          "hasTimer": true,
+          "sig": "",
+          "busy": false,
+          "renderCount": 9,
+          "endDay": "",
+          "startDay": "",
+          "isCurrent": false,
+          "prevEnd": "",
+          "nextEnd": "",
+          "daysCount": 0,
+          "highlightDay": "",
+          "stale": false,
+          "weekClass": true
+        }
+      },
+      "ok": {
+        "body": "‹12月15日 – 12月21日 · 最近七天›这一周它做完了 5 件小事，还有 1 件留在手边，在桌边转了 4 圈，带回 4 个小发现，照面了 4 个小仪式，给 2 页折了角。二15三16四17五18六19日20一21最想留下的一页：12月21日 周一 · 你给它折过角。一周小历只把最近七天的小本收在一起，不排名，也不催你。",
+        "acts": [
+          "回到小本",
+          "刷新"
+        ],
+        "state": {
+          "mode": "week",
+          "hasTimer": true,
+          "sig": "{\"end\":\"2026-12-21\",\"start\":\"2026-12-15\",\"today\":\"2026-12-21\",\"current\":true,\"prev\":\"2026-12-14\",\"next\":\"\",\"range\":\"12月15日 – 12月21日\",\"totals\":{\"goals_total\":7,\"goals_done\":5,\"goals_abandoned\":1,\"goals_open\":1,\"rituals_done\":4,\"walks_count\":4,\"days_with_records\":5,\"bookmarked_days\":2,\"active_days\":6},\"summary\":\"这一周它做完了 5 件小事，还有 1 件留在手边，在桌边转了 4 圈，带回 4 个小发现，照面了 4 个小仪式，给 2 页折了角。\",\"highlight\":{\"day\":\"2026-12-21\",\"day_short\":\"12月21日\",\"weekday\":\"周一\",\"reason\":\"你给它折过角。\",\"note\":\"今天它做完了 1 件小事，还有 1 件留在手边，在桌边转了 2 圈，带回《桌面上的路》，照面了 1 个小仪式。\"},\"limits\":\"一周小历只把最近七天的小本收在一起，不排名，也不催你。\",\"days\":[[\"2026-12-15\",\"二\",false,true,true,false,1,1,0,1,0],[\"2026-12-16\",\"三\",false,false,false,false,0,0,0,0,0],[\"2026-12-17\",\"四\",false,true,true,false,0,0,0,0,1],[\"2026-12-18\",\"五\",false,true,true,false,2,1,0,1,0],[\"2026-12-19\",\"六\",false,false,true,true,0,0,0,0,0],[\"2026-12-20\",\"日\",false,true,true,false,2,2,0,1,1],[\"2026-12-21\",\"一\",true,true,true,true,2,1,1,1,2]]}",
+          "busy": false,
+          "renderCount": 10,
+          "endDay": "2026-12-21",
+          "startDay": "2026-12-15",
+          "isCurrent": true,
+          "prevEnd": "2026-12-14",
+          "nextEnd": "",
+          "daysCount": 7,
+          "highlightDay": "2026-12-21",
+          "stale": false,
+          "weekClass": true
+        },
+        "ui": {
+          "menuOpen": false,
+          "cardOpen": true,
+          "cardTitle": "它的一周",
+          "cardText": "‹12月15日 – 12月21日 · 最近七天›这一周它做完了 5 件小事，还有 1 件留在手边，在桌边转了 4 圈，带回 4 个小发现，照面了 4 个小仪式，给 2 页折了角。二15三16四17五18六19日20一21最想留下的一页：12月21日 周一 · 你给它折过角。一周小历只把最近七天的小本收在一起，不排名，也不催你。",
+          "bubbleOpen": false,
+          "bubbleText": "收起来啦",
+          "talking": false
+        }
+      }
+    },
+    "m20h": {
+      "visible": [],
+      "week": {
+        "mode": "",
+        "hasTimer": false,
+        "sig": "",
+        "busy": false,
+        "renderCount": 10,
+        "endDay": "2026-12-21",
+        "startDay": "2026-12-15",
+        "isCurrent": true,
+        "prevEnd": "2026-12-14",
+        "nextEnd": "",
+        "daysCount": 7,
+        "highlightDay": "2026-12-21",
+        "stale": false,
+        "weekClass": false
+      },
+      "book": {
+        "mode": "",
+        "hasTimer": false,
+        "sig": "",
+        "busy": false,
+        "renderCount": 18,
+        "day": "2026-12-21",
+        "bookDay": "",
+        "bookmarked": false,
+        "stale": false,
+        "bookClass": false,
+        "daysCount": 3
+      },
+      "walk": {
+        "mode": "",
+        "hasTimer": false,
+        "sig": "",
+        "busy": false,
+        "renderCount": 16,
+        "day": "2026-12-21",
+        "count": 0,
+        "latestTitle": "",
+        "stale": false,
+        "walkClass": false
+      },
+      "ui": {
+        "menuOpen": false,
+        "cardOpen": false,
+        "cardTitle": "它的一周",
+        "cardText": "‹12月15日 – 12月21日 · 最近七天›这一周它做完了 5 件小事，还有 1 件留在手边，在桌边转了 4 圈，带回 4 个小发现，照面了 4 个小仪式，给 2 页折了角。二15三16四17五18六19日20一21最想留下的一页：12月21日 周一 · 你给它折过角。一周小历只把最近七天的小本收在一起，不排名，也不催你。",
+        "bubbleOpen": false,
+        "bubbleText": "收起来啦",
+        "talking": false
+      },
+      "overflow": 0
+    },
     "static": {
       "title": true,
       "ver": true,
@@ -2440,6 +3043,8 @@
       "walk_card": true,
       "book_backend": true,
       "book_card": true,
+      "week_backend": true,
+      "week_card": true,
       "main_chat": true
     }
   }

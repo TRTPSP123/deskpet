@@ -1,0 +1,108 @@
+{
+  "ok": true,
+  "total": 20,
+  "passed": 20,
+  "results": [
+    {
+      "name": "A1_route_registered",
+      "ok": true,
+      "detail": "[\"/api/pet/weekbook\"]"
+    },
+    {
+      "name": "A2_empty_week_shape",
+      "ok": true,
+      "detail": "{\"start_day\": \"2026-12-15\", \"end_day\": \"2026-12-21\", \"summary\": \"这一周的小本还是空白的，安安静静也算一周。\", \"totals\": {\"goals_total\": 0, \"goals_done\": 0, \"goals_abandoned\": 0, \"goals_open\": 0, \"rituals_done\": 0, \"walks_count\": 0, \"days_with_records\": 0, \"bookmarked_days\": 0, \"active_days\": 0}, \"prev_end\": \"\", \"next_end\": \"\"}"
+    },
+    {
+      "name": "A3_snapshot_read_only_no_table_no_row_no_tick",
+      "ok": true,
+      "detail": "{\"new_tables\": []}"
+    },
+    {
+      "name": "A4_strip_dates_and_weekdays",
+      "ok": true,
+      "detail": "[[\"2026-12-15\", \"二\", false], [\"2026-12-16\", \"三\", false], [\"2026-12-17\", \"四\", false], [\"2026-12-18\", \"五\", false], [\"2026-12-19\", \"六\", false], [\"2026-12-20\", \"日\", false], [\"2026-12-21\", \"一\", true]]"
+    },
+    {
+      "name": "A5_totals_exact",
+      "ok": true,
+      "detail": "{\"goals_total\": 7, \"goals_done\": 5, \"goals_abandoned\": 1, \"goals_open\": 1, \"rituals_done\": 4, \"walks_count\": 4, \"days_with_records\": 5, \"bookmarked_days\": 2, \"active_days\": 6}"
+    },
+    {
+      "name": "A6_day_flags_and_bookmarks",
+      "ok": true,
+      "detail": "[{\"day\": \"2026-12-15\", \"has_any\": true, \"bookmarked\": false, \"has_mark\": true, \"goals_done\": 1, \"walks_count\": 0}, {\"day\": \"2026-12-16\", \"has_any\": false, \"bookmarked\": false, \"has_mark\": false, \"goals_done\": 0, \"walks_count\": 0}, {\"day\": \"2026-12-17\", \"has_any\": true, \"bookmarked\": false, \"has_mark\": true, \"goals_done\": 0, \"walks_count\": 1}, {\"day\": \"2026-12-18\", \"has_any\": true, \"bookmarked\": false, \"has_mark\": true, \"goals_done\": 1, \"walks_count\": 0}, {\"day\": \"2026-12-19\", \"has_any\": false, \"bookmarked\": true, \"has_mark\": true, \"goals_done\": 0, \"walks_count\": 0}, {\"day\": \"2026-12-20\", \"has_any\": true, \"bookmarked\": false, \"has_mark\": true, \"goals_done\": 2, \"walks_count\": 1}, {\"day\": \"2026-12-21\", \"has_any\": true, \"bookmarked\": true, \"has_mark\": true, \"goals_done\": 1, \"walks_count\": 2}]"
+    },
+    {
+      "name": "A7_summary_nonempty_exact",
+      "ok": true,
+      "detail": "这一周它做完了 5 件小事，还有 1 件留在手边，在桌边转了 4 圈，带回 4 个小发现，照面了 4 个小仪式，给 2 页折了角。"
+    },
+    {
+      "name": "A8_empty_week",
+      "ok": true,
+      "detail": "{\"start_day\": \"2026-11-12\", \"end_day\": \"2026-11-18\", \"summary\": \"这一周的小本还是空白的，安安静静也算一周。\", \"totals\": {\"goals_total\": 0, \"goals_done\": 0, \"goals_abandoned\": 0, \"goals_open\": 0, \"rituals_done\": 0, \"walks_count\": 0, \"days_with_records\": 0, \"bookmarked_days\": 0, \"active_days\": 0}}"
+    },
+    {
+      "name": "A9_highlight_latest_bookmark",
+      "ok": true,
+      "detail": "{\"day\": \"2026-12-21\", \"day_short\": \"12月21日\", \"weekday\": \"周一\", \"reason\": \"你给它折过角。\", \"note\": \"今天它做完了 1 件小事，还有 1 件留在手边，在桌边转了 2 圈，带回《桌面上的路》，照面了 1 个小仪式。\"}"
+    },
+    {
+      "name": "A10_highlight_fallback_richest_day",
+      "ok": true,
+      "detail": "{\"range\": \"12月8日 – 12月14日\", \"highlight\": {\"day\": \"2026-12-14\", \"day_short\": \"12月14日\", \"weekday\": \"周一\", \"reason\": \"这一周记得最多的一页。\", \"note\": \"那天它做完了 1 件小事，在桌边转了 2 圈，带回《桌角的影子》，照面了 1 个小仪式。\"}, \"totals\": {\"goals_total\": 2, \"goals_done\": 2, \"goals_abandoned\": 0, \"goals_open\": 0, \"rituals_done\": 1, \"walks_count\": 2, \"days_with_records\": 2, \"bookmarked_days\": 0, \"active_days\": 2}}"
+    },
+    {
+      "name": "A11_empty_highlight_none",
+      "ok": true,
+      "detail": "null"
+    },
+    {
+      "name": "A12_current_week_nav",
+      "ok": true,
+      "detail": "{\"cur\": [\"2026-12-14\", \"\"], \"past\": [\"2026-12-07\", \"2026-12-21\"]}"
+    },
+    {
+      "name": "A13_past_next_end_clamped_to_today",
+      "ok": true,
+      "detail": "2026-12-21"
+    },
+    {
+      "name": "A14_bad_blank_future_end_fallback_today",
+      "ok": true,
+      "detail": "{\"bad-day\": [\"2026-12-21\", true], \"2026-13-40\": [\"2026-12-21\", true], \"blank\": [\"2026-12-21\", true], \"2026-12-22\": [\"2026-12-21\", true]}"
+    },
+    {
+      "name": "A15_bookmark_only_week",
+      "ok": true,
+      "detail": "{\"summary\": \"这一周它给 1 页折了角。\", \"highlight\": {\"day\": \"2026-12-03\", \"day_short\": \"12月3日\", \"weekday\": \"周四\", \"reason\": \"你给它折过角。\", \"note\": \"那天它没走远，安安静静待着，也算一天。\"}, \"totals\": {\"goals_total\": 0, \"goals_done\": 0, \"goals_abandoned\": 0, \"goals_open\": 0, \"rituals_done\": 0, \"walks_count\": 0, \"days_with_records\": 0, \"bookmarked_days\": 1, \"active_days\": 1}}"
+    },
+    {
+      "name": "A16_open_only_week_gentle",
+      "ok": true,
+      "detail": "{\"summary\": \"这一周它手边放着 1 件小事，慢慢做着。\", \"highlight\": {\"day\": \"2026-11-20\", \"day_short\": \"11月20日\", \"weekday\": \"周五\", \"reason\": \"这一周记得最多的一页。\", \"note\": \"那天它把 1 件小事放在手边，慢慢做着。\"}}"
+    },
+    {
+      "name": "A17_old_db_missing_tables_safe",
+      "ok": true,
+      "detail": "{\"tables\": [], \"summary\": \"这一周的小本还是空白的，安安静静也算一周。\"}"
+    },
+    {
+      "name": "A18_no_llm_network_proactive_imports",
+      "ok": true,
+      "detail": "{\"hit\": [], \"imports\": [\"from __future__ import annotations\", \"import time\", \"from datetime import datetime, timedelta, timezone\", \"from .. import db\", \"from . import daybook as _daybook\"]}"
+    },
+    {
+      "name": "A19_repeated_snapshot_stable_readonly",
+      "ok": true,
+      "detail": "{\"same\": true, \"rows\": [10, 5, 6, 3]}"
+    },
+    {
+      "name": "A20_route_wrapper_ok_and_safe_fallback",
+      "ok": true,
+      "detail": "{\"good_ok\": true, \"bad\": {\"ok\": false, \"error\": \"RuntimeError\", \"days\": [], \"totals\": {}, \"summary\": \"\", \"highlight\": null, \"prev_end\": \"\", \"next_end\": \"\", \"limits_note\": \"\"}}"
+    }
+  ],
+  "generated_at": 1797810242612
+}

@@ -189,7 +189,7 @@ def main() -> int:
             pg.evaluate("() => { window.__k332DT = null; }")
             fire(pg, files5, "dragenter", "window")
             fire(pg, files5, "drop", "window")
-            pg.wait_for_function("() => { const f=document.getElementById('frame'); return f && /index[.]html[?]v=20261221c/.test(f.src); }", timeout=10000)
+            pg.wait_for_function("() => { const f=document.getElementById('frame'); return f && /index[.]html[?]v=20261221d/.test(f.src); }", timeout=10000)
             pg.wait_for_timeout(900)
             frame2 = [f for f in pg.frames if "index.html" in f.url][-1]
             try: frame2.add_style_tag(content=".ob-mask,#genderPick,#stylePick,#onboard{display:none!important}")

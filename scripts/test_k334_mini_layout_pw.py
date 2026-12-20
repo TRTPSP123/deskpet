@@ -254,6 +254,118 @@ def main() -> int:
                     "updated_at": 1797814800000,
                 }
 
+            week = {
+                "gets": 0, "fail_next": 0,
+                "marks": {"2026-12-21": True, "2026-12-19": True},
+            }
+
+            def _wk_day(day, wd_short, wd, num, is_today=False, has_any=False, bookmarked=False,
+                        goals_total=0, goals_done=0, goals_open=0, rituals=0, walks=0, note=""):
+                return {
+                    "day": day, "day_short": f"{int(day[5:7])}月{int(day[8:10])}日",
+                    "day_num": num, "weekday_short": wd_short, "weekday": wd,
+                    "is_today": is_today, "goals_total": goals_total, "goals_done": goals_done,
+                    "goals_open": goals_open, "rituals_done": rituals, "walks_count": walks,
+                    "has_any": has_any, "bookmarked": bookmarked,
+                    "has_mark": bool(has_any or bookmarked), "note": note,
+                }
+
+            def make_week(end_req=""):
+                e = end_req if end_req in ("2026-12-21", "2026-12-14", "2026-11-18") else "2026-12-21"
+                if e == "2026-12-14":
+                    days = [
+                        _wk_day("2026-12-08", "二", "周二", "8"),
+                        _wk_day("2026-12-09", "三", "周三", "9", has_any=True, goals_total=1, goals_done=1),
+                        _wk_day("2026-12-10", "四", "周四", "10"),
+                        _wk_day("2026-12-11", "五", "周五", "11"),
+                        _wk_day("2026-12-12", "六", "周六", "12"),
+                        _wk_day("2026-12-13", "日", "周日", "13"),
+                        _wk_day("2026-12-14", "一", "周一", "14", has_any=True, goals_total=1,
+                                goals_done=1, rituals=1, walks=2,
+                                note="那天它做完了 1 件小事，在桌边转了 2 圈，带回《慢半拍的光》，照面了 1 个小仪式。"),
+                    ]
+                    return {
+                        "ok": True, "now": 1797814800000, "today": "2026-12-21",
+                        "end_day": "2026-12-14", "start_day": "2026-12-08", "is_current": False,
+                        "range_text": "12月8日 – 12月14日", "days": days,
+                        "totals": {"goals_total": 2, "goals_done": 2, "goals_abandoned": 0,
+                                   "goals_open": 0, "rituals_done": 1, "walks_count": 2,
+                                   "days_with_records": 2, "bookmarked_days": 0, "active_days": 2},
+                        "has_any": True,
+                        "summary": "这一周它做完了 2 件小事，在桌边转了 2 圈，带回 1 个小发现，照面了 1 个小仪式。",
+                        "highlight": {"day": "2026-12-14", "day_short": "12月14日", "weekday": "周一",
+                                      "reason": "这一周记得最多的一页。",
+                                      "note": "那天它做完了 1 件小事，在桌边转了 2 圈，带回《慢半拍的光》，照面了 1 个小仪式。"},
+                        "prev_end": "", "next_end": "2026-12-21",
+                        "limits_note": "一周小历只把最近七天的小本收在一起，不排名，也不催你。",
+                        "updated_at": 1797814800000,
+                    }
+                if e == "2026-11-18":
+                    days = [
+                        _wk_day("2026-11-12", "四", "周四", "12"),
+                        _wk_day("2026-11-13", "五", "周五", "13"),
+                        _wk_day("2026-11-14", "六", "周六", "14"),
+                        _wk_day("2026-11-15", "日", "周日", "15"),
+                        _wk_day("2026-11-16", "一", "周一", "16"),
+                        _wk_day("2026-11-17", "二", "周二", "17"),
+                        _wk_day("2026-11-18", "三", "周三", "18"),
+                    ]
+                    return {
+                        "ok": True, "now": 1797814800000, "today": "2026-12-21",
+                        "end_day": "2026-11-18", "start_day": "2026-11-12", "is_current": False,
+                        "range_text": "11月12日 – 11月18日", "days": days,
+                        "totals": {"goals_total": 0, "goals_done": 0, "goals_abandoned": 0,
+                                   "goals_open": 0, "rituals_done": 0, "walks_count": 0,
+                                   "days_with_records": 0, "bookmarked_days": 0, "active_days": 0},
+                        "has_any": False,
+                        "summary": "这一周的小本还是空白的，安安静静也算一周。",
+                        "highlight": None, "prev_end": "", "next_end": "2026-12-21",
+                        "limits_note": "一周小历只把最近七天的小本收在一起，不排名，也不催你。",
+                        "updated_at": 1797814800000,
+                    }
+                bm21 = bool(week["marks"].get("2026-12-21"))
+                bm19 = bool(week["marks"].get("2026-12-19"))
+                bm = int(bm21) + int(bm19)
+                days = [
+                    _wk_day("2026-12-15", "二", "周二", "15", has_any=True, goals_total=1, goals_done=1, rituals=1),
+                    _wk_day("2026-12-16", "三", "周三", "16"),
+                    _wk_day("2026-12-17", "四", "周四", "17", has_any=True, walks=1),
+                    _wk_day("2026-12-18", "五", "周五", "18", has_any=True, goals_total=2, goals_done=1, rituals=1),
+                    _wk_day("2026-12-19", "六", "周六", "19", bookmarked=bm19,
+                            note="那天它没走远，安安静静待着，也算一天。"),
+                    _wk_day("2026-12-20", "日", "周日", "20", has_any=True, goals_total=2,
+                            goals_done=2, rituals=1, walks=1),
+                    _wk_day("2026-12-21", "一", "周一", "21", is_today=True, has_any=True, bookmarked=bm21,
+                            goals_total=2, goals_done=1, goals_open=1, rituals=1, walks=2,
+                            note="今天它做完了 1 件小事，还有 1 件留在手边，在桌边转了 2 圈，带回《桌面上的路》，照面了 1 个小仪式。"),
+                ]
+                tail = "，" + (f"给 {bm} 页折了角。" if bm else "。")
+                summary = ("这一周它做完了 5 件小事，还有 1 件留在手边，在桌边转了 4 圈，"
+                           "带回 4 个小发现，照面了 4 个小仪式" + tail)
+                if bm21:
+                    hl = {"day": "2026-12-21", "day_short": "12月21日", "weekday": "周一",
+                          "reason": "你给它折过角。",
+                          "note": "今天它做完了 1 件小事，还有 1 件留在手边，在桌边转了 2 圈，带回《桌面上的路》，照面了 1 个小仪式。"}
+                elif bm19:
+                    hl = {"day": "2026-12-19", "day_short": "12月19日", "weekday": "周六",
+                          "reason": "你给它折过角。",
+                          "note": "那天它没走远，安安静静待着，也算一天。"}
+                else:
+                    hl = None
+                return {
+                    "ok": True, "now": 1797814800000, "today": "2026-12-21",
+                    "end_day": "2026-12-21", "start_day": "2026-12-15", "is_current": True,
+                    "range_text": "12月15日 – 12月21日", "days": days,
+                    "totals": {"goals_total": 7, "goals_done": 5, "goals_abandoned": 1,
+                               "goals_open": 1, "rituals_done": 4, "walks_count": 4,
+                               "days_with_records": 5, "bookmarked_days": bm,
+                               "active_days": 5 + int(bm19)},
+                    "has_any": True, "summary": summary, "highlight": hl,
+                    "prev_end": "2026-12-14", "next_end": "",
+                    "limits_note": "一周小历只把最近七天的小本收在一起，不排名，也不催你。",
+                    "updated_at": 1797814800000,
+                }
+
             def make_walk():
                 cnt = int(walk["count"])
                 latest = walk["latest"]
@@ -520,6 +632,15 @@ def main() -> int:
                             "line": "给这页折了个角。" if bon else "折角展平了。"}
                     route.fulfill(status=200, content_type="application/json",
                                   body=json.dumps(body, ensure_ascii=False))
+                elif u.path == "/api/pet/weekbook":
+                    week["gets"] += 1
+                    if week.get("fail_next", 0) > 0:
+                        week["fail_next"] -= 1
+                        route.fulfill(status=500, content_type="application/json", body="{}")
+                        return
+                    eq = parse_qs(u.query).get("end", [""])[0]
+                    route.fulfill(status=200, content_type="application/json",
+                                  body=json.dumps(make_week(eq), ensure_ascii=False))
                 elif u.path == "/api/focus/session":
                     if route.request.method != "POST":
                         route.continue_()
@@ -571,6 +692,7 @@ def main() -> int:
             pet.route("**/api/pet/curiosity/walk", pet_route)
             pet.route("**/api/pet/daybook*", pet_route)
             pet.route("**/api/pet/daybook/bookmark", pet_route)
+            pet.route("**/api/pet/weekbook*", pet_route)
             pet.route("**/api/focus/session*", pet_route)
             pet.route("**/api/focus/session/ack", pet_route)
             pet.route("**/api/settings", pet_route)
@@ -2070,7 +2192,7 @@ def main() -> int:
                and "《桌面上的路》" in m19a["body"] and "它沿着桌边走了半圈" in m19a["body"]
                and "今天的小偏好：今天更愿意慢慢来，不急着一下子做完" in m19a["body"]
                and "小本只记桌边发生过的小事，不联网，也不替谁下结论。" in m19a["body"]
-               and [x["t"] for x in m19a["acts"]] == ["给这页折个角", "回到小发现", "刷新"]
+               and [x["t"] for x in m19a["acts"]] == ["给这页折个角", "这一周", "回到小发现", "刷新"]
                and all(not x["d"] for x in m19a["acts"]) and m19a["acts"][0]["pr"] == "false"
                and [x["d"] for x in m19a["nav"]] == [False, True]
                and m19a["nav"][0]["al"] == "前一天" and m19a["nav"][1]["al"] == "已经是最新的一页了"
@@ -2121,12 +2243,12 @@ def main() -> int:
             m19b = {"busy": m19b_busy, "after": m19b_after, "marks_posts": book["marks_posts"]}
             info["m19b"] = m19b
             ck("M19b_bookmark_busy_and_marked_state",
-               m19b_busy["busy"] is True and len(m19b_busy["acts"]) == 3 and all(x["d"] for x in m19b_busy["acts"])
+               m19b_busy["busy"] is True and len(m19b_busy["acts"]) == 4 and all(x["d"] for x in m19b_busy["acts"])
                and len(m19b_busy["nav"]) == 2 and all(m19b_busy["nav"])
                and m19b_after["state"]["busy"] is False and m19b_after["state"]["bookmarked"] is True
                and m19b_after["date"].startswith("🔖 12月21日 · 周一 · 今天")
                and "给这页折了个角。" in m19b_after["body"] and "《桌面上的路》" in m19b_after["body"]
-               and [x["t"] for x in m19b_after["acts"]] == ["把折角展平", "回到小发现", "刷新"]
+               and [x["t"] for x in m19b_after["acts"]] == ["把折角展平", "这一周", "回到小发现", "刷新"]
                and all(not x["d"] for x in m19b_after["acts"]) and m19b_after["acts"][0]["pr"] == "true"
                and m19b["marks_posts"] == 1 and m19b_after["overflow"] <= 1
                and m19b_after["scrollW"] - m19b_after["clientW"] <= 1
@@ -2159,7 +2281,7 @@ def main() -> int:
                and "小事：看看窗边有没有新东西（做完了） · 把面前的小角落理一理（做完了）" in m19c["body"]
                and "《慢半拍的光》" in m19c["body"] and "桌边观察 · 10:05" in m19c["body"]
                and "那天的小偏好：今天有点偏爱靠窗的亮光" in m19c["body"]
-               and [x["t"] for x in m19c["acts"]] == ["给这页折个角", "回到小发现", "刷新"]
+               and [x["t"] for x in m19c["acts"]] == ["给这页折个角", "这一周", "回到小发现", "刷新"]
                and [x["d"] for x in m19c["nav"]] == [False, False]
                and m19c["nav"][0]["al"] == "前一天" and m19c["nav"][1]["al"] == "后一天"
                and m19c["overflow"] <= 1 and m19c["scrollW"] - m19c["clientW"] <= 1
@@ -2199,7 +2321,7 @@ def main() -> int:
                and "小仪式 0 个" in m19d_empty["body"]
                and "那天它没走远，安安静静待着，也算一天。" in m19d_empty["body"]
                and "这一天的小本没有夹小发现。" in m19d_empty["body"]
-               and m19d_empty["acts"] == ["给这页折个角", "回到小发现", "刷新"]
+               and m19d_empty["acts"] == ["给这页折个角", "这一周", "回到小发现", "刷新"]
                and [x["d"] for x in m19d_empty["nav"]] == [True, False]
                and m19d_empty["nav"][0]["al"] == "没有更早的页了" and m19d_empty["overflow"] <= 1
                and m19d_empty["scrollW"] - m19d_empty["clientW"] <= 1
@@ -2230,7 +2352,7 @@ def main() -> int:
                and m19e_off["state"]["bookmarked"] is False and m19e_off["state"]["busy"] is False
                and not m19e_off["date"].startswith("🔖")
                and "折角展平了。" in m19e_off["body"] and "《桌面上的路》" in m19e_off["body"]
-               and [x["t"] for x in m19e_off["acts"]] == ["给这页折个角", "回到小发现", "刷新"]
+               and [x["t"] for x in m19e_off["acts"]] == ["给这页折个角", "这一周", "回到小发现", "刷新"]
                and m19e_off["acts"][0]["pr"] == "false" and m19e["posts"] == 2, m19e)
 
             # M19f 手动刷新失败保留旧页 + 唯一 stale；恢复后清除；静默轮询同签名不重绘、变化才重绘
@@ -2322,6 +2444,300 @@ def main() -> int:
                and m19h_esc["state"]["mode"] == "" and m19h_esc["walk"]["hasTimer"] is False
                and m19h_esc["overflow"] <= 1, m19h)
 
+            # ===== K417–K436 它的一周（最近七天小历 / 汇总 / 最想留下的一页） =====
+            week.update({"gets": 0, "fail_next": 0,
+                         "marks": {"2026-12-21": True, "2026-12-19": True}})
+            pet.mouse.click(150, 300)
+            pet.wait_for_function("() => !document.getElementById('petMenu').hidden", timeout=4000)
+            pet.locator("#miWalk").click()
+            pet.wait_for_function("() => document.getElementById('mcTitle').textContent === '小发现'", timeout=5000)
+            pet.locator("#mcActs button", has_text="翻翻小本").click()
+            pet.wait_for_function("() => document.getElementById('mcTitle').textContent === '它的小本' && document.getElementById('mcBody').textContent.includes('12月21日 · 周一 · 今天')", timeout=5000)
+            pet.locator("#mcActs button", has_text="这一周").click()
+            pet.wait_for_function("() => document.getElementById('mcTitle').textContent === '它的一周' && document.getElementById('mcBody').textContent.includes('在桌边转了 4 圈')", timeout=5000)
+
+            # M20a 当前周：7 天小历、汇总、折角标、最想留下的一页、导航、紧凑无溢出
+            m20a = pet.evaluate("""() => {
+              const card = document.getElementById('miniCard');
+              const acts = Array.from(document.querySelectorAll('#mcActs button')).map(function (b) {
+                return {t: b.textContent, d: b.disabled};
+              });
+              const nav = Array.from(document.querySelectorAll('#miniCard .mb-nav button')).map(function (b) {
+                return {al: b.getAttribute('aria-label'), d: b.disabled};
+              });
+              const days = Array.from(document.querySelectorAll('#miniCard .wb-day')).map(function (b) {
+                return {day: b.dataset.day, al: b.getAttribute('aria-label'), cls: b.className,
+                        d: b.disabled, wd: (b.querySelector('.wb-wd') || {}).textContent || '',
+                        num: (b.querySelector('.wb-num') || {}).textContent || '',
+                        dot: !!b.querySelector('.wb-dot')};
+              });
+              const pickEl = document.querySelector('#miniCard .wb-pick button');
+              return {title: document.getElementById('mcTitle').textContent,
+                body: document.getElementById('mcBody').textContent,
+                date: (document.querySelector('#miniCard .mb-date') || {}).textContent || '',
+                sum: (document.querySelector('#miniCard .wb-sum') || {}).textContent || '',
+                acts: acts, nav: nav, days: days,
+                pick: pickEl ? pickEl.textContent : '',
+                pickDisabled: pickEl ? pickEl.disabled : null,
+                dots: document.querySelectorAll('#miniCard .wb-dot').length,
+                menuHidden: document.getElementById('petMenu').hidden,
+                overflow: document.documentElement.scrollWidth - window.innerWidth,
+                scrollW: card.scrollWidth, clientW: card.clientWidth,
+                scrollH: card.scrollHeight, clientH: card.clientHeight,
+                cardH: card.getBoundingClientRect().height,
+                state: window.__miniWeekState(), bookState: window.__miniBookState(),
+                walkState: window.__miniWalkState(), ui: window.__miniUiState()};
+            }""")
+            info["m20a"] = m20a
+            ck("M20a_week_current_compact",
+               m20a["title"] == "它的一周"
+               and m20a["date"] == "12月15日 – 12月21日 · 最近七天"
+               and m20a["sum"] == "这一周它做完了 5 件小事，还有 1 件留在手边，在桌边转了 4 圈，带回 4 个小发现，照面了 4 个小仪式，给 2 页折了角。"
+               and len(m20a["days"]) == 7
+               and [x["day"] for x in m20a["days"]] == [
+                   "2026-12-15", "2026-12-16", "2026-12-17", "2026-12-18",
+                   "2026-12-19", "2026-12-20", "2026-12-21"]
+               and [x["wd"] for x in m20a["days"]] == ["二", "三", "四", "五", "六", "日", "一"]
+               and [x["num"] for x in m20a["days"]] == ["15", "16", "17", "18", "19", "20", "21"]
+               and all(not x["d"] for x in m20a["days"])
+               and m20a["days"][0]["al"] == "12月15日 周二，有记录"
+               and m20a["days"][1]["al"] == "12月16日 周三，空白页"
+               and m20a["days"][4]["al"] == "12月19日 周六，折过角"
+               and m20a["days"][6]["al"] == "12月21日 周一，今天，折过角"
+               and ("today" in m20a["days"][6]["cls"]) and ("bookmarked" in m20a["days"][4]["cls"])
+               and ("bookmarked" in m20a["days"][6]["cls"])
+               and ("today" not in m20a["days"][5]["cls"])
+               and [x["dot"] for x in m20a["days"]] == [True, False, True, True, True, True, True]
+               and m20a["dots"] == 6
+               and m20a["pick"] == "最想留下的一页：12月21日 周一 · 你给它折过角。"
+               and m20a["pickDisabled"] is False
+               and "一周小历只把最近七天的小本收在一起，不排名，也不催你。" in m20a["body"]
+               and [x["t"] for x in m20a["acts"]] == ["回到小本", "刷新"]
+               and all(not x["d"] for x in m20a["acts"])
+               and m20a["nav"] == [{"al": "上一周", "d": False}, {"al": "已经是最新的一周了", "d": True}]
+               and m20a["menuHidden"] and m20a["overflow"] <= 1
+               and m20a["scrollW"] - m20a["clientW"] <= 1 and m20a["scrollH"] - m20a["clientH"] <= 2
+               and m20a["cardH"] <= 248
+               and m20a["state"]["mode"] == "week" and m20a["state"]["weekClass"] is True
+               and m20a["state"]["hasTimer"] is True and m20a["state"]["daysCount"] == 7
+               and m20a["state"]["endDay"] == "2026-12-21" and m20a["state"]["startDay"] == "2026-12-15"
+               and m20a["state"]["isCurrent"] is True and m20a["state"]["prevEnd"] == "2026-12-14"
+               and m20a["state"]["nextEnd"] == "" and m20a["state"]["highlightDay"] == "2026-12-21"
+               and m20a["state"]["stale"] is False
+               and m20a["bookState"]["hasTimer"] is False and m20a["bookState"]["bookClass"] is False
+               and m20a["walkState"]["hasTimer"] is False and m20a["walkState"]["walkClass"] is False
+               and m20a["ui"]["cardOpen"] is True, m20a)
+            raw_week = SHOT / f"raw_week_current_{args.tag}.png"
+            pet.screenshot(path=str(raw_week), omit_background=True)
+            composite_pet(raw_week, SHOT / f"k334_week_current_{args.tag}.png")
+
+            # M20b 点小历里的某一天 / 点最想留下的一页：跳到对应小本页并可返回一周
+            pet.locator('#miniCard .wb-day[data-day="2026-12-20"]').click()
+            pet.wait_for_function("() => document.getElementById('mcTitle').textContent === '它的小本' && document.getElementById('mcBody').textContent.includes('12月20日 · 周日')", timeout=5000)
+            m20b_book = pet.evaluate("""() => ({date: (document.querySelector('#miniCard .mb-date') || {}).textContent || '',
+              title: document.getElementById('mcTitle').textContent,
+              acts: Array.from(document.querySelectorAll('#mcActs button')).map(function (b) { return b.textContent; }),
+              state: window.__miniBookState(), weekState: window.__miniWeekState()})""")
+            pet.locator("#mcActs button", has_text="这一周").click()
+            pet.wait_for_function("() => document.getElementById('mcTitle').textContent === '它的一周' && window.__miniWeekState().mode === 'week' && window.__miniWeekState().daysCount === 7 && window.__miniWeekState().highlightDay === '2026-12-21'", timeout=5000)
+            pet.locator("#miniCard .wb-pick button").click()
+            pet.wait_for_function("() => document.getElementById('mcTitle').textContent === '它的小本' && document.getElementById('mcBody').textContent.includes('12月21日 · 周一 · 今天')", timeout=5000)
+            m20b_jump = pet.evaluate("""() => ({date: (document.querySelector('#miniCard .mb-date') || {}).textContent || '',
+              title: document.getElementById('mcTitle').textContent,
+              state: window.__miniBookState(), weekState: window.__miniWeekState()})""")
+            m20b = {"book": m20b_book, "jump": m20b_jump}
+            info["m20b"] = m20b
+            ck("M20b_chip_and_highlight_jump_to_book",
+               m20b_book["title"] == "它的小本" and m20b_book["date"] == "12月20日 · 周日"
+               and m20b_book["state"]["mode"] == "book" and m20b_book["state"]["day"] == "2026-12-20"
+               and m20b_book["state"]["bookClass"] is True and m20b_book["state"]["hasTimer"] is True
+               and m20b_book["acts"] == ["给这页折个角", "这一周", "回到小发现", "刷新"]
+               and m20b_book["weekState"]["mode"] == "book" and m20b_book["weekState"]["hasTimer"] is False
+               and m20b_book["weekState"]["weekClass"] is False
+               and m20b_jump["title"] == "它的小本" and "12月21日 · 周一 · 今天" in m20b_jump["date"]
+               and m20b_jump["state"]["mode"] == "book" and m20b_jump["state"]["day"] == "2026-12-21"
+               and m20b_jump["weekState"]["mode"] == "book" and m20b_jump["weekState"]["hasTimer"] is False, m20b)
+
+            # M20c 翻到上一周：无折角回退到记得最多的一页、上一周禁用、下一周可用
+            pet.locator("#mcActs button", has_text="这一周").click()
+            pet.wait_for_function("() => document.getElementById('mcTitle').textContent === '它的一周' && window.__miniWeekState().isCurrent === true", timeout=5000)
+            pet.locator("#miniCard .mb-nav button").first.click()
+            pet.wait_for_function("() => document.getElementById('mcBody').textContent.includes('12月8日 – 12月14日') && document.getElementById('mcBody').textContent.includes('最想留下的一页：12月14日 周一')", timeout=5000)
+            m20c = pet.evaluate("""() => {
+              const card = document.getElementById('miniCard');
+              const nav = Array.from(document.querySelectorAll('#miniCard .mb-nav button')).map(function (b) {
+                return {al: b.getAttribute('aria-label'), d: b.disabled};
+              });
+              const pickEl = document.querySelector('#miniCard .wb-pick button');
+              return {body: document.getElementById('mcBody').textContent,
+                date: (document.querySelector('#miniCard .mb-date') || {}).textContent || '',
+                sum: (document.querySelector('#miniCard .wb-sum') || {}).textContent || '',
+                nav: nav, pick: pickEl ? pickEl.textContent : '',
+                dots: document.querySelectorAll('#miniCard .wb-dot').length,
+                daysCount: document.querySelectorAll('#miniCard .wb-day').length,
+                acts: Array.from(document.querySelectorAll('#mcActs button')).map(function (b) { return b.textContent; }),
+                state: window.__miniWeekState(),
+                overflow: document.documentElement.scrollWidth - window.innerWidth,
+                scrollW: card.scrollWidth, clientW: card.clientWidth,
+                scrollH: card.scrollHeight, clientH: card.clientHeight,
+                cardH: card.getBoundingClientRect().height};
+            }""")
+            info["m20c"] = m20c
+            ck("M20c_prev_week_fallback_highlight_and_nav",
+               m20c["date"] == "12月8日 – 12月14日"
+               and m20c["sum"] == "这一周它做完了 2 件小事，在桌边转了 2 圈，带回 1 个小发现，照面了 1 个小仪式。"
+               and m20c["pick"] == "最想留下的一页：12月14日 周一 · 这一周记得最多的一页。"
+               and m20c["daysCount"] == 7 and m20c["dots"] == 2
+               and m20c["nav"] == [{"al": "没有更早的一周了", "d": True}, {"al": "下一周", "d": False}]
+               and m20c["acts"] == ["回到小本", "刷新"]
+               and m20c["state"]["endDay"] == "2026-12-14" and m20c["state"]["startDay"] == "2026-12-08"
+               and m20c["state"]["isCurrent"] is False and m20c["state"]["prevEnd"] == ""
+               and m20c["state"]["nextEnd"] == "2026-12-21"
+               and m20c["state"]["highlightDay"] == "2026-12-14"
+               and "不排名" in m20c["body"]
+               and m20c["overflow"] <= 1 and m20c["scrollW"] - m20c["clientW"] <= 1
+               and m20c["scrollH"] - m20c["clientH"] <= 2 and m20c["cardH"] <= 248, m20c)
+            raw_week_past = SHOT / f"raw_week_past_{args.tag}.png"
+            pet.screenshot(path=str(raw_week_past), omit_background=True)
+            composite_pet(raw_week_past, SHOT / f"k334_week_past_{args.tag}.png")
+
+            # M20d 下一周回到今天这周；回到小本落在该周结束日
+            pet.locator("#miniCard .mb-nav button").nth(1).click()
+            pet.wait_for_function("() => document.getElementById('mcBody').textContent.includes('12月15日 – 12月21日 · 最近七天') && window.__miniWeekState().isCurrent === true", timeout=5000)
+            m20d_cur = pet.evaluate("""() => ({
+              date: (document.querySelector('#miniCard .mb-date') || {}).textContent || '',
+              nav: Array.from(document.querySelectorAll('#miniCard .mb-nav button')).map(function (b) {
+                return {al: b.getAttribute('aria-label'), d: b.disabled};
+              }), state: window.__miniWeekState()})""")
+            pet.locator("#mcActs button", has_text="回到小本").click()
+            pet.wait_for_function("() => document.getElementById('mcTitle').textContent === '它的小本' && document.getElementById('mcBody').textContent.includes('12月21日 · 周一 · 今天')", timeout=5000)
+            m20d_book = pet.evaluate("""() => ({
+              date: (document.querySelector('#miniCard .mb-date') || {}).textContent || '',
+              state: window.__miniBookState(), weekState: window.__miniWeekState()})""")
+            m20d = {"cur": m20d_cur, "book": m20d_book}
+            info["m20d"] = m20d
+            ck("M20d_next_week_to_current_and_back_to_book",
+               m20d_cur["date"] == "12月15日 – 12月21日 · 最近七天"
+               and m20d_cur["nav"] == [{"al": "上一周", "d": False}, {"al": "已经是最新的一周了", "d": True}]
+               and m20d_cur["state"]["isCurrent"] is True and m20d_cur["state"]["highlightDay"] == "2026-12-21"
+               and m20d_book["state"]["mode"] == "book" and m20d_book["state"]["day"] == "2026-12-21"
+               and "12月21日 · 周一 · 今天" in m20d_book["date"]
+               and m20d_book["weekState"]["hasTimer"] is False and m20d_book["weekState"]["weekClass"] is False
+               and m20d_book["weekState"]["mode"] == "book", m20d)
+
+            # M20e 静默轮询：同签名不重绘；折角变化导致汇总与最想留下的一页变化才重绘
+            pet.locator("#mcActs button", has_text="这一周").click()
+            pet.wait_for_function("() => document.getElementById('mcTitle').textContent === '它的一周' && window.__miniWeekState().highlightDay === '2026-12-21'", timeout=5000)
+            gets0 = week["gets"]
+            rc0 = pet.evaluate("() => window.__miniWeekState().renderCount")
+            pet.evaluate("() => window.__miniWeekRefresh()")
+            pet.wait_for_timeout(300)
+            m20e_same = pet.evaluate("() => ({rc: window.__miniWeekState().renderCount, h: window.__miniWeekState().highlightDay})")
+            week["marks"]["2026-12-21"] = False
+            pet.evaluate("() => window.__miniWeekRefresh()")
+            pet.wait_for_function("() => window.__miniWeekState().highlightDay === '2026-12-19' && document.getElementById('mcBody').textContent.includes('给 1 页折了角。')", timeout=4000)
+            m20e_changed = pet.evaluate("""() => ({
+              rc: window.__miniWeekState().renderCount, state: window.__miniWeekState(),
+              sum: (document.querySelector('#miniCard .wb-sum') || {}).textContent || '',
+              pick: (document.querySelector('#miniCard .wb-pick button') || {}).textContent || '',
+              cls21: (document.querySelector('#miniCard .wb-day[data-day="2026-12-21"]') || {}).className || '',
+              cls19: (document.querySelector('#miniCard .wb-day[data-day="2026-12-19"]') || {}).className || ''})""")
+            week["marks"]["2026-12-21"] = True
+            pet.evaluate("() => window.__miniWeekRefresh()")
+            pet.wait_for_function("() => window.__miniWeekState().highlightDay === '2026-12-21'", timeout=4000)
+            m20e = {"same": m20e_same, "changed": m20e_changed, "rc0": rc0, "gets": week["gets"] - gets0}
+            info["m20e"] = m20e
+            ck("M20e_silent_poll_same_sig_and_changed_sig",
+               m20e_same["rc"] == rc0 and m20e_same["h"] == "2026-12-21"
+               and m20e_changed["rc"] > rc0
+               and m20e_changed["state"]["highlightDay"] == "2026-12-19"
+               and m20e_changed["sum"].endswith("照面了 4 个小仪式，给 1 页折了角。")
+               and m20e_changed["pick"] == "最想留下的一页：12月19日 周六 · 你给它折过角。"
+               and "bookmarked" not in m20e_changed["cls21"] and "bookmarked" in m20e_changed["cls19"]
+               and m20e["gets"] >= 3, m20e)
+
+            # M20f 手动刷新失败保留旧周 + 唯一 stale；恢复后清除
+            week["fail_next"] = 1
+            pet.locator("#mcActs button", has_text="刷新").click()
+            pet.wait_for_function("() => !!document.querySelector('#miniCard .wb-stale')", timeout=4000)
+            m20f_stale = pet.evaluate("""() => ({
+              body: document.getElementById('mcBody').textContent,
+              stale: document.querySelectorAll('#miniCard .wb-stale').length,
+              pick: (document.querySelector('#miniCard .wb-pick button') || {}).textContent || '',
+              acts: Array.from(document.querySelectorAll('#mcActs button')).map(function (b) { return {t: b.textContent, d: b.disabled}; }),
+              state: window.__miniWeekState()})""")
+            pet.locator("#mcActs button", has_text="刷新").click()
+            pet.wait_for_function("() => !document.querySelector('#miniCard .wb-stale') && window.__miniWeekState().highlightDay === '2026-12-21'", timeout=4000)
+            m20f_ok = pet.evaluate("() => ({stale: document.querySelectorAll('#miniCard .wb-stale').length, state: window.__miniWeekState()})")
+            m20f = {"stale": m20f_stale, "ok": m20f_ok}
+            info["m20f"] = m20f
+            ck("M20f_refresh_failure_stale_and_recover",
+               "刚才没翻到，先看上次那周。" in m20f_stale["body"]
+               and "这一周它做完了 5 件小事" in m20f_stale["body"]
+               and m20f_stale["pick"] == "最想留下的一页：12月21日 周一 · 你给它折过角。"
+               and m20f_stale["stale"] == 1 and m20f_stale["state"]["stale"] is True
+               and m20f_stale["state"]["busy"] is False
+               and m20f_stale["acts"] == [{"t": "回到小本", "d": False}, {"t": "刷新", "d": False}]
+               and m20f_ok["stale"] == 0 and m20f_ok["state"]["stale"] is False
+               and m20f_ok["state"]["highlightDay"] == "2026-12-21", m20f)
+
+            # M20g 首次加载失败：错误态唯一「重试」；重试成功恢复一周
+            pet.keyboard.press("Escape")
+            pet.wait_for_function("() => document.getElementById('miniCard').hidden", timeout=3000)
+            pet.mouse.click(150, 300)
+            pet.wait_for_function("() => !document.getElementById('petMenu').hidden", timeout=4000)
+            pet.locator("#miWalk").click()
+            pet.wait_for_function("() => document.getElementById('mcTitle').textContent === '小发现'", timeout=5000)
+            pet.locator("#mcActs button", has_text="翻翻小本").click()
+            pet.wait_for_function("() => document.getElementById('mcTitle').textContent === '它的小本'", timeout=5000)
+            week["fail_next"] = 1
+            pet.locator("#mcActs button", has_text="这一周").click()
+            pet.wait_for_function("() => document.getElementById('mcBody').textContent.includes('暂时没翻到这一周的小本。')", timeout=4000)
+            m20g_err = pet.evaluate("""() => ({
+              body: document.getElementById('mcBody').textContent,
+              acts: Array.from(document.querySelectorAll('#mcActs button')).map(function (b) { return {t: b.textContent, d: b.disabled}; }),
+              stale: document.querySelectorAll('#miniCard .wb-stale').length,
+              state: window.__miniWeekState()})""")
+            pet.locator("#mcActs button", has_text="重试").click()
+            pet.wait_for_function("() => document.getElementById('mcBody').textContent.includes('12月15日 – 12月21日 · 最近七天') && document.querySelectorAll('#miniCard .wb-day').length === 7", timeout=5000)
+            m20g_ok = pet.evaluate("""() => ({
+              body: document.getElementById('mcBody').textContent,
+              acts: Array.from(document.querySelectorAll('#mcActs button')).map(function (b) { return b.textContent; }),
+              state: window.__miniWeekState(), ui: window.__miniUiState()})""")
+            m20g = {"err": m20g_err, "ok": m20g_ok}
+            info["m20g"] = m20g
+            ck("M20g_first_load_fail_and_retry",
+               "暂时没翻到这一周的小本。" in m20g_err["body"]
+               and m20g_err["acts"] == [{"t": "重试", "d": False}]
+               and m20g_err["stale"] == 0 and m20g_err["state"]["mode"] == "week"
+               and m20g_err["state"]["weekClass"] is True and m20g_err["state"]["busy"] is False
+               and "在桌边转了 4 圈" in m20g_ok["body"]
+               and m20g_ok["acts"] == ["回到小本", "刷新"]
+               and m20g_ok["state"]["mode"] == "week" and m20g_ok["state"]["hasTimer"] is True
+               and m20g_ok["state"]["weekClass"] is True and m20g_ok["state"]["daysCount"] == 7
+               and m20g_ok["state"]["endDay"] == "2026-12-21" and m20g_ok["ui"]["cardOpen"] is True, m20g)
+
+            # M20h Esc 收起清理：只留桌宠、周历/小本/小发现定时器与样式全清
+            pet.keyboard.press("Escape")
+            pet.wait_for_function("() => document.getElementById('miniCard').hidden", timeout=3000)
+            m20h = pet.evaluate("""() => {
+              const visible = Array.from(document.getElementById('stage').children).filter(function (el) {
+                return el.id !== 'petWrap' && !el.hidden && getComputedStyle(el).display !== 'none';
+              }).map(function (el) { return el.id; });
+              return {visible: visible, week: window.__miniWeekState(), book: window.__miniBookState(),
+                      walk: window.__miniWalkState(), ui: window.__miniUiState(),
+                      overflow: document.documentElement.scrollWidth - window.innerWidth};
+            }""")
+            info["m20h"] = m20h
+            ck("M20h_esc_cleanup_only_pet",
+               m20h["visible"] == [] and not m20h["ui"]["cardOpen"] and not m20h["ui"]["menuOpen"]
+               and m20h["week"]["mode"] == "" and m20h["week"]["hasTimer"] is False
+               and m20h["week"]["weekClass"] is False and m20h["week"]["stale"] is False
+               and m20h["book"]["mode"] == "" and m20h["book"]["hasTimer"] is False
+               and m20h["book"]["bookClass"] is False
+               and m20h["walk"]["mode"] == "" and m20h["walk"]["hasTimer"] is False
+               and m20h["walk"]["walkClass"] is False and m20h["overflow"] <= 1, m20h)
+
             # 静态约定：壳体标题/版本、main.js IPC、新页面文件
             shell_txt = (ROOT / "web" / "shell.html").read_text(encoding="utf-8")
             main_txt = (ROOT / "electron" / "app" / "main.js").read_text(encoding="utf-8")
@@ -2334,8 +2750,9 @@ def main() -> int:
             rituals_txt = (ROOT / "app" / "core" / "rituals.py").read_text(encoding="utf-8")
             walk_txt = (ROOT / "app" / "core" / "curiosity_walk.py").read_text(encoding="utf-8")
             book_txt = (ROOT / "app" / "core" / "daybook.py").read_text(encoding="utf-8")
+            week_txt = (ROOT / "app" / "core" / "weekbook.py").read_text(encoding="utf-8")
             s1 = {"title": "只留桌宠" in shell_txt and "点它打开菜单" in shell_txt,
-                  "ver": "20261221c" in shell_txt and "20261220r" not in (ROOT / "web" / "shell.html").read_text(encoding="utf-8"),
+                  "ver": "20261221d" in shell_txt and "20261220r" not in (ROOT / "web" / "shell.html").read_text(encoding="utf-8"),
                   "ipc": all(k in main_txt for k in ["mini:show-chat", "mini:hide-chat", "mini:open-room", "mini:drag-start", "mini:drag-move", "mini:drag-end", "mini:ignore", "mini:quiet"]),
                   "preload": all(k in pre_txt for k in ["miniShowChat", "miniHideChat", "miniOpenRoom", "miniIgnore", "miniDragStart", "miniDragMove", "miniDragEnd", "onMiniQuiet"]),
                   "quiet_main": "function hideMiniChat()" in main_txt and "mini:quiet" in main_txt,
@@ -2384,6 +2801,14 @@ def main() -> int:
                                                            "card-book", "mb-nav", "mb-stale", "bookPollTimer",
                                                            "setInterval(pollBook, 30000)", "给这页折个角",
                                                            "把折角展平", "回到小发现", "翻翻小本"]),
+                  "week_backend": '"/api/pet/weekbook"' in feat_txt
+                                  and all(k in week_txt for k in ["def snapshot(", "def _summary_for(", "def _day_score(",
+                                                                  "WINDOW_DAYS", "WEEK_LIMITS_NOTE", "available_days("]),
+                  "week_card": all(k in mini_txt for k in ["openWeekCard", "/api/pet/weekbook", "card-week",
+                                                           "wb-days", "wb-day", "wb-pick", "wb-stale", "wb-sum",
+                                                           "weekPollTimer", "setInterval(pollWeek, 30000)",
+                                                           "最想留下的一页：", "__miniWeekState", "__miniWeekRefresh",
+                                                           "回到小本", "这一周"]),
                   "main_chat": "createMiniChat" in main_txt and "mini_chat.html" in main_txt and "miniChatWin.destroy()" in main_txt}
             info["static"] = s1
             ck("S1_static_contracts", all(s1.values()), s1)
