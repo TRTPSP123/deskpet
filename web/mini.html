@@ -78,15 +78,15 @@
   #mcActs button:hover { filter:brightness(.97); }
   #mcActs button:disabled { opacity:.45; cursor:default; filter:none; }
 
-  /* K359–K376：今天的小事卡片（紧凑、不横向溢出）；K390：小发现卡片共用紧凑骨架 */
-  #miniCard.card-life, #miniCard.card-walk { max-height:248px; padding:6px 9px 6px; }
-  .card-life .mc-head #mcIco, .card-walk .mc-head #mcIco { font-size:13px; }
-  .card-life .mc-head b, .card-walk .mc-head b { font-size:12px; }
-  .card-life #mcClose, .card-walk #mcClose { width:20px; height:20px; flex-basis:20px; line-height:20px; font-size:14px; }
-  .card-life #mcBody, .card-walk #mcBody { margin-top:2px; font-size:11.5px; line-height:1.35; }
-  .card-life #mcBody .mu-note, .card-walk #mcBody .mu-note { font-size:10px; margin-top:1px; line-height:1.3; }
-  .card-life #mcActs, .card-walk #mcActs { margin-top:5px; gap:3px; }
-  .card-life #mcActs button, .card-walk #mcActs button { min-width:48px; font-size:10.5px; padding:3px 6px; border-radius:7px; }
+  /* K359–K376：今天的小事卡片（紧凑、不横向溢出）；K390：小发现卡片共用紧凑骨架；K397–K416：小本卡片共用 */
+  #miniCard.card-life, #miniCard.card-walk, #miniCard.card-book { max-height:248px; padding:6px 9px 6px; }
+  .card-life .mc-head #mcIco, .card-walk .mc-head #mcIco, .card-book .mc-head #mcIco { font-size:13px; }
+  .card-life .mc-head b, .card-walk .mc-head b, .card-book .mc-head b { font-size:12px; }
+  .card-life #mcClose, .card-walk #mcClose, .card-book #mcClose { width:20px; height:20px; flex-basis:20px; line-height:20px; font-size:14px; }
+  .card-life #mcBody, .card-walk #mcBody, .card-book #mcBody { margin-top:2px; font-size:11.5px; line-height:1.35; }
+  .card-life #mcBody .mu-note, .card-walk #mcBody .mu-note, .card-book #mcBody .mu-note { font-size:10px; margin-top:1px; line-height:1.3; }
+  .card-life #mcActs, .card-walk #mcActs, .card-book #mcActs { margin-top:5px; gap:3px; }
+  .card-life #mcActs button, .card-walk #mcActs button, .card-book #mcActs button { min-width:48px; font-size:10.5px; padding:3px 6px; border-radius:7px; }
   .mg-summary { display:flex; align-items:center; gap:6px; font-size:10.5px; color:var(--sub); line-height:1.25; }
   .mg-summary b { color:#40345f; font-weight:700; }
   .mg-goal { margin-top:2px; }
@@ -113,6 +113,30 @@
   .mw-recent { color:#6b5d8e; white-space:normal; display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden; }
   .mw-limits { color:#9a92b0; }
   .mw-stale { color:#b26b16; }
+  /* K397–K416：它的小本（按日一页，紧凑可翻） */
+  .mb-nav { display:flex; align-items:center; gap:5px; margin-top:0; }
+  .mb-date { flex:1; min-width:0; text-align:center; font-size:11.5px; font-weight:700; color:#3a2d63; line-height:1.2; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .mb-nav button { flex:0 0 24px; height:20px; border:1px solid #e3dcf4; background:#fff; border-radius:7px; color:#5b43d6; font-size:13px; line-height:16px; padding:0; cursor:pointer; font-family:inherit; }
+  .mb-nav button:disabled { opacity:.35; cursor:default; }
+  .mb-sum { display:flex; flex-wrap:wrap; gap:2px 3px; margin-top:1px; font-size:9.5px; color:#5a4e7a; line-height:1.3; }
+  .mb-sum span { background:#f7f4ff; border-radius:999px; padding:0 4px; white-space:nowrap; }
+  .mb-note { font-size:11px; color:#40345f; line-height:1.25; margin-top:1px; }
+  .mb-pref { font-size:9.5px; color:#8b869c; line-height:1.2; margin-top:1px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .mb-item { margin-top:1px; padding:1px 6px; border:1px solid #eee8fb; border-radius:8px; background:#faf8ff; }
+  .mb-item-top { display:flex; align-items:center; gap:5px; }
+  .mb-title { flex:1; min-width:0; font-size:11px; font-weight:700; color:#3a2d63; line-height:1.2; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .mb-meta { flex:0 0 auto; font-size:9px; color:#8b869c; line-height:1.2; white-space:nowrap; }
+  .mb-detail { margin-top:0; font-size:10px; color:#4a4166; line-height:1.22; display:-webkit-box; -webkit-line-clamp:1; -webkit-box-orient:vertical; overflow:hidden; }
+  .mb-empty { font-size:11px; color:#4a4166; line-height:1.35; margin-top:1px; }
+  .card-book #mcBody .mb-limits { font-size:9px; line-height:1.2; margin-top:0; }
+  .card-book #mcActs { margin-top:4px; }
+  .mb-limits { color:#9a92b0; }
+  .mb-stale { color:#b26b16; }
+  .card-book #mcBody .mu-note.mb-flash {
+    position:absolute; right:30px; top:8px; margin:0; max-width:150px; padding:1px 6px;
+    border-radius:999px; background:#f5f0ff; color:#6a50c9; font-size:9.5px; line-height:1.25;
+    white-space:nowrap; overflow:hidden; text-overflow:ellipsis;
+  }
 
   /* 只有它：正常状态下画面里只留桌宠形象 */
   #petWrap {
@@ -441,6 +465,7 @@
   var lifePollTimer = 0, lifeSig = "", lastLife = null, lifeBusy = false, lifeFocusBusy = false, lifeRitualBusy = false;
   var lifeRenderCount = 0, lifeMoodExpr = "", lifeBadge = false;
   var walkPollTimer = 0, walkSig = "", lastWalk = null, walkBusy = false, walkRenderCount = 0;
+  var bookPollTimer = 0, bookSig = "", lastBook = null, bookBusy = false, bookRenderCount = 0, bookDay = "";
   var chatFocused = false, unreadCount = 0;
   function setUnread(n) {
     unreadCount = Math.max(0, Number(n || 0));
@@ -524,8 +549,14 @@
     walkPollTimer = 0;
     walkSig = "";
     walkBusy = false;
+    clearInterval(bookPollTimer);
+    bookPollTimer = 0;
+    bookSig = "";
+    bookBusy = false;
+    bookDay = "";
     cardEl.classList.remove("card-life");
     cardEl.classList.remove("card-walk");
+    cardEl.classList.remove("card-book");
     cardEl.hidden = true;
     cardMode = "";
     musicBusy = false;
@@ -1144,6 +1175,11 @@
   }
   window.__miniWalkRefresh = pollWalk;
   function openWalkCard() {
+    clearInterval(bookPollTimer);
+    bookPollTimer = 0;
+    bookSig = "";
+    bookBusy = false;
+    bookDay = "";
     cardMode = "walk";
     walkSig = "";
     lastWalk = null;
@@ -1151,6 +1187,7 @@
     clearInterval(walkPollTimer);
     walkPollTimer = setInterval(pollWalk, 30000);
     showCard("✨", "小发现");
+    cardEl.classList.remove("card-life", "card-book");
     cardEl.classList.add("card-walk");
     mcBody.appendChild(line("正在看看它今天转到哪儿了…", "mc-note"));
     fetchWalk();
@@ -1244,6 +1281,7 @@
     } else {
       addAct("让它自己转转", true, walkNow);
     }
+    addAct("翻翻小本", false, function () { openBookCard(""); });
     addAct("刷新", false, function () { fetchWalk(); });
     if (walkBusy) setWalkButtonsBusy(true);
   }
@@ -1267,6 +1305,199 @@
         if (lastWalk) renderWalk(lastWalk, "刚才没连上它，等会儿再试试。");
         else fetchWalk();
       });
+  }
+
+  /* ===== 它的小本（K397–K416：按日一页 / 翻页 / 折角） ===== */
+  function bookSigOf(d) {
+    if (!d || !d.ok) return "none";
+    var e = d.entry || {};
+    var c = {
+      day: d.day || "", is_today: !!d.is_today, prev: d.prev_day || "", next: d.next_day || "",
+      days_count: Number(d.days_count || 0),
+      summary: e.summary || {}, goals: e.goals || [], rituals: e.rituals || [],
+      discoveries: e.discoveries || [], preference: e.preference || "", note: e.note || "",
+      bookmarked: !!e.bookmarked, limits: d.limits_note || ""
+    };
+    try { return JSON.stringify(c); } catch (err) { return String(Date.now()); }
+  }
+  window.__miniBookState = function () {
+    var e = (lastBook && lastBook.entry) || {};
+    return {
+      mode: cardMode, hasTimer: !!bookPollTimer, sig: bookSig, busy: !!bookBusy,
+      renderCount: bookRenderCount, day: (lastBook && lastBook.day) || "", bookDay: bookDay,
+      bookmarked: !!e.bookmarked, stale: !!mcBody.querySelector(".mb-stale"),
+      bookClass: cardEl.classList.contains("card-book"),
+      daysCount: lastBook ? Number(lastBook.days_count || 0) : 0
+    };
+  };
+  function pollBook() {
+    if (cardMode !== "book" || bookBusy) return;
+    fetchBook(true);
+  }
+  window.__miniBookRefresh = pollBook;
+  function openBookCard(day) {
+    clearInterval(walkPollTimer);
+    walkPollTimer = 0;
+    walkSig = "";
+    walkBusy = false;
+    cardMode = "book";
+    bookDay = day || "";
+    bookSig = "";
+    lastBook = null;
+    bookBusy = false;
+    clearInterval(bookPollTimer);
+    bookPollTimer = setInterval(pollBook, 30000);
+    showCard("📒", "它的小本");
+    cardEl.classList.remove("card-life", "card-walk");
+    cardEl.classList.add("card-book");
+    mcBody.appendChild(line("正在翻它的小本…", "mc-note"));
+    fetchBook();
+  }
+  function fetchBook(silent) {
+    if (cardMode !== "book") return;
+    var url = "/api/pet/daybook" + (bookDay ? ("?day=" + encodeURIComponent(bookDay)) : "");
+    api(url, { cache: "no-store" }).then(function (d) {
+      if (cardMode !== "book") return;
+      if (!d || !d.ok) throw new Error("bad daybook");
+      var sig = bookSigOf(d);
+      if (silent && sig === bookSig) return;
+      bookSig = sig;
+      lastBook = d;
+      bookDay = d.day || bookDay;
+      renderBook(d, "");
+    }).catch(function () {
+      if (cardMode !== "book" || silent) return;
+      if (lastBook) {
+        var old = mcBody.querySelector(".mb-stale");
+        if (old) old.remove();
+        mcBody.insertBefore(line("刚才没翻到，先看上次那页。", "mu-note mb-stale"), mcBody.firstChild);
+        return;
+      }
+      mcBody.innerHTML = "";
+      mcBody.appendChild(line("暂时没翻到它的小本。", "mc-note"));
+      mcActs.innerHTML = "";
+      addAct("重试", true, function () { fetchBook(); });
+    });
+  }
+  function openBookDay(day) {
+    if (bookBusy) return;
+    bookDay = day || "";
+    bookSig = "";
+    lastBook = null;
+    clearInterval(bookPollTimer);
+    bookPollTimer = setInterval(pollBook, 30000);
+    mcBody.innerHTML = "";
+    mcActs.innerHTML = "";
+    mcBody.appendChild(line("正在翻下一页…", "mc-note"));
+    fetchBook();
+  }
+  function setBookButtonsBusy(on) {
+    Array.prototype.forEach.call(mcActs.querySelectorAll("button"), function (b) { b.disabled = !!on; });
+    Array.prototype.forEach.call(mcBody.querySelectorAll(".mb-nav button"), function (b) {
+      b.disabled = !!on || b.dataset.navEmpty === "1";
+    });
+  }
+  function renderBook(d, note) {
+    if (cardMode !== "book") return;
+    bookRenderCount += 1;
+    mcBody.innerHTML = "";
+    if (note) mcBody.appendChild(line(note, "mu-note mb-flash"));
+    var e = d.entry || {}, sm = e.summary || {};
+    var nav = document.createElement("div");
+    nav.className = "mb-nav";
+    var prev = document.createElement("button");
+    prev.type = "button"; prev.textContent = "‹";
+    prev.setAttribute("aria-label", d.prev_day ? "前一天" : "没有更早的页了");
+    prev.title = d.prev_day ? "翻到前一天" : "没有更早的页了";
+    prev.dataset.navEmpty = d.prev_day ? "0" : "1";
+    prev.disabled = bookBusy || !d.prev_day;
+    prev.onclick = function () { if (!bookBusy && d.prev_day) openBookDay(d.prev_day); };
+    var date = document.createElement("div");
+    date.className = "mb-date";
+    var wd = e.weekday || "";
+    date.textContent = (e.bookmarked ? "🔖 " : "") + (e.day_short || d.day || "") +
+      (wd ? " · " + wd : "") + (e.is_today ? " · 今天" : "");
+    var next = document.createElement("button");
+    next.type = "button"; next.textContent = "›";
+    next.setAttribute("aria-label", d.next_day ? "后一天" : "已经是最新的一页了");
+    next.title = d.next_day ? "翻到后一天" : "已经是最新的一页了";
+    next.dataset.navEmpty = d.next_day ? "0" : "1";
+    next.disabled = bookBusy || !d.next_day;
+    next.onclick = function () { if (!bookBusy && d.next_day) openBookDay(d.next_day); };
+    nav.appendChild(prev); nav.appendChild(date); nav.appendChild(next);
+    mcBody.appendChild(nav);
+    var sum = document.createElement("div");
+    sum.className = "mb-sum";
+    [["小事 " + Number(sm.goals_done || 0) + "/" + Number(sm.goals_total || 0)],
+     ["小发现 " + Number(sm.walks_count || 0) + " 圈"],
+     ["小仪式 " + Number(sm.rituals_done || 0) + " 个"]].forEach(function (it) {
+      var sp = document.createElement("span");
+      sp.textContent = it[0];
+      sum.appendChild(sp);
+    });
+    mcBody.appendChild(sum);
+    mcBody.appendChild(line(e.note || "", "mb-note"));
+    var goals = e.goals || [];
+    if (goals.length) {
+      var gt = goals.map(function (g) { return (g.title || "") + "（" + (g.status_text || "") + "）"; }).join(" · ");
+      mcBody.appendChild(line("小事：" + gt, "mb-pref mb-goals"));
+    }
+    var disc = e.discoveries || [];
+    if (disc.length) {
+      disc.forEach(function (x) {
+        var box = document.createElement("div");
+        box.className = "mb-item";
+        var top = document.createElement("div");
+        top.className = "mb-item-top";
+        var tt = document.createElement("span");
+        tt.className = "mb-title";
+        tt.textContent = "《" + (x.title || "小发现") + "》";
+        var mt = document.createElement("span");
+        mt.className = "mb-meta";
+        mt.textContent = (x.source || "桌边观察") + " · " + (x.hm || "");
+        top.appendChild(tt); top.appendChild(mt); box.appendChild(top);
+        box.appendChild(line(x.detail || "", "mb-detail"));
+        mcBody.appendChild(box);
+      });
+    } else {
+      mcBody.appendChild(line(e.is_today ? "今天的小本还是空白的，晚点再来翻翻。" : "这一天的小本没有夹小发现。", "mb-empty"));
+    }
+    if (e.preference) {
+      mcBody.appendChild(line((e.is_today ? "今天" : "那天") + "的小偏好：" + e.preference, "mb-pref"));
+    }
+    mcBody.appendChild(line(d.limits_note || "小本只记桌边发生过的小事，不联网，也不替谁下结论。", "mg-line mb-limits"));
+    mcActs.innerHTML = "";
+    var bk = addAct(e.bookmarked ? "把折角展平" : "给这页折个角", true, function () { toggleBookmark(!e.bookmarked); });
+    bk.setAttribute("aria-pressed", e.bookmarked ? "true" : "false");
+    addAct("回到小发现", false, function () { openWalkCard(); });
+    addAct("刷新", false, function () { fetchBook(); });
+    if (bookBusy) setBookButtonsBusy(true);
+  }
+  function toggleBookmark(on) {
+    if (bookBusy || !lastBook) return;
+    var day = lastBook.day;
+    bookBusy = true;
+    setBookButtonsBusy(true);
+    api("/api/pet/daybook/bookmark", {
+      method: "POST", headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ day: day, bookmarked: !!on })
+    }).then(function (d) {
+      bookBusy = false;
+      if (cardMode !== "book") return;
+      if (d && d.ok && d.snapshot) {
+        bookSig = bookSigOf(d.snapshot);
+        lastBook = d.snapshot;
+        bookDay = d.snapshot.day || day;
+        renderBook(d.snapshot, d.line || (on ? "给这页折了个角。" : "折角展平了。"));
+      } else if (lastBook) {
+        renderBook(lastBook, "刚才没折上，等会儿再试试。");
+      } else fetchBook();
+    }).catch(function () {
+      bookBusy = false;
+      if (cardMode !== "book") return;
+      if (lastBook) renderBook(lastBook, "刚才没折上，等会儿再试试。");
+      else fetchBook();
+    });
   }
 
   /* ===== 拖动 / 单击 ===== */

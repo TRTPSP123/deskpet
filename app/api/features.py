@@ -553,6 +553,36 @@ def pet_curiosity_walk() -> dict:
         return {"ok": False, "error": type(exc).__name__}
 
 
+class DaybookMarkIn(BaseModel):
+    day: str = ""
+    bookmarked: bool = True
+
+
+@router.get("/api/pet/daybook")
+def pet_daybook(day: str = "") -> dict:
+    """K397/K400：小窗「它的小本」：某天的小事/小仪式/小发现 + 翻页（只读、0 LLM）。"""
+    from ..core import daybook
+    try:
+        return daybook.snapshot(day=day)
+    except Exception as exc:  # noqa: BLE001
+        return {"ok": False, "error": type(exc).__name__, "day": "", "entry": {},
+                "days": [], "days_count": 0, "prev_day": "", "next_day": "",
+                "limits_note": ""}
+
+
+@router.post("/api/pet/daybook/bookmark")
+def pet_daybook_bookmark(req: DaybookMarkIn) -> dict:
+    """K401：给某页小本折角 / 展平折角（幂等，只写本地 daybook_marks）。"""
+    from fastapi import HTTPException
+    from ..core import daybook
+    try:
+        return daybook.set_bookmark(day=req.day, on=req.bookmarked)
+    except ValueError as exc:
+        raise HTTPException(status_code=400, detail="bad_day") from exc
+    except Exception as exc:  # noqa: BLE001
+        return {"ok": False, "error": type(exc).__name__}
+
+
 @router.get("/api/pet/reminders/status")
 def pet_reminders_status() -> dict:
     """K331：轻提醒状态（喝水/起身）；轮询时懒触发，到点只返回一张小纸条。"""

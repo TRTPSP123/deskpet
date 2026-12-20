@@ -28,7 +28,7 @@ import threading
 import time
 import urllib.request
 from pathlib import Path
-from urllib.parse import urlparse
+from urllib.parse import parse_qs, urlparse
 
 ROOT = Path(__file__).resolve().parents[1]
 TMP = Path(tempfile.mkdtemp(prefix="dp-k334-pw-"))
@@ -182,6 +182,77 @@ def main() -> int:
                 ],
                 "titles": ["把待办翻个面", "桌面上的路", "慢慢呼吸三次"],
             }
+            book = {
+                "gets": 0, "marks_posts": 0, "fail_next": 0, "mark_fail_next": 0,
+                "days": ["2026-12-21", "2026-12-20", "2026-12-19"],
+                "marks": {"2026-12-21": False, "2026-12-20": False, "2026-12-19": False},
+            }
+
+            def make_book(day_req=""):
+                d = day_req if day_req in book["days"] else "2026-12-21"
+                base = {"day": d, "bookmarked": bool(book["marks"].get(d)), "rituals": [],
+                        "goals": [], "discoveries": [], "weekday": "", "day_short": "",
+                        "is_today": d == "2026-12-21", "preference": "今天更愿意慢慢来，不急着一下子做完",
+                        "note": "", "summary": {"goals_total": 0, "goals_done": 0, "goals_abandoned": 0,
+                                                 "goals_open": 0, "rituals_done": 0, "walks_count": 0,
+                                                 "has_any": False}}
+                if d == "2026-12-21":
+                    base.update({
+                        "day_short": "12月21日", "weekday": "周一",
+                        "preference": "今天更愿意慢慢来，不急着一下子做完",
+                        "summary": {"goals_total": 2, "goals_done": 1, "goals_abandoned": 0,
+                                    "goals_open": 1, "rituals_done": 1, "walks_count": 2, "has_any": True},
+                        "goals": [
+                            {"id": "bg1", "title": "认真伸几个懒腰", "action": "yawn", "status": "done",
+                             "status_text": "做完了", "progress_ticks": 16, "target_ticks": 16},
+                            {"id": "bg2", "title": "安静坐一会儿，听一会儿风扇声", "action": "sit", "status": "open",
+                             "status_text": "还在手边", "progress_ticks": 5, "target_ticks": 18},
+                        ],
+                        "rituals": [{"id": "morning_peek", "label": "早上照个面", "hm": "08:30"}],
+                        "discoveries": [
+                            {"id": "bw1", "seq": 1, "title": "把待办翻个面",
+                             "detail": "它把今天的小事翻到背面看了看，发现没做完的那面也没那么吓人。",
+                             "action": "bored", "source": "小念头", "hm": "09:00"},
+                            {"id": "bw2", "seq": 2, "title": "桌面上的路",
+                             "detail": "它沿着桌边走了半圈，给每天看惯的地方换了个顺序。",
+                             "action": "peek", "source": "小实验", "hm": "09:10"},
+                        ],
+                        "note": "今天它做完了 1 件小事，还有 1 件留在手边，在桌边转了 2 圈，带回《桌面上的路》，照面了 1 个小仪式。",
+                    })
+                elif d == "2026-12-20":
+                    base.update({
+                        "day_short": "12月20日", "weekday": "周日",
+                        "preference": "今天有点偏爱靠窗的亮光",
+                        "summary": {"goals_total": 2, "goals_done": 2, "goals_abandoned": 0,
+                                    "goals_open": 0, "rituals_done": 1, "walks_count": 1, "has_any": True},
+                        "goals": [
+                            {"id": "bg3", "title": "看看窗边有没有新东西", "action": "look_around", "status": "done",
+                             "status_text": "做完了", "progress_ticks": 18, "target_ticks": 18},
+                            {"id": "bg4", "title": "把面前的小角落理一理", "action": "breathe", "status": "done",
+                             "status_text": "做完了", "progress_ticks": 18, "target_ticks": 18},
+                        ],
+                        "rituals": [{"id": "afternoon_stretch", "label": "下午伸个懒腰", "hm": "15:00"}],
+                        "discoveries": [
+                            {"id": "bw0", "seq": 1, "title": "慢半拍的光",
+                             "detail": "它发现：下午的光比上午慢半拍，适合把动作也放慢一点。",
+                             "action": "peek", "source": "桌边观察", "hm": "10:05"},
+                        ],
+                        "note": "那天它做完了 2 件小事，在桌边转了 1 圈，带回《慢半拍的光》，照面了 1 个小仪式。",
+                    })
+                else:
+                    base.update({
+                        "day_short": "12月19日", "weekday": "周六",
+                        "preference": "今天喜欢把小角落理得整整齐齐",
+                        "note": "那天它没走远，安安静静待着，也算一天。",
+                    })
+                return {
+                    "ok": True, "day": d, "now": 1797814800000, "is_today": d == "2026-12-21",
+                    "entry": base, "days": list(book["days"]), "days_count": len(book["days"]),
+                    "prev_day": {"2026-12-21": "2026-12-20", "2026-12-20": "2026-12-19", "2026-12-19": ""}.get(d, ""),
+                    "next_day": {"2026-12-21": "", "2026-12-20": "2026-12-21", "2026-12-19": "2026-12-20"}.get(d, ""),
+                    "limits_note": "小本只记桌边发生过的小事，不联网，也不替谁下结论。",
+                    "updated_at": 1797814800000,
+                }
 
             def make_walk():
                 cnt = int(walk["count"])
@@ -420,6 +491,35 @@ def main() -> int:
                                            "cooldown_until": walk["cd_until"], "cooldown_left_sec": 300},
                                 "snapshot": make_walk(), "line": "它转了一圈，带回来一个小发现。"}
                     route.fulfill(status=200, content_type="application/json", body=json.dumps(body, ensure_ascii=False))
+                elif u.path == "/api/pet/daybook":
+                    book["gets"] += 1
+                    if book.get("fail_next", 0) > 0:
+                        book["fail_next"] -= 1
+                        route.fulfill(status=500, content_type="application/json", body="{}")
+                        return
+                    dq = parse_qs(u.query).get("day", [""])[0]
+                    route.fulfill(status=200, content_type="application/json",
+                                  body=json.dumps(make_book(dq), ensure_ascii=False))
+                elif u.path == "/api/pet/daybook/bookmark":
+                    book["marks_posts"] += 1
+                    if book.get("mark_fail_next", 0) > 0:
+                        book["mark_fail_next"] -= 1
+                        route.fulfill(status=500, content_type="application/json",
+                                      body=json.dumps({"ok": False, "error": "mock boom"}))
+                        return
+                    try:
+                        payload = json.loads(route.request.post_data or "{}")
+                    except Exception:
+                        payload = {}
+                    bday = str(payload.get("day", ""))
+                    bon = bool(payload.get("bookmarked", True))
+                    if bday in book["marks"]:
+                        book["marks"][bday] = bon
+                    body = {"ok": True, "day": bday, "bookmarked": bon,
+                            "snapshot": make_book(bday),
+                            "line": "给这页折了个角。" if bon else "折角展平了。"}
+                    route.fulfill(status=200, content_type="application/json",
+                                  body=json.dumps(body, ensure_ascii=False))
                 elif u.path == "/api/focus/session":
                     if route.request.method != "POST":
                         route.continue_()
@@ -469,6 +569,8 @@ def main() -> int:
             pet.route("**/api/pet/micro-life/nudge", pet_route)
             pet.route("**/api/pet/curiosity*", pet_route)
             pet.route("**/api/pet/curiosity/walk", pet_route)
+            pet.route("**/api/pet/daybook*", pet_route)
+            pet.route("**/api/pet/daybook/bookmark", pet_route)
             pet.route("**/api/focus/session*", pet_route)
             pet.route("**/api/focus/session/ack", pet_route)
             pet.route("**/api/settings", pet_route)
@@ -1747,7 +1849,7 @@ def main() -> int:
                and "小本里还夹着：12月20日《慢半拍的光》 · 12月19日《写下一行就够》" in m18a["body"]
                and "好奇 55%" in m18a["body"] and "精力 78%" in m18a["body"] and "自主 50%" in m18a["body"]
                and "它只在桌边和手边转一转，不联网、不编外面的大事。" in m18a["body"]
-               and [x["t"] for x in m18a["acts"]] == ["让它自己转转", "刷新"]
+               and [x["t"] for x in m18a["acts"]] == ["让它自己转转", "翻翻小本", "刷新"]
                and not any(x["d"] for x in m18a["acts"]) and m18a["menuHidden"]
                and m18a["overflow"] <= 1 and m18a["scrollW"] - m18a["clientW"] <= 1
                and m18a["scrollH"] - m18a["clientH"] <= 2 and m18a["cardH"] <= 248
@@ -1787,7 +1889,7 @@ def main() -> int:
             m18b = {"busy": m18b_busy, "after": m18b_after}
             info["m18b"] = m18b
             ck("M18b_walk_action_busy_and_cooldown",
-               m18b_busy["busy"] is True and len(m18b_busy["acts"]) == 2 and all(x["d"] for x in m18b_busy["acts"])
+               m18b_busy["busy"] is True and len(m18b_busy["acts"]) == 3 and all(x["d"] for x in m18b_busy["acts"])
                and m18b_after["state"]["busy"] is False and m18b_after["state"]["count"] == 1
                and m18b_after["state"]["latestTitle"] == "把待办翻个面"
                and "它转了一圈，带回来一个小发现。" in m18b_after["body"]
@@ -1795,6 +1897,7 @@ def main() -> int:
                and "它把今天的小事翻到背面看了看" in m18b_after["body"]
                and "今日 1/3" in m18b_after["body"]
                and any(x["t"] == "刚转过，等会儿再来" and x["d"] for x in m18b_after["acts"])
+               and any(x["t"] == "翻翻小本" and not x["d"] for x in m18b_after["acts"])
                and any(x["t"] == "刷新" and not x["d"] for x in m18b_after["acts"])
                and m18b_after["overflow"] <= 1 and m18b_after["scrollW"] - m18b_after["clientW"] <= 1
                and m18b_after["scrollH"] - m18b_after["clientH"] <= 2 and m18b_after["cardH"] <= 248, m18b)
@@ -1926,6 +2029,299 @@ def main() -> int:
                and m18h_esc["state"]["hasTimer"] is False and m18h_esc["state"]["walkClass"] is False
                and m18h_esc["state"]["mode"] == "" and m18h_esc["overflow"] <= 1, m18h)
 
+            # ===== K397–K416 它的小本（按日一页 / 翻页 / 折角） =====
+            book.update({"gets": 0, "marks_posts": 0, "fail_next": 0, "mark_fail_next": 0,
+                         "marks": {"2026-12-21": False, "2026-12-20": False, "2026-12-19": False}})
+            pet.mouse.click(150, 300)
+            pet.wait_for_function("() => !document.getElementById('petMenu').hidden", timeout=4000)
+            pet.locator("#miWalk").click()
+            pet.wait_for_function("() => !document.getElementById('miniCard').hidden && document.getElementById('mcTitle').textContent === '小发现' && document.getElementById('mcBody').textContent.includes('今天还没去转转')", timeout=5000)
+            pet.locator("#mcActs button", has_text="翻翻小本").click()
+            pet.wait_for_function("() => document.getElementById('mcTitle').textContent === '它的小本' && document.getElementById('mcBody').textContent.includes('12月21日 · 周一 · 今天')", timeout=5000)
+
+            # M19a 今天这一页：内容、摘要、导航、按钮、紧凑无溢出
+            m19a = pet.evaluate("""() => {
+              const card = document.getElementById('miniCard');
+              const acts = Array.from(document.querySelectorAll('#mcActs button')).map(function (b) {
+                return {t: b.textContent, d: b.disabled, pr: b.getAttribute('aria-pressed')};
+              });
+              const nav = Array.from(document.querySelectorAll('#miniCard .mb-nav button')).map(function (b) {
+                return {al: b.getAttribute('aria-label'), d: b.disabled};
+              });
+              return {title: document.getElementById('mcTitle').textContent,
+                body: document.getElementById('mcBody').textContent,
+                date: (document.querySelector('#miniCard .mb-date') || {}).textContent || '',
+                acts: acts, nav: nav,
+                menuHidden: document.getElementById('petMenu').hidden,
+                overflow: document.documentElement.scrollWidth - window.innerWidth,
+                scrollW: card.scrollWidth, clientW: card.clientWidth,
+                scrollH: card.scrollHeight, clientH: card.clientHeight,
+                cardH: card.getBoundingClientRect().height,
+                state: window.__miniBookState(), walkState: window.__miniWalkState(),
+                ui: window.__miniUiState()};
+            }""")
+            info["m19a"] = m19a
+            ck("M19a_book_today_page_compact",
+               m19a["title"] == "它的小本" and m19a["date"] == "12月21日 · 周一 · 今天"
+               and "小事 1/2" in m19a["body"] and "小发现 2 圈" in m19a["body"] and "小仪式 1 个" in m19a["body"]
+               and "今天它做完了 1 件小事，还有 1 件留在手边" in m19a["body"]
+               and "小事：认真伸几个懒腰（做完了） · 安静坐一会儿，听一会儿风扇声（还在手边）" in m19a["body"]
+               and "《把待办翻个面》" in m19a["body"] and "小念头 · 09:00" in m19a["body"]
+               and "《桌面上的路》" in m19a["body"] and "它沿着桌边走了半圈" in m19a["body"]
+               and "今天的小偏好：今天更愿意慢慢来，不急着一下子做完" in m19a["body"]
+               and "小本只记桌边发生过的小事，不联网，也不替谁下结论。" in m19a["body"]
+               and [x["t"] for x in m19a["acts"]] == ["给这页折个角", "回到小发现", "刷新"]
+               and all(not x["d"] for x in m19a["acts"]) and m19a["acts"][0]["pr"] == "false"
+               and [x["d"] for x in m19a["nav"]] == [False, True]
+               and m19a["nav"][0]["al"] == "前一天" and m19a["nav"][1]["al"] == "已经是最新的一页了"
+               and m19a["menuHidden"] and m19a["overflow"] <= 1
+               and m19a["scrollW"] - m19a["clientW"] <= 1 and m19a["scrollH"] - m19a["clientH"] <= 2
+               and m19a["cardH"] <= 248 and m19a["state"]["mode"] == "book"
+               and m19a["state"]["bookClass"] is True and m19a["state"]["hasTimer"] is True
+               and m19a["state"]["day"] == "2026-12-21" and m19a["state"]["bookmarked"] is False
+               and m19a["state"]["daysCount"] == 3 and m19a["walkState"]["hasTimer"] is False
+               and m19a["walkState"]["walkClass"] is False, m19a)
+            raw_today = SHOT / f"raw_book_today_{args.tag}.png"
+            pet.screenshot(path=str(raw_today), omit_background=True)
+            composite_pet(raw_today, SHOT / f"k334_book_today_{args.tag}.png")
+
+            # M19b 折角：请求中全部按钮禁用；成功后折角态、文案与按钮切换
+            pet.evaluate("""() => {
+              const of = window.fetch;
+              window.__origBookFetch = of;
+              window.fetch = function (u, o) {
+                if (String(u).indexOf('/api/pet/daybook/bookmark') >= 0) {
+                  return new Promise(function (resolve, reject) {
+                    setTimeout(function () { return of(u, o).then(resolve, reject); }, 400);
+                  });
+                }
+                return of(u, o);
+              };
+            }""")
+            pet.locator("#mcActs button", has_text="给这页折个角").click()
+            pet.wait_for_function("() => window.__miniBookState().busy === true", timeout=3000)
+            m19b_busy = pet.evaluate("""() => ({busy: window.__miniBookState().busy,
+              acts: Array.from(document.querySelectorAll('#mcActs button')).map(function (b) { return {t: b.textContent, d: b.disabled}; }),
+              nav: Array.from(document.querySelectorAll('#miniCard .mb-nav button')).map(function (b) { return b.disabled; })})""")
+            pet.wait_for_function("() => window.__miniBookState().busy === false && window.__miniBookState().bookmarked === true && document.getElementById('mcBody').textContent.includes('给这页折了个角。')", timeout=5000)
+            pet.evaluate("() => { window.fetch = window.__origBookFetch; }")
+            m19b_after = pet.evaluate("""() => {
+              const card = document.getElementById('miniCard');
+              const acts = Array.from(document.querySelectorAll('#mcActs button')).map(function (b) {
+                return {t: b.textContent, d: b.disabled, pr: b.getAttribute('aria-pressed')};
+              });
+              return {body: document.getElementById('mcBody').textContent,
+                date: (document.querySelector('#miniCard .mb-date') || {}).textContent || '',
+                acts: acts, state: window.__miniBookState(),
+                overflow: document.documentElement.scrollWidth - window.innerWidth,
+                scrollW: card.scrollWidth, clientW: card.clientWidth,
+                scrollH: card.scrollHeight, clientH: card.clientHeight,
+                cardH: card.getBoundingClientRect().height};
+            }""")
+            m19b = {"busy": m19b_busy, "after": m19b_after, "marks_posts": book["marks_posts"]}
+            info["m19b"] = m19b
+            ck("M19b_bookmark_busy_and_marked_state",
+               m19b_busy["busy"] is True and len(m19b_busy["acts"]) == 3 and all(x["d"] for x in m19b_busy["acts"])
+               and len(m19b_busy["nav"]) == 2 and all(m19b_busy["nav"])
+               and m19b_after["state"]["busy"] is False and m19b_after["state"]["bookmarked"] is True
+               and m19b_after["date"].startswith("🔖 12月21日 · 周一 · 今天")
+               and "给这页折了个角。" in m19b_after["body"] and "《桌面上的路》" in m19b_after["body"]
+               and [x["t"] for x in m19b_after["acts"]] == ["把折角展平", "回到小发现", "刷新"]
+               and all(not x["d"] for x in m19b_after["acts"]) and m19b_after["acts"][0]["pr"] == "true"
+               and m19b["marks_posts"] == 1 and m19b_after["overflow"] <= 1
+               and m19b_after["scrollW"] - m19b_after["clientW"] <= 1
+               and m19b_after["scrollH"] - m19b_after["clientH"] <= 2 and m19b_after["cardH"] <= 248, m19b)
+            raw_marked = SHOT / f"raw_book_bookmarked_{args.tag}.png"
+            pet.screenshot(path=str(raw_marked), omit_background=True)
+            composite_pet(raw_marked, SHOT / f"k334_book_bookmarked_{args.tag}.png")
+
+            # M19c 翻到前一天：只读历史页，前后导航都可用
+            pet.locator("#miniCard .mb-nav button").first.click()
+            pet.wait_for_function("() => document.getElementById('mcBody').textContent.includes('12月20日 · 周日') && document.getElementById('mcBody').textContent.includes('《慢半拍的光》')", timeout=5000)
+            m19c = pet.evaluate("""() => {
+              const card = document.getElementById('miniCard');
+              const acts = Array.from(document.querySelectorAll('#mcActs button')).map(function (b) { return {t: b.textContent, d: b.disabled}; });
+              const nav = Array.from(document.querySelectorAll('#miniCard .mb-nav button')).map(function (b) { return {al: b.getAttribute('aria-label'), d: b.disabled}; });
+              return {body: document.getElementById('mcBody').textContent,
+                date: (document.querySelector('#miniCard .mb-date') || {}).textContent || '',
+                acts: acts, nav: nav, state: window.__miniBookState(),
+                overflow: document.documentElement.scrollWidth - window.innerWidth,
+                scrollW: card.scrollWidth, clientW: card.clientWidth,
+                scrollH: card.scrollHeight, clientH: card.clientHeight,
+                cardH: card.getBoundingClientRect().height};
+            }""")
+            info["m19c"] = m19c
+            ck("M19c_prev_day_read_and_navigation",
+               m19c["date"] == "12月20日 · 周日" and m19c["state"]["day"] == "2026-12-20"
+               and m19c["state"]["bookmarked"] is False
+               and "小事 2/2" in m19c["body"] and "小发现 1 圈" in m19c["body"] and "小仪式 1 个" in m19c["body"]
+               and "那天它做完了 2 件小事，在桌边转了 1 圈，带回《慢半拍的光》" in m19c["body"]
+               and "小事：看看窗边有没有新东西（做完了） · 把面前的小角落理一理（做完了）" in m19c["body"]
+               and "《慢半拍的光》" in m19c["body"] and "桌边观察 · 10:05" in m19c["body"]
+               and "那天的小偏好：今天有点偏爱靠窗的亮光" in m19c["body"]
+               and [x["t"] for x in m19c["acts"]] == ["给这页折个角", "回到小发现", "刷新"]
+               and [x["d"] for x in m19c["nav"]] == [False, False]
+               and m19c["nav"][0]["al"] == "前一天" and m19c["nav"][1]["al"] == "后一天"
+               and m19c["overflow"] <= 1 and m19c["scrollW"] - m19c["clientW"] <= 1
+               and m19c["scrollH"] - m19c["clientH"] <= 2 and m19c["cardH"] <= 248, m19c)
+            raw_past = SHOT / f"raw_book_past_{args.tag}.png"
+            pet.screenshot(path=str(raw_past), omit_background=True)
+            composite_pet(raw_past, SHOT / f"k334_book_past_{args.tag}.png")
+
+            # M19d 空页（12月19日）：无压力文案、前一天禁用、后一天可用并能翻回今天
+            pet.locator("#miniCard .mb-nav button").first.click()
+            pet.wait_for_function("() => document.getElementById('mcBody').textContent.includes('12月19日 · 周六') && document.getElementById('mcBody').textContent.includes('这一天的小本没有夹小发现。')", timeout=5000)
+            m19d_empty = pet.evaluate("""() => {
+              const card = document.getElementById('miniCard');
+              const acts = Array.from(document.querySelectorAll('#mcActs button')).map(function (b) { return b.textContent; });
+              const nav = Array.from(document.querySelectorAll('#miniCard .mb-nav button')).map(function (b) { return {al: b.getAttribute('aria-label'), d: b.disabled}; });
+              return {body: document.getElementById('mcBody').textContent,
+                date: (document.querySelector('#miniCard .mb-date') || {}).textContent || '',
+                acts: acts, nav: nav, state: window.__miniBookState(),
+                overflow: document.documentElement.scrollWidth - window.innerWidth,
+                scrollW: card.scrollWidth, clientW: card.clientWidth,
+                scrollH: card.scrollHeight, clientH: card.clientHeight,
+                cardH: card.getBoundingClientRect().height};
+            }""")
+            raw_empty = SHOT / f"raw_book_empty_{args.tag}.png"
+            pet.screenshot(path=str(raw_empty), omit_background=True)
+            composite_pet(raw_empty, SHOT / f"k334_book_empty_{args.tag}.png")
+            pet.locator("#miniCard .mb-nav button").nth(1).click()
+            pet.wait_for_function("() => document.getElementById('mcBody').textContent.includes('12月20日 · 周日')", timeout=5000)
+            pet.locator("#miniCard .mb-nav button").nth(1).click()
+            pet.wait_for_function("() => document.getElementById('mcBody').textContent.includes('12月21日 · 周一 · 今天') && window.__miniBookState().bookmarked === true", timeout=5000)
+            m19d_back = pet.evaluate("() => ({date: (document.querySelector('#miniCard .mb-date') || {}).textContent || '', state: window.__miniBookState()})")
+            m19d = {"empty": m19d_empty, "back": m19d_back}
+            info["m19d"] = m19d
+            ck("M19d_empty_day_and_nav_back_today",
+               m19d_empty["date"] == "12月19日 · 周六" and m19d_empty["state"]["day"] == "2026-12-19"
+               and "小事 0/0" in m19d_empty["body"] and "小发现 0 圈" in m19d_empty["body"]
+               and "小仪式 0 个" in m19d_empty["body"]
+               and "那天它没走远，安安静静待着，也算一天。" in m19d_empty["body"]
+               and "这一天的小本没有夹小发现。" in m19d_empty["body"]
+               and m19d_empty["acts"] == ["给这页折个角", "回到小发现", "刷新"]
+               and [x["d"] for x in m19d_empty["nav"]] == [True, False]
+               and m19d_empty["nav"][0]["al"] == "没有更早的页了" and m19d_empty["overflow"] <= 1
+               and m19d_empty["scrollW"] - m19d_empty["clientW"] <= 1
+               and m19d_empty["scrollH"] - m19d_empty["clientH"] <= 2 and m19d_empty["cardH"] <= 248
+               and m19d_back["date"].startswith("🔖 12月21日 · 周一 · 今天")
+               and m19d_back["state"]["day"] == "2026-12-21" and m19d_back["state"]["bookmarked"] is True, m19d)
+
+            # M19e 折角失败保留旧内容给提示；重试成功；可展平
+            posts0 = book["marks_posts"]
+            book["mark_fail_next"] = 1
+            pet.locator("#mcActs button", has_text="把折角展平").click()
+            pet.wait_for_function("() => document.getElementById('mcBody').textContent.includes('刚才没折上，等会儿再试试。')", timeout=4000)
+            m19e_fail = pet.evaluate("""() => ({body: document.getElementById('mcBody').textContent,
+              acts: Array.from(document.querySelectorAll('#mcActs button')).map(function (b) { return {t: b.textContent, d: b.disabled, pr: b.getAttribute('aria-pressed')}; }),
+              state: window.__miniBookState(), stale: document.querySelectorAll('#miniCard .mb-stale').length})""")
+            pet.locator("#mcActs button", has_text="把折角展平").click()
+            pet.wait_for_function("() => document.getElementById('mcBody').textContent.includes('折角展平了。') && window.__miniBookState().bookmarked === false", timeout=4000)
+            m19e_off = pet.evaluate("""() => ({body: document.getElementById('mcBody').textContent,
+              date: (document.querySelector('#miniCard .mb-date') || {}).textContent || '',
+              acts: Array.from(document.querySelectorAll('#mcActs button')).map(function (b) { return {t: b.textContent, d: b.disabled, pr: b.getAttribute('aria-pressed')}; }),
+              state: window.__miniBookState()})""")
+            m19e = {"fail": m19e_fail, "off": m19e_off, "posts": book["marks_posts"] - posts0}
+            info["m19e"] = m19e
+            ck("M19e_bookmark_fail_keeps_old_then_retry_unmark",
+               "刚才没折上，等会儿再试试。" in m19e_fail["body"] and "《桌面上的路》" in m19e_fail["body"]
+               and m19e_fail["state"]["bookmarked"] is True and m19e_fail["state"]["busy"] is False
+               and m19e_fail["stale"] == 0 and any(x["t"] == "把折角展平" and not x["d"] for x in m19e_fail["acts"])
+               and m19e_off["state"]["bookmarked"] is False and m19e_off["state"]["busy"] is False
+               and not m19e_off["date"].startswith("🔖")
+               and "折角展平了。" in m19e_off["body"] and "《桌面上的路》" in m19e_off["body"]
+               and [x["t"] for x in m19e_off["acts"]] == ["给这页折个角", "回到小发现", "刷新"]
+               and m19e_off["acts"][0]["pr"] == "false" and m19e["posts"] == 2, m19e)
+
+            # M19f 手动刷新失败保留旧页 + 唯一 stale；恢复后清除；静默轮询同签名不重绘、变化才重绘
+            rc0 = pet.evaluate("() => window.__miniBookState().renderCount")
+            gets0 = book["gets"]
+            pet.evaluate("() => window.__miniBookRefresh()")
+            pet.wait_for_function("(n) => true", arg=gets0, timeout=1000)
+            pet.wait_for_timeout(250)
+            m19f_same = pet.evaluate("() => ({rc: window.__miniBookState().renderCount, gets: 0})")
+            book["fail_next"] = 1
+            pet.locator("#mcActs button", has_text="刷新").click()
+            pet.wait_for_function("() => !!document.querySelector('#miniCard .mb-stale')", timeout=4000)
+            m19f_stale = pet.evaluate("""() => ({body: document.getElementById('mcBody').textContent,
+              stale: document.querySelectorAll('#miniCard .mb-stale').length,
+              acts: Array.from(document.querySelectorAll('#mcActs button')).map(function (b) { return {t: b.textContent, d: b.disabled}; }),
+              state: window.__miniBookState()})""")
+            pet.locator("#mcActs button", has_text="刷新").click()
+            pet.wait_for_function("() => !document.querySelector('#miniCard .mb-stale') && document.getElementById('mcBody').textContent.includes('《桌面上的路》')", timeout=4000)
+            book["marks"]["2026-12-21"] = True
+            rc1 = pet.evaluate("() => window.__miniBookState().renderCount")
+            pet.evaluate("() => window.__miniBookRefresh()")
+            pet.wait_for_function("() => window.__miniBookState().bookmarked === true && !document.querySelector('#miniCard .mb-stale')", timeout=4000)
+            m19f_changed = pet.evaluate("() => ({rc: window.__miniBookState().renderCount, state: window.__miniBookState()})")
+            m19f = {"same": m19f_same, "stale": m19f_stale, "changed": m19f_changed, "rc0": rc0, "rc1": rc1,
+                    "gets": book["gets"] - gets0}
+            info["m19f"] = m19f
+            ck("M19f_refresh_failure_stale_and_silent_poll",
+               m19f_same["rc"] == rc0 and m19f_stale["state"]["stale"] is True
+               and "刚才没翻到，先看上次那页。" in m19f_stale["body"]
+               and "《桌面上的路》" in m19f_stale["body"] and m19f_stale["stale"] == 1
+               and m19f_stale["state"]["busy"] is False
+               and any(x["t"] == "刷新" and not x["d"] for x in m19f_stale["acts"])
+               and m19f_changed["state"]["bookmarked"] is True and m19f_changed["rc"] > rc1
+               and m19f["gets"] >= 3, m19f)
+            book["marks"]["2026-12-21"] = False
+            pet.evaluate("() => window.__miniBookRefresh()")
+            pet.wait_for_function("() => window.__miniBookState().bookmarked === false", timeout=4000)
+
+            # M19g 首次加载失败：错误态唯一「重试」；重试成功恢复今天页
+            pet.keyboard.press("Escape")
+            pet.wait_for_function("() => document.getElementById('miniCard').hidden", timeout=3000)
+            pet.mouse.click(150, 300)
+            pet.wait_for_function("() => !document.getElementById('petMenu').hidden", timeout=4000)
+            pet.locator("#miWalk").click()
+            pet.wait_for_function("() => document.getElementById('mcBody').textContent.includes('今天还没去转转')", timeout=5000)
+            book["fail_next"] = 1
+            pet.locator("#mcActs button", has_text="翻翻小本").click()
+            pet.wait_for_function("() => document.getElementById('mcBody').textContent.includes('暂时没翻到它的小本。')", timeout=4000)
+            m19g_err = pet.evaluate("""() => ({body: document.getElementById('mcBody').textContent,
+              acts: Array.from(document.querySelectorAll('#mcActs button')).map(function (b) { return {t: b.textContent, d: b.disabled}; }),
+              stale: document.querySelectorAll('#miniCard .mb-stale').length, state: window.__miniBookState()})""")
+            pet.locator("#mcActs button", has_text="重试").click()
+            pet.wait_for_function("() => document.getElementById('mcBody').textContent.includes('12月21日 · 周一 · 今天') && Array.from(document.querySelectorAll('#mcActs button')).some(function(b){ return b.textContent === '给这页折个角'; })", timeout=5000)
+            m19g_ok = pet.evaluate("() => ({body: document.getElementById('mcBody').textContent, state: window.__miniBookState(), ui: window.__miniUiState(), acts: Array.from(document.querySelectorAll('#mcActs button')).map(function(b){ return b.textContent; })})")
+            m19g = {"err": m19g_err, "ok": m19g_ok}
+            info["m19g"] = m19g
+            ck("M19g_first_load_fail_and_retry",
+               "暂时没翻到它的小本。" in m19g_err["body"] and [x["t"] for x in m19g_err["acts"]] == ["重试"]
+               and m19g_err["stale"] == 0 and m19g_err["state"]["mode"] == "book"
+               and m19g_err["state"]["bookClass"] is True and m19g_err["state"]["busy"] is False
+               and "12月21日 · 周一 · 今天" in m19g_ok["body"] and "《桌面上的路》" in m19g_ok["body"]
+               and m19g_ok["state"]["hasTimer"] is True and m19g_ok["state"]["bookmarked"] is False
+               and m19g_ok["ui"]["cardOpen"] is True, m19g)
+
+            # M19h 回到小发现 & Esc 收起清理：只留桌宠、定时器与样式全清
+            pet.locator("#mcActs button", has_text="回到小发现").click()
+            pet.wait_for_function("() => document.getElementById('mcTitle').textContent === '小发现' && document.getElementById('mcBody').textContent.includes('今天还没去转转')", timeout=5000)
+            m19h_back = pet.evaluate("() => ({state: window.__miniBookState(), walk: window.__miniWalkState(), title: document.getElementById('mcTitle').textContent})")
+            pet.locator("#mcActs button", has_text="翻翻小本").click()
+            pet.wait_for_function("() => document.getElementById('mcBody').textContent.includes('12月21日 · 周一 · 今天')", timeout=5000)
+            pet.keyboard.press("Escape")
+            pet.wait_for_function("() => document.getElementById('miniCard').hidden", timeout=3000)
+            m19h_esc = pet.evaluate("""() => {
+              const visible = Array.from(document.getElementById('stage').children).filter(function (el) {
+                return el.id !== 'petWrap' && !el.hidden && getComputedStyle(el).display !== 'none';
+              }).map(function (el) { return el.id; });
+              return {visible: visible, state: window.__miniBookState(), walk: window.__miniWalkState(),
+                      ui: window.__miniUiState(), overflow: document.documentElement.scrollWidth - window.innerWidth};
+            }""")
+            m19h = {"back": m19h_back, "esc": m19h_esc}
+            info["m19h"] = m19h
+            ck("M19h_back_to_walk_and_esc_cleanup",
+               m19h_back["title"] == "小发现" and m19h_back["state"]["mode"] == "walk"
+               and m19h_back["state"]["hasTimer"] is False and m19h_back["state"]["bookClass"] is False
+               and m19h_back["walk"]["mode"] == "walk" and m19h_back["walk"]["hasTimer"] is True
+               and m19h_back["walk"]["walkClass"] is True
+               and m19h_esc["visible"] == [] and not m19h_esc["ui"]["cardOpen"] and not m19h_esc["ui"]["menuOpen"]
+               and m19h_esc["state"]["hasTimer"] is False and m19h_esc["state"]["bookClass"] is False
+               and m19h_esc["state"]["mode"] == "" and m19h_esc["walk"]["hasTimer"] is False
+               and m19h_esc["overflow"] <= 1, m19h)
+
             # 静态约定：壳体标题/版本、main.js IPC、新页面文件
             shell_txt = (ROOT / "web" / "shell.html").read_text(encoding="utf-8")
             main_txt = (ROOT / "electron" / "app" / "main.js").read_text(encoding="utf-8")
@@ -1937,8 +2333,9 @@ def main() -> int:
             goals_txt = (ROOT / "app" / "core" / "micro_goals.py").read_text(encoding="utf-8")
             rituals_txt = (ROOT / "app" / "core" / "rituals.py").read_text(encoding="utf-8")
             walk_txt = (ROOT / "app" / "core" / "curiosity_walk.py").read_text(encoding="utf-8")
+            book_txt = (ROOT / "app" / "core" / "daybook.py").read_text(encoding="utf-8")
             s1 = {"title": "只留桌宠" in shell_txt and "点它打开菜单" in shell_txt,
-                  "ver": "20261221b" in shell_txt and "20261220r" not in (ROOT / "web" / "shell.html").read_text(encoding="utf-8"),
+                  "ver": "20261221c" in shell_txt and "20261220r" not in (ROOT / "web" / "shell.html").read_text(encoding="utf-8"),
                   "ipc": all(k in main_txt for k in ["mini:show-chat", "mini:hide-chat", "mini:open-room", "mini:drag-start", "mini:drag-move", "mini:drag-end", "mini:ignore", "mini:quiet"]),
                   "preload": all(k in pre_txt for k in ["miniShowChat", "miniHideChat", "miniOpenRoom", "miniIgnore", "miniDragStart", "miniDragMove", "miniDragEnd", "onMiniQuiet"]),
                   "quiet_main": "function hideMiniChat()" in main_txt and "mini:quiet" in main_txt,
@@ -1980,6 +2377,13 @@ def main() -> int:
                                                            "/api/pet/curiosity/walk", "card-walk", "mw-note",
                                                            "mw-stale", "walkPollTimer", "setInterval(pollWalk, 30000)",
                                                            "小本里还夹着：", "它只在桌边和手边转一转"]),
+                  "book_backend": all(k in feat_txt for k in ['"/api/pet/daybook"', '"/api/pet/daybook/bookmark"'])
+                                  and all(k in book_txt for k in ["def snapshot(", "def set_bookmark(", "LIMITS_NOTE",
+                                                                  "daybook_marks", "def available_days("]),
+                  "book_card": all(k in mini_txt for k in ["openBookCard", "/api/pet/daybook", "/api/pet/daybook/bookmark",
+                                                           "card-book", "mb-nav", "mb-stale", "bookPollTimer",
+                                                           "setInterval(pollBook, 30000)", "给这页折个角",
+                                                           "把折角展平", "回到小发现", "翻翻小本"]),
                   "main_chat": "createMiniChat" in main_txt and "mini_chat.html" in main_txt and "miniChatWin.destroy()" in main_txt}
             info["static"] = s1
             ck("S1_static_contracts", all(s1.values()), s1)

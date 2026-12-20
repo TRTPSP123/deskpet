@@ -1,0 +1,108 @@
+{
+  "script": "test_k397_daybook.py",
+  "generated_at": "2026-12-21 07:18:29",
+  "passed": 20,
+  "total": 20,
+  "results": [
+    {
+      "name": "A1_routes_registered",
+      "ok": true,
+      "detail": "[\"/api/pet/daybook\", \"/api/pet/daybook/bookmark\"]"
+    },
+    {
+      "name": "A2_empty_today_shape",
+      "ok": true,
+      "detail": "{\"day\": \"2026-12-21\", \"entry\": {\"day\": \"2026-12-21\", \"day_short\": \"12月21日\", \"weekday\": \"周一\", \"is_today\": true, \"summary\": {\"goals_total\": 0, \"goals_done\": 0, \"goals_abandoned\": 0, \"goals_open\": 0, \"rituals_done\": 0, \"walks_count\": 0, \"has_any\": false}, \"goals\": [], \"rituals\": [], \"discoveries\": [], \"preference\": \"今天喜欢把小角落理得整整齐齐\", \"note\": \"今天它没走远，安安静静待着，也算一天。\", \"bookmarked\": false}, \"days\": [\"2026-12-21\"]}"
+    },
+    {
+      "name": "A3_snapshot_read_only_no_table_no_row_no_tick",
+      "ok": true,
+      "detail": "{\"new_tables\": [], \"goals\": 0, \"ticks\": 0}"
+    },
+    {
+      "name": "A4_today_goals_aggregated",
+      "ok": true,
+      "detail": "{\"summary\": {\"goals_total\": 2, \"goals_done\": 1, \"goals_abandoned\": 0, \"goals_open\": 1, \"rituals_done\": 1, \"walks_count\": 2, \"has_any\": true}, \"goals\": [{\"id\": \"g_1221_1\", \"title\": \"认真伸几个懒腰\", \"action\": \"yawn\", \"status\": \"done\", \"status_text\": \"做完了\", \"progress_ticks\": 16, \"target_ticks\": 16}, {\"id\": \"g_1221_2\", \"title\": \"安静坐一会儿，听一会儿风扇声\", \"action\": \"sit\", \"status\": \"open\", \"status_text\": \"还在手边\", \"progress_ticks\": 5, \"target_ticks\": 18}]}"
+    },
+    {
+      "name": "A5_rituals_mapped",
+      "ok": true,
+      "detail": "[{\"id\": \"morning_peek\", \"label\": \"早上照个面\", \"hm\": \"08:30\", \"fired_at\": 1797813000000}]"
+    },
+    {
+      "name": "A6_discoveries_order_and_fields",
+      "ok": true,
+      "detail": "[{\"id\": \"walk_20261221_01\", \"seq\": 1, \"title\": \"把待办翻个面\", \"detail\": \"它把今天的小事翻到背面看了看，发现没做完的那面也没那么吓人。\", \"action\": \"bored\", \"source\": \"小念头\", \"hm\": \"09:00\", \"created_at\": 1797814800000}, {\"id\": \"walk_20261221_02\", \"seq\": 2, \"title\": \"桌面上的路\", \"detail\": \"它沿着桌边走了半圈，给每天看惯的地方换了个顺序。\", \"action\": \"peek\", \"source\": \"小实验\", \"hm\": \"09:10\", \"created_at\": 1797815400000}]"
+    },
+    {
+      "name": "A7_preference_deterministic",
+      "ok": true,
+      "detail": "{\"pref\": \"今天喜欢把小角落理得整整齐齐\", \"life\": \"今天喜欢把小角落理得整整齐齐\"}"
+    },
+    {
+      "name": "A8_today_note",
+      "ok": true,
+      "detail": "今天它做完了 1 件小事，还有 1 件留在手边，在桌边转了 2 圈，带回《桌面上的路》，照面了 1 个小仪式。"
+    },
+    {
+      "name": "A9_past_day_and_friendly_note",
+      "ok": true,
+      "detail": "{\"day\": \"2026-12-20\", \"note\": \"那天它做完了 2 件小事，在桌边转了 1 圈，带回《慢半拍的光》，照面了 1 个小仪式。\", \"summary\": {\"goals_total\": 2, \"goals_done\": 2, \"goals_abandoned\": 0, \"goals_open\": 0, \"rituals_done\": 1, \"walks_count\": 1, \"has_any\": true}, \"rituals\": [{\"id\": \"afternoon_stretch\", \"label\": \"下午伸个懒腰\", \"hm\": \"15:00\", \"fired_at\": 1797750000000}]}"
+    },
+    {
+      "name": "A10_available_days_union_sorted",
+      "ok": true,
+      "detail": "{\"days\": [\"2026-12-21\", \"2026-12-20\"]}"
+    },
+    {
+      "name": "A11_prev_next_navigation",
+      "ok": true,
+      "detail": "{\"today\": [\"2026-12-20\", \"\"], \"past\": [\"\", \"2026-12-21\"]}"
+    },
+    {
+      "name": "A12_blank_valid_day",
+      "ok": true,
+      "detail": "{\"day\": \"2026-12-17\", \"note\": \"那天它没走远，安安静静待着，也算一天。\", \"prev\": \"\", \"next\": \"2026-12-20\"}"
+    },
+    {
+      "name": "A13_invalid_or_future_day_falls_back_today",
+      "ok": true,
+      "detail": "{\"bad1\": \"2026-12-21\", \"bad2\": \"2026-12-21\", \"bad3\": \"2026-12-21\"}"
+    },
+    {
+      "name": "A14_bookmark_on_idempotent",
+      "ok": true,
+      "detail": "{\"line\": \"给这页折了个角。\", \"marks\": 1, \"at\": 1797814808000}"
+    },
+    {
+      "name": "A15_bookmark_off_idempotent_and_isolated",
+      "ok": true,
+      "detail": "{\"marks\": \"2026-12-20\"}"
+    },
+    {
+      "name": "A16_bookmark_only_touches_marks",
+      "ok": true,
+      "detail": "{\"before\": {\"micro_goals\": 4, \"ritual_log\": 2, \"curiosity_walks\": 3, \"messages\": 0, \"world_ticks\": 0}, \"after\": {\"micro_goals\": 4, \"ritual_log\": 2, \"curiosity_walks\": 3, \"messages\": 0, \"world_ticks\": 0}}"
+    },
+    {
+      "name": "A17_no_messages_no_llm_no_network_imports",
+      "ok": true,
+      "detail": "{\"imports\": [\"from __future__ import annotations\", \"import time\", \"from datetime import datetime, timedelta, timezone\", \"from .. import db\", \"from . import rituals as _rituals\", \"from . import micro_life\"]}"
+    },
+    {
+      "name": "A18_limits_note_and_no_pressure_words",
+      "ok": true,
+      "detail": "{\"notes\": [\"今天它把 2 件小事放在手边，慢慢做着。\", \"今天它有 2 件小事先放到了一边。\", \"那天它做完了 1 件小事，另有 1 件先放到了一边。\", \"那天它没走远，安安静静待着，也算一天。\", \"今天它在桌边转了 1 圈，带回《慢半拍的光》。\"]}"
+    },
+    {
+      "name": "A19_missing_tables_safe_and_lazy_marks_only",
+      "ok": true,
+      "detail": "{\"empty_tables\": [], \"after\": [\"daybook_marks\"]}"
+    },
+    {
+      "name": "A20_route_wrappers",
+      "ok": true,
+      "detail": "{\"get_day\": \"2026-12-20\", \"bad_day_400\": true, \"err_keys\": [\"day\", \"days\", \"days_count\", \"entry\", \"error\", \"limits_note\", \"next_day\", \"ok\", \"prev_day\"]}"
+    }
+  ]
+}
