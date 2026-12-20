@@ -8,6 +8,15 @@
 
 ## 未发布
 
+### K333（2026-12-20）粘贴截图/文件给 AI 工作台总管 + 附件接管修复（功能新增 / 体验完善 / Bug修复 / 文档）
+
+- **功能新增｜Ctrl+V 粘贴截图/文件直接成总管附件**：`web/app.js` 的 `bindAsstAttachments()` 新增 `clipboardFiles()` 与 `friendlyPasteFile()`，读取 `clipboardData.files` / `items` 中的文件；`document` 级 `paste` 监听在 `asst.enabled` 且剪贴板含文件时 `preventDefault()` 并走 `acceptFiles()` → `asstUploadFiles()`，对话页 `#input` 与 `#messages` 区都能贴；`image.png` / `image.jpg` / 空文件名自动重命名为「粘贴截图_YYYYMMDD_HHMMSS.ext」（非图片为「粘贴附件_…」）。`web/shell.html` 的 `wireFileDropEverywhere()` 增加壳级 `window` `paste` 监听：焦点在侧栏/顶栏等外壳区域时，粘贴的文件复用 `routeFiles()` 发给对话页（非对话页先切回），总管关闭时显示琥珀色 off 提示约 2.6 秒自动收起。纯文字粘贴不拦截；焦点在可编辑元素且剪贴板带纯文本时不拦截。
+- **Bug修复｜总管开启时旧本地图片粘贴预览不再串台**：旧 `#pastePrev` 逻辑在 `inputEl` 的 `paste` / `dragover` / `drop` 监听开头判断 `asst.enabled` 为真时直接让路；总管开启时粘贴或把图片拖到输入框都只走总管附件，不再同时弹出本地「粘贴预览」；关闭总管后仍保留原图片粘贴预览（P7 验证）。`asstRender()` 与 `web/index.html` 同步附件按钮 title 为「添加附件（也可以直接拖文件或粘贴截图）」，关闭态遮罩副文案补充「…再把文件拖进来或粘贴截图」。
+- **体验完善｜资源版本同步**：`web/index.html`、`web/shell.html`、`scripts/test_autonomy_frontend_pw.py`、`scripts/test_k332_drop_pw.py`（跨页断言）统一 `20261220m → 20261220n`。
+- **验证｜K333 9/9 PASS + 旧回归全过**：新增 `scripts/test_k333_paste_pw.py --tag k333` **9/9 PASS**（`eval/assistant_hub/k333_paste_pw.json` 4,456 B / SHA256 `C1712BEB4BC779335E8AC5B0DCEFD6ED462BA18DC5CA81A30786630AF9B419A7`：P1 输入框粘贴截图挂附件且不露旧预览、P2 纯文字不劫持、P3 消息区粘贴多文件、P4 外壳粘贴转对话页、P5 输入框拖图不串旧预览、P6/P6b 关闭总管 off 提示与自动隐藏、P7 关闭总管保留旧预览、F1 无 JS 错误）。4 张截图均已 Read 目检：`k333_chat_paste_k333.png`（241,638 B / `D23F076CE0DD693A20315D10BEB40B21751772C5F9E25F5B5F3F477A5B3918B4`）、`k333_shell_paste_k333.png`（244,336 B / `7FC97118734A908279FC22FD65CC17530B0268327CE6127F69C55ACC7431B562`）、`k333_disabled_paste_hint_k333.png`（243,674 B / `760AB35BA389B4A94192DBC38C23CC71C223084457A8A90EC8EE7E77039FA377`）、`k333_disabled_preview_k333.png`（140,776 B / `96915B7DB43BDF2E392887181A92E7C5FE1685B9CACEEE6B81CAFC8281E7ED07`）。回归：K332 9/9（版本号同步复跑）、K331 后端 16/16、K331 前端 12/12、自主探索前端 17/17、K321–K323 22/22、P9 任务账本 26/26、P8 文件 33/33、today_audit 25/25、assistant frontend 11/11、p8 frontend 11/11、quick settings 7/7、setup wizard 6/6、assistant mobile 6/6；`py_compile -W error`、`node --check web/app.js` 与 shell 内联脚本 `node --check` 退出码均 0。
+- **文档｜接入指南与验收报告**：`docs/AI工作台接入指南.md` 第八节新增「粘贴截图/文件给总管（K333）」（28,484 B / `05EA067A66A8197CC023013DEA002FDE710BA19B13362C4F229AE81A3C645FD4`）；HTML 重生成（34,908 B / `2A1752FB158002AD8EEEF46D8311875FD2AA24E4DE4BE65813C12DFB5FDFF79C`）；报告 `eval/autonomy/K333-粘贴截图与附件接管-20261220.md`（7,682 B / `545418A6A2F88724DF872F97285DC2C1E56A4A3F3A269A168A4F650124B98642`）。
+- **打包发布 / 讨论决策｜仍未打包**：按「攒几天批量发版」口径，本轮未升版本（`app/version.py` 仍 2.1.32）、未重打 `web.pak`/安装包、未上传 GitHub Release；`D\DeskPet` 仍 2.1.32。讨论决策：粘贴与拖放复用同一 `acceptFiles/routeFiles` 管线，不新增后端接口；纯文字粘贴完全交回浏览器；关闭总管时保持原有本地图片粘贴预览。
+
 ### K332（2026-12-20）全窗口拖放文件给 AI 工作台总管（功能新增 / 体验完善 / 文档）
 
 - **功能新增｜主窗口任意位置拖文件交给总管**：`web/shell.html` 新增 `wireFileDropEverywhere()` 与 `#dropMask`，只响应带 `Files` 的拖拽；开启总管后把文件拖到桌宠侧栏/顶栏/任意内页，窗口中央出现紫色虚线框「松手，把文件交给小桌」（最多 8 个，单个不超过 100MB），松手后通过 `postMessage({asstDropFiles: File[]})` 交给对话页；未开启总管时显示琥珀色「先开启 AI 工作台总管」提示，不上传，约 2.6 秒自动收起。`WORK_ST` 增加 `loaded` 标记避免初始误判关闭。

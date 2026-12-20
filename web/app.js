@@ -1400,7 +1400,10 @@ function linkify(text) {
 
   function asstRender() {
     var ab = document.getElementById("asstAttachBtn");
-    if (ab) ab.hidden = !asst.enabled;
+    if (ab) {
+      ab.hidden = !asst.enabled;
+      if (asst.enabled) ab.title = "添加附件（也可以直接拖文件或粘贴截图）";
+    }
     if (asstCfgBtn) {
       asstCfgBtn.classList.toggle("on", !!asst.enabled);
       asstCfgBtn.title = asst.enabled ? "AI 工作台设置（已开启）" : "AI 工作台设置（已关闭）";
@@ -6834,6 +6837,8 @@ function linkify(text) {
     }
     if (x) x.addEventListener("click", clearPaste);
     inputEl.addEventListener("paste", function (e) {
+      // K333：总管开启时图片/文件粘贴交给 AI 工作台附件（见 bindAsstAttachments），不再显示本地聊天预览
+      if (asst.enabled) return;
       var items = (e.clipboardData && e.clipboardData.items) || [];
       for (var i = 0; i < items.length; i++) {
         if (items[i].kind === "file") {
@@ -6842,8 +6847,9 @@ function linkify(text) {
         }
       }
     });
-    inputEl.addEventListener("dragover", function (e) { e.preventDefault(); });
+    inputEl.addEventListener("dragover", function (e) { if (asst.enabled) return; e.preventDefault(); });
     inputEl.addEventListener("drop", function (e) {
+      if (asst.enabled) return;
       var files = (e.dataTransfer && e.dataTransfer.files) || [];
       if (files.length && showPaste(files[0])) e.preventDefault();
     });
@@ -7260,7 +7266,7 @@ function linkify(text) {
       var sub = document.getElementById("asstDropSub");
       if (state === "off") {
         if (t) t.textContent = "先开启 AI 工作台总管";
-        if (sub) sub.textContent = "点顶栏 AI 工作台按钮开启后，再把文件拖进来";
+        if (sub) sub.textContent = "点顶栏 AI 工作台按钮开启后，再把文件拖进来或粘贴截图";
       } else {
         if (t) t.textContent = "松手，把文件交给小桌";
         if (sub) sub.textContent = "发给 AI 工作台总管 · 最多 8 个，单个不超过 100MB";
@@ -7271,6 +7277,39 @@ function linkify(text) {
     function hideMaskLater(ms) {
       clearTimeout(offTimer);
       offTimer = setTimeout(function () { offTimer = 0; hideMask(); }, ms);
+    }
+    function friendlyPasteFile(file) {
+      var name = String(file.name || "");
+      if (!name || name === "image.png" || name === "image.jpg" || name === "image.jpeg") {
+        var now = new Date();
+        var p = function (n) { return ("0" + n).slice(-2); };
+        var type = String(file.type || "");
+        var ext = "png";
+        if (/jpeg|jpg/i.test(type) || /jpe?g/i.test(name)) ext = "jpg";
+        else if (/gif/i.test(type)) ext = "gif";
+        else if (/webp/i.test(type)) ext = "webp";
+        var label = /^image\//i.test(type) || ext !== "png" ? "粘贴截图_" : "粘贴附件_";
+        name = label + now.getFullYear() + p(now.getMonth() + 1) + p(now.getDate()) + "_" + p(now.getHours()) + p(now.getMinutes()) + p(now.getSeconds()) + "." + ext;
+        try { return new File([file], name, { type: type || "image/png", lastModified: Date.now() }); } catch (e) { return file; }
+      }
+      return file;
+    }
+    function clipboardFiles(cd) {
+      if (!cd) return [];
+      var out = [], i;
+      if (cd.files && cd.files.length) {
+        for (i = 0; i < cd.files.length; i++) if (cd.files[i]) out.push(friendlyPasteFile(cd.files[i]));
+        if (out.length) return out;
+      }
+      var items = cd.items || [];
+      for (i = 0; i < items.length; i++) {
+        if (items[i] && items[i].kind === "file") {
+          var f = null;
+          try { f = items[i].getAsFile(); } catch (err) {}
+          if (f) out.push(friendlyPasteFile(f));
+        }
+      }
+      return out;
     }
     function acceptFiles(files) {
       var arr = Array.prototype.slice.call(files || []);
@@ -7314,6 +7353,13 @@ function linkify(text) {
       if (!offTimer) hideMask();
       if (bar) bar.classList.remove("dragging");
       acceptFiles(e.dataTransfer && e.dataTransfer.files);
+    });
+    document.addEventListener("paste", function (e) {
+      var files = clipboardFiles(e.clipboardData);
+      if (!files.length) return;
+      if (!asst.enabled) return; // 未开启总管时保留原有本地聊天图片粘贴预览
+      e.preventDefault();
+      acceptFiles(files);
     });
     window.addEventListener("message", function (ev) {
       var d = ev && ev.data;

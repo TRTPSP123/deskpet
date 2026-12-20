@@ -1,0 +1,134 @@
+{
+  "ok": true,
+  "total": 9,
+  "passed": 9,
+  "results": [
+    {
+      "name": "P1_chat_input_paste_image_to_assistant",
+      "ok": true,
+      "detail": "{\"prevented\": true, \"names\": [\"会议截图.png\"], \"pastePrev\": false, \"title\": \"添加附件（也可以直接拖文件或粘贴截图）\", \"whisper\": \"\", \"whisper_shell\": \"收到附件啦，补充一句要做什么，再发给我就行。\", \"uploads\": [\"e8a80b2f2b_会议截图.png\"]}"
+    },
+    {
+      "name": "P2_chat_paste_text_not_hijacked",
+      "ok": true,
+      "detail": "{\"notCanceled\": true, \"before\": [\"会议截图.png\"], \"after\": [\"会议截图.png\"], \"pastePrev\": false}"
+    },
+    {
+      "name": "P3_chat_messages_paste_multiple_files",
+      "ok": true,
+      "detail": "{\"prevented\": true, \"names\": [\"会议截图.png\", \"清单.txt\", \"预算.csv\"]}"
+    },
+    {
+      "name": "P4_shell_sidebar_paste_routes_to_chat",
+      "ok": true,
+      "detail": "{\"prevented\": true, \"names\": [\"会议截图.png\", \"清单.txt\", \"预算.csv\", \"侧栏截图.png\"], \"whisper\": \"收到附件啦，补充一句要做什么，再发给我就行。\"}"
+    },
+    {
+      "name": "P5_input_drop_image_no_old_preview_when_assistant_on",
+      "ok": true,
+      "detail": "{\"pastePrev\": false, \"names\": [\"会议截图.png\", \"清单.txt\", \"预算.csv\", \"侧栏截图.png\", \"拖入导航图.png\"]}"
+    },
+    {
+      "name": "P6_disabled_shell_paste_shows_off_hint",
+      "ok": true,
+      "detail": "{\"prevented\": true, \"state\": \"off\", \"title\": \"先开启 AI 工作台总管\", \"sub\": \"打开「AI 工作台设置」开启总管后，再把文件拖进来或粘贴截图\", \"hidden\": false, \"before\": [\"会议截图.png\", \"清单.txt\", \"预算.csv\", \"侧栏截图.png\", \"拖入导航图.png\"], \"after\": [\"会议截图.png\", \"清单.txt\", \"预算.csv\", \"侧栏截图.png\", \"拖入导航图.png\"]}"
+    },
+    {
+      "name": "P6b_disabled_hint_auto_hides",
+      "ok": true,
+      "detail": "hidden"
+    },
+    {
+      "name": "P7_disabled_chat_paste_keeps_old_preview",
+      "ok": true,
+      "detail": "{\"prevented\": true, \"pastePrev\": true, \"pending\": 0}"
+    },
+    {
+      "name": "F1_no_js_errors",
+      "ok": true,
+      "detail": "[]"
+    }
+  ],
+  "info": {
+    "base": "http://127.0.0.1:56132",
+    "tmp": "D:\\Personal\\Temp\\dp-k333-pw-uyy0oz43",
+    "upload_dir": "D:\\Personal\\Temp\\dp-k333-pw-uyy0oz43\\assistant\\hub-data\\uploads",
+    "p1": {
+      "prevented": true,
+      "names": [
+        "会议截图.png"
+      ],
+      "pastePrev": false,
+      "title": "添加附件（也可以直接拖文件或粘贴截图）",
+      "whisper": "",
+      "whisper_shell": "收到附件啦，补充一句要做什么，再发给我就行。",
+      "uploads": [
+        "e8a80b2f2b_会议截图.png"
+      ]
+    },
+    "p2": {
+      "notCanceled": true,
+      "before": [
+        "会议截图.png"
+      ],
+      "after": [
+        "会议截图.png"
+      ],
+      "pastePrev": false
+    },
+    "p3": {
+      "prevented": true,
+      "names": [
+        "会议截图.png",
+        "清单.txt",
+        "预算.csv"
+      ]
+    },
+    "p4": {
+      "prevented": true,
+      "names": [
+        "会议截图.png",
+        "清单.txt",
+        "预算.csv",
+        "侧栏截图.png"
+      ],
+      "whisper": "收到附件啦，补充一句要做什么，再发给我就行。"
+    },
+    "p5": {
+      "pastePrev": false,
+      "names": [
+        "会议截图.png",
+        "清单.txt",
+        "预算.csv",
+        "侧栏截图.png",
+        "拖入导航图.png"
+      ]
+    },
+    "p6": {
+      "prevented": true,
+      "state": "off",
+      "title": "先开启 AI 工作台总管",
+      "sub": "打开「AI 工作台设置」开启总管后，再把文件拖进来或粘贴截图",
+      "hidden": false,
+      "before": [
+        "会议截图.png",
+        "清单.txt",
+        "预算.csv",
+        "侧栏截图.png",
+        "拖入导航图.png"
+      ],
+      "after": [
+        "会议截图.png",
+        "清单.txt",
+        "预算.csv",
+        "侧栏截图.png",
+        "拖入导航图.png"
+      ]
+    },
+    "p7": {
+      "prevented": true,
+      "pastePrev": true,
+      "pending": 0
+    }
+  }
+}

@@ -496,7 +496,7 @@
   </div>
 
   <div id="main">
-    <div id="stage"><iframe id="frame" src="/index.html?v=20261220m"></iframe></div>
+    <div id="stage"><iframe id="frame" src="/index.html?v=20261220n"></iframe></div>
     <aside id="side">
       <div class="card" id="facebox">
         <img id="face" alt="小桌">
@@ -992,7 +992,7 @@
 (function () {
   var frame = document.getElementById('frame');
   var PAGES = {
-    chat: '/index.html?v=20261220m',
+    chat: '/index.html?v=20261220n',
     memory: '/memory.html',
     diary: '/diary.html',
     galaxy: '/galaxy.html',
@@ -5144,7 +5144,7 @@
       reminderAct('/api/pet/reminders/snooze', { kind: REM_ST.current && REM_ST.current.kind, minutes: 10 });
     });
   })();
-  // K332 全窗口拖放：侧栏/顶栏/任意页拖入文件 → 交给对话页 AI 工作台附件
+  // K332 全窗口拖放 + K333 全窗口粘贴文件/截图：侧栏/顶栏/任意页都能交给对话页 AI 工作台附件
   (function wireFileDropEverywhere() {
     var mask = document.getElementById('dropMask');
     var depth = 0, offTimer = 0;
@@ -5161,7 +5161,7 @@
       var t = document.getElementById('dropTitle'), sub = document.getElementById('dropSub');
       if (state === 'off') {
         if (t) t.textContent = '先开启 AI 工作台总管';
-        if (sub) sub.textContent = '打开「AI 工作台设置」开启总管后，再把文件拖进来';
+        if (sub) sub.textContent = '打开「AI 工作台设置」开启总管后，再把文件拖进来或粘贴截图';
       } else {
         if (t) t.textContent = '松手，把文件交给小桌';
         if (sub) sub.textContent = '发给 AI 工作台总管 · 最多 8 个，单个不超过 100MB';
@@ -5219,12 +5219,45 @@
         if (!offTimer) hide();
       }
     });
+    function clipboardFiles(cd) {
+      if (!cd) return [];
+      var out = [], i;
+      if (cd.files && cd.files.length) {
+        for (i = 0; i < cd.files.length; i++) if (cd.files[i]) out.push(cd.files[i]);
+        if (out.length) return out;
+      }
+      var items = cd.items || [];
+      for (i = 0; i < items.length; i++) {
+        if (items[i] && items[i].kind === 'file') {
+          var f = null;
+          try { f = items[i].getAsFile(); } catch (err) {}
+          if (f) out.push(f);
+        }
+      }
+      return out;
+    }
+    function editableTarget(e) {
+      var t = e && e.target;
+      if (!t) return false;
+      var tag = (t.tagName || '').toUpperCase();
+      return tag === 'INPUT' || tag === 'TEXTAREA' || t.isContentEditable === true;
+    }
     window.addEventListener('drop', function (e) {
       if (!hasFiles(e)) return;
       e.preventDefault();
       depth = 0;
       if (!offTimer) hide();
       routeFiles(e.dataTransfer && e.dataTransfer.files);
+    });
+    window.addEventListener('paste', function (e) {
+      var cd = e.clipboardData;
+      if (!cd) return;
+      if (editableTarget(e) && cd.getData && cd.getData('text/plain')) return;
+      var files = clipboardFiles(cd);
+      if (!files.length) return;
+      e.preventDefault();
+      if (assistantOff()) { paint('off'); hideLater(2600); return; }
+      routeFiles(files);
     });
     window.addEventListener('message', function (ev) {
       var d = ev && ev.data || {};
