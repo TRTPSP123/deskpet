@@ -8,7 +8,10 @@
 
 ## 未发布（Unreleased）
 
-（暂无）
+### K317（2026-12-20）卸载程序误杀同机其他桌宠实例修复（未打包）
+
+- **K317-a Bug修复｜卸载隔离测试副本时把正式安装的桌宠进程和桌面快捷方式一并清除**：2.1.31 隔离安装验收后静默卸载 `F:\DeskPetPacks\tmp\install_2131\unins000.exe`，其 `[UninstallRun]` 用 `taskkill /IM electron.exe /F` 与 `taskkill /IM DeskPet.exe /F`，把 `D:\DeskPet` 正在运行的 2.1.30 壳与后端一起杀掉；又因隔离安装与正式安装共用同一 `AppId`，卸载清掉了桌面 `小桌.lnk` 和开始菜单项。修复：`packaging/installer.iss` 的 `[UninstallRun]` 改为 PowerShell 只结束 `{app}` 目录下的进程（`ExecutablePath -Like '{app}\*'`），不再按镜像名全机通杀，其他安装目录的实例不受影响。已立即重新启动 `D:\DeskPet`（`/api/health`: `version=2.1.30 / status=ok / db=ok`）并恢复桌面 `小桌.lnk`。
+- **K317-b 验证 / 讨论决策**：本次仅修复安装脚本源码，尚未重打安装包（2.1.31 已发布包仍含旧 `[UninstallRun]`，所以不要在本机运行隔离副本的卸载程序；下次打包升版本后替换）；后续隔离安装验证不再运行隔离副本卸载程序，或在卸载前备份/恢复正式快捷方式并确认正式实例状态。
 
 ## v2.1.31 — 2026-12-20
 

@@ -106,9 +106,10 @@ Name: "{userdesktop}\{#MyAppName}"; Filename: {#ShellExe}; Parameters: {#ShellAr
 Filename: {#ShellExe}; Parameters: {#ShellArgs}; Description: "立即启动{#MyAppName}"; Flags: nowait postinstall skipifsilent
 
 [UninstallRun]
-; 先把壳和后端都请下去，否则卸载时文件占用
-Filename: "{sys}\taskkill.exe"; Parameters: "/IM electron.exe /F"; Flags: runhidden; RunOnceId: "killShell"
-Filename: "{sys}\taskkill.exe"; Parameters: "/IM DeskPet.exe /F"; Flags: runhidden; RunOnceId: "killBackend"
+; 2026-12-20（K317）：不能用 taskkill /IM electron.exe /F —— 会把其他目录（包括 D:\DeskPet）正在跑的桌宠一起杀掉，
+; 隔离安装测试卸载时曾导致桌面上的小桌进程退出、共享快捷方式被清掉。
+; 改为只结束本安装目录 {app} 下的进程，其他目录的实例不动。
+Filename: "{sys}\WindowsPowerShell\v1.0\powershell.exe"; Parameters: "-NoProfile -ExecutionPolicy Bypass -Command ""Get-CimInstance Win32_Process | Where-Object -Property ExecutablePath -Like '{app}\*' | ForEach-Object {{ Stop-Process -Id $_.ProcessId -Force -ErrorAction SilentlyContinue }}"""; Flags: runhidden; RunOnceId: "killOwned"
 
 [UninstallDelete]
 ; 只清安装目录里的缓存，用户数据（%APPDATA%\DeskPet）一律不碰——原则 1
