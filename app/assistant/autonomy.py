@@ -447,7 +447,8 @@ def _observe_inner(conn, sid: str, day: str, now_ms: int, origin: str = "auto") 
             "self", source_id, f"状态 {world.get('expression')} · {world.get('action')}", now_ms,
             origin=origin)
         return {"ok": True, "created": entry, "skipped": ""}
-    return {"ok": True, "created": None, "skipped": why or "already_seen"}
+    # K329：没新素材且今天的自身状态观察也记过了，提示「都记过了」而不是误报「先记一笔状态」。
+    return {"ok": True, "created": None, "skipped": "already_seen"}
 
 
 def _ticket_row_to_dict(row) -> dict | None:
@@ -630,6 +631,7 @@ def tick(session_id: str = "", now_ms: int | None = None, force: bool = False,
         cfg = _cfg()
         if not _flag(cfg, "assistant.autonomy_enabled", True):
             return {"ok": True, "skipped": "disabled", "created": None, "ticket": _ticket_for_day(conn, sid, day)}
+        skip_reason = ""
         if not force:
             gate = _gate_state(conn, now)
             if gate["paused"]:
@@ -641,14 +643,20 @@ def tick(session_id: str = "", now_ms: int | None = None, force: bool = False,
             if gate["night"]:
                 return {"ok": True, "skipped": "night", "created": None, "ticket": _ticket_for_day(conn, sid, day)}
             if _journal_count_today(conn, sid, day, origin="auto") >= _daily_cap():
-                return {"ok": True, "skipped": "daily_cap", "created": None, "ticket": _ticket_for_day(conn, sid, day)}
-            # K327：自动冷却只看自动探索；手动「让它转转」不重置自动探索的 20 分钟间隔。
-            last = _last_explore_at(conn, sid, origin="auto")
-            gap_ms = 20 * 60 * 1000
-            if last and now - last < gap_ms:
-                return {"ok": True, "skipped": "cooldown", "created": None, "ticket": _ticket_for_day(conn, sid, day)}
-        # 手动「让它转转」记 manual，不占自动探索的每日名额（K326）。
-        observed = _observe_inner(conn, sid, day, now, origin="manual" if force else "auto")
+                # K329：探索到每日上限只停「翻手帐」，不挡住后台补问已收下的小票。
+                skip_reason = "daily_cap"
+            else:
+                # K327：自动冷却只看自动探索；手动「让它转转」不重置自动探索的 20 分钟间隔。
+                last = _last_explore_at(conn, sid, origin="auto")
+                gap_ms = 20 * 60 * 1000
+                if last and now - last < gap_ms:
+                    # K329：冷却中同样只跳过观察，仍允许自动找总管（闲聊/补问有自己的闸门与每日上限）。
+                    skip_reason = "cooldown"
+        if skip_reason:
+            observed = {"ok": True, "created": None, "skipped": skip_reason}
+        else:
+            # 手动「让它转转」记 manual，不占自动探索的每日名额（K326）。
+            observed = _observe_inner(conn, sid, day, now, origin="manual" if force else "auto")
         created = observed.get("created")
         ticket = ensure_ticket(sid, now, force=bool(created)) if created else _ticket_for_day(conn, sid, day)
         chat = None
@@ -658,7 +666,7 @@ def tick(session_id: str = "", now_ms: int | None = None, force: bool = False,
             except Exception as _exc:  # noqa: BLE001
                 _log_exc("autonomy.tick.chat", _exc)
                 chat = {"ok": False, "error": "exception"}
-        return {"ok": True, "skipped": "" if created else (observed.get("skipped") or "no_new"),
+        return {"ok": True, "skipped": skip_reason or ("" if created else (observed.get("skipped") or "no_new")),
                 "created": created, "ticket": ticket, "chat": chat}
 
 
@@ -763,6 +771,21 @@ def _lead_ready() -> tuple[str, str, str]:
     return name, _nick.lead_nickname(name), ""
 
 
+def _next_untried_accepted_ticket(conn, sid: str):
+    """K329：挑一张还没请教过、且没有失败/进行中记录的已收下小票。
+
+    旧票如果已经失败过（非程序中断），自动路径应跳过它，改问更新的票；否则一张
+    timeout 旧票会永远占住 lead_sent_at=0 的位置，把后面的票和普通闲聊全堵住。
+    """
+    return conn.execute(
+        "SELECT t.* FROM autonomy_tickets t WHERE t.session_id=? AND t.status='accepted' "
+        "AND t.lead_sent_at=0 AND NOT EXISTS ("
+        " SELECT 1 FROM autonomy_lead_chats c WHERE c.session_id=t.session_id "
+        " AND c.ticket_id=t.id AND c.kind='note' "
+        " AND NOT (c.status='failed' AND c.error='interrupted')) "
+        "ORDER BY t.updated_at ASC, t.created_at ASC LIMIT 1", (sid,)).fetchone()
+
+
 def chat_with_lead(session_id: str = "", manual: bool = False, blocking: bool = False,
                    now_ms: int | None = None, kind: str = "", ticket_id: str = "") -> dict:
     """让小桌拿手帐里的小事找总管聊两句 / 把收下的小票交给总管出主意。
@@ -790,9 +813,7 @@ def chat_with_lead(session_id: str = "", manual: bool = False, blocking: bool = 
         return {"ok": False, "error": err}
     ticket = None
     if not kind:
-        trow = conn.execute(
-            "SELECT * FROM autonomy_tickets WHERE session_id=? AND status='accepted' AND lead_sent_at=0 "
-            "ORDER BY updated_at ASC LIMIT 1", (sid,)).fetchone()
+        trow = _next_untried_accepted_ticket(conn, sid)
         if trow:
             ticket = _ticket_row_to_dict(trow)
             kind = "note"
@@ -809,9 +830,7 @@ def chat_with_lead(session_id: str = "", manual: bool = False, blocking: bool = 
             if str(ticket.get("status") or "") != "accepted":
                 return {"ok": False, "error": "ticket_not_accepted"}
         else:
-            trow = conn.execute(
-                "SELECT * FROM autonomy_tickets WHERE session_id=? AND status='accepted' AND lead_sent_at=0 "
-                "ORDER BY updated_at ASC LIMIT 1", (sid,)).fetchone()
+            trow = _next_untried_accepted_ticket(conn, sid)
             ticket = _ticket_row_to_dict(trow)
             if not ticket:
                 kind = "chat"
@@ -1016,6 +1035,7 @@ def overview(session_id: str = "", now_ms: int | None = None) -> dict:
     journal_rows = []
     chats = []
     ticket = None
+    ticket_chat_row = None
     counts = {"explored_today": 0, "manual_today": 0, "daily_cap": _daily_cap(), "chat_today": 0,
               "accepted_waiting": 0, "journal_total": 0}
     if sid:
@@ -1029,6 +1049,11 @@ def overview(session_id: str = "", now_ms: int | None = None) -> dict:
             "SELECT * FROM autonomy_lead_chats WHERE session_id=? ORDER BY created_at DESC LIMIT 4",
             (sid,)).fetchall()
         ticket = _ticket_for_day(conn, sid, day)
+        # K329：当前小票的最新请教记录单独查，避免被后续普通闲聊挤出最近 4 条，前端可稳定显示原因并重试。
+        if ticket:
+            ticket_chat_row = conn.execute(
+                "SELECT * FROM autonomy_lead_chats WHERE session_id=? AND ticket_id=? AND kind='note' "
+                "ORDER BY created_at DESC, id DESC LIMIT 1", (sid, ticket["id"])).fetchone()
         counts["explored_today"] = _journal_count_today(conn, sid, day, origin="auto")
         counts["manual_today"] = _journal_count_today(conn, sid, day, origin="manual")
         counts["chat_today"] = _chat_count_today(conn, sid, day, "chat")
@@ -1064,6 +1089,7 @@ def overview(session_id: str = "", now_ms: int | None = None) -> dict:
         "journal": journal,
         "lead_chat": chat_list[0] if chat_list else None,
         "lead_chats": chat_list,
+        "ticket_chat": _chat_row_to_dict(ticket_chat_row),
         "counts": counts,
     }
 

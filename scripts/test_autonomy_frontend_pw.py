@@ -111,12 +111,20 @@ def main() -> int:
         ("tk_pw_retry", sid_retry, _au.day_key(now), json.dumps(["想起：旧事"], ensure_ascii=False),
          json.dumps([{"kind": "recall", "kind_label": "回忆", "text": "旧事 e1"}], ensure_ascii=False),
          "想把这条旧事接着放在心里，别彻底忘了", "不用马上处理。", "accepted",
-         now - 5000, now - 2000, now - 2000, 0, now - 5000))
+         now - 10000, now - 8000, now - 8000, 0, now - 10000))
     dconn.execute(
         "INSERT INTO autonomy_lead_chats(id, session_id, day, kind, ticket_id, lead, lead_nickname, status, "
         "prompt, reply, error, created_at, updated_at) VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?)",
         ("chat_pw_retry_fail", sid_retry, _au.day_key(now), "note", "tk_pw_retry", "workbuddy", "小布",
-         "failed", "旧的小票提示", "", "timeout", now - 1000, now - 1000))
+         "failed", "旧的小票提示", "", "timeout", now - 7000, now - 7000))
+    # K329：再塞 5 条更新的普通闲聊，把失败的小票请教挤出 overview 的最近 4 条；
+    # 前端必须靠后端新增的 ticket_chat 仍能显示失败原因与「再问一次」按钮。
+    dconn.executemany(
+        "INSERT INTO autonomy_lead_chats(id, session_id, day, kind, ticket_id, lead, lead_nickname, status, "
+        "prompt, reply, error, created_at, updated_at) VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?)",
+        [(f"chat_pw_retry_fill{i}", sid_retry, _au.day_key(now), "chat", "", "workbuddy", "小布",
+          "ok", f"随便聊聊 {i}", f"小布：普通闲聊回复 {i}", "", now - 6000 + i * 1000, now - 6000 + i * 1000)
+         for i in range(5)])
     dconn.commit()
 
     # 总管替身（不消耗真实模型/不要求登录）；校验 lane/internal
@@ -155,7 +163,7 @@ def main() -> int:
             pg.on("console", lambda m: errs.append("console:" + m.text) if m.type == "error" else None)
             bad_resp: list[str] = []
             pg.on("response", lambda r: bad_resp.append(f"{r.status} {r.url}") if r.status >= 400 else None)
-            pg.goto(base + "/index.html?v=20261220i", wait_until="domcontentloaded", timeout=30000)
+            pg.goto(base + "/index.html?v=20261220j", wait_until="domcontentloaded", timeout=30000)
             pg.wait_for_timeout(900)
             dismiss(pg)
             pg.wait_for_timeout(2400)
@@ -284,7 +292,7 @@ def main() -> int:
             ctx4 = browser.new_context(viewport={"width": 1280, "height": 900}, device_scale_factor=1)
             pg4 = ctx4.new_page()
             pg4.on("pageerror", lambda e: errs.append("retry-pageerror:" + str(e)))
-            pg4.goto(base + "/index.html?v=20261220i", wait_until="domcontentloaded", timeout=30000)
+            pg4.goto(base + "/index.html?v=20261220j", wait_until="domcontentloaded", timeout=30000)
             pg4.evaluate("() => { try { localStorage.setItem('deskpet_session_id', 'sid_pw_k328_retry'); } catch(e) {} }")
             pg4.reload(wait_until="domcontentloaded", timeout=30000)
             pg4.wait_for_timeout(900)
@@ -333,7 +341,7 @@ def main() -> int:
             ctx2 = browser.new_context(viewport={"width": 390, "height": 844}, device_scale_factor=1)
             pg2 = ctx2.new_page()
             pg2.on("pageerror", lambda e: errs.append("m-pageerror:" + str(e)))
-            pg2.goto(base + "/index.html?v=20261220i", wait_until="domcontentloaded", timeout=30000)
+            pg2.goto(base + "/index.html?v=20261220j", wait_until="domcontentloaded", timeout=30000)
             pg2.wait_for_timeout(800)
             dismiss(pg2)
             pg2.wait_for_timeout(1800)
@@ -382,7 +390,7 @@ def main() -> int:
 
         # 壳子版本同步（避免旧 iframe 缓存）
         shell_txt = (ROOT / "web" / "shell.html").read_text(encoding="utf-8")
-        ck("P12_shell_iframe_version", "/index.html?v=20261220i" in shell_txt, "v=20261220i")
+        ck("P12_shell_iframe_version", "/index.html?v=20261220j" in shell_txt, "v=20261220j")
 
         out = {"ok": all(r["ok"] for r in RESULTS), "total": len(RESULTS),
                "passed": sum(1 for r in RESULTS if r["ok"]), "results": RESULTS, "info": info}

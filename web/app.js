@@ -7808,9 +7808,12 @@ function linkify(text) {
           '</div><div class="psp-note">收下也只是让总管给建议；不会自动改文件，也不会自动派活。</div>';
       } else if (t.status === "accepted") {
         var sent = Number(t.lead_sent_at || 0) > 0;
-        var ticketChat = null;
-        for (var ci = 0; ci < chats.length; ci++) {
-          if (chats[ci].ticket_id === t.id && chats[ci].kind === "note") { ticketChat = chats[ci]; break; }
+        // K329：优先用后端单独查出的当前小票请教记录，后续普通闲聊再多也不会把它挤出最近 4 条。
+        var ticketChat = (d.ticket_chat && d.ticket_chat.ticket_id === t.id) ? d.ticket_chat : null;
+        if (!ticketChat) {
+          for (var ci = 0; ci < chats.length; ci++) {
+            if (chats[ci].ticket_id === t.id && chats[ci].kind === "note") { ticketChat = chats[ci]; break; }
+          }
         }
         var notePending = !!(ticketChat && ticketChat.status === "pending");
         var noteFailed = !!(ticketChat && ticketChat.status === "failed");
@@ -7829,7 +7832,7 @@ function linkify(text) {
             var noteBusy = psp.busy === "note" || psp.busy === "chat" || notePending || chatWaiting;
             var noteLabel = noteBusy ? "在想…" : (noteFailed ? "再问一次" + leadNick : "让总管出个主意");
             html += '<div class="psp-decide-row">' +
-              '<button type="button" class="psp-btn psp-btn-soft" id="pspNoteBtn"' + ((psp.busy || chatWaiting) ? " disabled" : "") + '>' + pspEsc(noteLabel) + '</button>' +
+              '<button type="button" class="psp-btn psp-btn-soft" id="pspNoteBtn"' + ((psp.busy || noteBusy) ? " disabled" : "") + '>' + pspEsc(noteLabel) + '</button>' +
               '</div><div class="psp-note">只请总管给一个最小建议；不会自动改文件，也不会自动派活。</div>';
           } else {
             html += '<div class="psp-note">总管还没开启，去顶栏「AI 工作台设置」接入后再来让它出主意。</div>';
