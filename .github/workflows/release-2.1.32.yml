@@ -1,0 +1,46 @@
+name: release-2.1.32
+
+on:
+  push:
+    tags:
+      - v2.1.32
+
+permissions:
+  contents: write
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - name: Checkout temporary release-assets branch
+        uses: actions/checkout@v4
+        with:
+          ref: release-assets-2132
+      - name: Reassemble installer and verify SHA256
+        run: |
+          set -euo pipefail
+          mkdir -p out
+          cat parts/part-00 parts/part-01 parts/part-02 parts/part-03 > out/DeskPet-Setup-2.1.32.exe
+          ls -l out/DeskPet-Setup-2.1.32.exe
+          echo "54F2675F335D2A3C8B346E5EC6DF7140115A33E0C8571B52A804AA46FFFC981E  out/DeskPet-Setup-2.1.32.exe" | sha256sum -c -
+      - name: Create GitHub Release and upload installer
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: v2.1.32
+          name: v2.1.32
+          body: |
+            ## 小桌 2.1.32（2026-12-20）
+
+            - **主窗口顶栏直达 AI 工作台设置**：新增独立「AI 工作台设置」面板，不再翻总设置里找。
+            - **总管接入向导**：只选一个总管（WorkBuddy / 豆包 ACP），复制一段接入指令粘贴给本地工作台，用户只扫码登录，检测到登录有效后自动启用；支持一键「直接关闭总管」。
+            - **随包独立 Hub（DeskPetHub.exe）**：接入配置自动生成，路径自动落到用户目录并兼容旧 F 盘目录。
+            - **文档**：新增《AI 工作台接入指南》（Markdown + HTML，随安装包安装并在开始菜单提供），主说明书新增第 15 章。
+            - **修复**：安装器卸载只结束本安装目录的桌宠进程，不再误杀其他位置的实例。
+
+            安装包：`DeskPet-Setup-2.1.32.exe`（167,657,553 字节）
+            SHA256：`54F2675F335D2A3C8B346E5EC6DF7140115A33E0C8571B52A804AA46FFFC981E`
+          files: out/DeskPet-Setup-2.1.32.exe
+          fail_on_unmatched_files: true
+          draft: false
+          prerelease: false
