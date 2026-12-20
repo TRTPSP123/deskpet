@@ -97,6 +97,7 @@ def redact_text(text) -> str:
 RUNNING: dict[str, subprocess.Popen] = {}
 RUNNING_CANCEL: dict[str, threading.Event] = {}
 RUNNING_LOCK = threading.Lock()
+BOARD_LOCK = threading.RLock()
 _XHX_MOD = None
 
 
@@ -798,6 +799,147 @@ def _card_doc_path(thread_id: str) -> str:
     return str((board_dir() / "tasks" / f"{thread_id}.md").resolve())
 
 
+def _render_one_card_doc(conn, thread_id: str) -> str:
+    card = conn.execute("SELECT * FROM task_cards WHERE thread_id=?", (thread_id,)).fetchone()
+    if not card:
+        return ""
+    try:
+        arts = json.loads(card["artifacts_json"] or "[]")
+    except Exception:
+        arts = []
+    sums = conn.execute(
+        "SELECT * FROM task_day_summaries WHERE thread_id=? ORDER BY day_key ASC", (thread_id,)).fetchall()
+    tasks = conn.execute(
+        "SELECT id,status,prompt,error,created_at,updated_at FROM tasks WHERE thread_id=? "
+        "ORDER BY created_at DESC, rowid DESC LIMIT 30", (thread_id,)).fetchall()
+    turns = conn.execute(
+        "SELECT * FROM task_turns WHERE thread_id=? ORDER BY id DESC LIMIT 40", (thread_id,)).fetchall()
+    lines = [
+        f"# 任务卡：{card['title']}",
+        "",
+        f"- 线程 ID：{thread_id}",
+        f"- 平台：{card['platform']}",
+        f"- 状态：{_status_label(card['status'])}（{card['status']}）",
+        f"- 最近 task_id：{card['latest_task_id']}",
+        f"- 最近 session_id：{card['session_id']}",
+        f"- 工作目录：{card['cwd'] or '（默认工作区）'}",
+        f"- 创建时间：{local_day_key(card['created_at'])}",
+        f"- 最近更新：{time.strftime('%Y-%m-%d %H:%M:%S', time.localtime(float(card['updated_at'] or 0) / 1000.0))}",
+        "",
+        "## 任务目标",
+        card["goal"] or "（无）",
+        "",
+        "## 最新日终总结",
+        card["summary"] or "（当日进行中，尚未归档；下面保留今天的原始传话记录，跨天会自动压缩并清理）",
+        "",
+        "## 日终总结归档",
+    ]
+    if sums:
+        for s in sums:
+            lines += [f"### {s['day_key']}", s["summary"] or "（无）", ""]
+    else:
+        lines += ["（暂无归档）", ""]
+    lines.append("## 产物（完整路径）")
+    if arts:
+        for a in arts:
+            lines.append(f"- {a.get('title') or os.path.basename(a.get('path', ''))}：`{a.get('path', '')}`")
+    else:
+        lines.append("- 暂无")
+    lines += ["", "## 最近执行记录"]
+    if tasks:
+        for t in tasks[:12]:
+            snippet = _clip(t["prompt"] or t["error"] or "", 100)
+            lines.append(f"- {t['id']} · {_status_label(t['status'])} · {local_day_key(t['updated_at'])} · {snippet}")
+    else:
+        lines.append("- 暂无")
+    lines += ["", "## 今日原始传话记录（跨天归档后清理）"]
+    if turns:
+        for t in reversed(turns):
+            tag = "用户指令" if t["role"] == "instruction" else "工作台反馈"
+            lines.append(f"- [{tag}] {_clip(t['content'], 300)}")
+    else:
+        lines.append("- 暂无（已归档）")
+    text = "\n".join(lines).strip() + "\n"
+    try:
+        p = board_dir() / "tasks" / f"{thread_id}.md"
+        p.parent.mkdir(parents=True, exist_ok=True)
+        p.write_text(text, encoding="utf-8")
+        conn.execute("UPDATE task_cards SET doc_path=? WHERE thread_id=?", (str(p.resolve()), thread_id))
+    except Exception:
+        pass
+    return text
+
+
+def _render_all_boards(conn) -> dict:
+    """用给定连接渲染任务卡/平台总控板/任务总表；任务终态、归档和工具调用共用。"""
+    with BOARD_LOCK:
+        cards = [dict(r) for r in conn.execute(
+            "SELECT * FROM task_cards ORDER BY updated_at DESC").fetchall()]
+        bdir = board_dir()
+        bdir.mkdir(parents=True, exist_ok=True)
+        (bdir / "tasks").mkdir(parents=True, exist_ok=True)
+        for c in cards:
+            _render_one_card_doc(conn, c["thread_id"])
+        now_text = time.strftime("%Y-%m-%d %H:%M:%S", time.localtime())
+        status_sum = _board_status_summary(cards)
+        idx = [
+            "# 桌宠 AI 工作台 · 任务总板",
+            "",
+            f"生成时间：{now_text}",
+            f"任务总数：{status_sum['total']}（进行中 {status_sum['running']} / 待审批 {status_sum['waiting_approval']} / "
+            f"已完成 {status_sum['done']} / 失败·搁置 {status_sum['failed'] + status_sum['cancelled']}）",
+            "",
+            "| 线程 ID | 平台 | 任务 | 状态 | 最近更新 | 产物 | 任务卡 |",
+            "|---|---|---|---|---|---|---|",
+        ]
+        for c in cards:
+            try:
+                n_art = len(json.loads(c.get("artifacts_json") or "[]"))
+            except Exception:
+                n_art = 0
+            up = time.strftime("%m-%d %H:%M", time.localtime(float(c.get("updated_at") or 0) / 1000.0))
+            idx.append(f"| {c['thread_id']} | {PLATFORMS.get(c['platform'], {}).get('label', c['platform'])} | "
+                       f"{_clip(c.get('title') or '', 36)} | {_status_label(c.get('status', ''))} | {up} | {n_art} | "
+                       f"[tasks/{c['thread_id']}.md](tasks/{c['thread_id']}.md) |")
+        if not cards:
+            idx.append("| — | — | 暂无任务 | — | — | — | — |")
+        index_path = bdir / "index.md"
+        index_path.write_text("\n".join(idx) + "\n", encoding="utf-8")
+        paths = {"index": str(index_path.resolve())}
+        for platform, meta in PLATFORMS.items():
+            pc = [c for c in cards if c.get("platform") == platform]
+            ss = _board_status_summary(pc)
+            lines = [
+                f"# 平台总控板 · {meta['label']}（{platform}）",
+                "",
+                f"生成时间：{now_text}",
+                f"任务总数：{ss['total']}（进行中 {ss['running']} / 待审批 {ss['waiting_approval']} / "
+                f"已完成 {ss['done']} / 失败·搁置 {ss['failed'] + ss['cancelled']}）",
+                "",
+                "| 线程 ID | 任务 | 状态 | 最近更新 | 最近 task_id | 产物 | 任务卡 |",
+                "|---|---|---|---|---|---|---|",
+            ]
+            for c in pc:
+                try:
+                    n_art = len(json.loads(c.get("artifacts_json") or "[]"))
+                except Exception:
+                    n_art = 0
+                up = time.strftime("%m-%d %H:%M", time.localtime(float(c.get("updated_at") or 0) / 1000.0))
+                lines.append(f"| {c['thread_id']} | {_clip(c.get('title') or '', 40)} | "
+                             f"{_status_label(c.get('status', ''))} | {up} | {c.get('latest_task_id', '')} | "
+                             f"{n_art} | [tasks/{c['thread_id']}.md](tasks/{c['thread_id']}.md) |")
+            if not pc:
+                lines.append("| — | 暂无任务 | — | — | — | — | — |")
+            p = bdir / f"{platform}.md"
+            p.write_text("\n".join(lines) + "\n", encoding="utf-8")
+            paths[platform] = str(p.resolve())
+        try:
+            conn.commit()
+        except Exception:
+            pass
+        return paths
+
+
 def _record_turn(conn, thread_id: str, task_id: str, day_key: str, role: str, content: str, at: int | None = None):
     if not _has_table(conn, "task_turns"):
         return
@@ -898,6 +1040,10 @@ def _after_task_finalized(conn, task_id: str, reply_text: str | None = None, rec
         if record_reply:
             _record_turn(conn, thread_id, task_id, today_key(), "reply", text or "", now_ms())
         _sync_card_from_tasks(conn, thread_id)
+        try:
+            _render_all_boards(conn)
+        except Exception:
+            pass
     except Exception:
         pass
 
@@ -1337,139 +1483,17 @@ class Hub:
         return compacted
 
     def _render_card_doc(self, thread_id: str) -> str:
-        card = self.conn.execute("SELECT * FROM task_cards WHERE thread_id=?", (thread_id,)).fetchone()
-        if not card:
-            return ""
-        try:
-            arts = json.loads(card["artifacts_json"] or "[]")
-        except Exception:
-            arts = []
-        sums = self.conn.execute(
-            "SELECT * FROM task_day_summaries WHERE thread_id=? ORDER BY day_key ASC", (thread_id,)).fetchall()
-        tasks = self.conn.execute(
-            "SELECT id,status,prompt,error,created_at,updated_at FROM tasks WHERE thread_id=? "
-            "ORDER BY created_at DESC, rowid DESC LIMIT 30", (thread_id,)).fetchall()
-        turns = self.conn.execute(
-            "SELECT * FROM task_turns WHERE thread_id=? ORDER BY id DESC LIMIT 40", (thread_id,)).fetchall()
-        lines = [
-            f"# 任务卡：{card['title']}",
-            "",
-            f"- 线程 ID：{thread_id}",
-            f"- 平台：{card['platform']}",
-            f"- 状态：{_status_label(card['status'])}（{card['status']}）",
-            f"- 最近 task_id：{card['latest_task_id']}",
-            f"- 最近 session_id：{card['session_id']}",
-            f"- 工作目录：{card['cwd'] or '（默认工作区）'}",
-            f"- 创建时间：{local_day_key(card['created_at'])}",
-            f"- 最近更新：{time.strftime('%Y-%m-%d %H:%M:%S', time.localtime(float(card['updated_at'] or 0) / 1000.0))}",
-            "",
-            "## 任务目标",
-            card["goal"] or "（无）",
-            "",
-            "## 最新日终总结",
-            card["summary"] or "（当日进行中，尚未归档；下面保留今天的原始传话记录，跨天会自动压缩并清理）",
-            "",
-            "## 日终总结归档",
-        ]
-        if sums:
-            for s in sums:
-                lines += [f"### {s['day_key']}", s["summary"] or "（无）", ""]
-        else:
-            lines += ["（暂无归档）", ""]
-        lines.append("## 产物（完整路径）")
-        if arts:
-            for a in arts:
-                lines.append(f"- {a.get('title') or os.path.basename(a.get('path', ''))}：`{a.get('path', '')}`")
-        else:
-            lines.append("- 暂无")
-        lines += ["", "## 最近执行记录"]
-        if tasks:
-            for t in tasks[:12]:
-                snippet = _clip(t["prompt"] or t["error"] or "", 100)
-                lines.append(f"- {t['id']} · {_status_label(t['status'])} · {local_day_key(t['updated_at'])} · {snippet}")
-        else:
-            lines.append("- 暂无")
-        lines += ["", "## 今日原始传话记录（跨天归档后清理）"]
-        if turns:
-            for t in reversed(turns):
-                tag = "用户指令" if t["role"] == "instruction" else "工作台反馈"
-                lines.append(f"- [{tag}] {_clip(t['content'], 300)}")
-        else:
-            lines.append("- 暂无（已归档）")
-        text = "\n".join(lines).strip() + "\n"
-        try:
-            p = board_dir() / "tasks" / f"{thread_id}.md"
-            p.parent.mkdir(parents=True, exist_ok=True)
-            p.write_text(text, encoding="utf-8")
-            self.conn.execute("UPDATE task_cards SET doc_path=? WHERE thread_id=?", (str(p.resolve()), thread_id))
-            self.conn.commit()
-        except Exception:
-            pass
-        return text
+        with BOARD_LOCK:
+            text = _render_one_card_doc(self.conn, thread_id)
+            try:
+                self.conn.commit()
+            except Exception:
+                pass
+            return text
 
     def _render_boards(self) -> dict:
         """确定性渲染平台总控板/任务总表/任务卡 Markdown（零 LLM 成本）。"""
-        cards = [dict(r) for r in self.conn.execute(
-            "SELECT * FROM task_cards ORDER BY updated_at DESC").fetchall()]
-        bdir = board_dir()
-        bdir.mkdir(parents=True, exist_ok=True)
-        (bdir / "tasks").mkdir(parents=True, exist_ok=True)
-        for c in cards:
-            self._render_card_doc(c["thread_id"])
-        now_text = time.strftime("%Y-%m-%d %H:%M:%S", time.localtime())
-        status_sum = _board_status_summary(cards)
-        idx = [
-            "# 桌宠 AI 工作台 · 任务总板",
-            "",
-            f"生成时间：{now_text}",
-            f"任务总数：{status_sum['total']}（进行中 {status_sum['running']} / 待审批 {status_sum['waiting_approval']} / "
-            f"已完成 {status_sum['done']} / 失败·搁置 {status_sum['failed'] + status_sum['cancelled']}）",
-            "",
-            "| 线程 ID | 平台 | 任务 | 状态 | 最近更新 | 产物 | 任务卡 |",
-            "|---|---|---|---|---|---|---|",
-        ]
-        for c in cards:
-            try:
-                n_art = len(json.loads(c.get("artifacts_json") or "[]"))
-            except Exception:
-                n_art = 0
-            up = time.strftime("%m-%d %H:%M", time.localtime(float(c.get("updated_at") or 0) / 1000.0))
-            idx.append(f"| {c['thread_id']} | {PLATFORMS.get(c['platform'], {}).get('label', c['platform'])} | "
-                       f"{_clip(c.get('title') or '', 36)} | {_status_label(c.get('status', ''))} | {up} | {n_art} | "
-                       f"[tasks/{c['thread_id']}.md](tasks/{c['thread_id']}.md) |")
-        if not cards:
-            idx.append("| — | — | 暂无任务 | — | — | — | — |")
-        index_path = bdir / "index.md"
-        index_path.write_text("\n".join(idx) + "\n", encoding="utf-8")
-        paths = {"index": str(index_path.resolve())}
-        for platform, meta in PLATFORMS.items():
-            pc = [c for c in cards if c.get("platform") == platform]
-            ss = _board_status_summary(pc)
-            lines = [
-                f"# 平台总控板 · {meta['label']}（{platform}）",
-                "",
-                f"生成时间：{now_text}",
-                f"任务总数：{ss['total']}（进行中 {ss['running']} / 待审批 {ss['waiting_approval']} / "
-                f"已完成 {ss['done']} / 失败·搁置 {ss['failed'] + ss['cancelled']}）",
-                "",
-                "| 线程 ID | 任务 | 状态 | 最近更新 | 最近 task_id | 产物 | 任务卡 |",
-                "|---|---|---|---|---|---|---|",
-            ]
-            for c in pc:
-                try:
-                    n_art = len(json.loads(c.get("artifacts_json") or "[]"))
-                except Exception:
-                    n_art = 0
-                up = time.strftime("%m-%d %H:%M", time.localtime(float(c.get("updated_at") or 0) / 1000.0))
-                lines.append(f"| {c['thread_id']} | {_clip(c.get('title') or '', 40)} | "
-                             f"{_status_label(c.get('status', ''))} | {up} | {c.get('latest_task_id', '')} | "
-                             f"{n_art} | [tasks/{c['thread_id']}.md](tasks/{c['thread_id']}.md) |")
-            if not pc:
-                lines.append("| — | 暂无任务 | — | — | — | — | — |")
-            p = bdir / f"{platform}.md"
-            p.write_text("\n".join(lines) + "\n", encoding="utf-8")
-            paths[platform] = str(p.resolve())
-        return paths
+        return _render_all_boards(self.conn)
 
     def get_pending_clarification(self) -> dict | None:
         if not _has_table(self.conn, "task_clarifications"):
@@ -1869,11 +1893,10 @@ class Hub:
         else:
             self.conn.commit()
             threading.Thread(target=_run_real_task, args=(str(self.db_path), tid), daemon=True).start()
-        if new_thread:
-            try:
-                self._render_boards()
-            except Exception:
-                pass
+        try:
+            self._render_boards()
+        except Exception:
+            pass
         res = {"task_id": tid, "status": status, "platform": platform, "session_id": sid,
                "requires_approval": bool(approval), "executor": mode, "mock": mode == "mock",
                "model": model_v, "reasoning_effort": effort_v, "thread_id": thread_id,
