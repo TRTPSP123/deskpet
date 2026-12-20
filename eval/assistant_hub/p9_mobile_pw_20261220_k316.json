@@ -1,0 +1,145 @@
+{
+  "tag": "20261220_k316",
+  "at": "2026-12-20T11:24:49",
+  "mode": "playwright(msedge headless) 390x844 + real uvicorn + mock Hub",
+  "total": 6,
+  "passed": 6,
+  "failed": 0,
+  "verdict": "PASS",
+  "results": [
+    {
+      "name": "M1_no_horizontal_overflow",
+      "ok": true,
+      "detail": "{\"doc\": 390, \"barOverflow\": 0, \"bar\": {\"left\": 12, \"right\": 378, \"width\": 366, \"top\": 91, \"bottom\": 289}}"
+    },
+    {
+      "name": "M2_approval_card_and_buttons_fit_390",
+      "ok": true,
+      "detail": "{\"approval\": {\"left\": 25, \"right\": 365, \"width\": 340, \"top\": 128, \"bottom\": 221}, \"overflow\": 0, \"buttons\": [{\"left\": 36, \"right\": 110, \"width\": 74, \"top\": 183, \"bottom\": 211}, {\"left\": 118, \"right\": 168, \"width\": 50, \"top\": 183, \"bottom\": 211}]}"
+    },
+    {
+      "name": "M3_artifact_card_and_actions_fit_390",
+      "ok": true,
+      "detail": "{\"artifact\": {\"left\": 25, \"right\": 365, \"width\": 340, \"top\": 254, \"bottom\": 278}, \"overflow\": 0, \"buttons\": [{\"left\": 258, \"right\": 320, \"width\": 62, \"top\": 254, \"bottom\": 278}, {\"left\": 325, \"right\": 365, \"width\": 40, \"top\": 254, \"bottom\": 278}]}"
+    },
+    {
+      "name": "M4_inputbar_fits_390",
+      "ok": true,
+      "detail": "{\"inputbar\": {\"left\": 0, \"right\": 390, \"width\": 390, \"top\": 781, \"bottom\": 844}, \"inputbarOverflow\": 0, \"input\": {\"left\": 140, \"right\": 316, \"width\": 176, \"top\": 790, \"bottom\": 836}}"
+    },
+    {
+      "name": "M5_attach_entry_reachable_on_mobile",
+      "ok": true,
+      "detail": "{\"compact\": true, \"menu\": {\"attachVisible\": true, \"rect\": {\"left\": 198, \"right\": 228, \"top\": 798, \"bottom\": 836}, \"menuRect\": null, \"vw\": 390, \"vh\": 844}}"
+    },
+    {
+      "name": "M6_no_page_js_errors",
+      "ok": true,
+      "detail": "[]"
+    }
+  ],
+  "info": {
+    "url": "http://127.0.0.1:55542/",
+    "port": 55542,
+    "viewport": {
+      "width": 390,
+      "height": 844
+    },
+    "low_task": "task_d573bd54b55e",
+    "high_task": "task_daa5b4e6bedf",
+    "metrics": {
+      "vw": 390,
+      "docScrollWidth": 390,
+      "bodyScrollWidth": 390,
+      "bar": {
+        "left": 12,
+        "right": 378,
+        "width": 366,
+        "top": 91,
+        "bottom": 289
+      },
+      "barOverflow": 0,
+      "approval": {
+        "left": 25,
+        "right": 365,
+        "width": 340,
+        "top": 128,
+        "bottom": 221
+      },
+      "approvalOverflow": 0,
+      "approvalButtonsInView": true,
+      "apBtnRects": [
+        {
+          "left": 36,
+          "right": 110,
+          "width": 74,
+          "top": 183,
+          "bottom": 211
+        },
+        {
+          "left": 118,
+          "right": 168,
+          "width": 50,
+          "top": 183,
+          "bottom": 211
+        }
+      ],
+      "artifact": {
+        "left": 25,
+        "right": 365,
+        "width": 340,
+        "top": 254,
+        "bottom": 278
+      },
+      "artifactOverflow": 0,
+      "artBtnRects": [
+        {
+          "left": 258,
+          "right": 320,
+          "width": 62,
+          "top": 254,
+          "bottom": 278
+        },
+        {
+          "left": 325,
+          "right": 365,
+          "width": 40,
+          "top": 254,
+          "bottom": 278
+        }
+      ],
+      "artButtonsInView": true,
+      "inputbar": {
+        "left": 0,
+        "right": 390,
+        "width": 390,
+        "top": 781,
+        "bottom": 844
+      },
+      "inputbarOverflow": 0,
+      "input": {
+        "left": 140,
+        "right": 316,
+        "width": 176,
+        "top": 790,
+        "bottom": 836
+      },
+      "inputInView": true,
+      "moreBtnVisible": true,
+      "attachVisibleNow": false
+    },
+    "screenshot": "E:\\2026-11-16-19-34-31\\deskpet-server\\eval\\assistant_hub\\k315c_mobile_390_20261220_k316.png",
+    "more_menu": {
+      "attachVisible": true,
+      "rect": {
+        "left": 198,
+        "right": 228,
+        "top": 798,
+        "bottom": 836
+      },
+      "menuRect": null,
+      "vw": 390,
+      "vh": 844
+    }
+  }
+}

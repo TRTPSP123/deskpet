@@ -1,0 +1,107 @@
+{
+  "tag": "20261220_k316",
+  "at": "2026-12-20T11:24:27",
+  "mode": "playwright(msedge headless) desktop 1280x860 + mobile 390x844 + real uvicorn",
+  "total": 6,
+  "passed": 6,
+  "failed": 0,
+  "verdict": "PASS",
+  "results": [
+    {
+      "name": "Q1_topbar_ai_settings_button_present",
+      "ok": true,
+      "detail": "{\"visible\": true, \"title\": \"AI 工作台设置（已关闭）\", \"aria\": \"AI 工作台设置\", \"hasSvg\": true, \"rect\": {\"left\": 1172, \"top\": 20, \"width\": 40, \"height\": 40}, \"nextToSettings\": true}"
+    },
+    {
+      "name": "Q2_click_opens_settings_at_ai_group",
+      "ok": true,
+      "detail": "{\"panelVisible\": true, \"panelRect\": {\"top\": 103, \"bottom\": 860}, \"groupRect\": {\"top\": 414, \"bottom\": 1135, \"height\": 721}, \"groupInView\": true, \"flash\": true, \"folded\": false, \"title\": \"🧭 AI 工作台助理\", \"rows\": 17, \"hasEnableSwitch\": true, \"panelScrollTop\": 0, \"cardScrollTop\": 3735}"
+    },
+    {
+      "name": "Q3_click_clears_search_expands_and_scrolls",
+      "ok": true,
+      "detail": "{\"before\": {\"search\": \"声音\", \"folded\": true, \"hidden\": true}, \"after\": {\"search\": \"\", \"folded\": false, \"hidden\": false, \"inView\": true, \"flash\": true, \"cardScrollTop\": 3797, \"groupTop\": 352, \"cardTop\": 103}}"
+    },
+    {
+      "name": "Q5_desktop_no_page_js_errors",
+      "ok": true,
+      "detail": "[]"
+    },
+    {
+      "name": "Q4_mobile_390_topbar_fits_with_button",
+      "ok": true,
+      "detail": "{\"vw\": 390, \"docW\": 390, \"btnVisible\": true, \"btnInView\": true, \"nameWidth\": 118, \"btnRect\": {\"left\": 302, \"right\": 336}}"
+    },
+    {
+      "name": "Q5_mobile_no_page_js_errors",
+      "ok": true,
+      "detail": "[]"
+    }
+  ],
+  "info": {
+    "url": "http://127.0.0.1:55479/",
+    "port": 55479,
+    "button": {
+      "visible": true,
+      "title": "AI 工作台设置（已关闭）",
+      "aria": "AI 工作台设置",
+      "hasSvg": true,
+      "rect": {
+        "left": 1172,
+        "top": 20,
+        "width": 40,
+        "height": 40
+      },
+      "nextToSettings": true
+    },
+    "q2": {
+      "panelVisible": true,
+      "panelRect": {
+        "top": 103,
+        "bottom": 860
+      },
+      "groupRect": {
+        "top": 414,
+        "bottom": 1135,
+        "height": 721
+      },
+      "groupInView": true,
+      "flash": true,
+      "folded": false,
+      "title": "🧭 AI 工作台助理",
+      "rows": 17,
+      "hasEnableSwitch": true,
+      "panelScrollTop": 0,
+      "cardScrollTop": 3735
+    },
+    "screenshot": "E:\\2026-11-16-19-34-31\\deskpet-server\\eval\\assistant_hub\\k316_asst_settings_entry_20261220_k316.png",
+    "q3": {
+      "before": {
+        "search": "声音",
+        "folded": true,
+        "hidden": true
+      },
+      "after": {
+        "search": "",
+        "folded": false,
+        "hidden": false,
+        "inView": true,
+        "flash": true,
+        "cardScrollTop": 3797,
+        "groupTop": 352,
+        "cardTop": 103
+      }
+    },
+    "mobile_topbar": {
+      "vw": 390,
+      "docW": 390,
+      "btnVisible": true,
+      "btnInView": true,
+      "nameWidth": 118,
+      "btnRect": {
+        "left": 302,
+        "right": 336
+      }
+    }
+  }
+}

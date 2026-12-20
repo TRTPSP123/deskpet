@@ -53,7 +53,11 @@ body {
 .focus-menu button:hover { background: #f5f3ff; }
 .focus-menu[hidden] { display: none; }   /* 作者样式 display:flex 会盖掉 hidden 的默认 display:none */
 .focus-note { font-size: 11px; color: var(--muted); padding: 4px 10px 6px; line-height: 1.4; }
-@media (max-width: 430px) { #focusBtn { display: none; } }
+@media (max-width: 430px) {
+  #focusBtn { display: none; }
+  /* K316：主窗顶栏多了 AI 工作台入口，窄屏收一点间距，别把桌宠名字挤没 */
+  .topbar { gap: 8px; padding-left: 12px; padding-right: 12px; }
+}
 
 .pet-avatar {
   width: 44px;
@@ -476,6 +480,12 @@ body {
 .pref-group.folded .pref-group-title::before { transform: rotate(-90deg); }
 .pref-group.folded > *:not(.pref-group-title) { display: none !important; }
 .pref-group.folded { padding-bottom: 4px; }
+/* K316：从主窗口 AI 工作台按钮直达该分组时，闪一下让人一眼看到 */
+.pref-group.pref-focus-flash { animation: prefFocusFlash 1.4s ease-out 1; border-radius: 10px; scroll-margin-top: 10px; }
+@keyframes prefFocusFlash {
+  0% { box-shadow: 0 0 0 0 rgba(124, 58, 237, .42); background: rgba(124, 58, 237, .06); }
+  100% { box-shadow: 0 0 0 12px rgba(124, 58, 237, 0); background: transparent; }
+}
 .pref-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 7px 0; }
 .pref-row.disabled { opacity: .5; }
 .pref-left { display: flex; align-items: center; gap: 6px; min-width: 0; }

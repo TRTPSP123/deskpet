@@ -76,6 +76,7 @@
   var statusText = document.getElementById("statusText");
   var settingsPanel = document.getElementById("settingsPanel");
   var settingsBtn = document.getElementById("settingsBtn");
+  var asstCfgBtn = document.getElementById("asstCfgBtn");
   var settingsClose = document.getElementById("settingsClose");
   var saveSettingsBtn = document.getElementById("saveSettingsBtn");
   var newSessionBtn = document.getElementById("newSessionBtn");
@@ -1294,6 +1295,10 @@ function linkify(text) {
   function asstRender() {
     var ab = document.getElementById("asstAttachBtn");
     if (ab) ab.hidden = !asst.enabled;
+    if (asstCfgBtn) {
+      asstCfgBtn.classList.toggle("on", !!asst.enabled);
+      asstCfgBtn.title = asst.enabled ? "AI 工作台设置（已开启）" : "AI 工作台设置（已关闭）";
+    }
     asstRenderPending();
     asstRenderArtifacts();
     var bar = document.getElementById("assistantBar");
@@ -1307,7 +1312,7 @@ function linkify(text) {
     var sub = document.getElementById("asstSub");
     if (title) title.textContent = asst.enabled ? "AI 工作台总管" : "AI 工作台总管（已关闭）";
     if (sub) {
-      if (!asst.enabled) sub.textContent = "在设置里开启后可让总管派活";
+      if (!asst.enabled) sub.textContent = "点顶栏 AI 工作台按钮开启后可让总管派活";
       else if (asst.lead !== "workbuddy" && asst.lead !== "doubao") sub.textContent = asst.lead + " 暂未接入";
       else if (asst.avail && asst.avail.ok === false) sub.textContent = "启动条件不满足：" + ((asst.avail.missing || []).join("；") || "请检查配置");
       else {
@@ -4855,6 +4860,29 @@ function linkify(text) {
 
   // 内部状态位：跟着首次引导走，不该出现在设置里给人点（点了会重新弹引导，像坏了一样）
   var INTERNAL_PREF_KEYS = { "app.gender_chosen": 1, "app.style_chosen": 1 };
+  var prefFocusAssistantPending = false;
+
+  // K316：主窗顶栏「AI 工作台」按钮直达设置里的 AI 工作台助理分组
+  function focusAssistantPrefsGroup() {
+    var group = document.getElementById("prefGroupAssistant");
+    if (!group) return false;
+    var search = document.getElementById("prefSearch");
+    if (search && search.value) {
+      search.value = "";
+      try { search.dispatchEvent(new Event("input", { bubbles: true })); } catch (e) {}
+    }
+    if (group.classList.contains("folded")) {
+      var title = group.querySelector(".pref-group-title");
+      if (title) title.click();   // 走现有折叠开关，顺便记住展开状态
+    }
+    try { group.scrollIntoView({ behavior: "smooth", block: "start" }); }
+    catch (e) { try { group.scrollIntoView(); } catch (e2) {} }
+    group.classList.remove("pref-focus-flash");
+    void group.offsetWidth;
+    group.classList.add("pref-focus-flash");
+    return true;
+  }
+
   function renderPrefs(data) {
     var root = document.getElementById("prefsRoot");
     if (!root) return;
@@ -4864,6 +4892,10 @@ function linkify(text) {
     (data.groups || []).forEach(function (g) {
       var box = document.createElement("div");
       box.className = "pref-group";
+      if (g.group && g.group.indexOf("AI 工作台") >= 0) {
+        box.id = "prefGroupAssistant";
+        box.dataset.prefGroup = "assistant";
+      }
       var t = document.createElement("div");
       t.className = "pref-group-title";
       t.textContent = (g.icon ? g.icon + " " : "") + g.group;
@@ -4914,6 +4946,10 @@ function linkify(text) {
 
     wirePrefSearch();
     refreshFontPreviews();
+    if (prefFocusAssistantPending) {
+      prefFocusAssistantPending = false;
+      setTimeout(focusAssistantPrefsGroup, 0);
+    }
 
     // 运行时信息：数据在哪、搜索通道通不通（C11 + C10，2026-11-18）
     if (data.runtime) {
@@ -6612,6 +6648,17 @@ function linkify(text) {
   }
   renderTabsPick();
 
+  function openAssistantSettings() {
+    prefFocusAssistantPending = true;
+    openSettings();
+    // 正常 loadPrefs 回来渲染时会自动滚动；若接口慢/失败，再补一次兜底
+    setTimeout(function () {
+      if (prefFocusAssistantPending) {
+        if (focusAssistantPrefsGroup()) prefFocusAssistantPending = false;
+      }
+    }, 350);
+  }
+
   function openSettings() {
     loadPrefs();
     tokenInput.value = state.accessToken;
@@ -6720,6 +6767,7 @@ function linkify(text) {
   }
 
   settingsBtn.addEventListener("click", openSettings);
+  if (asstCfgBtn) asstCfgBtn.addEventListener("click", openAssistantSettings);
   settingsClose.addEventListener("click", closeSettings);
   settingsPanel.addEventListener("click", function (e) {
     if (e.target === settingsPanel) closeSettings();
