@@ -1,0 +1,36 @@
+{
+  "tag": "k330",
+  "at": "2026-12-20T21:29:10",
+  "mode": "temp Hub DB + mock execute_queued_task + hub_bridge approval",
+  "total": 5,
+  "passed": 5,
+  "failed": 0,
+  "verdict": "PASS",
+  "results": [
+    {
+      "name": "D1_waiting_approval_card_rendered",
+      "ok": true,
+      "detail": "{\"status\": \"waiting_approval\", \"head\": \"# 任务卡：高风险测试：拒绝审批路径\\n\\n- 线程 ID：task_3da238dcc4a9\\n- 平台：qoder_cn\\n- 状态：待审批（waiting_approval）\\n- 最近 task_id：task_3da238dcc4a9\\n- 最近 session_id：sess_51998d8e1a\\n- 工作目录：D:\\\\Personal\\\\Temp\\\\dp-ass\"}"
+    },
+    {
+      "name": "D2_reject_refreshes_card_and_index",
+      "ok": true,
+      "detail": "{\"decide\": {\"ok\": true, \"task_id\": \"task_3da238dcc4a9\", \"decision\": \"reject\", \"status\": \"cancelled\"}, \"doc_has\": [\"已搁置\"], \"index_tail\": \"--|---|---|---|---|\\n| task_3da238dcc4a9 | 小千 · 千问（Qoder CN） | 高风险测试：拒绝审批路径 | 已搁置 | 12-20 21:29 | 0 | [tasks/task_3da238dcc4a9.md](tasks/task_3da238dcc4a9.md) |\\n\"}"
+    },
+    {
+      "name": "D3_approve_mock_done_refreshes_card",
+      "ok": true,
+      "detail": "{\"decide\": {\"ok\": true, \"task_id\": \"task_333dc4efffb8\", \"decision\": \"approve\", \"status\": \"queued\"}, \"status\": \"done\", \"turns\": [{\"role\": \"instruction\", \"content\": \"高风险测试：允许审批路径\"}, {\"role\": \"reply\", \"content\": \"[MOCK:qoder_cn] 审批已放行，mock 模式执行完成：高风险测试：允许审批路径\"}], \"doc_tail\": \"试：允许审批路径\\n\\n## 最新日终总结\\n（当日进行中，尚未归档；下面保留今天的原始传话记录，跨天会自动压缩并清理）\\n\\n## 日终总结归档\\n（暂无归档）\\n\\n## 产物（完整路径）\\n- 暂无\\n\\n## 最近执行记录\\n- task_333dc4efffb8 · 已完成 · 2026-12-20 · 高风险测试：允许审批路径\\n\\n## 今日原始传话记录（跨天归档后清理）\\n- [用户指令] 高风险测试：允许审批路径\\n- [工作台反馈] [MOCK:qoder_cn] 审批已放行，mock 模式执行完成：高风险测试：允许审批路径\\n\"}"
+    },
+    {
+      "name": "D4_worker_failed_refreshes_card",
+      "ok": true,
+      "detail": "{\"doc_tail\": \"1:29:10\\n\\n## 任务目标\\n高风险测试：失败路径\\n\\n## 最新日终总结\\n（当日进行中，尚未归档；下面保留今天的原始传话记录，跨天会自动压缩并清理）\\n\\n## 日终总结归档\\n（暂无归档）\\n\\n## 产物（完整路径）\\n- 暂无\\n\\n## 最近执行记录\\n- task_2147bed571a0 · 失败/搁置 · 2026-12-20 · 高风险测试：失败路径\\n\\n## 今日原始传话记录（跨天归档后清理）\\n- [用户指令] 高风险测试：失败路径\\n\"}"
+    },
+    {
+      "name": "D5_legacy_db_without_cards_compatible",
+      "ok": true,
+      "detail": "{\"ok\": true, \"task_id\": \"task_old\", \"decision\": \"reject\", \"status\": \"cancelled\"}"
+    }
+  ]
+}

@@ -7532,7 +7532,8 @@ function linkify(text) {
   }
 
   /* ---------- K322/K323：小桌状态与手帐抽屉（状态核 + 每日小票 + 自主探索手帐 + 总管聊两句） ---------- */
-  var psp = { open: false, data: null, busy: "", flash: "", pollTimer: null, pollCount: 0 };
+  var psp = { open: false, data: null, busy: "", flash: "", pollTimer: null, pollCount: 0,
+    pollStartedAt: 0, pollExpired: false };
 
   function pspEsc(t) {
     return String(t == null ? "" : t).replace(/[&<>"]/g, function (c) {
@@ -7591,23 +7592,37 @@ function linkify(text) {
     if (badge) { badge.hidden = !pending; badge.textContent = pending ? "1" : ""; }
     if (btn) btn.classList.toggle("has-offer", pending);
   }
+  function pspPollMaxMs() {
+    var t = Number((psp.data && psp.data.lead_timeout_s) || 240);
+    if (!(t > 0)) t = 240;
+    return (Math.min(900, Math.max(10, t)) + 20) * 1000;
+  }
   function pspSchedulePoll() {
     if (psp.pollTimer) return;
+    psp.pollExpired = false;
     psp.pollCount = 0;
+    psp.pollStartedAt = Date.now();
     psp.pollTimer = setInterval(function () {
       psp.pollCount += 1;
       pspRefresh(false).then(function () {
         var chat = psp.data && psp.data.lead_chat;
         var pending = !!(chat && chat.status === "pending");
-        if (!pending || psp.pollCount > 25) {
+        var expired = (Date.now() - psp.pollStartedAt) > pspPollMaxMs();
+        if (!pending || expired) {
           clearInterval(psp.pollTimer); psp.pollTimer = null;
           if (psp.busy === "chat" || psp.busy === "note" || psp.busy === "decide") psp.busy = "";
+          if (pending && expired) {
+            psp.pollExpired = true;
+            psp.flash = "总管这次想得有点久，先不干等了；过会儿再点开看看。";
+          }
           if (psp.open) pspRender();
         }
       }).catch(function () {
         if (psp.pollCount > 8) {
           clearInterval(psp.pollTimer); psp.pollTimer = null;
           if (psp.busy === "chat" || psp.busy === "note") psp.busy = "";
+          psp.pollExpired = true;
+          psp.flash = "没连上小桌的状态，先不干等了；过会儿再点开看看。";
           if (psp.open) pspRender();
         }
       });
@@ -7619,10 +7634,12 @@ function linkify(text) {
       .then(function (d) {
         psp.data = d;
         pspBadge(d);
+        var stillPending = !!(d && d.lead_chat && d.lead_chat.status === "pending");
+        if (!stillPending) psp.pollExpired = false;
         if (d && d.lead_chat && d.lead_chat.status !== "pending" && (psp.busy === "chat" || psp.busy === "note")) {
           psp.busy = "";
         }
-        if (d && d.lead_chat && d.lead_chat.status === "pending") pspSchedulePoll();
+        if (stillPending && !psp.pollExpired) pspSchedulePoll();
         if (psp.open) pspRender();
         return d;
       }).catch(function () { if (showBusy && psp.open) { psp.flash = "没连上小桌的状态，稍后再试。"; pspRender(); } });
@@ -7649,6 +7666,7 @@ function linkify(text) {
     panel.classList.remove("hidden");
     psp.open = true;
     psp.flash = "";
+    psp.pollExpired = false;
     pspRefresh(true);
     if (psp.data) pspRender();
   }
@@ -7709,7 +7727,7 @@ function linkify(text) {
     psp.busy = "chat";
     psp.flash = "正在问总管…";
     pspRender();
-    api("/api/autonomy/chat", { method: "POST", headers: reqHeaders(), body: JSON.stringify({ session_id: state.sessionId, blocking: false }) })
+    api("/api/autonomy/chat", { method: "POST", headers: reqHeaders(), body: JSON.stringify({ session_id: state.sessionId, blocking: false, kind: "chat" }) })
       .then(function (res) {
         if (res && res.error) {
           psp.busy = ""; psp.flash = pspErrText(res.error); pspRender(); return;
@@ -7743,6 +7761,10 @@ function linkify(text) {
       if (res && res.skipped === "busy") {
         psp.busy = ""; psp.flash = "它还在想上一句，等会儿再试。"; pspSchedulePoll(); pspRender(); return;
       }
+      if (res && res.skipped === "ticket_already_tried") {
+        psp.busy = ""; psp.flash = "总管已经给过建议了。";
+        return pspRefresh(false).then(function () { if (psp.open) pspRender(); });
+      }
       psp.flash = "";
       pspSchedulePoll();
       return pspRefresh(false).then(function () {
@@ -7768,7 +7790,7 @@ function linkify(text) {
     var counts = d.counts || {};
     var chats = d.lead_chats || [];
     var latestChat = d.lead_chat;
-    var chatWaiting = !!(latestChat && latestChat.status === "pending");
+    var chatWaiting = !!(latestChat && latestChat.status === "pending") && !psp.pollExpired;
     if (sub) sub.textContent = d.day + " · 自主探索" + (d.enabled ? "已开" : "已关") + " · 只记不做，改什么等你点头";
     var html = "";
     if (psp.flash) html += '<div class="psp-flash">' + pspEsc(psp.flash) + '</div>';
@@ -7815,13 +7837,15 @@ function linkify(text) {
             if (chats[ci].ticket_id === t.id && chats[ci].kind === "note") { ticketChat = chats[ci]; break; }
           }
         }
-        var notePending = !!(ticketChat && ticketChat.status === "pending");
+        var rawNotePending = !!(ticketChat && ticketChat.status === "pending");
+        var notePending = rawNotePending && !psp.pollExpired;
         var noteFailed = !!(ticketChat && ticketChat.status === "failed");
         if (sent) {
           html += '<div class="psp-note">已收下。总管已经给了建议，真要做还得你点头。</div>';
         } else {
           var waitNote = "";
           if (notePending) waitNote = "已收下，正在请总管出主意…";
+          else if (rawNotePending) waitNote = "已收下；总管这次想得有点久，先不干等了，过会儿再点开看看。";
           else if (chatWaiting) waitNote = "已收下；它正在回上一句，回完再点「让总管出个主意」，或等它空闲时自己问。";
           else if (noteFailed) waitNote = (ticketChat.error === "interrupted")
             ? "已收下；上次请教到一半程序重启了，可以再点一次让总管出主意。"
@@ -7865,7 +7889,7 @@ function linkify(text) {
       var chatCls = latestChat.status === "ok" ? "ok" : (latestChat.status === "pending" ? "pending" : "failed");
       html += '<div class="psp-chat ' + chatCls + '">' +
         '<div class="psp-chat-head"><b>' + pspEsc(latestChat.lead_nickname || leadNick) + '</b><span>' + pspEsc(latestChat.kind_label || "") + ' · ' + pspEsc(pspChatTime(latestChat.created_at)) + '</span></div>' +
-        (latestChat.status === "pending" ? '<div class="psp-chat-reply">它正在想…</div>' :
+        (latestChat.status === "pending" ? (psp.pollExpired ? '<div class="psp-chat-reply">它还在想；先不干等了，过会儿再点开看看。</div>' : '<div class="psp-chat-reply">它正在想…</div>') :
           (latestChat.status === "ok" ? '<div class="psp-chat-reply">' + pspEsc(latestChat.reply || "") + '</div>' :
             (latestChat.error === "interrupted"
               ? '<div class="psp-chat-reply">上次它想到一半程序重启了；再点一次「问问' + pspEsc(leadNick) + '」就行。</div>'

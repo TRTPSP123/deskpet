@@ -125,6 +125,17 @@ def main() -> int:
         [(f"chat_pw_retry_fill{i}", sid_retry, _au.day_key(now), "chat", "", "workbuddy", "小布",
           "ok", f"随便聊聊 {i}", f"小布：普通闲聊回复 {i}", "", now - 6000 + i * 1000, now - 6000 + i * 1000)
          for i in range(5)])
+    # K330：已收下但还没请教过的小票 + 空手帐，验证手动「问问小布」不会被这张票劫持成小票请教
+    sid_chat = "sid_pw_k330_chat"
+    dconn.execute("INSERT INTO sessions(id, created_at, last_active_at, status) VALUES(?,?,?,?)",
+                  (sid_chat, now - 3600000, now - 3600000, "active"))
+    dconn.execute(
+        "INSERT INTO autonomy_tickets(id, session_id, day, looked_at, evidence, wanted_change, suggestion, "
+        "status, created_at, updated_at, decided_at, lead_sent_at, announced_at) VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?)",
+        ("tk_pw_k330_chat", sid_chat, _au.day_key(now), json.dumps(["想起：旧事"], ensure_ascii=False),
+         json.dumps([{"kind": "recall", "kind_label": "回忆", "text": "旧事 e1"}], ensure_ascii=False),
+         "想把这条旧事接着放在心里", "不用马上处理。", "accepted",
+         now - 9000, now - 7000, now - 7000, 0, now - 9000))
     dconn.commit()
 
     # 总管替身（不消耗真实模型/不要求登录）；校验 lane/internal
@@ -163,7 +174,7 @@ def main() -> int:
             pg.on("console", lambda m: errs.append("console:" + m.text) if m.type == "error" else None)
             bad_resp: list[str] = []
             pg.on("response", lambda r: bad_resp.append(f"{r.status} {r.url}") if r.status >= 400 else None)
-            pg.goto(base + "/index.html?v=20261220j", wait_until="domcontentloaded", timeout=30000)
+            pg.goto(base + "/index.html?v=20261220k", wait_until="domcontentloaded", timeout=30000)
             pg.wait_for_timeout(900)
             dismiss(pg)
             pg.wait_for_timeout(2400)
@@ -292,7 +303,7 @@ def main() -> int:
             ctx4 = browser.new_context(viewport={"width": 1280, "height": 900}, device_scale_factor=1)
             pg4 = ctx4.new_page()
             pg4.on("pageerror", lambda e: errs.append("retry-pageerror:" + str(e)))
-            pg4.goto(base + "/index.html?v=20261220j", wait_until="domcontentloaded", timeout=30000)
+            pg4.goto(base + "/index.html?v=20261220k", wait_until="domcontentloaded", timeout=30000)
             pg4.evaluate("() => { try { localStorage.setItem('deskpet_session_id', 'sid_pw_k328_retry'); } catch(e) {} }")
             pg4.reload(wait_until="domcontentloaded", timeout=30000)
             pg4.wait_for_timeout(900)
@@ -337,11 +348,153 @@ def main() -> int:
                 "n_before": n_before, "n_after": len(CALLS), "last": retry_last})
             ctx4.close()
 
+            # K330：已收下未请教小票存在时，手动「问问小布」仍走普通闲聊（且请求显式带 kind=chat）
+            ctx6 = browser.new_context(viewport={"width": 1280, "height": 900}, device_scale_factor=1)
+            pg6 = ctx6.new_page()
+            pg6.on("pageerror", lambda e: errs.append("chat-pageerror:" + str(e)))
+            chat_req_bodies: list[dict] = []
+
+            def _on_chat_req(req):
+                if "/api/autonomy/chat" in req.url and req.method == "POST":
+                    try:
+                        chat_req_bodies.append(req.post_data_json or {})
+                    except Exception:
+                        chat_req_bodies.append({})
+
+            pg6.on("request", _on_chat_req)
+            pg6.goto(base + "/index.html?v=20261220k", wait_until="domcontentloaded", timeout=30000)
+            pg6.evaluate("() => { try { localStorage.setItem('deskpet_session_id', 'sid_pw_k330_chat'); } catch(e) {} }")
+            pg6.reload(wait_until="domcontentloaded", timeout=30000)
+            pg6.wait_for_timeout(800)
+            dismiss(pg6)
+            pg6.wait_for_timeout(2000)
+            pg6.click("#petStateBtn")
+            pg6.wait_for_function("""() => {
+              const b=document.getElementById('pspBody'), c=document.getElementById('pspChatBtn');
+              return !!(b && b.textContent.indexOf('已收下') >= 0 && c && !c.disabled);
+            }""", timeout=12000)
+            chat_before = pg6.evaluate("""() => {
+              const b=document.getElementById('pspBody'), c=document.getElementById('pspChatBtn');
+              return {body:(b||{}).innerText||'', chatBtn:c?c.textContent:'', chatDisabled:c?!!c.disabled:true};
+            }""")
+            n_before = len(CALLS)
+            pg6.click("#pspChatBtn")
+            for _ in range(60):
+                if len(CALLS) > n_before:
+                    break
+                pg6.wait_for_timeout(150)
+            pg6.wait_for_timeout(700)
+            last6 = CALLS[-1] if CALLS else {}
+            chk_db = sqlite3.connect(str(TMP / "appdata" / "data" / "deskpet.db"))
+            row_t6 = chk_db.execute("SELECT lead_sent_at FROM autonomy_tickets WHERE id='tk_pw_k330_chat'").fetchone()
+            note_cnt6 = int(chk_db.execute(
+                "SELECT COUNT(*) FROM autonomy_lead_chats WHERE session_id='sid_pw_k330_chat' AND kind='note'"
+            ).fetchone()[0])
+            chk_db.close()
+            info["manual_chat_k330"] = {
+                "before": chat_before["chatBtn"], "chat_req": chat_req_bodies[-1] if chat_req_bodies else None,
+                "last_call": last6, "lead_sent_at": int(row_t6[0] or 0) if row_t6 else -1, "note_cnt": note_cnt6,
+            }
+            ck("P6c_manual_chat_not_hijacked_by_untried_ticket",
+               bool(chat_req_bodies) and chat_req_bodies[-1].get("kind") == "chat"
+               and len(CALLS) > n_before and last6.get("lane") == "autonomy"
+               and "翻自己的手帐" in last6.get("content", "")
+               and "翻今天的小票" not in last6.get("content", "")
+               and row_t6 is not None and int(row_t6[0] or 0) == 0 and note_cnt6 == 0,
+               info["manual_chat_k330"])
+            pg6.screenshot(path=str(shot_dir / f"k330_manual_chat_{args.tag}.png"), full_page=False)
+            ctx6.close()
+
+            # K330：轮询按 lead_timeout_s+20s 宽限等待（超过旧 62.5s 上限仍继续），超时后释放按钮并提示
+            ctx5 = browser.new_context(viewport={"width": 1280, "height": 900}, device_scale_factor=1)
+            pg5 = ctx5.new_page()
+            pg5.on("pageerror", lambda e: errs.append("poll-pageerror:" + str(e)))
+            pg5.goto(base + "/index.html?v=20261220k", wait_until="domcontentloaded", timeout=30000)
+            pg5.wait_for_timeout(700)
+            dismiss(pg5)
+            pg5.wait_for_timeout(1500)
+            pg5.click("#petStateBtn")
+            pg5.wait_for_selector("#petStatePanel:not(.hidden)", timeout=5000)
+            pg5.wait_for_function("() => { const b=document.getElementById('pspBody'); return b && b.textContent.includes('现在的小桌'); }", timeout=8000)
+            pg5.clock.install()
+            poll_state = {"overview": 0, "chat": 0, "chat_body": None, "timeout_s": 120}
+            pending_chat = {
+                "id": "poll_k330", "session_id": "sid_poll_k330", "day": "2026-12-20", "kind": "chat",
+                "ticket_id": "", "kind_label": "随便聊聊", "lead": "workbuddy", "lead_nickname": "小布",
+                "status": "pending", "reply": "", "error": "", "created_at": 1797732000000, "updated_at": 1797732000000,
+            }
+
+            def poll_route(route):
+                if "/api/autonomy/overview" in route.request.url:
+                    poll_state["overview"] += 1
+                    payload = {
+                        "ok": True, "session_id": "sid_poll_k330", "day": "2026-12-20", "enabled": True,
+                        "lead_chat_enabled": True, "lead_timeout_s": poll_state["timeout_s"], "nicknames": {},
+                        "lead": {"id": "workbuddy", "nickname": "小布", "label": "WorkBuddy", "enabled": True, "ready": True},
+                        "gate": {"paused": False, "focus": False, "fullscreen": False, "night": False},
+                        "world": {"expression": "平静", "energy": 50, "curiosity": 50, "social": 50},
+                        "ticket": None, "journal": [], "lead_chat": pending_chat, "lead_chats": [pending_chat],
+                        "ticket_chat": None,
+                        "counts": {"explored_today": 0, "manual_today": 0, "daily_cap": 2, "chat_today": 0,
+                                   "accepted_waiting": 0, "journal_total": 0},
+                    }
+                    route.fulfill(status=200, content_type="application/json",
+                                  body=json.dumps(payload, ensure_ascii=False))
+                elif "/api/autonomy/chat" in route.request.url:
+                    poll_state["chat"] += 1
+                    try:
+                        poll_state["chat_body"] = route.request.post_data_json
+                    except Exception:
+                        pass
+                    route.fulfill(status=200, content_type="application/json",
+                                  body=json.dumps({"ok": True, "queued": True, "kind": "chat"}))
+                else:
+                    route.continue_()
+
+            pg5.route("**/api/autonomy/**", poll_route)
+            pg5.evaluate("() => { const b=document.getElementById('pspChatBtn'); if (b) b.click(); }")
+            for _ in range(40):
+                pg5.wait_for_timeout(50)
+                if poll_state["chat"] >= 1 and poll_state["overview"] >= 1:
+                    break
+            pg5.wait_for_timeout(200)
+            # 70s 时旧实现（约 62.5s）已放弃轮询；新实现按 120+20s 宽限应仍在轮询
+            pg5.clock.run_for(70000)
+            pg5.wait_for_timeout(250)
+            ov70 = poll_state["overview"]
+            pg5.clock.run_for(5000)
+            pg5.wait_for_timeout(250)
+            ov75 = poll_state["overview"]
+            still_polling = ov75 > ov70
+            # 把后端超时改成 10s：下一拍 elapsed 已超过 10+20s 宽限 → 停止、释放按钮、提示
+            poll_state["timeout_s"] = 10
+            pg5.clock.run_for(5000)
+            pg5.wait_for_timeout(300)
+            expired_state = pg5.evaluate("""() => {
+              const b=document.getElementById('pspBody'), btn=document.getElementById('pspChatBtn');
+              return {text:b?b.innerText:'', btn:!!btn, disabled:btn?!!btn.disabled:true,
+                      label:btn?btn.textContent:''};
+            }""")
+            ov_exp = poll_state["overview"]
+            pg5.clock.run_for(5000)
+            pg5.wait_for_timeout(250)
+            ov_after = poll_state["overview"]
+            info["poll_k330"] = {"ov70": ov70, "ov75": ov75, "ov_exp": ov_exp, "ov_after": ov_after,
+                                 "still_polling": still_polling, "disabled": expired_state["disabled"],
+                                 "label": expired_state["label"], "text": expired_state["text"][:260]}
+            ck("P14_poll_waits_past_old_cap_and_releases_on_timeout",
+               still_polling and ov_after == ov_exp
+               and "先不干等" in expired_state["text"]
+               and expired_state["btn"] and not expired_state["disabled"],
+               info["poll_k330"])
+            pg5.screenshot(path=str(shot_dir / f"k330_poll_expired_{args.tag}.png"), full_page=False)
+            ctx5.close()
+
             # 手机 390×844 截图 + 顶栏不溢出
             ctx2 = browser.new_context(viewport={"width": 390, "height": 844}, device_scale_factor=1)
             pg2 = ctx2.new_page()
             pg2.on("pageerror", lambda e: errs.append("m-pageerror:" + str(e)))
-            pg2.goto(base + "/index.html?v=20261220j", wait_until="domcontentloaded", timeout=30000)
+            pg2.goto(base + "/index.html?v=20261220k", wait_until="domcontentloaded", timeout=30000)
             pg2.wait_for_timeout(800)
             dismiss(pg2)
             pg2.wait_for_timeout(1800)
@@ -390,7 +543,7 @@ def main() -> int:
 
         # 壳子版本同步（避免旧 iframe 缓存）
         shell_txt = (ROOT / "web" / "shell.html").read_text(encoding="utf-8")
-        ck("P12_shell_iframe_version", "/index.html?v=20261220j" in shell_txt, "v=20261220j")
+        ck("P12_shell_iframe_version", "/index.html?v=20261220k" in shell_txt, "v=20261220k")
 
         out = {"ok": all(r["ok"] for r in RESULTS), "total": len(RESULTS),
                "passed": sum(1 for r in RESULTS if r["ok"]), "results": RESULTS, "info": info}

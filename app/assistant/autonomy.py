@@ -813,12 +813,17 @@ def chat_with_lead(session_id: str = "", manual: bool = False, blocking: bool = 
         return {"ok": False, "error": err}
     ticket = None
     if not kind:
-        trow = _next_untried_accepted_ticket(conn, sid)
-        if trow:
-            ticket = _ticket_row_to_dict(trow)
-            kind = "note"
-        else:
+        # K330：用户手动点「问问小布」永远是普通闲聊，不被已收下未请教的小票劫持；
+        # 只有自动路径（空闲补问）才自动挑一张已收下的小票去请教。
+        if manual:
             kind = "chat"
+        else:
+            trow = _next_untried_accepted_ticket(conn, sid)
+            if trow:
+                ticket = _ticket_row_to_dict(trow)
+                kind = "note"
+            else:
+                kind = "chat"
     elif kind == "note":
         if ticket_id:
             # K328：面板「再问一次」按 ticket_id 精确重试；只允许已收下的票，不替待确认/已拒绝的票越权请教。
@@ -878,6 +883,21 @@ def chat_with_lead(session_id: str = "", manual: bool = False, blocking: bool = 
                 "UPDATE autonomy_lead_chats SET status='failed', error='interrupted', updated_at=? "
                 "WHERE id=? AND status='pending'", (now, last_pending["id"]))
             conn.commit()
+        # K330：同一张票已有成功/进行中的请教时，手动重试也不再重复调用总管；
+        # 若票上的 lead_sent_at 因旧数据缺失为 0，顺手用成功记录的时间自愈。
+        if kind == "note" and ticket:
+            live_note = conn.execute(
+                "SELECT status, updated_at FROM autonomy_lead_chats WHERE session_id=? AND ticket_id=? "
+                "AND kind='note' AND status IN ('ok', 'pending') ORDER BY created_at DESC, id DESC LIMIT 1",
+                (sid, ticket["id"])).fetchone()
+            if live_note:
+                if live_note["status"] == "ok" and not int(ticket.get("lead_sent_at") or 0):
+                    sent_at = int(live_note["updated_at"] or now)
+                    conn.execute(
+                        "UPDATE autonomy_tickets SET lead_sent_at=?, updated_at=? WHERE id=? AND lead_sent_at=0",
+                        (sent_at, now, ticket["id"]))
+                    conn.commit()
+                return {"ok": True, "skipped": "ticket_already_tried", "kind": "note"}
         _LEAD_INFLIGHT.add(sid)
 
     prompt = _build_lead_prompt(conn, sid, day, kind, ticket, now)
@@ -985,10 +1005,17 @@ def decide_ticket(ticket_id: str, decision: str, session_id: str = "", now_ms: i
         return {"ok": True, "ticket": t, "unchanged": True}
     if cur in ("accepted", "rejected") and status != cur:
         return {"ok": False, "error": "already_decided", "ticket": t}
-    conn.execute(
-        "UPDATE autonomy_tickets SET status=?, decided_at=?, updated_at=? WHERE id=?",
-        (status, now, now, t["id"]))
+    # K330：用 WHERE status=旧值 做原子 CAS；并发 accept/reject 只有一个能落库，
+    # 输的一方按最新状态返回 already_decided（同状态并发则幂等 unchanged，不重复问总管）。
+    upd = conn.execute(
+        "UPDATE autonomy_tickets SET status=?, decided_at=?, updated_at=? WHERE id=? AND status=?",
+        (status, now, now, t["id"], cur))
     conn.commit()
+    if int(upd.rowcount or 0) == 0:
+        fresh = _ticket_for_day(conn, t["session_id"], t["day"])
+        if fresh and str(fresh.get("status") or "") == status:
+            return {"ok": True, "ticket": fresh, "unchanged": True}
+        return {"ok": False, "error": "already_decided", "ticket": fresh}
     out = {"ok": True, "ticket": _ticket_for_day(conn, t["session_id"], t["day"])}
     if status == "accepted":
         try:
@@ -1058,7 +1085,11 @@ def overview(session_id: str = "", now_ms: int | None = None) -> dict:
         counts["manual_today"] = _journal_count_today(conn, sid, day, origin="manual")
         counts["chat_today"] = _chat_count_today(conn, sid, day, "chat")
         counts["accepted_waiting"] = int(conn.execute(
-            "SELECT COUNT(*) FROM autonomy_tickets WHERE session_id=? AND status='accepted' AND lead_sent_at=0",
+            "SELECT COUNT(*) FROM autonomy_tickets t WHERE t.session_id=? AND t.status='accepted' "
+            "AND t.lead_sent_at=0 AND NOT EXISTS ("
+            " SELECT 1 FROM autonomy_lead_chats c WHERE c.session_id=t.session_id "
+            " AND c.ticket_id=t.id AND c.kind='note' "
+            " AND NOT (c.status='failed' AND c.error='interrupted'))",
             (sid,)).fetchone()[0])
         counts["journal_total"] = int(conn.execute(
             "SELECT COUNT(*) FROM autonomy_journal WHERE session_id=?", (sid,)).fetchone()[0])
@@ -1077,6 +1108,8 @@ def overview(session_id: str = "", now_ms: int | None = None) -> dict:
         "day": day,
         "enabled": _flag(cfg, "assistant.autonomy_enabled", True),
         "lead_chat_enabled": _flag(cfg, "assistant.autonomy_lead_chat", True),
+        # K330：前端轮询按总管真实超时等待，不再固定在约 62 秒就放弃。
+        "lead_timeout_s": lead.timeout_s(),
         "nicknames": _nick.public_map(),
         "lead": {
             "id": lead_name, "nickname": _nick.lead_nickname(lead_name),

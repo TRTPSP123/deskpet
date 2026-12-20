@@ -6,17 +6,17 @@
     {
       "name": "E1_auto_note_skips_tried_old_ticket_and_picks_newer",
       "ok": true,
-      "detail": "{\"kind\": \"note\", \"chat\": {\"status\": \"ok\", \"ticket_id\": \"tk_e1_new\", \"reply\": \"小布：先记下来，别急着做。\"}, \"old_sent\": 0, \"new_sent\": 1797771314864, \"calls\": 1}"
+      "detail": "{\"kind\": \"note\", \"chat\": {\"status\": \"ok\", \"ticket_id\": \"tk_e1_new\", \"reply\": \"小布：先记下来，别急着做。\"}, \"old_sent\": 0, \"new_sent\": 1797773316075, \"calls\": 1}"
     },
     {
       "name": "E2a_tick_daily_cap_still_asks_lead_for_accepted_ticket",
       "ok": true,
-      "detail": "{\"skipped\": \"daily_cap\", \"created\": null, \"chat\": {\"ok\": true, \"kind\": \"note\", \"queued\": true, \"chat_id\": \"d6243efa78f94845\"}, \"lead_sent_at\": 1797771314879, \"auto_journal\": 2, \"calls\": 1}"
+      "detail": "{\"skipped\": \"daily_cap\", \"created\": null, \"chat\": {\"ok\": true, \"kind\": \"note\", \"queued\": true, \"chat_id\": \"c61a235a93c74c97\"}, \"lead_sent_at\": 1797773316090, \"auto_journal\": 2, \"calls\": 1}"
     },
     {
       "name": "E2b_tick_cooldown_still_asks_lead_for_accepted_ticket",
       "ok": true,
-      "detail": "{\"skipped\": \"cooldown\", \"created\": null, \"chat\": {\"ok\": true, \"kind\": \"note\", \"queued\": true, \"chat_id\": \"e198a8d3e961496d\"}, \"lead_sent_at\": 1797771314910, \"auto_journal\": 1}"
+      "detail": "{\"skipped\": \"cooldown\", \"created\": null, \"chat\": {\"ok\": true, \"kind\": \"note\", \"queued\": true, \"chat_id\": \"b93e0eb5b0cf420d\"}, \"lead_sent_at\": 1797773316120, \"auto_journal\": 1}"
     },
     {
       "name": "E3_overview_keeps_current_ticket_chat_outside_recent4",

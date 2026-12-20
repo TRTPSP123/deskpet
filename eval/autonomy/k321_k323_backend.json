@@ -41,7 +41,7 @@
     {
       "name": "B1_bubbles_filter_probe_and_label",
       "ok": true,
-      "detail": "[{\"task_id\": \"normal2\", \"platform\": \"workbuddy\", \"nickname\": \"小布\", \"platform_label\": \"小布 · WorkBuddy\", \"title\": \"把会议纪要整理成三栏表格\", \"status\": \"running\", \"status_label\": \"进行中\", \"created_at\": 1797771369812, \"updated_at\": 1797771377812, \"elapsed_ms\": 9004, \"error\": \"\"}, {\"task_id\": \"normal1\", \"platform\": \"qwen_cn\", \"nickname\": \"小千\", \"platform_label\": \"小千 · 千问（Qoder CN）\", \"title\": \"整理本周周报并生成周报.md\", \"status\": \"waiting_approval\", \"status_label\": \"待审批\", \"created_at\": 1797771348812, \"updated_at\": 1797771376812, \"elapsed_ms\": 30004, \"error\": \"\"}, {\"task_id\": \"normal3\", \"platform\": \"xiaohuanxiong\", \"nickname\": \"小浣\", \"platform_label\": \"小浣 · 小浣熊\", \"title\": \"统计门店销量并画图\", \"status\": \"done\", \"status_label\": \"完成\", \"created_at\": 1797771298812, \"updated_at\": 1797771372812, \"elapsed_ms\": 74000, \"error\": \"\"}]"
+      "detail": "[{\"task_id\": \"normal2\", \"platform\": \"workbuddy\", \"nickname\": \"小布\", \"platform_label\": \"小布 · WorkBuddy\", \"title\": \"把会议纪要整理成三栏表格\", \"status\": \"running\", \"status_label\": \"进行中\", \"created_at\": 1797773324974, \"updated_at\": 1797773332974, \"elapsed_ms\": 9004, \"error\": \"\"}, {\"task_id\": \"normal1\", \"platform\": \"qwen_cn\", \"nickname\": \"小千\", \"platform_label\": \"小千 · 千问（Qoder CN）\", \"title\": \"整理本周周报并生成周报.md\", \"status\": \"waiting_approval\", \"status_label\": \"待审批\", \"created_at\": 1797773303974, \"updated_at\": 1797773331974, \"elapsed_ms\": 30004, \"error\": \"\"}, {\"task_id\": \"normal3\", \"platform\": \"xiaohuanxiong\", \"nickname\": \"小浣\", \"platform_label\": \"小浣 · 小浣熊\", \"title\": \"统计门店销量并画图\", \"status\": \"done\", \"status_label\": \"完成\", \"created_at\": 1797773253974, \"updated_at\": 1797773327974, \"elapsed_ms\": 74000, \"error\": \"\"}]"
     },
     {
       "name": "B2_probe_helpers",
@@ -51,17 +51,17 @@
     {
       "name": "C1_tick_creates_journal_and_ticket",
       "ok": true,
-      "detail": "{\"ok\": true, \"skipped\": \"\", \"created\": {\"id\": \"989f99f3afb64ce8\", \"session_id\": \"sid_k321\", \"day\": \"2026-12-20\", \"kind\": \"todo\", \"kind_label\": \"待办\", \"title\": \"待确认：小千《整理本周周报并生成周报.md》\", \"body\": \"任务板上，小千 · 千问（Qoder CN） 的《整理本周周报并生成周报.md》停在「待审批」，在等你点允许或拒绝。我不会替你点。\", \"source_type\": \"task\", \"source_id\": \"normal1\", \"evidence\": \"任务 normal1 · 待审批\", \"origin\": \"manual\", \"created_at\": 1797732000000}, \"ticket\": {\"id\": \"tkt_44c7c2847bcd\", \"session_id\": \"sid_k321\", \"day\": \"2026-12-20\", \"looked_at\": [\"待确认：小千《整理本周周报并生成周报.md》\"], \"evidence\": [{\"kind\": \"todo\", \"kind_label\": \"待办\", \"source\": \"normal1\", \"text\": \"任务 normal1 · 待审批\"}], \"wanted_change\": \"想提醒主人看一眼任务板上等你确认的那件事\", \"suggestion\": \"去上面的审批卡点「允许执行」或「拒绝」；不用让我自己动，也不用总管替你点。\", \"status\": \"pending\", \"created_at\": 1797732000000, \"updated_at\": 1797732000000, \"decided_at\": 0, \"lead_sent_at\": 0, \"announced_at\": 0, \"status_label\": \"等你看\"}, \"chat\": null}"
+      "detail": "{\"ok\": true, \"skipped\": \"\", \"created\": {\"id\": \"277bf603b9ea4dba\", \"session_id\": \"sid_k321\", \"day\": \"2026-12-20\", \"kind\": \"todo\", \"kind_label\": \"待办\", \"title\": \"待确认：小千《整理本周周报并生成周报.md》\", \"body\": \"任务板上，小千 · 千问（Qoder CN） 的《整理本周周报并生成周报.md》停在「待审批」，在等你点允许或拒绝。我不会替你点。\", \"source_type\": \"task\", \"source_id\": \"normal1\", \"evidence\": \"任务 normal1 · 待审批\", \"origin\": \"manual\", \"created_at\": 1797732000000}, \"ticket\": {\"id\": \"tkt_44c7c2847bcd\", \"session_id\": \"sid_k321\", \"day\": \"2026-12-20\", \"looked_at\": [\"待确认：小千《整理本周周报并生成周报.md》\"], \"evidence\": [{\"kind\": \"todo\", \"kind_label\": \"待办\", \"source\": \"normal1\", \"text\": \"任务 normal1 · 待审批\"}], \"wanted_change\": \"想提醒主人看一眼任务板上等你确认的那件事\", \"suggestion\": \"去上面的审批卡点「允许执行」或「拒绝」；不用让我自己动，也不用总管替你点。\", \"status\": \"pending\", \"created_at\": 1797732000000, \"updated_at\": 1797732000000, \"decided_at\": 0, \"lead_sent_at\": 0, \"announced_at\": 0, \"status_label\": \"等你看\"}, \"chat\": null}"
     },
     {
       "name": "C2_journal_uses_nickname",
       "ok": true,
-      "detail": "{\"id\": \"989f99f3afb64ce8\", \"session_id\": \"sid_k321\", \"day\": \"2026-12-20\", \"kind\": \"todo\", \"kind_label\": \"待办\", \"title\": \"待确认：小千《整理本周周报并生成周报.md》\", \"body\": \"任务板上，小千 · 千问（Qoder CN） 的《整理本周周报并生成周报.md》停在「待审批」，在等你点允许或拒绝。我不会替你点。\", \"source_type\": \"task\", \"source_id\": \"normal1\", \"evidence\": \"任务 normal1 · 待审批\", \"origin\": \"manual\", \"created_at\": 1797732000000}"
+      "detail": "{\"id\": \"277bf603b9ea4dba\", \"session_id\": \"sid_k321\", \"day\": \"2026-12-20\", \"kind\": \"todo\", \"kind_label\": \"待办\", \"title\": \"待确认：小千《整理本周周报并生成周报.md》\", \"body\": \"任务板上，小千 · 千问（Qoder CN） 的《整理本周周报并生成周报.md》停在「待审批」，在等你点允许或拒绝。我不会替你点。\", \"source_type\": \"task\", \"source_id\": \"normal1\", \"evidence\": \"任务 normal1 · 待审批\", \"origin\": \"manual\", \"created_at\": 1797732000000}"
     },
     {
       "name": "C3_probe_never_enters_journal",
       "ok": true,
-      "detail": "{\"id\": \"4fd59331c0964ec4\", \"session_id\": \"sid_k321\", \"day\": \"2026-12-20\", \"kind\": \"todo\", \"kind_label\": \"待办\", \"title\": \"在做：小布《把会议纪要整理成三栏表格》\", \"body\": \"任务板上，小布 · WorkBuddy 的《把会议纪要整理成三栏表格》还在进行中，已经过了约 1 分钟。我去看了一眼，没动它。\", \"source_type\": \"task\", \"source_id\": \"normal2\", \"evidence\": \"任务 normal2 · 进行中\", \"origin\": \"manual\", \"created_at\": 1797733800000}"
+      "detail": "{\"id\": \"9494c8d5051242b4\", \"session_id\": \"sid_k321\", \"day\": \"2026-12-20\", \"kind\": \"todo\", \"kind_label\": \"待办\", \"title\": \"在做：小布《把会议纪要整理成三栏表格》\", \"body\": \"任务板上，小布 · WorkBuddy 的《把会议纪要整理成三栏表格》还在进行中，已经过了约 1 分钟。我去看了一眼，没动它。\", \"source_type\": \"task\", \"source_id\": \"normal2\", \"evidence\": \"任务 normal2 · 进行中\", \"origin\": \"manual\", \"created_at\": 1797733800000}"
     },
     {
       "name": "C4_overview_shape",
@@ -71,7 +71,7 @@
     {
       "name": "D1_accept_queues_note_chat",
       "ok": true,
-      "detail": "{\"ok\": true, \"queued\": true, \"chat_id\": \"07bd45167cd1435f\", \"kind\": \"note\"}"
+      "detail": "{\"ok\": true, \"queued\": true, \"chat_id\": \"9d05c748bce64b25\", \"kind\": \"note\"}"
     },
     {
       "name": "D2_note_chat_isolated_and_recorded",

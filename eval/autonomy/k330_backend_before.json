@@ -1,0 +1,42 @@
+{
+  "ok": false,
+  "total": 7,
+  "passed": 0,
+  "results": [
+    {
+      "name": "A1_manual_chat_not_hijacked_by_untried_ticket",
+      "ok": false,
+      "detail": "{\"kind\": \"note\", \"chat_ticket\": \"tk_a1\", \"lead_sent_at\": 1797773032084, \"last_call\": \"我在翻今天的小票，这张是主人收下的：\\n我想改的：想把这张票(tk_a1)接着放在心里\\n我的想法：不用马上处理。\\n依据：\\n- 回忆：旧事 e1\\n请只给我一个最小、可逆、可验收的第一步建议，并提醒我先写小票等主人点头；不要派活、不要改文件、不要执行命令。\"}"
+    },
+    {
+      "name": "A1b_auto_note_still_asks_after_manual_chat",
+      "ok": false,
+      "detail": "{\"kind\": null, \"chat\": {\"status\": null, \"ticket_id\": null}, \"calls_delta\": 0, \"last_call\": \"我在翻今天的小票，这张是主人收下的：\\n我想改的：想把这张票(tk_a1)接着放在心里\\n我的想法：不用马上处理。\\n依据：\\n- 回忆：旧事 e1\\n请只给我一个最小、可逆、可验收的第一步建议，并提醒我先写小票等主人点头；不要派活、不要改文件、不要执行命令。\"}"
+    },
+    {
+      "name": "B1_manual_note_retry_blocked_when_ok_exists",
+      "ok": false,
+      "detail": "{\"res\": {\"ok\": true, \"chat\": {\"id\": \"889f30687ce64e92\", \"session_id\": \"sid_k330_b\", \"day\": \"2026-12-20\", \"kind\": \"note\", \"ticket_id\": \"tk_b1\", \"kind_label\": \"小票请教\", \"lead\": \"workbuddy\", \"lead_nickname\": \"小布\", \"status\": \"ok\", \"reply\": \"小布：先记下来，别急着做。\", \"error\": \"\", \"created_at\": 1797732000000, \"updated_at\": 1797773032834}, \"blocking\": true, \"kind\": \"note\"}, \"calls_delta\": 1, \"chat_count_before\": 1, \"after\": 2}"
+    },
+    {
+      "name": "B2_manual_note_self_heals_sent_at_when_ok_exists",
+      "ok": false,
+      "detail": "{\"res\": {\"ok\": true, \"chat\": {\"id\": \"f2df1553c6b0404f\", \"session_id\": \"sid_k330_b2\", \"day\": \"2026-12-20\", \"kind\": \"note\", \"ticket_id\": \"tk_b2\", \"kind_label\": \"小票请教\", \"lead\": \"workbuddy\", \"lead_nickname\": \"小布\", \"status\": \"ok\", \"reply\": \"小布：先记下来，别急着做。\", \"error\": \"\", \"created_at\": 1797732000000, \"updated_at\": 1797773032836}, \"blocking\": true, \"kind\": \"note\"}, \"calls_delta\": 1, \"lead_sent_at\": 1797773032836}"
+    },
+    {
+      "name": "C1_overview_waiting_count_and_timeout",
+      "ok": false,
+      "detail": "{\"accepted_waiting\": 3, \"lead_timeout_s\": null}"
+    },
+    {
+      "name": "D1_concurrent_accept_reject_single_winner",
+      "ok": false,
+      "detail": "{\"res\": {\"a\": {\"ok\": true, \"ticket\": {\"id\": \"tk_d1\", \"session_id\": \"sid_k330_d\", \"day\": \"2026-12-20\", \"looked_at\": [\"想起：旧事\"], \"evidence\": [{\"kind\": \"recall\", \"kind_label\": \"回忆\", \"text\": \"旧事 e1\"}], \"wanted_change\": \"想把这张票(tk_d1)接着放在心里\", \"suggestion\": \"不用马上处理。\", \"status\": \"accepted\", \"created_at\": 1797731995000, \"updated_at\": 1797732000000, \"decided_at\": 1797732000000, \"lead_sent_at\": 0, \"announced_at\": 1797731995000, \"status_label\": \"已收下\"}, \"chat\": {\"ok\": true, \"queued\": true, \"chat_id\": \"fced28ee461d41db\", \"kind\": \"note\"}}, \"r\": {\"ok\": true, \"ticket\": {\"id\": \"tk_d1\", \"session_id\": \"sid_k330_d\", \"day\": \"2026-12-20\", \"looked_at\": [\"想起：旧事\"], \"evidence\": [{\"kind\": \"recall\", \"kind_label\": \"回忆\", \"text\": \"旧事 e1\"}], \"wanted_change\": \"想把这张票(tk_d1)接着放在心里\", \"suggestion\": \"不用马上处理。\", \"status\": \"rejected\", \"created_at\": 1797731995000, \"updated_at\": 1797732000000, \"decided_at\": 1797732000000, \"lead_sent_at\": 1797773032866, \"announced_at\": 1797731995000, \"status_label\": \"已拒绝\"}}}, \"final\": \"rejected\", \"note_count\": 1, \"calls_delta\": 1}"
+    },
+    {
+      "name": "D2_concurrent_double_accept_idempotent_single_chat",
+      "ok": false,
+      "detail": "{\"res\": {\"a1\": {\"ok\": true, \"ticket\": {\"id\": \"tk_d2\", \"session_id\": \"sid_k330_d2\", \"day\": \"2026-12-20\", \"looked_at\": [\"想起：旧事\"], \"evidence\": [{\"kind\": \"recall\", \"kind_label\": \"回忆\", \"text\": \"旧事 e1\"}], \"wanted_change\": \"想把这张票(tk_d2)接着放在心里\", \"suggestion\": \"不用马上处理。\", \"status\": \"accepted\", \"created_at\": 1797731995000, \"updated_at\": 1797732000000, \"decided_at\": 1797732000000, \"lead_sent_at\": 0, \"announced_at\": 1797731995000, \"status_label\": \"已收下\"}, \"chat\": {\"ok\": true, \"queued\": true, \"chat_id\": \"e4d59068498642ff\", \"kind\": \"note\"}}, \"a2\": {\"ok\": true, \"ticket\": {\"id\": \"tk_d2\", \"session_id\": \"sid_k330_d2\", \"day\": \"2026-12-20\", \"looked_at\": [\"想起：旧事\"], \"evidence\": [{\"kind\": \"recall\", \"kind_label\": \"回忆\", \"text\": \"旧事 e1\"}], \"wanted_change\": \"想把这张票(tk_d2)接着放在心里\", \"suggestion\": \"不用马上处理。\", \"status\": \"accepted\", \"created_at\": 1797731995000, \"updated_at\": 1797732000000, \"decided_at\": 1797732000000, \"lead_sent_at\": 0, \"announced_at\": 1797731995000, \"status_label\": \"已收下\"}, \"chat\": {\"ok\": true, \"skipped\": \"busy\", \"pending\": true}}}, \"unchanged\": 0, \"note_count\": 1, \"calls_delta\": 1}"
+    }
+  ]
+}
