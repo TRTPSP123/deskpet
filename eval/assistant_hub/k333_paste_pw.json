@@ -6,7 +6,7 @@
     {
       "name": "P1_chat_input_paste_image_to_assistant",
       "ok": true,
-      "detail": "{\"prevented\": true, \"names\": [\"会议截图.png\"], \"pastePrev\": false, \"title\": \"添加附件（也可以直接拖文件或粘贴截图）\", \"whisper\": \"\", \"whisper_shell\": \"收到附件啦，补充一句要做什么，再发给我就行。\", \"uploads\": [\"cb0be58c09_会议截图.png\"]}"
+      "detail": "{\"prevented\": true, \"names\": [\"会议截图.png\"], \"pastePrev\": false, \"title\": \"添加附件（也可以直接拖文件或粘贴截图）\", \"whisper\": \"\", \"whisper_shell\": \"收到附件啦，补充一句要做什么，再发给我就行。\", \"uploads\": [\"d2c7b4ea53_会议截图.png\"]}"
     },
     {
       "name": "P2_chat_paste_text_not_hijacked",
@@ -50,9 +50,9 @@
     }
   ],
   "info": {
-    "base": "http://127.0.0.1:56327",
-    "tmp": "D:\\Personal\\Temp\\dp-k333-pw-kjqjznf6",
-    "upload_dir": "D:\\Personal\\Temp\\dp-k333-pw-kjqjznf6\\assistant\\hub-data\\uploads",
+    "base": "http://127.0.0.1:50114",
+    "tmp": "D:\\Personal\\Temp\\dp-k333-pw-iode655v",
+    "upload_dir": "D:\\Personal\\Temp\\dp-k333-pw-iode655v\\assistant\\hub-data\\uploads",
     "p1": {
       "prevented": true,
       "names": [
@@ -63,7 +63,7 @@
       "whisper": "",
       "whisper_shell": "收到附件啦，补充一句要做什么，再发给我就行。",
       "uploads": [
-        "cb0be58c09_会议截图.png"
+        "d2c7b4ea53_会议截图.png"
       ]
     },
     "p2": {

@@ -1,7 +1,7 @@
 {
   "ok": true,
-  "total": 55,
-  "passed": 55,
+  "total": 63,
+  "passed": 63,
   "results": [
     {
       "name": "M1_pet_only_default",
@@ -16,7 +16,7 @@
     {
       "name": "M3_click_pet_opens_menu",
       "ok": true,
-      "detail": "{\"items\": [\"💬打开对话框\", \"🎵听歌控制\", \"💧提醒喝水\", \"🌤今日天气\", \"🌱今天的小事\", \"🏠回到房间\", \"🙈收进托盘\"], \"hidden\": false, \"menuBottom\": 182.75, \"petTop\": 192, \"overflow\": 0, \"calls\": [[\"ignore\", false], [\"ignore\", true], [\"ignore\", false], [\"dragStart\"], [\"dragEnd\"], [\"ignore\", false]]}"
+      "detail": "{\"items\": [\"💬打开对话框\", \"🎵听歌控制\", \"💧提醒喝水\", \"🌤今日天气\", \"🌱今天的小事\", \"✨小发现\", \"🏠回到房间\", \"🙈收进托盘\"], \"hidden\": false, \"menuBottom\": 177, \"petTop\": 192, \"overflow\": 0, \"calls\": [[\"ignore\", false], [\"ignore\", true], [\"ignore\", false], [\"dragStart\"], [\"dragEnd\"], [\"ignore\", false]]}"
     },
     {
       "name": "M4_drag_moves_without_menu",
@@ -36,7 +36,7 @@
     {
       "name": "M7_weather_ok_card",
       "ok": true,
-      "detail": "{\"title\": \"今日天气\", \"body\": \"12°合肥 · 晴湿度 45% · 风 6km/h更新于 03:10 · 每 5 分钟自动刷新\", \"temp\": \"12°\", \"desc\": \"合肥 · 晴\", \"acts\": [\"刷新\"], \"cardRect\": [8, 8, 284, 138.140625], \"overflow\": 0}"
+      "detail": "{\"title\": \"今日天气\", \"body\": \"12°合肥 · 晴湿度 45% · 风 6km/h更新于 06:47 · 每 5 分钟自动刷新\", \"temp\": \"12°\", \"desc\": \"合肥 · 晴\", \"acts\": [\"刷新\"], \"cardRect\": [8, 8, 284, 138.140625], \"overflow\": 0}"
     },
     {
       "name": "M7b_card_is_hotzone",
@@ -51,7 +51,7 @@
     {
       "name": "M7f_weather_updated_line_and_auto_refresh",
       "ok": true,
-      "detail": "{\"updated\": \"更新于 03:10 · 每 5 分钟自动刷新\", \"ui\": {\"temp\": \"15°\", \"desc\": \"合肥 · 多云\", \"meta\": \"体感 17° · 湿度 60% · 风 8km/h\", \"updated\": \"更新于 03:10 · 每 5 分钟自动刷新\", \"timer\": true, \"overflow\": 0}, \"gets\": 2, \"timer_after\": false}"
+      "detail": "{\"updated\": \"更新于 06:47 · 每 5 分钟自动刷新\", \"ui\": {\"temp\": \"15°\", \"desc\": \"合肥 · 多云\", \"meta\": \"体感 17° · 湿度 60% · 风 8km/h\", \"updated\": \"更新于 06:47 · 每 5 分钟自动刷新\", \"timer\": true, \"overflow\": 0}, \"gets\": 2, \"timer_after\": false}"
     },
     {
       "name": "M7c_music_no_session",
@@ -81,22 +81,22 @@
     {
       "name": "M8b_water_enable_timer",
       "ok": true,
-      "detail": "{\"ui\": {\"body\": \"已开启喝水提醒。定时喝水提醒已开：每 60 分钟一次，约 60 分钟后提醒你。下次提醒：04:11\", \"acts\": [\"我现在喝过啦\", \"10 分钟后再提醒\", \"关闭定时\"]}, \"setting\": \"1\", \"status\": {\"kind\": \"water\", \"enabled\": true, \"minutes\": 60, \"pending\": false, \"due\": false, \"suppressed\": \"\", \"next_at\": 1797797462676, \"snooze_until\": 0, \"last_done_at\": 0}}"
+      "detail": "{\"ui\": {\"body\": \"已开启喝水提醒。定时喝水提醒已开：每 60 分钟一次，约 60 分钟后提醒你。下次提醒：07:47\", \"acts\": [\"我现在喝过啦\", \"10 分钟后再提醒\", \"关闭定时\"]}, \"setting\": \"1\", \"status\": {\"kind\": \"water\", \"enabled\": true, \"minutes\": 60, \"pending\": false, \"due\": false, \"suppressed\": \"\", \"next_at\": 1797810474468, \"snooze_until\": 0, \"last_done_at\": 0}}"
     },
     {
       "name": "M8c_water_ack_restarts",
       "ok": true,
-      "detail": "{\"ui\": \"喝过啦，已从现在重新计时。定时喝水提醒已开：每 60 分钟一次，约 60 分钟后提醒你。下次提醒：04:11上次喝过：03:11\", \"item\": {\"kind\": \"water\", \"enabled\": true, \"minutes\": 60, \"pending\": false, \"due\": false, \"suppressed\": \"\", \"next_at\": 1797797462841, \"snooze_until\": 0, \"last_done_at\": 1797793862841}}"
+      "detail": "{\"ui\": \"喝过啦，已从现在重新计时。定时喝水提醒已开：每 60 分钟一次，约 60 分钟后提醒你。下次提醒：07:47上次喝过：06:47\", \"item\": {\"kind\": \"water\", \"enabled\": true, \"minutes\": 60, \"pending\": false, \"due\": false, \"suppressed\": \"\", \"next_at\": 1797810474632, \"snooze_until\": 0, \"last_done_at\": 1797806874632}}"
     },
     {
       "name": "M8d_water_snooze",
       "ok": true,
-      "detail": "{\"ui\": \"好，10 分钟后再提醒你。定时喝水提醒已开：每 60 分钟一次（现在是安静时段或已延后，到点先压着）。下次提醒：03:21上次喝过：03:11\", \"item\": {\"kind\": \"water\", \"enabled\": true, \"minutes\": 60, \"pending\": true, \"due\": false, \"suppressed\": \"snoozed\", \"next_at\": 1797797462841, \"snooze_until\": 1797794462912, \"last_done_at\": 1797793862841}}"
+      "detail": "{\"ui\": \"好，10 分钟后再提醒你。定时喝水提醒已开：每 60 分钟一次（现在是安静时段或已延后，到点先压着）。下次提醒：06:57上次喝过：06:47\", \"item\": {\"kind\": \"water\", \"enabled\": true, \"minutes\": 60, \"pending\": true, \"due\": false, \"suppressed\": \"snoozed\", \"next_at\": 1797810474632, \"snooze_until\": 1797807474721, \"last_done_at\": 1797806874632}}"
     },
     {
       "name": "M8f_water_auto_refresh_while_open",
       "ok": true,
-      "detail": "{\"before\": \"好，10 分钟后再提醒你。定时喝水提醒已开：每 60 分钟一次（现在是安静时段或已延后，到点先压着）。下次提醒：03:21上次喝过：03:11\", \"after\": {\"body\": \"定时喝水提醒已开：每 60 分钟一次，约 60 分钟后提醒你。下次提醒：04:11上次喝过：03:11\", \"state\": {\"hasTimer\": true, \"sig\": \"{\\\"ok\\\":true,\\\"enabled\\\":{\\\"water\\\":true,\\\"stand\\\":false},\\\"intervals\\\":{\\\"water\\\":60,\\\"stand\\\":60},\\\"quiet\\\":\\\"\\\",\\\"reminders\\\":[],\\\"items\\\":[{\\\"kind\\\":\\\"water\\\",\\\"enabled\\\":true,\\\"minutes\\\":60,\\\"pending\\\":false,\\\"due\\\":false,\\\"suppressed\\\":\\\"\\\",\\\"next_at\\\":1797797462952,\\\"snooze_until\\\":0,\\\"last_done_at\\\":1797793862952},{\\\"kind\\\":\\\"stand\\\",\\\"enabled\\\":false,\\\"minutes\\\":60,\\\"pending\\\":false,\\\"due\\\":false,\\\"suppressed\\\":\\\"\\\",\\\"next_at\\\":0,\\\"snooze_until\\\":0,\\\"last_done_at\\\":0}]}\", \"busy\": false}, \"overflow\": 0}, \"last_before\": 1797793862841, \"last_after\": 1797793862952}"
+      "detail": "{\"before\": \"好，10 分钟后再提醒你。定时喝水提醒已开：每 60 分钟一次（现在是安静时段或已延后，到点先压着）。下次提醒：06:57上次喝过：06:47\", \"after\": {\"body\": \"定时喝水提醒已开：每 60 分钟一次，约 60 分钟后提醒你。下次提醒：07:47上次喝过：06:47\", \"state\": {\"hasTimer\": true, \"sig\": \"{\\\"ok\\\":true,\\\"enabled\\\":{\\\"water\\\":true,\\\"stand\\\":false},\\\"intervals\\\":{\\\"water\\\":60,\\\"stand\\\":60},\\\"quiet\\\":\\\"\\\",\\\"reminders\\\":[],\\\"items\\\":[{\\\"kind\\\":\\\"water\\\",\\\"enabled\\\":true,\\\"minutes\\\":60,\\\"pending\\\":false,\\\"due\\\":false,\\\"suppressed\\\":\\\"\\\",\\\"next_at\\\":1797810474761,\\\"snooze_until\\\":0,\\\"last_done_at\\\":1797806874761},{\\\"kind\\\":\\\"stand\\\",\\\"enabled\\\":false,\\\"minutes\\\":60,\\\"pending\\\":false,\\\"due\\\":false,\\\"suppressed\\\":\\\"\\\",\\\"next_at\\\":0,\\\"snooze_until\\\":0,\\\"last_done_at\\\":0}]}\", \"busy\": false}, \"overflow\": 0}, \"last_before\": 1797806874632, \"last_after\": 1797806874761}"
     },
     {
       "name": "M8h_water_busy_disables_buttons",
@@ -106,7 +106,7 @@
     {
       "name": "M8e_water_disable_timer",
       "ok": true,
-      "detail": "{\"ui\": \"已关闭定时喝水提醒。该喝口水啦。定时提醒还没开，点下面可以开启每 60 分钟的喝水提醒。上次喝过：03:11\", \"setting\": \"0\"}"
+      "detail": "{\"ui\": \"已关闭定时喝水提醒。该喝口水啦。定时提醒还没开，点下面可以开启每 60 分钟的喝水提醒。上次喝过：06:47\", \"setting\": \"0\"}"
     },
     {
       "name": "M8g_water_timer_stops_on_close",
@@ -121,7 +121,7 @@
     {
       "name": "M10_chat_send_reply_and_broadcast",
       "ok": true,
-      "detail": "{\"rows\": 4, \"bubbles\": [\"今天也要记得喝水呀。\", \"我在呢\", \"在吗\", \"收到啦，我陪你聊会儿。\"], \"say\": \"{\\\"text\\\":\\\"收到啦，我陪你聊会儿。\\\",\\\"emotion\\\":\\\"happy\\\",\\\"at\\\":1797793863478,\\\"seq\\\":4}\"}"
+      "detail": "{\"rows\": 4, \"bubbles\": [\"今天也要记得喝水呀。\", \"我在呢\", \"在吗\", \"收到啦，我陪你聊会儿。\"], \"say\": \"{\\\"text\\\":\\\"收到啦，我陪你聊会儿。\\\",\\\"emotion\\\":\\\"happy\\\",\\\"at\\\":1797806875258,\\\"seq\\\":4}\"}"
     },
     {
       "name": "M10b_work_status_strip",
@@ -161,12 +161,12 @@
     {
       "name": "M11_pet_bubble_and_emotion",
       "ok": true,
-      "detail": "{\"ui\": {\"menuOpen\": false, \"cardOpen\": false, \"cardTitle\": \"提醒喝水\", \"cardText\": \"已关闭定时喝水提醒。该喝口水啦。定时提醒还没开，点下面可以开启每 60 分钟的喝水提醒。上次喝过：03:11\", \"bubbleOpen\": true, \"bubbleText\": \"收到啦，我陪你聊会儿。\", \"talking\": false}, \"mini\": {\"packId\": \"\", \"packVideo\": \"\", \"packCover\": \"\", \"live\": null, \"vidOn\": false, \"vidSrc\": \"\", \"vidPaused\": true, \"vidLoop\": true, \"imgOff\": false, \"imgSrc\": \"/icons/avatar-bot-happy.png\"}, \"petSrc\": \"/icons/avatar-bot-happy.png\"}"
+      "detail": "{\"ui\": {\"menuOpen\": false, \"cardOpen\": false, \"cardTitle\": \"提醒喝水\", \"cardText\": \"已关闭定时喝水提醒。该喝口水啦。定时提醒还没开，点下面可以开启每 60 分钟的喝水提醒。上次喝过：06:47\", \"bubbleOpen\": true, \"bubbleText\": \"收到啦，我陪你聊会儿。\", \"talking\": false}, \"mini\": {\"packId\": \"\", \"packVideo\": \"\", \"packCover\": \"\", \"live\": null, \"vidOn\": false, \"vidSrc\": \"\", \"vidPaused\": true, \"vidLoop\": true, \"imgOff\": false, \"imgSrc\": \"/icons/avatar-bot-happy.png\"}, \"petSrc\": \"/icons/avatar-bot-happy.png\"}"
     },
     {
       "name": "M12_pet_mirror_still_works",
       "ok": true,
-      "detail": "{\"live\": {\"url\": \"/icons/avatar-bot-happy.png\", \"loop\": true, \"state\": \"happy\", \"at\": 1797793865552}, \"imgSrc\": \"/icons/avatar-bot-happy.png\", \"talking_on\": true, \"talking_off\": false}"
+      "detail": "{\"live\": {\"url\": \"/icons/avatar-bot-happy.png\", \"loop\": true, \"state\": \"happy\", \"at\": 1797806877296}, \"imgSrc\": \"/icons/avatar-bot-happy.png\", \"talking_on\": true, \"talking_off\": false}"
     },
     {
       "name": "M13a_escape_hides_chat",
@@ -181,7 +181,7 @@
     {
       "name": "M14_quiet_after_chat_close",
       "ok": true,
-      "detail": "{\"ui\": {\"menuOpen\": false, \"cardOpen\": false, \"cardTitle\": \"提醒喝水\", \"cardText\": \"已关闭定时喝水提醒。该喝口水啦。定时提醒还没开，点下面可以开启每 60 分钟的喝水提醒。上次喝过：03:11\", \"bubbleOpen\": false, \"bubbleText\": \"收起来啦\", \"talking\": false}, \"visible\": [], \"talkDisplay\": \"none\", \"wrapTitle\": null, \"petVisible\": true, \"bodyBg\": \"rgba(0, 0, 0, 0)\", \"overflow\": 0}"
+      "detail": "{\"ui\": {\"menuOpen\": false, \"cardOpen\": false, \"cardTitle\": \"提醒喝水\", \"cardText\": \"已关闭定时喝水提醒。该喝口水啦。定时提醒还没开，点下面可以开启每 60 分钟的喝水提醒。上次喝过：06:47\", \"bubbleOpen\": false, \"bubbleText\": \"收起来啦\", \"talking\": false}, \"visible\": [], \"talkDisplay\": \"none\", \"wrapTitle\": null, \"petVisible\": true, \"bodyBg\": \"rgba(0, 0, 0, 0)\", \"overflow\": 0}"
     },
     {
       "name": "M15a_life_card_open_content",
@@ -269,9 +269,49 @@
       "detail": "{\"on\": {\"life\": {\"mode\": \"\", \"hasTimer\": false, \"sig\": \"\", \"busy\": false, \"renderCount\": 21, \"day\": \"2026-12-21\", \"goals\": 2, \"stale\": false, \"focusOn\": false, \"badge\": true, \"badgeVisible\": true, \"moodExpr\": \"calm\", \"lifeClass\": false}, \"dotHidden\": false, \"title\": \"它今天做完了一件小事\", \"aria\": \"它今天做完了一件小事\", \"ui\": {\"menuOpen\": false, \"cardOpen\": false, \"cardTitle\": \"今天的小事\", \"cardText\": \"它自己今天挑的 2 件小事做完 0/2在窗口边来回走两圈进行中做了个开头（0%） · 0/16慢慢眨几次眼，发会儿呆进行中做了个开头（0%） · 0/16心情 开心精力 78%好奇 55%胜任 50%自主 52%下一个小仪式：下午伸个懒腰 15:00它今天的小偏好：今天有点偏爱靠窗的亮光想安静待会儿？可以陪它 25 分钟。\", \"bubbleOpen\": false, \"bubbleText\": \"收起来啦\", \"talking\": false}}, \"focus\": {\"life\": {\"mode\": \"\", \"hasTimer\": false, \"sig\": \"\", \"busy\": false, \"renderCount\": 21, \"day\": \"2026-12-21\", \"goals\": 2, \"stale\": false, \"focusOn\": false, \"badge\": true, \"badgeVisible\": true, \"moodExpr\": \"calm\", \"lifeClass\": false}, \"title\": \"它正安静陪你 25 分钟\"}, \"off\": {\"life\": {\"mode\": \"\", \"hasTimer\": false, \"sig\": \"\", \"busy\": false, \"renderCount\": 21, \"day\": \"2026-12-21\", \"goals\": 2, \"stale\": false, \"focusOn\": false, \"badge\": false, \"badgeVisible\": false, \"moodExpr\": \"calm\", \"lifeClass\": false}, \"dotHidden\": true, \"title\": \"今天的小事\", \"ui\": {\"menuOpen\": false, \"cardOpen\": false, \"cardTitle\": \"今天的小事\", \"cardText\": \"它自己今天挑的 2 件小事做完 0/2在窗口边来回走两圈进行中做了个开头（0%） · 0/16慢慢眨几次眼，发会儿呆进行中做了个开头（0%） · 0/16心情 开心精力 78%好奇 55%胜任 50%自主 52%下一个小仪式：下午伸个懒腰 15:00它今天的小偏好：今天有点偏爱靠窗的亮光想安静待会儿？可以陪它 25 分钟。\", \"bubbleOpen\": false, \"bubbleText\": \"收起来啦\", \"talking\": false}}}"
     },
     {
+      "name": "M18a_walk_empty_state_compact",
+      "ok": true,
+      "detail": "{\"title\": \"小发现\", \"body\": \"今天还没去转转今日 0/3它今天还没带回小发现。点「让它自己转转」，它会去桌边转一圈。好奇 55%精力 78%自主 50%小本里还夹着：12月20日《慢半拍的光》 · 12月19日《写下一行就够》它只在桌边和手边转一转，不联网、不编外面的大事。\", \"acts\": [{\"t\": \"让它自己转转\", \"d\": false}, {\"t\": \"刷新\", \"d\": false}], \"menuHidden\": true, \"overflow\": 0, \"scrollW\": 282, \"clientW\": 282, \"scrollH\": 160, \"clientH\": 160, \"cardH\": 162.328125, \"state\": {\"mode\": \"walk\", \"hasTimer\": true, \"sig\": \"{\\\"day\\\":\\\"2026-12-21\\\",\\\"today\\\":{\\\"count\\\":0,\\\"cap\\\":3,\\\"left\\\":3,\\\"latest\\\":null,\\\"items\\\":[]},\\\"recent\\\":[{\\\"id\\\":\\\"w_prev1\\\",\\\"day\\\":\\\"2026-12-20\\\",\\\"day_short\\\":\\\"12月20日\\\",\\\"seq\\\":1,\\\"title\\\":\\\"慢半拍的光\\\",\\\"detail\\\":\\\"它发现：下午的光比上午慢半拍。\\\",\\\"action\\\":\\\"peek\\\",\\\"source\\\":\\\"桌边观察\\\",\\\"created_at\\\":1797728400000,\\\"hm\\\":\\\"09:00\\\"},{\\\"id\\\":\\\"w_prev2\\\",\\\"day\\\":\\\"2026-12-19\\\",\\\"day_short\\\":\\\"12月19日\\\",\\\"seq\\\":1,\\\"title\\\":\\\"写下一行就够\\\",\\\"detail\\\":\\\"它写下短短一行，纸面反而清爽了。\\\",\\\"action\\\":\\\"write\\\",\\\"source\\\":\\\"小实验\\\",\\\"created_at\\\":1797642000000,\\\"hm\\\":\\\"09:00\\\"}],\\\"stats\\\":{\\\"total\\\":3,\\\"days\\\":2,\\\"today_count\\\":0,\\\"cap\\\":3},\\\"cd\\\":0,\\\"mood\\\":{\\\"mood_label\\\":\\\"calm\\\",\\\"mood_text\\\":\\\"平静\\\",\\\"expression\\\":\\\"calm\\\",\\\"energy\\\":0.78,\\\"rest\\\":0.35,\\\"curiosity\\\":0.55,\\\"competence\\\":0.5,\\\"autonomy\\\":0.5},\\\"limits\\\":\\\"它只在桌边和手边转一转，不联网、不编外面的大事。\\\"}\", \"busy\": false, \"renderCount\": 1, \"day\": \"2026-12-21\", \"count\": 0, \"latestTitle\": \"\", \"stale\": false, \"walkClass\": true}, \"ui\": {\"menuOpen\": false, \"cardOpen\": true, \"cardTitle\": \"小发现\", \"cardText\": \"今天还没去转转今日 0/3它今天还没带回小发现。点「让它自己转转」，它会去桌边转一圈。好奇 55%精力 78%自主 50%小本里还夹着：12月20日《慢半拍的光》 · 12月19日《写下一行就够》它只在桌边和手边转一转，不联网、不编外面的大事。\", \"bubbleOpen\": false, \"bubbleText\": \"收起来啦\", \"talking\": false}}"
+    },
+    {
+      "name": "M18b_walk_action_busy_and_cooldown",
+      "ok": true,
+      "detail": "{\"busy\": {\"busy\": true, \"acts\": [{\"t\": \"让它自己转转\", \"d\": true}, {\"t\": \"刷新\", \"d\": true}]}, \"after\": {\"body\": \"它转了一圈，带回来一个小发现。今天的小本里夹着 1 个小发现今日 1/3《把待办翻个面》小念头 · 09:00它把今天的小事翻到背面看了看，发现没做完的那面也没那么吓人。好奇 50%精力 78%自主 53%小本里还夹着：12月20日《慢半拍的光》 · 12月19日《写下一行就够》它只在桌边和手边转一转，不联网、不编外面的大事。\", \"acts\": [{\"t\": \"刚转过，等会儿再来\", \"d\": true}, {\"t\": \"刷新\", \"d\": false}], \"state\": {\"mode\": \"walk\", \"hasTimer\": true, \"sig\": \"{\\\"day\\\":\\\"2026-12-21\\\",\\\"today\\\":{\\\"count\\\":1,\\\"cap\\\":3,\\\"left\\\":2,\\\"latest\\\":{\\\"id\\\":\\\"walk_20261221_01\\\",\\\"day\\\":\\\"2026-12-21\\\",\\\"day_short\\\":\\\"12月21日\\\",\\\"seq\\\":1,\\\"title\\\":\\\"把待办翻个面\\\",\\\"detail\\\":\\\"它把今天的小事翻到背面看了看，发现没做完的那面也没那么吓人。\\\",\\\"action\\\":\\\"bored\\\",\\\"source\\\":\\\"小念头\\\",\\\"created_at\\\":1797814800000,\\\"hm\\\":\\\"09:00\\\"},\\\"items\\\":[{\\\"id\\\":\\\"walk_20261221_01\\\",\\\"day\\\":\\\"2026-12-21\\\",\\\"day_short\\\":\\\"12月21日\\\",\\\"seq\\\":1,\\\"title\\\":\\\"把待办翻个面\\\",\\\"detail\\\":\\\"它把今天的小事翻到背面看了看，发现没做完的那面也没那么吓人。\\\",\\\"action\\\":\\\"bored\\\",\\\"source\\\":\\\"小念头\\\",\\\"created_at\\\":1797814800000,\\\"hm\\\":\\\"09:00\\\"}]},\\\"recent\\\":[{\\\"id\\\":\\\"w_prev1\\\",\\\"day\\\":\\\"2026-12-20\\\",\\\"day_short\\\":\\\"12月20日\\\",\\\"seq\\\":1,\\\"title\\\":\\\"慢半拍的光\\\",\\\"detail\\\":\\\"它发现：下午的光比上午慢半拍。\\\",\\\"action\\\":\\\"peek\\\",\\\"source\\\":\\\"桌边观察\\\",\\\"created_at\\\":1797728400000,\\\"hm\\\":\\\"09:00\\\"},{\\\"id\\\":\\\"w_prev2\\\",\\\"day\\\":\\\"2026-12-19\\\",\\\"day_short\\\":\\\"12月19日\\\",\\\"seq\\\":1,\\\"title\\\":\\\"写下一行就够\\\",\\\"detail\\\":\\\"它写下短短一行，纸面反而清爽了。\\\",\\\"action\\\":\\\"write\\\",\\\"source\\\":\\\"小实验\\\",\\\"created_at\\\":1797642000000,\\\"hm\\\":\\\"09:00\\\"}],\\\"stats\\\":{\\\"total\\\":4,\\\"days\\\":3,\\\"today_count\\\":1,\\\"cap\\\":3},\\\"cd\\\":1797815100000,\\\"mood\\\":{\\\"mood_label\\\":\\\"calm\\\",\\\"mood_text\\\":\\\"平静\\\",\\\"expression\\\":\\\"calm\\\",\\\"energy\\\":0.78,\\\"rest\\\":0.35,\\\"curiosity\\\":0.5,\\\"competence\\\":0.5,\\\"autonomy\\\":0.53},\\\"limits\\\":\\\"它只在桌边和手边转一转，不联网、不编外面的大事。\\\"}\", \"busy\": false, \"renderCount\": 2, \"day\": \"2026-12-21\", \"count\": 1, \"latestTitle\": \"把待办翻个面\", \"stal"
+    },
+    {
+      "name": "M18c_cooldown_expires_and_second_walk",
+      "ok": true,
+      "detail": "{\"ready\": {\"body\": \"今天的小本里夹着 1 个小发现今日 1/3《把待办翻个面》小念头 · 09:00它把今天的小事翻到背面看了看，发现没做完的那面也没那么吓人。好奇 50%精力 78%自主 53%小本里还夹着：12月20日《慢半拍的光》 · 12月19日《写下一行就够》它只在桌边和手边转一转，不联网、不编外面的大事。\", \"acts\": [{\"t\": \"让它自己转转\", \"d\": false}, {\"t\": \"刷新\", \"d\": false}]}, \"after\": {\"body\": \"它转了一圈，带回来一个小发现。今天的小本里夹着 2 个小发现今日 2/3《桌面上的路》小念头 · 09:00它把今天的小事翻到背面看了看，发现没做完的那面也没那么吓人。好奇 45%精力 78%自主 55%小本里还夹着：12月20日《慢半拍的光》 · 12月19日《写下一行就够》它只在桌边和手边转一转，不联网、不编外面的大事。\", \"state\": {\"mode\": \"walk\", \"hasTimer\": true, \"sig\": \"{\\\"day\\\":\\\"2026-12-21\\\",\\\"today\\\":{\\\"count\\\":2,\\\"cap\\\":3,\\\"left\\\":1,\\\"latest\\\":{\\\"id\\\":\\\"walk_20261221_02\\\",\\\"day\\\":\\\"2026-12-21\\\",\\\"day_short\\\":\\\"12月21日\\\",\\\"seq\\\":2,\\\"title\\\":\\\"桌面上的路\\\",\\\"detail\\\":\\\"它把今天的小事翻到背面看了看，发现没做完的那面也没那么吓人。\\\",\\\"action\\\":\\\"bored\\\",\\\"source\\\":\\\"小念头\\\",\\\"created_at\\\":1797814800000,\\\"hm\\\":\\\"09:00\\\"},\\\"items\\\":[{\\\"id\\\":\\\"walk_20261221_02\\\",\\\"day\\\":\\\"2026-12-21\\\",\\\"day_short\\\":\\\"12月21日\\\",\\\"seq\\\":2,\\\"title\\\":\\\"桌面上的路\\\",\\\"detail\\\":\\\"它把今天的小事翻到背面看了看，发现没做完的那面也没那么吓人。\\\",\\\"action\\\":\\\"bored\\\",\\\"source\\\":\\\"小念头\\\",\\\"created_at\\\":1797814800000,\\\"hm\\\":\\\"09:00\\\"}]},\\\"recent\\\":[{\\\"id\\\":\\\"w_prev1\\\",\\\"day\\\":\\\"2026-12-20\\\",\\\"day_short\\\":\\\"12月20日\\\",\\\"seq\\\":1,\\\"title\\\":\\\"慢半拍的光\\\",\\\"detail\\\":\\\"它发现：下午的光比上午慢半拍。\\\",\\\"action\\\":\\\"peek\\\",\\\"source\\\":\\\"桌边观察\\\",\\\"created_at\\\":1797728400000,\\\"hm\\\":\\\"09:00\\\"},{\\\"id\\\":\\\"w_prev2\\\",\\\"day\\\":\\\"2026-12-19\\\",\\\"day_short\\\":\\\"12月19日\\\",\\\"seq\\\":1,\\\"title\\\":\\\"写下一行就够\\\",\\\"detail\\\":\\\"它写下短短一行，纸面反而清爽了。\\\",\\\"action\\\":\\\"write\\\",\\\"source\\\":\\\"小实验\\\",\\\"created_at\\\":1797642000000,\\\"hm\\\":\\\"09:00\\\"}],\\\"stats\\\":{\\\"total\\\":5,\\\"days\\\":3,\\\"today_count\\\":2,\\\"cap\\\":3},\\\"cd\\\":1797815100000,\\\"mood\\\":{\\\"mood_label\\\":\\\"calm\\\",\\\"mood_text\\\":\\\"平静\\\",\\\"expression\\\":\\\"calm\\\",\\\"energy\\\":0.78,\\\"rest\\\":0.35,\\\"curiosity\\\":0.45,\\\"competence\\\":0.5,\\\"autonomy\\\":0.55},\\\"limits\\\":\\\"它只在桌边和手边转一转，不联网、不编外面的大事。\\\"}\", \"busy\": false,"
+    },
+    {
+      "name": "M18d_refresh_failure_keeps_old_once",
+      "ok": true,
+      "detail": "{\"stale\": {\"body\": \"刚才没读到，先看上次的。它转了一圈，带回来一个小发现。今天的小本里夹着 2 个小发现今日 2/3《桌面上的路》小念头 · 09:00它把今天的小事翻到背面看了看，发现没做完的那面也没那么吓人。好奇 45%精力 78%自主 55%小本里还夹着：12月20日《慢半拍的光》 · 12月19日《写下一行就够》它只在桌边和手边转一转，不联网、不编外面的大事。\", \"stale\": 1, \"acts\": [{\"t\": \"刚转过，等会儿再来\", \"d\": true}, {\"t\": \"刷新\", \"d\": false}], \"state\": {\"mode\": \"walk\", \"hasTimer\": true, \"sig\": \"{\\\"day\\\":\\\"2026-12-21\\\",\\\"today\\\":{\\\"count\\\":2,\\\"cap\\\":3,\\\"left\\\":1,\\\"latest\\\":{\\\"id\\\":\\\"walk_20261221_02\\\",\\\"day\\\":\\\"2026-12-21\\\",\\\"day_short\\\":\\\"12月21日\\\",\\\"seq\\\":2,\\\"title\\\":\\\"桌面上的路\\\",\\\"detail\\\":\\\"它把今天的小事翻到背面看了看，发现没做完的那面也没那么吓人。\\\",\\\"action\\\":\\\"bored\\\",\\\"source\\\":\\\"小念头\\\",\\\"created_at\\\":1797814800000,\\\"hm\\\":\\\"09:00\\\"},\\\"items\\\":[{\\\"id\\\":\\\"walk_20261221_02\\\",\\\"day\\\":\\\"2026-12-21\\\",\\\"day_short\\\":\\\"12月21日\\\",\\\"seq\\\":2,\\\"title\\\":\\\"桌面上的路\\\",\\\"detail\\\":\\\"它把今天的小事翻到背面看了看，发现没做完的那面也没那么吓人。\\\",\\\"action\\\":\\\"bored\\\",\\\"source\\\":\\\"小念头\\\",\\\"created_at\\\":1797814800000,\\\"hm\\\":\\\"09:00\\\"}]},\\\"recent\\\":[{\\\"id\\\":\\\"w_prev1\\\",\\\"day\\\":\\\"2026-12-20\\\",\\\"day_short\\\":\\\"12月20日\\\",\\\"seq\\\":1,\\\"title\\\":\\\"慢半拍的光\\\",\\\"detail\\\":\\\"它发现：下午的光比上午慢半拍。\\\",\\\"action\\\":\\\"peek\\\",\\\"source\\\":\\\"桌边观察\\\",\\\"created_at\\\":1797728400000,\\\"hm\\\":\\\"09:00\\\"},{\\\"id\\\":\\\"w_prev2\\\",\\\"day\\\":\\\"2026-12-19\\\",\\\"day_short\\\":\\\"12月19日\\\",\\\"seq\\\":1,\\\"title\\\":\\\"写下一行就够\\\",\\\"detail\\\":\\\"它写下短短一行，纸面反而清爽了。\\\",\\\"action\\\":\\\"write\\\",\\\"source\\\":\\\"小实验\\\",\\\"created_at\\\":1797642000000,\\\"hm\\\":\\\"09:00\\\"}],\\\"stats\\\":{\\\"total\\\":5,\\\"days\\\":3,\\\"today_count\\\":2,\\\"cap\\\":3},\\\"cd\\\":1797815100000,\\\"mood\\\":{\\\"mood_label\\\":\\\"calm\\\",\\\"mood_text\\\":\\\"平静\\\",\\\"expression\\\":\\\"calm\\\",\\\"energy\\\":0.78,\\\"rest\\\":0.35,\\\"curiosity\\\":0.45,\\\"competence\\\":0.5,\\\"autonomy\\\":0.55},\\\"limits\\\":\\\"它只在桌边和手边转一转，不联网、不编外面的大事。\\\"}\", \"busy\": false, \"renderCount\": 4, \"day\": \"2026-12-21\", \"count\": 2, \"latestTitle\": \"桌面上的路\", \"stale\": true, \"walkClass\": true}}, \"stale_after\": 0}"
+    },
+    {
+      "name": "M18e_server_cooldown_response",
+      "ok": true,
+      "detail": "{\"body\": \"它刚转过一圈，过 4 分钟再去转转吧。今天的小本里夹着 2 个小发现今日 2/3《桌面上的路》小念头 · 09:00它把今天的小事翻到背面看了看，发现没做完的那面也没那么吓人。好奇 45%精力 78%自主 55%小本里还夹着：12月20日《慢半拍的光》 · 12月19日《写下一行就够》它只在桌边和手边转一转，不联网、不编外面的大事。\", \"acts\": [{\"t\": \"刚转过，等会儿再来\", \"d\": true}, {\"t\": \"刷新\", \"d\": false}], \"state\": {\"mode\": \"walk\", \"hasTimer\": true, \"sig\": \"{\\\"day\\\":\\\"2026-12-21\\\",\\\"today\\\":{\\\"count\\\":2,\\\"cap\\\":3,\\\"left\\\":1,\\\"latest\\\":{\\\"id\\\":\\\"walk_20261221_02\\\",\\\"day\\\":\\\"2026-12-21\\\",\\\"day_short\\\":\\\"12月21日\\\",\\\"seq\\\":2,\\\"title\\\":\\\"桌面上的路\\\",\\\"detail\\\":\\\"它把今天的小事翻到背面看了看，发现没做完的那面也没那么吓人。\\\",\\\"action\\\":\\\"bored\\\",\\\"source\\\":\\\"小念头\\\",\\\"created_at\\\":1797814800000,\\\"hm\\\":\\\"09:00\\\"},\\\"items\\\":[{\\\"id\\\":\\\"walk_20261221_02\\\",\\\"day\\\":\\\"2026-12-21\\\",\\\"day_short\\\":\\\"12月21日\\\",\\\"seq\\\":2,\\\"title\\\":\\\"桌面上的路\\\",\\\"detail\\\":\\\"它把今天的小事翻到背面看了看，发现没做完的那面也没那么吓人。\\\",\\\"action\\\":\\\"bored\\\",\\\"source\\\":\\\"小念头\\\",\\\"created_at\\\":1797814800000,\\\"hm\\\":\\\"09:00\\\"}]},\\\"recent\\\":[{\\\"id\\\":\\\"w_prev1\\\",\\\"day\\\":\\\"2026-12-20\\\",\\\"day_short\\\":\\\"12月20日\\\",\\\"seq\\\":1,\\\"title\\\":\\\"慢半拍的光\\\",\\\"detail\\\":\\\"它发现：下午的光比上午慢半拍。\\\",\\\"action\\\":\\\"peek\\\",\\\"source\\\":\\\"桌边观察\\\",\\\"created_at\\\":1797728400000,\\\"hm\\\":\\\"09:00\\\"},{\\\"id\\\":\\\"w_prev2\\\",\\\"day\\\":\\\"2026-12-19\\\",\\\"day_short\\\":\\\"12月19日\\\",\\\"seq\\\":1,\\\"title\\\":\\\"写下一行就够\\\",\\\"detail\\\":\\\"它写下短短一行，纸面反而清爽了。\\\",\\\"action\\\":\\\"write\\\",\\\"source\\\":\\\"小实验\\\",\\\"created_at\\\":1797642000000,\\\"hm\\\":\\\"09:00\\\"}],\\\"stats\\\":{\\\"total\\\":5,\\\"days\\\":3,\\\"today_count\\\":2,\\\"cap\\\":3},\\\"cd\\\":1797815100000,\\\"mood\\\":{\\\"mood_label\\\":\\\"calm\\\",\\\"mood_text\\\":\\\"平静\\\",\\\"expression\\\":\\\"calm\\\",\\\"energy\\\":0.78,\\\"rest\\\":0.35,\\\"curiosity\\\":0.45,\\\"competence\\\":0.5,\\\"autonomy\\\":0.55},\\\"limits\\\":\\\"它只在桌边和手边转一转，不联网、不编外面的大事。\\\"}\", \"busy\": false, \"renderCount\": 7, \"day\": \"2026-12-21\", \"count\": 2, \"latestTitle\": \"桌面上的路\", \"stale\": false, \"walkClass\": true}}"
+    },
+    {
+      "name": "M18f_tired_soft_refusal_keeps_button",
+      "ok": true,
+      "detail": "{\"body\": \"它有点累了，先让它歇会儿。今天的小本里夹着 2 个小发现今日 2/3《桌面上的路》小念头 · 09:00它把今天的小事翻到背面看了看，发现没做完的那面也没那么吓人。好奇 45%精力 78%自主 55%小本里还夹着：12月20日《慢半拍的光》 · 12月19日《写下一行就够》它只在桌边和手边转一转，不联网、不编外面的大事。\", \"acts\": [{\"t\": \"让它自己转转\", \"d\": false}, {\"t\": \"刷新\", \"d\": false}], \"state\": {\"mode\": \"walk\", \"hasTimer\": true, \"sig\": \"{\\\"day\\\":\\\"2026-12-21\\\",\\\"today\\\":{\\\"count\\\":2,\\\"cap\\\":3,\\\"left\\\":1,\\\"latest\\\":{\\\"id\\\":\\\"walk_20261221_02\\\",\\\"day\\\":\\\"2026-12-21\\\",\\\"day_short\\\":\\\"12月21日\\\",\\\"seq\\\":2,\\\"title\\\":\\\"桌面上的路\\\",\\\"detail\\\":\\\"它把今天的小事翻到背面看了看，发现没做完的那面也没那么吓人。\\\",\\\"action\\\":\\\"bored\\\",\\\"source\\\":\\\"小念头\\\",\\\"created_at\\\":1797814800000,\\\"hm\\\":\\\"09:00\\\"},\\\"items\\\":[{\\\"id\\\":\\\"walk_20261221_02\\\",\\\"day\\\":\\\"2026-12-21\\\",\\\"day_short\\\":\\\"12月21日\\\",\\\"seq\\\":2,\\\"title\\\":\\\"桌面上的路\\\",\\\"detail\\\":\\\"它把今天的小事翻到背面看了看，发现没做完的那面也没那么吓人。\\\",\\\"action\\\":\\\"bored\\\",\\\"source\\\":\\\"小念头\\\",\\\"created_at\\\":1797814800000,\\\"hm\\\":\\\"09:00\\\"}]},\\\"recent\\\":[{\\\"id\\\":\\\"w_prev1\\\",\\\"day\\\":\\\"2026-12-20\\\",\\\"day_short\\\":\\\"12月20日\\\",\\\"seq\\\":1,\\\"title\\\":\\\"慢半拍的光\\\",\\\"detail\\\":\\\"它发现：下午的光比上午慢半拍。\\\",\\\"action\\\":\\\"peek\\\",\\\"source\\\":\\\"桌边观察\\\",\\\"created_at\\\":1797728400000,\\\"hm\\\":\\\"09:00\\\"},{\\\"id\\\":\\\"w_prev2\\\",\\\"day\\\":\\\"2026-12-19\\\",\\\"day_short\\\":\\\"12月19日\\\",\\\"seq\\\":1,\\\"title\\\":\\\"写下一行就够\\\",\\\"detail\\\":\\\"它写下短短一行，纸面反而清爽了。\\\",\\\"action\\\":\\\"write\\\",\\\"source\\\":\\\"小实验\\\",\\\"created_at\\\":1797642000000,\\\"hm\\\":\\\"09:00\\\"}],\\\"stats\\\":{\\\"total\\\":5,\\\"days\\\":3,\\\"today_count\\\":2,\\\"cap\\\":3},\\\"cd\\\":0,\\\"mood\\\":{\\\"mood_label\\\":\\\"calm\\\",\\\"mood_text\\\":\\\"平静\\\",\\\"expression\\\":\\\"calm\\\",\\\"energy\\\":0.78,\\\"rest\\\":0.35,\\\"curiosity\\\":0.45,\\\"competence\\\":0.5,\\\"autonomy\\\":0.55},\\\"limits\\\":\\\"它只在桌边和手边转一转，不联网、不编外面的大事。\\\"}\", \"busy\": false, \"renderCount\": 9, \"day\": \"2026-12-21\", \"count\": 2, \"latestTitle\": \"桌面上的路\", \"stale\": false, \"walkClass\": true}}"
+    },
+    {
+      "name": "M18g_daily_cap_full_disabled",
+      "ok": true,
+      "detail": "{\"body\": \"今天的小本里夹着 3 个小发现今日 3/3《慢慢呼吸三次》小实验 · 09:10它数了三次呼吸，什么也没想。好奇 40%精力 78%自主 57%小本里还夹着：12月20日《慢半拍的光》 · 12月19日《写下一行就够》它只在桌边和手边转一转，不联网、不编外面的大事。\", \"acts\": [{\"t\": \"今天转够 3 次啦\", \"d\": true}, {\"t\": \"刷新\", \"d\": false}], \"state\": {\"mode\": \"walk\", \"hasTimer\": true, \"sig\": \"{\\\"day\\\":\\\"2026-12-21\\\",\\\"today\\\":{\\\"count\\\":3,\\\"cap\\\":3,\\\"left\\\":0,\\\"latest\\\":{\\\"id\\\":\\\"walk_20261221_03\\\",\\\"day\\\":\\\"2026-12-21\\\",\\\"day_short\\\":\\\"12月21日\\\",\\\"seq\\\":3,\\\"title\\\":\\\"慢慢呼吸三次\\\",\\\"detail\\\":\\\"它数了三次呼吸，什么也没想。\\\",\\\"action\\\":\\\"breathe\\\",\\\"source\\\":\\\"小实验\\\",\\\"created_at\\\":1797814800000,\\\"hm\\\":\\\"09:10\\\"},\\\"items\\\":[{\\\"id\\\":\\\"walk_20261221_03\\\",\\\"day\\\":\\\"2026-12-21\\\",\\\"day_short\\\":\\\"12月21日\\\",\\\"seq\\\":3,\\\"title\\\":\\\"慢慢呼吸三次\\\",\\\"detail\\\":\\\"它数了三次呼吸，什么也没想。\\\",\\\"action\\\":\\\"breathe\\\",\\\"source\\\":\\\"小实验\\\",\\\"created_at\\\":1797814800000,\\\"hm\\\":\\\"09:10\\\"}]},\\\"recent\\\":[{\\\"id\\\":\\\"w_prev1\\\",\\\"day\\\":\\\"2026-12-20\\\",\\\"day_short\\\":\\\"12月20日\\\",\\\"seq\\\":1,\\\"title\\\":\\\"慢半拍的光\\\",\\\"detail\\\":\\\"它发现：下午的光比上午慢半拍。\\\",\\\"action\\\":\\\"peek\\\",\\\"source\\\":\\\"桌边观察\\\",\\\"created_at\\\":1797728400000,\\\"hm\\\":\\\"09:00\\\"},{\\\"id\\\":\\\"w_prev2\\\",\\\"day\\\":\\\"2026-12-19\\\",\\\"day_short\\\":\\\"12月19日\\\",\\\"seq\\\":1,\\\"title\\\":\\\"写下一行就够\\\",\\\"detail\\\":\\\"它写下短短一行，纸面反而清爽了。\\\",\\\"action\\\":\\\"write\\\",\\\"source\\\":\\\"小实验\\\",\\\"created_at\\\":1797642000000,\\\"hm\\\":\\\"09:00\\\"}],\\\"stats\\\":{\\\"total\\\":6,\\\"days\\\":3,\\\"today_count\\\":3,\\\"cap\\\":3},\\\"cd\\\":0,\\\"mood\\\":{\\\"mood_label\\\":\\\"calm\\\",\\\"mood_text\\\":\\\"平静\\\",\\\"expression\\\":\\\"calm\\\",\\\"energy\\\":0.78,\\\"rest\\\":0.35,\\\"curiosity\\\":0.4,\\\"competence\\\":0.5,\\\"autonomy\\\":0.57},\\\"limits\\\":\\\"它只在桌边和手边转一转，不联网、不编外面的大事。\\\"}\", \"busy\": false, \"renderCount\": 10, \"day\": \"2026-12-21\", \"count\": 3, \"latestTitle\": \"慢慢呼吸三次\", \"stale\": false, \"walkClass\": true}, \"posts\": 4, \"posts_before\": 4}"
+    },
+    {
+      "name": "M18h_first_load_fail_retry_and_esc_cleanup",
+      "ok": true,
+      "detail": "{\"err\": {\"body\": \"暂时没读到它的小发现。\", \"acts\": [{\"t\": \"重试\", \"d\": false}], \"stale\": 0, \"state\": {\"mode\": \"walk\", \"hasTimer\": true, \"sig\": \"\", \"busy\": false, \"renderCount\": 10, \"day\": \"\", \"count\": 0, \"latestTitle\": \"\", \"stale\": false, \"walkClass\": true}}, \"ok\": {\"body\": \"今天还没去转转今日 0/3它今天还没带回小发现。点「让它自己转转」，它会去桌边转一圈。好奇 55%精力 78%自主 50%小本里还夹着：12月20日《慢半拍的光》 · 12月19日《写下一行就够》它只在桌边和手边转一转，不联网、不编外面的大事。\", \"state\": {\"mode\": \"walk\", \"hasTimer\": true, \"sig\": \"{\\\"day\\\":\\\"2026-12-21\\\",\\\"today\\\":{\\\"count\\\":0,\\\"cap\\\":3,\\\"left\\\":3,\\\"latest\\\":null,\\\"items\\\":[]},\\\"recent\\\":[{\\\"id\\\":\\\"w_prev1\\\",\\\"day\\\":\\\"2026-12-20\\\",\\\"day_short\\\":\\\"12月20日\\\",\\\"seq\\\":1,\\\"title\\\":\\\"慢半拍的光\\\",\\\"detail\\\":\\\"它发现：下午的光比上午慢半拍。\\\",\\\"action\\\":\\\"peek\\\",\\\"source\\\":\\\"桌边观察\\\",\\\"created_at\\\":1797728400000,\\\"hm\\\":\\\"09:00\\\"},{\\\"id\\\":\\\"w_prev2\\\",\\\"day\\\":\\\"2026-12-19\\\",\\\"day_short\\\":\\\"12月19日\\\",\\\"seq\\\":1,\\\"title\\\":\\\"写下一行就够\\\",\\\"detail\\\":\\\"它写下短短一行，纸面反而清爽了。\\\",\\\"action\\\":\\\"write\\\",\\\"source\\\":\\\"小实验\\\",\\\"created_at\\\":1797642000000,\\\"hm\\\":\\\"09:00\\\"}],\\\"stats\\\":{\\\"total\\\":3,\\\"days\\\":2,\\\"today_count\\\":0,\\\"cap\\\":3},\\\"cd\\\":0,\\\"mood\\\":{\\\"mood_label\\\":\\\"calm\\\",\\\"mood_text\\\":\\\"平静\\\",\\\"expression\\\":\\\"calm\\\",\\\"energy\\\":0.78,\\\"rest\\\":0.35,\\\"curiosity\\\":0.55,\\\"competence\\\":0.5,\\\"autonomy\\\":0.5},\\\"limits\\\":\\\"它只在桌边和手边转一转，不联网、不编外面的大事。\\\"}\", \"busy\": false, \"renderCount\": 11, \"day\": \"2026-12-21\", \"count\": 0, \"latestTitle\": \"\", \"stale\": false, \"walkClass\": true}, \"ui\": {\"menuOpen\": false, \"cardOpen\": true, \"cardTitle\": \"小发现\", \"cardText\": \"今天还没去转转今日 0/3它今天还没带回小发现。点「让它自己转转」，它会去桌边转一圈。好奇 55%精力 78%自主 50%小本里还夹着：12月20日《慢半拍的光》 · 12月19日《写下一行就够》它只在桌边和手边转一转，不联网、不编外面的大事。\", \"bubbleOpen\": false, \"bubbleText\": \"收起来啦\", \"talking\": false}}, \"esc\": {\"visible\": [], \"state\": {\"mode\": \"\", \"hasTimer\": false, \"sig\": \"\", \"busy\": false, \"renderCount\": 11, \"day\": \"2026-12-21\", \"count\": 0, \"lates"
+    },
+    {
       "name": "S1_static_contracts",
       "ok": true,
-      "detail": "{\"title\": true, \"ver\": true, \"ipc\": true, \"preload\": true, \"quiet_main\": true, \"music_card\": true, \"music_auto\": true, \"water_time\": true, \"water_auto\": true, \"water_busy\": true, \"weather_stale\": true, \"weather_auto\": true, \"work_strip\": true, \"input_history\": true, \"retry_send\": true, \"work_elapsed\": true, \"work_counts\": true, \"unread_dot\": true, \"unread_count\": true, \"music_busy\": true, \"ime_guard\": true, \"esc_hide\": true, \"history_retry\": true, \"focus_refresh\": true, \"long_text_wrap\": true, \"life_backend\": true, \"life_card\": true, \"life_ambient\": true, \"main_chat\": true}"
+      "detail": "{\"title\": true, \"ver\": true, \"ipc\": true, \"preload\": true, \"quiet_main\": true, \"music_card\": true, \"music_auto\": true, \"water_time\": true, \"water_auto\": true, \"water_busy\": true, \"weather_stale\": true, \"weather_auto\": true, \"work_strip\": true, \"input_history\": true, \"retry_send\": true, \"work_elapsed\": true, \"work_counts\": true, \"unread_dot\": true, \"unread_count\": true, \"music_busy\": true, \"ime_guard\": true, \"esc_hide\": true, \"history_retry\": true, \"focus_refresh\": true, \"long_text_wrap\": true, \"life_backend\": true, \"life_card\": true, \"life_ambient\": true, \"walk_backend\": true, \"walk_card\": true, \"main_chat\": true}"
     },
     {
       "name": "F1_no_js_errors",
@@ -280,9 +320,9 @@
     }
   ],
   "info": {
-    "base": "http://127.0.0.1:56630",
-    "tmp": "D:\\Personal\\Temp\\dp-k334-pw-pcp3nhsb",
-    "tag": "k357",
+    "base": "http://127.0.0.1:49888",
+    "tmp": "D:\\Personal\\Temp\\dp-k334-pw-m4znsfcl",
+    "tag": "k377",
     "m1": {
       "bg": "rgba(0, 0, 0, 0)",
       "htmlBg": "rgba(0, 0, 0, 0)",
@@ -324,11 +364,12 @@
         "💧提醒喝水",
         "🌤今日天气",
         "🌱今天的小事",
+        "✨小发现",
         "🏠回到房间",
         "🙈收进托盘"
       ],
       "hidden": false,
-      "menuBottom": 182.75,
+      "menuBottom": 177,
       "petTop": 192,
       "overflow": 0,
       "calls": [
@@ -423,7 +464,7 @@
     },
     "m7": {
       "title": "今日天气",
-      "body": "12°合肥 · 晴湿度 45% · 风 6km/h更新于 03:10 · 每 5 分钟自动刷新",
+      "body": "12°合肥 · 晴湿度 45% · 风 6km/h更新于 06:47 · 每 5 分钟自动刷新",
       "temp": "12°",
       "desc": "合肥 · 晴",
       "acts": [
@@ -452,12 +493,12 @@
       "overflow": 0
     },
     "m7f": {
-      "updated": "更新于 03:10 · 每 5 分钟自动刷新",
+      "updated": "更新于 06:47 · 每 5 分钟自动刷新",
       "ui": {
         "temp": "15°",
         "desc": "合肥 · 多云",
         "meta": "体感 17° · 湿度 60% · 风 8km/h",
-        "updated": "更新于 03:10 · 每 5 分钟自动刷新",
+        "updated": "更新于 06:47 · 每 5 分钟自动刷新",
         "timer": true,
         "overflow": 0
       },
@@ -574,7 +615,7 @@
     },
     "m8_enabled": {
       "ui": {
-        "body": "已开启喝水提醒。定时喝水提醒已开：每 60 分钟一次，约 60 分钟后提醒你。下次提醒：04:11",
+        "body": "已开启喝水提醒。定时喝水提醒已开：每 60 分钟一次，约 60 分钟后提醒你。下次提醒：07:47",
         "acts": [
           "我现在喝过啦",
           "10 分钟后再提醒",
@@ -589,13 +630,13 @@
         "pending": false,
         "due": false,
         "suppressed": "",
-        "next_at": 1797797462676,
+        "next_at": 1797810474468,
         "snooze_until": 0,
         "last_done_at": 0
       }
     },
     "m8_ack": {
-      "ui": "喝过啦，已从现在重新计时。定时喝水提醒已开：每 60 分钟一次，约 60 分钟后提醒你。下次提醒：04:11上次喝过：03:11",
+      "ui": "喝过啦，已从现在重新计时。定时喝水提醒已开：每 60 分钟一次，约 60 分钟后提醒你。下次提醒：07:47上次喝过：06:47",
       "item": {
         "kind": "water",
         "enabled": true,
@@ -603,13 +644,13 @@
         "pending": false,
         "due": false,
         "suppressed": "",
-        "next_at": 1797797462841,
+        "next_at": 1797810474632,
         "snooze_until": 0,
-        "last_done_at": 1797793862841
+        "last_done_at": 1797806874632
       }
     },
     "m8_snooze": {
-      "ui": "好，10 分钟后再提醒你。定时喝水提醒已开：每 60 分钟一次（现在是安静时段或已延后，到点先压着）。下次提醒：03:21上次喝过：03:11",
+      "ui": "好，10 分钟后再提醒你。定时喝水提醒已开：每 60 分钟一次（现在是安静时段或已延后，到点先压着）。下次提醒：06:57上次喝过：06:47",
       "item": {
         "kind": "water",
         "enabled": true,
@@ -617,24 +658,24 @@
         "pending": true,
         "due": false,
         "suppressed": "snoozed",
-        "next_at": 1797797462841,
-        "snooze_until": 1797794462912,
-        "last_done_at": 1797793862841
+        "next_at": 1797810474632,
+        "snooze_until": 1797807474721,
+        "last_done_at": 1797806874632
       }
     },
     "m8f": {
-      "before": "好，10 分钟后再提醒你。定时喝水提醒已开：每 60 分钟一次（现在是安静时段或已延后，到点先压着）。下次提醒：03:21上次喝过：03:11",
+      "before": "好，10 分钟后再提醒你。定时喝水提醒已开：每 60 分钟一次（现在是安静时段或已延后，到点先压着）。下次提醒：06:57上次喝过：06:47",
       "after": {
-        "body": "定时喝水提醒已开：每 60 分钟一次，约 60 分钟后提醒你。下次提醒：04:11上次喝过：03:11",
+        "body": "定时喝水提醒已开：每 60 分钟一次，约 60 分钟后提醒你。下次提醒：07:47上次喝过：06:47",
         "state": {
           "hasTimer": true,
-          "sig": "{\"ok\":true,\"enabled\":{\"water\":true,\"stand\":false},\"intervals\":{\"water\":60,\"stand\":60},\"quiet\":\"\",\"reminders\":[],\"items\":[{\"kind\":\"water\",\"enabled\":true,\"minutes\":60,\"pending\":false,\"due\":false,\"suppressed\":\"\",\"next_at\":1797797462952,\"snooze_until\":0,\"last_done_at\":1797793862952},{\"kind\":\"stand\",\"enabled\":false,\"minutes\":60,\"pending\":false,\"due\":false,\"suppressed\":\"\",\"next_at\":0,\"snooze_until\":0,\"last_done_at\":0}]}",
+          "sig": "{\"ok\":true,\"enabled\":{\"water\":true,\"stand\":false},\"intervals\":{\"water\":60,\"stand\":60},\"quiet\":\"\",\"reminders\":[],\"items\":[{\"kind\":\"water\",\"enabled\":true,\"minutes\":60,\"pending\":false,\"due\":false,\"suppressed\":\"\",\"next_at\":1797810474761,\"snooze_until\":0,\"last_done_at\":1797806874761},{\"kind\":\"stand\",\"enabled\":false,\"minutes\":60,\"pending\":false,\"due\":false,\"suppressed\":\"\",\"next_at\":0,\"snooze_until\":0,\"last_done_at\":0}]}",
           "busy": false
         },
         "overflow": 0
       },
-      "last_before": 1797793862841,
-      "last_after": 1797793862952
+      "last_before": 1797806874632,
+      "last_after": 1797806874761
     },
     "m8h": {
       "busy": {
@@ -656,7 +697,7 @@
       }
     },
     "m8_disable": {
-      "ui": "已关闭定时喝水提醒。该喝口水啦。定时提醒还没开，点下面可以开启每 60 分钟的喝水提醒。上次喝过：03:11",
+      "ui": "已关闭定时喝水提醒。该喝口水啦。定时提醒还没开，点下面可以开启每 60 分钟的喝水提醒。上次喝过：06:47",
       "setting": "0"
     },
     "m8_timer_after_close": false,
@@ -715,7 +756,7 @@
         "在吗",
         "收到啦，我陪你聊会儿。"
       ],
-      "say": "{\"text\":\"收到啦，我陪你聊会儿。\",\"emotion\":\"happy\",\"at\":1797793863478,\"seq\":4}"
+      "say": "{\"text\":\"收到啦，我陪你聊会儿。\",\"emotion\":\"happy\",\"at\":1797806875258,\"seq\":4}"
     },
     "m10b": {
       "waiting": {
@@ -892,7 +933,7 @@
         "menuOpen": false,
         "cardOpen": false,
         "cardTitle": "提醒喝水",
-        "cardText": "已关闭定时喝水提醒。该喝口水啦。定时提醒还没开，点下面可以开启每 60 分钟的喝水提醒。上次喝过：03:11",
+        "cardText": "已关闭定时喝水提醒。该喝口水啦。定时提醒还没开，点下面可以开启每 60 分钟的喝水提醒。上次喝过：06:47",
         "bubbleOpen": true,
         "bubbleText": "收到啦，我陪你聊会儿。",
         "talking": false
@@ -916,7 +957,7 @@
         "url": "/icons/avatar-bot-happy.png",
         "loop": true,
         "state": "happy",
-        "at": 1797793865552
+        "at": 1797806877296
       },
       "imgSrc": "/icons/avatar-bot-happy.png",
       "talking_on": true,
@@ -947,7 +988,7 @@
         "menuOpen": false,
         "cardOpen": false,
         "cardTitle": "提醒喝水",
-        "cardText": "已关闭定时喝水提醒。该喝口水啦。定时提醒还没开，点下面可以开启每 60 分钟的喝水提醒。上次喝过：03:11",
+        "cardText": "已关闭定时喝水提醒。该喝口水啦。定时提醒还没开，点下面可以开启每 60 分钟的喝水提醒。上次喝过：06:47",
         "bubbleOpen": false,
         "bubbleText": "收起来啦",
         "talking": false
@@ -1053,7 +1094,7 @@
       "state": {
         "mode": "life",
         "hasTimer": true,
-        "sig": "{\"day\":\"2026-12-21\",\"goals\":[{\"id\":\"g1\",\"title\":\"在窗口边来回走两圈\",\"action\":\"peek\",\"status\":\"open\",\"status_text\":\"做了个开头（56%）\",\"progress_ticks\":9,\"target_ticks\":16,\"progress_pct\":56,\"done\":false},{\"id\":\"g2\",\"title\":\"慢慢眨几次眼，发会儿呆\",\"action\":\"breathe\",\"status\":\"open\",\"status_text\":\"做了个开头（6%）\",\"progress_ticks\":1,\"target_ticks\":16,\"progress_pct\":6,\"done\":false}],\"stats\":{\"day\":\"2026-12-21\",\"total\":2,\"done\":0,\"abandoned\":0,\"open\":2},\"mood\":{\"mood_label\":\"happy\",\"mood_text\":\"开心\",\"expression\":\"happy\",\"energy\":0.78,\"valence\":0.05,\"arousal\":0.35,\"curiosity\":0.55,\"competence\":0.5,\"autonomy\":0.52},\"ritual\":{\"enabled\":true,\"day\":\"2026-12-21\",\"minute\":540,\"slots\":[{\"id\":\"morning_peek\",\"label\":\"早上照个面\",\"time\":\"08:30\",\"action_id\":\"idle\",\"state\":\"missed\",\"fired_at\":0,\"fired_hm\":\"\"},{\"id\":\"afternoon_stretch\",\"label\":\"下午伸个懒腰\",\"time\":\"15:00\",\"action_id\":\"bored\",\"state\":\"upcoming\",\"fired_at\":0,\"fired_hm\":\"\"},{\"id\":\"night_winddown\",\"label\":\"夜里收个尾\",\"time\":\"22:30\",\"action_id\":\"write\",\"state\":\"upcoming\",\"fired_at\":0,\"fired_hm\":\"\"}],\"fired\":[],\"next\":{\"id\":\"afternoon_stretch\",\"label\":\"下午伸个懒腰\",\"time\":\"15:00\",\"action_id\":\"bored\",\"state\":\"upcoming\",\"fired_at\":0,\"fired_hm\":\"\",\"tomorrow\":false}},\"focus\":{\"on\":false,\"minutes\":0,\"left_sec\":0,\"left_min\":0,\"done_pending\":false,\"until\":0},\"preference\":\"今天有点偏爱靠窗的亮光\",\"cd\":1797794051210}",
+        "sig": "{\"day\":\"2026-12-21\",\"goals\":[{\"id\":\"g1\",\"title\":\"在窗口边来回走两圈\",\"action\":\"peek\",\"status\":\"open\",\"status_text\":\"做了个开头（56%）\",\"progress_ticks\":9,\"target_ticks\":16,\"progress_pct\":56,\"done\":false},{\"id\":\"g2\",\"title\":\"慢慢眨几次眼，发会儿呆\",\"action\":\"breathe\",\"status\":\"open\",\"status_text\":\"做了个开头（6%）\",\"progress_ticks\":1,\"target_ticks\":16,\"progress_pct\":6,\"done\":false}],\"stats\":{\"day\":\"2026-12-21\",\"total\":2,\"done\":0,\"abandoned\":0,\"open\":2},\"mood\":{\"mood_label\":\"happy\",\"mood_text\":\"开心\",\"expression\":\"happy\",\"energy\":0.78,\"valence\":0.05,\"arousal\":0.35,\"curiosity\":0.55,\"competence\":0.5,\"autonomy\":0.52},\"ritual\":{\"enabled\":true,\"day\":\"2026-12-21\",\"minute\":540,\"slots\":[{\"id\":\"morning_peek\",\"label\":\"早上照个面\",\"time\":\"08:30\",\"action_id\":\"idle\",\"state\":\"missed\",\"fired_at\":0,\"fired_hm\":\"\"},{\"id\":\"afternoon_stretch\",\"label\":\"下午伸个懒腰\",\"time\":\"15:00\",\"action_id\":\"bored\",\"state\":\"upcoming\",\"fired_at\":0,\"fired_hm\":\"\"},{\"id\":\"night_winddown\",\"label\":\"夜里收个尾\",\"time\":\"22:30\",\"action_id\":\"write\",\"state\":\"upcoming\",\"fired_at\":0,\"fired_hm\":\"\"}],\"fired\":[],\"next\":{\"id\":\"afternoon_stretch\",\"label\":\"下午伸个懒腰\",\"time\":\"15:00\",\"action_id\":\"bored\",\"state\":\"upcoming\",\"fired_at\":0,\"fired_hm\":\"\",\"tomorrow\":false}},\"focus\":{\"on\":false,\"minutes\":0,\"left_sec\":0,\"left_min\":0,\"done_pending\":false,\"until\":0},\"preference\":\"今天有点偏爱靠窗的亮光\",\"cd\":1797807062971}",
         "busy": false,
         "renderCount": 3,
         "day": "2026-12-21",
@@ -1506,6 +1547,304 @@
         }
       }
     },
+    "m18a": {
+      "title": "小发现",
+      "body": "今天还没去转转今日 0/3它今天还没带回小发现。点「让它自己转转」，它会去桌边转一圈。好奇 55%精力 78%自主 50%小本里还夹着：12月20日《慢半拍的光》 · 12月19日《写下一行就够》它只在桌边和手边转一转，不联网、不编外面的大事。",
+      "acts": [
+        {
+          "t": "让它自己转转",
+          "d": false
+        },
+        {
+          "t": "刷新",
+          "d": false
+        }
+      ],
+      "menuHidden": true,
+      "overflow": 0,
+      "scrollW": 282,
+      "clientW": 282,
+      "scrollH": 160,
+      "clientH": 160,
+      "cardH": 162.328125,
+      "state": {
+        "mode": "walk",
+        "hasTimer": true,
+        "sig": "{\"day\":\"2026-12-21\",\"today\":{\"count\":0,\"cap\":3,\"left\":3,\"latest\":null,\"items\":[]},\"recent\":[{\"id\":\"w_prev1\",\"day\":\"2026-12-20\",\"day_short\":\"12月20日\",\"seq\":1,\"title\":\"慢半拍的光\",\"detail\":\"它发现：下午的光比上午慢半拍。\",\"action\":\"peek\",\"source\":\"桌边观察\",\"created_at\":1797728400000,\"hm\":\"09:00\"},{\"id\":\"w_prev2\",\"day\":\"2026-12-19\",\"day_short\":\"12月19日\",\"seq\":1,\"title\":\"写下一行就够\",\"detail\":\"它写下短短一行，纸面反而清爽了。\",\"action\":\"write\",\"source\":\"小实验\",\"created_at\":1797642000000,\"hm\":\"09:00\"}],\"stats\":{\"total\":3,\"days\":2,\"today_count\":0,\"cap\":3},\"cd\":0,\"mood\":{\"mood_label\":\"calm\",\"mood_text\":\"平静\",\"expression\":\"calm\",\"energy\":0.78,\"rest\":0.35,\"curiosity\":0.55,\"competence\":0.5,\"autonomy\":0.5},\"limits\":\"它只在桌边和手边转一转，不联网、不编外面的大事。\"}",
+        "busy": false,
+        "renderCount": 1,
+        "day": "2026-12-21",
+        "count": 0,
+        "latestTitle": "",
+        "stale": false,
+        "walkClass": true
+      },
+      "ui": {
+        "menuOpen": false,
+        "cardOpen": true,
+        "cardTitle": "小发现",
+        "cardText": "今天还没去转转今日 0/3它今天还没带回小发现。点「让它自己转转」，它会去桌边转一圈。好奇 55%精力 78%自主 50%小本里还夹着：12月20日《慢半拍的光》 · 12月19日《写下一行就够》它只在桌边和手边转一转，不联网、不编外面的大事。",
+        "bubbleOpen": false,
+        "bubbleText": "收起来啦",
+        "talking": false
+      }
+    },
+    "m18b": {
+      "busy": {
+        "busy": true,
+        "acts": [
+          {
+            "t": "让它自己转转",
+            "d": true
+          },
+          {
+            "t": "刷新",
+            "d": true
+          }
+        ]
+      },
+      "after": {
+        "body": "它转了一圈，带回来一个小发现。今天的小本里夹着 1 个小发现今日 1/3《把待办翻个面》小念头 · 09:00它把今天的小事翻到背面看了看，发现没做完的那面也没那么吓人。好奇 50%精力 78%自主 53%小本里还夹着：12月20日《慢半拍的光》 · 12月19日《写下一行就够》它只在桌边和手边转一转，不联网、不编外面的大事。",
+        "acts": [
+          {
+            "t": "刚转过，等会儿再来",
+            "d": true
+          },
+          {
+            "t": "刷新",
+            "d": false
+          }
+        ],
+        "state": {
+          "mode": "walk",
+          "hasTimer": true,
+          "sig": "{\"day\":\"2026-12-21\",\"today\":{\"count\":1,\"cap\":3,\"left\":2,\"latest\":{\"id\":\"walk_20261221_01\",\"day\":\"2026-12-21\",\"day_short\":\"12月21日\",\"seq\":1,\"title\":\"把待办翻个面\",\"detail\":\"它把今天的小事翻到背面看了看，发现没做完的那面也没那么吓人。\",\"action\":\"bored\",\"source\":\"小念头\",\"created_at\":1797814800000,\"hm\":\"09:00\"},\"items\":[{\"id\":\"walk_20261221_01\",\"day\":\"2026-12-21\",\"day_short\":\"12月21日\",\"seq\":1,\"title\":\"把待办翻个面\",\"detail\":\"它把今天的小事翻到背面看了看，发现没做完的那面也没那么吓人。\",\"action\":\"bored\",\"source\":\"小念头\",\"created_at\":1797814800000,\"hm\":\"09:00\"}]},\"recent\":[{\"id\":\"w_prev1\",\"day\":\"2026-12-20\",\"day_short\":\"12月20日\",\"seq\":1,\"title\":\"慢半拍的光\",\"detail\":\"它发现：下午的光比上午慢半拍。\",\"action\":\"peek\",\"source\":\"桌边观察\",\"created_at\":1797728400000,\"hm\":\"09:00\"},{\"id\":\"w_prev2\",\"day\":\"2026-12-19\",\"day_short\":\"12月19日\",\"seq\":1,\"title\":\"写下一行就够\",\"detail\":\"它写下短短一行，纸面反而清爽了。\",\"action\":\"write\",\"source\":\"小实验\",\"created_at\":1797642000000,\"hm\":\"09:00\"}],\"stats\":{\"total\":4,\"days\":3,\"today_count\":1,\"cap\":3},\"cd\":1797815100000,\"mood\":{\"mood_label\":\"calm\",\"mood_text\":\"平静\",\"expression\":\"calm\",\"energy\":0.78,\"rest\":0.35,\"curiosity\":0.5,\"competence\":0.5,\"autonomy\":0.53},\"limits\":\"它只在桌边和手边转一转，不联网、不编外面的大事。\"}",
+          "busy": false,
+          "renderCount": 2,
+          "day": "2026-12-21",
+          "count": 1,
+          "latestTitle": "把待办翻个面",
+          "stale": false,
+          "walkClass": true
+        },
+        "overflow": 0,
+        "scrollW": 282,
+        "clientW": 282,
+        "scrollH": 201,
+        "clientH": 201,
+        "cardH": 203.28125
+      }
+    },
+    "m18c": {
+      "ready": {
+        "body": "今天的小本里夹着 1 个小发现今日 1/3《把待办翻个面》小念头 · 09:00它把今天的小事翻到背面看了看，发现没做完的那面也没那么吓人。好奇 50%精力 78%自主 53%小本里还夹着：12月20日《慢半拍的光》 · 12月19日《写下一行就够》它只在桌边和手边转一转，不联网、不编外面的大事。",
+        "acts": [
+          {
+            "t": "让它自己转转",
+            "d": false
+          },
+          {
+            "t": "刷新",
+            "d": false
+          }
+        ]
+      },
+      "after": {
+        "body": "它转了一圈，带回来一个小发现。今天的小本里夹着 2 个小发现今日 2/3《桌面上的路》小念头 · 09:00它把今天的小事翻到背面看了看，发现没做完的那面也没那么吓人。好奇 45%精力 78%自主 55%小本里还夹着：12月20日《慢半拍的光》 · 12月19日《写下一行就够》它只在桌边和手边转一转，不联网、不编外面的大事。",
+        "state": {
+          "mode": "walk",
+          "hasTimer": true,
+          "sig": "{\"day\":\"2026-12-21\",\"today\":{\"count\":2,\"cap\":3,\"left\":1,\"latest\":{\"id\":\"walk_20261221_02\",\"day\":\"2026-12-21\",\"day_short\":\"12月21日\",\"seq\":2,\"title\":\"桌面上的路\",\"detail\":\"它把今天的小事翻到背面看了看，发现没做完的那面也没那么吓人。\",\"action\":\"bored\",\"source\":\"小念头\",\"created_at\":1797814800000,\"hm\":\"09:00\"},\"items\":[{\"id\":\"walk_20261221_02\",\"day\":\"2026-12-21\",\"day_short\":\"12月21日\",\"seq\":2,\"title\":\"桌面上的路\",\"detail\":\"它把今天的小事翻到背面看了看，发现没做完的那面也没那么吓人。\",\"action\":\"bored\",\"source\":\"小念头\",\"created_at\":1797814800000,\"hm\":\"09:00\"}]},\"recent\":[{\"id\":\"w_prev1\",\"day\":\"2026-12-20\",\"day_short\":\"12月20日\",\"seq\":1,\"title\":\"慢半拍的光\",\"detail\":\"它发现：下午的光比上午慢半拍。\",\"action\":\"peek\",\"source\":\"桌边观察\",\"created_at\":1797728400000,\"hm\":\"09:00\"},{\"id\":\"w_prev2\",\"day\":\"2026-12-19\",\"day_short\":\"12月19日\",\"seq\":1,\"title\":\"写下一行就够\",\"detail\":\"它写下短短一行，纸面反而清爽了。\",\"action\":\"write\",\"source\":\"小实验\",\"created_at\":1797642000000,\"hm\":\"09:00\"}],\"stats\":{\"total\":5,\"days\":3,\"today_count\":2,\"cap\":3},\"cd\":1797815100000,\"mood\":{\"mood_label\":\"calm\",\"mood_text\":\"平静\",\"expression\":\"calm\",\"energy\":0.78,\"rest\":0.35,\"curiosity\":0.45,\"competence\":0.5,\"autonomy\":0.55},\"limits\":\"它只在桌边和手边转一转，不联网、不编外面的大事。\"}",
+          "busy": false,
+          "renderCount": 4,
+          "day": "2026-12-21",
+          "count": 2,
+          "latestTitle": "桌面上的路",
+          "stale": false,
+          "walkClass": true
+        }
+      },
+      "walk_posts": 2
+    },
+    "m18d": {
+      "stale": {
+        "body": "刚才没读到，先看上次的。它转了一圈，带回来一个小发现。今天的小本里夹着 2 个小发现今日 2/3《桌面上的路》小念头 · 09:00它把今天的小事翻到背面看了看，发现没做完的那面也没那么吓人。好奇 45%精力 78%自主 55%小本里还夹着：12月20日《慢半拍的光》 · 12月19日《写下一行就够》它只在桌边和手边转一转，不联网、不编外面的大事。",
+        "stale": 1,
+        "acts": [
+          {
+            "t": "刚转过，等会儿再来",
+            "d": true
+          },
+          {
+            "t": "刷新",
+            "d": false
+          }
+        ],
+        "state": {
+          "mode": "walk",
+          "hasTimer": true,
+          "sig": "{\"day\":\"2026-12-21\",\"today\":{\"count\":2,\"cap\":3,\"left\":1,\"latest\":{\"id\":\"walk_20261221_02\",\"day\":\"2026-12-21\",\"day_short\":\"12月21日\",\"seq\":2,\"title\":\"桌面上的路\",\"detail\":\"它把今天的小事翻到背面看了看，发现没做完的那面也没那么吓人。\",\"action\":\"bored\",\"source\":\"小念头\",\"created_at\":1797814800000,\"hm\":\"09:00\"},\"items\":[{\"id\":\"walk_20261221_02\",\"day\":\"2026-12-21\",\"day_short\":\"12月21日\",\"seq\":2,\"title\":\"桌面上的路\",\"detail\":\"它把今天的小事翻到背面看了看，发现没做完的那面也没那么吓人。\",\"action\":\"bored\",\"source\":\"小念头\",\"created_at\":1797814800000,\"hm\":\"09:00\"}]},\"recent\":[{\"id\":\"w_prev1\",\"day\":\"2026-12-20\",\"day_short\":\"12月20日\",\"seq\":1,\"title\":\"慢半拍的光\",\"detail\":\"它发现：下午的光比上午慢半拍。\",\"action\":\"peek\",\"source\":\"桌边观察\",\"created_at\":1797728400000,\"hm\":\"09:00\"},{\"id\":\"w_prev2\",\"day\":\"2026-12-19\",\"day_short\":\"12月19日\",\"seq\":1,\"title\":\"写下一行就够\",\"detail\":\"它写下短短一行，纸面反而清爽了。\",\"action\":\"write\",\"source\":\"小实验\",\"created_at\":1797642000000,\"hm\":\"09:00\"}],\"stats\":{\"total\":5,\"days\":3,\"today_count\":2,\"cap\":3},\"cd\":1797815100000,\"mood\":{\"mood_label\":\"calm\",\"mood_text\":\"平静\",\"expression\":\"calm\",\"energy\":0.78,\"rest\":0.35,\"curiosity\":0.45,\"competence\":0.5,\"autonomy\":0.55},\"limits\":\"它只在桌边和手边转一转，不联网、不编外面的大事。\"}",
+          "busy": false,
+          "renderCount": 4,
+          "day": "2026-12-21",
+          "count": 2,
+          "latestTitle": "桌面上的路",
+          "stale": true,
+          "walkClass": true
+        }
+      },
+      "stale_after": 0
+    },
+    "m18e": {
+      "body": "它刚转过一圈，过 4 分钟再去转转吧。今天的小本里夹着 2 个小发现今日 2/3《桌面上的路》小念头 · 09:00它把今天的小事翻到背面看了看，发现没做完的那面也没那么吓人。好奇 45%精力 78%自主 55%小本里还夹着：12月20日《慢半拍的光》 · 12月19日《写下一行就够》它只在桌边和手边转一转，不联网、不编外面的大事。",
+      "acts": [
+        {
+          "t": "刚转过，等会儿再来",
+          "d": true
+        },
+        {
+          "t": "刷新",
+          "d": false
+        }
+      ],
+      "state": {
+        "mode": "walk",
+        "hasTimer": true,
+        "sig": "{\"day\":\"2026-12-21\",\"today\":{\"count\":2,\"cap\":3,\"left\":1,\"latest\":{\"id\":\"walk_20261221_02\",\"day\":\"2026-12-21\",\"day_short\":\"12月21日\",\"seq\":2,\"title\":\"桌面上的路\",\"detail\":\"它把今天的小事翻到背面看了看，发现没做完的那面也没那么吓人。\",\"action\":\"bored\",\"source\":\"小念头\",\"created_at\":1797814800000,\"hm\":\"09:00\"},\"items\":[{\"id\":\"walk_20261221_02\",\"day\":\"2026-12-21\",\"day_short\":\"12月21日\",\"seq\":2,\"title\":\"桌面上的路\",\"detail\":\"它把今天的小事翻到背面看了看，发现没做完的那面也没那么吓人。\",\"action\":\"bored\",\"source\":\"小念头\",\"created_at\":1797814800000,\"hm\":\"09:00\"}]},\"recent\":[{\"id\":\"w_prev1\",\"day\":\"2026-12-20\",\"day_short\":\"12月20日\",\"seq\":1,\"title\":\"慢半拍的光\",\"detail\":\"它发现：下午的光比上午慢半拍。\",\"action\":\"peek\",\"source\":\"桌边观察\",\"created_at\":1797728400000,\"hm\":\"09:00\"},{\"id\":\"w_prev2\",\"day\":\"2026-12-19\",\"day_short\":\"12月19日\",\"seq\":1,\"title\":\"写下一行就够\",\"detail\":\"它写下短短一行，纸面反而清爽了。\",\"action\":\"write\",\"source\":\"小实验\",\"created_at\":1797642000000,\"hm\":\"09:00\"}],\"stats\":{\"total\":5,\"days\":3,\"today_count\":2,\"cap\":3},\"cd\":1797815100000,\"mood\":{\"mood_label\":\"calm\",\"mood_text\":\"平静\",\"expression\":\"calm\",\"energy\":0.78,\"rest\":0.35,\"curiosity\":0.45,\"competence\":0.5,\"autonomy\":0.55},\"limits\":\"它只在桌边和手边转一转，不联网、不编外面的大事。\"}",
+        "busy": false,
+        "renderCount": 7,
+        "day": "2026-12-21",
+        "count": 2,
+        "latestTitle": "桌面上的路",
+        "stale": false,
+        "walkClass": true
+      }
+    },
+    "m18f": {
+      "body": "它有点累了，先让它歇会儿。今天的小本里夹着 2 个小发现今日 2/3《桌面上的路》小念头 · 09:00它把今天的小事翻到背面看了看，发现没做完的那面也没那么吓人。好奇 45%精力 78%自主 55%小本里还夹着：12月20日《慢半拍的光》 · 12月19日《写下一行就够》它只在桌边和手边转一转，不联网、不编外面的大事。",
+      "acts": [
+        {
+          "t": "让它自己转转",
+          "d": false
+        },
+        {
+          "t": "刷新",
+          "d": false
+        }
+      ],
+      "state": {
+        "mode": "walk",
+        "hasTimer": true,
+        "sig": "{\"day\":\"2026-12-21\",\"today\":{\"count\":2,\"cap\":3,\"left\":1,\"latest\":{\"id\":\"walk_20261221_02\",\"day\":\"2026-12-21\",\"day_short\":\"12月21日\",\"seq\":2,\"title\":\"桌面上的路\",\"detail\":\"它把今天的小事翻到背面看了看，发现没做完的那面也没那么吓人。\",\"action\":\"bored\",\"source\":\"小念头\",\"created_at\":1797814800000,\"hm\":\"09:00\"},\"items\":[{\"id\":\"walk_20261221_02\",\"day\":\"2026-12-21\",\"day_short\":\"12月21日\",\"seq\":2,\"title\":\"桌面上的路\",\"detail\":\"它把今天的小事翻到背面看了看，发现没做完的那面也没那么吓人。\",\"action\":\"bored\",\"source\":\"小念头\",\"created_at\":1797814800000,\"hm\":\"09:00\"}]},\"recent\":[{\"id\":\"w_prev1\",\"day\":\"2026-12-20\",\"day_short\":\"12月20日\",\"seq\":1,\"title\":\"慢半拍的光\",\"detail\":\"它发现：下午的光比上午慢半拍。\",\"action\":\"peek\",\"source\":\"桌边观察\",\"created_at\":1797728400000,\"hm\":\"09:00\"},{\"id\":\"w_prev2\",\"day\":\"2026-12-19\",\"day_short\":\"12月19日\",\"seq\":1,\"title\":\"写下一行就够\",\"detail\":\"它写下短短一行，纸面反而清爽了。\",\"action\":\"write\",\"source\":\"小实验\",\"created_at\":1797642000000,\"hm\":\"09:00\"}],\"stats\":{\"total\":5,\"days\":3,\"today_count\":2,\"cap\":3},\"cd\":0,\"mood\":{\"mood_label\":\"calm\",\"mood_text\":\"平静\",\"expression\":\"calm\",\"energy\":0.78,\"rest\":0.35,\"curiosity\":0.45,\"competence\":0.5,\"autonomy\":0.55},\"limits\":\"它只在桌边和手边转一转，不联网、不编外面的大事。\"}",
+        "busy": false,
+        "renderCount": 9,
+        "day": "2026-12-21",
+        "count": 2,
+        "latestTitle": "桌面上的路",
+        "stale": false,
+        "walkClass": true
+      }
+    },
+    "m18g": {
+      "body": "今天的小本里夹着 3 个小发现今日 3/3《慢慢呼吸三次》小实验 · 09:10它数了三次呼吸，什么也没想。好奇 40%精力 78%自主 57%小本里还夹着：12月20日《慢半拍的光》 · 12月19日《写下一行就够》它只在桌边和手边转一转，不联网、不编外面的大事。",
+      "acts": [
+        {
+          "t": "今天转够 3 次啦",
+          "d": true
+        },
+        {
+          "t": "刷新",
+          "d": false
+        }
+      ],
+      "state": {
+        "mode": "walk",
+        "hasTimer": true,
+        "sig": "{\"day\":\"2026-12-21\",\"today\":{\"count\":3,\"cap\":3,\"left\":0,\"latest\":{\"id\":\"walk_20261221_03\",\"day\":\"2026-12-21\",\"day_short\":\"12月21日\",\"seq\":3,\"title\":\"慢慢呼吸三次\",\"detail\":\"它数了三次呼吸，什么也没想。\",\"action\":\"breathe\",\"source\":\"小实验\",\"created_at\":1797814800000,\"hm\":\"09:10\"},\"items\":[{\"id\":\"walk_20261221_03\",\"day\":\"2026-12-21\",\"day_short\":\"12月21日\",\"seq\":3,\"title\":\"慢慢呼吸三次\",\"detail\":\"它数了三次呼吸，什么也没想。\",\"action\":\"breathe\",\"source\":\"小实验\",\"created_at\":1797814800000,\"hm\":\"09:10\"}]},\"recent\":[{\"id\":\"w_prev1\",\"day\":\"2026-12-20\",\"day_short\":\"12月20日\",\"seq\":1,\"title\":\"慢半拍的光\",\"detail\":\"它发现：下午的光比上午慢半拍。\",\"action\":\"peek\",\"source\":\"桌边观察\",\"created_at\":1797728400000,\"hm\":\"09:00\"},{\"id\":\"w_prev2\",\"day\":\"2026-12-19\",\"day_short\":\"12月19日\",\"seq\":1,\"title\":\"写下一行就够\",\"detail\":\"它写下短短一行，纸面反而清爽了。\",\"action\":\"write\",\"source\":\"小实验\",\"created_at\":1797642000000,\"hm\":\"09:00\"}],\"stats\":{\"total\":6,\"days\":3,\"today_count\":3,\"cap\":3},\"cd\":0,\"mood\":{\"mood_label\":\"calm\",\"mood_text\":\"平静\",\"expression\":\"calm\",\"energy\":0.78,\"rest\":0.35,\"curiosity\":0.4,\"competence\":0.5,\"autonomy\":0.57},\"limits\":\"它只在桌边和手边转一转，不联网、不编外面的大事。\"}",
+        "busy": false,
+        "renderCount": 10,
+        "day": "2026-12-21",
+        "count": 3,
+        "latestTitle": "慢慢呼吸三次",
+        "stale": false,
+        "walkClass": true
+      },
+      "posts": 4,
+      "posts_before": 4
+    },
+    "m18h": {
+      "err": {
+        "body": "暂时没读到它的小发现。",
+        "acts": [
+          {
+            "t": "重试",
+            "d": false
+          }
+        ],
+        "stale": 0,
+        "state": {
+          "mode": "walk",
+          "hasTimer": true,
+          "sig": "",
+          "busy": false,
+          "renderCount": 10,
+          "day": "",
+          "count": 0,
+          "latestTitle": "",
+          "stale": false,
+          "walkClass": true
+        }
+      },
+      "ok": {
+        "body": "今天还没去转转今日 0/3它今天还没带回小发现。点「让它自己转转」，它会去桌边转一圈。好奇 55%精力 78%自主 50%小本里还夹着：12月20日《慢半拍的光》 · 12月19日《写下一行就够》它只在桌边和手边转一转，不联网、不编外面的大事。",
+        "state": {
+          "mode": "walk",
+          "hasTimer": true,
+          "sig": "{\"day\":\"2026-12-21\",\"today\":{\"count\":0,\"cap\":3,\"left\":3,\"latest\":null,\"items\":[]},\"recent\":[{\"id\":\"w_prev1\",\"day\":\"2026-12-20\",\"day_short\":\"12月20日\",\"seq\":1,\"title\":\"慢半拍的光\",\"detail\":\"它发现：下午的光比上午慢半拍。\",\"action\":\"peek\",\"source\":\"桌边观察\",\"created_at\":1797728400000,\"hm\":\"09:00\"},{\"id\":\"w_prev2\",\"day\":\"2026-12-19\",\"day_short\":\"12月19日\",\"seq\":1,\"title\":\"写下一行就够\",\"detail\":\"它写下短短一行，纸面反而清爽了。\",\"action\":\"write\",\"source\":\"小实验\",\"created_at\":1797642000000,\"hm\":\"09:00\"}],\"stats\":{\"total\":3,\"days\":2,\"today_count\":0,\"cap\":3},\"cd\":0,\"mood\":{\"mood_label\":\"calm\",\"mood_text\":\"平静\",\"expression\":\"calm\",\"energy\":0.78,\"rest\":0.35,\"curiosity\":0.55,\"competence\":0.5,\"autonomy\":0.5},\"limits\":\"它只在桌边和手边转一转，不联网、不编外面的大事。\"}",
+          "busy": false,
+          "renderCount": 11,
+          "day": "2026-12-21",
+          "count": 0,
+          "latestTitle": "",
+          "stale": false,
+          "walkClass": true
+        },
+        "ui": {
+          "menuOpen": false,
+          "cardOpen": true,
+          "cardTitle": "小发现",
+          "cardText": "今天还没去转转今日 0/3它今天还没带回小发现。点「让它自己转转」，它会去桌边转一圈。好奇 55%精力 78%自主 50%小本里还夹着：12月20日《慢半拍的光》 · 12月19日《写下一行就够》它只在桌边和手边转一转，不联网、不编外面的大事。",
+          "bubbleOpen": false,
+          "bubbleText": "收起来啦",
+          "talking": false
+        }
+      },
+      "esc": {
+        "visible": [],
+        "state": {
+          "mode": "",
+          "hasTimer": false,
+          "sig": "",
+          "busy": false,
+          "renderCount": 11,
+          "day": "2026-12-21",
+          "count": 0,
+          "latestTitle": "",
+          "stale": false,
+          "walkClass": false
+        },
+        "ui": {
+          "menuOpen": false,
+          "cardOpen": false,
+          "cardTitle": "小发现",
+          "cardText": "今天还没去转转今日 0/3它今天还没带回小发现。点「让它自己转转」，它会去桌边转一圈。好奇 55%精力 78%自主 50%小本里还夹着：12月20日《慢半拍的光》 · 12月19日《写下一行就够》它只在桌边和手边转一转，不联网、不编外面的大事。",
+          "bubbleOpen": false,
+          "bubbleText": "收起来啦",
+          "talking": false
+        },
+        "overflow": 0
+      }
+    },
     "static": {
       "title": true,
       "ver": true,
@@ -1535,6 +1874,8 @@
       "life_backend": true,
       "life_card": true,
       "life_ambient": true,
+      "walk_backend": true,
+      "walk_card": true,
       "main_chat": true
     }
   }

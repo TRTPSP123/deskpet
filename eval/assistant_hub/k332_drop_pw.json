@@ -11,7 +11,7 @@
     {
       "name": "D2_shell_drop_attaches",
       "ok": true,
-      "detail": "{\"names\": [\"周报草稿.txt\"], \"whisper\": \"收到附件啦，补充一句要做什么，再发给我就行。\", \"uploads\": [\"05a5547b18_周报草稿.txt\"]}"
+      "detail": "{\"names\": [\"周报草稿.txt\"], \"whisper\": \"收到附件啦，补充一句要做什么，再发给我就行。\", \"uploads\": [\"15f86b49e5_周报草稿.txt\"]}"
     },
     {
       "name": "D3_chat_anywhere_drag_mask",
@@ -26,7 +26,7 @@
     {
       "name": "D5_cross_page_drop_returns_to_chat",
       "ok": true,
-      "detail": "{\"names\": [\"跨页附件.txt\"], \"url\": \"http://127.0.0.1:56277/index.html?v=20261221a\"}"
+      "detail": "{\"names\": [\"跨页附件.txt\"], \"url\": \"http://127.0.0.1:50072/index.html?v=20261221b\"}"
     },
     {
       "name": "D6_disabled_shows_hint_no_upload",
@@ -50,9 +50,9 @@
     }
   ],
   "info": {
-    "base": "http://127.0.0.1:56277",
-    "tmp": "D:\\Personal\\Temp\\dp-k332-pw-lonvgbzi",
-    "upload_dir": "D:\\Personal\\Temp\\dp-k332-pw-lonvgbzi\\assistant\\hub-data\\uploads",
+    "base": "http://127.0.0.1:50072",
+    "tmp": "D:\\Personal\\Temp\\dp-k332-pw-lxnqi9kf",
+    "upload_dir": "D:\\Personal\\Temp\\dp-k332-pw-lxnqi9kf\\assistant\\hub-data\\uploads",
     "d1": {
       "state": "on",
       "title": "松手，把文件交给小桌",
@@ -66,7 +66,7 @@
       ],
       "whisper": "收到附件啦，补充一句要做什么，再发给我就行。",
       "uploads": [
-        "05a5547b18_周报草稿.txt"
+        "15f86b49e5_周报草稿.txt"
       ]
     },
     "d3_mask": {
@@ -86,7 +86,7 @@
       "names": [
         "跨页附件.txt"
       ],
-      "url": "http://127.0.0.1:56277/index.html?v=20261221a"
+      "url": "http://127.0.0.1:50072/index.html?v=20261221b"
     },
     "d6": {
       "drag": {

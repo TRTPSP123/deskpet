@@ -23,7 +23,7 @@
     max-height:118px; overflow:hidden; word-break:break-word; font-size:12px; color:#3d3358;
   }
 
-  /* 点桌宠弹出的菜单（K359：7 项，压紧行高，底部不压桌宠） */
+  /* 点桌宠弹出的菜单（K359/K391：8 项，压紧行高，底部不压桌宠） */
   #petMenu {
     position:absolute; left:50%; top:8px; transform:translateX(-50%); z-index:12; width:184px;
     background:rgba(255,255,255,.98); border:1px solid #e3dcf4; border-radius:14px;
@@ -31,14 +31,14 @@
   }
   #petMenu button {
     display:flex; align-items:center; gap:8px; width:100%; border:0; background:transparent;
-    text-align:left; font:inherit; font-size:12.5px; line-height:1.3; color:#3d3358; padding:3px 9px;
+    text-align:left; font:inherit; font-size:12px; line-height:1.25; color:#3d3358; padding:2px 9px;
     border-radius:9px; cursor:pointer;
   }
   #petMenu button:hover { background:#f3eeff; color:#5b43d6; }
   #petMenu button .ico { width:18px; text-align:center; flex:0 0 18px; }
   #petMenu button .udot { width:7px; height:7px; border-radius:50%; background:#e5484d; flex:0 0 7px; margin-left:auto; box-shadow:0 0 0 2px rgba(229,72,77,.16); }
   #petMenu #miChat.has-unread { color:#5b43d6; font-weight:600; }
-  #petMenu .msep { height:1px; background:#eee8f8; margin:4px 6px; }
+  #petMenu .msep { height:1px; background:#eee8f8; margin:3px 6px; }
 
   /* 天气 / 喝水卡片 */
   #miniCard {
@@ -78,15 +78,15 @@
   #mcActs button:hover { filter:brightness(.97); }
   #mcActs button:disabled { opacity:.45; cursor:default; filter:none; }
 
-  /* K359–K376：今天的小事卡片（紧凑、不横向溢出） */
-  #miniCard.card-life { max-height:248px; padding:6px 9px 6px; }
-  .card-life .mc-head #mcIco { font-size:13px; }
-  .card-life .mc-head b { font-size:12px; }
-  .card-life #mcClose { width:20px; height:20px; flex-basis:20px; line-height:20px; font-size:14px; }
-  .card-life #mcBody { margin-top:2px; font-size:11.5px; line-height:1.35; }
-  .card-life #mcBody .mu-note { font-size:10px; margin-top:1px; line-height:1.3; }
-  .card-life #mcActs { margin-top:5px; gap:3px; }
-  .card-life #mcActs button { min-width:48px; font-size:10.5px; padding:3px 6px; border-radius:7px; }
+  /* K359–K376：今天的小事卡片（紧凑、不横向溢出）；K390：小发现卡片共用紧凑骨架 */
+  #miniCard.card-life, #miniCard.card-walk { max-height:248px; padding:6px 9px 6px; }
+  .card-life .mc-head #mcIco, .card-walk .mc-head #mcIco { font-size:13px; }
+  .card-life .mc-head b, .card-walk .mc-head b { font-size:12px; }
+  .card-life #mcClose, .card-walk #mcClose { width:20px; height:20px; flex-basis:20px; line-height:20px; font-size:14px; }
+  .card-life #mcBody, .card-walk #mcBody { margin-top:2px; font-size:11.5px; line-height:1.35; }
+  .card-life #mcBody .mu-note, .card-walk #mcBody .mu-note { font-size:10px; margin-top:1px; line-height:1.3; }
+  .card-life #mcActs, .card-walk #mcActs { margin-top:5px; gap:3px; }
+  .card-life #mcActs button, .card-walk #mcActs button { min-width:48px; font-size:10.5px; padding:3px 6px; border-radius:7px; }
   .mg-summary { display:flex; align-items:center; gap:6px; font-size:10.5px; color:var(--sub); line-height:1.25; }
   .mg-summary b { color:#40345f; font-weight:700; }
   .mg-goal { margin-top:2px; }
@@ -104,6 +104,15 @@
   .mg-line b { color:#5a4e7a; font-weight:600; }
   .mg-stale { color:#b26b16; }
   .mg-empty { font-size:11px; color:#4a4166; line-height:1.4; }
+  /* K383–K390：小发现卡片 */
+  .mw-note { margin-top:3px; padding:4px 6px; border:1px solid #eee8fb; border-radius:8px; background:#faf8ff; }
+  .mw-note-top { display:flex; align-items:center; gap:5px; }
+  .mw-title { flex:1; min-width:0; font-size:11.5px; font-weight:700; color:#3a2d63; line-height:1.25; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .mw-meta { flex:0 0 auto; font-size:9px; color:#8b869c; line-height:1.25; white-space:nowrap; }
+  .mw-detail { margin-top:1px; font-size:10.5px; color:#4a4166; line-height:1.38; display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden; }
+  .mw-recent { color:#6b5d8e; white-space:normal; display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden; }
+  .mw-limits { color:#9a92b0; }
+  .mw-stale { color:#b26b16; }
 
   /* 只有它：正常状态下画面里只留桌宠形象 */
   #petWrap {
@@ -146,6 +155,7 @@
     <button id="miWater" type="button" role="menuitem"><span class="ico">💧</span><span>提醒喝水</span></button>
     <button id="miWeather" type="button" role="menuitem"><span class="ico">🌤</span><span>今日天气</span></button>
     <button id="miLife" type="button" role="menuitem"><span class="ico">🌱</span><span>今天的小事</span><span id="miLifeDot" class="udot" hidden aria-label="它今天做完了一件小事"></span></button>
+    <button id="miWalk" type="button" role="menuitem"><span class="ico">✨</span><span>小发现</span></button>
     <div class="msep"></div>
     <button id="miRoom" type="button" role="menuitem"><span class="ico">🏠</span><span>回到房间</span></button>
     <button id="miHide" type="button" role="menuitem"><span class="ico">🙈</span><span>收进托盘</span></button>
@@ -430,6 +440,7 @@
   var waterPollTimer = 0, waterSig = "";
   var lifePollTimer = 0, lifeSig = "", lastLife = null, lifeBusy = false, lifeFocusBusy = false, lifeRitualBusy = false;
   var lifeRenderCount = 0, lifeMoodExpr = "", lifeBadge = false;
+  var walkPollTimer = 0, walkSig = "", lastWalk = null, walkBusy = false, walkRenderCount = 0;
   var chatFocused = false, unreadCount = 0;
   function setUnread(n) {
     unreadCount = Math.max(0, Number(n || 0));
@@ -486,6 +497,7 @@
     clearTimeout(weatherTimer);
     mcIco.textContent = icon;
     mcTitle.textContent = title;
+    cardEl.setAttribute("aria-label", "小桌卡片：" + title);
     mcBody.innerHTML = "";
     mcActs.innerHTML = "";
     cardEl.hidden = false;
@@ -508,7 +520,12 @@
     lifeBusy = false;
     lifeFocusBusy = false;
     lifeRitualBusy = false;
+    clearInterval(walkPollTimer);
+    walkPollTimer = 0;
+    walkSig = "";
+    walkBusy = false;
     cardEl.classList.remove("card-life");
+    cardEl.classList.remove("card-walk");
     cardEl.hidden = true;
     cardMode = "";
     musicBusy = false;
@@ -1097,6 +1114,161 @@
       });
   }
 
+  /* ===== 小发现（K382–K396：自己的小时间 / 小本） ===== */
+  function walkSigOf(d) {
+    if (!d || !d.ok) return "none";
+    var c = {};
+    c.day = d.day || "";
+    c.today = d.today || {};
+    c.recent = d.recent || [];
+    c.stats = d.stats || {};
+    c.cd = Number((d.cooldown && d.cooldown.cooldown_until) || 0);
+    c.mood = d.mood || {};
+    c.limits = d.limits_note || "";
+    try { return JSON.stringify(c); } catch (e) { return String(Date.now()); }
+  }
+  window.__miniWalkState = function () {
+    var t = (lastWalk && lastWalk.today) || {};
+    var latest = t.latest || {};
+    return {
+      mode: cardMode, hasTimer: !!walkPollTimer, sig: walkSig, busy: !!walkBusy,
+      renderCount: walkRenderCount, day: (lastWalk && lastWalk.day) || "",
+      count: Number(t.count || 0), latestTitle: latest.title || "",
+      stale: !!mcBody.querySelector(".mw-stale"),
+      walkClass: cardEl.classList.contains("card-walk")
+    };
+  };
+  function pollWalk() {
+    if (cardMode !== "walk" || walkBusy) return;
+    fetchWalk(true);
+  }
+  window.__miniWalkRefresh = pollWalk;
+  function openWalkCard() {
+    cardMode = "walk";
+    walkSig = "";
+    lastWalk = null;
+    walkBusy = false;
+    clearInterval(walkPollTimer);
+    walkPollTimer = setInterval(pollWalk, 30000);
+    showCard("✨", "小发现");
+    cardEl.classList.add("card-walk");
+    mcBody.appendChild(line("正在看看它今天转到哪儿了…", "mc-note"));
+    fetchWalk();
+  }
+  function fetchWalk(silent) {
+    if (cardMode !== "walk") return;
+    api("/api/pet/curiosity", { cache: "no-store" }).then(function (d) {
+      if (cardMode !== "walk") return;
+      if (!d || !d.ok) throw new Error("bad curiosity");
+      var sig = walkSigOf(d);
+      if (silent && sig === walkSig) return;
+      walkSig = sig;
+      lastWalk = d;
+      renderWalk(d, "");
+    }).catch(function () {
+      if (cardMode !== "walk" || silent) return;
+      if (lastWalk) {
+        var old = mcBody.querySelector(".mw-stale");
+        if (old) old.remove();
+        mcBody.insertBefore(line("刚才没读到，先看上次的。", "mu-note mw-stale"), mcBody.firstChild);
+        return;
+      }
+      mcBody.innerHTML = "";
+      mcBody.appendChild(line("暂时没读到它的小发现。", "mc-note"));
+      mcActs.innerHTML = "";
+      addAct("重试", true, function () { fetchWalk(); });
+    });
+  }
+  function setWalkButtonsBusy(on) {
+    Array.prototype.forEach.call(mcActs.querySelectorAll("button"), function (b) { b.disabled = !!on; });
+  }
+  function renderWalk(d, note) {
+    if (cardMode !== "walk") return;
+    walkRenderCount += 1;
+    mcBody.innerHTML = "";
+    if (note) mcBody.appendChild(line(note, "mu-note"));
+    var today = d.today || {}, stats = d.stats || {}, mood = d.mood || {}, cd = d.cooldown || {};
+    var count = Number(today.count || 0), cap = Number(today.cap || 3);
+    var sum = document.createElement("div"); sum.className = "mg-summary";
+    var left = document.createElement("span");
+    if (count > 0) {
+      left.appendChild(document.createTextNode("今天的小本里夹着 "));
+      var bn = document.createElement("b"); bn.textContent = String(count); left.appendChild(bn);
+      left.appendChild(document.createTextNode(" 个小发现"));
+    } else {
+      left.appendChild(document.createTextNode("今天还没去转转"));
+    }
+    var st = document.createElement("span");
+    st.textContent = "今日 " + count + "/" + cap;
+    sum.appendChild(left); sum.appendChild(st); mcBody.appendChild(sum);
+    var latest = today.latest;
+    if (latest && (latest.title || latest.detail)) {
+      var box = document.createElement("div"); box.className = "mw-note";
+      var top = document.createElement("div"); top.className = "mw-note-top";
+      var tt = document.createElement("span"); tt.className = "mw-title";
+      tt.textContent = "《" + (latest.title || "小发现") + "》";
+      var mt = document.createElement("span"); mt.className = "mw-meta";
+      mt.textContent = (latest.source || "桌边观察") + " · " + (latest.hm || "");
+      top.appendChild(tt); top.appendChild(mt); box.appendChild(top);
+      box.appendChild(line(latest.detail || "", "mw-detail"));
+      mcBody.appendChild(box);
+    } else {
+      mcBody.appendChild(line("它今天还没带回小发现。", "mg-empty"));
+      mcBody.appendChild(line("点「让它自己转转」，它会去桌边转一圈。", "mu-note"));
+    }
+    var mrow = document.createElement("div"); mrow.className = "mg-mood";
+    [["好奇 " + Math.round(Number(mood.curiosity || 0) * 100) + "%"],
+     ["精力 " + Math.round(Number(mood.energy || 0) * 100) + "%"],
+     ["自主 " + Math.round(Number(mood.autonomy || 0) * 100) + "%"]].forEach(function (it) {
+      var sp = document.createElement("span"); sp.textContent = it[0]; mrow.appendChild(sp);
+    });
+    mcBody.appendChild(mrow);
+    var rec = d.recent || [];
+    var rl = document.createElement("div"); rl.className = "mg-line mw-recent";
+    if (rec.length) {
+      var parts = rec.slice(0, 3).map(function (x) {
+        return (x.day_short || x.day || "") + "《" + (x.title || "小发现") + "》";
+      });
+      rl.textContent = "小本里还夹着：" + parts.join(" · ");
+    } else {
+      rl.textContent = "小本还空着，等它慢慢夹满。";
+    }
+    mcBody.appendChild(rl);
+    mcBody.appendChild(line(d.limits_note || "它只在桌边和手边转一转，不联网、不编外面的大事。", "mg-line mw-limits"));
+    mcActs.innerHTML = "";
+    var cdLeft = Number(cd.cooldown_left_sec || 0);
+    if (count >= cap) {
+      var fb = addAct("今天转够 " + cap + " 次啦", true, function () {}); fb.disabled = true;
+    } else if (cdLeft > 0) {
+      var cb = addAct("刚转过，等会儿再来", true, function () {}); cb.disabled = true;
+    } else {
+      addAct("让它自己转转", true, walkNow);
+    }
+    addAct("刷新", false, function () { fetchWalk(); });
+    if (walkBusy) setWalkButtonsBusy(true);
+  }
+  function walkNow() {
+    if (walkBusy) return;
+    walkBusy = true; setWalkButtonsBusy(true);
+    api("/api/pet/curiosity/walk", { method: "POST", headers: { "Content-Type": "application/json" }, body: "{}" })
+      .then(function (d) {
+        walkBusy = false;
+        if (cardMode !== "walk") return;
+        if (d && d.ok && d.snapshot) {
+          walkSig = walkSigOf(d.snapshot);
+          lastWalk = d.snapshot;
+          renderWalk(d.snapshot, d.line || "它转了一圈。");
+        } else if (lastWalk) {
+          renderWalk(lastWalk, "它现在没动，等会儿再试试。");
+        } else fetchWalk();
+      }).catch(function () {
+        walkBusy = false;
+        if (cardMode !== "walk") return;
+        if (lastWalk) renderWalk(lastWalk, "刚才没连上它，等会儿再试试。");
+        else fetchWalk();
+      });
+  }
+
   /* ===== 拖动 / 单击 ===== */
   var drag = null;
   petWrap.addEventListener("mousedown", function (e) {
@@ -1154,6 +1326,7 @@
     $("miWater").onclick = function () { hideMenu(); openWaterCard(); };
     $("miWeather").onclick = function () { hideMenu(); openWeatherCard(); };
     $("miLife").onclick = function () { hideMenu(); openLifeCard(); };
+    $("miWalk").onclick = function () { hideMenu(); openWalkCard(); };
     $("miRoom").onclick = function () { hideMenu(); hideCard(); openRoom(); };
     $("miHide").onclick = function () {
       hideMenu(); hideCard();

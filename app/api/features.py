@@ -532,6 +532,27 @@ def pet_micro_life_nudge() -> dict:
         return {"ok": False, "error": type(exc).__name__}
 
 
+@router.get("/api/pet/curiosity")
+def pet_curiosity() -> dict:
+    """K378/K381：小窗「小发现」：今天的小发现、小本回看与冷却（只读、0 LLM）。"""
+    from ..core import curiosity_walk
+    try:
+        return curiosity_walk.snapshot()
+    except Exception as exc:  # noqa: BLE001
+        return {"ok": False, "error": type(exc).__name__, "today": {"count": 0, "cap": 3, "left": 3,
+                "latest": None, "items": []}, "recent": [], "stats": {}, "cooldown": {}, "mood": {}}
+
+
+@router.post("/api/pet/curiosity/walk")
+def pet_curiosity_walk() -> dict:
+    """K379：用户点「让它自己转转」：冷却/精力/每日上限内带回一条小发现（不发消息）。"""
+    from ..core import curiosity_walk
+    try:
+        return curiosity_walk.walk()
+    except Exception as exc:  # noqa: BLE001
+        return {"ok": False, "error": type(exc).__name__}
+
+
 @router.get("/api/pet/reminders/status")
 def pet_reminders_status() -> dict:
     """K331：轻提醒状态（喝水/起身）；轮询时懒触发，到点只返回一张小纸条。"""

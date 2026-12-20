@@ -1,0 +1,108 @@
+{
+  "script": "test_k377_curiosity_walk.py",
+  "generated_at": "2026-12-21 06:49:47",
+  "passed": 20,
+  "total": 20,
+  "results": [
+    {
+      "name": "A1_routes_registered",
+      "ok": true,
+      "detail": "[\"/api/pet/curiosity\", \"/api/pet/curiosity/walk\"]"
+    },
+    {
+      "name": "A2_snapshot_empty_shape",
+      "ok": true,
+      "detail": "{\"today\": {\"count\": 0, \"cap\": 3, \"left\": 3, \"latest\": null, \"items\": []}, \"cooldown\": {\"cooldown_until\": 0, \"cooldown_left_sec\": 0}, \"mood\": {\"mood_label\": \"calm\", \"mood_text\": \"平静\", \"expression\": \"calm\", \"energy\": 0.78, \"rest\": 0.35, \"curiosity\": 0.55, \"competence\": 0.5, \"autonomy\": 0.5}}"
+    },
+    {
+      "name": "A3_snapshot_read_only",
+      "ok": true,
+      "detail": "{\"rows\": [0, 0], \"ticks\": [0, 0]}"
+    },
+    {
+      "name": "A4_first_walk_success",
+      "ok": true,
+      "detail": "{\"result\": {\"walked\": true, \"reason\": \"ok\", \"discovery\": {\"id\": \"walk_20261221_01\", \"day\": \"2026-12-21\", \"day_short\": \"12月21日\", \"seq\": 1, \"title\": \"发呆的用处\", \"detail\": \"它对着同一个地方发了会儿呆，回来时脑子里少了一点杂音。\", \"action\": \"idle\", \"source\": \"小念头\", \"created_at\": 1797814800000, \"hm\": \"09:00\"}, \"today_count\": 1, \"cap\": 3, \"cooldown_until\": 1797815100000, \"cooldown_left_sec\": 300}, \"line\": \"它转了一圈，带回来一个小发现。\"}"
+    },
+    {
+      "name": "A5_cooldown_blocks",
+      "ok": true,
+      "detail": "{\"result\": {\"walked\": false, \"reason\": \"cooldown\", \"discovery\": null, \"today_count\": 1, \"cap\": 3, \"cooldown_until\": 1797815100000, \"cooldown_left_sec\": 240}, \"line\": \"它刚转过一圈，过 5 分钟再去转转吧。\"}"
+    },
+    {
+      "name": "A6_after_cooldown_second_walk_distinct",
+      "ok": true,
+      "detail": "{\"first\": \"发呆的用处\", \"second\": \"桌面上的路\", \"result\": {\"walked\": true, \"reason\": \"ok\", \"discovery\": {\"id\": \"walk_20261221_02\", \"day\": \"2026-12-21\", \"day_short\": \"12月21日\", \"seq\": 2, \"title\": \"桌面上的路\", \"detail\": \"它沿着桌边走了半圈，给每天看惯的地方换了个顺序。\", \"action\": \"peek\", \"source\": \"小实验\", \"created_at\": 1797815101000, \"hm\": \"09:05\"}, \"today_count\": 2, \"cap\": 3, \"cooldown_until\": 1797815401000, \"cooldown_left_sec\": 300}}"
+    },
+    {
+      "name": "A7_state_delta_and_trace",
+      "ok": true,
+      "detail": "{\"before\": {\"curiosity\": 0.55, \"autonomy\": 0.5, \"competence\": 0.5, \"valence\": 0.05}, \"after\": {\"curiosity\": 0.45, \"autonomy\": 0.55, \"competence\": 0.53, \"valence\": 0.09000000000000001}, \"cause\": \"curiosity:walk:2026-12-21:2\"}"
+    },
+    {
+      "name": "A8_third_walk_three_distinct",
+      "ok": true,
+      "detail": "{\"titles\": [\"发呆的用处\", \"桌面上的路\", \"把声音调小\"], \"left\": 0}"
+    },
+    {
+      "name": "A9_daily_cap_full",
+      "ok": true,
+      "detail": "{\"result\": {\"walked\": false, \"reason\": \"full\", \"discovery\": null, \"today_count\": 3, \"cap\": 3, \"cooldown_until\": 0, \"cooldown_left_sec\": 0}, \"line\": \"今天已经转了 3 圈，明天再让它去转转吧。\", \"last_set\": \"1797815402000\", \"t2\": 1797815402000}"
+    },
+    {
+      "name": "A10_cross_day_and_recent_order",
+      "ok": true,
+      "detail": "{\"today\": 0, \"recent\": [\"把声音调小\", \"桌面上的路\", \"发呆的用处\"], \"stats\": {\"total\": 3, \"days\": 1, \"today_count\": 0, \"cap\": 3}}"
+    },
+    {
+      "name": "A11_new_day_walk_and_recent_excludes_today",
+      "ok": true,
+      "detail": "{\"result\": {\"walked\": true, \"reason\": \"ok\", \"discovery\": {\"id\": \"walk_20261222_01\", \"day\": \"2026-12-22\", \"day_short\": \"12月22日\", \"seq\": 1, \"title\": \"桌面上的路\", \"detail\": \"它沿着桌边走了半圈，给每天看惯的地方换了个顺序。\", \"action\": \"peek\", \"source\": \"小实验\", \"created_at\": 1797901201000, \"hm\": \"09:00\"}, \"today_count\": 1, \"cap\": 3, \"cooldown_until\": 1797901501000, \"cooldown_left_sec\": 300}, \"recent\": [\"把声音调小\", \"桌面上的路\", \"发呆的用处\"], \"stats\": {\"total\": 4, \"days\": 2, \"today_count\": 1, \"cap\": 3}}"
+    },
+    {
+      "name": "A12_tired_low_energy_soft_refusal",
+      "ok": true,
+      "detail": "{\"result\": {\"walked\": false, \"reason\": \"tired\", \"discovery\": null, \"today_count\": 1, \"cap\": 3, \"cooldown_until\": 0, \"cooldown_left_sec\": 0}, \"line\": \"它有点累了，先让它歇会儿。\", \"key\": \"0\"}"
+    },
+    {
+      "name": "A13_tired_high_rest_soft_refusal",
+      "ok": true,
+      "detail": "{\"walked\": false, \"reason\": \"tired\", \"discovery\": null, \"today_count\": 1, \"cap\": 3, \"cooldown_until\": 0, \"cooldown_left_sec\": 0}"
+    },
+    {
+      "name": "A14_tired_does_not_burn_cooldown_then_ok",
+      "ok": true,
+      "detail": "{\"walked\": true, \"reason\": \"ok\", \"discovery\": {\"id\": \"walk_20261222_02\", \"day\": \"2026-12-22\", \"day_short\": \"12月22日\", \"seq\": 2, \"title\": \"把声音调小\", \"detail\": \"它把周围的动静在心里调小一格，发现自己的呼吸声就出来了。\", \"action\": \"sit\", \"source\": \"小念头\", \"created_at\": 1797901504000, \"hm\": \"09:05\"}, \"today_count\": 2, \"cap\": 3, \"cooldown_until\": 1797901804000, \"cooldown_left_sec\": 300}"
+    },
+    {
+      "name": "A15_snapshot_no_insert_no_tick",
+      "ok": true,
+      "detail": "{\"rows\": [5, 5], \"ticks\": [5, 5]}"
+    },
+    {
+      "name": "A16_route_functions_ok",
+      "ok": true,
+      "detail": "{\"get_day\": \"2026-12-21\", \"walk\": {\"walked\": false, \"reason\": \"full\", \"discovery\": null, \"today_count\": 3, \"cap\": 3, \"cooldown_until\": 0, \"cooldown_left_sec\": 0}}"
+    },
+    {
+      "name": "A17_no_messages_written",
+      "ok": true,
+      "detail": "{\"messages\": 0}"
+    },
+    {
+      "name": "A18_template_deterministic_and_no_repeat",
+      "ok": true,
+      "detail": "{\"a\": \"把声音调小\", \"c\": \"先看一眼再靠近\"}"
+    },
+    {
+      "name": "A19_catalog_well_formed",
+      "ok": true,
+      "detail": "{\"count\": 20}"
+    },
+    {
+      "name": "A20_state_bounded_and_no_task_fields",
+      "ok": true,
+      "detail": "{\"curiosity\": 0.30000000000000004, \"autonomy\": 0.6250000000000001, \"competence\": 0.5750000000000001, \"valence\": 0.15}"
+    }
+  ]
+}

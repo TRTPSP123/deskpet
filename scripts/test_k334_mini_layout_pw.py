@@ -168,6 +168,39 @@ def main() -> int:
                 "preference": "今天有点偏爱靠窗的亮光", "cooldown_until": 0,
                 "nudge_reason": "ok", "focus_fail_next": 0,
             }
+            walk = {
+                "mode": "ok", "gets": 0, "walk_posts": 0, "fail_next": 0, "walk_fail_next": 0,
+                "count": 0, "latest": None, "next_reason": "",
+                "cd_until": 0, "cd_left": 0,
+                "recent": [
+                    {"id": "w_prev1", "day": "2026-12-20", "day_short": "12月20日", "seq": 1,
+                     "title": "慢半拍的光", "detail": "它发现：下午的光比上午慢半拍。", "action": "peek",
+                     "source": "桌边观察", "created_at": 1797728400000, "hm": "09:00"},
+                    {"id": "w_prev2", "day": "2026-12-19", "day_short": "12月19日", "seq": 1,
+                     "title": "写下一行就够", "detail": "它写下短短一行，纸面反而清爽了。", "action": "write",
+                     "source": "小实验", "created_at": 1797642000000, "hm": "09:00"},
+                ],
+                "titles": ["把待办翻个面", "桌面上的路", "慢慢呼吸三次"],
+            }
+
+            def make_walk():
+                cnt = int(walk["count"])
+                latest = walk["latest"]
+                return {
+                    "ok": True, "day": "2026-12-21", "now": 1797814800000,
+                    "today": {"count": cnt, "cap": 3, "left": max(0, 3 - cnt),
+                              "latest": latest, "items": ([latest] if latest else [])},
+                    "recent": list(walk["recent"]),
+                    "stats": {"total": 3 + cnt, "days": 2 + (1 if cnt else 0),
+                              "today_count": cnt, "cap": 3},
+                    "cooldown": {"cooldown_until": int(walk["cd_until"]),
+                                 "cooldown_left_sec": int(walk["cd_left"])},
+                    "mood": {"mood_label": "calm", "mood_text": "平静", "expression": "calm",
+                             "energy": 0.78, "rest": 0.35, "curiosity": round(0.55 - 0.05 * cnt, 2),
+                             "competence": 0.5, "autonomy": round(0.5 + 0.025 * cnt, 2)},
+                    "limits_note": "它只在桌边和手边转一转，不联网、不编外面的大事。",
+                    "updated_at": 1797814800000,
+                }
 
             def life_pct(prog, target, status):
                 if status == "done":
@@ -327,6 +360,66 @@ def main() -> int:
                                            "cooldown_until": life["cooldown_until"], "cooldown_left_sec": 180},
                                 "snapshot": make_life(), "line": "小桌记下了：你陪它做了一小步。"}
                     route.fulfill(status=200, content_type="application/json", body=json.dumps(body, ensure_ascii=False))
+                elif u.path == "/api/pet/curiosity":
+                    walk["gets"] += 1
+                    if walk.get("fail_next", 0) > 0:
+                        walk["fail_next"] -= 1
+                        route.fulfill(status=500, content_type="application/json", body="{}")
+                        return
+                    route.fulfill(status=200, content_type="application/json",
+                                  body=json.dumps(make_walk(), ensure_ascii=False))
+                elif u.path == "/api/pet/curiosity/walk":
+                    walk["walk_posts"] += 1
+                    if walk.get("walk_fail_next", 0) > 0:
+                        walk["walk_fail_next"] -= 1
+                        route.fulfill(status=500, content_type="application/json",
+                                      body=json.dumps({"ok": False, "error": "mock boom"}))
+                        return
+                    reason = walk.get("next_reason", "")
+                    if reason == "tired":
+                        walk["next_reason"] = ""
+                        body = {"ok": True,
+                                "result": {"walked": False, "reason": "tired", "discovery": None,
+                                           "today_count": walk["count"], "cap": 3,
+                                           "cooldown_until": 0, "cooldown_left_sec": 0},
+                                "snapshot": make_walk(), "line": "它有点累了，先让它歇会儿。"}
+                    elif reason == "cooldown":
+                        walk["next_reason"] = ""
+                        walk["cd_until"] = 1797815100000
+                        walk["cd_left"] = 240
+                        body = {"ok": True,
+                                "result": {"walked": False, "reason": "cooldown", "discovery": None,
+                                           "today_count": walk["count"], "cap": 3,
+                                           "cooldown_until": int(walk["cd_until"]),
+                                           "cooldown_left_sec": 240},
+                                "snapshot": make_walk(), "line": "它刚转过一圈，过 4 分钟再去转转吧。"}
+                    elif walk["count"] >= 3:
+                        walk["next_reason"] = ""
+                        body = {"ok": True,
+                                "result": {"walked": False, "reason": "full", "discovery": None,
+                                           "today_count": 3, "cap": 3,
+                                           "cooldown_until": 0, "cooldown_left_sec": 0},
+                                "snapshot": make_walk(), "line": "今天已经转了 3 圈，明天再让它去转转吧。"}
+                    else:
+                        walk["next_reason"] = ""
+                        walk["count"] += 1
+                        idx = min(len(walk["titles"]) - 1, walk["count"] - 1)
+                        title = walk["titles"][idx]
+                        walk["latest"] = {
+                            "id": f"walk_20261221_{walk['count']:02d}", "day": "2026-12-21",
+                            "day_short": "12月21日", "seq": walk["count"], "title": title,
+                            "detail": "它把今天的小事翻到背面看了看，发现没做完的那面也没那么吓人。",
+                            "action": "bored", "source": "小念头", "created_at": 1797814800000,
+                            "hm": "09:00",
+                        }
+                        walk["cd_until"] = 1797815100000
+                        walk["cd_left"] = 300
+                        body = {"ok": True,
+                                "result": {"walked": True, "reason": "ok", "discovery": walk["latest"],
+                                           "today_count": walk["count"], "cap": 3,
+                                           "cooldown_until": walk["cd_until"], "cooldown_left_sec": 300},
+                                "snapshot": make_walk(), "line": "它转了一圈，带回来一个小发现。"}
+                    route.fulfill(status=200, content_type="application/json", body=json.dumps(body, ensure_ascii=False))
                 elif u.path == "/api/focus/session":
                     if route.request.method != "POST":
                         route.continue_()
@@ -374,6 +467,8 @@ def main() -> int:
             pet.route("**/api/music/control", pet_route)
             pet.route("**/api/pet/micro-life*", pet_route)
             pet.route("**/api/pet/micro-life/nudge", pet_route)
+            pet.route("**/api/pet/curiosity*", pet_route)
+            pet.route("**/api/pet/curiosity/walk", pet_route)
             pet.route("**/api/focus/session*", pet_route)
             pet.route("**/api/focus/session/ack", pet_route)
             pet.route("**/api/settings", pet_route)
@@ -437,8 +532,8 @@ def main() -> int:
               };
             }""")
             info["m3"] = m3
-            want_items = ["打开对话框", "听歌控制", "提醒喝水", "今日天气", "今天的小事", "回到房间", "收进托盘"]
-            ck("M3_click_pet_opens_menu", not m3["hidden"] and len(m3["items"]) == 7
+            want_items = ["打开对话框", "听歌控制", "提醒喝水", "今日天气", "今天的小事", "小发现", "回到房间", "收进托盘"]
+            ck("M3_click_pet_opens_menu", not m3["hidden"] and len(m3["items"]) == 8
                and all(w in " ".join(m3["items"]) for w in want_items)
                and m3["menuBottom"] <= m3["petTop"] + 1 and m3["overflow"] <= 1
                and ["dragStart"] in m3["calls"] and ["dragEnd"] in m3["calls"], m3)
@@ -1626,6 +1721,211 @@ def main() -> int:
                and m17_off["life"]["badgeVisible"] is False and m17_off["dotHidden"] is True
                and not m17_off["ui"]["bubbleOpen"], m17)
 
+            # ===== K377–K396 小发现（自己的小时间 / 小本） =====
+            walk.update({"count": 0, "latest": None, "cd_until": 0, "cd_left": 0,
+                         "next_reason": "", "walk_posts": 0, "gets": 0, "fail_next": 0, "walk_fail_next": 0})
+            pet.mouse.click(150, 300)
+            pet.wait_for_function("() => !document.getElementById('petMenu').hidden", timeout=4000)
+            pet.locator("#miWalk").click()
+            pet.wait_for_function("() => !document.getElementById('miniCard').hidden && document.getElementById('mcTitle').textContent === '小发现' && document.getElementById('mcBody').textContent.includes('今天还没去转转')", timeout=5000)
+            m18a = pet.evaluate("""() => {
+              const card = document.getElementById('miniCard');
+              const acts = Array.from(document.querySelectorAll('#mcActs button')).map(function (b) { return {t: b.textContent, d: b.disabled}; });
+              return {title: document.getElementById('mcTitle').textContent,
+                body: document.getElementById('mcBody').textContent,
+                acts: acts, menuHidden: document.getElementById('petMenu').hidden,
+                overflow: document.documentElement.scrollWidth - window.innerWidth,
+                scrollW: card.scrollWidth, clientW: card.clientWidth,
+                scrollH: card.scrollHeight, clientH: card.clientHeight,
+                cardH: card.getBoundingClientRect().height,
+                state: window.__miniWalkState(), ui: window.__miniUiState()};
+            }""")
+            info["m18a"] = m18a
+            ck("M18a_walk_empty_state_compact",
+               m18a["title"] == "小发现" and "今天还没去转转" in m18a["body"]
+               and "今日 0/3" in m18a["body"]
+               and "小本里还夹着：12月20日《慢半拍的光》 · 12月19日《写下一行就够》" in m18a["body"]
+               and "好奇 55%" in m18a["body"] and "精力 78%" in m18a["body"] and "自主 50%" in m18a["body"]
+               and "它只在桌边和手边转一转，不联网、不编外面的大事。" in m18a["body"]
+               and [x["t"] for x in m18a["acts"]] == ["让它自己转转", "刷新"]
+               and not any(x["d"] for x in m18a["acts"]) and m18a["menuHidden"]
+               and m18a["overflow"] <= 1 and m18a["scrollW"] - m18a["clientW"] <= 1
+               and m18a["scrollH"] - m18a["clientH"] <= 2 and m18a["cardH"] <= 248
+               and m18a["state"]["walkClass"] is True and m18a["state"]["hasTimer"] is True
+               and m18a["state"]["mode"] == "walk", m18a)
+            raw_walk0 = SHOT / f"raw_walk_empty_{args.tag}.png"
+            pet.screenshot(path=str(raw_walk0), omit_background=True)
+            composite_pet(raw_walk0, SHOT / f"k334_walk_empty_{args.tag}.png")
+
+            # M18b 点「让它自己转转」：请求中禁所有按钮，成功后显示小发现 + 冷却禁用
+            pet.evaluate("""() => {
+              const of = window.fetch;
+              window.__origFetch = of;
+              window.fetch = function (u, o) {
+                if (String(u).indexOf('/api/pet/curiosity/walk') >= 0) {
+                  return new Promise(function (resolve, reject) {
+                    setTimeout(function () { return of(u, o).then(resolve, reject); }, 400);
+                  });
+                }
+                return of(u, o);
+              };
+            }""")
+            pet.locator("#mcActs button", has_text="让它自己转转").click()
+            pet.wait_for_function("() => window.__miniWalkState().busy === true", timeout=3000)
+            m18b_busy = pet.evaluate("""() => ({busy: window.__miniWalkState().busy,
+              acts: Array.from(document.querySelectorAll('#mcActs button')).map(function (b) { return {t: b.textContent, d: b.disabled}; })})""")
+            pet.wait_for_function("() => window.__miniWalkState().busy === false && document.getElementById('mcBody').textContent.includes('《把待办翻个面》')", timeout=5000)
+            pet.evaluate("() => { window.fetch = window.__origFetch; }")
+            m18b_after = pet.evaluate("""() => {
+              const card = document.getElementById('miniCard');
+              const acts = Array.from(document.querySelectorAll('#mcActs button')).map(function (b) { return {t: b.textContent, d: b.disabled}; });
+              return {body: document.getElementById('mcBody').textContent, acts: acts,
+                state: window.__miniWalkState(), overflow: document.documentElement.scrollWidth - window.innerWidth,
+                scrollW: card.scrollWidth, clientW: card.clientWidth,
+                scrollH: card.scrollHeight, clientH: card.clientHeight, cardH: card.getBoundingClientRect().height};
+            }""")
+            m18b = {"busy": m18b_busy, "after": m18b_after}
+            info["m18b"] = m18b
+            ck("M18b_walk_action_busy_and_cooldown",
+               m18b_busy["busy"] is True and len(m18b_busy["acts"]) == 2 and all(x["d"] for x in m18b_busy["acts"])
+               and m18b_after["state"]["busy"] is False and m18b_after["state"]["count"] == 1
+               and m18b_after["state"]["latestTitle"] == "把待办翻个面"
+               and "它转了一圈，带回来一个小发现。" in m18b_after["body"]
+               and "《把待办翻个面》" in m18b_after["body"] and "小念头 · 09:00" in m18b_after["body"]
+               and "它把今天的小事翻到背面看了看" in m18b_after["body"]
+               and "今日 1/3" in m18b_after["body"]
+               and any(x["t"] == "刚转过，等会儿再来" and x["d"] for x in m18b_after["acts"])
+               and any(x["t"] == "刷新" and not x["d"] for x in m18b_after["acts"])
+               and m18b_after["overflow"] <= 1 and m18b_after["scrollW"] - m18b_after["clientW"] <= 1
+               and m18b_after["scrollH"] - m18b_after["clientH"] <= 2 and m18b_after["cardH"] <= 248, m18b)
+            raw_walk1 = SHOT / f"raw_walk_done_{args.tag}.png"
+            pet.screenshot(path=str(raw_walk1), omit_background=True)
+            composite_pet(raw_walk1, SHOT / f"k334_walk_done_{args.tag}.png")
+
+            # M18c 冷却到期后静默轮询恢复按钮，再转第二圈
+            walk["cd_until"] = 0; walk["cd_left"] = 0
+            pet.evaluate("() => window.__miniWalkRefresh()")
+            pet.wait_for_function("() => Array.from(document.querySelectorAll('#mcActs button')).some(function (b) { return b.textContent === '让它自己转转' && !b.disabled; })", timeout=4000)
+            m18c_ready = pet.evaluate("() => ({body: document.getElementById('mcBody').textContent, acts: Array.from(document.querySelectorAll('#mcActs button')).map(function (b) { return {t: b.textContent, d: b.disabled}; })})")
+            pet.locator("#mcActs button", has_text="让它自己转转").click()
+            pet.wait_for_function("() => document.getElementById('mcBody').textContent.includes('《桌面上的路》') && document.getElementById('mcBody').textContent.includes('今日 2/3')", timeout=5000)
+            m18c_after = pet.evaluate("() => ({body: document.getElementById('mcBody').textContent, state: window.__miniWalkState()})")
+            m18c = {"ready": m18c_ready, "after": m18c_after, "walk_posts": walk["walk_posts"]}
+            info["m18c"] = m18c
+            ck("M18c_cooldown_expires_and_second_walk",
+               any(x["t"] == "让它自己转转" and not x["d"] for x in m18c_ready["acts"])
+               and m18c_after["state"]["count"] == 2
+               and m18c_after["state"]["latestTitle"] == "桌面上的路"
+               and "今日 2/3" in m18c_after["body"] and m18c["walk_posts"] == 2, m18c)
+
+            # M18d 手动刷新失败：保留上次内容 + 唯一提示；恢复后可刷新
+            walk["fail_next"] = 1
+            pet.locator("#mcActs button", has_text="刷新").click()
+            pet.wait_for_function("() => !!document.querySelector('#miniCard .mw-stale')", timeout=4000)
+            m18d_stale = pet.evaluate("""() => ({body: document.getElementById('mcBody').textContent,
+              stale: document.querySelectorAll('#miniCard .mw-stale').length,
+              acts: Array.from(document.querySelectorAll('#mcActs button')).map(function (b) { return {t: b.textContent, d: b.disabled}; }),
+              state: window.__miniWalkState()})""")
+            pet.locator("#mcActs button", has_text="刷新").click()
+            pet.wait_for_function("() => !document.querySelector('#miniCard .mw-stale') && document.getElementById('mcBody').textContent.includes('《桌面上的路》')", timeout=4000)
+            m18d = {"stale": m18d_stale, "stale_after": 0}
+            info["m18d"] = m18d
+            ck("M18d_refresh_failure_keeps_old_once",
+               "刚才没读到，先看上次的。" in m18d_stale["body"] and "《桌面上的路》" in m18d_stale["body"]
+               and m18d_stale["stale"] == 1 and m18d_stale["state"]["busy"] is False
+               and any(x["t"] == "刷新" and not x["d"] for x in m18d_stale["acts"])
+               and any(x["t"] == "刚转过，等会儿再来" and x["d"] for x in m18d_stale["acts"])
+               and m18d_stale["state"]["count"] == 2, m18d)
+
+            # M18e 服务端返回冷却：提示语 + 冷却禁用按钮，不丢上次内容
+            walk["cd_until"] = 0; walk["cd_left"] = 0
+            pet.evaluate("() => window.__miniWalkRefresh()")
+            pet.wait_for_function("() => Array.from(document.querySelectorAll('#mcActs button')).some(function (b) { return b.textContent === '让它自己转转' && !b.disabled; })", timeout=4000)
+            walk["next_reason"] = "cooldown"
+            pet.locator("#mcActs button", has_text="让它自己转转").click()
+            pet.wait_for_function("() => document.getElementById('mcBody').textContent.includes('过 4 分钟再去转转吧')", timeout=4000)
+            m18e = pet.evaluate("""() => ({body: document.getElementById('mcBody').textContent,
+              acts: Array.from(document.querySelectorAll('#mcActs button')).map(function (b) { return {t: b.textContent, d: b.disabled}; }),
+              state: window.__miniWalkState()})""")
+            info["m18e"] = m18e
+            ck("M18e_server_cooldown_response",
+               "它刚转过一圈，过 4 分钟再去转转吧。" in m18e["body"] and "《桌面上的路》" in m18e["body"]
+               and any(x["t"] == "刚转过，等会儿再来" and x["d"] for x in m18e["acts"])
+               and m18e["state"]["count"] == 2 and m18e["state"]["busy"] is False, m18e)
+
+            # M18f 太累温和拒绝：提示 + 不进入冷却，按钮可再点
+            walk["cd_until"] = 0; walk["cd_left"] = 0
+            pet.evaluate("() => window.__miniWalkRefresh()")
+            pet.wait_for_function("() => Array.from(document.querySelectorAll('#mcActs button')).some(function (b) { return b.textContent === '让它自己转转' && !b.disabled; })", timeout=4000)
+            walk["next_reason"] = "tired"
+            pet.locator("#mcActs button", has_text="让它自己转转").click()
+            pet.wait_for_function("() => document.getElementById('mcBody').textContent.includes('它有点累了，先让它歇会儿。')", timeout=4000)
+            m18f = pet.evaluate("""() => ({body: document.getElementById('mcBody').textContent,
+              acts: Array.from(document.querySelectorAll('#mcActs button')).map(function (b) { return {t: b.textContent, d: b.disabled}; }),
+              state: window.__miniWalkState()})""")
+            info["m18f"] = m18f
+            ck("M18f_tired_soft_refusal_keeps_button",
+               "它有点累了，先让它歇会儿。" in m18f["body"] and "《桌面上的路》" in m18f["body"]
+               and any(x["t"] == "让它自己转转" and not x["d"] for x in m18f["acts"])
+               and m18f["state"]["count"] == 2 and m18f["state"]["busy"] is False and m18f["state"]["stale"] is False, m18f)
+
+            # M18g 每日 3 次上限：显示今日 3/3 + 禁用按钮
+            walk["count"] = 3
+            walk["latest"] = {"id": "walk_20261221_03", "day": "2026-12-21", "day_short": "12月21日",
+                              "seq": 3, "title": "慢慢呼吸三次", "detail": "它数了三次呼吸，什么也没想。",
+                              "action": "breathe", "source": "小实验", "created_at": 1797814800000, "hm": "09:10"}
+            walk["cd_until"] = 0; walk["cd_left"] = 0
+            posts_before = walk["walk_posts"]
+            pet.evaluate("() => window.__miniWalkRefresh()")
+            pet.wait_for_function("() => document.getElementById('mcBody').textContent.includes('《慢慢呼吸三次》') && document.getElementById('mcBody').textContent.includes('今日 3/3')", timeout=4000)
+            m18g = pet.evaluate("""() => ({body: document.getElementById('mcBody').textContent,
+              acts: Array.from(document.querySelectorAll('#mcActs button')).map(function (b) { return {t: b.textContent, d: b.disabled}; }),
+              state: window.__miniWalkState()})""")
+            m18g["posts"] = walk["walk_posts"]
+            m18g["posts_before"] = posts_before
+            info["m18g"] = m18g
+            ck("M18g_daily_cap_full_disabled",
+               "今日 3/3" in m18g["body"] and "《慢慢呼吸三次》" in m18g["body"]
+               and "小实验 · 09:10" in m18g["body"]
+               and any(x["t"] == "今天转够 3 次啦" and x["d"] for x in m18g["acts"])
+               and any(x["t"] == "刷新" and not x["d"] for x in m18g["acts"])
+               and m18g["state"]["count"] == 3 and m18g["posts"] == m18g["posts_before"], m18g)
+
+            # M18h 首次加载失败 → 重试；Esc 收起清定时器与样式
+            pet.keyboard.press("Escape")
+            pet.wait_for_function("() => document.getElementById('miniCard').hidden", timeout=3000)
+            walk.update({"count": 0, "latest": None, "cd_until": 0, "cd_left": 0, "fail_next": 1, "next_reason": ""})
+            pet.mouse.click(150, 300)
+            pet.wait_for_function("() => !document.getElementById('petMenu').hidden", timeout=4000)
+            pet.locator("#miWalk").click()
+            pet.wait_for_function("() => document.getElementById('mcBody').textContent.includes('暂时没读到它的小发现')", timeout=4000)
+            m18h_err = pet.evaluate("""() => ({body: document.getElementById('mcBody').textContent,
+              acts: Array.from(document.querySelectorAll('#mcActs button')).map(function (b) { return {t: b.textContent, d: b.disabled}; }),
+              stale: document.querySelectorAll('#miniCard .mw-stale').length,
+              state: window.__miniWalkState()})""")
+            pet.locator("#mcActs button", has_text="重试").click()
+            pet.wait_for_function("() => document.getElementById('mcBody').textContent.includes('今天还没去转转') && document.getElementById('mcBody').textContent.includes('今日 0/3')", timeout=4000)
+            m18h_ok = pet.evaluate("() => ({body: document.getElementById('mcBody').textContent, state: window.__miniWalkState(), ui: window.__miniUiState()})")
+            pet.keyboard.press("Escape")
+            pet.wait_for_function("() => document.getElementById('miniCard').hidden", timeout=3000)
+            m18h_esc = pet.evaluate("""() => {
+              const visible = Array.from(document.getElementById('stage').children).filter(function (el) {
+                return el.id !== 'petWrap' && !el.hidden && getComputedStyle(el).display !== 'none';
+              }).map(function (el) { return el.id; });
+              return {visible: visible, state: window.__miniWalkState(), ui: window.__miniUiState(),
+                      overflow: document.documentElement.scrollWidth - window.innerWidth};
+            }""")
+            m18h = {"err": m18h_err, "ok": m18h_ok, "esc": m18h_esc}
+            info["m18h"] = m18h
+            ck("M18h_first_load_fail_retry_and_esc_cleanup",
+               "暂时没读到它的小发现。" in m18h_err["body"] and [x["t"] for x in m18h_err["acts"]] == ["重试"]
+               and m18h_err["stale"] == 0
+               and "今天还没去转转" in m18h_ok["body"] and m18h_ok["state"]["count"] == 0
+               and m18h_ok["state"]["hasTimer"] is True and m18h_ok["state"]["walkClass"] is True
+               and m18h_esc["visible"] == [] and not m18h_esc["ui"]["cardOpen"] and not m18h_esc["ui"]["menuOpen"]
+               and m18h_esc["state"]["hasTimer"] is False and m18h_esc["state"]["walkClass"] is False
+               and m18h_esc["state"]["mode"] == "" and m18h_esc["overflow"] <= 1, m18h)
+
             # 静态约定：壳体标题/版本、main.js IPC、新页面文件
             shell_txt = (ROOT / "web" / "shell.html").read_text(encoding="utf-8")
             main_txt = (ROOT / "electron" / "app" / "main.js").read_text(encoding="utf-8")
@@ -1636,8 +1936,9 @@ def main() -> int:
             life_txt = (ROOT / "app" / "core" / "micro_life.py").read_text(encoding="utf-8")
             goals_txt = (ROOT / "app" / "core" / "micro_goals.py").read_text(encoding="utf-8")
             rituals_txt = (ROOT / "app" / "core" / "rituals.py").read_text(encoding="utf-8")
+            walk_txt = (ROOT / "app" / "core" / "curiosity_walk.py").read_text(encoding="utf-8")
             s1 = {"title": "只留桌宠" in shell_txt and "点它打开菜单" in shell_txt,
-                  "ver": "20261221a" in shell_txt and "20261220r" not in (ROOT / "web" / "shell.html").read_text(encoding="utf-8"),
+                  "ver": "20261221b" in shell_txt and "20261220r" not in (ROOT / "web" / "shell.html").read_text(encoding="utf-8"),
                   "ipc": all(k in main_txt for k in ["mini:show-chat", "mini:hide-chat", "mini:open-room", "mini:drag-start", "mini:drag-move", "mini:drag-end", "mini:ignore", "mini:quiet"]),
                   "preload": all(k in pre_txt for k in ["miniShowChat", "miniHideChat", "miniOpenRoom", "miniIgnore", "miniDragStart", "miniDragMove", "miniDragEnd", "onMiniQuiet"]),
                   "quiet_main": "function hideMiniChat()" in main_txt and "mini:quiet" in main_txt,
@@ -1672,6 +1973,13 @@ def main() -> int:
                   "life_ambient": all(k in mini_txt for k in ["refreshAmbientLife", "__miniLifeMood", "updateLifeBadge",
                                                               "miLifeDot", "lifePollTimer", "setInterval(pollLife, 30000)",
                                                               "__miniQuiet", "clearLive();"]),
+                  "walk_backend": all(k in feat_txt for k in ['"/api/pet/curiosity"', '"/api/pet/curiosity/walk"'])
+                                  and all(k in walk_txt for k in ["def snapshot(", "def walk(", "WALK_COOLDOWN_MS",
+                                                                  "DAILY_CAP", "LIMITS_NOTE", "curiosity_walks"]),
+                  "walk_card": all(k in mini_txt for k in ["miWalk", "openWalkCard", "/api/pet/curiosity",
+                                                           "/api/pet/curiosity/walk", "card-walk", "mw-note",
+                                                           "mw-stale", "walkPollTimer", "setInterval(pollWalk, 30000)",
+                                                           "小本里还夹着：", "它只在桌边和手边转一转"]),
                   "main_chat": "createMiniChat" in main_txt and "mini_chat.html" in main_txt and "miniChatWin.destroy()" in main_txt}
             info["static"] = s1
             ck("S1_static_contracts", all(s1.values()), s1)

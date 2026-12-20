@@ -1,6 +1,6 @@
 {
   "script": "test_k357_micro_life.py",
-  "generated_at": "2026-12-21 03:07:32",
+  "generated_at": "2026-12-21 06:49:45",
   "passed": 19,
   "total": 19,
   "results": [
@@ -77,12 +77,12 @@
     {
       "name": "A15_focus_status_passed_through",
       "ok": true,
-      "detail": "{\"on\": true, \"minutes\": 25, \"left_sec\": 1500, \"left_min\": 25, \"done_pending\": false, \"until\": 1797795152112}"
+      "detail": "{\"on\": true, \"minutes\": 25, \"left_sec\": 1500, \"left_min\": 25, \"done_pending\": false, \"until\": 1797808485868}"
     },
     {
       "name": "A16_focus_done_pending_passed",
       "ok": true,
-      "detail": "{\"on\": false, \"minutes\": 25, \"left_sec\": 0, \"left_min\": 0, \"done_pending\": true, \"until\": 1797793592112}"
+      "detail": "{\"on\": false, \"minutes\": 25, \"left_sec\": 0, \"left_min\": 0, \"done_pending\": true, \"until\": 1797806925868}"
     },
     {
       "name": "A17_next_day_new_goals_old_abandoned",
