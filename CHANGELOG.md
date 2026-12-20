@@ -8,6 +8,11 @@
 
 ## 未发布（Unreleased）
 
+### K315c（2026-12-20）手机 390px 窄屏总管界面布局验收（仅测试脚本与证据，未打包）
+
+- **K315c 验证｜手机视口总管/审批/产物/附件入口可用**：新增 `scripts/test_assistant_mobile_pw.py`（Playwright + Edge headless，390×844，`is_mobile=True`，隔离临时 APPDATA/DB/mock Hub + 真实本地 uvicorn），准备低风险 mock 任务+产物 `手机端报告.md` 与高风险 `waiting_approval` 任务；**6/6 PASS**：M1 无横向溢出（`scrollWidth=390`，总管条 366px，`barOverflow=0`）；M2 审批卡及允许执行/拒绝按钮在屏内；M3 产物卡及打开位置/下载按钮在屏内；M4 输入栏 390px、`inputbarOverflow=0`、输入框 176px 可用；M5 紧凑布局点 `#moreBtn` 后 `#asstAttachBtn` 可见可达；M6 无 JS 报错。证据 `eval/assistant_hub/p9_mobile_pw_20261220_k315c.json`（4,212 B / SHA256 `AEFA3BE4101A76717DFA5BE8775D1AEB117ED351E0835B8822239CF135A875C9`）、截图 `eval/assistant_hub/k315c_mobile_390_20261220_k315c.png`（316,286 B / SHA256 `0B7984CE55444D97B7A691B75E501EF71598C7E37442F4729248DD799FD6D453`）、脚本 14,446 B / SHA256 `3C2229BBDC094EC78BB6D4DB83D7F09B23EECA96CB100615431DA2A2E45D0C17`。
+- **K315c 边界**：这是手机视口布局验收，不是真手机+隧道/配对实测；真机遥控仍需启动桌宠服务后扫码配对并确认网络可达；不改前端运行代码；开发库 `data\deskpet.db` SHA256 保持 `468E0E2064825F9DE76A95DC2A1202B2629DA45A032DC92E6A20C77BA48D29D6`；未打包。报告 `eval/assistant_hub/K315c-手机窄屏总管界面布局验收-20261220.md`（2,690 B / SHA256 `F5EB6EE5343F880539626C5826ABEE648CE317529914A1C83C9BA0839FE20D1A`，F 盘待完善同哈希）。
+
 ### K315b（2026-12-20）任务卡/总板即时刷新修复 + P9 真实 Qoder CN 链路补验（未打包）
 
 - **K315b-a Bug修复｜任务完成后任务卡 Markdown 不立即刷新**：真实 P9 冒烟发现 `_after_task_finalized` 只同步 SQLite 任务卡，未重写 `boards/tasks/<thread>.md`/平台板；文件停留在派发时的「进行中」，缺最终回复/状态/产物，直到下一次查询或 Hub 重启才刷新；已有线程 `resume_task` 派发时也不渲染。修复：`scripts/workbench_hub_mcp.py` 新增 `BOARD_LOCK = threading.RLock()` 与顶层 `_render_one_card_doc/_render_all_boards`（供后台真实任务连接调用），`Hub._render_card_doc/_render_boards` 改为委托；`_after_task_finalized` 在 `_sync_card_from_tasks` 后立即 `_render_all_boards(conn)`；`dispatch_task` 从仅 `new_thread` 改为每次派发都刷新总板/任务卡（续写也立刻显示进行中+今日指令）；不阻塞任务收尾（try/except 静默），无 schema/工具协议/提示词/前端改动。
