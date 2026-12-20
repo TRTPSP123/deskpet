@@ -1,7 +1,7 @@
 {
   "ok": true,
-  "total": 21,
-  "passed": 21,
+  "total": 23,
+  "passed": 23,
   "results": [
     {
       "name": "M1_pet_only_default",
@@ -16,7 +16,7 @@
     {
       "name": "M3_click_pet_opens_menu",
       "ok": true,
-      "detail": "{\"items\": [\"💬打开对话框\", \"💧提醒喝水\", \"🌤今日天气\", \"🏠回到房间\", \"🙈收进托盘\"], \"hidden\": false, \"overflow\": 0, \"calls\": [[\"ignore\", false], [\"ignore\", true], [\"ignore\", false], [\"dragStart\"], [\"dragEnd\"], [\"ignore\", false]]}"
+      "detail": "{\"items\": [\"💬打开对话框\", \"🎵听歌控制\", \"💧提醒喝水\", \"🌤今日天气\", \"🏠回到房间\", \"🙈收进托盘\"], \"hidden\": false, \"overflow\": 0, \"calls\": [[\"ignore\", false], [\"ignore\", true], [\"ignore\", false], [\"dragStart\"], [\"dragEnd\"], [\"ignore\", false]]}"
     },
     {
       "name": "M4_drag_moves_without_menu",
@@ -44,6 +44,16 @@
       "detail": "[\"ignore\", false]"
     },
     {
+      "name": "M7c_music_no_session",
+      "ok": true,
+      "detail": "{\"title\": \"听歌控制\", \"body\": \"现在没有正在播放的音乐。打开 QQ 音乐 / 网易云音乐 / 浏览器网页音频后，点刷新试试。\", \"acts\": [\"刷新\"], \"menuHidden\": true, \"overflow\": 0}"
+    },
+    {
+      "name": "M7d_music_controls",
+      "ok": true,
+      "detail": "{\"initial\": {\"title\": \"听歌控制\", \"song\": \"晴天正在播放\", \"sub\": \"周杰伦 · QQMusic.exe\", \"acts\": [\"⏮ 上一首\", \"⏸ 暂停\", \"⏭ 下一首\", \"刷新\"]}, \"after_next\": {\"song\": \"稻香正在播放\", \"state\": \"正在播放\"}, \"after_pause\": {\"state\": \"已暂停\", \"acts\": [\"⏮ 上一首\", \"▶ 播放\", \"⏭ 下一首\", \"刷新\"], \"overflow\": 0}, \"actions\": [\"next\", \"toggle\"]}"
+    },
+    {
       "name": "M8a_water_card_disabled",
       "ok": true,
       "detail": "{\"title\": \"提醒喝水\", \"body\": \"该喝口水啦。定时提醒还没开，点下面可以开启每 60 分钟的喝水提醒。\", \"acts\": [\"我现在喝过啦\", \"开启定时提醒\"]}"
@@ -51,17 +61,17 @@
     {
       "name": "M8b_water_enable_timer",
       "ok": true,
-      "detail": "{\"ui\": {\"body\": \"已开启喝水提醒。定时喝水提醒已开：每 60 分钟一次，约 60 分钟后提醒你。\", \"acts\": [\"我现在喝过啦\", \"10 分钟后再提醒\", \"关闭定时\"]}, \"setting\": \"1\", \"status\": {\"kind\": \"water\", \"enabled\": true, \"minutes\": 60, \"pending\": false, \"due\": false, \"suppressed\": \"\", \"next_at\": 1797783191313, \"snooze_until\": 0, \"last_done_at\": 0}}"
+      "detail": "{\"ui\": {\"body\": \"已开启喝水提醒。定时喝水提醒已开：每 60 分钟一次，约 60 分钟后提醒你。\", \"acts\": [\"我现在喝过啦\", \"10 分钟后再提醒\", \"关闭定时\"]}, \"setting\": \"1\", \"status\": {\"kind\": \"water\", \"enabled\": true, \"minutes\": 60, \"pending\": false, \"due\": false, \"suppressed\": \"\", \"next_at\": 1797784373603, \"snooze_until\": 0, \"last_done_at\": 0}}"
     },
     {
       "name": "M8c_water_ack_restarts",
       "ok": true,
-      "detail": "{\"ui\": \"喝过啦，已从现在重新计时。定时喝水提醒已开：每 60 分钟一次，约 60 分钟后提醒你。\", \"item\": {\"kind\": \"water\", \"enabled\": true, \"minutes\": 60, \"pending\": false, \"due\": false, \"suppressed\": \"\", \"next_at\": 1797783191478, \"snooze_until\": 0, \"last_done_at\": 1797779591478}}"
+      "detail": "{\"ui\": \"喝过啦，已从现在重新计时。定时喝水提醒已开：每 60 分钟一次，约 60 分钟后提醒你。\", \"item\": {\"kind\": \"water\", \"enabled\": true, \"minutes\": 60, \"pending\": false, \"due\": false, \"suppressed\": \"\", \"next_at\": 1797784373750, \"snooze_until\": 0, \"last_done_at\": 1797780773750}}"
     },
     {
       "name": "M8d_water_snooze",
       "ok": true,
-      "detail": "{\"ui\": \"好，10 分钟后再提醒你。定时喝水提醒已开：每 60 分钟一次（现在是安静时段或已延后，到点先压着）。\", \"item\": {\"kind\": \"water\", \"enabled\": true, \"minutes\": 60, \"pending\": true, \"due\": false, \"suppressed\": \"snoozed\", \"next_at\": 1797783191478, \"snooze_until\": 1797780191550, \"last_done_at\": 1797779591478}}"
+      "detail": "{\"ui\": \"好，10 分钟后再提醒你。定时喝水提醒已开：每 60 分钟一次（现在是安静时段或已延后，到点先压着）。\", \"item\": {\"kind\": \"water\", \"enabled\": true, \"minutes\": 60, \"pending\": true, \"due\": false, \"suppressed\": \"snoozed\", \"next_at\": 1797784373750, \"snooze_until\": 1797781373822, \"last_done_at\": 1797780773750}}"
     },
     {
       "name": "M8e_water_disable_timer",
@@ -76,7 +86,7 @@
     {
       "name": "M10_chat_send_reply_and_broadcast",
       "ok": true,
-      "detail": "{\"rows\": 4, \"bubbles\": [\"今天也要记得喝水呀。\", \"我在呢\", \"在吗\", \"收到啦，我陪你聊会儿。\"], \"say\": \"{\\\"text\\\":\\\"收到啦，我陪你聊会儿。\\\",\\\"emotion\\\":\\\"happy\\\",\\\"at\\\":1797779591977,\\\"seq\\\":4}\"}"
+      "detail": "{\"rows\": 4, \"bubbles\": [\"今天也要记得喝水呀。\", \"我在呢\", \"在吗\", \"收到啦，我陪你聊会儿。\"], \"say\": \"{\\\"text\\\":\\\"收到啦，我陪你聊会儿。\\\",\\\"emotion\\\":\\\"happy\\\",\\\"at\\\":1797780774230,\\\"seq\\\":4}\"}"
     },
     {
       "name": "M11_pet_bubble_and_emotion",
@@ -86,7 +96,7 @@
     {
       "name": "M12_pet_mirror_still_works",
       "ok": true,
-      "detail": "{\"live\": {\"url\": \"/icons/avatar-bot-happy.png\", \"loop\": true, \"state\": \"happy\", \"at\": 1797779592893}, \"imgSrc\": \"/icons/avatar-bot-happy.png\", \"talking_on\": true, \"talking_off\": false}"
+      "detail": "{\"live\": {\"url\": \"/icons/avatar-bot-happy.png\", \"loop\": true, \"state\": \"happy\", \"at\": 1797780775064}, \"imgSrc\": \"/icons/avatar-bot-happy.png\", \"talking_on\": true, \"talking_off\": false}"
     },
     {
       "name": "M13_chat_buttons",
@@ -101,7 +111,7 @@
     {
       "name": "S1_static_contracts",
       "ok": true,
-      "detail": "{\"title\": true, \"ver\": true, \"ipc\": true, \"preload\": true, \"quiet_main\": true, \"main_chat\": true}"
+      "detail": "{\"title\": true, \"ver\": true, \"ipc\": true, \"preload\": true, \"quiet_main\": true, \"music_card\": true, \"main_chat\": true}"
     },
     {
       "name": "F1_no_js_errors",
@@ -110,8 +120,8 @@
     }
   ],
   "info": {
-    "base": "http://127.0.0.1:59393",
-    "tmp": "D:\\Personal\\Temp\\dp-k334-pw-bq3ros96",
+    "base": "http://127.0.0.1:60642",
+    "tmp": "D:\\Personal\\Temp\\dp-k334-pw-y4lve9id",
     "tag": "k334",
     "m1": {
       "bg": "rgba(0, 0, 0, 0)",
@@ -150,6 +160,7 @@
     "m3": {
       "items": [
         "💬打开对话框",
+        "🎵听歌控制",
         "💧提醒喝水",
         "🌤今日天气",
         "🏠回到房间",
@@ -234,6 +245,46 @@
       "ignore",
       false
     ],
+    "m7c": {
+      "title": "听歌控制",
+      "body": "现在没有正在播放的音乐。打开 QQ 音乐 / 网易云音乐 / 浏览器网页音频后，点刷新试试。",
+      "acts": [
+        "刷新"
+      ],
+      "menuHidden": true,
+      "overflow": 0
+    },
+    "m7d": {
+      "initial": {
+        "title": "听歌控制",
+        "song": "晴天正在播放",
+        "sub": "周杰伦 · QQMusic.exe",
+        "acts": [
+          "⏮ 上一首",
+          "⏸ 暂停",
+          "⏭ 下一首",
+          "刷新"
+        ]
+      },
+      "after_next": {
+        "song": "稻香正在播放",
+        "state": "正在播放"
+      },
+      "after_pause": {
+        "state": "已暂停",
+        "acts": [
+          "⏮ 上一首",
+          "▶ 播放",
+          "⏭ 下一首",
+          "刷新"
+        ],
+        "overflow": 0
+      },
+      "actions": [
+        "next",
+        "toggle"
+      ]
+    },
     "m8_disabled": {
       "title": "提醒喝水",
       "body": "该喝口水啦。定时提醒还没开，点下面可以开启每 60 分钟的喝水提醒。",
@@ -259,7 +310,7 @@
         "pending": false,
         "due": false,
         "suppressed": "",
-        "next_at": 1797783191313,
+        "next_at": 1797784373603,
         "snooze_until": 0,
         "last_done_at": 0
       }
@@ -273,9 +324,9 @@
         "pending": false,
         "due": false,
         "suppressed": "",
-        "next_at": 1797783191478,
+        "next_at": 1797784373750,
         "snooze_until": 0,
-        "last_done_at": 1797779591478
+        "last_done_at": 1797780773750
       }
     },
     "m8_snooze": {
@@ -287,9 +338,9 @@
         "pending": true,
         "due": false,
         "suppressed": "snoozed",
-        "next_at": 1797783191478,
-        "snooze_until": 1797780191550,
-        "last_done_at": 1797779591478
+        "next_at": 1797784373750,
+        "snooze_until": 1797781373822,
+        "last_done_at": 1797780773750
       }
     },
     "m8_disable": {
@@ -322,7 +373,7 @@
         "在吗",
         "收到啦，我陪你聊会儿。"
       ],
-      "say": "{\"text\":\"收到啦，我陪你聊会儿。\",\"emotion\":\"happy\",\"at\":1797779591977,\"seq\":4}"
+      "say": "{\"text\":\"收到啦，我陪你聊会儿。\",\"emotion\":\"happy\",\"at\":1797780774230,\"seq\":4}"
     },
     "m11": {
       "ui": {
@@ -353,7 +404,7 @@
         "url": "/icons/avatar-bot-happy.png",
         "loop": true,
         "state": "happy",
-        "at": 1797779592893
+        "at": 1797780775064
       },
       "imgSrc": "/icons/avatar-bot-happy.png",
       "talking_on": true,
@@ -396,6 +447,7 @@
       "ipc": true,
       "preload": true,
       "quiet_main": true,
+      "music_card": true,
       "main_chat": true
     }
   }

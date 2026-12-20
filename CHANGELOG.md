@@ -8,6 +8,15 @@
 
 ## 未发布
 
+### K336（2026-12-20）迷你窗新增听歌控制卡片：点桌宠直接切歌（功能新增 / 体验完善 / 文档）
+
+- **功能新增｜迷你窗听歌控制**：`web/mini.html` 菜单新增「🎵 听歌控制」（6 项，位于「打开对话框」与「提醒喝水」之间），复用 K320 的 `GET /api/music/now` 与 `POST /api/music/control`（`prev/toggle/next`）。播放中显示歌名、播放/暂停状态胶囊、歌手与软件来源，提供「⏮ 上一首 / ⏸ 暂停或 ▶ 播放 / ⏭ 下一首 / 刷新」；无会话或读不到播放器时提示「现在没有正在播放的音乐」并给「刷新」。`musicBusy` 防连点，控制成功后用返回的 `now` 立即重绘；不改后端、数据模型或设置项。
+- **体验完善｜菜单紧凑排布 + 资源版本**：菜单按钮 `padding:7px 10px → 4px 10px`、行高 1.4，6 项菜单不压到桌宠、无横向溢出；`web/index.html`、`web/shell.html`、`scripts/test_autonomy_frontend_pw.py`、`scripts/test_k332_drop_pw.py`、`scripts/test_k333_paste_pw.py`、`scripts/test_k334_mini_layout_pw.py` 资源版本 `20261220p → 20261220q`。
+- **Bug修复｜本轮无产品 Bug 修复**：评估过「天气卡内直接填城市」但主动放弃——迷你桌宠窗 `focusable:false` 不接键盘输入，不为此破坏点击穿透/不抢焦点行为。
+- **验证｜K334 23/23 PASS（新增 M7c/M7d）+ 受影响旧回归全过**：`scripts/test_k334_mini_layout_pw.py --tag k334` **23/23 PASS**（`eval/mini_k334/k334_mini_layout_pw.json` 16,020 B / SHA256 `B5EBA92A15B9259CA7D904A44DFA8C6016A5183F0819C5F387CE9339C9807B19`）：M3 改为 6 项菜单；新增 `M7c_music_no_session`（无会话引导、刷新、无溢出）与 `M7d_music_controls`（晴天/周杰伦/QQMusic.exe/正在播放 → 下一首变「稻香」→ 暂停变「已暂停 / ▶ 播放」，POST 动作序列 `["next","toggle"]`）。`scripts/test_k334_mini_layout.js` **6/6 PASS**；受影响旧回归：K333 9/9、K332 9/9、自主探索前端 17/17（`v=20261220q`，首次运行一次启动超时后原样重跑通过）；`node --check` 与 `py_compile` 退出码 0。
+- **文档｜说明书与验收报告**：`docs/小桌使用说明书-2.1.18.md`（36,626 B / SHA256 `45B10779730B087440E56375537B0DB8EC503B157AE7C8BD8F9DCD8005678173`）与 `docs/小桌使用说明书.html`（59,593 B / `68503156A3AEC5139B5E5F4EA66157B8B9FF57B3FC1D550028B5C9CD7E194277`）6.2 更新 6 项菜单并补充听歌卡说明；报告 `eval/autonomy/K336-迷你窗听歌控制卡片-20261220.md`。
+- **打包发布 / 讨论决策｜仍未打包**：按「攒几天批量发版」口径，未升版本（`app/version.py` 仍 2.1.32）、未重打 `web.pak`/安装包、未上传 GitHub Release；`D:\DeskPet` 仍 2.1.32。听歌卡前端验收采用确定性 mock，真实切歌依赖 K320 已接的 Windows SMTC，打包前建议在实机开着音乐软件点一遍。
+
 ### K335（2026-12-20）收起对话后只留桌宠：静默清空气泡/说话点/悬停提示（体验完善 / 文档）
 
 - **体验完善｜收起对话立即只剩桌宠形象**：`electron/app/main.js` 的 `hideMiniChat()` 在隐藏 `miniChatWin` 后向 `miniWin` 发送 `mini:quiet`；`electron/app/preload.js` 新增 `onMiniQuiet(cb)` 监听；`web/mini.html` 新增 `quietAll()`（隐藏 `#petMenu/#miniCard/#petBubble`、移除 `talking` 并清掉 `miniTalkTimer`）并注册 `bridge.onMiniQuiet(quietAll)`；移除 `#petWrap` 的 `title` 悬停提示（不再出现「点我打开菜单 · 按住拖动」浮字）。正常态/收起对话后桌宠窗透明，无标题栏、无输入框、无边框底色、无任何可见附加层，画面里只剩桌宠形象。

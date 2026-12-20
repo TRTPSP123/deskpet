@@ -31,7 +31,7 @@
   }
   #petMenu button {
     display:flex; align-items:center; gap:8px; width:100%; border:0; background:transparent;
-    text-align:left; font:inherit; font-size:13px; color:#3d3358; padding:7px 10px;
+    text-align:left; font:inherit; font-size:13px; line-height:1.4; color:#3d3358; padding:4px 10px;
     border-radius:9px; cursor:pointer;
   }
   #petMenu button:hover { background:#f3eeff; color:#5b43d6; }
@@ -62,6 +62,10 @@
   .wx-temp { font-size:26px; font-weight:700; color:#3a2d63; line-height:1.1; }
   .wx-desc { font-size:12.5px; color:#40345f; font-weight:600; }
   .wx-meta { font-size:10.5px; color:var(--sub); margin-top:2px; }
+  .mu-title { font-size:14.5px; font-weight:700; color:#3a2d63; line-height:1.35; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .mu-sub { font-size:11px; color:var(--sub); margin-top:2px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .mu-state { display:inline-block; margin-left:5px; padding:1px 6px; border-radius:999px; background:#f2edff; color:#6a50c9; font-size:10px; vertical-align:middle; }
+  .mu-note { color:var(--sub); font-size:11px; margin-top:3px; }
   #mcActs { display:flex; flex-wrap:wrap; gap:5px; margin-top:8px; }
   #mcActs button {
     flex:1 1 auto; min-width:64px; border:1px solid #e3dcf4; background:#fff; color:#5b43d6;
@@ -107,6 +111,7 @@
 
   <div id="petMenu" hidden role="menu" aria-label="小桌菜单">
     <button id="miChat" type="button" role="menuitem"><span class="ico">💬</span><span>打开对话框</span></button>
+    <button id="miMusic" type="button" role="menuitem"><span class="ico">🎵</span><span>听歌控制</span></button>
     <button id="miWater" type="button" role="menuitem"><span class="ico">💧</span><span>提醒喝水</span></button>
     <button id="miWeather" type="button" role="menuitem"><span class="ico">🌤</span><span>今日天气</span></button>
     <div class="msep"></div>
@@ -387,7 +392,7 @@
   }, true);
 
   /* ===== 气泡 / 卡片 ===== */
-  var bubbleTimer = 0, weatherTimer = 0, weatherRetry = 0, cardMode = "", waterBusy = false, miniTalkTimer = 0;
+  var bubbleTimer = 0, weatherTimer = 0, weatherRetry = 0, cardMode = "", waterBusy = false, musicBusy = false, miniTalkTimer = 0;
   function hideBubble() {
     if (bubbleTimer) clearTimeout(bubbleTimer);
     bubbleEl.hidden = true;
@@ -436,6 +441,7 @@
     clearTimeout(weatherTimer);
     cardEl.hidden = true;
     cardMode = "";
+    musicBusy = false;
     refreshHot();
   }
   function openRoom() {
@@ -507,6 +513,66 @@
       mcActs.innerHTML = "";
       addAct("重试", true, fetchWeather);
     });
+  }
+
+  /* ===== 听歌控制（复用 K320 的 /api/music/now + /api/music/control） ===== */
+  function openMusicCard() {
+    cardMode = "music";
+    musicBusy = false;
+    showCard("🎵", "听歌控制");
+    mcBody.appendChild(line("正在看看播放器…", "mc-note"));
+    fetchMusic();
+  }
+  function fetchMusic() {
+    if (cardMode !== "music") return;
+    api("/api/music/now", { cache: "no-store" }).then(function (d) {
+      if (cardMode !== "music") return;
+      renderMusic(d);
+    }).catch(function () {
+      if (cardMode !== "music") return;
+      mcBody.innerHTML = "";
+      mcBody.appendChild(line("暂时读不到播放器。", "mu-note"));
+      mcActs.innerHTML = "";
+      addAct("刷新", true, fetchMusic);
+    });
+  }
+  function renderMusic(d, note) {
+    if (cardMode !== "music") return;
+    mcBody.innerHTML = "";
+    if (!d || !d.ok || !d.has_session || !d.title || d.status === "none" || d.status === "closed") {
+      mcBody.appendChild(line("现在没有正在播放的音乐。", ""));
+      mcBody.appendChild(line("打开 QQ 音乐 / 网易云音乐 / 浏览器网页音频后，点刷新试试。", "mu-note"));
+      if (note) mcBody.appendChild(line(note, "mu-note"));
+      mcActs.innerHTML = "";
+      addAct("刷新", true, fetchMusic);
+      return;
+    }
+    var title = document.createElement("div"); title.className = "mu-title"; title.textContent = d.title;
+    var state = document.createElement("span"); state.className = "mu-state"; state.textContent = d.playing ? "正在播放" : "已暂停";
+    title.appendChild(state);
+    mcBody.appendChild(title);
+    var sub = [d.artist || "", d.app || ""].filter(Boolean).join(" · ");
+    if (sub) mcBody.appendChild(line(sub, "mu-sub"));
+    if (note) mcBody.appendChild(line(note, "mu-note"));
+    mcActs.innerHTML = "";
+    addAct("⏮ 上一首", false, function () { musicControl("prev"); });
+    addAct(d.playing ? "⏸ 暂停" : "▶ 播放", true, function () { musicControl("toggle"); });
+    addAct("⏭ 下一首", false, function () { musicControl("next"); });
+    addAct("刷新", false, fetchMusic);
+  }
+  function musicControl(action) {
+    if (musicBusy) return;
+    musicBusy = true;
+    api("/api/music/control", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ action: action }) })
+      .then(function (d) {
+        musicBusy = false;
+        if (cardMode !== "music") return;
+        if (d && d.now) renderMusic(d.now);
+        else fetchMusic();
+      }).catch(function () {
+        musicBusy = false;
+        if (cardMode === "music") fetchMusic();
+      });
   }
 
   /* ===== 提醒喝水（复用 K331 的 /api/pet/reminders/*） ===== */
@@ -626,6 +692,7 @@
       if (typeof bridge.miniShowChat === "function") bridge.miniShowChat();
       else openRoom();
     };
+    $("miMusic").onclick = function () { hideMenu(); openMusicCard(); };
     $("miWater").onclick = function () { hideMenu(); openWaterCard(); };
     $("miWeather").onclick = function () { hideMenu(); openWeatherCard(); };
     $("miRoom").onclick = function () { hideMenu(); hideCard(); openRoom(); };

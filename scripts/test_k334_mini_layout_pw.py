@@ -156,12 +156,38 @@ def main() -> int:
             pet.on("pageerror", lambda e: errs.append("pet:" + str(e)))
             pet.add_init_script(MOCK_PET)
             weather = {"mode": "no_city"}
+            music = {"mode": "none", "title": "晴天", "artist": "周杰伦", "app": "QQMusic.exe", "playing": True, "actions": []}
+
+            def music_now():
+                if music["mode"] == "none":
+                    return {"ok": True, "supported": True, "has_session": False, "playing": False,
+                            "status": "none", "title": "", "artist": "", "app": "", "at": 0}
+                return {"ok": True, "supported": True, "has_session": True, "playing": bool(music["playing"]),
+                        "status": "playing" if music["playing"] else "paused", "title": music["title"],
+                        "artist": music["artist"], "app": music["app"], "at": 0}
 
             def pet_route(route):
                 u = urlparse(route.request.url)
                 if u.path == "/api/petpack":
                     route.fulfill(status=200, content_type="application/json",
                                   body=json.dumps({"active": None}))
+                elif u.path == "/api/music/now":
+                    route.fulfill(status=200, content_type="application/json",
+                                  body=json.dumps(music_now(), ensure_ascii=False))
+                elif u.path == "/api/music/control":
+                    try:
+                        act = json.loads(route.request.post_data or "{}").get("action", "")
+                    except Exception:
+                        act = ""
+                    music["actions"].append(act)
+                    if act == "next":
+                        music.update(title="稻香", mode="playing", playing=True)
+                    elif act == "prev":
+                        music.update(title="晴天", mode="playing", playing=True)
+                    elif act == "toggle":
+                        music["playing"] = not music["playing"]
+                    body = {"ok": True, "action": act, "performed": True, "now": music_now()}
+                    route.fulfill(status=200, content_type="application/json", body=json.dumps(body, ensure_ascii=False))
                 elif u.path == "/api/weather":
                     if weather["mode"] == "no_city":
                         body = {"enabled": False, "city": "", "line": "", "data": None}
@@ -176,6 +202,8 @@ def main() -> int:
 
             pet.route("**/api/weather", pet_route)
             pet.route("**/api/petpack*", pet_route)
+            pet.route("**/api/music/now*", pet_route)
+            pet.route("**/api/music/control", pet_route)
             pet.goto(base + "/mini.html", wait_until="domcontentloaded", timeout=30000)
             pet.wait_for_function("() => window.__miniUiState && window.__miniState && document.getElementById('pet').complete", timeout=15000)
             pet.wait_for_timeout(700)
@@ -231,8 +259,8 @@ def main() -> int:
               calls: window.__calls.slice()
             })""")
             info["m3"] = m3
-            want_items = ["打开对话框", "提醒喝水", "今日天气", "回到房间", "收进托盘"]
-            ck("M3_click_pet_opens_menu", not m3["hidden"] and len(m3["items"]) == 5
+            want_items = ["打开对话框", "听歌控制", "提醒喝水", "今日天气", "回到房间", "收进托盘"]
+            ck("M3_click_pet_opens_menu", not m3["hidden"] and len(m3["items"]) == 6
                and all(w in " ".join(m3["items"]) for w in want_items) and m3["overflow"] <= 1
                and ["dragStart"] in m3["calls"] and ["dragEnd"] in m3["calls"], m3)
             raw_menu = SHOT / f"raw_menu_{args.tag}.png"
@@ -320,6 +348,57 @@ def main() -> int:
             raw_w7 = SHOT / f"raw_weather_ok_{args.tag}.png"
             pet.screenshot(path=str(raw_w7), omit_background=True)
             composite_pet(raw_w7, SHOT / f"k334_weather_ok_{args.tag}.png")
+            pet.locator("#mcClose").click()
+            pet.wait_for_function("() => document.getElementById('miniCard').hidden", timeout=3000)
+
+            # M7c 听歌控制：无会话引导
+            music["mode"] = "none"
+            pet.mouse.click(150, 300)
+            pet.wait_for_function("() => !document.getElementById('petMenu').hidden", timeout=4000)
+            pet.locator("#miMusic").click()
+            pet.wait_for_function("() => !document.getElementById('miniCard').hidden && document.getElementById('mcBody').textContent.includes('现在没有正在播放的音乐')", timeout=5000)
+            m7c = pet.evaluate("""() => ({
+              title: document.getElementById('mcTitle').textContent,
+              body: document.getElementById('mcBody').textContent,
+              acts: Array.from(document.querySelectorAll('#mcActs button')).map(function (b) { return b.textContent; }),
+              menuHidden: document.getElementById('petMenu').hidden,
+              overflow: document.documentElement.scrollWidth - window.innerWidth
+            })""")
+            info["m7c"] = m7c
+            ck("M7c_music_no_session", m7c["title"] == "听歌控制" and "现在没有正在播放的音乐" in m7c["body"]
+               and "刷新" in m7c["acts"] and m7c["menuHidden"] and m7c["overflow"] <= 1, m7c)
+
+            # M7d 听歌控制：播放中显示歌名/歌手/软件，上一首/暂停/下一首真实 POST
+            music.update(mode="playing", title="晴天", artist="周杰伦", app="QQMusic.exe", playing=True)
+            music["actions"] = []
+            pet.locator("#mcActs button", has_text="刷新").click()
+            pet.wait_for_function("() => document.querySelector('#miniCard .mu-title') && document.querySelector('#miniCard .mu-title').textContent.includes('晴天')", timeout=5000)
+            m7d0 = pet.evaluate("""() => ({
+              title: document.getElementById('mcTitle').textContent,
+              song: document.querySelector('#miniCard .mu-title').textContent,
+              sub: document.querySelector('#miniCard .mu-sub').textContent,
+              acts: Array.from(document.querySelectorAll('#mcActs button')).map(function (b) { return b.textContent; })
+            })""")
+            raw_m = SHOT / f"raw_music_card_{args.tag}.png"
+            pet.screenshot(path=str(raw_m), omit_background=True)
+            composite_pet(raw_m, SHOT / f"k334_music_card_{args.tag}.png")
+            pet.locator("#mcActs button", has_text="下一首").click()
+            pet.wait_for_function("() => document.querySelector('#miniCard .mu-title') && document.querySelector('#miniCard .mu-title').textContent.includes('稻香')", timeout=5000)
+            m7d1 = pet.evaluate("""() => ({song: document.querySelector('#miniCard .mu-title').textContent,
+              state: document.querySelector('#miniCard .mu-state').textContent})""")
+            pet.locator("#mcActs button", has_text="暂停").click()
+            pet.wait_for_function("() => document.querySelector('#miniCard .mu-state') && document.querySelector('#miniCard .mu-state').textContent.includes('已暂停')", timeout=5000)
+            m7d2 = pet.evaluate("""() => ({state: document.querySelector('#miniCard .mu-state').textContent,
+              acts: Array.from(document.querySelectorAll('#mcActs button')).map(function (b) { return b.textContent; }),
+              overflow: document.documentElement.scrollWidth - window.innerWidth})""")
+            m7d = {"initial": m7d0, "after_next": m7d1, "after_pause": m7d2, "actions": music["actions"]}
+            info["m7d"] = m7d
+            ck("M7d_music_controls", m7d0["title"] == "听歌控制" and "晴天" in m7d0["song"]
+               and "周杰伦" in m7d0["sub"] and "QQMusic.exe" in m7d0["sub"]
+               and all(any(w in a for a in m7d0["acts"]) for w in ["上一首", "暂停", "下一首", "刷新"])
+               and "稻香" in m7d1["song"] and "正在播放" in m7d1["state"]
+               and "已暂停" in m7d2["state"] and any("播放" in a for a in m7d2["acts"])
+               and m7d["actions"] == ["next", "toggle"] and m7d2["overflow"] <= 1, m7d)
             pet.locator("#mcClose").click()
             pet.wait_for_function("() => document.getElementById('miniCard').hidden", timeout=3000)
 
@@ -512,11 +591,13 @@ def main() -> int:
             shell_txt = (ROOT / "web" / "shell.html").read_text(encoding="utf-8")
             main_txt = (ROOT / "electron" / "app" / "main.js").read_text(encoding="utf-8")
             pre_txt = (ROOT / "electron" / "app" / "preload.js").read_text(encoding="utf-8")
+            mini_txt = (ROOT / "web" / "mini.html").read_text(encoding="utf-8")
             s1 = {"title": "只留桌宠" in shell_txt and "点它打开菜单" in shell_txt,
-                  "ver": "20261220p" in shell_txt and "20261220o" not in (ROOT / "web" / "shell.html").read_text(encoding="utf-8"),
+                  "ver": "20261220q" in shell_txt and "20261220p" not in (ROOT / "web" / "shell.html").read_text(encoding="utf-8"),
                   "ipc": all(k in main_txt for k in ["mini:show-chat", "mini:hide-chat", "mini:open-room", "mini:drag-start", "mini:drag-move", "mini:drag-end", "mini:ignore", "mini:quiet"]),
                   "preload": all(k in pre_txt for k in ["miniShowChat", "miniHideChat", "miniOpenRoom", "miniIgnore", "miniDragStart", "miniDragMove", "miniDragEnd", "onMiniQuiet"]),
                   "quiet_main": "function hideMiniChat()" in main_txt and "mini:quiet" in main_txt,
+                  "music_card": all(k in mini_txt for k in ["miMusic", "openMusicCard", "/api/music/now", "/api/music/control", "听歌控制"]),
                   "main_chat": "createMiniChat" in main_txt and "mini_chat.html" in main_txt and "miniChatWin.destroy()" in main_txt}
             info["static"] = s1
             ck("S1_static_contracts", all(s1.values()), s1)
