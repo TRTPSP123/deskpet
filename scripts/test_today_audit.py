@@ -354,20 +354,14 @@ def case_music_listen():
     for k in ("ok", "supported", "has_session", "playing", "title", "artist", "app"):
         assert k in out, "字段缺失: %r" % out
     assert isinstance(out["ok"], bool) and isinstance(out["title"], str)
-    # 用假会话验证提取逻辑（真机当前没有正在播放的媒体）
-    class FakeStatus:
-        Playing = 4
-    class FakeProps:
-        Title = "晴天"; Artist = "周杰伦"
-    class FakeInfo:
-        title = "晴天"; artist = "周杰伦"
-        playback_status = 4
-        playing = True
-    class FakeSession:
-        source_app_user_model_id = "QQMusic.exe"
-        def try_get_media_properties_async(self): return FakeInfo()
-    res = {}
-    return {"live": out, "note": "真机当前无正在播放会话时验证空态；字段与降级安全"}
+    bad = asyncio.run(ml.control("bogus"))
+    assert bad.get("ok") is False and bad.get("error") == "bad_action", "非法控制动作未拒绝: %r" % bad
+    tog = asyncio.run(ml.control("toggle"))
+    for k in ("ok", "supported", "action", "performed", "has_session"):
+        assert k in tog, "控制返回字段缺失: %r" % tog
+    assert tog.get("action") == "toggle" and isinstance(tog.get("performed"), bool)
+    return {"live": out, "bad_action": bad.get("error"), "toggle_no_session_ok": tog.get("ok"),
+            "note": "真机当前无正在播放会话时验证空态与降级；控制真实生效另由 Edge 本机音频探针验证"}
 
 
 def case_call_state():
@@ -419,7 +413,8 @@ def case_js_contracts():
         return True
     contract = {
         "shell.html": has("web/shell.html", "PET_TEASE", "petTeaseTick", "/api/pet/daily-note",
-                         "notePanel", "handleShellTalk", "/api/music/now", "/api/call/state",
+                         "notePanel", "handleShellTalk", "/api/music/now", "/api/music/control",
+                         "musicPrev", "musicToggle", "musicNext", "/api/call/state",
                          "talk_happy", "talk_sad", "talk_angry"),
         "diary.html": has("web/diary.html", "/api/memory/mood/calendar", "/api/memory/then"),
         "report.html": has("web/report.html", "/api/pet/report"),
@@ -868,6 +863,7 @@ def case_mainline_wiring_scan():
         "mood_calendar.calendar": ("app/api/memory.py", "mood_calendar"),
         "then_day.then_today": ("app/api/memory.py", "then_day"),
         "music_listen.read_now": ("app/api/features.py", "read_now"),
+        "music_listen.control": ("app/api/features.py", "music_listen.control"),
         "report.build_report": ("app/api/features.py", "build_report"),
         "proactive._due_event": ("app/tasks/proactive.py", "_due_event"),
         "interaction_notes.take_block": ("app/core/context.py", "take_block"),
@@ -894,7 +890,7 @@ CASES = [
     ("I7", "日期识别与事件到期提醒命中", case_due_date_and_proactive),
     ("J3", "互动记录写入→上下文块→一次性消费", case_interaction_notes_and_context),
     ("I6", "周报统计/隐私/空周/非法周期", case_report),
-    ("J4", "听歌陪伴读取（本机空态+字段契约）", case_music_listen),
+    ("J4", "听歌陪伴读取与控制契约（本机空态+字段+非法动作拒绝）", case_music_listen),
     ("CALL", "手机通话态胶囊状态/超时自动结束", case_call_state),
     ("I8", "声音方位声像纯函数（Node）", case_sound_pan),
     ("UI", "前端接线契约 + JS 语法检查", case_js_contracts),

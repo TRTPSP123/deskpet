@@ -1,0 +1,17 @@
+{
+  "initial_text": "♪\n晴天\n周杰伦\n⏮\n⏸\n⏭\n×",
+  "initial_toggle": "⏸",
+  "after_toggle_text": "♪\n已暂停 · 晴天\n周杰伦\n⏮\n▶\n⏭\n×",
+  "after_toggle_icon": "▶",
+  "paused_class": "paused",
+  "after_resume_icon": "⏸",
+  "after_next_title": "稻香",
+  "after_prev_title": "晴天",
+  "calls": [
+    "toggle",
+    "toggle",
+    "next",
+    "prev"
+  ],
+  "final_toggle": "⏸"
+}

@@ -1,0 +1,154 @@
+{
+  "before": {
+    "ok": true,
+    "supported": true,
+    "has_session": true,
+    "playing": true,
+    "status": "playing",
+    "title": "小桌测试歌",
+    "artist": "本机探针",
+    "app": "msedge.exe",
+    "at": 1797745025930,
+    "cached": false
+  },
+  "audio_before": {
+    "paused": false,
+    "cur": 1.400665
+  },
+  "toggle_pause": {
+    "ok": true,
+    "supported": true,
+    "action": "toggle",
+    "performed": true,
+    "has_session": true,
+    "error": "",
+    "now": {
+      "ok": true,
+      "supported": true,
+      "has_session": true,
+      "playing": false,
+      "status": "paused",
+      "title": "小桌测试歌",
+      "artist": "本机探针",
+      "app": "msedge.exe",
+      "at": 1797745026068,
+      "cached": false
+    }
+  },
+  "after_pause": {
+    "ok": true,
+    "supported": true,
+    "has_session": true,
+    "playing": false,
+    "status": "paused",
+    "title": "小桌测试歌",
+    "artist": "本机探针",
+    "app": "msedge.exe",
+    "at": 1797745026378,
+    "cached": false
+  },
+  "audio_after_pause": {
+    "paused": true,
+    "cur": 1.404779
+  },
+  "toggle_play": {
+    "ok": true,
+    "supported": true,
+    "action": "toggle",
+    "performed": true,
+    "has_session": true,
+    "error": "",
+    "now": {
+      "ok": true,
+      "supported": true,
+      "has_session": true,
+      "playing": true,
+      "status": "playing",
+      "title": "小桌测试歌",
+      "artist": "本机探针",
+      "app": "msedge.exe",
+      "at": 1797745026515,
+      "cached": false
+    }
+  },
+  "after_play": {
+    "ok": true,
+    "supported": true,
+    "has_session": true,
+    "playing": true,
+    "status": "playing",
+    "title": "小桌测试歌",
+    "artist": "本机探针",
+    "app": "msedge.exe",
+    "at": 1797745026823,
+    "cached": false
+  },
+  "audio_after_play": {
+    "paused": false,
+    "cur": 1.850414
+  },
+  "next": {
+    "ok": true,
+    "supported": true,
+    "action": "next",
+    "performed": true,
+    "has_session": true,
+    "error": "",
+    "now": {
+      "ok": true,
+      "supported": true,
+      "has_session": true,
+      "playing": true,
+      "status": "playing",
+      "title": "小桌测试歌2",
+      "artist": "本机探针2",
+      "app": "msedge.exe",
+      "at": 1797745026962,
+      "cached": false
+    }
+  },
+  "after_next": {
+    "ok": true,
+    "supported": true,
+    "has_session": true,
+    "playing": true,
+    "status": "playing",
+    "title": "小桌测试歌2",
+    "artist": "本机探针2",
+    "app": "msedge.exe",
+    "at": 1797745027274,
+    "cached": false
+  },
+  "prev": {
+    "ok": true,
+    "supported": true,
+    "action": "prev",
+    "performed": true,
+    "has_session": true,
+    "error": "",
+    "now": {
+      "ok": true,
+      "supported": true,
+      "has_session": true,
+      "playing": true,
+      "status": "playing",
+      "title": "小桌测试歌",
+      "artist": "本机探针",
+      "app": "msedge.exe",
+      "at": 1797745027412,
+      "cached": false
+    }
+  },
+  "after_prev": {
+    "ok": true,
+    "supported": true,
+    "has_session": true,
+    "playing": true,
+    "status": "playing",
+    "title": "小桌测试歌",
+    "artist": "本机探针",
+    "app": "msedge.exe",
+    "at": 1797745027720,
+    "cached": false
+  }
+}

@@ -1,0 +1,58 @@
+{
+  "at": "2026-12-20T13:38:19",
+  "cases": {
+    "J4": {
+      "status": "PASS",
+      "detail": {
+        "live": {
+          "ok": true,
+          "supported": true,
+          "has_session": false,
+          "playing": false,
+          "status": "none",
+          "title": "",
+          "artist": "",
+          "app": "",
+          "at": 1797745099921,
+          "cached": false
+        },
+        "bad_action": "bad_action",
+        "toggle_no_session_ok": false,
+        "note": "真机当前无正在播放会话时验证空态与降级；控制真实生效另由 Edge 本机音频探针验证"
+      }
+    },
+    "UI": {
+      "status": "PASS",
+      "detail": {
+        "contract": {
+          "shell.html": true,
+          "diary.html": true,
+          "report.html": true,
+          "overlay.html": true,
+          "main.js": true
+        },
+        "syntax": {
+          "web/sound_pan.js": true,
+          "electron/app/main.js": true
+        },
+        "shell_inline_blocks_ok": 1
+      }
+    },
+    "WIRE": {
+      "status": "PASS",
+      "detail": {
+        "daily_note.daily_note": true,
+        "mood_calendar.calendar": true,
+        "then_day.then_today": true,
+        "music_listen.read_now": true,
+        "music_listen.control": true,
+        "report.build_report": true,
+        "proactive._due_event": true,
+        "interaction_notes.take_block": true,
+        "affect.apply_reply": true,
+        "affect.apply_local_text": true,
+        "character.kernel": true
+      }
+    }
+  }
+}

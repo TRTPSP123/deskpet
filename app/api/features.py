@@ -458,6 +458,24 @@ async def music_now() -> dict:
                 "status": "none", "title": "", "artist": "", "app": "", "error": type(exc).__name__}
 
 
+class MusicControlIn(BaseModel):
+    action: str = ""
+
+
+@router.post("/api/music/control")
+async def music_control(req: MusicControlIn) -> dict:
+    """J4b 听歌陪伴：按用户点击控制当前系统媒体会话（播放/暂停、上一首、下一首）。
+
+    只调用 Windows SMTC 传输控制，不搜索、不选歌、不启动软件；无会话/不支持时安静返回 ok=False。
+    """
+    from ..core import music_listen
+    try:
+        return await music_listen.control(req.action)
+    except Exception as exc:
+        return {"ok": False, "supported": False, "action": str(req.action or ""),
+                "performed": False, "has_session": False, "error": type(exc).__name__}
+
+
 class InteractionIn(BaseModel):
     kind: str = ""
     n: int = 1

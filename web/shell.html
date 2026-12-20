@@ -533,8 +533,8 @@
           <label class="fm-toggle" title="拖拽时弹簧跟手，松手甩出去会撞边弹回来；关掉就是普通的拖着走">
             <input type="checkbox" id="petPhysicsChk" checked> 物理手感（拖拽弹簧、甩出）
           </label>
-          <label class="fm-toggle" title="只读本机系统媒体会话的歌名/歌手/是否在播放，不联网、不保存；关掉后不显示歌名胶囊，也不跟着播动作">
-            <input type="checkbox" id="petMusicChk" checked> 听歌陪伴（只读本机歌名，不联网）
+          <label class="fm-toggle" title="只读本机系统媒体会话的歌名/歌手/是否在播放，并可按胶囊上的按钮控制播放/暂停、上一首、下一首；不联网、不保存；关掉后不显示歌名胶囊，也不跟着播动作">
+            <input type="checkbox" id="petMusicChk" checked> 听歌陪伴（可控制本机播放，不联网）
           </label>
           <div id="packTools">
             <button id="petpackBtn" type="button">导入形象</button>
@@ -544,10 +544,13 @@
         </div>
       </div>
       <div id="faceTagBar"><div id="faceTag">待机</div></div>
-      <!-- 2.1.23 J4 听歌陪伴：只在有歌在放/暂停时出现，可点 × 收起这一首；只读本机媒体会话，不联网不保存 -->
-      <div id="musicPill" hidden role="status" aria-live="polite" title="只在本机读取系统媒体会话的歌名/歌手/是否播放，不联网、不保存">
+      <!-- 2.1.23 J4 听歌陪伴：只在有歌在放/暂停时出现，可点 × 收起这一首；只读本机媒体会话，不联网不保存；J4b 增加播放/暂停、上一首、下一首按钮 -->
+      <div id="musicPill" hidden role="status" aria-live="polite" title="只在本机读取系统媒体会话的歌名/歌手/是否播放；按钮控制当前播放器的播放/暂停、上一首、下一首；不联网、不保存">
         <span class="mp-ico" aria-hidden="true">♪</span>
         <div class="mp-txt"><b id="musicTitle"></b><span id="musicArtist"></span></div>
+        <button id="musicPrev" class="mp-ctl" type="button" title="上一首" aria-label="上一首">⏮</button>
+        <button id="musicToggle" class="mp-ctl" type="button" title="暂停" aria-label="暂停">⏸</button>
+        <button id="musicNext" class="mp-ctl" type="button" title="下一首" aria-label="下一首">⏭</button>
         <button id="musicClose" type="button" title="这一首先不显示" aria-label="这一首先不显示">×</button>
       </div>
       <div id="callPill" hidden role="status" aria-live="polite" title="手机那头正在通话；电脑端不弹窗、不切页">
@@ -675,6 +678,8 @@
   #musicPill button { flex: 0 0 auto; border: 0; background: transparent; color: #9a8fb6;
     font-size: 15px; line-height: 1; cursor: pointer; padding: 2px 5px; border-radius: 6px; font-family: inherit; }
   #musicPill button:hover { background: #f3f0fa; color: #5b4cc4; }
+  #musicPill button.mp-ctl { width: 21px; padding: 3px 0; font-size: 11px; color: #6f5aa8; }
+  #musicPill button.mp-ctl:hover { color: #5b4cc4; }
   /* R3 情绪说话：嘴型叠层 + 情绪粒子 */
   #talkFx { position: absolute; inset: 0; pointer-events: none; z-index: 8; display: none; }
   #facebox.talking #talkFx { display: block; }
@@ -4252,7 +4257,7 @@
   // ── J4 听歌陪伴：每 15 秒只读 /api/music/now（本机 SMTC：歌名/歌手/是否播放），
   //    切到新歌时若条件允许就播一次 music 动作；侧栏出现可收起的小胶囊，不联网、不保存。
   var MUSIC = { supported: true, has_session: false, playing: false, status: 'none',
-                title: '', artist: '', app: '', key: '', dismissedKey: '', busy: false, error: '', at: 0 };
+                title: '', artist: '', app: '', key: '', dismissedKey: '', busy: false, ctlBusy: false, error: '', at: 0 };
   function musicKeyOf(title, artist) { return String(title || '') + '\u0000' + String(artist || ''); }
   function hideMusicPill() {
     var pill = document.getElementById('musicPill');
@@ -4285,6 +4290,50 @@
     } catch (e) {}
     return true;
   }
+  function applyMusicSnapshot(d) {
+    if (!d || !d.ok) {
+      MUSIC.supported = !!(d && d.supported);
+      MUSIC.error = (d && d.error) || 'error';
+      MUSIC.playing = false; MUSIC.has_session = false; MUSIC.status = 'none';
+      MUSIC.title = ''; MUSIC.artist = ''; MUSIC.app = ''; MUSIC.key = '';
+      paintMusicPill();
+      return d;
+    }
+    MUSIC.supported = true; MUSIC.error = ''; MUSIC.at = d.at || 0;
+    MUSIC.has_session = !!d.has_session;
+    MUSIC.status = d.status || 'none';
+    MUSIC.title = d.title || '';
+    MUSIC.artist = d.artist || '';
+    MUSIC.app = d.app || '';
+    MUSIC.playing = !!(d.playing && MUSIC.title);
+    MUSIC.key = MUSIC.title ? musicKeyOf(MUSIC.title, MUSIC.artist) : '';
+    var tog = document.getElementById('musicToggle');
+    if (tog) {
+      tog.textContent = MUSIC.playing ? '⏸' : '▶';
+      tog.title = MUSIC.playing ? '暂停' : '播放';
+      tog.setAttribute('aria-label', tog.title);
+    }
+    paintMusicPill();
+    return d;
+  }
+  function controlMusic(action) {
+    if (MUSIC.ctlBusy) return Promise.resolve(null);
+    MUSIC.ctlBusy = true;
+    return fetch('/api/music/control', { method: 'POST', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ action: action }) })
+      .then(function (r) { return r.json(); })
+      .then(function (d) {
+        MUSIC.ctlBusy = false;
+        if (d && d.now) {
+          var wasPlaying = MUSIC.playing, prevKey = MUSIC.key;
+          applyMusicSnapshot(d.now);
+          if (MUSIC.playing && (!wasPlaying || MUSIC.key !== prevKey) && musicGateOpen()) playPackState('music');
+        } else if (d && !d.ok) {
+          refreshMusic();
+        }
+        return d;
+      }).catch(function () { MUSIC.ctlBusy = false; return null; });
+  }
   function refreshMusic() {
     if (!PET_MUSIC_ON) { hideMusicPill(); return Promise.resolve(null); }
     if (document.hidden) return Promise.resolve(null);
@@ -4293,33 +4342,15 @@
     return fetch('/api/music/now', { cache: 'no-store' }).then(function (r) { return r.json(); })
       .then(function (d) {
         MUSIC.busy = false;
-        if (!d || !d.ok) {
-          MUSIC.supported = !!(d && d.supported);
-          MUSIC.error = (d && d.error) || 'error';
-          MUSIC.playing = false; MUSIC.has_session = false; MUSIC.status = 'none';
-          MUSIC.title = ''; MUSIC.artist = ''; MUSIC.app = ''; MUSIC.key = '';
-          paintMusicPill();
-          return d;
-        }
         var wasPlaying = MUSIC.playing, prevKey = MUSIC.key;
-        MUSIC.supported = true; MUSIC.error = ''; MUSIC.at = d.at || 0;
-        MUSIC.has_session = !!d.has_session;
-        MUSIC.status = d.status || 'none';
-        MUSIC.title = d.title || '';
-        MUSIC.artist = d.artist || '';
-        MUSIC.app = d.app || '';
-        MUSIC.playing = !!(d.playing && MUSIC.title);
-        MUSIC.key = MUSIC.title ? musicKeyOf(MUSIC.title, MUSIC.artist) : '';
-        paintMusicPill();
+        applyMusicSnapshot(d);
         if (MUSIC.playing) {
           var isNewTrack = !!MUSIC.key && MUSIC.key !== prevKey;
           if ((!wasPlaying || isNewTrack) && musicGateOpen()) playPackState('music');
         }
         return d;
       }).catch(function () {
-        MUSIC.busy = false; MUSIC.playing = false; MUSIC.has_session = false; MUSIC.status = 'none';
-        MUSIC.title = ''; MUSIC.artist = ''; MUSIC.key = '';
-        paintMusicPill();
+        MUSIC.busy = false; applyMusicSnapshot(null);
         return null;
       });
   }
@@ -4329,6 +4360,21 @@
       if (e && e.stopPropagation) e.stopPropagation();
       MUSIC.dismissedKey = MUSIC.key;
       hideMusicPill();
+    };
+    var prev = document.getElementById('musicPrev');
+    if (prev) prev.onclick = function (e) {
+      if (e && e.stopPropagation) e.stopPropagation();
+      controlMusic('prev');
+    };
+    var tog = document.getElementById('musicToggle');
+    if (tog) tog.onclick = function (e) {
+      if (e && e.stopPropagation) e.stopPropagation();
+      controlMusic('toggle');
+    };
+    var next = document.getElementById('musicNext');
+    if (next) next.onclick = function (e) {
+      if (e && e.stopPropagation) e.stopPropagation();
+      controlMusic('next');
     };
     if (!FREEZE) {
       document.addEventListener('visibilitychange', function () {

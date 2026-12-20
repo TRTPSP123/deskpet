@@ -1,7 +1,9 @@
-"""J4 听歌陪伴：只读 Windows 系统媒体会话（SMTC）的歌名 / 歌手 / 是否在播放。
+"""J4 听歌陪伴：读取 Windows 系统媒体会话（SMTC）的歌名 / 歌手 / 是否在播放，
+并可按用户点击控制当前会话的播放/暂停、上一首、下一首。
 
 边界：
 - 只在本机读取系统媒体会话的 标题、歌手、播放状态、来源应用 id；
+- 只在用户点胶囊按钮时调用系统媒体会话的 play/pause/prev/next，不做搜索、选歌、启动软件；
 - 不读音频内容、不截屏、不联网、不写数据库、不保存播放历史；
 - 没有媒体会话 / 不在 Windows / winrt 不可用时安静返回空状态，不报错给用户。
 """
@@ -51,6 +53,43 @@ async def _wait(op, timeout: float):
     return await asyncio.wait_for(_go(), timeout=timeout)
 
 
+def _pick_session(mgr, PlaybackStatus):
+    """按「当前会话正在播 → 任一正在播 → 当前会话 → 第一个会话」挑会话。"""
+    entries = []
+    try:
+        sessions = mgr.get_sessions()
+        for s in sessions:
+            try:
+                info = s.get_playback_info()
+                st = info.playback_status if info else None
+            except Exception:
+                st = None
+            entries.append((s, st))
+    except Exception:
+        entries = []
+
+    cur = None
+    cur_st = None
+    try:
+        cur = mgr.get_current_session()
+        if cur is not None:
+            info = cur.get_playback_info()
+            cur_st = info.playback_status if info else None
+    except Exception:
+        cur = None
+
+    if cur is not None and cur_st == PlaybackStatus.PLAYING:
+        return cur, cur_st
+    for s, st in entries:
+        if st == PlaybackStatus.PLAYING:
+            return s, st
+    if cur is not None:
+        return cur, cur_st
+    if entries:
+        return entries[0]
+    return None, None
+
+
 async def _read_uncached() -> dict:
     if sys.platform != "win32":
         return _empty(ok=False, supported=False, error="not_windows")
@@ -76,42 +115,7 @@ async def _read_uncached() -> dict:
         if mgr is None:
             return _empty(status="none")
 
-        entries = []
-        try:
-            sessions = mgr.get_sessions()
-            for s in sessions:
-                try:
-                    info = s.get_playback_info()
-                    st = info.playback_status if info else None
-                except Exception:
-                    st = None
-                entries.append((s, st))
-        except Exception:
-            entries = []
-
-        cur = None
-        cur_st = None
-        try:
-            cur = mgr.get_current_session()
-            if cur is not None:
-                info = cur.get_playback_info()
-                cur_st = info.playback_status if info else None
-        except Exception:
-            cur = None
-
-        chosen, chosen_st = None, None
-        if cur is not None and cur_st == PlaybackStatus.PLAYING:
-            chosen, chosen_st = cur, cur_st
-        if chosen is None:
-            for s, st in entries:
-                if st == PlaybackStatus.PLAYING:
-                    chosen, chosen_st = s, st
-                    break
-        if chosen is None and cur is not None:
-            chosen, chosen_st = cur, cur_st
-        if chosen is None and entries:
-            chosen, chosen_st = entries[0]
-
+        chosen, chosen_st = _pick_session(mgr, PlaybackStatus)
         if chosen is None:
             return _empty(status="none", has_session=False)
 
@@ -161,3 +165,70 @@ async def read_now(force: bool = False) -> dict:
     out = dict(data)
     out["cached"] = False
     return out
+
+
+_CONTROL_METHODS = {
+    "toggle": "try_toggle_play_pause_async",
+    "play": "try_play_async",
+    "pause": "try_pause_async",
+    "next": "try_skip_next_async",
+    "prev": "try_skip_previous_async",
+}
+_ACTION_ALIASES = {"play_pause": "toggle", "playpause": "toggle", "previous": "prev"}
+
+
+async def control(action: str) -> dict:
+    """按用户点击控制当前系统媒体会话的播放/暂停、上一首、下一首。
+
+    只调用 SMTC 的传输控制，不搜索、不选歌、不启动软件；失败安静返回 ok=False。
+    """
+    act = str(action or "").strip().lower()
+    act = _ACTION_ALIASES.get(act, act)
+    if act not in _CONTROL_METHODS:
+        out = _empty(ok=False)
+        out.update({"action": act, "performed": False, "error": "bad_action"})
+        return out
+    if sys.platform != "win32":
+        out = _empty(ok=False, supported=False, error="not_windows")
+        out.update({"action": act, "performed": False})
+        return out
+    try:
+        from winrt.windows.media.control import (
+            GlobalSystemMediaTransportControlsSessionManager as MediaManager,
+            GlobalSystemMediaTransportControlsSessionPlaybackStatus as PlaybackStatus,
+        )
+    except Exception:
+        out = _empty(ok=False, supported=False, error="unavailable")
+        out.update({"action": act, "performed": False})
+        return out
+
+    try:
+        mgr = await _wait(MediaManager.request_async(), 2.0)
+        chosen, _st = _pick_session(mgr, PlaybackStatus) if mgr is not None else (None, None)
+        if chosen is None:
+            out = _empty(ok=False, status="none", has_session=False, error="no_session")
+            out.update({"action": act, "performed": False})
+            return out
+        method = getattr(chosen, _CONTROL_METHODS[act])
+        performed = bool(await _wait(method(), 2.0))
+        _cache["at"] = 0.0
+        _cache["data"] = None
+        await asyncio.sleep(0.12)
+        now = await read_now(force=True)
+        return {
+            "ok": performed,
+            "supported": True,
+            "action": act,
+            "performed": performed,
+            "has_session": bool(now.get("has_session")),
+            "error": "" if performed else "not_allowed",
+            "now": now,
+        }
+    except asyncio.TimeoutError:
+        out = _empty(ok=False, error="timeout")
+        out.update({"action": act, "performed": False})
+        return out
+    except Exception as exc:  # noqa: BLE001 - 装饰功能，任何异常都安静降级
+        out = _empty(ok=False, error=type(exc).__name__)
+        out.update({"action": act, "performed": False})
+        return out

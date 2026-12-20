@@ -6,6 +6,14 @@
 
 ---
 
+## 未发布
+
+### K320（2026-12-20）听歌陪伴：播放/暂停、上一首、下一首（功能新增 / 体验完善 / 验证）
+
+- **功能新增｜本机 SMTC 传输控制 + 胶囊按钮**：`app/core/music_listen.py` 抽出 `_pick_session()`（当前正在播 → 任一正在播 → 当前会话 → 第一个会话）并新增 `control(action)`，支持 `toggle / play / pause / next / prev`（兼容 `play_pause` / `previous`），只调用 Windows SMTC 的 `try_toggle_play_pause_async / try_play_async / try_pause_async / try_skip_next_async / try_skip_previous_async`；执行后清缓存返回最新 `now` 快照，无会话/无权限/超时/非法动作安静返回 `ok=False`，不落库、不联网。`app/api/features.py` 新增 `POST /api/music/control`。`web/shell.html` 的 `#musicPill` 加 `#musicPrev`（⏮）/`#musicToggle`（⏸/▶）/`#musicNext`（⏭），`×` 仍收起这一首；`applyMusicSnapshot/controlMusic` 用返回快照立即重绘，播放切换同步图标、`paused` 类和文案；设置开关文案改「听歌陪伴（可控制本机播放，不联网）」。**边界**：仅控制接入系统 SMTC 的当前播放器（QQ 音乐/网易云/酷狗/Spotify/浏览器网页音视频等），只做播放/暂停、上一首、下一首，不做搜索选歌、不启动软件、不调进度/音量、不做窗口自动化。
+- **验证｜真实 SMTC + Playwright + 契约回归**：Edge 本机音频探针（`eval/music_control/k320_smtc_live_probe.json`）读到 `msedge.exe / 小桌测试歌 / playing`，`toggle` 后页面 `audio.paused` 由 false→true、SMTC 变 `paused`，再 `toggle` 恢复 `playing`，`next` 标题变「小桌测试歌2」、`prev` 回到「小桌测试歌」；Playwright 胶囊交互（`k320_music_control_ui_probe.json`）初态 `♪ 晴天 周杰伦 ⏮ ⏸ ⏭ ×`，暂停后 `已暂停 · 晴天` 且按钮变 `▶`、`.paused` 生效，恢复/下一首/上一首均正确，调用序列 `["toggle","toggle","next","prev"]`；截图 `k320_music_pill_playing.png` / `k320_music_pill_paused.png` 已 Read 检查（312px 侧栏单行不溢出）。`scripts/test_today_audit.py` 的 J4 增加非法动作拒绝与无会话降级契约、UI 契约增加 `/api/music/control` 与三个按钮 id、WIRE 增加 `music_listen.control`，J4/UI/WIRE 均 PASS（`k320_audit_regression.json`）；FastAPI TestClient 验证路由空态 `bad_action` / `no_session`。
+- **文档 / 打包发布｜本次未打包**：报告 `eval/music_control/K320-听歌陪伴播放控制-20261220.md`；按「改动先记未发布，攒 3–5 天批量发版」规则，未升版本、未重打 `web.pak`、未打安装包、未上传 GitHub；`D:\DeskPet` 仍运行 2.1.32，功能待下次批量发版生效。
+
 ## v2.1.32 — 2026-12-20
 
 > 2.1.32：主窗口顶栏「AI 工作台设置」改为独立视图（只显示总管/工作台项，不再在总设置里翻）+ 总管接入向导（选 WorkBuddy 或豆包 ACP → 复制一段指令粘贴给总管 → 扫码登录 → 自动接上）+ 随包 `DeskPetHub.exe` 与按用户目录自动生成的 Hub 配置/账本 + AI 工作台接入指南文档；同时带上 K317 卸载防误杀修复。已安装到 `D:\DeskPet`（health: `version=2.1.32 / build=20261220-1221 / upgraded_from=2.1.31 / status=ok / db=ok`）。
