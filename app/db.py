@@ -11,6 +11,7 @@ from .core.safe import log_exc as _log_exc  # 静默异常留痕
 
 import sqlite3
 import threading
+import weakref
 from pathlib import Path
 
 from .config import config
@@ -19,20 +20,96 @@ from .config import config
 # 原来是"全局单连接 + check_same_thread=False"，被 FastAPI 线程池里多个请求同时用，
 # 一边 fetchall 一边再 execute 就会 `bad parameter or other API misuse`。
 # 现在按线程各开一条，schema 初始化只做一次；WAL 下多读单写 + busy_timeout 足够。
+# 2026-12-21 K627：AnyIO 工作线程空闲 10 秒就退出，线程退出时它开过的连接必须跟着关。
+# 旧实现 `_all_conns` / `_root_conns` 强引用所有连接，线程没了连接还活着，轮询越久
+# 句柄和内存越涨。改成线程本地 `_ConnHolder` + 全局只存弱引用，线程退出自动 close。
 _lock = threading.RLock()
-_local = threading.local()
 _inited = False
 _inited_paths: set[str] = set()   # K537：按库路径记录已建表，角色库无需靠全局复位重新初始化
 _gen = 0                 # 2.1.23：close_conn 后递增；别的线程下次取连接发现代数变了会重开
-_all_conns: list = []    # 打过的连接（关库时一并清掉，避免旧连接继续写已搬走的库）
 
 # 全局根库（多角色 K517）：API Key / 模型默认 / 搜索 / 总管等全局设置固定存在
 # 程序最初打开的那个库里；角色切换只换「当前角色库」，不能把这些全局设置也搬走。
 # 根库路径在第一次需要时锁定，之后不再跟随 config.db_path 变化（除非显式 rebase）。
 _root_path: Path | None = None
 _root_gen = 0
-_root_local = threading.local()
-_root_conns: list = []
+_holder_local = threading.local()
+_holder_refs: dict[int, weakref.ReferenceType] = {}
+
+
+class _ConnHolder:
+    """一个线程当前持有的全部 SQLite 连接。
+
+    线程本地只留一个 holder；全局 `_holder_refs` 只存它的弱引用：
+    - 线程活着：`close_conn()` / `set_root_db_path()` 能顺着弱引用找到它并关连接；
+    - 线程退出：thread-local 释放 → holder 引用归零 → `__del__` 自动关掉所有连接。
+    """
+
+    __slots__ = ("role", "role_gen", "root", "root_gen", "__weakref__")
+
+    def __init__(self) -> None:
+        self.role: dict[str, sqlite3.Connection] = {}
+        self.role_gen = -1
+        self.root: sqlite3.Connection | None = None
+        self.root_gen = -1
+
+    def close_role(self) -> None:
+        conns = list(self.role.values())
+        self.role.clear()
+        for c in conns:
+            try:
+                c.close()
+            except Exception:
+                pass
+
+    def close_root(self) -> None:
+        c, self.root = self.root, None
+        if c is not None:
+            try:
+                c.close()
+            except Exception:
+                pass
+
+    def close_all(self) -> None:
+        self.close_role()
+        self.close_root()
+
+    def __del__(self) -> None:
+        try:
+            self.close_all()
+        except Exception:
+            pass
+
+
+def _drop_holder_ref(key: int, ref) -> None:
+    try:
+        with _lock:
+            if _holder_refs.get(key) is ref:
+                _holder_refs.pop(key, None)
+    except Exception:
+        pass
+
+
+def _holder() -> _ConnHolder:
+    h = getattr(_holder_local, "holder", None)
+    if h is None:
+        h = _ConnHolder()
+        _holder_local.holder = h
+        with _lock:
+            key = id(h)
+            _holder_refs[key] = weakref.ref(
+                h, lambda ref, k=key: _drop_holder_ref(k, ref)
+            )
+    return h
+
+
+def _live_holder_count() -> int:
+    """当前仍存活的线程连接持有者数量（测试/排查用）。"""
+    with _lock:
+        dead = [k for k, ref in _holder_refs.items() if ref() is None]
+        for k in dead:
+            _holder_refs.pop(k, None)
+        return len(_holder_refs)
 
 
 def root_db_path() -> Path:
@@ -53,18 +130,11 @@ def set_root_db_path(path) -> None:
             return
         _root_gen += 1
         _root_path = newp
-        conns = list(_root_conns)
-        _root_conns.clear()
-    for c in conns:
-        try:
-            c.close()
-        except Exception:
-            pass
-    try:
-        _root_local.conn = None
-        _root_local.gen = -1
-    except Exception:
-        pass
+        for ref in list(_holder_refs.values()):
+            h = ref()
+            if h is not None:
+                h.close_root()
+                h.root_gen = -1
 
 
 def get_root_conn() -> sqlite3.Connection:
@@ -73,14 +143,11 @@ def get_root_conn() -> sqlite3.Connection:
     with _lock:
         if _root_path is None:
             _root_path = Path(config.db_path).resolve()
-        conn = getattr(_root_local, "conn", None)
-        if conn is not None and getattr(_root_local, "gen", -1) != _root_gen:
-            try:
-                conn.close()
-            except Exception:
-                pass
+        h = _holder()
+        conn = h.root
+        if conn is not None and h.root_gen != _root_gen:
+            h.close_root()
             conn = None
-            _root_local.conn = None
         if conn is None:
             _root_path.parent.mkdir(parents=True, exist_ok=True)
             conn = sqlite3.connect(str(_root_path), check_same_thread=False)
@@ -89,9 +156,8 @@ def get_root_conn() -> sqlite3.Connection:
             conn.execute("PRAGMA foreign_keys=ON;")
             conn.execute("PRAGMA synchronous=NORMAL;")
             conn.execute("PRAGMA busy_timeout=5000;")
-            _root_conns.append(conn)
-            _root_local.conn = conn
-            _root_local.gen = _root_gen
+            h.root = conn
+            h.root_gen = _root_gen
             try:
                 has = conn.execute(
                     "SELECT 1 FROM sqlite_master WHERE type='table' AND name='settings'"
@@ -133,8 +199,6 @@ def _new_conn(data_dir=None, db_path=None) -> sqlite3.Connection:
     conn.execute("PRAGMA foreign_keys=ON;")
     conn.execute("PRAGMA synchronous=NORMAL;")
     conn.execute("PRAGMA busy_timeout=5000;")   # 撞上写锁就等 5 秒，别立刻抛
-    with _lock:
-        _all_conns.append(conn)
     return conn
 
 
@@ -158,29 +222,26 @@ def get_conn() -> sqlite3.Connection:
     global _inited
     data_dir, db_path = current_paths()
     key = str(db_path.resolve())
-    conns = getattr(_local, "conns", None)
-    if conns is None or getattr(_local, "gen", -1) != _gen:
-        conns = {}
-        _local.conns = conns
-        _local.gen = _gen
-        _local.conn = None
-    conn = conns.get(key)
+    h = _holder()
+    if h.role_gen != _gen:
+        # close_conn 已经关过这批连接；这里再收一次尾，防止手工改代数时有残留
+        h.close_role()
+        h.role_gen = _gen
+    conn = h.role.get(key)
     if conn is None:
         with _lock:
             if not _inited:
                 # 兼容旧测试手工 db._inited=False：要求当前库重新建表/迁移
                 _inited_paths.clear()
             conn = _new_conn(data_dir, db_path)
-            conns[key] = conn
-            _local.conn = conn
+            h.role[key] = conn
             if key not in _inited_paths:
                 try:
                     _init_schema(conn)
                     _inited_paths.add(key)
                     _inited = True
                 except Exception:
-                    conns.pop(key, None)
-                    _local.conn = None
+                    h.role.pop(key, None)
                     try:
                         conn.close()
                     except Exception:
@@ -213,19 +274,11 @@ def close_conn() -> None:
         _gen += 1
         _inited = False
         _inited_paths.clear()
-        conns = list(_all_conns)
-        _all_conns.clear()
-    for c in conns:
-        try:
-            c.close()
-        except Exception:
-            pass
-    try:
-        _local.conns = {}
-        _local.conn = None
-        _local.gen = _gen
-    except Exception:
-        pass
+        for ref in list(_holder_refs.values()):
+            h = ref()
+            if h is not None:
+                h.close_role()
+                h.role_gen = _gen
 
 
 # ---------------------------------------------------------------------------

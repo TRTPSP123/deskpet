@@ -1,0 +1,53 @@
+{
+  "suite": "k627_db_conn_leak",
+  "passed": 9,
+  "total": 9,
+  "all_ok": true,
+  "results": [
+    {
+      "name": "A01_short_lived_threads_close_role_conns",
+      "ok": true,
+      "detail": "captured=6 alive=0"
+    },
+    {
+      "name": "A02_short_lived_threads_close_root_conns",
+      "ok": true,
+      "detail": "captured=6 alive=0"
+    },
+    {
+      "name": "A03_no_dead_holder_left",
+      "ok": true,
+      "detail": "live=0"
+    },
+    {
+      "name": "B01_close_conn_closes_other_thread_role_conn",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "B02_other_thread_reopens_after_close_conn",
+      "ok": true,
+      "detail": "worker queried new conn, then it closed on thread exit"
+    },
+    {
+      "name": "C01_set_root_db_path_closes_other_thread_root_conn",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "C02_other_thread_reopens_new_root_path",
+      "ok": true,
+      "detail": "actual=D:\\Personal\\Temp\\dp-k627-bocv49fk\\appdata\\data\\moved\\deskpet.db"
+    },
+    {
+      "name": "D01_churn_40_workers_no_open_conn_leak",
+      "ok": true,
+      "detail": "conns=80 still_open=0"
+    },
+    {
+      "name": "D02_churn_leaves_zero_live_holder",
+      "ok": true,
+      "detail": "live=0"
+    }
+  ]
+}

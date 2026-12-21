@@ -1,0 +1,248 @@
+{
+  "suite": "k627_installed_2134_verify",
+  "generated_at": "2026-12-21 21:44:28",
+  "version": "2.1.34",
+  "build": "20261221-2133",
+  "upgraded_from": "2.1.33",
+  "health": {
+    "status": "ok",
+    "version": "2.1.34",
+    "build": "20261221-2133",
+    "upgraded_from": "2.1.33",
+    "db": "ok",
+    "db_reason": "",
+    "llm_available": true,
+    "startup_ms": 1443,
+    "mem_mb": 128.0,
+    "mem_since": "2026-12-21 21:36:50",
+    "mem_samples": 2
+  },
+  "work_status": {
+    "enabled": false,
+    "state": "off"
+  },
+  "electron_running": true,
+  "backend_processes": [
+    {
+      "pid": 40400,
+      "name": "DeskPet.exe",
+      "cmdline": "\"D:\\DeskPet\\DeskPet.exe\" "
+    }
+  ],
+  "electron_process_count": 4,
+  "samples_count": 14,
+  "samples_first": {
+    "t": "21:37:15",
+    "ws_mb": "117.7",
+    "private_mb": "95.0",
+    "handles": "421",
+    "threads": "34",
+    "cpu": "5.0"
+  },
+  "samples_last": {
+    "t": "21:43:45",
+    "ws_mb": "127.0",
+    "private_mb": "104.7",
+    "handles": "446",
+    "threads": "32",
+    "cpu": "33.0"
+  },
+  "ws_min": 117.7,
+  "ws_max": 128.0,
+  "handles_min": 421.0,
+  "handles_max": 446.0,
+  "mem_log_recent": [
+    "2026-12-21 21:24:03 516.0MB",
+    "2026-12-21 21:29:03 567.2MB",
+    "2026-12-21 21:34:03 617.4MB",
+    "2026-12-21 21:36:50 93.1MB",
+    "2026-12-21 21:41:50 128.0MB",
+    "2026-12-21 21:46:50 124.8MB"
+  ],
+  "installed_files": {
+    "D:\\DeskPet\\DeskPet.exe": {
+      "size": 13280451,
+      "sha256": "CF6F4537E210D2DAA0F8DAA3A7013224FB4A43601F2A2B53E5B6E92C275522E6",
+      "last_write": "2026-12-21 21:33:10"
+    },
+    "D:\\DeskPet\\_internal\\web.pak": {
+      "size": 32258088,
+      "sha256": "416C162285187457D2542C9139BD679F3F25CACBA160A883416C79C155301352",
+      "last_write": "2026-12-21 21:33:14"
+    },
+    "D:\\DeskPet\\electron\\app\\main.js": {
+      "size": 49342,
+      "sha256": "247E013D8F4023DE8802138960BADE6B3B0311324FF818996265D05782843DCE",
+      "last_write": "2026-12-21 20:15:38"
+    }
+  },
+  "packages": {
+    "E:\\2026-11-16-19-34-31\\deskpet-server\\dist\\installer\\DeskPet-Setup-2.1.34.exe": {
+      "size": 158802224,
+      "sha256": "F6834F277DE3E354316F58FC146DBD46AF0433C9BA2A6748A80FF311E71CF398"
+    },
+    "F:\\DeskPetPacks\\DeskPet-Setup-2.1.34.exe": {
+      "size": 158802224,
+      "sha256": "F6834F277DE3E354316F58FC146DBD46AF0433C9BA2A6748A80FF311E71CF398"
+    }
+  },
+  "old_artifacts_absent": true,
+  "old_artifact_checks": {
+    "C:\\Program Files\\DeskPet": false,
+    "E:\\2026-11-16-19-34-31\\deskpet-server\\dist\\installer\\DeskPet-Setup-2.1.33.exe": false,
+    "F:\\DeskPetPacks\\DeskPet-Setup-2.1.33.exe": false,
+    "E:\\2026-11-16-19-34-31\\deskpet-server\\dist_r12212037": false,
+    "E:\\2026-11-16-19-34-31\\deskpet-server\\build_r12212037": false,
+    "E:\\2026-11-16-19-34-31\\deskpet-server\\dist_r12212132": false,
+    "E:\\2026-11-16-19-34-31\\deskpet-server\\build_r12212132": false
+  },
+  "processes": [
+    {
+      "pid": 40400,
+      "name": "DeskPet.exe",
+      "cmdline": "\"D:\\DeskPet\\DeskPet.exe\" "
+    },
+    {
+      "pid": 32180,
+      "name": "electron.exe",
+      "cmdline": "\"D:\\DeskPet\\electron\\electron.exe\" D:\\DeskPet\\electron\\app"
+    },
+    {
+      "pid": 34700,
+      "name": "electron.exe",
+      "cmdline": "\"D:\\DeskPet\\electron\\electron.exe\" --type=gpu-process --user-data-dir=\"C:\\Users\\Zz\\AppData\\Roaming\\小桌\" --gpu-preferences=UAAAAAAAAADgAAAMAAAAAAAAAAAAAAAAAABgAAEAAAAAAAAABAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAABAAAAAAAAAAEAAAAAAAAAAIAAAAAAAAAAgAAAAAAAAA --field-trial-handle=1908,i,6272146662596484467,16788378282506497574,262144 --disable-features=SpareRendererForSitePerProcess,WinDelaySpellcheckServiceInit,WinRetrieveSuggestionsOnlyOnDemand --variations-seed-version --mojo-platform-channel-handle=1892 /prefetch:2"
+    },
+    {
+      "pid": 8352,
+      "name": "electron.exe",
+      "cmdline": "\"D:\\DeskPet\\electron\\electron.exe\" --type=utility --utility-sub-type=network.mojom.NetworkService --lang=zh-CN --service-sandbox-type=none --user-data-dir=\"C:\\Users\\Zz\\AppData\\Roaming\\小桌\" --field-trial-handle=2168,i,6272146662596484467,16788378282506497574,262144 --disable-features=SpareRendererForSitePerProcess,WinDelaySpellcheckServiceInit,WinRetrieveSuggestionsOnlyOnDemand --variations-seed-version --mojo-platform-channel-handle=2164 /prefetch:3"
+    },
+    {
+      "pid": 20476,
+      "name": "electron.exe",
+      "cmdline": "\"D:\\DeskPet\\electron\\electron.exe\" --type=renderer --user-data-dir=\"C:\\Users\\Zz\\AppData\\Roaming\\小桌\" --app-user-model-id=DeskPet --app-path=\"D:\\DeskPet\\electron\\app\" --enable-sandbox --video-capture-use-gpu-memory-buffer --lang=zh-CN --device-scale-factor=1.5 --num-raster-threads=4 --enable-main-frame-before-activation --renderer-client-id=4 --time-ticks-at-unix-epoch=-1796529977226513 --launch-time-ticks=1330243893171 --field-trial-handle=3060,i,6272146662596484467,16788378282506497574,262144 --disable-features=SpareRendererForSitePerProcess,WinDelaySpellcheckServiceInit,WinRetrieveSuggestionsOnlyOnDemand --variations-seed-version --mojo-platform-channel-handle=3056 /prefetch:1"
+    }
+  ],
+  "observed_10min": {
+    "at": "2026-12-21 21:47:07",
+    "mem_log_latest": "2026-12-21 21:46:50 124.8MB",
+    "ws_mb": 128.1,
+    "private_mb": 105.5,
+    "handles": 441,
+    "threads": 32
+  },
+  "samples": [
+    {
+      "t": "21:37:15",
+      "ws_mb": "117.7",
+      "private_mb": "95.0",
+      "handles": "421",
+      "threads": "34",
+      "cpu": "5.0"
+    },
+    {
+      "t": "21:37:45",
+      "ws_mb": "122.3",
+      "private_mb": "99.3",
+      "handles": "429",
+      "threads": "31",
+      "cpu": "7.4"
+    },
+    {
+      "t": "21:38:15",
+      "ws_mb": "123.5",
+      "private_mb": "100.4",
+      "handles": "426",
+      "threads": "31",
+      "cpu": "10.1"
+    },
+    {
+      "t": "21:38:45",
+      "ws_mb": "122.2",
+      "private_mb": "99.0",
+      "handles": "436",
+      "threads": "31",
+      "cpu": "12.2"
+    },
+    {
+      "t": "21:39:15",
+      "ws_mb": "124.6",
+      "private_mb": "101.2",
+      "handles": "434",
+      "threads": "30",
+      "cpu": "14.4"
+    },
+    {
+      "t": "21:39:45",
+      "ws_mb": "125.5",
+      "private_mb": "103.1",
+      "handles": "436",
+      "threads": "31",
+      "cpu": "16.1"
+    },
+    {
+      "t": "21:40:15",
+      "ws_mb": "126.0",
+      "private_mb": "103.8",
+      "handles": "436",
+      "threads": "31",
+      "cpu": "18.4"
+    },
+    {
+      "t": "21:40:45",
+      "ws_mb": "126.1",
+      "private_mb": "103.9",
+      "handles": "436",
+      "threads": "31",
+      "cpu": "20.3"
+    },
+    {
+      "t": "21:41:15",
+      "ws_mb": "126.9",
+      "private_mb": "104.4",
+      "handles": "436",
+      "threads": "31",
+      "cpu": "22.6"
+    },
+    {
+      "t": "21:41:45",
+      "ws_mb": "128.0",
+      "private_mb": "105.7",
+      "handles": "436",
+      "threads": "31",
+      "cpu": "24.6"
+    },
+    {
+      "t": "21:42:15",
+      "ws_mb": "126.1",
+      "private_mb": "104.1",
+      "handles": "435",
+      "threads": "31",
+      "cpu": "26.8"
+    },
+    {
+      "t": "21:42:45",
+      "ws_mb": "124.9",
+      "private_mb": "102.8",
+      "handles": "435",
+      "threads": "31",
+      "cpu": "28.7"
+    },
+    {
+      "t": "21:43:15",
+      "ws_mb": "126.9",
+      "private_mb": "104.7",
+      "handles": "445",
+      "threads": "32",
+      "cpu": "31.1"
+    },
+    {
+      "t": "21:43:45",
+      "ws_mb": "127.0",
+      "private_mb": "104.7",
+      "handles": "446",
+      "threads": "32",
+      "cpu": "33.0"
+    }
+  ]
+}
