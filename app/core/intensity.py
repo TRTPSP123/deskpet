@@ -16,6 +16,7 @@
 from __future__ import annotations
 
 import re
+import threading
 from collections import OrderedDict
 
 # 阈值：≥ 这个分算"过阈"（激进）
@@ -23,6 +24,7 @@ THRESHOLD = 0.48
 
 # 同一键只放行一次；最多记这么多键（防内存长）
 _ONCE_CAP = 500
+_ONCE_LOCK = threading.Lock()  # K631：permit/reset 并发保护
 _once: "OrderedDict[str, int]" = OrderedDict()
 
 _RE_REPEAT = re.compile(r"(.)\1{2,}")
@@ -112,13 +114,15 @@ def permit(key: str) -> bool:
     k = str(key or "")
     if not k:
         return False
-    if k in _once:
-        return False
-    _once[k] = 1
-    while len(_once) > _ONCE_CAP:
-        _once.popitem(last=False)
-    return True
+    with _ONCE_LOCK:
+        if k in _once:
+            return False
+        _once[k] = 1
+        while len(_once) > _ONCE_CAP:
+            _once.popitem(last=False)
+        return True
 
 
 def reset() -> None:
-    _once.clear()
+    with _ONCE_LOCK:
+        _once.clear()

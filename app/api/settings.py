@@ -189,6 +189,14 @@ def migrate_data(req: MigrateIn, request: Request) -> dict:
     root = tdir if tdir.name.lower() == "deskpetdata" else (tdir / "DeskPetData")
     dest = root / "data"
     try:
+        # K631：目标不能等于/包含/位于当前数据目录，否则复制会自己拷自己或覆盖源库。
+        try:
+            src_res = src.resolve()
+            dest_res = dest.resolve()
+        except OSError as e:
+            return {"ok": False, "error": f"路径解析失败：{str(e)[:60]}"}
+        if dest_res == src_res or src_res in dest_res.parents or dest_res in src_res.parents:
+            return {"ok": False, "error": "新位置不能和当前数据目录相同或互为上下级，换个独立目录。"}
         dest.mkdir(parents=True, exist_ok=True)
         copied = []
         # 2026-12-13：以前只搬 files/persona，明信片、邮票、背景、语音包全留在老位置，
@@ -207,18 +215,6 @@ def migrate_data(req: MigrateIn, request: Request) -> dict:
         if not ddb.exists() or (sdb.exists() and ddb.stat().st_size < sdb.stat().st_size):
             return {"ok": False, "error": "数据没搬全，已停手，原位置没动"}
 
-        # 最后才改配置
-        from ..config import RES_DIR
-        cfg_path = None
-        for cand in [Path(os.environ.get("APPDATA", "")) / "DeskPet" / "config.yaml",
-                     Path(RES_DIR) / "config.yaml"]:
-            if cand.exists():
-                cfg_path = cand
-                break
-        if cfg_path and cfg_path.exists():
-            raw = yaml.safe_load(cfg_path.read_text(encoding="utf-8")) or {}
-            raw.setdefault("data", {})["home"] = str(root)
-            cfg_path.write_text(yaml.safe_dump(raw, allow_unicode=True, sort_keys=False), encoding="utf-8")
         # ── 热切换（2026-11-21）：别让用户重启 ───────────────────────
         # 1) 先把 WAL 落盘，否则刚聊的几句还在 -wal 里，拷过去就丢
         from .. import db as _db
@@ -247,6 +243,28 @@ def migrate_data(req: MigrateIn, request: Request) -> dict:
                 return {"ok": False, "error": f"新位置少 {n_old - n_new} 条消息，已停手（原位置没动）"}
         except Exception as e:
             return {"ok": False, "error": f"新库校验失败：{str(e)[:60]}（原位置没动）"}
+
+        # 3.5) 所有复制与校验都过了，最后才改配置（K631：校验失败时配置保持原样）
+        from ..config import RES_DIR
+        cfg_path = None
+        for cand in [Path(os.environ.get("APPDATA", "")) / "DeskPet" / "config.yaml",
+                     Path(RES_DIR) / "config.yaml"]:
+            if cand.exists():
+                cfg_path = cand
+                break
+        if cfg_path and cfg_path.exists():
+            raw = yaml.safe_load(cfg_path.read_text(encoding="utf-8")) or {}
+            raw.setdefault("data", {})["home"] = str(root)
+            cfg_tmp = cfg_path.with_name(cfg_path.name + ".tmp")
+            try:
+                cfg_tmp.write_text(yaml.safe_dump(raw, allow_unicode=True, sort_keys=False), encoding="utf-8")
+                os.replace(cfg_tmp, cfg_path)
+            except Exception:
+                try:
+                    cfg_tmp.unlink(missing_ok=True)
+                except OSError:
+                    pass
+                raise
 
         # 4) 换连接：关旧库 → 改路径 → 重开（会自动跑 schema/迁移）
         try:

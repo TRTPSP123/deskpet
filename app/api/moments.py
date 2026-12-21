@@ -12,11 +12,15 @@ from pathlib import Path
 
 from .. import db
 from ..config import DATA_HOME
+from ..core.http_limits import read_upload_limited
 from ..core.safe import log_exc as _log_exc
 from ..core import moment_gen
 from ..llm import client as llm
 
 router = APIRouter()
+
+# K631：朋友圈语音条上限（分块读取）
+MAX_MOMENT_AUDIO_BYTES = 8 * 1024 * 1024
 
 
 def _now() -> int:
@@ -47,6 +51,8 @@ def _moment_dict(r, conn) -> dict:
 def list_moments(before: int = 0, limit: int = 20) -> dict:
     if not _enabled():
         return {"ok": True, "items": []}
+    # K631：负 limit 在 SQLite 里是 LIMIT -1（整表），统一夹到 1..100。
+    limit = max(1, min(int(limit or 20), 100))
     conn = db.get_conn()
     if before:
         rows = conn.execute("SELECT * FROM moments WHERE id < ? ORDER BY id DESC LIMIT ?",
@@ -91,11 +97,12 @@ def like(mid: int) -> dict:
 @router.post("/api/moments/upload-audio")
 async def upload_audio(file: UploadFile = File(...)) -> dict:
     """语音条音频存本地，返回可访问路径。不上传外部。"""
-    data = await file.read()
+    try:
+        data = await read_upload_limited(file, MAX_MOMENT_AUDIO_BYTES, "音频")
+    except ValueError as exc:
+        return {"ok": False, "error": str(exc)}
     if not data:
         return {"ok": False, "error": "空音频"}
-    if len(data) > 8 * 1024 * 1024:
-        return {"ok": False, "error": "音频太大"}
     folder = DATA_HOME / "moments_audio"
     folder.mkdir(parents=True, exist_ok=True)
     name = f"m{int(time.time()*1000)}-{random.randint(1000,9999)}.webm"

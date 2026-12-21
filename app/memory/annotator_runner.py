@@ -38,7 +38,7 @@ ANNOTATOR_SYSTEM = (
 def enabled() -> bool:
     try:
         from .. import settings_store
-        return str(settings_store.get("memory.annotator.enabled", "1") or "1") != "0"
+        return settings_store.get_bool("memory.annotator.enabled", True)
     except Exception:
         return True
 

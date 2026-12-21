@@ -727,7 +727,7 @@ def build_messages(session_id: str, degraded: bool = False, meta: dict | None = 
         # 设为 memory.v3_inject=0 可回退旧块；策略成功但无相关记忆时保持空，不回落旧块（避免绕过隔离）。
         try:
             from .. import settings_store as _ss
-            _v3_on = str(_ss.get("memory.v3_inject", "1") or "1") != "0"
+            _v3_on = _ss.get_bool("memory.v3_inject", True)
         except Exception:
             _v3_on = True
         block = ""

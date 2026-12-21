@@ -893,8 +893,29 @@ def save_bindings(pack_id: str, bindings: dict[str, str]) -> dict[str, Any]:
     return {"ok": True, "bindings": clean}
 
 
+def _pack_target(d: Path, rel: str) -> Path | None:
+    """把 manifest 里的相对路径解析为包内文件；K631 防 ../ 与符号链接逃逸出包目录。"""
+    try:
+        raw = str(rel or "").replace("\\", "/").lstrip("/")
+        if not raw or ".." in Path(raw).parts or Path(raw).is_absolute():
+            return None
+        base = d.resolve()
+        target = (base / raw).resolve()
+        if base not in target.parents:
+            return None
+        return target
+    except Exception:
+        return None
+
+
 def delete_animations(pack_id: str, files: list[str]) -> dict[str, Any]:
-    """删掉指定的动作文件（连同同名 mp4 预览），并把 manifest/状态一起修好。"""
+    """删掉指定的动作文件（连同同名 mp4 预览），并把 manifest/状态一起修好。
+
+    K631：只允许动包目录内的文件；先暂存改名→保存 manifest→再真正删除，
+    中途失败可回滚，不会出现 manifest 还指着已删文件或部分删除的半残状态。
+    """
+    import uuid as _uuid
+
     d, m = _pack_manifest(pack_id)
     if not files:
         raise PetPackError("没选要删的动作。")
@@ -911,48 +932,97 @@ def delete_animations(pack_id: str, files: list[str]) -> dict[str, Any]:
         raise PetPackError("这些动作不在这个形象里，可能已经删过了。")
     if not keep:
         raise PetPackError("至少要留一段动作，否则这个形象就空了。")
+    targets: list[tuple[str, Path]] = []
     for rel in removed:
-        fp = d / rel
+        fp = _pack_target(d, rel)
+        if fp is None:
+            raise PetPackError(f"动作路径不合法：{rel}")
+        targets.append((rel, fp))
+        mp4 = _pack_target(d, str(Path(rel).with_suffix(".mp4")))
+        if mp4 is not None and mp4 != fp:
+            targets.append((str(Path(rel).with_suffix(".mp4")), mp4))
+    staged: list[tuple[Path, Path]] = []
+    try:
+        for rel, fp in targets:
+            if not fp.exists():
+                continue
+            tmp = fp.with_name(fp.name + ".del-" + _uuid.uuid4().hex[:8])
+            os.replace(fp, tmp)
+            staged.append((fp, tmp))
+    except OSError as e:
+        for orig, tmp in reversed(staged):
+            try:
+                os.replace(tmp, orig)
+            except OSError:
+                pass
+        raise PetPackError(f"删不掉动作文件（{e}），可能正被播放，关掉窗口再试。")
+    try:
+        m["animations"] = keep
+        # 删掉的动作如果还被点击绑定引用，槽位清空，避免点上去指向不存在的文件。
+        sb = m.get("state_bindings")
+        if isinstance(sb, dict):
+            removed_ids = {str(a.get("id") or "") for a in anims if str(a.get("file") or "").replace("\\", "/") in removed}
+            for slot, raw in list(sb.items()):
+                val = str(raw or "")
+                rel = val[5:].replace("\\", "/").lstrip("/") if val.startswith("file:") else ""
+                aid = val[5:] if val.startswith("anim:") else ""
+                if (rel and rel in removed) or (aid and aid in removed_ids):
+                    sb[slot] = ""
+        _rebuild_states(m)
+        _save_manifest(d, m)
+    except Exception as e:
+        for orig, tmp in reversed(staged):
+            try:
+                os.replace(tmp, orig)
+            except OSError:
+                pass
+        if isinstance(e, PetPackError):
+            raise
+        raise PetPackError(f"保存形象配置失败，动作没有删：{e}")
+    for _orig, tmp in staged:
         try:
-            fp.unlink(missing_ok=True)
-        except OSError as e:
-            raise PetPackError(f"删不掉 {rel}（{e}），可能正被播放，关掉窗口再试。")
-    # 连同名 mp4 一起删，别留一份孤儿文件
-    for rel in removed:
-        mp4 = (d / rel).with_suffix(".mp4")
-        try:
-            mp4.unlink(missing_ok=True)
+            tmp.unlink(missing_ok=True)
         except OSError:
             pass
-    m["animations"] = keep
-    # 删掉的动作如果还被点击绑定引用，槽位清空，避免点上去指向不存在的文件。
-    sb = m.get("state_bindings")
-    if isinstance(sb, dict):
-        for slot, raw in list(sb.items()):
-            val = str(raw or "")
-            rel = val[5:].replace("\\", "/").lstrip("/") if val.startswith("file:") else ""
-            aid = val[5:] if val.startswith("anim:") else ""
-            if (rel and rel in removed) or (aid and aid in {str(a.get("id") or "") for a in anims if str(a.get("file") or "") in removed}):
-                sb[slot] = ""
-    _rebuild_states(m)
-    _save_manifest(d, m)
     return {"ok": True, "removed": removed, "left": len(keep), "states": m.get("states") or {}}
 
 
 def add_animations(pack_id: str, uploads: list[tuple[str, bytes]]) -> dict[str, Any]:
-    """往这个形象里加动作/图片：文件名当动作名，自动猜分类，跟现有动作一起轮播。"""
+    """往这个形象里加动作/图片：文件名当动作名，自动猜分类，跟现有动作一起轮播。
+
+    K631：先整体校验（格式/单文件 60MB/总数 MAX_FILES/总大小 MAX_BYTES）再落盘；
+    任何一步失败回滚已写文件，不留孤儿文件。
+    """
     d, m = _pack_manifest(pack_id)
     if not uploads:
         raise PetPackError("没收到要加的文件。")
-    anims = m.get("animations") or []
+    anims = list(m.get("animations") or [])
     used = {str(a.get("file") or "").replace("\\", "/") for a in anims}
-    added = []
+    accepted: list[tuple[str, str, bytes]] = []
     for fname, data in uploads:
+        fname = str(fname or "")
         ext = Path(fname).suffix.lower()
         if ext not in MEDIA_EXT:
             continue
         if len(data) > 60 * 1024 * 1024:
             raise PetPackError(f"{fname} 超过 60MB，太大了，压一压再加。")
+        accepted.append((fname, ext, data))
+    if not accepted:
+        raise PetPackError("这些文件都不是支持的格式（webm/mp4/gif/png/jpg/webp）。")
+    if len(anims) + len(accepted) > MAX_FILES:
+        raise PetPackError(f"动作数量超过上限（最多 {MAX_FILES} 个），先删几段再加。")
+    existing_bytes = 0
+    try:
+        for p in d.rglob("*"):
+            if p.is_file():
+                existing_bytes += p.stat().st_size
+    except OSError:
+        existing_bytes = 0
+    incoming_bytes = sum(len(data) for _f, _e, data in accepted)
+    if existing_bytes + incoming_bytes > MAX_BYTES:
+        raise PetPackError(f"形象包总大小超过上限（{MAX_BYTES // (1024 * 1024)}MB），先删几段再加。")
+    planned: list[tuple[str, str, str, bytes]] = []
+    for fname, ext, data in accepted:
         stem = re.sub(r"[^\w\-.\u4e00-\u9fff]+", "_", Path(fname).stem)[:60] or "anim"
         base = stem
         n = 2
@@ -962,25 +1032,37 @@ def add_animations(pack_id: str, uploads: list[tuple[str, bytes]]) -> dict[str, 
                 break
             stem = f"{base}_{n}"
             n += 1
-        target = d / rel
-        target.parent.mkdir(parents=True, exist_ok=True)
-        target.write_bytes(data)
         used.add(rel)
-        kind = "image" if ext in IMAGE_EXT else "video"
-        # 分类沿用"用户加的"，动作池/巡游会把它当普通动作用
-        item = {
-            "id": stem,
-            "name": stem,
-            "category": "自定义",
-            "file": rel,
-            "type": kind,
-            "loop": False,
-        }
-        anims.append(item)
-        added.append(rel)
-    if not added:
-        raise PetPackError("这些文件都不是支持的格式（webm/mp4/gif/png/jpg/webp）。")
-    m["animations"] = anims
-    _rebuild_states(m)
-    _save_manifest(d, m)
+        planned.append((rel, stem, ext, data))
+    written: list[Path] = []
+    added: list[str] = []
+    try:
+        for rel, stem, ext, data in planned:
+            target = d / rel
+            target.parent.mkdir(parents=True, exist_ok=True)
+            target.write_bytes(data)
+            written.append(target)
+            kind = "image" if ext in IMAGE_EXT else "video"
+            # 分类沿用"用户加的"，动作池/巡游会把它当普通动作用
+            anims.append({
+                "id": stem,
+                "name": stem,
+                "category": "自定义",
+                "file": rel,
+                "type": kind,
+                "loop": False,
+            })
+            added.append(rel)
+        m["animations"] = anims
+        _rebuild_states(m)
+        _save_manifest(d, m)
+    except Exception as e:
+        for fp in written:
+            try:
+                fp.unlink(missing_ok=True)
+            except OSError:
+                pass
+        if isinstance(e, PetPackError):
+            raise
+        raise PetPackError(f"保存动作失败：{e}")
     return {"ok": True, "added": added, "total": len(anims), "states": m.get("states") or {}}

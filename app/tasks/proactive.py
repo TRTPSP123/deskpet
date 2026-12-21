@@ -1291,7 +1291,7 @@ def _fire(session_id: str, rule_type: str, ctx: dict | None = None) -> None:
     # M2：闸门硬执行默认关（P3 准入通过前不放开真实发送）；显式开 `proactive.gate_enforce=1` 才拦
     try:
         from .. import settings_store as _ss
-        if _gate_res is not None and str(_ss.get("proactive.gate_enforce", "0")) == "1" and not _gate_res.get("allow"):
+        if _gate_res is not None and _ss.get_bool("proactive.gate_enforce", False) and not _gate_res.get("allow"):
             log_info("proactive.skip", rule=rule_type, why="gate:" + str(_gate_res.get("reason") or "blocked"))
             return
     except Exception as _exc:  # noqa: BLE001

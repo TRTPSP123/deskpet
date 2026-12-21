@@ -8,8 +8,12 @@ from fastapi import APIRouter, File, HTTPException, UploadFile
 from pydantic import BaseModel, Field
 
 from ..core import petpack
+from ..core.http_limits import read_upload_limited
 
 router = APIRouter(prefix="/api/petpack", tags=["petpack"])
+
+# K631：单文件上限与 core.add_animations 保持一致
+MAX_ANIM_FILE_BYTES = 60 * 1024 * 1024
 
 
 class PathBody(BaseModel):
@@ -143,14 +147,36 @@ def delete_pack_animations(pack_id: str, body: AnimFilesBody):
 
 @router.post("/{pack_id}/animations/add")
 async def add_pack_animations(pack_id: str, files: list[UploadFile] | None = File(None)):
-    """往里加动作/图片（webm/mp4/gif/png/jpg/webp），加完立刻参与轮播。"""
+    """往里加动作/图片（webm/mp4/gif/png/jpg/webp），加完立刻参与轮播。
+
+    K631：限制文件数、单文件 60MB、单次总大小；分块读取并在所有出口关闭上传文件。
+    """
+    flist = list(files or [])
     try:
+        if len(flist) > petpack.MAX_FILES:
+            raise petpack.PetPackError(f"一次最多加 {petpack.MAX_FILES} 个文件。")
         payload: list[tuple[str, bytes]] = []
-        for f in files or []:
+        total = 0
+        for f in flist:
             name = f.filename or "anim"
-            payload.append((name, await f.read()))
+            try:
+                data = await read_upload_limited(f, MAX_ANIM_FILE_BYTES, name)
+            except ValueError as exc:
+                raise petpack.PetPackError(str(exc))
+            total += len(data)
+            if total > petpack.MAX_BYTES:
+                raise petpack.PetPackError(
+                    f"这次上传总大小超过上限（{petpack.MAX_BYTES // (1024 * 1024)}MB），分批再加。"
+                )
+            payload.append((name, data))
         return petpack.add_animations(pack_id, payload)
     except petpack.PetPackError as e:
         raise _err(e)
     except Exception as e:
         raise _err(e)
+    finally:
+        for f in flist:
+            try:
+                await f.close()
+            except Exception:  # noqa: BLE001
+                pass

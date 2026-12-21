@@ -60,6 +60,16 @@ def _preference_for(day: str) -> str:
     return _PREFERENCES[seed % len(_PREFERENCES)]
 
 
+def _num(value, default: float) -> float:
+    """K631：只对 None/空串/坏值取默认，真实 0 不能被 `or` 当成缺省值替换掉。"""
+    if value is None or value == "":
+        return float(default)
+    try:
+        return float(value)
+    except (TypeError, ValueError):
+        return float(default)
+
+
 def _mood_snapshot(conn, now: int) -> dict:
     try:
         st = _ws.ensure_state(conn, now)
@@ -70,12 +80,12 @@ def _mood_snapshot(conn, now: int) -> dict:
         "mood_label": label,
         "mood_text": _MOOD_TEXT.get(label, "平静"),
         "expression": _EXPR_KEY.get(label, "calm"),
-        "energy": round(max(0.0, min(1.0, float(st.get("energy") or 0.78))), 2),
-        "valence": round(max(-1.0, min(1.0, float(st.get("valence") or 0.0))), 2),
-        "arousal": round(max(0.0, min(1.0, float(st.get("arousal") or 0.35))), 2),
-        "curiosity": round(max(0.0, min(1.0, float(st.get("curiosity") or 0.55))), 2),
-        "competence": round(max(0.0, min(1.0, float(st.get("competence") or 0.5))), 2),
-        "autonomy": round(max(0.0, min(1.0, float(st.get("autonomy") or 0.5))), 2),
+        "energy": round(max(0.0, min(1.0, _num(st.get("energy"), 0.78))), 2),
+        "valence": round(max(-1.0, min(1.0, _num(st.get("valence"), 0.0))), 2),
+        "arousal": round(max(0.0, min(1.0, _num(st.get("arousal"), 0.35))), 2),
+        "curiosity": round(max(0.0, min(1.0, _num(st.get("curiosity"), 0.55))), 2),
+        "competence": round(max(0.0, min(1.0, _num(st.get("competence"), 0.5))), 2),
+        "autonomy": round(max(0.0, min(1.0, _num(st.get("autonomy"), 0.5))), 2),
     }
 
 

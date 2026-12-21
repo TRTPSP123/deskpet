@@ -55,10 +55,16 @@ def versions(limit: int = 50) -> list[dict]:
     """历史改动（新的在前）。老库里可能没有 persona 行，返回空表即可。"""
     from .. import db
 
+    # K631：负 limit 会触发 SQLite LIMIT -1 返回整表，统一夹到 1..200。
+    try:
+        n = int(limit)
+    except (TypeError, ValueError):
+        n = 50
+    n = max(1, min(n, 200))
     rows = db.get_conn().execute(
         "SELECT id, old_value, new_value, reason, status, created_at "
         "FROM memory_versions WHERE memory_type=? ORDER BY created_at DESC LIMIT ?",
-        (TYPE, int(limit)),
+        (TYPE, n),
     ).fetchall()
     out = []
     for r in rows:

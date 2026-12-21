@@ -47,6 +47,15 @@ def today(ts: int | None = None) -> _dt.date:
     return _dt.datetime.fromtimestamp(ts / 1000.0, TZ).date()
 
 
+def _valid_month_day(mo: int, da: int) -> bool:
+    """真实阳历月日校验（用闰年 2000，保留 2 月 29 日合法；K631 拒绝 2 月 31 日这类日期）。"""
+    try:
+        _dt.date(2000, int(mo), int(da))
+        return True
+    except (TypeError, ValueError):
+        return False
+
+
 def _parse_birthday(value: str) -> tuple[int, int] | None:
     """从"1995-03-08 / 3月8日 / 0308"这类写法里取 (月, 日)。取不到返回 None。"""
     v = (value or "").strip()
@@ -54,17 +63,16 @@ def _parse_birthday(value: str) -> tuple[int, int] | None:
         return None
     m = re.search(r"(\d{4})[-/年.](\d{1,2})[-/月.](\d{1,2})", v)
     if m:
-        return int(m.group(2)), int(m.group(3))
+        mo, da = int(m.group(2)), int(m.group(3))
+        return (mo, da) if _valid_month_day(mo, da) else None
     m = re.search(r"(\d{1,2})[-/月.](\d{1,2})", v)
     if m:
         mo, da = int(m.group(1)), int(m.group(2))
-        if 1 <= mo <= 12 and 1 <= da <= 31:
-            return mo, da
+        return (mo, da) if _valid_month_day(mo, da) else None
     m = re.fullmatch(r"(\d{2})(\d{2})", v)
     if m:
         mo, da = int(m.group(1)), int(m.group(2))
-        if 1 <= mo <= 12 and 1 <= da <= 31:
-            return mo, da
+        return (mo, da) if _valid_month_day(mo, da) else None
     return None
 
 

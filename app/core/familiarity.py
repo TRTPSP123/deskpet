@@ -154,9 +154,15 @@ def history(limit: int = 20) -> list[dict]:
     """变动留痕，能查能回滚。"""
     conn = db.get_conn()
     uid, pid = _scope()
+    # K631：负 limit 会返回整表，统一夹到 1..200。
+    try:
+        n = int(limit)
+    except (TypeError, ValueError):
+        n = 20
+    n = max(1, min(n, 200))
     rows = conn.execute(
         "SELECT day, from_level, to_level, depth, reason FROM familiarity_log "
         "WHERE COALESCE(user_id,'')=? AND COALESCE(pet_id,'')=? "
-        "ORDER BY created_at DESC LIMIT ?", (uid, pid, limit)
+        "ORDER BY created_at DESC LIMIT ?", (uid, pid, n)
     ).fetchall()
     return [dict(r) for r in rows]

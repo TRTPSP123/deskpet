@@ -159,7 +159,21 @@ def _apply_pending_restore() -> None:
         safe_dir.mkdir(parents=True, exist_ok=True)
         stamp = _time.strftime("%Y%m%d_%H%M%S")
         if config.db_path.exists():
-            _shutil.copy2(config.db_path, safe_dir / f"pre-restore_{stamp}.db")
+            # K631：和导入的 K630 修复对齐——用 sqlite backup 读，才能把上次异常退出
+            # 留在 -wal 里的已提交数据一起带进安全备份；直接 copy2 只拷主文件会丢最近记录。
+            safe = safe_dir / f"pre-restore_{stamp}.db"
+            try:
+                import sqlite3 as _sqlite3
+                _src = _sqlite3.connect(str(config.db_path))
+                _dst = _sqlite3.connect(str(safe))
+                try:
+                    _src.backup(_dst)
+                    _dst.commit()
+                finally:
+                    _dst.close()
+                    _src.close()
+            except Exception:
+                _shutil.copy2(config.db_path, safe)
         # 覆盖：连 -wal / -shm 一起清掉，否则会读到旧页
         for suffix in ("-wal", "-shm"):
             p = Path(str(config.db_path) + suffix)

@@ -126,8 +126,14 @@ def mark_used(key: str, detail: str = "") -> None:
 
 
 def audit(limit: int = 50) -> list[dict]:
+    # K631：负 limit 会返回整表，统一夹到 1..200。
+    try:
+        n = int(limit)
+    except (TypeError, ValueError):
+        n = 50
+    n = max(1, min(n, 200))
     rows = _conn().execute(
         "SELECT key, action, detail, created_at FROM cap_audit ORDER BY created_at DESC LIMIT ?",
-        (limit,),
+        (n,),
     ).fetchall()
     return [dict(r) for r in rows]

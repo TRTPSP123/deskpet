@@ -135,16 +135,19 @@ async def ws_endpoint(
     await websocket.accept()
 
     # 配对闸门：本机免验；开了"必须配对"而令牌无效 → 关连接（4401，前端据此提示配对）
+    # K631：鉴权自身抛异常时按 fail-closed 处理（关连接），绝不能记录日志后放行。
     try:
         from .core import pairing as _pairing
 
         _host = (websocket.client.host if websocket.client else "") or ""
         _hdr = {k.lower(): v for k, v in websocket.headers.items()}
-        if not _pairing.authorized(_host, _hdr):
-            await websocket.close(code=4401)
-            return
+        _allowed = bool(_pairing.authorized(_host, _hdr))
     except Exception as _exc:  # 留痕，不再静默
         _log_exc('ws.L137', _exc)
+        _allowed = False
+    if not _allowed:
+        await websocket.close(code=4401)
+        return
 
     if ACCESS_TOKEN and token != ACCESS_TOKEN:
         await websocket.send_json(
@@ -164,6 +167,9 @@ async def ws_endpoint(
     try:
         while True:
             data = await websocket.receive_json()
+            if not isinstance(data, dict):
+                await _send(websocket, {"type": "error", "code": "bad_message", "msg": "消息格式不对"})
+                continue
             t = data.get("type")
             if t == "resume":
                 await _handle_resume(websocket, session_id, data)
@@ -185,8 +191,28 @@ async def ws_endpoint(
         manager.disconnect(session_id, client_id, websocket)
 
 
+def _safe_int(value, default: int = 0, lo: int | None = None, hi: int | None = None) -> int:
+    """K631：WS 字段容错解析，非法值回默认并夹紧区间，不再抛 ValueError 断连。"""
+    try:
+        if value is None or value == "":
+            n = int(default)
+        elif isinstance(value, bool):
+            n = int(value)
+        elif isinstance(value, (int, float)):
+            n = int(value)
+        else:
+            n = int(str(value).strip())
+    except (TypeError, ValueError, OverflowError):
+        n = int(default)
+    if lo is not None:
+        n = max(lo, n)
+    if hi is not None:
+        n = min(hi, n)
+    return n
+
+
 async def _handle_resume(websocket: WebSocket, session_id: str, data: dict) -> None:
-    last_acked_seq = int(data.get("last_acked_seq", 0) or 0)
+    last_acked_seq = _safe_int(data.get("last_acked_seq", 0), 0, lo=0)
     msgs = store.get_messages(session_id, last_acked_seq, limit=500)
     for m in msgs:
         await _send(
@@ -216,7 +242,7 @@ async def _handle_user_message(
     input_mode = data.get("input_mode", "text")
     # 语音消息（2026-12-01）：content 是转出来的文字，audio 是落盘的音频文件名
     audio = str(data.get("audio") or "").strip()
-    audio_ms = int(data.get("audio_ms") or 0)
+    audio_ms = _safe_int(data.get("audio_ms"), 0, lo=0, hi=24 * 3600 * 1000)
     speaker = str(data.get("speaker") or "").strip()
     # self=本人；peer=别人借这台机器发的（2026-11-19）。手机端只能走 WS，
     # 这里不收 origin 的话，外人说的话会被当成本人：写约束表、进画像、算共同经历。
@@ -267,6 +293,25 @@ async def _handle_user_message(
         },
     )
 
+    # 2.5 监护人暂停：比生成/记忆抽取都靠前，语义与 HTTP /api/message 对齐。
+    # 暂停时只落库 + ack + 一条提示，不抽取记忆、不生成回复。
+    try:
+        from .core import guardian as _guardian
+
+        if _guardian.is_paused():
+            await _send(
+                websocket,
+                {
+                    "type": "system_warning",
+                    "level": "info",
+                    "content": _guardian.note(),
+                    "help_channels": [],
+                },
+            )
+            return
+    except Exception as _exc:  # 留痕，不再静默
+        _log_exc('ws.guardian', _exc)
+
     # 3. 幂等重发：已处理过且回复已生成，直接补回原回复，不重新生成
     if user_msg.get("duplicate"):
         reply_msg = store.find_reply_after(session_id, user_msg["seq"])
@@ -279,7 +324,12 @@ async def _handle_user_message(
                     "message_id": reply_msg["id"],
                     "role": reply_msg["role"],
                     "content": reply_msg["content"],
-                    "content_type": "text",
+                    # K631：重发也要保留语音/来源/括号等字段，不能硬编码 text。
+                    "content_type": reply_msg.get("content_type") or "text",
+                    "audio": reply_msg.get("audio") or "",
+                    "audio_ms": reply_msg.get("audio_ms") or 0,
+                    "source": reply_msg.get("source") or "",
+                    "bracket": reply_msg.get("bracket") or "",
                     "time": reply_msg["time"],
                 },
             )

@@ -12,11 +12,16 @@ from fastapi.responses import FileResponse
 from pydantic import BaseModel
 
 from ..config import config
+from ..core.http_limits import read_upload_limited
 from ..core.safe import log_exc as _log_exc
 from ..voice import asr as asr_mod
 from ..voice import tts as tts_mod
 
 router = APIRouter()
+
+# K631：上传音频分块限流，防止长录音一次读进内存
+MAX_VOICE_UPLOAD_BYTES = 50 * 1024 * 1024
+MAX_CALL_UPLOAD_BYTES = 100 * 1024 * 1024
 
 
 def _clip_dir() -> str:
@@ -54,6 +59,33 @@ class TTSIn(BaseModel):
     emotion: str = "calm"
     session_id: str = ""   # 给了就把这段合成存下来、挂到这条消息上（历史能回放）
     seq: int = 0
+
+
+def _asr_fmt(name: str, mime: str = "") -> str:
+    """按文件名/Content-Type 判 ASR 格式；K631 补齐 m4a/mp4 与 MIME 兜底。"""
+    n = (name or "").lower()
+    ct = (mime or "").lower()
+    if n.endswith(".mp3"):
+        return "mp3"
+    if n.endswith(".ogg") or n.endswith(".opus"):
+        return "ogg"
+    if n.endswith(".webm"):
+        return "webm"
+    if n.endswith(".m4a") or n.endswith(".mp4") or n.endswith(".aac"):
+        return "m4a"
+    if n.endswith(".wav"):
+        return "wav"
+    if "webm" in ct:
+        return "webm"
+    if "mpeg" in ct or "mp3" in ct:
+        return "mp3"
+    if "ogg" in ct or "opus" in ct:
+        return "ogg"
+    if "mp4" in ct or "m4a" in ct or "aac" in ct:
+        return "m4a"
+    if "wav" in ct or "wave" in ct:
+        return "wav"
+    return "wav"
 
 
 def _asr_provider_key() -> tuple[str, str]:
@@ -244,7 +276,10 @@ def voice_probe_status(provider: str = "doubao") -> dict:
 @router.post("/api/voice/clip")
 async def voice_clip(file: UploadFile = File(...), duration_ms: int = Form(0)) -> dict:
     """收一段人说出来的语音：先落盘（历史要能翻到），再转文字。"""
-    data = await file.read()
+    try:
+        data = await read_upload_limited(file, MAX_VOICE_UPLOAD_BYTES, "音频")
+    except ValueError as exc:
+        return {"ok": False, "error": str(exc)}
     if not data:
         return {"ok": False, "error": "空音频"}
     suf = _suffix(file.filename or "", file.content_type or "")
@@ -255,7 +290,7 @@ async def voice_clip(file: UploadFile = File(...), duration_ms: int = Form(0)) -
             f.write(data)
     except Exception as exc:  # noqa: BLE001
         return {"ok": False, "error": "音频保存失败：" + str(exc)[:80]}
-    ms = int(duration_ms or 0) or _wav_ms(data)
+    ms = max(0, int(duration_ms or 0)) or _wav_ms(data)
     # K630：手机浏览器录音常见 webm/m4a；原来除 wav/mp3/ogg 外一律按 wav 送 ASR，
     # 百炼还会按 16k 采样率发，导致识别失败/错字。
     fmt = {".wav": "wav", ".mp3": "mp3", ".ogg": "ogg",
@@ -339,15 +374,14 @@ def voice_save(req: SaveIn) -> dict:
 @router.post("/api/voice/asr")
 async def asr(file: UploadFile = File(...)) -> dict:
     """只转文字、不留音频（按住说话的老路径仍然走这里）。"""
-    data = await file.read()
-    name = (file.filename or "").lower()
-    fmt = "wav"
-    if name.endswith(".mp3"):
-        fmt = "mp3"
-    elif name.endswith(".ogg") or name.endswith(".opus"):
-        fmt = "ogg"
-    elif name.endswith(".webm"):
-        fmt = "webm"
+    try:
+        data = await read_upload_limited(file, MAX_VOICE_UPLOAD_BYTES, "音频")
+    except ValueError as exc:
+        return {"ok": False, "error": str(exc)}
+    if not data:
+        return {"ok": False, "error": "空音频"}
+    # K631：补齐 m4a 与 Content-Type 兜底，和 /api/voice/clip 口径一致。
+    fmt = _asr_fmt(file.filename or "", file.content_type or "")
     text = await _transcribe_audio(data, fmt)
     if text is None:
         prov, key = _asr_provider_key()
@@ -368,7 +402,10 @@ async def call_save(
     2026-12-05 主人要求：通话录音不要单独下载到桌面，就当成聊天里的一条长语音。
     所以这里只写消息，不触发模型回复（电话里已经聊完了，不用它再补一句）。
     """
-    data = await file.read()
+    try:
+        data = await read_upload_limited(file, MAX_CALL_UPLOAD_BYTES, "录音")
+    except ValueError as exc:
+        return {"ok": False, "error": str(exc)}
     if not data:
         return {"ok": False, "error": "空录音"}
     sid = (session_id or "").strip()
@@ -393,7 +430,7 @@ async def call_save(
     except Exception as exc:  # noqa: BLE001
         return {"ok": False, "error": "录音保存失败：" + str(exc)[:80]}
 
-    ms = int(duration_ms or 0)
+    ms = max(0, int(duration_ms or 0))
     # 2026-12-12：电话录音原来只落一条空 content 的语音消息，记忆管线拿不到字，
     # 等于“电话聊过但没记住”。这里先尽量转写，再带着文字一起落库；没有语音 Key
     # 时仍保留录音，只是这一通不进记忆。

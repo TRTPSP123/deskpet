@@ -6,10 +6,13 @@
 """
 from __future__ import annotations
 
+import asyncio
+
 from fastapi import APIRouter, File, Form, UploadFile
 from pydantic import BaseModel
 
 from .. import db
+from ..core.http_limits import read_upload_limited
 from ..core.safe import log_exc as _log_exc
 from ..llm import client as llm
 from ..memory import store
@@ -17,6 +20,9 @@ from ..memory import pipeline as memory_pipeline
 from ..tools import share as share_tool
 
 router = APIRouter()
+
+# K631：文档分享上传上限（分块读取，先限流再落内存）
+MAX_SHARE_UPLOAD_BYTES = 20 * 1024 * 1024
 
 
 class ShareIn(BaseModel):
@@ -41,13 +47,15 @@ async def share_file(
 
     if not session_id or not store.session_exists(session_id):
         return {"ok": False, "error": "会话不存在"}
-    data = await file.read()
+    try:
+        data = await read_upload_limited(file, MAX_SHARE_UPLOAD_BYTES, "文件")
+    except ValueError as exc:
+        return {"ok": False, "error": str(exc)}
     if not data:
         return {"ok": False, "error": "文件是空的"}
-    if len(data) > 20 * 1024 * 1024:
-        return {"ok": False, "error": "文件太大（上限 20MB）"}
 
-    got = doc_parse.parse(file.filename or "文档", data)
+    # K631：解析、模型调用、记忆管线都是同步阻塞活，丢到线程池，别卡住整个事件循环。
+    got = await asyncio.to_thread(doc_parse.parse, file.filename or "文档", data)
     if not got.get("ok"):
         return {"ok": False, "error": got.get("error", "读不出这个文档")}
 
@@ -72,8 +80,10 @@ async def share_file(
     if note:
         user_prompt += f"\n\n朋友还特意说：{note}"
     try:
-        reply = (llm.chat([{"role": "system", "content": system},
-                           {"role": "user", "content": user_prompt}]) or "").strip()
+        reply = (await asyncio.to_thread(
+            llm.chat, [{"role": "system", "content": system},
+                       {"role": "user", "content": user_prompt}]
+        ) or "").strip()
     except Exception as _e:
         _log_exc("share.file.llm", _e)
         reply = ""
@@ -82,7 +92,8 @@ async def share_file(
 
     reply_msg = store.save_message(session_id, "assistant", reply, content_type="text")
     try:
-        memory_pipeline.process_user_message(
+        await asyncio.to_thread(
+            memory_pipeline.process_user_message,
             session_id, user_msg["message_id"],
             f"分享了一份文档《{name}》：{text[:600]}",
         )

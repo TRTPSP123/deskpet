@@ -1,0 +1,108 @@
+{
+  "suite": "K631 连续 20 轮审计修复（20 轮 / 21 个缺陷点）",
+  "passed": 20,
+  "total": 20,
+  "all_pass": true,
+  "results": [
+    {
+      "name": "R01_admin_local_rejects_tunnel_loopback",
+      "ok": true,
+      "detail": "{\"local_ok\": true, \"tunnel_blocked\": true, \"xff_blocked\": true}"
+    },
+    {
+      "name": "R02_admin_backup_auth_path_and_sample",
+      "ok": true,
+      "detail": "{\"verify\": 200, \"verify_body\": {\"ok\": true, \"name\": \"snap_one\", \"integrity\": \"ok\", \"mb\": 0.01, \"messages\": 1, \"episodes\": -1, \"profile\": -1}, \"remote\": [403, 403, 403], \"traversal\": {\"../outside_snap_k631\": 400, \"D:\\\\Personal\\\\Temp\\\\dp-k631-test-5vzdyfgw\\\\outside_snap_k631\": 400, \"snap_one/deskpet.db\": 400}, \"restore\": [400, 404], \"restore_written\": false, \"bad_n\": 400, \"clamp_hi\": 2, \"clamp_lo\": 1}"
+    },
+    {
+      "name": "R03_share_upload_chunked_limit",
+      "ok": true,
+      "detail": "{\"stream_err\": \"文件太大（上限 4B）\", \"reads\": 2, \"closed\": true, \"big\": {\"ok\": false, \"error\": \"文件太大（上限 1KB）\"}, \"small\": {\"ok\": true, \"name\": \"small.txt\", \"kind\": \"txt\", \"reply\": \"小文件回复\", \"reply_seq\": 3, \"chars\": 5}}"
+    },
+    {
+      "name": "R04_migrate_preview_stream_limit",
+      "ok": true,
+      "detail": "{\"err\": \"文件太大（上限 4B）\", \"yielded\": 2, \"status\": 413, \"text\": \"{\\\"detail\\\":\\\"文件太大（上限 100B）\\\"}\"}"
+    },
+    {
+      "name": "R05_voice_uploads_chunked_limit",
+      "ok": true,
+      "detail": "{\"clip\": {\"ok\": false, \"error\": \"音频太大（上限 1KB）\"}, \"asr\": {\"ok\": false, \"error\": \"音频太大（上限 1KB）\"}, \"call\": {\"ok\": false, \"error\": \"录音太大（上限 1KB）\"}, \"new_clips\": []}"
+    },
+    {
+      "name": "R06_voice_asr_m4a_and_mime_fallback",
+      "ok": true,
+      "detail": "{\"captured\": [\"m4a\", \"m4a\"], \"direct\": [\"m4a\", \"ogg\", \"webm\", \"mp3\"], \"m4a\": {\"ok\": true, \"text\": \"测试转写\"}, \"mime\": {\"ok\": true, \"text\": \"测试转写\"}}"
+    },
+    {
+      "name": "R07_moments_audio_chunked_limit",
+      "ok": true,
+      "detail": "{\"body\": {\"ok\": false, \"error\": \"音频太大（上限 1KB）\"}, \"new_files\": []}"
+    },
+    {
+      "name": "R08_ws_guardian_pause_blocks_reply_and_memory",
+      "ok": true,
+      "detail": "{\"frames\": [\"ack\", \"system_warning\", \"pong\"], \"warning\": \"暂停测试提示\", \"gen_called\": false, \"enqueue_called\": false, \"saved_n\": 1}"
+    },
+    {
+      "name": "R09_ws_duplicate_preserves_voice_fields",
+      "ok": true,
+      "detail": "{\"frames\": [\"ack\", \"message\"], \"reply\": {\"type\": \"message\", \"seq\": 2, \"message_id\": \"ba0cda88d7524bf48f063e3e315cbf3d\", \"role\": \"assistant\", \"content\": \"语音回复\", \"content_type\": \"voice\", \"audio\": \"voice_test.mp3\", \"audio_ms\": 1800, \"source\": \"tts\", \"bracket\": \"（笑）\", \"time\": 1797895896830}, \"expected_seq\": 2, \"user_seq\": 1}"
+    },
+    {
+      "name": "R10_ws_malformed_fields_graceful",
+      "ok": true,
+      "detail": "{\"frames\": [\"resume_done\", \"pong\", \"error\", \"pong\", \"ack\", \"pong\"], \"bad_audio_ms\": 0}"
+    },
+    {
+      "name": "R11_ws_pairing_exception_fail_closed",
+      "ok": true,
+      "detail": "{\"closed_code\": 4401}"
+    },
+    {
+      "name": "R12_birthday_rejects_impossible_dates",
+      "ok": true,
+      "detail": "{\"1995-03-08\": [3, 8], \"3月8日\": [3, 8], \"0308\": [3, 8], \"2月29日\": [2, 29], \"0229\": [2, 29], \"1995-02-31\": null, \"2月30日\": null, \"0230\": null, \"1995-13-01\": null, \"4月31日\": null}"
+    },
+    {
+      "name": "R13_intensity_permit_thread_safe_once",
+      "ok": true,
+      "detail": "{\"true_per_round\": [1, 1, 1, 1, 1, 1]}"
+    },
+    {
+      "name": "R14_limits_clamped_against_negative_and_huge",
+      "ok": true,
+      "detail": "{\"persona_version\": [1, 2], \"caps\": [1, 200], \"familiarity\": [1, 3], \"moments\": [1, 100]}"
+    },
+    {
+      "name": "R15_micro_life_preserves_zero_values",
+      "ok": true,
+      "detail": "{\"zero\": {\"mood_label\": \"calm\", \"mood_text\": \"平静\", \"expression\": \"calm\", \"energy\": 0.0, \"valence\": 0.0, \"arousal\": 0.0, \"curiosity\": 0.0, \"competence\": 0.0, \"autonomy\": 0.0}, \"empty\": {\"mood_label\": \"calm\", \"mood_text\": \"平静\", \"expression\": \"calm\", \"energy\": 0.78, \"valence\": 0.0, \"arousal\": 0.35, \"curiosity\": 0.55, \"competence\": 0.5, \"autonomy\": 0.5}}"
+    },
+    {
+      "name": "R16_migrate_csv_lock_limits_salience",
+      "ok": true,
+      "detail": "{\"status\": 200, \"vals\": {\"k631_csv_nan\": 0.8, \"k631_csv_neg\": 0.0, \"k631_csv_big\": 1.0, \"k631_csv_ok\": 0.4}, \"rows_status\": 413, \"leftover\": 0, \"bytes_status\": 413, \"lock_entries\": 1, \"lock_res\": {\"ok\": true, \"written\": 1, \"skipped\": 0, \"active_total\": 5}}"
+    },
+    {
+      "name": "R17_share_async_offloads_blocking_work",
+      "ok": true,
+      "detail": "{\"result\": {\"ok\": true, \"name\": \"k631.txt\", \"kind\": \"txt\", \"reply\": \"读完了，不错\", \"reply_seq\": 3, \"chars\": 4}, \"ticks\": 21, \"threads_same_as_main\": {\"parse\": false, \"llm\": false, \"mem\": false}}"
+    },
+    {
+      "name": "R18_petpack_upload_limits_rollback_and_delete_guard",
+      "ok": true,
+      "detail": "{\"err_count\": \"动作数量超过上限（最多 2 个），先删几段再加。\", \"err_bytes\": \"形象包总大小超过上限（0MB），先删几段再加。\", \"err_rollback\": \"保存动作失败：disk full\", \"add_ok\": {\"ok\": true, \"added\": [\"animations/good.png\"], \"total\": 3, \"states\": {\"idle\": \"animations/idle_one.webm\", \"calm\": \"animations/idle_one.webm\", \"listen\": \"animations/idle_one.webm\", \"chat\": \"animations/idle_one.webm\", \"bubble\": \"animations/idle_one.webm\", \"think\": \"animations/idle_one.webm\", \"work\": \"animations/idle_one.webm\", \"write\": \"animations/idle_one.webm\", \"desk\": \"animations/idle_one.webm\", \"read\": \"animations/idle_one.webm\", \"web\": \"animations/idle_one.webm\", \"phone\": \"animations/idle_one.webm\", \"tv\": \"animations/idle_one.webm\", \"game\": \"animations/idle_one.webm\", \"bored\": \"animations/idle_one.webm\", \"travel\": \"animations/idle_one.webm\", \"sleep\": \"animations/idle_one.webm\", \"tired\": \"animations/idle_one.webm\", \"low\": \"animations/idle_one.webm\", \"sad\": \"animations/idle_one.webm\", \"wake\": \"animations/idle_one.webm\", \"stretch\": \"animations/idle_one.webm\", \"greet\": \"animations/idle_one.webm\", \"wave\": \"animations/idle_one.webm\", \"happy\": \"animations/idle_one.webm\", \"excited\": \"animations/idle_one.webm\", \"laugh\": \"animations/idle_one.webm\", \"shy\": \"animations/idle_one.webm\", \"surprised\": \"animations/idle_one.webm\", \"angry\": \"animations/idle_one.webm\", \"drag\": \"animations/idle_one.webm\", \"drop\": \"animations/idle_one.webm\", \"eat\": \"animations/idle_one.webm\", \"food\": \"animations/idle_one.webm\", \"pet\": \"animations/idle_one.webm\", \"music\": \"animations/idle_one.webm\", \"magic\": \"animations/idle_one.webm\", \"festival\": \"animations/idle_one.webm\", \"poke\": \"animations/idle_one.webm\", \"celebrate\": \"animations/idle_one.webm\"}}, \"api_big\": [400, \"{\\\"detail\\\":\\\"api_big.png太大（上限 16B）\\\"}\"], \"api_many\": [400, \"{\\\"detail\\\":\\\"一次最多加 1 个文件。\\\"}\"], \"delete_trav\": \"动作"
+    },
+    {
+      "name": "R19_boolean_toggles_use_to_bool",
+      "ok": true,
+      "detail": "{\"annotator\": {\"false\": false, \"off\": false, \"0\": false, \"true\": true, \"on\": true, \"1\": true}, \"social\": {\"false\": false, \"off\": false, \"0\": false, \"true\": true, \"on\": true, \"1\": true}, \"uses_get_bool\": true}"
+    },
+    {
+      "name": "R20_migrate_guard_and_restore_wal_backup",
+      "ok": true,
+      "detail": "{\"overlap\": {\"ok\": false, \"error\": \"新位置不能和当前数据目录相同或互为上下级，换个独立目录。\"}, \"fail\": {\"ok\": false, \"error\": \"新位置少 11 条消息，已停手（原位置没动）\"}, \"cfg_unchanged\": true, \"no_cfg_tmp\": true, \"wal_copied\": true, \"restored\": [\"from-snapshot\"], \"safe_backups\": [\"pre-restore_20261222_073137.db\"], \"safe_rows\": [\"from-wal\"], \"flag_gone\": true}"
+    }
+  ]
+}

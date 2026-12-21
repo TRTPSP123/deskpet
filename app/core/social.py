@@ -203,7 +203,12 @@ def set_setting(key: str, value) -> None:
 
 
 def is_auto_enabled() -> bool:
-    return _state_get("auto_enabled", "1") != "0"
+    # K631：统一用 to_bool 解析，避免 "false"/"off" 被当成开启。
+    try:
+        from .. import settings_store as _ss
+        return _ss.to_bool(_state_get("auto_enabled", "1"), True)
+    except Exception:
+        return _state_get("auto_enabled", "1") != "0"
 
 
 def set_auto_enabled(enabled: bool) -> bool:

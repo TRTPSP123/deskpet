@@ -22,7 +22,7 @@ from typing import Any
 
 from pathlib import Path
 
-from fastapi import APIRouter, HTTPException, Request
+from fastapi import APIRouter, Body, HTTPException, Request
 from pydantic import BaseModel
 
 from ..memory import reindex
@@ -35,8 +35,12 @@ _lock = threading.Lock()
 
 
 def _local(request: Request) -> bool:
-    host = (request.client.host if request.client else "") or ""
-    if host in ("127.0.0.1", "::1", "localhost"):
+    # K631：不能只看 client.host——cpolar/ngrok 等隧道反代到本机时，来源同样显示为 loopback。
+    # 与配对闸门复用同一套 is_local_request（同时校验 Host 与 X-Forwarded-For）。
+    from ..core import pairing
+
+    host = (request.client.host if request and request.client else "") or ""
+    if pairing.is_local_request(host, request.headers):
         return True
     raise HTTPException(403, "这个接口只允许在本机调用（127.0.0.1）")
 
@@ -135,21 +139,53 @@ def admin_backups(request: Request) -> dict:
     return {"dir": str(d), "count": len(items), "items": items[:20], "policy": pol}
 
 
+def _snapshot_name(raw) -> str:
+    """快照名只能是 backup 根目录下的一层目录名（K631 防路径穿越/任意路径）。"""
+    name = str(raw or "").strip()
+    if not name:
+        return ""
+    if (name in (".", "..") or "/" in name or "\\" in name or ":" in name
+            or "\x00" in name or Path(name).name != name):
+        raise HTTPException(status_code=400, detail="快照名不合法")
+    return name
+
+
+def _snapshot_dir(name: str) -> Path:
+    """返回 backup 根目录下已存在的快照目录；越界或非目录一律拒绝。"""
+    safe = _snapshot_name(name)
+    if not safe:
+        raise HTTPException(status_code=400, detail="没给快照名")
+    root = _backup_dir()
+    snap = root / safe
+    try:
+        if snap.resolve().parent != root.resolve() or not snap.is_dir():
+            raise HTTPException(status_code=404, detail="找不到这份快照，可能已经被清理了")
+    except HTTPException:
+        raise
+    except OSError:
+        raise HTTPException(status_code=404, detail="找不到这份快照，可能已经被清理了")
+    return snap
+
+
 def _verify_snapshot(name: str) -> dict:
     """校验一份快照能不能用（不还原）：完整性 + 关键表行数。
 
     抽出来给"单份校验"和"抽样校验"（#75）共用：同一套判据，别写两遍。
+    K631：只允许 backup 根目录内的一层快照目录，杜绝 ../ 或绝对路径读任意位置。
     """
     import shutil
     import sqlite3
     import tempfile
 
-    root = _backup_dir()
-    src = root / name / "deskpet.db"
-    if not src.exists():
+    snap = _snapshot_dir(name)
+    name = snap.name
+    root = snap.parent
+    src = snap / "deskpet.db"
+    if not src.is_file():
         raise HTTPException(status_code=404, detail=f"这份快照里没有 deskpet.db（{name}）")
 
     tmp = Path(tempfile.mkdtemp(prefix="dp-verify-"))
+    con = None
     try:
         dst = tmp / "deskpet.db"
         shutil.copy2(src, dst)
@@ -166,7 +202,7 @@ def _verify_snapshot(name: str) -> dict:
             except Exception:
                 return -1
 
-        out = {
+        return {
             "ok": integrity == "ok",
             "name": name,
             "integrity": integrity,
@@ -175,19 +211,23 @@ def _verify_snapshot(name: str) -> dict:
             "episodes": _count("episodes"),
             "profile": _count("user_profile"),
         }
-        con.close()
-        return out
     finally:
+        if con is not None:
+            try:
+                con.close()
+            except Exception:  # noqa: BLE001
+                pass
         shutil.rmtree(tmp, ignore_errors=True)
 
 
 @router.post("/api/admin/backup/verify")
-def backup_verify(payload: dict = {}):
-    """校验一份快照能不能用（不还原）；不给名字就查最新那份。"""
-    name = str((payload or {}).get("name") or "").strip()
+def backup_verify(request: Request, payload: dict | None = Body(default=None)):
+    """校验一份快照能不能用（不还原）；不给名字就查最新那份。仅本机。"""
+    _local(request)
+    name = _snapshot_name((payload or {}).get("name"))
     if not name:
         root = _backup_dir()
-        dirs = sorted([d for d in root.iterdir() if d.is_dir()], key=lambda d: d.stat().st_mtime, reverse=True)
+        dirs = sorted([d for d in root.iterdir() if d.is_dir()], key=lambda d: d.stat().st_mtime, reverse=True) if root.exists() else []
         if not dirs:
             raise HTTPException(status_code=404, detail="还没有任何快照")
         name = dirs[0].name
@@ -195,13 +235,22 @@ def backup_verify(payload: dict = {}):
 
 
 @router.post("/api/admin/backup/sample")
-def backup_sample(payload: dict = {}):
+def backup_sample(request: Request, payload: dict | None = Body(default=None)):
     """抽查最近 N 份快照（默认 3）：只读跑 integrity_check + 行数，不动任何东西。
 
     为什么要有：单份校验只能证明"最新那份没坏"，而备份最常见的失败是
     "某几份悄悄坏了、等到真要还原才发现"。抽样把这件事变成一分钟的例行检查。
+    K631：仅本机；非法 n 不再 500，按 1–10 安全夹紧。
     """
-    n = int((payload or {}).get("n") or 3)
+    _local(request)
+    raw_n = (payload or {}).get("n", 3)
+    if raw_n is None or raw_n == "":
+        n = 3
+    else:
+        try:
+            n = int(raw_n)
+        except (TypeError, ValueError, OverflowError):
+            raise HTTPException(status_code=400, detail="抽查份数必须是 1–10 的整数")
     n = max(1, min(10, n))
     root = _backup_dir()
     if not root.exists():
@@ -290,26 +339,25 @@ def watchdog(stop: threading.Event) -> None:
             continue
 
 @router.post("/api/admin/restore")
-def admin_restore(payload: dict) -> dict:
-    """预约回滚：只写 pending 文件并让程序退出，真正的替换发生在下次启动（#14）。"""
+def admin_restore(request: Request, payload: dict | None = Body(default=None)) -> dict:
+    """预约回滚：只写 pending 文件并让程序退出，真正的替换发生在下次启动（#14）。
+
+    K631：仅本机；快照名只接受 backup 根目录下已有的一层快照目录（含 deskpet.db），
+    不再接受任意文件或 ../ 路径。
+    """
     import json as _json
     import threading as _th
     import time as _time
 
     from ..config import config
 
-    from fastapi import HTTPException
-
-    name = str((payload or {}).get("name") or "").strip()
+    _local(request)
+    name = _snapshot_name((payload or {}).get("name"))
     if not name:
         raise HTTPException(status_code=400, detail="没给快照名")
-    root = config.data_dir.parent / "backup"
-    snap = root / name
-    if snap.is_dir():
-        if not (snap / "deskpet.db").exists():
-            raise HTTPException(status_code=400, detail="这份快照里没有 deskpet.db")
-    elif not snap.is_file():
-        raise HTTPException(status_code=404, detail="找不到这份快照，可能已经被清理了")
+    snap = _snapshot_dir(name)
+    if not (snap / "deskpet.db").is_file():
+        raise HTTPException(status_code=400, detail="这份快照里没有 deskpet.db")
     flag = config.data_dir / "restore.json"
     flag.write_text(
         _json.dumps({"snapshot": str(snap), "at": int(_time.time() * 1000)}, ensure_ascii=False),

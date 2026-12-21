@@ -18,7 +18,14 @@ from pathlib import Path
 from fastapi import APIRouter, Body, HTTPException, Request
 from pydantic import BaseModel
 
+from ..core.http_limits import read_request_limited
+
 router = APIRouter()
+
+# K631：记忆导入预览 / CSV 导入的硬上限
+MAX_IMPORT_PREVIEW_BYTES = 80 * 1024 * 1024
+MAX_CSV_BYTES = 10 * 1024 * 1024
+MAX_CSV_ROWS = 20000
 
 def _mod():
     from ..memory import importing
@@ -63,11 +70,13 @@ def _plan_from_bytes(data: bytes, name: str, limit: int = 200, since: int = 0) -
 
 @router.post("/api/memory/import/preview")
 async def preview(request: Request, name: str = "upload.jsonl", since: int = 0) -> dict:
-    data = await request.body()
+    # K631：分块读取，超 80MB 立刻停，不再先整包读进内存再判断。
+    try:
+        data = await read_request_limited(request, MAX_IMPORT_PREVIEW_BYTES, "文件")
+    except ValueError as exc:
+        raise HTTPException(status_code=413, detail=str(exc))
     if not data:
         raise HTTPException(status_code=400, detail="文件是空的")
-    if len(data) > 80 * 1024 * 1024:
-        raise HTTPException(status_code=413, detail="文件太大（上限 80MB）")
     try:
         out = _plan_from_bytes(data, name, since=since)
     except HTTPException:
@@ -245,48 +254,66 @@ class CsvIn(BaseModel):
 
 @router.post("/api/memory/import/csv")
 def import_csv(req: CsvIn):
-    """从导出的 CSV 搬回来：按 what 去重，写入 source_ids='csv'。"""
+    """从导出的 CSV 搬回来：按 what 去重，写入 source_ids='csv'。
+
+    K631：加 db._lock 串行整段导入并保证出错回滚；限制文本大小与行数；
+    salience 校验有限值并夹紧到 0..1，坏值不再把 NaN/inf 写进库。
+    """
     import csv as _csv
     import io as _io
+    import math as _math
     from .. import db
-    from ..core import seq as _seq
     text = (req.text or "").lstrip("\ufeff")
     if not text.strip():
         raise HTTPException(status_code=400, detail="内容为空")
+    if len(text.encode("utf-8")) > MAX_CSV_BYTES:
+        raise HTTPException(status_code=413, detail=f"CSV 太大（上限 {MAX_CSV_BYTES // (1024 * 1024)}MB）")
     reader = _csv.DictReader(_io.StringIO(text))
     conn = db.get_conn()
     wrote = skipped = 0
-    for row in reader:
-        what = (row.get("what") or "").strip()
-        if not what:
-            continue
-        exists = conn.execute(
-            "SELECT 1 FROM episodes WHERE what=? AND status='active' LIMIT 1", (what,)).fetchone()
-        if exists:
-            skipped += 1
-            continue
-        when = 0
-        iso = (row.get("when") or "").strip()
-        if iso:
-            import datetime as _dt
-            try:
-                when = int(_dt.datetime.strptime(iso, "%Y-%m-%d %H:%M").timestamp() * 1000)
-            except Exception:  # noqa: BLE001
-                when = 0
-        if not when:
-            import time as _time
-            when = int(_time.time() * 1000)
+    with db._lock:
         try:
-            sal = float(row.get("salience") or 0.8)
-        except Exception:  # noqa: BLE001
-            sal = 0.8
-        conn.execute(
-            "INSERT INTO episodes (session_id, when_time, what, tag, salience, status, source_ids, created_at) "
-            "VALUES (?,?,?,?,?, 'active', ?, ?)",
-            ("default", when, what, (row.get("tag") or ""), sal, "csv", when),
-        )
-        rid = conn.execute("SELECT last_insert_rowid()").fetchone()[0]
-        wrote += 1
-    conn.commit()
-    total = conn.execute("SELECT COUNT(*) FROM episodes WHERE status='active'").fetchone()[0]
+            for row_no, row in enumerate(reader, 1):
+                if row_no > MAX_CSV_ROWS:
+                    raise HTTPException(status_code=413, detail=f"CSV 行数太多（上限 {MAX_CSV_ROWS} 行）")
+                what = (row.get("what") or "").strip()
+                if not what:
+                    continue
+                exists = conn.execute(
+                    "SELECT 1 FROM episodes WHERE what=? AND status='active' LIMIT 1", (what,)).fetchone()
+                if exists:
+                    skipped += 1
+                    continue
+                when = 0
+                iso = (row.get("when") or "").strip()
+                if iso:
+                    import datetime as _dt
+                    try:
+                        when = int(_dt.datetime.strptime(iso, "%Y-%m-%d %H:%M").timestamp() * 1000)
+                    except Exception:  # noqa: BLE001
+                        when = 0
+                if not when:
+                    import time as _time
+                    when = int(_time.time() * 1000)
+                try:
+                    sal = float(row.get("salience") or 0.8)
+                except Exception:  # noqa: BLE001
+                    sal = 0.8
+                if not _math.isfinite(sal):
+                    sal = 0.8
+                sal = max(0.0, min(1.0, sal))
+                conn.execute(
+                    "INSERT INTO episodes (session_id, when_time, what, tag, salience, status, source_ids, created_at) "
+                    "VALUES (?,?,?,?,?, 'active', ?, ?)",
+                    ("default", when, what, (row.get("tag") or ""), sal, "csv", when),
+                )
+                wrote += 1
+            conn.commit()
+            total = conn.execute("SELECT COUNT(*) FROM episodes WHERE status='active'").fetchone()[0]
+        except Exception:
+            try:
+                conn.rollback()
+            except Exception:  # noqa: BLE001
+                pass
+            raise
     return {"ok": True, "written": wrote, "skipped": skipped, "active_total": total}
