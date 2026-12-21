@@ -25,6 +25,7 @@ from . import writing_style as ws
 
 _local = threading.local()
 _lock = threading.RLock()
+_tick_guard = threading.Lock()   # K628：tick 单飞，防后台调度/手动触发并发重复动作
 _SCHEMA_READY: set[str] = set()
 
 MOODS = ("calm", "happy", "annoyed", "angry", "sulky", "low", "sad")
@@ -1399,11 +1400,26 @@ def _skip(reason: str, action: str = "") -> dict:
 
 def tick(force: bool = False, now: int | None = None, rng: random.Random | None = None,
          action: str | None = None, idle_minutes: int | None = None) -> dict:
-    """社交引擎主入口。
+    """社交引擎主入口（单飞：同一时刻只允许一轮活动，后台调度和手动按钮撞上时后到者直接跳过）。
 
     force=False：受「自动开关 / 用户是否空闲 / 全局冷却 / 这次做不做」门控；
     force=True ：手动「让他们活动一下」，跳过门控直接选一个能做的小动作。
     """
+    # K628：tick 内含模型调用，两个线程同时进来会各自选动作并双双落库
+    # （同一对角色重复私聊、朋友圈重复点赞评论、关系双倍上涨）；后台 3 分钟调度和
+    # 手动按钮可能并发，这里用非阻塞锁保证单飞，后到的一轮明确返回 skipped。
+    if not _tick_guard.acquire(blocking=False):
+        out = _skip("大家正在活动，等这回结束再说", str(action or "").strip())
+        out["forced"] = bool(force)
+        return out
+    try:
+        return _tick_locked(force=force, now=now, rng=rng, action=action, idle_minutes=idle_minutes)
+    finally:
+        _tick_guard.release()
+
+
+def _tick_locked(force: bool = False, now: int | None = None, rng: random.Random | None = None,
+                 action: str | None = None, idle_minutes: int | None = None) -> dict:
     now = int(now if now is not None else _now_ms())
     rng = rng if rng is not None else random.Random()
     items = _char_items()

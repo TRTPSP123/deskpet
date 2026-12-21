@@ -173,7 +173,7 @@
 <script>
 (function(){
   var $ = function(id){ return document.getElementById(id); };
-  var state = { chars: [], charsLoaded: false, groups: [], cur: null, busy: false, creating: false, deleting: false, selectSeq: 0, replyTo: null };
+  var state = { chars: [], charsLoaded: false, groups: [], cur: null, busy: false, busyGid: '', creating: false, deleting: false, selectSeq: 0, replyTo: null };
   var PALETTE = ['#7c5cff','#e26d9b','#2fa58a','#e08a2e','#4f86e8','#9a63d6','#3c9fb5','#d15b5b'];
 
   function snippet(s, n){
@@ -232,10 +232,16 @@
           var keepMsgs = state.cur.messages || [];
           state.cur = Object.assign({}, state.cur, found);
           if (!found.messages) state.cur.messages = keepMsgs;
+        } else {
+          // 当前群已在别处被删掉，刷新后回到空态，别继续停在一个 404 的群里
+          state.cur = null;
+          state.replyTo = null;
+          renderMain();
         }
       }
     });
   }
+  function sameGroup(gid){ return !!(state.cur && state.cur.id === gid); }
   function loadGroupsQuiet(){
     // 发消息/自动聊/记记忆之后的顺手刷新：失败别变成未处理 rejection，主流程已经成功
     return loadGroups().catch(function(){});
@@ -359,41 +365,53 @@
     }).join('');
     var box = $('msgs');
     var html = (g.messages || []).map(msgHtml).join('');
-    if (state.busy) html += '<div class="typing">角色们正在想怎么接话…</div>';
+    var busyHere = state.busy && state.busyGid === g.id;
+    if (busyHere) html += '<div class="typing">角色们正在想怎么接话…</div>';
     box.innerHTML = html || '<div class="sys">群里还很安静，先打个招呼吧。</div>';
     box.scrollTop = box.scrollHeight;
     $('btnSend').disabled = state.busy || state.deleting;
     $('btnAuto').disabled = state.busy || state.deleting || (g.members || []).filter(function(m){ return m.exists; }).length < 2;
     $('btnMemorize').disabled = state.busy || state.deleting || !(g.messages || []).length || !(g.members || []).filter(function(m){ return m.exists; }).length;
     $('btnDelGroup').disabled = state.busy || state.deleting;
-    $('sendHint').textContent = state.busy ? '在等回复…' : '';
+    $('sendHint').textContent = busyHere ? '在等回复…' : '';
     $('input').disabled = state.busy;
     updateReplyBar();
   }
 
   function send(){
     if (state.busy || !state.cur) return;
+    var gid = state.cur.id;
     var text = $('input').value.trim();
     if (!text){ $('input').focus(); return; }
+    var replyTo = state.replyTo;
     state.busy = true;
+    state.busyGid = gid;
     $('input').value = '';
     renderMain();
     var body = { content: text };
-    if (state.replyTo){
-      body.reply_to = Number(state.replyTo.id) || 0;
-      body.reply_to_name = state.replyTo.name || '';
+    if (replyTo){
+      body.reply_to = Number(replyTo.id) || 0;
+      body.reply_to_name = replyTo.name || '';
     }
-    api('/api/groups/' + encodeURIComponent(state.cur.id) + '/messages', {
+    api('/api/groups/' + encodeURIComponent(gid) + '/messages', {
       method: 'POST', body: body
     }).then(function(d){
       state.busy = false;
-      state.replyTo = null;
-      if (d.group) state.cur = d.group;
+      state.busyGid = '';
+      // 等回复期间用户可能切去了别的群：响应只更新发起请求的那个群，别把当前视图拽回去
+      if (sameGroup(gid)){
+        state.replyTo = null;
+        if (d.group) state.cur = d.group;
+      }
       loadGroupsQuiet();
       renderMain();
     }).catch(function(e){
       state.busy = false;
-      $('input').value = text;
+      state.busyGid = '';
+      if (sameGroup(gid)){
+        $('input').value = text;
+        state.replyTo = replyTo;
+      }
       renderMain();
       toast(e.message || '发送失败');
     });
@@ -401,17 +419,21 @@
 
   function autoChat(){
     if (state.busy || !state.cur) return;
+    var gid = state.cur.id;
     state.busy = true;
+    state.busyGid = gid;
     renderMain();
-    api('/api/groups/' + encodeURIComponent(state.cur.id) + '/auto', {
+    api('/api/groups/' + encodeURIComponent(gid) + '/auto', {
       method: 'POST', body: { turns: 2 }
     }).then(function(d){
       state.busy = false;
-      if (d.group) state.cur = d.group;
+      state.busyGid = '';
+      if (sameGroup(gid) && d.group) state.cur = d.group;
       loadGroupsQuiet();
       renderMain();
     }).catch(function(e){
       state.busy = false;
+      state.busyGid = '';
       renderMain();
       toast(e.message || '它们暂时聊不起来');
     });
@@ -419,20 +441,26 @@
 
   function memorize(){
     if (state.busy || !state.cur) return;
+    var gid = state.cur.id;
+    var gname = state.cur.name || '群聊';
     state.busy = true;
+    state.busyGid = gid;
     renderMain();
     toast('正在把这段群聊分别记进各自的记忆…');
-    api('/api/groups/' + encodeURIComponent(state.cur.id) + '/memorize', {
+    api('/api/groups/' + encodeURIComponent(gid) + '/memorize', {
       method: 'POST', body: {}
     }).then(function(d){
       state.busy = false;
-      if (d.group) state.cur = d.group;
+      state.busyGid = '';
+      if (sameGroup(gid) && d.group) state.cur = d.group;
       var n = (d.memories || []).length;
-      toast(d.skipped ? d.skipped : ('已分别记进 ' + n + ' 个角色的记忆'));
+      var prefix = sameGroup(gid) ? '' : ('「' + gname + '」');
+      toast(prefix + (d.skipped ? d.skipped : ('已分别记进 ' + n + ' 个角色的记忆')));
       renderMain();
       loadGroupsQuiet();
     }).catch(function(e){
       state.busy = false;
+      state.busyGid = '';
       renderMain();
       toast(e.message || '记进记忆失败');
     });
@@ -499,6 +527,7 @@
       state.selectSeq++;  // 作废还没回来的旧「打开群聊」响应
       state.cur = null;
       state.busy = false;
+      state.busyGid = '';
       state.deleting = false;
       renderMain();
       return loadGroupsQuiet();

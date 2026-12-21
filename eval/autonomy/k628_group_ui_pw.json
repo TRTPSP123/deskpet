@@ -1,0 +1,39 @@
+{
+  "suite": "K628_group_ui_switch_guard",
+  "at": "2026-12-21 22:20:40",
+  "passed": 6,
+  "total": 6,
+  "all_ok": true,
+  "results": [
+    {
+      "name": "U1_switch_during_A_send_stays_on_B_and_clears_busy",
+      "ok": true,
+      "detail": "{\"mid\": {\"title\": \"群B\", \"typing\": false, \"hint\": \"\", \"input\": \"\", \"sendDisabled\": true}, \"after\": {\"title\": \"群B\", \"typing\": false, \"hint\": \"\", \"input\": \"\", \"sendDisabled\": false, \"inputDisabled\": false}, \"ga_has_msg\": true}"
+    },
+    {
+      "name": "U1b_back_to_A_shows_saved_message",
+      "ok": true,
+      "detail": "{\"snippet\": \"阿阿右回复早呀我我回复A群延迟消息阿阿左↩ #5 用户→ 用户回复回复 #5 我：A群延迟消息我在的，你刚说「\\n【群里最近的对话】\\n#4 【阿右】 早呀阿阿右↩ #5 用户→ 用户回复回复 #5 我：A群延迟消息我在的，你刚说「\\n【群里最近的对话】\\n#4 【阿右】 早呀\"}"
+    },
+    {
+      "name": "U2_failed_A_send_does_not_restore_draft_or_reply_into_B",
+      "ok": true,
+      "detail": "{\"title\": \"群B\", \"input\": \"\", \"replyDisplay\": \"none\", \"sendDisabled\": false, \"toast\": \"模拟发送失败\"}"
+    },
+    {
+      "name": "U2b_same_group_failure_restores_draft_and_reply",
+      "ok": true,
+      "detail": "{\"title\": \"群A\", \"input\": \"同群失败文本\", \"replyDisplay\": \"flex\", \"sendDisabled\": false, \"inputDisabled\": false}"
+    },
+    {
+      "name": "U3_refresh_after_current_group_deleted_returns_to_empty",
+      "ok": true,
+      "detail": "{\"top\": \"none\", \"empty\": \"flex\", \"names\": [\"群A\"]}"
+    },
+    {
+      "name": "U4_no_page_errors",
+      "ok": true,
+      "detail": "{\"errors\": []}"
+    }
+  ]
+}

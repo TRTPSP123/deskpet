@@ -849,19 +849,16 @@ def _memorize_locked(gid: str) -> dict:
         raise ValueError("群里已经没有角色了")
     upto = int(gro.get("memory_upto") or 0)
     conn = _conn()
-    max_row = conn.execute(
-        "SELECT MAX(id) AS mx FROM group_messages WHERE group_id=?", (gid,)
-    ).fetchone()
-    max_id = int((max_row["mx"] if max_row and max_row["mx"] is not None else 0) or 0)
-    if max_id <= upto:
-        return {"group": gro, "memories": [], "skipped": "没有新消息需要记"}
+    # K628：从水位之后按时间正序取最早的一批（≤60 条），处理到哪水位推到哪。
+    # 旧实现取「最新 60 条」并把水位直接推到 MAX(id)，新消息超过 60 条时更早的会被永久跳过。
     rows = conn.execute(
-        "SELECT * FROM (SELECT * FROM group_messages WHERE group_id=? AND id>? ORDER BY id DESC LIMIT 60) ORDER BY id ASC",
+        "SELECT * FROM group_messages WHERE group_id=? AND id>? ORDER BY id ASC LIMIT 60",
         (gid, upto),
     ).fetchall()
     msgs = [_msg_public(r) for r in rows]
     if not msgs:
-        return {"group": gro, "memories": [], "skipped": "没有新消息需要记"}
+        return {"group": gro, "memories": [], "skipped": "没有新消息需要记", "remaining": 0}
+    batch_end = int(msgs[-1]["id"])
     now = _now_ms()
     out: list[dict] = []
     for m in members:
@@ -873,7 +870,7 @@ def _memorize_locked(gid: str) -> dict:
             "group_name": gro.get("name") or "群聊",
             "text": text,
             "message_count": len(msgs),
-            "last_msg_id": max_id,
+            "last_msg_id": batch_end,
             "created_at": now,
         })
         out.append({
@@ -882,9 +879,16 @@ def _memorize_locked(gid: str) -> dict:
             "text": text,
         })
     with _lock:
-        conn.execute("UPDATE chat_groups SET memory_upto=? WHERE id=?", (max_id, gid))
+        # 剩余数在落水位前再数一次：等模型期间新来的消息也要算进「还没记」
+        remaining = int(conn.execute(
+            "SELECT COUNT(*) FROM group_messages WHERE group_id=? AND id>?",
+            (gid, batch_end),
+        ).fetchone()[0] or 0)
+        conn.execute("UPDATE chat_groups SET memory_upto=? WHERE id=?", (batch_end, gid))
         conn.commit()
-    return {"group": get_group(gid), "memories": out, "skipped": ""}
+    skipped = (f"已先记下较早的 {len(msgs)} 条，还有 {remaining} 条没记，再点一次继续" if remaining else "")
+    return {"group": get_group(gid), "memories": out, "skipped": skipped,
+            "remaining": remaining, "batch_count": len(msgs)}
 
 
 def user_send(gid: str, content: str, reply_to: int = 0) -> dict:

@@ -1,0 +1,53 @@
+{
+  "suite": "K628 群聊记忆批次/社交 tick 单飞",
+  "passed": 9,
+  "total": 9,
+  "all_pass": true,
+  "results": [
+    {
+      "name": "A01_memorize_gt60_first_batch_oldest_60",
+      "ok": true,
+      "detail": "{\"batch_count\": 60, \"remaining\": 15, \"skipped\": \"已先记下较早的 60 条，还有 15 条没记，再点一次继续\", \"upto\": 60, \"expect_upto\": 60, \"mem_a\": [{\"group_id\": \"g_98c85199\", \"group_name\": \"长群一\", \"text\": \"在「长群一」里和大家聊了 60 条，最后说到「第60条消息」。\", \"message_count\": 60, \"last_msg_id\": 60, \"created_at\": 1797862626767}]}"
+    },
+    {
+      "name": "A02_memorize_gt60_second_batch_finishes_exact_watermark",
+      "ok": true,
+      "detail": "{\"batch_count\": 15, \"remaining\": 0, \"upto\": 75, \"expect_upto\": 75, \"mem_a_n\": 2, \"last\": {\"group_id\": \"g_98c85199\", \"group_name\": \"长群一\", \"text\": \"在「长群一」里和大家聊了 15 条，最后说到「第75条消息」。\", \"message_count\": 15, \"last_msg_id\": 75, \"created_at\": 1797862626890}}"
+    },
+    {
+      "name": "A03_memorize_no_new_messages_skips",
+      "ok": true,
+      "detail": "{\"skipped\": \"没有新消息需要记\", \"remaining\": 0}"
+    },
+    {
+      "name": "A04_memorize_message_arrives_mid_batch_not_skipped",
+      "ok": true,
+      "detail": "{\"batch_count\": 60, \"remaining\": 6, \"upto\": 135, \"expect_upto\": 135, \"late_id\": [141]}"
+    },
+    {
+      "name": "A05_memorize_next_batch_includes_late_message",
+      "ok": true,
+      "detail": "{\"batch_count\": 6, \"remaining\": 0, \"upto\": 141, \"late_id\": [141], \"last\": {\"group_id\": \"g_08355841\", \"group_name\": \"长群二\", \"text\": \"在「长群二」里和大家聊了 6 条，最后说到「第66条新消息」。\", \"message_count\": 6, \"last_msg_id\": 141, \"created_at\": 1797862627111}}"
+    },
+    {
+      "name": "B01_tick_concurrent_only_one_runs",
+      "ok": true,
+      "detail": "{\"t1\": {\"done\": true, \"action\": \"dm_chat\", \"actor_name\": \"小桌\", \"partner_name\": \"乙\"}, \"t2\": {\"ok\": true, \"done\": false, \"action\": \"dm_chat\", \"skipped\": \"大家正在活动，等这回结束再说\", \"reason\": \"大家正在活动，等这回结束再说\", \"forced\": true}, \"events_delta\": 1, \"messages_delta\": 2}"
+    },
+    {
+      "name": "B02_tick_after_concurrent_finish_runs_again",
+      "ok": true,
+      "detail": "{\"done\": true, \"skipped\": \"\"}"
+    },
+    {
+      "name": "B03_tick_lock_released_after_exception",
+      "ok": true,
+      "detail": "{\"raised\": [true, \"RuntimeError: boom\"], \"after\": {\"done\": true, \"skipped\": \"\"}}"
+    },
+    {
+      "name": "B04_tick_api_reports_busy_skip",
+      "ok": true,
+      "detail": "{\"status\": 200, \"body\": {\"ok\": true, \"done\": false, \"action\": \"dm_chat\", \"skipped\": \"大家正在活动，等这回结束再说\", \"reason\": \"大家正在活动，等这回结束再说\", \"forced\": true}}"
+    }
+  ]
+}
