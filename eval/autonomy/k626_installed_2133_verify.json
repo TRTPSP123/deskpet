@@ -1,0 +1,65 @@
+{
+  "checked_at": "2026-12-21T20:48:46",
+  "health": {
+    "version": "2.1.33",
+    "upgraded_from": "2.1.32",
+    "status": "ok",
+    "build": "20261221-2039",
+    "llm": {
+      "available": true,
+      "probed": true,
+      "reason": "",
+      "counters": {
+        "chat": 0,
+        "empty": 0,
+        "error": 0,
+        "last_empty": "",
+        "last_error": "",
+        "last_error_at": 0
+      },
+      "provider": "ark",
+      "model": "doubao-seed-character-260628",
+      "thinking": true,
+      "host": "ark.cn-beijing.volces.com"
+    },
+    "db": "ok"
+  },
+  "work_status": {
+    "state": "off",
+    "enabled": false
+  },
+  "installer": {
+    "bytes": 158801480,
+    "path": "E:\\2026-11-16-19-34-31\\deskpet-server\\dist\\installer\\DeskPet-Setup-2.1.33.exe",
+    "sha256": "fea2283c58f87ac4c7d54e94fdca71277a6a9ddc7f553dbaa124d7f029599c7a"
+  },
+  "installed": {
+    "last_write": "12/21/2026 20:39:46",
+    "electron_main_bytes": 49342,
+    "bytes": 13279126,
+    "path": "D:\\DeskPet\\DeskPet.exe",
+    "electron_main_enterOverlay_calls_enterMini": true,
+    "webpak_bytes": 32258088
+  },
+  "web_pak_check": {
+    "shell_has_navAI": true,
+    "decoded_files": 901,
+    "shell_has_group_social": true,
+    "manual_has_topbar_ai_phrase": true
+  },
+  "old_installers": {
+    "f_copy_2132_exists": false,
+    "f_latest_2133_exists": true,
+    "dist_2132_exists": false
+  },
+  "screenshots": {
+    "installed_desktop": {
+      "bytes": 937050,
+      "sha256": "683a5ab8f87cb09db5ad36fe615aa002b9aa9c526df1bf53c19af702c3ab8003"
+    },
+    "installed_shell": {
+      "bytes": 314180,
+      "sha256": "6635a120e9ab9de8a0fea25169b2918d13eacc20aaad560a98cd0b9f8759ed81"
+    }
+  }
+}
