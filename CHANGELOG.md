@@ -17,7 +17,7 @@
 - **验证｜新增后端 11/11 + 相关旧回归全过**：新增 `scripts/test_k629_moments_export_registry.py`（14,973 B / SHA256 `E89A1FAF23CC99B64CAA752FFC49C33E8BC73F2D41451667CC5CB67D89B462DD`）**11/11 PASS**（`eval/autonomy/k629_moments_export_registry.json` 3,720 B / `743D347B5636825A2305C401FBB0953B81799F229A2DABB69DE02B0C9A5CA318`；A01–A04 去重键/兜底/写读同构/新素材立刻识别；B01–B03 四次点赞切换计数 `(1,1)→(0,0)→(1,1)→(0,0)`、旧重复 marker 清理、不存在动态不写孤儿行；C01–C02 WAL 未 checkpoint 时导出 733,184 B `integrity_check=ok` 含 marker 与核心表、无 `.tmp` 残留；D01–D02 脏注册表自愈落盘且二次调用幂等）。旧回归 K517 **65/65**、K628 **9/9**、K557 **108/108**、K594 **40/40**、K615 后端 **23/23** 全过；被旧测试重写的 tracked 旧证据已按显式文件路径 `git checkout --` 还原；本轮未改前端，未重跑 Playwright UI 套件。
 - **文档｜验收报告与总账**：验收报告 `eval\autonomy\K629-朋友圈去重点赞导出记忆库与注册表自愈修复-20261221.md` 7,850 B / SHA256 `60995B980525BCED46D998165BB2097D86C00985B7A20940904D77414A433502`（F 盘 `待完善\` 同哈希副本）；`CHANGELOG.md` 未发布顶部新增 K629 段；F 盘变更总账追加 K629 表格；本轮只修行为，说明书不修改。
 - **讨论决策 / 打包发布｜未打包**：沿用「攒几天批量发版」口径未升版本（`app/version.py` 仍 2.1.34）、未重打 `web.pak`/安装包、未上传 GitHub Release；本轮只提交源码、测试、证据与文档并 push `origin/main`；现装 `D:\DeskPet` 2.1.34 不含本轮修复，留待下次发版一并打包。
-- **提交与回填**：代码/测试/证据/报告/CHANGELOG 先提交，提交号与 F 盘总账回填见后一提交（main 已 push `origin/main`）。
+- **提交与回填**：代码/测试/证据/报告/CHANGELOG 提交 `7976e391e96c7e7327cea5823b80d1546da23a34`（main，已 push `origin/main`）；验收报告 `eval\autonomy\K629-朋友圈去重点赞导出记忆库与注册表自愈修复-20261221.md` 7,850 B / SHA256 `60995B980525BCED46D998165BB2097D86C00985B7A20940904D77414A433502`（F 盘 `待完善\` 同哈希副本）；F 盘总账追加 K629 后 842,262 B / SHA256 `C75DB15DBADE72CFFA1DAF4779D3C9C9B2C42AEBBB3EBA8EB89BE7EA77F91957`；文档/回填见后一提交（main 已 push `origin/main`）。
 
 ### K628（2026-12-21）继续修漏洞：群聊记忆超 60 条丢消息、社交活动并发重复、群聊页等待期切群串状态（Bug修复 / 体验完善 / 文档 / 打包发布）
 
