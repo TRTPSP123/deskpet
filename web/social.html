@@ -311,6 +311,7 @@
     box.innerHTML = list.map(function(t){
       var ongoing = t.status === 'ongoing';
       var declined = (t.declined_names || []).length ? ' · 婉拒：' + t.declined_names.join('、') : '';
+      declined = esc(declined);
       var endTxt = ongoing ? (' · 预计 ' + fmtTime(t.ends_at) + ' 回来') : '';
       return '<div class="trip" data-trip="' + esc(t.id) + '">' +
         '<div class="thead"><span>' + esc(t.destination) + '</span><span class="mini">' + esc(t.theme || '') + '</span><span class="tstat' + (ongoing ? '' : ' ended') + '">' + (ongoing ? '旅行中' : '已结束') + '</span></div>' +
@@ -333,19 +334,31 @@
     renderTrips(d.trips || []);
   }
 
+  var loadSeq = 0;
+  function setBusy(on){
+    state.busy = !!on;
+    ['btnTick', 'btnRefresh', 'btnClear', 'btnReset', 'autoToggle'].forEach(function(id){
+      var el = $(id);
+      if (el) el.disabled = !!on;
+    });
+  }
+
   function load(){
+    var seq = ++loadSeq;
     return api('/api/social').then(function(d){
+      if (seq !== loadSeq) return true;
       state.data = d;
       render();
+      return true;
     }).catch(function(e){
       toast(e.message || '读取失败');
+      return false;
     });
   }
 
   function tick(){
     if (state.busy) return;
-    state.busy = true;
-    $('btnTick').disabled = true;
+    setBusy(true);
     $('btnTick').textContent = '正在活动…';
     api('/api/social/tick', { method: 'POST', body: { force: true } }).then(function(d){
       var msg = '';
@@ -370,43 +383,54 @@
     }).catch(function(e){
       toast(e.message || '活动失败');
     }).then(function(){
-      state.busy = false;
-      $('btnTick').disabled = false;
+      setBusy(false);
       $('btnTick').textContent = '让他们活动一下';
     });
   }
 
   $('btnTick').onclick = tick;
-  $('btnRefresh').onclick = function(){ load().then(function(){ toast('已刷新'); }); };
+  $('btnRefresh').onclick = function(){
+    if (state.busy) return;
+    setBusy(true);
+    load().then(function(ok){
+      setBusy(false);
+      if (ok) toast('已刷新');
+    });
+  };
   $('autoToggle').onchange = function(){
+    if (state.busy) return;
     var el = $('autoToggle');
+    setBusy(true);
     api('/api/social/auto', { method: 'POST', body: { enabled: el.checked } }).then(function(d){
+      loadSeq++;  // 丢弃切换前发出的旧读取，避免把刚切的开关又盖回去
       if (state.data) state.data.auto_enabled = !!d.auto_enabled;
       render();
       toast(d.auto_enabled ? '已开启：空闲时会自己来往' : '已暂停自动来往，手动按钮仍可用');
     }).catch(function(e){
       el.checked = !el.checked;
       toast(e.message || '设置失败');
-    });
+    }).then(function(){ setBusy(false); });
   };
   $('btnClear').onclick = function(){
     if (state.busy) return;
     if (!confirm('清空私聊、朋友圈互动和动态记录？角色之间的关系数值会保留。')) return;
+    setBusy(true);
     api('/api/social/clear-events', { method: 'POST', body: {} }).then(function(){
       toast('动态已清空');
       return load();
-    }).catch(function(e){ toast(e.message || '清空失败'); });
+    }).catch(function(e){ toast(e.message || '清空失败'); }).then(function(){ setBusy(false); });
   };
   $('btnReset').onclick = function(){
     if (state.busy) return;
     if (!confirm('重置全部社交数据？关系、情绪、私聊、朋友圈互动、旅行记录都会清掉，回到刚认识的状态。')) return;
+    setBusy(true);
     api('/api/social/reset', { method: 'POST', body: {} }).then(function(){
       toast('社交已重置');
       return load();
-    }).catch(function(e){ toast(e.message || '重置失败'); });
+    }).catch(function(e){ toast(e.message || '重置失败'); }).then(function(){ setBusy(false); });
   };
 
-  load().then(function(){ $('btnTick').disabled = false; });
+  load().then(function(ok){ setBusy(false); if (!ok) $('btnTick').disabled = true; });
 })();
 </script>
 </body>

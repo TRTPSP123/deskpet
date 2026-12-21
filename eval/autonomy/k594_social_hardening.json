@@ -1,0 +1,209 @@
+{
+  "suite": "k594_social_hardening",
+  "time": "2026-12-21 19:15:13",
+  "passed": 40,
+  "total": 40,
+  "all_ok": true,
+  "results": [
+    {
+      "name": "A01_alias_casefold_dedupe",
+      "ok": true,
+      "detail": "{\"aliases\": [\"Tom\", \"小汤\"]}"
+    },
+    {
+      "name": "A02_create_with_reserved_alias_rejected",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "A03_create_alias_conflicts_with_other_alias",
+      "ok": true,
+      "detail": "CharacterError: 别名「桃子」和别的角色重名了，换一个"
+    },
+    {
+      "name": "A04_create_name_conflicts_with_other_name",
+      "ok": true,
+      "detail": "CharacterError: 已经有一个叫「阿橘」的角色了，换个名字"
+    },
+    {
+      "name": "A05_create_name_conflicts_with_other_alias",
+      "ok": true,
+      "detail": "CharacterError: 「小橘」已经是别的角色的别名了，换一个"
+    },
+    {
+      "name": "A06_bad_petpack_create_leaves_no_orphan_dir",
+      "ok": true,
+      "detail": "{\"msg\": \"CharacterError: 形象包「no_such_pack_k594」还没导入。\", \"before\": [\"c_33cbfab3\", \"c_7e69941c\", \"c_abf86e0b\", \"c_dafe4474\", \"registry.json\", \"social.db\", \"social.db-shm\", \"social.db-wal\"], \"after\": [\"c_33cbfab3\", \"c_7e69941c\", \"c_abf86e0b\", \"c_dafe4474\", \"registry.json\", \"social.db\", \"social.db-shm\", \"social.db-wal\"]}"
+    },
+    {
+      "name": "A07_update_atomic_on_alias_validation_failure",
+      "ok": true,
+      "detail": "{\"msg\": \"CharacterError: 别名不能叫「全体」（群聊里 @全体 / @all / @用户 有专门意思），换一个\", \"item\": {\"name\": \"阿橘\", \"description\": \"原描述K594\", \"nickname\": \"\", \"aliases\": [\"小橘\"]}}"
+    },
+    {
+      "name": "A08_update_atomic_on_personality_validation_failure",
+      "ok": true,
+      "detail": "{\"msg\": \"CharacterError: 性格数值「extraversion」要是 0 到 1 之间的数字\", \"name\": \"阿橘\", \"desc\": \"原描述K594\"}"
+    },
+    {
+      "name": "A09_update_rename_to_other_alias_rejected",
+      "ok": true,
+      "detail": "{\"msg\": \"CharacterError: 「桃子」已经是别的角色的别名了，换一个\", \"name\": \"阿橘\"}"
+    },
+    {
+      "name": "A10_update_rename_to_other_name_rejected",
+      "ok": true,
+      "detail": "CharacterError: 已经有一个叫「阿」的角色了，换个名字"
+    },
+    {
+      "name": "A11_api_update_invalid_returns_400_atomic",
+      "ok": true,
+      "detail": "{\"status\": 400, \"detail\": \"别名不能叫「全体」（群聊里 @全体 / @all / @用户 有专门意思），换一个\", \"name\": \"阿橘\"}"
+    },
+    {
+      "name": "A12_update_valid_success_and_alias_dedupe",
+      "ok": true,
+      "detail": "{\"name\": \"阿橘\", \"description\": \"更新后的描述\", \"address_style\": \"auto\", \"aliases\": [\"小橘\", \"橘座\", \"XIAOJU\"], \"personality\": {\"extraversion\": 0.6, \"agreeableness\": 0.4}}"
+    },
+    {
+      "name": "A13_rename_to_own_alias_drops_duplicate_alias",
+      "ok": true,
+      "detail": "{\"name\": \"Tom\", \"aliases\": [\"小汤\"], \"db_name\": \"Tom\"}"
+    },
+    {
+      "name": "A14_update_alias_casefold_dedupe",
+      "ok": true,
+      "detail": "[\"小汤\", \"TANG\"]"
+    },
+    {
+      "name": "A15_address_style_enters_identity_block",
+      "ok": true,
+      "detail": "{\"name\": \"说话；亲和度中等；敏感度中等；好奇心强，爱问东问西；条理性一般。\\n- 说话和社交：话比较多，说话还算直接，熟起来不算慢，被打断会有点在意，见好就收；主动程度高，记不记仇：看情况。\\n- 喜欢：夜里敲键盘的声音、窗外的雨声、一句话被说到点子上。\", \"nick\": \"说话；亲和度中等；敏感度中等；好奇心强，爱问东问西；条理性一般。\\n- 说话和社交：话比较多，说话还算直接，熟起来不算慢，被打断会有点在意，见好就收；主动程度高，记不记仇：看情况。\\n- 喜欢：夜里敲键盘的声音、窗外的雨声、一句话被说到点子上。\", \"auto\": \"说话；亲和度中等；敏感度中等；好奇心强，爱问东问西；条理性一般。\\n- 说话和社交：话比较多，说话还算直接，熟起来不算慢，被打断会有点在意，见好就收；主动程度高，记不记仇：看情况。\\n- 喜欢：夜里敲键盘的声音、窗外的雨声、一句话被说到点子上。\", \"empty_off\": true}"
+    },
+    {
+      "name": "A16_context_restored_after_use",
+      "ok": true,
+      "detail": "default"
+    },
+    {
+      "name": "B00_group_members_ready",
+      "ok": true,
+      "detail": "[{\"name\": \"阿\", \"aliases\": []}, {\"name\": \"阿橘\", \"aliases\": [\"小橘\", \"橘座\", \"XIAOJU\"]}, {\"name\": \"Tom\", \"aliases\": [\"小汤\", \"TANG\"]}]"
+    },
+    {
+      "name": "B01_longest_name_wins_over_prefix",
+      "ok": true,
+      "detail": "{\"ids\": [\"c_7e69941c\"], \"names\": [\"阿橘\"]}"
+    },
+    {
+      "name": "B02_longest_name_without_space",
+      "ok": true,
+      "detail": "{\"ids\": [\"c_7e69941c\"], \"names\": [\"阿橘\"]}"
+    },
+    {
+      "name": "B03_short_name_still_works",
+      "ok": true,
+      "detail": "{\"ids\": [\"c_abf86e0b\"], \"names\": [\"阿\"]}"
+    },
+    {
+      "name": "B04_multiple_mentions_order",
+      "ok": true,
+      "detail": "{\"ids\": [\"c_abf86e0b\", \"c_7e69941c\"], \"names\": [\"阿\", \"阿橘\"]}"
+    },
+    {
+      "name": "B05_alias_mention",
+      "ok": true,
+      "detail": "{\"ids\": [\"c_7e69941c\"], \"names\": [\"阿橘\"]}"
+    },
+    {
+      "name": "B06_fullwidth_at_supported",
+      "ok": true,
+      "detail": "{\"ids\": [\"c_7e69941c\"], \"names\": [\"阿橘\"]}"
+    },
+    {
+      "name": "B07_spaces_inside_mention",
+      "ok": true,
+      "detail": "{\"ids\": [\"c_7e69941c\"], \"names\": [\"阿橘\"]}"
+    },
+    {
+      "name": "B08_ascii_name_does_not_match_longer_word",
+      "ok": true,
+      "detail": "{\"ids\": [], \"names\": []}"
+    },
+    {
+      "name": "B09_ascii_name_case_insensitive",
+      "ok": true,
+      "detail": "{\"ids\": [\"c_dafe4474\"], \"names\": [\"Tom\"]}"
+    },
+    {
+      "name": "B10_at_all",
+      "ok": true,
+      "detail": "{\"ids\": [\"all\"], \"names\": [\"全体\"]}"
+    },
+    {
+      "name": "B11_at_all_uppercase",
+      "ok": true,
+      "detail": "{\"ids\": [\"all\"], \"names\": [\"全体\"]}"
+    },
+    {
+      "name": "B12_at_allison_not_all",
+      "ok": true,
+      "detail": "{\"ids\": [], \"names\": []}"
+    },
+    {
+      "name": "B13_at_all_members",
+      "ok": true,
+      "detail": "{\"ids\": [\"all\"], \"names\": [\"全体\"]}"
+    },
+    {
+      "name": "B14_at_all_exact",
+      "ok": true,
+      "detail": "{\"ids\": [\"all\"], \"names\": [\"全体\"]}"
+    },
+    {
+      "name": "B15_member_plus_all_short_circuits",
+      "ok": true,
+      "detail": "{\"ids\": [\"all\"], \"names\": [\"全体\"]}"
+    },
+    {
+      "name": "B16_lone_at_or_email_no_mention",
+      "ok": true,
+      "detail": "{\"ids\": [], \"names\": []}"
+    },
+    {
+      "name": "C01_reset_preserves_auto_switch",
+      "ok": true,
+      "detail": "{\"keep_false\": true, \"keep_true\": true, \"fam\": 0.18, \"mood\": \"calm\", \"events\": 0}"
+    },
+    {
+      "name": "C02_active_trip_ordered_by_created_at",
+      "ok": true,
+      "detail": "{\"active_id\": \"trip_aaaa\", \"created_at\": 1797851711153}"
+    },
+    {
+      "name": "C03_remove_member_cleans_declined_ids_and_ends_short_trip",
+      "ok": true,
+      "detail": "{\"dec1\": [], \"mem1\": [\"c_abf86e0b\", \"c_7e69941c\"], \"status1\": \"ongoing\", \"mem2\": [\"c_7e69941c\"], \"status2\": \"ended\"}"
+    },
+    {
+      "name": "C04_plan_trip_concurrent_only_one_trip",
+      "ok": true,
+      "detail": "{\"errs\": [], \"results\": [{\"done\": false, \"skipped\": \"已经在旅行中了，等这趟回来再说\", \"accepted\": null}, {\"done\": true, \"skipped\": \"\", \"accepted\": true}], \"n_trips\": 1, \"n_events\": 1}"
+    },
+    {
+      "name": "C05_ambient_mood_does_not_overwrite_active_mood",
+      "ok": true,
+      "detail": "{\"character_id\": \"c_abf86e0b\", \"mood\": \"happy\", \"label\": \"高兴\", \"intensity\": 0.5, \"cause\": \"刚中了小奖\", \"updated_at\": 1797851711153, \"decay_at\": 1797862511153, \"active\": true}"
+    },
+    {
+      "name": "C06_ambient_mood_skips_ongoing_trip_members",
+      "ok": true,
+      "detail": "{\"aju\": \"calm\", \"tao\": \"calm\", \"tom\": {\"character_id\": \"c_dafe4474\", \"mood\": \"low\", \"label\": \"没劲\", \"intensity\": 0.35, \"cause\": \"今天就是有点没劲，也说不上具体为啥\", \"updated_at\": 1797851711163, \"decay_at\": 1797867821162, \"active\": true}, \"events\": [[\"c_dafe4474\", \"Tom今天有点没劲\"]]}"
+    },
+    {
+      "name": "C07_ambient_mood_none_eligible_no_event",
+      "ok": true,
+      "detail": "{\"before\": 1, \"after\": 1}"
+    }
+  ]
+}

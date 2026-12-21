@@ -342,27 +342,57 @@ def _target_label(token: str, group_pub: dict) -> str:
     return str(m.get("name") or token) if m else str(token)
 
 
+def _mention_boundary_ok(token: str, rest: str) -> bool:
+    """英文/数字/下划线结尾的名字后面不能紧跟同类字符：@all 不命中 @allison，@Tom 不命中 @Tommy。"""
+    nxt = rest[len(token):len(token) + 1]
+    return not (re.search(r"[A-Za-z0-9_]$", token) and nxt and re.search(r"[A-Za-z0-9_]", nxt))
+
+
 def _explicit_mentions(text: str, group_pub: dict) -> tuple[list[str], list[str]]:
-    """解析显式 @：@全体/@all 或 @角色名/@别名。返回 (token 列表, 显示名列表)。"""
+    """解析显式 @：@全体/@all 或 @角色名/@别名。返回 (token 列表, 显示名列表)。
+
+    按最长可用项匹配并消费掉已匹配部分：同时有「阿」和「阿橘」时，@阿橘 只叫阿橘；
+    @allison 不会命中 @all；支持 @阿橘 与 @ 阿橘 这种中间带空格的写法。
+    """
     members = [m for m in group_pub.get("members") or [] if m.get("exists")]
-    t = str(text or "")
-    if "@all" in t.lower() or "@全体" in t:
-        return ["all"], ["全体"]
-    pairs: list[tuple[str, dict]] = []
+    t = str(text or "").replace("＠", "@")
+    if "@" not in t:
+        return [], []
+    norm = re.sub(r"\s+", "", t)
+    pairs: list[tuple[str, dict | None]] = []
     for m in members:
         for nm in [m.get("name")] + list(m.get("aliases") or []):
-            s = str(nm or "").strip()
+            s = re.sub(r"\s+", "", str(nm or "").strip()).lstrip("@").casefold()
             if s:
                 pairs.append((s, m))
     pairs.sort(key=lambda x: -len(x[0]))
+    candidates: list[tuple[str, dict | None]] = [("全体", None), ("all", None)] + pairs
+    candidates.sort(key=lambda x: -len(x[0]))  # 稳定排序：同长度时 @全体/@all 优先于角色名/别名（延续旧行为）
     ids: list[str] = []
     names: list[str] = []
-    for nm, m in pairs:
-        if f"@{nm}" in t or ("@" + nm.replace(" ", "")) in t.replace(" ", ""):
-            mid = str(m.get("id"))
-            if mid not in ids:
-                ids.append(mid)
-                names.append(str(m.get("name") or mid))
+    pos = 0
+    while True:
+        j = norm.find("@", pos)
+        if j < 0:
+            break
+        rest = norm[j + 1:]
+        rest_cf = rest.casefold()
+        matched = None
+        for tok, m in candidates:
+            if rest_cf.startswith(tok) and _mention_boundary_ok(tok, rest_cf):
+                matched = (tok, m)
+                break
+        if matched is None:
+            pos = j + 1
+            continue
+        tok, m = matched
+        if m is None:
+            return ["all"], ["全体"]
+        mid = str(m.get("id"))
+        if mid not in ids:
+            ids.append(mid)
+            names.append(str(m.get("name") or mid))
+        pos = j + 1 + len(tok)
     return ids, names
 
 

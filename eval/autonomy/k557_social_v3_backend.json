@@ -1,6 +1,6 @@
 {
   "suite": "k557_social_v3_backend",
-  "time": "2026-12-21 18:20:51",
+  "time": "2026-12-21 19:18:29",
   "passed": 108,
   "total": 108,
   "all_ok": true,
@@ -43,22 +43,22 @@
     {
       "name": "B04_personality_stored_and_effective",
       "ok": true,
-      "detail": "{\"dims\": {\"extraversion\": 0.18, \"agreeableness\": 0.42, \"sensitivity\": 0.62, \"curiosity\": 0.35, \"orderliness\": 0.6}, \"expression\": {\"verbosity\": 0.25, \"directness\": 0.75, \"humor\": 0.2, \"gentleness\": 0.42}, \"social\": {\"initiative\": 0.15, \"slow_warm\": 0.8, \"forgiving\": 0.45, \"interrupt_tolerance\": 0.559}, \"likes\": [\"晒太阳\", \"小鱼干\"], \"dislikes\": [\"吵闹\", \"突然被抱\"], \"source\": \"custom\", \"base\": \"stubborn\", \"base_text\": \"有点轴，认死理，嘴上不服气\"}"
+      "detail": "{\"dims\": {\"extraversion\": 0.18, \"agreeableness\": 0.42, \"sensitivity\": 0.62, \"curiosity\": 0.35, \"orderliness\": 0.6}, \"expression\": {\"verbosity\": 0.25, \"directness\": 0.75, \"humor\": 0.2, \"gentleness\": 0.42}, \"social\": {\"initiative\": 0.15, \"slow_warm\": 0.8, \"forgiving\": 0.45, \"interrupt_tolerance\": 0.559}, \"likes\": [\"晒太阳\", \"小鱼干\"], \"dislikes\": [\"吵闹\", \"突然被抱\"], \"source\": \"custom\", \"base\": \"soft\", \"base_text\": \"温和，不太有棱角，容易替人圆场\"}"
     },
     {
       "name": "B05_api_create_with_identity",
       "ok": true,
-      "detail": "{\"ok\":true,\"character\":{\"id\":\"c_d3e45e9e\",\"name\":\"阿桃\",\"description\":\"活泼开朗话痨，喜欢热闹\",\"created_at\":1797848419681,\"is_default\":false,\"active\":true,\"folder\":\"D:\\\\Personal\\\\Temp\\\\dp-k557-0yrlomwc\\\\appdata\\\\data\\\\characters\\\\c_d3e45e9e\",\"folder_label\":\"data/characters/c_d3e45e9e\",\"db_path\":\"D:\\\\Personal\\\\Te"
+      "detail": "{\"ok\":true,\"character\":{\"id\":\"c_94a157bf\",\"name\":\"阿桃\",\"description\":\"活泼开朗话痨，喜欢热闹\",\"created_at\":1797851862889,\"is_default\":false,\"active\":true,\"folder\":\"D:\\\\Personal\\\\Temp\\\\dp-k557-0mf48e12\\\\appdata\\\\data\\\\characters\\\\c_94a157bf\",\"folder_label\":\"data/characters/c_94a157bf\",\"db_path\":\"D:\\\\Personal\\\\Te"
     },
     {
       "name": "B06_api_identity_normalized",
       "ok": true,
-      "detail": "{\"id\": \"c_d3e45e9e\", \"name\": \"阿桃\", \"gender\": \"女\", \"age\": \"20\", \"aliases\": [\"桃子\"]}"
+      "detail": "{\"id\": \"c_94a157bf\", \"name\": \"阿桃\", \"gender\": \"女\", \"age\": \"20\", \"aliases\": [\"桃子\"]}"
     },
     {
       "name": "B07_derived_from_description",
       "ok": true,
-      "detail": "{\"dims\": {\"extraversion\": 0.28, \"agreeableness\": 0.35, \"sensitivity\": 0.45, \"curiosity\": 0.4, \"orderliness\": 0.7}, \"expression\": {\"verbosity\": 0.346, \"directness\": 0.5, \"humor\": 0.496, \"gentleness\": 0.35}, \"social\": {\"initiative\": 0.36, \"slow_warm\": 0.628, \"forgiving\": 0.35, \"interrupt_tolerance\": 0.652}, \"likes\": [\"看书\"], \"dislikes\": [], \"source\": \"derived\", \"base\": \"stubborn\", \"base_text\": \"有点轴，认死理，嘴上不服气\"}"
+      "detail": "{\"dims\": {\"extraversion\": 0.05, \"agreeableness\": 0.5, \"sensitivity\": 0.55, \"curiosity\": 0.4, \"orderliness\": 0.55}, \"expression\": {\"verbosity\": 0.185, \"directness\": 0.5, \"humor\": 0.393, \"gentleness\": 0.5}, \"social\": {\"initiative\": 0.188, \"slow_warm\": 0.74, \"forgiving\": 0.5, \"interrupt_tolerance\": 0.597}, \"likes\": [\"看书\"], \"dislikes\": [], \"source\": \"derived\", \"base\": \"quiet\", \"base_text\": \"偏安静，话不多，喜欢听着\"}"
     },
     {
       "name": "B07b_switch_back_default_for_following_tests",
@@ -118,22 +118,22 @@
     {
       "name": "B18_clear_identity_and_personality",
       "ok": true,
-      "detail": "{\"dims\": {\"extraversion\": 0.28, \"agreeableness\": 0.35, \"sensitivity\": 0.45, \"curiosity\": 0.4, \"orderliness\": 0.7}, \"expression\": {\"verbosity\": 0.346, \"directness\": 0.5, \"humor\": 0.496, \"gentleness\": 0.35}, \"social\": {\"initiative\": 0.36, \"slow_warm\": 0.628, \"forgiving\": 0.35, \"interrupt_tolerance\": 0.652}, \"likes\": [\"别人随口提的小事被记住\", \"把一件乱的事理顺的那一刻\", \"一句话被说到点子上\"], \"dislikes\": [], \"source\": \"derived\", \"base\": \"stubborn\", \"base_text\": \"有点轴，认死理，嘴上不服气\"}"
+      "detail": "{\"dims\": {\"extraversion\": 0.05, \"agreeableness\": 0.5, \"sensitivity\": 0.55, \"curiosity\": 0.4, \"orderliness\": 0.55}, \"expression\": {\"verbosity\": 0.185, \"directness\": 0.5, \"humor\": 0.393, \"gentleness\": 0.5}, \"social\": {\"initiative\": 0.188, \"slow_warm\": 0.74, \"forgiving\": 0.5, \"interrupt_tolerance\": 0.597}, \"likes\": [], \"dislikes\": [], \"source\": \"derived\", \"base\": \"quiet\", \"base_text\": \"偏安静，话不多，喜欢听着\"}"
     },
     {
       "name": "B19_identity_block_natural_language",
       "ok": true,
-      "detail": "\n\n【你的身份和性格（只作背景，别一次全背出来）】\n- 身份：你的名字是「阿橘」；熟人会叫你「橘座」；年龄感偏成年，自己说 3 岁；性别：男，第三人称用「他」；你平时自称「本喵」；你平时叫用户「你」。这些只在相关时自然用上，别主动反复报年龄、性别。\n- 性格：外向度偏低，不太主动找人；亲和度中等；敏感度中等；好奇心一般；条理性一般。\n- 说话和社交：话偏少，说话直接，有点慢热，被打断会有点在意见好就收；主动程度低，记不记仇：看情况。\n- 喜欢：晒太阳、小鱼干；不喜欢：吵闹、突然被抱。"
+      "detail": "\n\n【你的身份和性格（只作背景，别一次全背出来）】\n- 身份：你的名字是「阿橘」；熟人会叫你「橘座」；年龄感偏成年，自己说 3 岁；性别：男，第三人称用「他」；你平时自称「本喵」；你平时叫用户「你」；称呼别人：看关系亲疏来，不熟叫名字，熟了可以叫小名/昵称。这些只在相关时自然用上，别主动反复报年龄、性别。\n- 性格：外向度偏低，不太主动找人；亲和度中等；敏感度中等；好奇心一般；条理性一般。\n- 说话和社交：话偏少，说话直接，有点慢热，被打断会有点在意，见好就收；主动程度低，记不记仇：看情况。\n- 喜欢：晒太阳、小鱼干；不喜欢：吵闹、突然被抱。"
     },
     {
       "name": "B20_identity_block_gender_pronoun",
       "ok": true,
-      "detail": "\n\n【你的身份和性格（只作背景，别一次全背出来）】\n- 身份：你的名字是「阿慢」；熟人会叫你「慢哥」；年龄感偏青年；性别：男，第三人称用「TA」；你平时叫用户「老板」。这些只在相关时自然用上，别主动反复报年龄、性别。\n- 性格：外向度偏低，不太主动找人；亲和度中等；敏感度中等；好奇心偏弱，对不熟的事兴趣不大；条理性一般。\n- 说话和社交：话偏少，说话还算直接，有点慢热，讨厌别人打断；主动程度低，记不记仇：看情况。\n- 喜欢：别人随口提的小事被记住、把一件乱的事理顺的那一刻、一"
+      "detail": "\n\n【你的身份和性格（只作背景，别一次全背出来）】\n- 身份：你的名字是「阿慢」；熟人会叫你「慢哥」；年龄感偏青年；性别：男，第三人称用「TA」；你平时叫用户「老板」；称呼别人：不熟先叫名字，熟一点可以叫对方的小名/昵称。这些只在相关时自然用上，别主动反复报年龄、性别。\n- 性格：外向度偏低，不太主动找人；亲和度中等；敏感度中等；好奇心偏弱，对不熟的事兴趣不大；条理性一般。\n- 说话和社交：话偏少，说话还算直接，有点慢热，讨厌别人打断；主动程度低，记不记仇：看情况。"
     },
     {
       "name": "B21_prompt_injects_identity",
       "ok": true,
-      "detail": "{\"len\": 7481}"
+      "detail": "{\"len\": 7516}"
     },
     {
       "name": "B22_context_restored_after_use",
@@ -143,7 +143,7 @@
     {
       "name": "C01_group_created_members_aliases",
       "ok": true,
-      "detail": "[{\"id\": \"c_15375b7e\", \"name\": \"阿橘\", \"aliases\": [\"小橘\", \"橘座\"]}, {\"id\": \"c_d3e45e9e\", \"name\": \"阿桃\", \"aliases\": [\"桃子\"]}]"
+      "detail": "[{\"id\": \"c_5d6e9a77\", \"name\": \"阿橘\", \"aliases\": [\"小橘\", \"橘座\"]}, {\"id\": \"c_94a157bf\", \"name\": \"阿桃\", \"aliases\": [\"桃子\"]}]"
     },
     {
       "name": "C02_question_detection",
@@ -153,7 +153,7 @@
     {
       "name": "C03_mention_by_alias",
       "ok": true,
-      "detail": "{\"ids\": [\"c_15375b7e\"], \"names\": [\"阿橘\"]}"
+      "detail": "{\"ids\": [\"c_5d6e9a77\"], \"names\": [\"阿橘\"]}"
     },
     {
       "name": "C04_mention_all",
@@ -168,7 +168,7 @@
     {
       "name": "C06_two_roles_answer_user",
       "ok": true,
-      "detail": "[{\"id\": 2, \"sender_id\": \"c_15375b7e\", \"reply_to\": 1, \"route\": \"reply_user_question\", \"intent\": \"answer\", \"thread_root\": 1, \"targets\": [\"user\"]}, {\"id\": 3, \"sender_id\": \"c_d3e45e9e\", \"reply_to\": 1, \"route\": \"reply_user_question\", \"intent\": \"answer\", \"thread_root\": 1, \"targets\": [\"user\"]}]"
+      "detail": "[{\"id\": 2, \"sender_id\": \"c_5d6e9a77\", \"reply_to\": 1, \"route\": \"reply_user_question\", \"intent\": \"answer\", \"thread_root\": 1, \"targets\": [\"user\"]}, {\"id\": 3, \"sender_id\": \"c_94a157bf\", \"reply_to\": 1, \"route\": \"reply_user_question\", \"intent\": \"answer\", \"thread_root\": 1, \"targets\": [\"user\"]}]"
     },
     {
       "name": "C07_addressing_prompt_and_style_injected",
@@ -178,12 +178,12 @@
     {
       "name": "C08_user_quote_routes_single_role",
       "ok": true,
-      "detail": "{\"um2\": {\"id\": 4, \"route\": \"user_quote\", \"reply_to\": 3, \"targets\": [\"c_d3e45e9e\"], \"thread_root\": 1}, \"only\": [{\"sender_id\": \"c_d3e45e9e\", \"route\": \"reply_user_quote\", \"reply_to\": 4, \"thread_root\": 1}]}"
+      "detail": "{\"um2\": {\"id\": 4, \"route\": \"user_quote\", \"reply_to\": 3, \"targets\": [\"c_94a157bf\"], \"thread_root\": 1}, \"only\": [{\"sender_id\": \"c_94a157bf\", \"route\": \"reply_user_quote\", \"reply_to\": 4, \"thread_root\": 1}]}"
     },
     {
       "name": "C09_quote_plus_mention_overrides",
       "ok": true,
-      "detail": "{\"targets\": [\"c_15375b7e\"], \"replied\": [\"c_15375b7e\"]}"
+      "detail": "{\"targets\": [\"c_5d6e9a77\"], \"replied\": [\"c_5d6e9a77\"]}"
     },
     {
       "name": "C10_invalid_reply_to_rejected",
@@ -198,7 +198,7 @@
     {
       "name": "C12_auto_answers_pending_question",
       "ok": true,
-      "detail": "{\"id\": 9, \"sender_id\": \"c_d3e45e9e\", \"reply_to\": 8, \"route\": \"answer_pending_question\", \"intent\": \"answer\", \"targets\": [\"c_15375b7e\"], \"thread_root\": 8}"
+      "detail": "{\"id\": 9, \"sender_id\": \"c_94a157bf\", \"reply_to\": 8, \"route\": \"answer_pending_question\", \"intent\": \"answer\", \"targets\": [\"c_5d6e9a77\"], \"thread_root\": 8}"
     },
     {
       "name": "C13_answer_prompt_has_pending_and_myq_context",
@@ -218,7 +218,7 @@
     {
       "name": "C16_auto_continues_thread",
       "ok": true,
-      "detail": "{\"id\": 10, \"sender_id\": \"c_15375b7e\", \"reply_to\": 9, \"route\": \"continue_thread\", \"targets\": [\"c_d3e45e9e\"], \"thread_root\": 8}"
+      "detail": "{\"id\": 10, \"sender_id\": \"c_5d6e9a77\", \"reply_to\": 9, \"route\": \"continue_thread\", \"targets\": [\"c_94a157bf\"], \"thread_root\": 8}"
     },
     {
       "name": "C17_transcript_has_thread_markers",
@@ -238,7 +238,7 @@
     {
       "name": "D01_traits_talky_gt_quiet",
       "ok": true,
-      "detail": "{\"tao\": {\"extraversion\": 0.9, \"agreeableness\": 0.8, \"sensitivity\": 0.35, \"curiosity\": 0.85, \"orderliness\": 0.3, \"sociability\": 0.865, \"expression\": {\"verbosity\": 0.78, \"directness\": 0.5, \"humor\": 0.91, \"gentleness\": 0.8}, \"social\": {\"initiative\": 0.825, \"slow_warm\": 0.36, \"forgiving\": 0.8, \"interrupt_tolerance\": 0.708}, \"likes\": [\"唱歌\", \"晒太阳\"], \"dislikes\": [\"冷清\"], \"source\": \"custom\"}, \"aju\": {\"extraversion\": 0.18, \"agreeableness\": 0.42, \"sensitivity\": 0.62, \"curiosity\": 0.35, \"orderliness\": 0.6, \"sociability\": 0.274, \"expression\": {\"verbosity\": 0.25, \"directness\": 0.75, \"humor\": 0.2, \"gentleness\": 0.42}, \"social\": {\"initiative\": 0.15, \"slow_warm\": 0.8, \"forgiving\": 0.45, \"interrupt_tolerance\": 0.559}, \"likes\": [\"晒太阳\", \"小鱼干\"], \"dislikes\": [\"吵闹\", \"突然被抱\"], \"source\": \"custom\"}, \"man\": {\"extraversion\": 0.12, \"agreeableness\": 0.4, \"sensitivity\": 0.4, \"curiosity\": 0.3, \"orderliness\": 0.6, \"sociability\": 0.226, \"expression\": {\"verbosity\": 0.234, \"directness\": 0.5, \"humor\": 0.394, \"gentleness\": 0.4}, \"social\": {\"initiative\": 0.24, \"slow_warm\": 0.682, \"forgiving\": 0.4, \"interrupt_tolerance\": 0.68}, \"likes\": [\"别人随口提的小事被记住\", \"把一件乱的事理顺的那一刻\", \"一句话被说到点子上\"], \"dislikes\": [], \"source\": \"custom\"}}"
+      "detail": "{\"tao\": {\"extraversion\": 0.9, \"agreeableness\": 0.8, \"sensitivity\": 0.35, \"curiosity\": 0.85, \"orderliness\": 0.3, \"sociability\": 0.865, \"expression\": {\"verbosity\": 0.78, \"directness\": 0.5, \"humor\": 0.91, \"gentleness\": 0.8}, \"social\": {\"initiative\": 0.825, \"slow_warm\": 0.36, \"forgiving\": 0.8, \"interrupt_tolerance\": 0.708}, \"likes\": [\"唱歌\", \"晒太阳\"], \"dislikes\": [\"冷清\"], \"source\": \"custom\"}, \"aju\": {\"extraversion\": 0.18, \"agreeableness\": 0.42, \"sensitivity\": 0.62, \"curiosity\": 0.35, \"orderliness\": 0.6, \"sociability\": 0.274, \"expression\": {\"verbosity\": 0.25, \"directness\": 0.75, \"humor\": 0.2, \"gentleness\": 0.42}, \"social\": {\"initiative\": 0.15, \"slow_warm\": 0.8, \"forgiving\": 0.45, \"interrupt_tolerance\": 0.559}, \"likes\": [\"晒太阳\", \"小鱼干\"], \"dislikes\": [\"吵闹\", \"突然被抱\"], \"source\": \"custom\"}, \"man\": {\"extraversion\": 0.12, \"agreeableness\": 0.4, \"sensitivity\": 0.4, \"curiosity\": 0.3, \"orderliness\": 0.6, \"sociability\": 0.226, \"expression\": {\"verbosity\": 0.234, \"directness\": 0.5, \"humor\": 0.394, \"gentleness\": 0.4}, \"social\": {\"initiative\": 0.24, \"slow_warm\": 0.682, \"forgiving\": 0.4, \"interrupt_tolerance\": 0.68}, \"likes\": [], \"dislikes\": [], \"source\": \"custom\"}}"
     },
     {
       "name": "D02_actor_weight_ordered",
@@ -253,12 +253,12 @@
     {
       "name": "D04_relation_directed_asymmetric",
       "ok": true,
-      "detail": "{\"aju_to_tao\": {\"owner_id\": \"c_15375b7e\", \"peer_id\": \"c_d3e45e9e\", \"familiarity\": 0.8, \"affection\": 0.9, \"trust\": 0.8, \"rapport\": 0.7, \"unfinished\": false, \"unfinished_topic\": \"\", \"last_talk_at\": 0, \"last_like_at\": 0, \"updated_at\": 1797848425090}, \"tao_to_aju\": {\"owner_id\": \"c_d3e45e9e\", \"peer_id\": \"c_15375b7e\", \"familiarity\": 0.18, \"affection\": 0.15, \"trust\": 0.15, \"rapport\": 0.1, \"unfinished\": false, \"unfinished_topic\": \"\", \"last_talk_at\": 0, \"last_like_at\": 0, \"updated_at\": 0}}"
+      "detail": "{\"aju_to_tao\": {\"owner_id\": \"c_5d6e9a77\", \"peer_id\": \"c_94a157bf\", \"familiarity\": 0.8, \"affection\": 0.9, \"trust\": 0.8, \"rapport\": 0.7, \"unfinished\": false, \"unfinished_topic\": \"\", \"last_talk_at\": 0, \"last_like_at\": 0, \"updated_at\": 1797851871966}, \"tao_to_aju\": {\"owner_id\": \"c_94a157bf\", \"peer_id\": \"c_5d6e9a77\", \"familiarity\": 0.18, \"affection\": 0.15, \"trust\": 0.15, \"rapport\": 0.1, \"unfinished\": false, \"unfinished_topic\": \"\", \"last_talk_at\": 0, \"last_like_at\": 0, \"updated_at\": 0}}"
     },
     {
       "name": "D05_relation_values_clamped",
       "ok": true,
-      "detail": "{\"owner_id\": \"c_15375b7e\", \"peer_id\": \"c_d3e45e9e\", \"familiarity\": 0.0, \"affection\": 1.0, \"trust\": 0.8, \"rapport\": 0.7, \"unfinished\": false, \"unfinished_topic\": \"\", \"last_talk_at\": 0, \"last_like_at\": 0, \"updated_at\": 1797848425107}"
+      "detail": "{\"owner_id\": \"c_5d6e9a77\", \"peer_id\": \"c_94a157bf\", \"familiarity\": 0.0, \"affection\": 1.0, \"trust\": 0.8, \"rapport\": 0.7, \"unfinished\": false, \"unfinished_topic\": \"\", \"last_talk_at\": 0, \"last_like_at\": 0, \"updated_at\": 1797851871987}"
     },
     {
       "name": "D06_partner_weight_prefers_close_relation",
@@ -288,12 +288,12 @@
     {
       "name": "E01_default_calm",
       "ok": true,
-      "detail": "{\"character_id\": \"c_15375b7e\", \"mood\": \"calm\", \"label\": \"平静\", \"intensity\": 0.0, \"cause\": \"\", \"updated_at\": 0, \"decay_at\": 0, \"active\": false}"
+      "detail": "{\"character_id\": \"c_5d6e9a77\", \"mood\": \"calm\", \"label\": \"平静\", \"intensity\": 0.0, \"cause\": \"\", \"updated_at\": 0, \"decay_at\": 0, \"active\": false}"
     },
     {
       "name": "E02_mood_applied_with_cause",
       "ok": true,
-      "detail": "{\"character_id\": \"c_15375b7e\", \"mood\": \"annoyed\", \"label\": \"有点烦\", \"intensity\": 0.6, \"cause\": \"群里话说一半被打断了\", \"updated_at\": 1797848418488, \"decay_at\": 1797856122488, \"active\": true}"
+      "detail": "{\"character_id\": \"c_5d6e9a77\", \"mood\": \"annoyed\", \"label\": \"有点烦\", \"intensity\": 0.6, \"cause\": \"群里话说一半被打断了\", \"updated_at\": 1797851860858, \"decay_at\": 1797859564858, \"active\": true}"
     },
     {
       "name": "E03_mood_block_has_reason_boundary_plain",
@@ -323,22 +323,22 @@
     {
       "name": "E08_mood_decays_to_calm",
       "ok": true,
-      "detail": "{\"before\": {\"character_id\": \"c_d3e45e9e\", \"mood\": \"sulky\", \"label\": \"闹别扭\", \"intensity\": 0.5, \"cause\": \"被冷落了有点憋屈\", \"updated_at\": 1797849018488, \"decay_at\": 1797859818488, \"active\": true}, \"after\": {\"character_id\": \"c_d3e45e9e\", \"mood\": \"calm\", \"label\": \"平静\", \"intensity\": 0.0, \"cause\": \"\", \"updated_at\": 1797874218488, \"decay_at\": 0, \"active\": false}, \"decayed\": 1}"
+      "detail": "{\"before\": {\"character_id\": \"c_94a157bf\", \"mood\": \"sulky\", \"label\": \"闹别扭\", \"intensity\": 0.5, \"cause\": \"被冷落了有点憋屈\", \"updated_at\": 1797852460858, \"decay_at\": 1797863260858, \"active\": true}, \"after\": {\"character_id\": \"c_94a157bf\", \"mood\": \"calm\", \"label\": \"平静\", \"intensity\": 0.0, \"cause\": \"\", \"updated_at\": 1797877660858, \"decay_at\": 0, \"active\": false}, \"decayed\": 1}"
     },
     {
       "name": "E09_mood_intensity_floor_and_decay_scales",
       "ok": true,
-      "detail": "{\"low\": {\"character_id\": \"c_ecd8be79\", \"mood\": \"angry\", \"label\": \"生气\", \"intensity\": 0.1, \"cause\": \"小事\", \"updated_at\": 1797848418488, \"decay_at\": 1797851010488, \"active\": true}, \"high\": {\"character_id\": \"c_ecd8be79\", \"mood\": \"angry\", \"label\": \"生气\", \"intensity\": 0.9, \"cause\": \"大事\", \"updated_at\": 1797848418488, \"decay_at\": 1797853026488, \"active\": true}}"
+      "detail": "{\"low\": {\"character_id\": \"c_f9e8a64d\", \"mood\": \"angry\", \"label\": \"生气\", \"intensity\": 0.1, \"cause\": \"小事\", \"updated_at\": 1797851860858, \"decay_at\": 1797854452858, \"active\": true}, \"high\": {\"character_id\": \"c_f9e8a64d\", \"mood\": \"angry\", \"label\": \"生气\", \"intensity\": 0.9, \"cause\": \"大事\", \"updated_at\": 1797851860858, \"decay_at\": 1797856468858, \"active\": true}}"
     },
     {
       "name": "F01_fallback_dm_uses_unfinished_topic",
       "ok": true,
-      "detail": "{\"ok\": true, \"done\": true, \"action\": \"dm_chat\", \"skipped\": \"\", \"actor_id\": \"c_15375b7e\", \"actor_name\": \"阿橘\", \"partner_id\": \"c_d3e45e9e\", \"partner_name\": \"阿桃\", \"motive\": \"continue\", \"lines\": [\"对了，上次说到「周末去不去爬山」，后来你咋想的？\", \"我想了想，还是按之前说的来吧，不用折腾了。\"], \"used_fallback\": true, \"unfinished\": false, \"unfinished_topic\": \"\", \"relation\": {\"owner_id\": \"c_15375b7e\", \"peer_id\": \"c_d3e45e9e\", \"familiarity\": 0.572, \"affection\": 0.609, \"trust\": 0.5345, \"rapport\": 0.547, \"unfinished\": false, \"unfinished_topic\": \"\", \"last_talk_at\": 1797848418488, \"last_like_at\": 0, \"updated_at\": 1797848418488}, \"reverse_relation\": {\"owner_id\": \"c_d3e45e9e\", \"peer_id\": \"c_15375b7e\", \"familiarity\": 0.2264, \"affection\": 0.1833, \"trust\": 0.1765, \"rapport\": 0.134, \"unfinished\": false, \"unfinished_topic\": \"\", \"last_talk_at\": 1797848418488, \"last_like_at\": 0, \"updated_at\": 1797848418488}, \"event\": {\"id\": 1, \"event_id\": \"ev_57f1d049723e\", \"kind\": \"dm_chat\", \"actor_id\": \"c_15375b7e\", \"target_id\": \"c_d3e45e9e\", \"title\": \"阿橘找阿桃聊了几句\", \"content\": \"阿橘：对了，上次说到「周末去不去爬山」，后来你咋想的？\\n阿桃：我想了想，还是按之前说的来吧，不用折腾了。\", \"meta\": {\"event_id\": \"ev_57f1d049723e\", \"motive\": \"continue\", \"messages\": [{\"sender_id\": \"c_15375b7e\", \"sender_name\": \"阿橘\", \"recipient_id\": \"c_d3e45e9e\", \"content\": \"对了，上次说到「周末去不去爬山」，后来你咋想的？\"}, {\"sender_id\": \"c_d3e45e9e\", \"sender_name\": \"阿桃\", \"recipient_id\": \"c_15375b7e\", \"content\": \"我想了想，还是按之前说的来吧，不用折腾了。\"}], \"used_fallback\": true, \"unfinished\": false, \"unfinished_topic\": \"\", \"previous_topic\": \"周末去不去爬山\"}, \"created_at\": 1797848418488}}"
+      "detail": "{\"ok\": true, \"done\": true, \"action\": \"dm_chat\", \"skipped\": \"\", \"actor_id\": \"c_5d6e9a77\", \"actor_name\": \"阿橘\", \"partner_id\": \"c_94a157bf\", \"partner_name\": \"阿桃\", \"motive\": \"continue\", \"lines\": [\"对了，上次说到「周末去不去爬山」，后来你咋想的？\", \"我想了想，还是按之前说的来吧，不用折腾了。\"], \"used_fallback\": true, \"unfinished\": false, \"unfinished_topic\": \"\", \"relation\": {\"owner_id\": \"c_5d6e9a77\", \"peer_id\": \"c_94a157bf\", \"familiarity\": 0.572, \"affection\": 0.609, \"trust\": 0.5345, \"rapport\": 0.547, \"unfinished\": false, \"unfinished_topic\": \"\", \"last_talk_at\": 1797851860858, \"last_like_at\": 0, \"updated_at\": 1797851860858}, \"reverse_relation\": {\"owner_id\": \"c_94a157bf\", \"peer_id\": \"c_5d6e9a77\", \"familiarity\": 0.2264, \"affection\": 0.1833, \"trust\": 0.1765, \"rapport\": 0.134, \"unfinished\": false, \"unfinished_topic\": \"\", \"last_talk_at\": 1797851860858, \"last_like_at\": 0, \"updated_at\": 1797851860858}, \"event\": {\"id\": 1, \"event_id\": \"ev_542c59cb92e0\", \"kind\": \"dm_chat\", \"actor_id\": \"c_5d6e9a77\", \"target_id\": \"c_94a157bf\", \"title\": \"阿橘找阿桃聊了几句\", \"content\": \"阿橘：对了，上次说到「周末去不去爬山」，后来你咋想的？\\n阿桃：我想了想，还是按之前说的来吧，不用折腾了。\", \"meta\": {\"event_id\": \"ev_542c59cb92e0\", \"motive\": \"continue\", \"messages\": [{\"sender_id\": \"c_5d6e9a77\", \"sender_name\": \"阿橘\", \"recipient_id\": \"c_94a157bf\", \"content\": \"对了，上次说到「周末去不去爬山」，后来你咋想的？\"}, {\"sender_id\": \"c_94a157bf\", \"sender_name\": \"阿桃\", \"recipient_id\": \"c_5d6e9a77\", \"content\": \"我想了想，还是按之前说的来吧，不用折腾了。\"}], \"used_fallback\": true, \"unfinished\": false, \"unfinished_topic\": \"\", \"previous_topic\": \"周末去不去爬山\"}, \"created_at\": 1797851860858}}"
     },
     {
       "name": "F02_dm_updates_relation_and_clears_unfinished",
       "ok": true,
-      "detail": "{\"familiarity\": 0.572, \"affection\": 0.609, \"trust\": 0.5345, \"rapport\": 0.547, \"unfinished\": false, \"unfinished_topic\": \"\", \"last_talk_at\": 1797848418488}"
+      "detail": "{\"familiarity\": 0.572, \"affection\": 0.609, \"trust\": 0.5345, \"rapport\": 0.547, \"unfinished\": false, \"unfinished_topic\": \"\", \"last_talk_at\": 1797851860858}"
     },
     {
       "name": "F03_fallback_lines_not_vague",
@@ -383,7 +383,7 @@
     {
       "name": "G01_collect_moments_all_roles",
       "ok": true,
-      "detail": "{\"owners\": [\"c_15375b7e\", \"c_d3e45e9e\", \"c_ecd8be79\"], \"n\": 3}"
+      "detail": "{\"owners\": [\"c_5d6e9a77\", \"c_94a157bf\", \"c_f9e8a64d\"], \"n\": 3}"
     },
     {
       "name": "G02_moment_weight_favors_close_relation",
@@ -398,7 +398,7 @@
     {
       "name": "G04_moments_feed_shows_likes_comments",
       "ok": true,
-      "detail": "{\"id\": 1, \"owner_id\": \"c_15375b7e\", \"owner_name\": \"阿橘\", \"owner_avatar_url\": \"\", \"content\": \"阿橘今天在窗台晒了一下午太阳。\", \"mood\": \"happy\", \"created_at\": 1797846618488, \"likes\": [{\"actor_id\": \"default\", \"liked\": true, \"comment\": \"\", \"created_at\": 1797848418488, \"actor_name\": \"小桌\"}], \"comments\": []}"
+      "detail": "{\"id\": 1, \"owner_id\": \"c_5d6e9a77\", \"owner_name\": \"阿橘\", \"owner_avatar_url\": \"\", \"content\": \"阿橘今天在窗台晒了一下午太阳。\", \"mood\": \"happy\", \"created_at\": 1797850060858, \"likes\": [{\"actor_id\": \"default\", \"liked\": true, \"comment\": \"\", \"created_at\": 1797851860858, \"actor_name\": \"小桌\"}], \"comments\": []}"
     },
     {
       "name": "G05_same_actor_not_repeat_same_moment",
@@ -423,12 +423,12 @@
     {
       "name": "H02_active_trip_after_plan",
       "ok": true,
-      "detail": "{\"id\": \"trip_11ccbfab01\", \"destination\": \"杭州西湖\", \"theme\": \"看水发呆\", \"member_ids\": [\"c_d3e45e9e\", \"default\"], \"member_names\": [\"阿桃\", \"小桌\"], \"declined_ids\": [], \"declined_names\": [], \"status\": \"ongoing\", \"story\": \"一起去了趟，走了不少路，吃了点东西，回来挺高兴。\", \"created_at\": 1797848418488, \"started_at\": 1797848418488, \"ends_at\": 1798021218488, \"meta\": {\"days\": 2, \"used_llm_story\": true, \"initiator_id\": \"c_d3e45e9e\"}}"
+      "detail": "{\"id\": \"trip_aa043cdab2\", \"destination\": \"杭州西湖\", \"theme\": \"看水发呆\", \"member_ids\": [\"c_94a157bf\", \"default\"], \"member_names\": [\"阿桃\", \"小桌\"], \"declined_ids\": [], \"declined_names\": [], \"status\": \"ongoing\", \"story\": \"一起去了趟，走了不少路，吃了点东西，回来挺高兴。\", \"created_at\": 1797851860858, \"started_at\": 1797851860858, \"ends_at\": 1798024660858, \"meta\": {\"days\": 2, \"used_llm_story\": true, \"initiator_id\": \"c_94a157bf\"}}"
     },
     {
       "name": "H03_trip_sets_happy_and_bumps_relations",
       "ok": true,
-      "detail": "{\"moods\": {\"c_d3e45e9e\": {\"character_id\": \"c_d3e45e9e\", \"mood\": \"happy\", \"label\": \"高兴\", \"intensity\": 0.55, \"cause\": \"跟小桌去杭州西湖玩了一趟\", \"updated_at\": 1797848418488, \"decay_at\": 1797859596488, \"active\": true}, \"default\": {\"character_id\": \"default\", \"mood\": \"happy\", \"label\": \"高兴\", \"intensity\": 0.55, \"cause\": \"跟小桌去杭州西湖玩了一趟\", \"updated_at\": 1797848418488, \"decay_at\": 1797859596488, \"active\": true}}, \"aff\": 1.0}"
+      "detail": "{\"moods\": {\"c_94a157bf\": {\"character_id\": \"c_94a157bf\", \"mood\": \"happy\", \"label\": \"高兴\", \"intensity\": 0.55, \"cause\": \"跟小桌去杭州西湖玩了一趟\", \"updated_at\": 1797851860858, \"decay_at\": 1797863038858, \"active\": true}, \"default\": {\"character_id\": \"default\", \"mood\": \"happy\", \"label\": \"高兴\", \"intensity\": 0.55, \"cause\": \"跟小桌去杭州西湖玩了一趟\", \"updated_at\": 1797851860858, \"decay_at\": 1797863038858, \"active\": true}}, \"aff\": 1.0}"
     },
     {
       "name": "H04_second_trip_blocked_while_ongoing",
@@ -448,7 +448,7 @@
     {
       "name": "H07_shy_general_relation_trip_declined",
       "ok": true,
-      "detail": "{\"ok\": true, \"done\": true, \"action\": \"travel_together\", \"skipped\": \"\", \"accepted\": false, \"initiator_id\": \"c_15375b7e\", \"initiator_name\": \"阿橘\", \"destination\": \"青岛栈桥\", \"theme\": \"看海发呆\", \"member_ids\": [\"c_15375b7e\"], \"member_names\": [\"阿橘\"], \"declined_ids\": [\"default\"], \"declined_names\": [\"小桌\"], \"story\": \"\", \"mood\": {\"character_id\": \"c_15375b7e\", \"mood\": \"annoyed\", \"label\": \"有点烦\", \"intensity\": 0.42, \"cause\": \"约小桌一起去青岛栈桥，被婉拒了\", \"updated_at\": 1797848418488, \"decay_at\": 1797855215288, \"active\": true}, \"event\": {\"id\": 7, \"event_id\": \"ev_09c5233db08d\", \"kind\": \"travel_declined\", \"actor_id\": \"c_15375b7e\", \"target_id\": \"default\", \"title\": \"阿橘约小桌去青岛栈桥，没约成\", \"content\": \"约小桌一起去青岛栈桥，被婉拒了\", \"meta\": {\"destination\": \"青岛栈桥\", \"theme\": \"看海发呆\", \"inviter_id\": \"c_15375b7e\", \"inviter_name\": \"阿橘\", \"declined_id\": \"default\", \"declined_name\": \"小桌\", \"declined_ids\": [\"default\"], \"declined_names\": [\"小桌\"], \"mood\": \"annoyed\", \"mood_intensity\": 0.42, \"event_id\": \"ev_09c5233db08d\"}, \"created_at\": 1797848418488}}"
+      "detail": "{\"ok\": true, \"done\": true, \"action\": \"travel_together\", \"skipped\": \"\", \"accepted\": false, \"initiator_id\": \"c_5d6e9a77\", \"initiator_name\": \"阿橘\", \"destination\": \"青岛栈桥\", \"theme\": \"看海发呆\", \"member_ids\": [\"c_5d6e9a77\"], \"member_names\": [\"阿橘\"], \"declined_ids\": [\"default\"], \"declined_names\": [\"小桌\"], \"story\": \"\", \"mood\": {\"character_id\": \"c_5d6e9a77\", \"mood\": \"annoyed\", \"label\": \"有点烦\", \"intensity\": 0.42, \"cause\": \"约小桌一起去青岛栈桥，被婉拒了\", \"updated_at\": 1797851860858, \"decay_at\": 1797858657658, \"active\": true}, \"event\": {\"id\": 7, \"event_id\": \"ev_947c2ec188b5\", \"kind\": \"travel_declined\", \"actor_id\": \"c_5d6e9a77\", \"target_id\": \"default\", \"title\": \"阿橘约小桌去青岛栈桥，没约成\", \"content\": \"约小桌一起去青岛栈桥，被婉拒了\", \"meta\": {\"destination\": \"青岛栈桥\", \"theme\": \"看海发呆\", \"inviter_id\": \"c_5d6e9a77\", \"inviter_name\": \"阿橘\", \"declined_id\": \"default\", \"declined_name\": \"小桌\", \"declined_ids\": [\"default\"], \"declined_names\": [\"小桌\"], \"mood\": \"annoyed\", \"mood_intensity\": 0.42, \"event_id\": \"ev_947c2ec188b5\"}, \"created_at\": 1797851860858}}"
     },
     {
       "name": "H08_declined_trip_no_active_trip_and_blocks_due_mood",
@@ -503,7 +503,7 @@
     {
       "name": "J01_api_social_summary",
       "ok": true,
-      "detail": "{\"ok\":true,\"auto_enabled\":true,\"idle_minutes\":60,\"min_interval_min\":30,\"tick_probability\":0.45,\"last_tick_at\":0,\"last_action_at\":0,\"now\":1797848450066,\"characters\":[{\"id\":\"default\",\"name\":\"小桌\",\"avatar"
+      "detail": "{\"ok\":true,\"auto_enabled\":true,\"idle_minutes\":60,\"min_interval_min\":30,\"tick_probability\":0.45,\"last_tick_at\":0,\"last_action_at\":0,\"now\":1797851907873,\"characters\":[{\"id\":\"default\",\"name\":\"小桌\",\"avatar"
     },
     {
       "name": "J02_summary_shape_and_relations_defaults",
@@ -523,12 +523,12 @@
     {
       "name": "J05_api_reset_clears_relations_moods_trips",
       "ok": true,
-      "detail": "{\"sample_rel\": {\"owner_id\": \"default\", \"peer_id\": \"c_15375b7e\", \"familiarity\": 0.18, \"affection\": 0.15, \"trust\": 0.15, \"rapport\": 0.1, \"unfinished\": false, \"unfinished_topic\": \"\", \"last_talk_at\": 0, \"last_like_at\": 0, \"updated_at\": 0, \"owner_name\": \"小桌\", \"peer_name\": \"阿橘\", \"label\": \"还不太熟\"}}"
+      "detail": "{\"sample_rel\": {\"owner_id\": \"default\", \"peer_id\": \"c_5d6e9a77\", \"familiarity\": 0.18, \"affection\": 0.15, \"trust\": 0.15, \"rapport\": 0.1, \"unfinished\": false, \"unfinished_topic\": \"\", \"last_talk_at\": 0, \"last_like_at\": 0, \"updated_at\": 0, \"owner_name\": \"小桌\", \"peer_name\": \"阿橘\", \"label\": \"还不太熟\"}}"
     },
     {
       "name": "J06_social_page_served",
       "ok": true,
-      "detail": "{\"status\": 200, \"len\": 22493}"
+      "detail": "{\"status\": 200, \"len\": 23135}"
     },
     {
       "name": "J07_shell_has_social_tab_and_identity_ui",
@@ -543,7 +543,7 @@
     {
       "name": "J09_delete_character_cleans_social",
       "ok": true,
-      "detail": "{\"deleted\": {\"id\": \"c_ecd8be79\", \"moved_to\": \"D:\\\\Personal\\\\Temp\\\\dp-k557-0yrlomwc\\\\appdata\\\\data\\\\characters\\\\.trash\\\\c_ecd8be79-1797848450\"}, \"relations\": 6, \"chars\": [\"小桌\", \"阿橘\", \"阿桃\"]}"
+      "detail": "{\"deleted\": {\"id\": \"c_f9e8a64d\", \"moved_to\": \"D:\\\\Personal\\\\Temp\\\\dp-k557-0mf48e12\\\\appdata\\\\data\\\\characters\\\\.trash\\\\c_f9e8a64d-1797851908\"}, \"relations\": 6, \"chars\": [\"小桌\", \"阿橘\", \"阿桃\"]}"
     }
   ]
 }

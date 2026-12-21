@@ -51,6 +51,7 @@ _ADDRESS_STYLES = {
     "": "", "auto": "auto", "name": "name", "nickname": "nickname",
     "自动": "auto", "叫名字": "name", "叫昵称": "nickname",
 }
+_RESERVED_ALIASES = {"全体", "all", "用户", "user"}
 _BASE_TRAITS = {
     "quiet": {"extraversion": 0.25, "agreeableness": 0.50, "sensitivity": 0.55, "curiosity": 0.40, "orderliness": 0.55},
     "talky": {"extraversion": 0.85, "agreeableness": 0.60, "sensitivity": 0.45, "curiosity": 0.80, "orderliness": 0.35},
@@ -112,10 +113,15 @@ def _norm_aliases(raw, canonical: str) -> list[str]:
     if not isinstance(raw, list):
         raise CharacterError("别名格式不对")
     out: list[str] = []
+    seen: set[str] = set()
     for x in raw:
         s = str(x or "").strip().lstrip("@＠").strip()[:12]
-        if not s or s.casefold() == str(canonical or "").strip().casefold() or s in out:
+        cf = s.casefold()
+        if not s or cf == str(canonical or "").strip().casefold() or cf in seen:
             continue
+        if cf in _RESERVED_ALIASES:
+            raise CharacterError(f"别名不能叫「{s}」（群聊里 @全体 / @all / @用户 有专门意思），换一个")
+        seen.add(cf)
         out.append(s)
     if len(out) > 5:
         raise CharacterError("别名最多 5 个")
@@ -173,6 +179,20 @@ def _check_alias_conflicts(reg: dict, cid: str, aliases: list[str]) -> None:
     for a in aliases:
         if a.strip().casefold() in used:
             raise CharacterError(f"别名「{a}」和别的角色重名了，换一个")
+
+
+def _check_name_conflicts(reg: dict, cid: str, name: str) -> None:
+    cf = str(name or "").strip().casefold()
+    if not cf:
+        return
+    for it in reg.get("items") or []:
+        iid = str(it.get("id") or "")
+        if iid == cid:
+            continue
+        if str(it.get("name") or "").strip().casefold() == cf:
+            raise CharacterError(f"已经有一个叫「{name}」的角色了，换个名字")
+        if any(str(a or "").strip().casefold() == cf for a in (it.get("aliases") or [])):
+            raise CharacterError(f"「{name}」已经是别的角色的别名了，换一个")
 
 
 def _core_json_of(cid: str) -> dict:
@@ -297,6 +317,13 @@ def identity_block(cid: str | None = None) -> str:
             ident.append(f"你平时自称「{item['self_call']}」")
         if item.get("call_user"):
             ident.append(f"你平时叫用户「{item['call_user']}」")
+        style_line = {
+            "name": "称呼别人：直接叫名字就行，别随便给人起外号",
+            "nickname": "称呼别人：不熟先叫名字，熟一点可以叫对方的小名/昵称",
+            "auto": "称呼别人：看关系亲疏来，不熟叫名字，熟了可以叫小名/昵称",
+        }.get(str(item.get("address_style") or ""), "")
+        if style_line:
+            ident.append(style_line)
         lines.append("- 身份：" + "；".join(ident) + "。这些只在相关时自然用上，别主动反复报年龄、性别。")
         lines.append(
             "- 性格："
@@ -311,7 +338,7 @@ def identity_block(cid: str | None = None) -> str:
             + _level_word(e["verbosity"], "话比较多", "话量适中", "话偏少")
             + "，" + _level_word(e["directness"], "说话直接", "说话还算直接", "说话比较委婉")
             + "，" + _level_word(s["slow_warm"], "有点慢热", "熟起来不算慢", "比较自来熟")
-            + "，" + _level_word(s["interrupt_tolerance"], "讨厌别人打断", "被打断会有点在意见好就收", "别人插话不太介意")
+            + "，" + _level_word(s["interrupt_tolerance"], "讨厌别人打断", "被打断会有点在意，见好就收", "别人插话不太介意")
             + f"；主动程度{_level_word(s['initiative'], '高', '一般', '低')}，"
             + f"记不记仇：{_level_word(s['forgiving'], '不太记仇', '看情况', '会记一阵子')}。"
         )
@@ -548,19 +575,26 @@ def _read_char_pack_id(cid: str) -> str:
     return ""
 
 
+def _check_pack_importable(pack_id: str) -> None:
+    """只校验不落盘，保证创建/更新角色在失败时不留半截修改。"""
+    pack_id = str(pack_id or "").strip()
+    if not pack_id or pack_id in ("system", "__system__"):
+        return
+    try:
+        from . import petpack
+
+        if not (petpack.PACK_ROOT / pack_id / "manifest.json").is_file():
+            raise CharacterError(f"形象包「{pack_id}」还没导入。")
+    except CharacterError:
+        raise
+    except Exception:
+        raise CharacterError("读取形象库失败")
+
+
 def _write_char_pack_id(cid: str, pack_id: str) -> None:
     pack_id = str(pack_id or "").strip()
-    if pack_id and pack_id not in ("system", "__system__"):
-        try:
-            from . import petpack
-
-            if not (petpack.PACK_ROOT / pack_id / "manifest.json").is_file():
-                raise CharacterError(f"形象包「{pack_id}」还没导入。")
-        except CharacterError:
-            raise
-        except Exception:
-            raise CharacterError("读取形象库失败")
-    else:
+    _check_pack_importable(pack_id)
+    if not pack_id or pack_id in ("system", "__system__"):
         pack_id = ""
     folder = _char_folder(cid)
     folder.mkdir(parents=True, exist_ok=True)
@@ -863,12 +897,13 @@ def create_character(name: str, petpack_id: str = "", llm_active: str = "",
     }
     alias_list = _norm_aliases(aliases, name)
     pers = _norm_personality(personality) if personality is not None else {}
+    requested_pack = str(petpack_id or "").strip()
+    if requested_pack not in ("", "__inherit__"):
+        _check_pack_importable(requested_pack)
 
     with _LOCK:
         reg = ensure()
-        if any(str(it.get("name") or "").strip().casefold() == name.casefold()
-               for it in reg["items"]):
-            raise CharacterError(f"已经有一个叫「{name}」的角色了，换个名字")
+        _check_name_conflicts(reg, "", name)
         if len(reg["items"]) >= 12:
             raise CharacterError("角色太多了（最多 12 个），先删掉不用的再建")
         _check_alias_conflicts(reg, "", alias_list)
@@ -883,7 +918,6 @@ def create_character(name: str, petpack_id: str = "", llm_active: str = "",
         source_pack = _read_char_pack_id(cur_id)
 
         _seed_new_character_db(cid, name, source_db)
-        requested_pack = str(petpack_id or "").strip()
         if requested_pack in ("", "__inherit__"):
             chosen_pack = source_pack
         elif requested_pack in ("system", "__system__"):
@@ -952,72 +986,106 @@ def update_character(cid: str, *, name: str | None = None, petpack_id: str | Non
         it = next((x for x in reg["items"] if x.get("id") == cid), None)
         if it is None:
             raise CharacterError("找不到这个角色")
+
+        # 1) 先把所有输入校验、归整完，任何一项不合法都不落半截修改
+        new_name: str | None = None
         if name is not None:
             n = str(name).strip()
             if not n:
                 raise CharacterError("名字不能为空")
             if len(n) > _MAX_NAME:
                 raise CharacterError(f"名字最多 {_MAX_NAME} 个字")
-            dup = any(x.get("id") != cid and str(x.get("name") or "").strip().casefold() == n.casefold()
-                      for x in reg["items"])
-            if dup:
-                raise CharacterError(f"已经有一个叫「{n}」的角色了")
-            it["name"] = n
-            _update_char_db_name(cid, n)
-            _update_meta(cid, {"name": n})
+            _check_name_conflicts(reg, cid, n)
+            new_name = n
+        eff_name = new_name if new_name is not None else str(it.get("name") or "")
+
+        new_desc: str | None = None
         if description is not None:
-            d = str(description).strip()[:80]
-            it["description"] = d
-            _update_meta(cid, {"description": d})
-        # K557 身份卡与结构化性格：全部可选，传空串/空列表/{} 即清空该项
+            new_desc = str(description).strip()[:80]
+
         meta_patch: dict = {}
+        ident_new: dict[str, str] = {}
         for field, val in (("nickname", nickname), ("age_stage", age_stage), ("age", age),
                            ("gender", gender), ("pronoun", pronoun), ("self_call", self_call),
                            ("call_user", call_user), ("address_style", address_style)):
             if val is not None:
                 nv = _norm_identity_field(field, val)
-                it[field] = nv
+                ident_new[field] = nv
                 meta_patch[field] = nv
+
+        new_aliases: list[str] | None = None
         if aliases is not None:
-            al = _norm_aliases(aliases, str(it.get("name") or ""))
-            _check_alias_conflicts(reg, cid, al)
-            it["aliases"] = al
-            meta_patch["aliases"] = al
+            new_aliases = _norm_aliases(aliases, eff_name)
+        elif new_name is not None:
+            # 改成自己原来的别名时，把重名的旧别名摘掉，避免自己 @ 自己出现两条
+            new_aliases = [a for a in (it.get("aliases") or [])
+                           if str(a or "").strip().casefold() != new_name.casefold()]
+        if new_aliases is not None:
+            _check_alias_conflicts(reg, cid, new_aliases)
+            meta_patch["aliases"] = new_aliases
+
+        new_pers: dict | None = None
         if personality is not None:
-            pers = _norm_personality(personality)
-            it["personality"] = pers
-            meta_patch["personality"] = pers
-        if meta_patch:
-            _update_meta(cid, meta_patch)
+            new_pers = _norm_personality(personality)
+            meta_patch["personality"] = new_pers
+
+        new_llm_active: str | None = None
         if llm_active is not None:
-            it["llm_active"] = _valid_llm_active(llm_active)
+            new_llm_active = _valid_llm_active(llm_active)
         if petpack_id is not None:
-            _write_char_pack_id(cid, petpack_id)
-            it["petpack_id"] = _read_char_pack_id(cid)
-        # K537 角色级独立连接（可选）：Key / base_url 存根库，不进角色库、不回传明文
+            _check_pack_importable(petpack_id)
+
         key_k, base_k = _role_cred_keys(cid)
+        key_change: str | None = None
+        base_change: str | None = None
         if llm_conn_clear:
-            _root_del_str(key_k)
-            _root_del_str(base_k)
+            key_change, base_change = "", ""
         else:
             if llm_api_key is not None:
                 v = str(llm_api_key).strip()
                 if "\n" in v or "\r" in v or len(v) > 400:
                     raise CharacterError("Key 太长了，检查一下有没有复制多行")
-                if v:
-                    _root_set_str(key_k, v)
-                else:
-                    _root_del_str(key_k)
+                key_change = v
             if llm_base_url is not None:
                 b = str(llm_base_url).strip()
                 if b and (not b.startswith("http://") and not b.startswith("https://")):
                     raise CharacterError("接口地址要以 http:// 或 https:// 开头")
                 if len(b) > 300:
                     raise CharacterError("接口地址太长了")
-                if b:
-                    _root_set_str(base_k, b)
-                else:
-                    _root_del_str(base_k)
+                base_change = b
+
+        # 2) 校验全过再统一落盘（meta.json / 独立库 / 注册表 / 根库连接）
+        if new_name is not None:
+            it["name"] = new_name
+            meta_patch["name"] = new_name
+            _update_char_db_name(cid, new_name)
+        if new_desc is not None:
+            it["description"] = new_desc
+            meta_patch["description"] = new_desc
+        for field, nv in ident_new.items():
+            it[field] = nv
+        if new_aliases is not None:
+            it["aliases"] = new_aliases
+        if new_pers is not None:
+            it["personality"] = new_pers
+        if meta_patch:
+            _update_meta(cid, meta_patch)
+        if new_llm_active is not None:
+            it["llm_active"] = new_llm_active
+        if petpack_id is not None:
+            _write_char_pack_id(cid, petpack_id)
+            it["petpack_id"] = _read_char_pack_id(cid)
+        # K537 角色级独立连接（可选）：Key / base_url 存根库，不进角色库、不回传明文
+        if key_change is not None:
+            if key_change:
+                _root_set_str(key_k, key_change)
+            else:
+                _root_del_str(key_k)
+        if base_change is not None:
+            if base_change:
+                _root_set_str(base_k, base_change)
+            else:
+                _root_del_str(base_k)
         _save_registry(reg)
         return get_item(cid)
 

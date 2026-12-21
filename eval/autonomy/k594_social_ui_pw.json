@@ -1,0 +1,44 @@
+{
+  "suite": "K594_social_hardening_ui",
+  "at": "2026-12-21 19:15:28",
+  "passed": 7,
+  "total": 7,
+  "all_ok": true,
+  "results": [
+    {
+      "name": "U1_declined_names_escaped_in_trip_list",
+      "ok": true,
+      "detail": "{\"n_img\": 0, \"xss\": null, \"text\": \"同行：小桌 · 婉拒：<img src=x onerror=\\\"window.__xss=1\\\">\"}"
+    },
+    {
+      "name": "U2_refresh_failure_no_false_success",
+      "ok": true,
+      "detail": "{\"toast\": \"模拟读取失败\", \"disabled\": {\"btnTick\": false, \"btnRefresh\": false, \"btnClear\": false, \"btnReset\": false}}"
+    },
+    {
+      "name": "U3_refresh_success_toast",
+      "ok": true,
+      "detail": "{\"toast\": \"已刷新\"}"
+    },
+    {
+      "name": "U4_clear_busy_disables_buttons_and_blocks_duplicate",
+      "ok": true,
+      "detail": "{\"first\": {\"btnTick\": true, \"btnRefresh\": true, \"btnClear\": true, \"btnReset\": true, \"autoToggle\": true}, \"calls\": 1}"
+    },
+    {
+      "name": "U5_reset_keeps_auto_paused_in_ui_and_api",
+      "ok": true,
+      "detail": "{\"before\": false, \"after\": false, \"checked\": false}"
+    },
+    {
+      "name": "U6_auto_toggle_restored_on",
+      "ok": true,
+      "detail": "{\"auto\": true, \"shot\": true}"
+    },
+    {
+      "name": "U7_no_page_errors",
+      "ok": true,
+      "detail": "{\"errors\": []}"
+    }
+  ]
+}

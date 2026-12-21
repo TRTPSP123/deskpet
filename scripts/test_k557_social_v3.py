@@ -163,16 +163,20 @@ def main() -> int:
        {k: tao.get(k) for k in ("id", "name", "gender", "age", "aliases")})
 
     # 描述推导（不显式给 extraversion）
-    r2 = client.post("/api/characters", json={
-        "name": "阿慢", "description": "慢热安静，平时话少",
-        "personality": {"likes": ["看书"]},
-    })
+    # K594：persona_core._fresh() 会随机抽底色，原先这里依赖随机到 quiet/soft 才过；固定成 quiet 底色，结果才稳定可复现
+    from app.core import persona_core
+    quiet_core = {"version": 1, "base": "quiet", "base_text": "偏安静，话不多，喜欢听着", "likes": []}
+    with mock.patch.object(persona_core, "_fresh", return_value=dict(quiet_core)):
+        r2 = client.post("/api/characters", json={
+            "name": "阿慢", "description": "慢热安静，平时话少",
+            "personality": {"likes": ["看书"]},
+        })
     man_id = ((r2.json() if r2.status_code == 200 else {}).get("character") or {}).get("id", "")
     man = ch.get_item(man_id) if man_id else {}
     ck("B07_derived_from_description",
        r2.status_code == 200
        and man.get("personality_effective", {}).get("source") == "derived"
-       and man["personality_effective"]["dims"]["extraversion"] < 0.4
+       and man["personality_effective"]["dims"]["extraversion"] < 0.1
        and man["personality_effective"]["likes"] == ["看书"],
        man.get("personality_effective"))
     # API 创建会顺带把新角色设为当前出场；后续用例仍按默认角色为当前来测，切回去

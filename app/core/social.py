@@ -1142,7 +1142,8 @@ def active_trip(now: int | None = None) -> dict | None:
     now = int(now if now is not None else _now_ms())
     _expire_trips(now)
     row = _conn().execute(
-        "SELECT * FROM social_trips WHERE status='ongoing' AND ends_at>? ORDER BY id DESC LIMIT 1", (now,)
+        "SELECT * FROM social_trips WHERE status='ongoing' AND ends_at>? ORDER BY created_at DESC, id DESC LIMIT 1",
+        (now,),
     ).fetchone()
     return _trip_public(row) if row is not None else None
 
@@ -1277,6 +1278,10 @@ def plan_trip(now: int | None = None, rng: random.Random | None = None) -> dict:
     ends_at = now + int(days) * 86400_000
     conn = _conn()
     with _lock:
+        # 两个线程可能同时通过了开头的 active_trip 检查并在等模型写故事；落库前再查一次，避免并发开出两趟旅行
+        if conn.execute("SELECT 1 FROM social_trips WHERE status='ongoing' AND ends_at>? LIMIT 1",
+                        (now,)).fetchone() is not None:
+            return _skip("已经在旅行中了，等这趟回来再说", "travel_together")
         conn.execute(
             "INSERT INTO social_trips(id, destination, theme, member_ids, declined_ids, status, story, "
             "created_at, started_at, ends_at, meta) VALUES(?,?,?,?,?,?,?,?,?,?,?)",
@@ -1355,15 +1360,29 @@ def _last_user_activity_ms(items: list[dict]) -> int:
 
 
 def _maybe_ambient_mood(items: list[dict], now: int, rng: random.Random) -> None:
-    """偶尔一次没来由的轻度没劲（短、会散），不是天天都有。"""
+    """偶尔一次没来由的轻度没劲（短、会散），不是天天都有。
+
+    不覆盖已经有的情绪，也不挑正在结伴旅行的人——刚出门就被抽到「没劲」很出戏。
+    """
     last = _state_int("last_ambient_mood_at")
     if last and now - last < 6 * 3600_000:
         return
-    _state_set("last_ambient_mood_at", str(now))
     p = _setting_num("ambient_low_prob", 0.08)
     if rng.random() >= p:
+        _state_set("last_ambient_mood_at", str(now))
         return
-    pairs = [(0.2 + traits_of(it)["sensitivity"], it) for it in items]
+    trip = active_trip(now)
+    busy = set(trip.get("member_ids") or []) if trip else set()
+    pool = [
+        it for it in items
+        if str(it.get("id") or "") not in busy
+        and not get_mood(str(it.get("id") or ""), now=now).get("active")
+    ]
+    if not pool:
+        _state_set("last_ambient_mood_at", str(now))
+        return
+    _state_set("last_ambient_mood_at", str(now))
+    pairs = [(0.2 + traits_of(it)["sensitivity"], it) for it in pool]
     chosen = _weighted_pick_obj(pairs, rng)
     if not chosen:
         return
@@ -1510,12 +1529,16 @@ def clear_events() -> dict:
 
 
 def reset_social() -> dict:
-    """重置关系/情绪/事件/旅行/朋友圈互动，保留自动社交开关以外的全部回到初始。"""
+    """重置关系/情绪/事件/旅行/朋友圈互动；自动社交开关保持用户当前设置，其余回到初始。"""
     conn = _conn()
     with _lock:
+        row = conn.execute("SELECT value FROM social_state WHERE key='auto_enabled'").fetchone()
+        prev_auto = row["value"] if row is not None else None
         for t in ("social_relations", "social_messages", "social_events",
                   "social_moment_actions", "social_trips", "social_moods", "social_state"):
             conn.execute(f"DELETE FROM {t}")
+        if prev_auto is not None:
+            conn.execute("INSERT INTO social_state(key, value) VALUES('auto_enabled', ?)", (str(prev_auto),))
         conn.commit()
     return {"ok": True}
 
@@ -1527,14 +1550,15 @@ def remove_member_globally(cid: str) -> None:
             conn.execute("DELETE FROM social_relations WHERE owner_id=? OR peer_id=?", (cid, cid))
             conn.execute("DELETE FROM social_moods WHERE character_id=?", (cid,))
             conn.execute("DELETE FROM social_moment_actions WHERE actor_id=? OR owner_id=?", (cid, cid))
-            rows = conn.execute("SELECT id, member_ids FROM social_trips").fetchall()
+            rows = conn.execute("SELECT id, member_ids, declined_ids FROM social_trips").fetchall()
             for r in rows:
                 mids = [str(x) for x in _parse_json(r["member_ids"] or "[]", []) if str(x) != cid]
+                dids = [str(x) for x in _parse_json(r["declined_ids"] or "[]", []) if str(x) != cid]
                 if len(mids) < 2:
                     conn.execute("UPDATE social_trips SET status='ended' WHERE id=?", (r["id"],))
                 conn.execute(
-                    "UPDATE social_trips SET member_ids=? WHERE id=?",
-                    (json.dumps(mids, ensure_ascii=False), r["id"]),
+                    "UPDATE social_trips SET member_ids=?, declined_ids=? WHERE id=?",
+                    (json.dumps(mids, ensure_ascii=False), json.dumps(dids, ensure_ascii=False), r["id"]),
                 )
             conn.commit()
     except Exception:
