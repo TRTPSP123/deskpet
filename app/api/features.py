@@ -232,6 +232,17 @@ def pet_action() -> dict:
                     "asset": "", "emotion": "calm", "temp_emotion": {}, "state": "idle"}
     except Exception:
         pass
+    # K497–K516：安静一会儿——用户主动点的定时勿扰，优先于普通安静说明剩余时间
+    try:
+        from ..core import quiet_spell as _quiet
+        _qs = _quiet.snapshot()
+        if _qs.get("active"):
+            _qt = str(_qs.get("until_text") or "")
+            return {"id": "quiet_spell", "name": "先安静一会儿",
+                    "why": ("到 %s 再出声" % _qt if _qt else "安静一会儿") + "；不冒泡、不提醒，急事点它还在",
+                    "asset": "", "emotion": "calm", "temp_emotion": {}, "state": "idle"}
+    except Exception:
+        pass
     try:
         from .. import settings_store as _ss
         quiet_why = ""
@@ -685,6 +696,54 @@ def pet_grace_back() -> dict:
     from ..core import forgiving_absence
     try:
         return forgiving_absence.end_early()
+    except Exception as exc:  # noqa: BLE001
+        return {"ok": False, "error": type(exc).__name__}
+
+
+@router.get("/api/pet/quiet")
+def pet_quiet() -> dict:
+    """K497–K516：安静一会儿快照（纯本地到期状态；到期自动结算）。"""
+    from ..core import quiet_spell
+    try:
+        return quiet_spell.snapshot()
+    except Exception as exc:  # noqa: BLE001
+        return {"ok": False, "phase": "normal", "active": False, "ended": False,
+                "minutes": 0, "started_at": 0, "until": 0, "until_text": "",
+                "remaining_ms": 0, "remaining_text": "", "ended_at": 0,
+                "ended_minutes": 0, "quiet_label": "", "normal_line": "",
+                "active_line": "", "active_sub": "", "ended_line": "",
+                "limits_note": "", "options": [30, 60, 120], "option_items": [],
+                "updated_at": 0, "error": type(exc).__name__}
+
+
+class QuietStartIn(BaseModel):
+    minutes: int = 0
+
+
+@router.post("/api/pet/quiet/start")
+def pet_quiet_start(req: QuietStartIn) -> dict:
+    """K497–K516：开始安静 30 / 60 / 120 分钟；非法时长 400，小假期中 409。"""
+    from fastapi import HTTPException
+    from ..core import forgiving_absence
+    from ..core import quiet_spell
+    try:
+        if forgiving_absence.brief().get("active"):
+            raise HTTPException(status_code=409, detail="小假期中，先不用再安静一会儿")
+        return quiet_spell.start(req.minutes)
+    except HTTPException:
+        raise
+    except ValueError as exc:
+        raise HTTPException(status_code=400, detail=str(exc)) from exc
+    except Exception as exc:  # noqa: BLE001
+        return {"ok": False, "error": type(exc).__name__}
+
+
+@router.post("/api/pet/quiet/stop")
+def pet_quiet_stop() -> dict:
+    """K497–K516：提前结束安静一会儿；幂等，不重置提醒。"""
+    from ..core import quiet_spell
+    try:
+        return quiet_spell.stop()
     except Exception as exc:  # noqa: BLE001
         return {"ok": False, "error": type(exc).__name__}
 

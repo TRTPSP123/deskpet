@@ -53,6 +53,13 @@ def can_fire(session_id: str, rule_type: str, cooldown_hours: int = 24, daily_li
             return False
     except Exception:
         pass
+    # K497–K516：安静一会儿——用户主动点的定时勿扰，期间不发自动主动消息
+    try:
+        from ..core import quiet_spell
+        if not quiet_spell.allows("proactive"):
+            return False
+    except Exception:
+        pass
     # 今日主动总数
     today_start = int(datetime.datetime.combine(datetime.date.today(), datetime.time.min).timestamp() * 1000)
     n_today = conn.execute(

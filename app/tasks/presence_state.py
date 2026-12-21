@@ -47,6 +47,7 @@ LABELS = {
     "sleep": "深夜，它睡着了",
     "away": "你离开了，它打个盹",
     "away_holiday": "你出门了，它自己待会儿",
+    "quiet_spell": "你说先安静一会儿",
     "back": "你回来啦",
     "idle": "你停了手，它自己待会儿",
     "active": "你在，它醒着",
@@ -141,6 +142,16 @@ def snapshot() -> dict:
         grace_until_text = str(_gb.get("until_text") or "")
     except Exception:
         grace_away = False
+    quiet_spell_on = False
+    quiet_until_text = ""
+    try:
+        # K497–K516：安静一会儿——用户主动点的定时勿扰，不触发回来问候
+        from ..core import quiet_spell as _quiet_spell
+        _qb = _quiet_spell.brief()
+        quiet_spell_on = bool(_qb.get("active"))
+        quiet_until_text = str(_qb.get("until_text") or "")
+    except Exception:
+        quiet_spell_on = False
 
     idle = idle_seconds()
 
@@ -151,6 +162,8 @@ def snapshot() -> dict:
         state = "focus"
     elif grace_away:
         state = "away_holiday"
+    elif quiet_spell_on:
+        state = "quiet_spell"
     elif quit_manual or fullscreen or etiquette_quiet:
         state = "quiet"
     elif hour >= SLEEP_HOURS[0] or hour < SLEEP_HOURS[1]:
@@ -195,6 +208,8 @@ def snapshot() -> dict:
         label = "深夜了，它先睡"
     if state == "away_holiday":
         label = "你出门了，它自己待会儿" + ((" · 到 %s 回来" % grace_until_text) if grace_until_text else "")
+    if state == "quiet_spell":
+        label = "你说先安静一会儿" + ((" · 到 %s 再出声" % quiet_until_text) if quiet_until_text else "")
 
     out = {
         "state": state,
@@ -207,6 +222,8 @@ def snapshot() -> dict:
         "hour": hour,
         "grace_away": bool(grace_away),
         "grace_until_text": grace_until_text,
+        "quiet_spell": bool(quiet_spell_on),
+        "quiet_until_text": quiet_until_text,
     }
     if pomo and pomo.get("on"):
         out["pomodoro"] = {

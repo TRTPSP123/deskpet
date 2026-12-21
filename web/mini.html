@@ -180,11 +180,14 @@
   .grc-badge { flex:0 0 auto; font-size:9px; line-height:1.4; padding:0 5px; border-radius:999px; background:#e9f6ee; color:#2c8754; }
   .grc-badge.away { background:#fff1df; color:#9a5a12; }
   .grc-badge.back { background:#f2edff; color:#5b43d6; }
+  .grc-badge.quiet { background:#e8f3ff; color:#2a6199; }
   .grc-line { font-size:11px; color:#4a4166; line-height:1.35; margin-top:2px; }
   .grc-sub { font-size:10px; color:#8b869c; line-height:1.3; margin-top:1px; }
   .grc-stale { color:#b26b16; font-size:9.5px; line-height:1.25; }
   .card-grace #mcBody .mb-limits { font-size:9px; line-height:1.2; margin-top:2px; }
-  .card-grace #mcActs { margin-top:4px; }
+  .card-grace #mcActs { margin-top:4px; flex-direction:column; align-items:stretch; }
+  .grc-acts-row { display:flex; flex-wrap:wrap; gap:3px; }
+  .grc-acts-row button { flex:1 1 auto; }
 
   /* 只有它：正常状态下画面里只留桌宠形象 */
   #petWrap {
@@ -240,7 +243,7 @@
     <button id="miEtiquette" type="button" role="menuitem"><span class="ico">🎩</span><span>场合礼仪</span></button>
     <button id="miLife" type="button" role="menuitem"><span class="ico">🌱</span><span>今天的小事</span><span id="miLifeDot" class="udot" hidden aria-label="它今天做完了一件小事"></span></button>
     <button id="miWalk" type="button" role="menuitem"><span class="ico">✨</span><span>小发现</span></button>
-    <button id="miGrace" type="button" role="menuitem"><span class="ico">🕊️</span><span>歇几天</span></button>
+    <button id="miGrace" type="button" role="menuitem"><span class="ico">🕊️</span><span>歇一歇</span></button>
     <div class="msep"></div>
     <button id="miRoom" type="button" role="menuitem"><span class="ico">🏠</span><span>回到房间</span></button>
     <button id="miHide" type="button" role="menuitem"><span class="ico">🙈</span><span>收进托盘</span></button>
@@ -619,6 +622,7 @@
   var etiQuiet = false, etiScene = "free", etiMode = "free";
   var gracePollTimer = 0, graceSig = "", lastGrace = null, graceBusy = false, graceRenderCount = 0;
   var graceAway = false, gracePhase = "normal";
+  var quietSig = "", lastQuiet = null, quietPhase = "normal", quietActive = false, quietUntilText = "";
   var chatFocused = false, unreadCount = 0;
   function setUnread(n) {
     unreadCount = Math.max(0, Number(n || 0));
@@ -644,7 +648,7 @@
   function showBubble(text, keepTucked) {
     var s = String(text || "").trim();
     if (!s) return;
-    if (etiQuiet || graceAway) return;
+    if (etiQuiet || graceAway || quietActive) return;
     if (!menuEl.hidden || !cardEl.hidden) return;
     if (s.length > 120) s = s.slice(0, 120) + "…";
     bubbleEl.textContent = s;
@@ -664,13 +668,13 @@
     d.textContent = text;
     return d;
   }
-  function addAct(label, primary, fn) {
+  function addAct(label, primary, fn, parent) {
     var b = document.createElement("button");
     b.type = "button";
     b.textContent = label;
     if (primary) b.className = "primary";
     b.onclick = fn;
-    mcActs.appendChild(b);
+    (parent || mcActs).appendChild(b);
     return b;
   }
   function hideMenu() { menuEl.hidden = true; refreshHot(); edgeAfterUi(); }
@@ -730,6 +734,8 @@
     gracePollTimer = 0;
     graceSig = "";
     graceBusy = false;
+    quietSig = "";
+    lastQuiet = null;
     cardEl.classList.remove("card-life");
     cardEl.classList.remove("card-walk");
     cardEl.classList.remove("card-book");
@@ -1068,7 +1074,7 @@
   window.__miniLifeMood = function () { return { expr: lifeMoodExpr, cur: curExpr }; };
   window.__miniApplyLifeMood = applyLifeMood;
   function refreshAmbientLife() {
-    if (cardMode === "life" || etiQuiet || graceAway) return;
+    if (cardMode === "life" || etiQuiet || graceAway || quietActive) return;
     api("/api/pet/micro-life", { cache: "no-store" }).then(function (d) {
       if (!d || !d.ok || cardMode === "life") return;
       lastAmbientLife = d;
@@ -2080,7 +2086,7 @@
   }
   window.__miniEtiquetteSyncAmbient = syncEtiquetteAmbient;
 
-  /* ===== 不记仇的小假期（K457–K476：出门几天，它不攒提醒、不记欠账） ===== */
+  /* ===== 歇一歇（K457–K476 小假期 + K497–K516 安静一会儿：都在这张卡里） ===== */
   function graceSigOf(d) {
     if (!d || !d.ok) return "none";
     return [d.phase || "", d.days || 0, d.until || 0, d.until_text || "",
@@ -2088,11 +2094,30 @@
             d.away_sub || "", d.returned_line || "", d.welcome_line || "",
             d.limits_note || "", (d.options || []).join(",")].join("~");
   }
+  function quietSigOf(q) {
+    if (!q || !q.ok) return "none";
+    return [q.phase || "", q.minutes || 0, q.until || 0, q.until_text || "",
+            q.ended_at || 0, q.ended_minutes || 0, q.normal_line || "", q.active_line || "",
+            q.active_sub || "", q.ended_line || "", q.limits_note || "",
+            (q.options || []).join(",")].join("~");
+  }
+  function graceCombinedSig(g, q) { return graceSigOf(g) + "||" + quietSigOf(q); }
   function applyGraceAmbient(d) {
     if (!d || !d.ok) return;
     gracePhase = d.phase || "normal";
     graceAway = gracePhase === "away";
   }
+  function applyQuietAmbient(q) {
+    if (!q || !q.ok) return;
+    quietPhase = q.phase || "normal";
+    quietActive = quietPhase === "quiet";
+    quietUntilText = q.until_text || "";
+  }
+  window.__miniQuietState = function () {
+    return { phase: quietPhase, active: quietActive, untilText: quietUntilText,
+             minutes: (lastQuiet && lastQuiet.minutes) || 0,
+             ended: !!(lastQuiet && lastQuiet.ended) };
+  };
   window.__miniGraceState = function () {
     return {
       cardMode: cardMode, hasTimer: !!gracePollTimer, sig: graceSig, busy: !!graceBusy,
@@ -2101,9 +2126,15 @@
       welcome: !!(lastGrace && lastGrace.welcome),
       untilText: (lastGrace && lastGrace.until_text) || "",
       returnedDays: (lastGrace && lastGrace.returned_days) || 0,
+      quietPhase: (lastQuiet && lastQuiet.phase) || "",
+      quietActive: !!(lastQuiet && lastQuiet.active),
+      quietUntilText: (lastQuiet && lastQuiet.until_text) || "",
+      quietMinutes: (lastQuiet && lastQuiet.minutes) || 0,
+      quietEnded: !!(lastQuiet && lastQuiet.ended),
       stale: !!mcBody.querySelector(".grc-stale"),
       graceClass: cardEl.classList.contains("card-grace"),
-      ambientAway: graceAway, ambientPhase: gracePhase
+      ambientAway: graceAway, ambientPhase: gracePhase,
+      ambientQuiet: quietActive, ambientQuietPhase: quietPhase
     };
   };
   function pollGrace() {
@@ -2114,29 +2145,37 @@
   function openGraceCard() {
     cardMode = "grace";
     graceSig = "";
+    quietSig = "";
     lastGrace = null;
+    lastQuiet = null;
     graceBusy = false;
     clearInterval(gracePollTimer);
     gracePollTimer = setInterval(pollGrace, 30000);
-    showCard("🕊️", "歇几天");
+    showCard("🕊️", "歇一歇");
     cardEl.classList.add("card-grace");
     mcBody.appendChild(line("正在问问它是不是在歇假…", "mc-note"));
     fetchGrace(false);
   }
   function fetchGrace(silent) {
     if (cardMode !== "grace") return;
-    api("/api/pet/grace", { cache: "no-store" }).then(function (d) {
+    Promise.all([
+      api("/api/pet/grace", { cache: "no-store" }),
+      api("/api/pet/quiet", { cache: "no-store" })
+    ]).then(function (arr) {
       if (cardMode !== "grace") return;
-      if (!d || !d.ok) throw new Error("bad grace");
+      var d = arr[0], q = arr[1];
+      if (!d || !d.ok || !q || !q.ok) throw new Error("bad grace or quiet");
       applyGraceAmbient(d);
-      var sig = graceSigOf(d);
+      applyQuietAmbient(q);
+      var sig = graceCombinedSig(d, q);
       if (silent && sig === graceSig) return;
       graceSig = sig;
       lastGrace = d;
-      renderGrace(d, "");
+      lastQuiet = q;
+      renderGrace(d, q, "");
     }).catch(function () {
       if (cardMode !== "grace") return;
-      if (lastGrace) {
+      if (lastGrace && lastQuiet) {
         if (!mcBody.querySelector(".grc-stale")) {
           var topEl = mcBody.querySelector(".grc-now");
           var noteEl = line("刚才没问到，先看上次的状态。", "grc-stale");
@@ -2155,6 +2194,13 @@
   function setGraceButtonsBusy(on) {
     Array.prototype.forEach.call(mcActs.querySelectorAll("button"), function (b) { b.disabled = !!on; });
   }
+  function graceStaleNote() {
+    if (mcBody.querySelector(".grc-stale")) return;
+    var topEl = mcBody.querySelector(".grc-now");
+    var noteEl = line("刚才没改成，先保留原来的。", "grc-stale");
+    if (topEl && topEl.parentNode === mcBody) mcBody.insertBefore(noteEl, topEl.nextSibling);
+    else mcBody.insertBefore(noteEl, mcBody.firstChild);
+  }
   function saveGrace(path, body) {
     if (graceBusy) return;
     graceBusy = true;
@@ -2166,60 +2212,118 @@
       if (cardMode !== "grace") return;
       if (!d || !d.ok) throw new Error("bad grace action");
       applyGraceAmbient(d);
-      graceSig = graceSigOf(d);
       lastGrace = d;
-      renderGrace(d, "");
+      var q = lastQuiet || { ok: false };
+      graceSig = graceCombinedSig(d, q);
+      renderGrace(d, q, "");
     }).catch(function () {
       graceBusy = false;
       if (cardMode !== "grace") return;
       setGraceButtonsBusy(false);
-      if (lastGrace) {
-        if (!mcBody.querySelector(".grc-stale")) {
-          var topEl = mcBody.querySelector(".grc-now");
-          var noteEl = line("刚才没改成，先保留原来的。", "grc-stale");
-          if (topEl && topEl.parentNode === mcBody) mcBody.insertBefore(noteEl, topEl.nextSibling);
-          else mcBody.insertBefore(noteEl, mcBody.firstChild);
-        }
-      } else {
-        fetchGrace(false);
-      }
+      if (lastGrace && lastQuiet) graceStaleNote();
+      else fetchGrace(false);
     });
   }
-  function renderGrace(d, note) {
+  function saveQuiet(path, body) {
+    if (graceBusy) return;
+    graceBusy = true;
+    setGraceButtonsBusy(true);
+    var opt = { method: "POST", headers: { "Content-Type": "application/json" } };
+    if (body) opt.body = JSON.stringify(body);
+    api(path, opt).then(function (q) {
+      graceBusy = false;
+      if (cardMode !== "grace") return;
+      if (!q || !q.ok) throw new Error("bad quiet action");
+      applyQuietAmbient(q);
+      lastQuiet = q;
+      var d = lastGrace || { ok: false };
+      graceSig = graceCombinedSig(d, q);
+      renderGrace(d, q, "");
+    }).catch(function () {
+      graceBusy = false;
+      if (cardMode !== "grace") return;
+      setGraceButtonsBusy(false);
+      if (lastGrace && lastQuiet) graceStaleNote();
+      else fetchGrace(false);
+    });
+  }
+  function renderGrace(d, q, note) {
     if (cardMode !== "grace") return;
     graceRenderCount += 1;
     mcBody.innerHTML = "";
     var phase = d.phase || "normal";
+    var qp = (q && q.phase) || "normal";
+    var away = phase === "away";
+    var qActive = !away && qp === "quiet";
+    var returned = !away && !qActive && phase === "returned";
+    var qEnded = !away && !qActive && !returned && qp === "ended";
     var top = document.createElement("div");
     top.className = "grc-now";
     var title = document.createElement("b");
     var badge = document.createElement("span");
-    badge.className = "grc-badge" + (phase === "away" ? " away" : (phase === "returned" ? " back" : ""));
-    if (phase === "away") {
+    badge.className = "grc-badge" + (away ? " away" : ((returned) ? " back" : ((qActive || qEnded) ? " quiet" : "")));
+    if (away) {
       title.textContent = "小假期中";
       badge.textContent = d.until_text || "歇假中";
-    } else if (phase === "returned") {
+    } else if (qActive) {
+      title.textContent = "安静一会儿中";
+      badge.textContent = q.until_text || "安静中";
+    } else if (returned) {
       title.textContent = "欢迎回来";
       badge.textContent = "小假期结束";
+    } else if (qEnded) {
+      title.textContent = "安静结束啦";
+      badge.textContent = "刚结束";
     } else {
       title.textContent = "它不记欠账";
       badge.textContent = "照常";
     }
     top.appendChild(title); top.appendChild(badge); mcBody.appendChild(top);
     if (note) mcBody.appendChild(line(note, "grc-stale"));
-    var mainLine = phase === "away" ? (d.away_line || "") : (phase === "returned" ? (d.returned_line || "") : (d.normal_line || ""));
+    var mainLine = "";
+    if (away) mainLine = d.away_line || "";
+    else if (qActive) mainLine = q.active_line || "";
+    else if (returned) mainLine = d.returned_line || "";
+    else if (qEnded) mainLine = q.ended_line || "";
+    else mainLine = d.normal_line || "";
     if (mainLine) mcBody.appendChild(line(mainLine, "grc-line"));
-    if (phase === "away") {
+    if (away) {
       if (d.away_sub) mcBody.appendChild(line(d.away_sub, "grc-sub"));
       if (d.remaining_text) mcBody.appendChild(line(d.remaining_text, "grc-sub"));
+    } else if (qActive) {
+      if (q.active_sub) mcBody.appendChild(line(q.active_sub, "grc-sub"));
+      if (q.remaining_text) mcBody.appendChild(line(q.remaining_text, "grc-sub"));
     }
-    mcBody.appendChild(line(d.limits_note || "小假期只在本地记一个到期时间，不联网、不调模型。", "mb-limits"));
+    var limits = (qActive || qEnded) ? (q.limits_note || "") : (d.limits_note || "");
+    if (!limits) limits = d.limits_note || q.limits_note || "小假期只在本地记一个到期时间，不联网、不调模型。";
+    mcBody.appendChild(line(limits, "mb-limits"));
     mcActs.innerHTML = "";
-    if (phase === "away") {
+    if (away) {
       addAct("提前回来", true, function () { saveGrace("/api/pet/grace/back", null); });
+    } else if (qActive) {
+      addAct("提前结束", true, function () { saveQuiet("/api/pet/quiet/stop", null); });
     } else {
+      var qRow = document.createElement("div");
+      qRow.className = "grc-acts-row grc-quiet-row";
+      mcActs.appendChild(qRow);
+      var opts = (q && q.option_items && q.option_items.length) ? q.option_items : [
+        { minutes: 30, label: "安静 30 分" }, { minutes: 60, label: "安静 1 时" }, { minutes: 120, label: "安静 2 时" }
+      ];
+      opts.forEach(function (it, idx) {
+        var n = Number(it.minutes || 0);
+        var b = addAct(it.label || ("安静 " + n + " 分"), idx === 0 && !returned, function () {
+          saveQuiet("/api/pet/quiet/start", { minutes: n });
+        }, qRow);
+        b.dataset.minutes = String(n);
+        b.setAttribute("aria-label", (it.label || ("安静 " + n + " 分")) + "：期间不冒泡、不提醒，到点自己恢复");
+      });
+      var dRow = document.createElement("div");
+      dRow.className = "grc-acts-row grc-grace-row";
+      mcActs.appendChild(dRow);
       (d.options || [1, 3, 7]).forEach(function (n, idx) {
-        var b = addAct("歇 " + n + " 天", idx === 0, function () { saveGrace("/api/pet/grace/away", { days: n }); });
+        var b = addAct("歇 " + n + " 天", idx === 0 && returned, function () {
+          saveGrace("/api/pet/grace/away", { days: n });
+        }, dRow);
         b.dataset.days = String(n);
         b.setAttribute("aria-label", "歇 " + n + " 天小假期：期间不攒提醒、不记欠账");
       });
@@ -2235,6 +2339,14 @@
     }).catch(function () {});
   }
   window.__miniGraceSyncAmbient = syncGraceAmbient;
+  function syncQuietAmbient() {
+    if (cardMode === "grace") return;
+    api("/api/pet/quiet", { cache: "no-store" }).then(function (q) {
+      if (!q || !q.ok) return;
+      applyQuietAmbient(q);
+    }).catch(function () {});
+  }
+  window.__miniQuietSyncAmbient = syncQuietAmbient;
 
   /* ===== 启动 ===== */
   function boot() {
@@ -2324,7 +2436,7 @@
         var msg = null;
         try { msg = JSON.parse(e.newValue || "null"); } catch (err) {}
         if (msg && msg.text && Date.now() - Number(msg.at || 0) < 15000) {
-          if (!etiQuiet && !graceAway) {
+          if (!etiQuiet && !graceAway && !quietActive) {
             showBubble(msg.text);
             if (msg.emotion) setPet(msg.emotion);
             if (!chatFocused) setUnread(unreadCount + 1);
@@ -2347,6 +2459,8 @@
     setInterval(function () { if (!document.hidden) syncEtiquetteAmbient(); }, 12000);
     syncGraceAmbient();
     setInterval(function () { if (!document.hidden) syncGraceAmbient(); }, 30000);
+    syncQuietAmbient();
+    setInterval(function () { if (!document.hidden) syncQuietAmbient(); }, 12000);
     refreshAmbientLife();
     setInterval(function () { if (!document.hidden) refreshAmbientLife(); }, 60000);
   }

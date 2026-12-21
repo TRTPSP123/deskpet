@@ -1,0 +1,137 @@
+{
+  "ok": true,
+  "total": 26,
+  "passed": 26,
+  "results": [
+    {
+      "name": "B1_routes_registered",
+      "ok": true,
+      "detail": "[\"/api/pet/quiet\", \"/api/pet/quiet/start\", \"/api/pet/quiet/stop\"]"
+    },
+    {
+      "name": "B2_normal_snapshot_shape",
+      "ok": true,
+      "detail": "{\"ok\": true, \"phase\": \"normal\", \"active\": false, \"ended\": false, \"minutes\": 0, \"started_at\": 0, \"until\": 0, \"until_text\": \"\", \"remaining_ms\": 0, \"remaining_text\": \"\", \"ended_at\": 0, \"ended_minutes\": 0, \"quiet_label\": \"\", \"normal_line\": \"先忙你的。点一下，它安静一会儿，不冒泡、不催你。\", \"active_line\": \"它先安静一会儿：不冒泡、不提醒，也不走开。\", \"active_sub\": \"到点自己恢复；急事点它、叫它，都还在。\", \"ended_line\": \"安静结束啦。刚才没攒提醒，接着照常就好。\", \"limits_note\": \"只在本机记一个到期时间；不隐藏桌宠、不读屏、不联网、不调模型。\", \"options\": [30, 60, 120], \"option_items\": [{\"minutes\": 30, \"label\": \"安静 30 分\", \"short\": \"30 分钟\"}, {\"minutes\": 60, \"label\": \"安静 1 时\", \"short\": \"1 小时\"}, {\"minutes\": 120, \"label\": \"安静 2 时\", \"short\": \"2 小时\"}], \"updated_at\": 1797818400000}"
+    },
+    {
+      "name": "B3_invalid_minutes_rejected_state_unchanged",
+      "ok": true,
+      "detail": "{\"accepted_bad\": [], \"state\": \"\"}"
+    },
+    {
+      "name": "B4_start_60_minutes",
+      "ok": true,
+      "detail": "{\"ok\": true, \"phase\": \"quiet\", \"active\": true, \"ended\": false, \"minutes\": 60, \"started_at\": 1797818400000, \"until\": 1797822000000, \"until_text\": \"11:00\", \"remaining_ms\": 3600000, \"remaining_text\": \"还有 1 小时\", \"ended_at\": 0, \"ended_minutes\": 0, \"quiet_label\": \"安静 1 小时\", \"normal_line\": \"先忙你的。点一下，它安静一会儿，不冒泡、不催你。\", \"active_line\": \"它先安静一会儿：不冒泡、不提醒，也不走开。\", \"active_sub\": \"到点自己恢复；急事点它、叫它，都还在。\", \"ended_line\": \"安静结束啦。刚才没攒提醒，接着照常就好。\", \"limits_note\": \"只在本机记一个到期时间；不隐藏桌宠、不读屏、不联网、不调模型。\", \"options\": [30, 60, 120], \"option_items\": [{\"minutes\": 30, \"label\": \"安静 30 分\", \"short\": \"30 分钟\"}, {\"minutes\": 60, \"label\": \"安静 1 时\", \"short\": \"1 小时\"}, {\"minutes\": 120, \"label\": \"安静 2 时\", \"short\": \"2 小时\"}], \"updated_at\": 1797818400000}"
+    },
+    {
+      "name": "B5_duration_30_120_and_cross_midnight",
+      "ok": true,
+      "detail": "{\"st30\": \"10:30\", \"st120\": \"12:00\", \"late\": \"明天 01:00\"}"
+    },
+    {
+      "name": "B6_channel_gate_auto_blocked_manual_allowed",
+      "ok": true,
+      "detail": "{\"auto\": {\"proactive\": false, \"auto\": false, \"greet\": false, \"tick\": false}, \"manual\": {\"manual\": true, \"card\": true, \"open\": true}}"
+    },
+    {
+      "name": "B7_countdown_and_brief",
+      "ok": true,
+      "detail": "{\"s_mid\": \"还有 55 分钟\", \"s65\": \"还有 1 小时 5 分钟\", \"brief\": {\"phase\": \"quiet\", \"active\": true, \"minutes\": 120, \"until\": 1797825600000, \"until_text\": \"12:00\"}}"
+    },
+    {
+      "name": "B8_before_until_still_active",
+      "ok": true,
+      "detail": "{\"ok\": true, \"phase\": \"quiet\", \"active\": true, \"ended\": false, \"minutes\": 120, \"started_at\": 1797818400000, \"until\": 1797825600000, \"until_text\": \"12:00\", \"remaining_ms\": 1, \"remaining_text\": \"还有 1 分钟\", \"ended_at\": 0, \"ended_minutes\": 0, \"quiet_label\": \"安静 2 小时\", \"normal_line\": \"先忙你的。点一下，它安静一会儿，不冒泡、不催你。\", \"active_line\": \"它先安静一会儿：不冒泡、不提醒，也不走开。\", \"active_sub\": \"到点自己恢复；急事点它、叫它，都还在。\", \"ended_line\": \"安静结束啦。刚才没攒提醒，接着照常就好。\", \"limits_note\": \"只在本机记一个到期时间；不隐藏桌宠、不读屏、不联网、不调模型。\", \"options\": [30, 60, 120], \"option_items\": [{\"minutes\": 30, \"label\": \"安静 30 分\", \"short\": \"30 分钟\"}, {\"minutes\": 60, \"label\": \"安静 1 时\", \"short\": \"1 小时\"}, {\"minutes\": 120, \"label\": \"安静 2 时\", \"short\": \"2 小时\"}], \"updated_at\": 1797825599999}"
+    },
+    {
+      "name": "B9_auto_settle_at_until_ended",
+      "ok": true,
+      "detail": "{\"ok\": true, \"phase\": \"ended\", \"active\": false, \"ended\": true, \"minutes\": 0, \"started_at\": 0, \"until\": 0, \"until_text\": \"\", \"remaining_ms\": 0, \"remaining_text\": \"\", \"ended_at\": 1797825600000, \"ended_minutes\": 120, \"quiet_label\": \"\", \"normal_line\": \"先忙你的。点一下，它安静一会儿，不冒泡、不催你。\", \"active_line\": \"它先安静一会儿：不冒泡、不提醒，也不走开。\", \"active_sub\": \"到点自己恢复；急事点它、叫它，都还在。\", \"ended_line\": \"安静结束啦。刚才没攒提醒，接着照常就好。\", \"limits_note\": \"只在本机记一个到期时间；不隐藏桌宠、不读屏、不联网、不调模型。\", \"options\": [30, 60, 120], \"option_items\": [{\"minutes\": 30, \"label\": \"安静 30 分\", \"short\": \"30 分钟\"}, {\"minutes\": 60, \"label\": \"安静 1 时\", \"short\": \"1 小时\"}, {\"minutes\": 120, \"label\": \"安静 2 时\", \"short\": \"2 小时\"}], \"updated_at\": 1797825600000}"
+    },
+    {
+      "name": "B10_ended_window_5min_then_normal",
+      "ok": true,
+      "detail": "{\"edge\": \"ended\", \"over\": \"normal\"}"
+    },
+    {
+      "name": "B11_stop_early_ended_and_idempotent",
+      "ok": true,
+      "detail": "{\"stop1\": \"ended\", \"stop2_ended_at\": 1797819000000}"
+    },
+    {
+      "name": "B12_stop_normal_noop",
+      "ok": true,
+      "detail": "{\"ok\": true, \"phase\": \"normal\", \"active\": false, \"ended\": false, \"minutes\": 0, \"started_at\": 0, \"until\": 0, \"until_text\": \"\", \"remaining_ms\": 0, \"remaining_text\": \"\", \"ended_at\": 0, \"ended_minutes\": 0, \"quiet_label\": \"\", \"normal_line\": \"先忙你的。点一下，它安静一会儿，不冒泡、不催你。\", \"active_line\": \"它先安静一会儿：不冒泡、不提醒，也不走开。\", \"active_sub\": \"到点自己恢复；急事点它、叫它，都还在。\", \"ended_line\": \"安静结束啦。刚才没攒提醒，接着照常就好。\", \"limits_note\": \"只在本机记一个到期时间；不隐藏桌宠、不读屏、不联网、不调模型。\", \"options\": [30, 60, 120], \"option_items\": [{\"minutes\": 30, \"label\": \"安静 30 分\", \"short\": \"30 分钟\"}, {\"minutes\": 60, \"label\": \"安静 1 时\", \"short\": \"1 小时\"}, {\"minutes\": 120, \"label\": \"安静 2 时\", \"short\": \"2 小时\"}], \"updated_at\": 1797818400000}"
+    },
+    {
+      "name": "B13_restart_replaces_and_clears_ended",
+      "ok": true,
+      "detail": "{\"again\": 1797825900000, \"fresh\": 0}"
+    },
+    {
+      "name": "B14_corrupt_state_fail_safe",
+      "ok": true,
+      "detail": "[[\"{bad\", \"normal\", false, false], [\"[]\", \"normal\", false, false], [\"{\\\"until\\\": 1797822000000, \\\"minu\", \"normal\", false, false], [\"{\\\"until\\\": 1797818400000, \\\"minu\", \"normal\", false, false], [\"{\\\"until\\\": 1797822000000, \\\"minu\", \"normal\", false, false], [\"{\\\"ended_at\\\": 1797818400000, \\\"e\", \"normal\", false, false], [\"{\\\"ended_at\\\": \\\"xxx\\\", \\\"ended_min\", \"normal\", false, false]]"
+    },
+    {
+      "name": "B15_reminder_waits_then_fires_once_after_quiet",
+      "ok": true,
+      "detail": "{\"st0\": {\"kind\": \"water\", \"enabled\": true, \"minutes\": 60, \"pending\": true, \"due\": false, \"suppressed\": \"quiet_spell\", \"next_at\": 1797822000000, \"snooze_until\": 0, \"last_done_at\": 111}, \"quiet\": {\"kind\": \"water\", \"enabled\": true, \"minutes\": 60, \"pending\": true, \"due\": false, \"suppressed\": \"quiet_spell\", \"next_at\": 1797822000000, \"snooze_until\": 0, \"last_done_at\": 111}, \"after\": {\"kind\": \"water\", \"enabled\": true, \"minutes\": 60, \"pending\": true, \"due\": true, \"suppressed\": \"\", \"next_at\": 1797822000000, \"snooze_until\": 0, \"last_done_at\": 111}, \"after2_due\": true, \"ack\": {\"kind\": \"water\", \"enabled\": true, \"minutes\": 60, \"pending\": false, \"due\": false, \"suppressed\": \"\", \"next_at\": 1797825720000, \"snooze_until\": 0, \"last_done_at\": 1797822120000}}"
+    },
+    {
+      "name": "B16_start_quiet_keeps_schedule_and_no_duplicate_after",
+      "ok": true,
+      "detail": "{\"next_after_start\": 1797819000000, \"mid\": {\"kind\": \"water\", \"enabled\": true, \"minutes\": 60, \"pending\": true, \"due\": false, \"suppressed\": \"quiet_spell\", \"next_at\": 1797822660000, \"snooze_until\": 0, \"last_done_at\": 1797822120000}, \"ends\": [1, 1]}"
+    },
+    {
+      "name": "B17_frequency_gate_blocks_quiet_allows_back",
+      "ok": true,
+      "detail": "{\"quiet\": false, \"back\": true}"
+    },
+    {
+      "name": "B18_autonomy_gate_and_tick_skip",
+      "ok": true,
+      "detail": "{\"gate_on\": {\"paused\": false, \"focus\": false, \"fullscreen\": false, \"etiquette\": false, \"etiquette_reason\": \"\", \"grace\": false, \"grace_reason\": \"\", \"quiet_spell\": true, \"quiet_spell_reason\": \"quiet_spell\", \"quiet\": true, \"night\": false}, \"skip\": \"quiet_spell\", \"force\": \"\", \"gate_back\": {\"paused\": false, \"focus\": false, \"fullscreen\": false, \"etiquette\": false, \"etiquette_reason\": \"\", \"grace\": false, \"grace_reason\": \"\", \"quiet_spell\": false, \"quiet_spell_reason\": \"\", \"quiet\": false, \"night\": false}}"
+    },
+    {
+      "name": "B19_chat_with_lead_auto_skips_quiet_spell",
+      "ok": true,
+      "detail": "{\"ok\": true, \"skipped\": \"quiet_spell\"}"
+    },
+    {
+      "name": "B20_presence_quiet_spell_priority_no_greet",
+      "ok": true,
+      "detail": "{\"on\": {\"state\": \"quiet_spell\", \"label\": \"你说先安静一会儿 · 到 12:00 再出声\", \"greet\": false, \"since_sec\": 0, \"idle_sec\": 0, \"fullscreen\": false, \"manual_quiet\": false, \"hour\": 12, \"grace_away\": false, \"grace_until_text\": \"\", \"quiet_spell\": true, \"quiet_until_text\": \"12:00\"}, \"manual\": \"quiet_spell\", \"focus\": \"focus\", \"back\": \"active\", \"until\": \"14:15\"}"
+    },
+    {
+      "name": "B21_pet_action_quiet_spell_and_back",
+      "ok": true,
+      "detail": "{\"on\": {\"id\": \"quiet_spell\", \"name\": \"先安静一会儿\", \"why\": \"到 14:45 再出声；不冒泡、不提醒，急事点它还在\", \"asset\": \"\", \"emotion\": \"calm\", \"temp_emotion\": {}, \"state\": \"idle\"}, \"off\": {\"id\": \"game\", \"name\": \"玩游戏\", \"why\": \"空闲，自己找点事做\", \"asset\": \"\", \"emotion\": \"happy\", \"temp_emotion\": {\"name\": \"\", \"seconds_left\": 0}}}"
+    },
+    {
+      "name": "B22_api_get_start_400_stop",
+      "ok": true,
+      "detail": "{\"code400\": 400, \"on\": \"quiet\", \"still\": 60, \"stop\": \"ended\"}"
+    },
+    {
+      "name": "B23_api_grace_away_blocks_quiet_409",
+      "ok": true,
+      "detail": "{\"code409\": 409, \"snap\": \"normal\"}"
+    },
+    {
+      "name": "B24_api_exception_safe_fallback",
+      "ok": true,
+      "detail": "{\"get\": \"normal\", \"start\": \"RuntimeError\", \"stop\": \"RuntimeError\"}"
+    },
+    {
+      "name": "B25_quiet_does_not_touch_grace_state",
+      "ok": true,
+      "detail": "{\"before\": \"{\\\"started_at\\\":1797818400000,\\\"until\\\":1798077600000,\\\"days\\\":3,\\\"\", \"after\": \"{\\\"started_at\\\":0,\\\"until\\\":0,\\\"days\\\":0,\\\"returned_at\\\":17978184010\"}"
+    },
+    {
+      "name": "B26_local_only_static",
+      "ok": true,
+      "detail": "local-only"
+    }
+  ]
+}

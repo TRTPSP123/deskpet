@@ -106,6 +106,14 @@ def _quiet_reason(now_ms: int) -> str:
     except Exception:
         pass
     try:
+        # K497–K516：安静一会儿——期间只挂起不丢，安静结束后最多各补冒一次
+        from . import quiet_spell
+        qr = quiet_spell.quiet_reason(now_ms)
+        if qr:
+            return qr
+    except Exception:
+        pass
+    try:
         if _truthy(settings_store.get("proactive.quiet_respect", True)):
             hour = time.localtime(now_ms / 1000.0).tm_hour
             if hour >= 23 or hour < 6:

@@ -321,6 +321,52 @@ def main() -> int:
                     "updated_at": 1797814800000,
                 }
 
+            # K497–K516 安静一会儿 mock（默认 normal）
+            quiet = {
+                "gets": 0, "start_posts": 0, "stop_posts": 0,
+                "fail_get": 0, "fail_action": 0, "last_action": None,
+                "phase": "normal", "minutes": 0, "ended_minutes": 0,
+                "until": 0, "ended_at": 0,
+            }
+            QUIET_NORMAL_LINE = "先忙你的。点一下，它安静一会儿，不冒泡、不催你。"
+            QUIET_ACTIVE_LINE = "它先安静一会儿：不冒泡、不提醒，也不走开。"
+            QUIET_ACTIVE_SUB = "到点自己恢复；急事点它、叫它，都还在。"
+            QUIET_ENDED_LINE = "安静结束啦。刚才没攒提醒，接着照常就好。"
+            QUIET_LIMITS = "只在本机记一个到期时间；不隐藏桌宠、不读屏、不联网、不调模型。"
+
+            def _quiet_until_text(m):
+                return {30: "14:10", 60: "14:40", 120: "15:40"}.get(int(m or 0), "")
+
+            def _quiet_remaining_text(m):
+                return {30: "还有 30 分钟", 60: "还有 1 小时", 120: "还有 2 小时"}.get(int(m or 0), "")
+
+            def _quiet_label(m):
+                return {30: "安静 30 分钟", 60: "安静 1 小时", 120: "安静 2 小时"}.get(int(m or 0), "")
+
+            def make_quiet():
+                ph = quiet.get("phase") or "normal"
+                active = ph == "quiet"
+                ended = ph == "ended"
+                m = int(quiet.get("minutes") or 0) if active else 0
+                em = int(quiet.get("ended_minutes") or 0) if ended else 0
+                until = int(quiet.get("until") or 0) if active else 0
+                return {
+                    "ok": True, "phase": ph, "active": active, "ended": ended,
+                    "minutes": m, "started_at": int(quiet.get("started_at") or 0) if active else 0,
+                    "until": until, "until_text": _quiet_until_text(m) if active else "",
+                    "remaining_ms": (m * 60000 if active else 0),
+                    "remaining_text": _quiet_remaining_text(m) if active else "",
+                    "ended_at": int(quiet.get("ended_at") or 0) if ended else 0,
+                    "ended_minutes": em, "quiet_label": _quiet_label(m),
+                    "normal_line": QUIET_NORMAL_LINE, "active_line": QUIET_ACTIVE_LINE,
+                    "active_sub": QUIET_ACTIVE_SUB, "ended_line": QUIET_ENDED_LINE,
+                    "limits_note": QUIET_LIMITS, "options": [30, 60, 120],
+                    "option_items": [{"minutes": 30, "label": "安静 30 分", "short": "30 分钟"},
+                                     {"minutes": 60, "label": "安静 1 时", "short": "1 小时"},
+                                     {"minutes": 120, "label": "安静 2 时", "short": "2 小时"}],
+                    "updated_at": 1797814800000,
+                }
+
             def _eti_reason(scene, mode, enabled):
                 if not enabled:
                     return "场合礼仪已关闭，按原来的方式陪着你。"
@@ -767,6 +813,57 @@ def main() -> int:
                     eti["rules"][sc] = md
                     route.fulfill(status=200, content_type="application/json",
                                   body=json.dumps(make_etiquette(), ensure_ascii=False))
+                elif u.path == "/api/pet/quiet":
+                    quiet["gets"] += 1
+                    if quiet.get("fail_get", 0) > 0:
+                        quiet["fail_get"] -= 1
+                        route.fulfill(status=500, content_type="application/json", body="{}")
+                        return
+                    route.fulfill(status=200, content_type="application/json",
+                                  body=json.dumps(make_quiet(), ensure_ascii=False))
+                elif u.path == "/api/pet/quiet/start":
+                    quiet["start_posts"] += 1
+                    try:
+                        payload = json.loads(route.request.post_data or "{}")
+                    except Exception:
+                        payload = {}
+                    quiet["last_action"] = payload
+                    if quiet.get("fail_action", 0) > 0:
+                        quiet["fail_action"] -= 1
+                        route.fulfill(status=500, content_type="application/json",
+                                      body=json.dumps({"ok": False, "error": "mock boom"}))
+                        return
+                    try:
+                        mn = int(payload.get("minutes"))
+                    except Exception:
+                        mn = 0
+                    if mn not in (30, 60, 120):
+                        route.fulfill(status=400, content_type="application/json",
+                                      body=json.dumps({"detail": "minutes must be one of 30, 60, 120"}))
+                        return
+                    quiet["phase"] = "quiet"
+                    quiet["minutes"] = mn
+                    quiet["ended_minutes"] = 0
+                    quiet["until"] = 1797814800000 + mn * 60000
+                    quiet["ended_at"] = 0
+                    route.fulfill(status=200, content_type="application/json",
+                                  body=json.dumps(make_quiet(), ensure_ascii=False))
+                elif u.path == "/api/pet/quiet/stop":
+                    quiet["stop_posts"] += 1
+                    quiet["last_action"] = {}
+                    if quiet.get("fail_action", 0) > 0:
+                        quiet["fail_action"] -= 1
+                        route.fulfill(status=500, content_type="application/json",
+                                      body=json.dumps({"ok": False, "error": "mock boom"}))
+                        return
+                    if quiet.get("phase") == "quiet":
+                        quiet["ended_minutes"] = int(quiet.get("minutes") or 0)
+                        quiet["ended_at"] = 1797814800000 + 1000
+                        quiet["phase"] = "ended"
+                        quiet["minutes"] = 0
+                        quiet["until"] = 0
+                    route.fulfill(status=200, content_type="application/json",
+                                  body=json.dumps(make_quiet(), ensure_ascii=False))
                 elif u.path == "/api/pet/grace":
                     grace["gets"] += 1
                     if grace.get("fail_get", 0) > 0:
@@ -877,6 +974,9 @@ def main() -> int:
             pet.route("**/api/pet/grace*", pet_route)
             pet.route("**/api/pet/grace/away", pet_route)
             pet.route("**/api/pet/grace/back", pet_route)
+            pet.route("**/api/pet/quiet*", pet_route)
+            pet.route("**/api/pet/quiet/start", pet_route)
+            pet.route("**/api/pet/quiet/stop", pet_route)
             pet.route("**/api/focus/session*", pet_route)
             pet.route("**/api/focus/session/ack", pet_route)
             pet.route("**/api/settings", pet_route)
@@ -940,7 +1040,7 @@ def main() -> int:
               };
             }""")
             info["m3"] = m3
-            want_items = ["打开对话框", "听歌控制", "提醒喝水", "今日天气", "场合礼仪", "今天的小事", "小发现", "歇几天", "回到房间", "收进托盘"]
+            want_items = ["打开对话框", "听歌控制", "提醒喝水", "今日天气", "场合礼仪", "今天的小事", "小发现", "歇一歇", "回到房间", "收进托盘"]
             ck("M3_click_pet_opens_menu", not m3["hidden"] and len(m3["items"]) == 10
                and all(w in " ".join(m3["items"]) for w in want_items)
                and m3["menuBottom"] <= m3["petTop"] + 1 and m3["overflow"] <= 1
@@ -3231,7 +3331,7 @@ def main() -> int:
               const card = document.getElementById('miniCard');
               const body = document.getElementById('mcBody');
               const acts = Array.from(document.querySelectorAll('#mcActs button')).map(function (b) {
-                return {t: b.textContent, primary: b.className === 'primary', d: b.disabled, days: b.dataset.days || null};
+                return {t: b.textContent, primary: b.className === 'primary', d: b.disabled, days: b.dataset.days || null, minutes: b.dataset.minutes || null};
               });
               return {
                 title: document.getElementById('mcTitle').textContent,
@@ -3250,12 +3350,13 @@ def main() -> int:
             }""")
             info["m22a"] = m22a
             ck("M22a_grace_normal_card_compact",
-               m22a["title"] == "歇几天" and m22a["nowTitle"] == "它不记欠账"
+               m22a["title"] == "歇一歇" and m22a["nowTitle"] == "它不记欠账"
                and m22a["badge"] == "照常" and "grc-badge" in m22a["badgeCls"]
                and m22a["line"] == GRACE_NORMAL_LINE and "不攒提醒" in m22a["line"]
                and "本地记一个到期时间" in m22a["body"] and "不联网" in m22a["body"]
-               and [a["t"] for a in m22a["acts"]] == ["歇 1 天", "歇 3 天", "歇 7 天", "刷新"]
-               and [a["days"] for a in m22a["acts"]] == ["1", "3", "7", None]
+               and [a["t"] for a in m22a["acts"]] == ["安静 30 分", "安静 1 时", "安静 2 时", "歇 1 天", "歇 3 天", "歇 7 天", "刷新"]
+               and [a["minutes"] for a in m22a["acts"] if a["minutes"]] == ["30", "60", "120"]
+               and [a["days"] for a in m22a["acts"] if a["days"]] == ["1", "3", "7"]
                and m22a["acts"][0]["primary"] is True and all(not a["d"] for a in m22a["acts"])
                and m22a["state"]["cardMode"] == "grace" and m22a["state"]["graceClass"] is True
                and m22a["state"]["hasTimer"] is True and m22a["state"]["phase"] == "normal"
@@ -3366,7 +3467,7 @@ def main() -> int:
                and m22c_ok["nowTitle"] == "欢迎回来" and m22c_ok["badge"] == "小假期结束"
                and "back" in m22c_ok["badgeCls"] and m22c_ok["line"] == GRACE_RETURNED_LINE
                and m22c_ok["stale"] == 0
-               and m22c_ok["acts"] == ["歇 1 天", "歇 3 天", "歇 7 天", "刷新"]
+               and m22c_ok["acts"] == ["安静 30 分", "安静 1 时", "安静 2 时", "歇 1 天", "歇 3 天", "歇 7 天", "刷新"]
                and m22c_ok["state"]["phase"] == "returned" and m22c_ok["state"]["welcome"] is True
                and m22c_ok["state"]["returnedDays"] == 3
                and m22c_ok["state"]["ambientAway"] is False and m22c_ok["state"]["ambientPhase"] == "returned"
@@ -3430,7 +3531,7 @@ def main() -> int:
                and m22e_normal["rc"] > rc0 and m22e_normal["state"]["phase"] == "normal"
                and m22e_normal["state"]["ambientAway"] is False
                and m22e_normal["state"]["ambientPhase"] == "normal"
-               and m22e_normal["acts"] == ["歇 1 天", "歇 3 天", "歇 7 天", "刷新"], m22e)
+               and m22e_normal["acts"] == ["安静 30 分", "安静 1 时", "安静 2 时", "歇 1 天", "歇 3 天", "歇 7 天", "刷新"], m22e)
 
             # M22f 收起卡片后 ambient 门控仍在：小假期中不冒气泡/不涨未读；回日常恢复；Esc 清理
             pet.keyboard.press("Escape")
@@ -3535,7 +3636,7 @@ def main() -> int:
                and m22g_err["state"]["cardMode"] == "grace" and m22g_err["state"]["graceClass"] is True
                and m22g_err["state"]["busy"] is False and m22g_err["state"]["stale"] is False
                and "它不记欠账" in m22g_ok["body"]
-               and m22g_ok["acts"] == ["歇 1 天", "歇 3 天", "歇 7 天", "刷新"]
+               and m22g_ok["acts"] == ["安静 30 分", "安静 1 时", "安静 2 时", "歇 1 天", "歇 3 天", "歇 7 天", "刷新"]
                and m22g_ok["state"]["hasTimer"] is True and m22g_ok["state"]["ambientAway"] is False
                and m22g_stale["stale"] == 1
                and m22g_stale["staleText"] == "刚才没问到，先看上次的状态。"
@@ -3547,6 +3648,280 @@ def main() -> int:
                and not m22g_esc["ui"]["menuOpen"] and m22g_esc["state"]["cardMode"] == ""
                and m22g_esc["state"]["hasTimer"] is False
                and m22g_esc["state"]["graceClass"] is False and m22g_esc["overflow"] <= 1, m22g)
+
+            # ===== K497–K516 安静一会儿：卡片第 10 项「歇一歇」里短时安静 =====
+            quiet.update({"phase": "normal", "minutes": 0, "ended_minutes": 0, "until": 0,
+                          "ended_at": 0, "fail_get": 0, "fail_action": 0})
+            grace.update({"phase": "normal", "days": 0, "until": 0, "started_at": 0,
+                          "returned_at": 0, "returned_days": 0, "fail_get": 0, "fail_action": 0})
+            pet.mouse.click(150, 300)
+            pet.wait_for_function("() => !document.getElementById('petMenu').hidden", timeout=4000)
+            pet.locator("#miGrace").click()
+            pet.wait_for_function("() => window.__miniGraceState().phase === 'normal' && document.querySelector('#mcBody .grc-now b') && document.querySelector('#mcBody .grc-now b').textContent === '它不记欠账'", timeout=5000)
+
+            # M24a 日常卡片：两行按钮（安静 3 档 + 歇假 3 档）+ 刷新，紧凑不溢出
+            m24a = pet.evaluate("""() => {
+              const card = document.getElementById('miniCard');
+              const body = document.getElementById('mcBody');
+              const qrow = document.querySelector('#mcActs .grc-quiet-row');
+              const drow = document.querySelector('#mcActs .grc-grace-row');
+              const btn = function (x) { return {t: x.textContent, minutes: x.dataset.minutes || null, days: x.dataset.days || null, d: x.disabled, primary: x.className === 'primary'}; };
+              return {
+                title: document.getElementById('mcTitle').textContent,
+                qbtns: qrow ? Array.from(qrow.querySelectorAll('button')).map(btn) : [],
+                dbtns: drow ? Array.from(drow.querySelectorAll('button')).map(btn) : [],
+                acts: Array.from(document.querySelectorAll('#mcActs > button')).map(btn),
+                body: body.textContent, state: window.__miniGraceState(),
+                overflow: document.documentElement.scrollWidth - window.innerWidth,
+                scrollW: body.scrollWidth - body.clientWidth, scrollH: body.scrollHeight - body.clientHeight,
+                cardH: card.getBoundingClientRect().height};
+            }""")
+            info["m24a"] = m24a
+            ck("M24a_quiet_normal_buttons_compact",
+               m24a["title"] == "歇一歇"
+               and [b["t"] for b in m24a["qbtns"]] == ["安静 30 分", "安静 1 时", "安静 2 时"]
+               and [b["minutes"] for b in m24a["qbtns"]] == ["30", "60", "120"]
+               and [b["t"] for b in m24a["dbtns"]] == ["歇 1 天", "歇 3 天", "歇 7 天"]
+               and [b["days"] for b in m24a["dbtns"]] == ["1", "3", "7"]
+               and [b["t"] for b in m24a["acts"]] == ["刷新"]
+               and GRACE_NORMAL_LINE in m24a["body"] and "到点自己恢复" not in m24a["body"]
+               and all(not b["d"] for b in m24a["qbtns"] + m24a["dbtns"] + m24a["acts"])
+               and m24a["state"]["quietPhase"] == "normal" and m24a["state"]["ambientQuiet"] is False
+               and m24a["overflow"] <= 1 and m24a["scrollW"] <= 1 and m24a["scrollH"] <= 2
+               and m24a["cardH"] <= 248, m24a)
+
+            # M24b 点「安静 1 时」：请求中全部禁用、旧 DOM 保留；成功切到安静中 + 到点徽标 + 提前结束
+            pet.evaluate("""() => {
+              window.__qRealFetch = window.fetch.bind(window);
+              window.__qHold = true;
+              window.fetch = function (url, opts) {
+                if (window.__qHold && String(url).indexOf('/api/pet/quiet/start') >= 0) {
+                  window.__qHold = false;
+                  return new Promise(function (res) {
+                    setTimeout(function () { res(window.__qRealFetch(url, opts)); }, 500);
+                  });
+                }
+                return window.__qRealFetch(url, opts);
+              };
+            }""")
+            pet.locator("#mcActs button", has_text="安静 1 时").click()
+            pet.wait_for_function("() => window.__miniGraceState().busy === true", timeout=2500)
+            m24b_busy = pet.evaluate("""() => ({
+              state: window.__miniGraceState(),
+              actsDisabled: Array.from(document.querySelectorAll('#mcActs button')).map(function (b) { return b.disabled; }),
+              nowTitle: (document.querySelector('#mcBody .grc-now b') || {}).textContent || '',
+              body: document.getElementById('mcBody').textContent})""")
+            pet.wait_for_function("() => window.__miniGraceState().quietActive === true && document.querySelector('#mcBody .grc-now b') && document.querySelector('#mcBody .grc-now b').textContent === '安静一会儿中'", timeout=6000)
+            pet.evaluate("() => { window.fetch = window.__qRealFetch; }")
+            m24b_on = pet.evaluate("""() => {
+              const card = document.getElementById('miniCard');
+              const body = document.getElementById('mcBody');
+              return {
+                nowTitle: (body.querySelector('.grc-now b') || {}).textContent || '',
+                badge: (body.querySelector('.grc-badge') || {}).textContent || '',
+                badgeCls: (body.querySelector('.grc-badge') || {}).className || '',
+                line: (body.querySelector('.grc-line') || {}).textContent || '',
+                subs: Array.from(body.querySelectorAll('.grc-sub')).map(function (x) { return x.textContent; }),
+                body: body.textContent,
+                acts: Array.from(document.querySelectorAll('#mcActs button')).map(function (b) { return b.textContent; }),
+                state: window.__miniGraceState(),
+                overflow: document.documentElement.scrollWidth - window.innerWidth,
+                scrollW: body.scrollWidth - body.clientWidth, scrollH: body.scrollHeight - body.clientHeight,
+                cardH: card.getBoundingClientRect().height};
+            }""")
+            m24b = {"busy": m24b_busy, "on": m24b_on, "posts": quiet["start_posts"], "last_action": quiet["last_action"]}
+            info["m24b"] = m24b
+            ck("M24b_start_60_busy_then_quiet_state",
+               all(m24b_busy["actsDisabled"]) and m24b_busy["state"]["busy"] is True
+               and m24b_busy["nowTitle"] == "它不记欠账" and "不攒提醒" in m24b_busy["body"]
+               and m24b["posts"] == 1 and m24b["last_action"] == {"minutes": 60}
+               and m24b_on["nowTitle"] == "安静一会儿中" and m24b_on["badge"] == "14:40"
+               and "quiet" in m24b_on["badgeCls"] and m24b_on["line"] == QUIET_ACTIVE_LINE
+               and QUIET_ACTIVE_SUB in m24b_on["subs"] and "还有 1 小时" in m24b_on["subs"]
+               and m24b_on["acts"] == ["提前结束", "刷新"]
+               and m24b_on["state"]["quietPhase"] == "quiet" and m24b_on["state"]["quietActive"] is True
+               and m24b_on["state"]["quietMinutes"] == 60 and m24b_on["state"]["quietUntilText"] == "14:40"
+               and m24b_on["state"]["ambientQuiet"] is True and m24b_on["state"]["ambientQuietPhase"] == "quiet"
+               and m24b_on["state"]["stale"] is False
+               and m24b_on["overflow"] <= 1 and m24b_on["scrollW"] <= 1 and m24b_on["scrollH"] <= 2
+               and m24b_on["cardH"] <= 248, m24b)
+            raw_quiet_active = SHOT / f"raw_quiet_active_{args.tag}.png"
+            pet.screenshot(path=str(raw_quiet_active), omit_background=True)
+
+            # M24c 收起卡片后安静门控仍在：不冒泡/不涨未读；结束后恢复
+            pet.keyboard.press("Escape")
+            pet.wait_for_function("() => document.getElementById('miniCard').hidden", timeout=3000)
+            pet.evaluate("() => window.__miniQuietSyncAmbient()")
+            pet.wait_for_function("() => window.__miniGraceState().ambientQuiet === true", timeout=4000)
+            m24c_before = pet.evaluate("() => window.__miniUnreadState()")
+            pet.evaluate("""() => {
+              window.dispatchEvent(new StorageEvent('storage', {key: 'deskpet.mini.say', newValue: JSON.stringify({text: '安静中别冒泡', at: Date.now(), emotion: 'happy'})}));
+            }""")
+            pet.wait_for_timeout(250)
+            m24c_quiet = pet.evaluate("""() => ({
+              unread: window.__miniUnreadState(), bubbleHidden: document.getElementById('petBubble').hidden,
+              bubbleText: document.getElementById('petBubble').textContent, state: window.__miniGraceState(),
+              visible: Array.from(document.getElementById('stage').children).filter(function (el) {
+                return el.id !== 'petWrap' && !el.hidden && getComputedStyle(el).display !== 'none';
+              }).map(function (el) { return el.id; })})""")
+            quiet.update({"phase": "ended", "minutes": 0, "ended_minutes": 60, "until": 0, "ended_at": 1797814800000 + 60000})
+            pet.evaluate("() => window.__miniQuietSyncAmbient()")
+            pet.wait_for_function("() => window.__miniGraceState().ambientQuiet === false && window.__miniGraceState().ambientQuietPhase === 'ended'", timeout=4000)
+            pet.evaluate("""() => {
+              window.dispatchEvent(new StorageEvent('storage', {key: 'deskpet.mini.say', newValue: JSON.stringify({text: '安静结束啦', at: Date.now(), emotion: 'happy'})}));
+            }""")
+            pet.wait_for_timeout(300)
+            m24c_free = pet.evaluate("""() => ({
+              unread: window.__miniUnreadState(), bubbleHidden: document.getElementById('petBubble').hidden,
+              bubbleText: document.getElementById('petBubble').textContent, state: window.__miniGraceState(),
+              overflow: document.documentElement.scrollWidth - window.innerWidth})""")
+            m24c = {"before": m24c_before, "quiet": m24c_quiet, "free": m24c_free}
+            info["m24c"] = m24c
+            ck("M24c_ambient_gate_after_close_and_release",
+               m24c_quiet["state"]["cardMode"] == "" and m24c_quiet["state"]["ambientQuiet"] is True
+               and m24c_quiet["unread"] == m24c_before
+               and m24c_quiet["bubbleHidden"] is True and m24c_quiet["visible"] == []
+               and m24c_free["state"]["ambientQuiet"] is False
+               and m24c_free["unread"]["count"] == m24c_before["count"] + 1 and m24c_free["unread"]["dot"] is True
+               and m24c_free["bubbleHidden"] is False and "安静结束啦" in m24c_free["bubbleText"]
+               and m24c_free["overflow"] <= 1, m24c)
+
+            # M24d 再打开：刚结束态「安静结束啦 / 刚结束」，下方仍有安静与歇假按钮
+            pet.mouse.click(150, 300)
+            pet.wait_for_function("() => !document.getElementById('petMenu').hidden", timeout=4000)
+            pet.locator("#miGrace").click()
+            pet.wait_for_function("() => window.__miniGraceState().quietPhase === 'ended' && document.querySelector('#mcBody .grc-now b') && document.querySelector('#mcBody .grc-now b').textContent === '安静结束啦'", timeout=5000)
+            m24d = pet.evaluate("""() => {
+              const card = document.getElementById('miniCard'), body = document.getElementById('mcBody');
+              return {
+                title: (body.querySelector('.grc-now b') || {}).textContent || '',
+                badge: (body.querySelector('.grc-badge') || {}).textContent || '',
+                badgeCls: (body.querySelector('.grc-badge') || {}).className || '',
+                line: (body.querySelector('.grc-line') || {}).textContent || '',
+                body: body.textContent,
+                acts: Array.from(document.querySelectorAll('#mcActs button')).map(function (b) { return b.textContent; }),
+                state: window.__miniGraceState(),
+                overflow: document.documentElement.scrollWidth - window.innerWidth,
+                scrollH: body.scrollHeight - body.clientHeight, cardH: card.getBoundingClientRect().height};
+            }""")
+            info["m24d"] = m24d
+            raw_quiet_ended = SHOT / f"raw_quiet_ended_{args.tag}.png"
+            pet.screenshot(path=str(raw_quiet_ended), omit_background=True)
+            ck("M24d_quiet_ended_card",
+               m24d["title"] == "安静结束啦" and m24d["badge"] == "刚结束" and "quiet" in m24d["badgeCls"]
+               and m24d["line"] == QUIET_ENDED_LINE and "不隐藏桌宠" in m24d["body"]
+               and m24d["acts"] == ["安静 30 分", "安静 1 时", "安静 2 时", "歇 1 天", "歇 3 天", "歇 7 天", "刷新"]
+               and m24d["state"]["quietPhase"] == "ended" and m24d["state"]["quietEnded"] is True
+               and m24d["state"]["ambientQuiet"] is False and m24d["state"]["stale"] is False
+               and m24d["overflow"] <= 1 and m24d["scrollH"] <= 2 and m24d["cardH"] <= 248, m24d)
+
+            # M24e 安静失败保留旧 DOM + 唯一 stale；重点 30 分成功；再「提前结束」→ 刚结束
+            quiet["fail_action"] = 1
+            pet.locator("#mcActs button", has_text="安静 30 分").click()
+            pet.wait_for_function("() => document.querySelectorAll('#miniCard .grc-stale').length === 1", timeout=4000)
+            m24e_fail = pet.evaluate("""() => ({
+              stale: document.querySelectorAll('#miniCard .grc-stale').length,
+              staleText: (document.querySelector('#miniCard .grc-stale') || {}).textContent || '',
+              nowTitle: (document.querySelector('#mcBody .grc-now b') || {}).textContent || '',
+              body: document.getElementById('mcBody').textContent,
+              actsDisabled: Array.from(document.querySelectorAll('#mcActs button')).map(function (b) { return b.disabled; }),
+              state: window.__miniGraceState()})""")
+            pet.locator("#mcActs button", has_text="安静 30 分").click()
+            pet.wait_for_function("() => window.__miniGraceState().quietActive === true && document.querySelector('#mcBody .grc-now b') && document.querySelector('#mcBody .grc-now b').textContent === '安静一会儿中'", timeout=5000)
+            m24e_on = pet.evaluate("""() => ({badge: document.querySelector('#mcBody .grc-badge').textContent,
+              body: document.getElementById('mcBody').textContent, state: window.__miniGraceState()})""")
+            m24e_last = quiet["last_action"]
+            pet.locator("#mcActs button", has_text="提前结束").click()
+            pet.wait_for_function("() => window.__miniGraceState().quietPhase === 'ended' && document.querySelector('#mcBody .grc-now b') && document.querySelector('#mcBody .grc-now b').textContent === '安静结束啦'", timeout=5000)
+            m24e_end = pet.evaluate("""() => {
+              const card = document.getElementById('miniCard'), body = document.getElementById('mcBody');
+              return {badge: document.querySelector('#mcBody .grc-badge').textContent, state: window.__miniGraceState(),
+                      stale: document.querySelectorAll('#miniCard .grc-stale').length,
+                      cardH: card.getBoundingClientRect().height, scrollH: body.scrollHeight - body.clientHeight}; }""")
+            m24e = {"fail": m24e_fail, "on": m24e_on, "end": m24e_end,
+                    "start_posts": quiet["start_posts"], "stop_posts": quiet["stop_posts"], "last_action": m24e_last}
+            info["m24e"] = m24e
+            ck("M24e_quiet_failure_stale_then_restart_and_stop",
+               m24e_fail["stale"] == 1 and m24e_fail["staleText"] == "刚才没改成，先保留原来的。"
+               and m24e_fail["nowTitle"] == "安静结束啦" and QUIET_ENDED_LINE in m24e_fail["body"]
+               and all(not d for d in m24e_fail["actsDisabled"]) and m24e_fail["state"]["busy"] is False
+               and m24e_fail["state"]["quietPhase"] == "ended"
+               and m24e["start_posts"] == 3 and m24e["stop_posts"] == 1 and m24e["last_action"] == {"minutes": 30}
+               and m24e_on["badge"] == "14:10" and m24e_on["state"]["quietActive"] is True
+               and m24e_on["state"]["quietMinutes"] == 30 and QUIET_ACTIVE_LINE in m24e_on["body"]
+               and m24e_end["badge"] == "刚结束" and m24e_end["state"]["quietPhase"] == "ended"
+               and m24e_end["state"]["ambientQuiet"] is False and m24e_end["stale"] == 0
+               and m24e_end["cardH"] <= 248 and m24e_end["scrollH"] <= 2, m24e)
+
+            # M24f 小假期中卡片只给提前回来/刷新，不显示安静按钮；回来后恢复；回日常
+            grace.update({"phase": "away", "days": 3, "started_at": GRACE_T0, "until": GRACE_T0 + 3 * 86400000})
+            pet.locator("#mcActs button", has_text="刷新").click()
+            pet.wait_for_function("() => window.__miniGraceState().phase === 'away' && document.querySelector('#mcBody .grc-now b') && document.querySelector('#mcBody .grc-now b').textContent === '小假期中'", timeout=5000)
+            m24f_away = pet.evaluate("""() => ({
+              acts: Array.from(document.querySelectorAll('#mcActs button')).map(function (b) { return b.textContent; }),
+              quietRows: document.querySelectorAll('#mcBody .grc-quiet-row').length,
+              state: window.__miniGraceState()})""")
+            pet.locator("#mcActs button", has_text="提前回来").click()
+            pet.wait_for_function("() => window.__miniGraceState().phase === 'returned' && document.querySelector('#mcBody .grc-now b') && document.querySelector('#mcBody .grc-now b').textContent === '欢迎回来'", timeout=5000)
+            m24f_back = pet.evaluate("""() => ({
+              acts: Array.from(document.querySelectorAll('#mcActs button')).map(function (b) { return b.textContent; }),
+              quietRows: document.querySelectorAll('#mcActs .grc-quiet-row button').length,
+              state: window.__miniGraceState()})""")
+            grace.update({"phase": "normal", "days": 0, "until": 0, "started_at": 0, "returned_at": 0, "returned_days": 0})
+            quiet.update({"phase": "normal", "minutes": 0, "ended_minutes": 0, "until": 0, "ended_at": 0})
+            pet.locator("#mcActs button", has_text="刷新").click()
+            pet.wait_for_function("() => window.__miniGraceState().phase === 'normal' && window.__miniGraceState().quietPhase === 'normal' && document.querySelector('#mcBody .grc-now b') && document.querySelector('#mcBody .grc-now b').textContent === '它不记欠账'", timeout=5000)
+            m24f = {"away": m24f_away, "back": m24f_back}
+            info["m24f"] = m24f
+            ck("M24f_away_hides_quiet_buttons_then_back_restores",
+               m24f_away["acts"] == ["提前回来", "刷新"] and m24f_away["quietRows"] == 0
+               and m24f_away["state"]["ambientAway"] is True and m24f_away["state"]["ambientQuiet"] is False
+               and m24f_back["acts"] == ["安静 30 分", "安静 1 时", "安静 2 时", "歇 1 天", "歇 3 天", "歇 7 天", "刷新"]
+               and m24f_back["quietRows"] == 3 and m24f_back["state"]["ambientAway"] is False
+               and m24f_back["state"]["welcome"] is True, m24f)
+
+            # M24g 30 秒静默轮询：同签名不重绘；跨到安静中、再到刚结束都重绘；Esc 清理只留桌宠
+            rc0 = pet.evaluate("() => window.__miniGraceState().renderCount")
+            qgets0 = quiet["gets"]
+            pet.evaluate("() => window.__miniGraceRefresh()")
+            pet.wait_for_timeout(250)
+            pet.evaluate("() => window.__miniGraceRefresh()")
+            pet.wait_for_timeout(250)
+            m24g_same = pet.evaluate("() => window.__miniGraceState()")
+            quiet.update({"phase": "quiet", "minutes": 30, "until": 1797814800000 + 30 * 60000, "ended_minutes": 0, "ended_at": 0})
+            pet.evaluate("() => window.__miniGraceRefresh()")
+            pet.wait_for_function("() => window.__miniGraceState().quietActive === true && document.querySelector('#mcBody .grc-now b') && document.querySelector('#mcBody .grc-now b').textContent === '安静一会儿中'", timeout=5000)
+            m24g_on = pet.evaluate("() => ({rc: window.__miniGraceState().renderCount, state: window.__miniGraceState()})")
+            quiet.update({"phase": "ended", "minutes": 0, "ended_minutes": 30, "until": 0, "ended_at": 1797814800000 + 30 * 60000 + 1000})
+            pet.evaluate("() => window.__miniGraceRefresh()")
+            pet.wait_for_function("() => window.__miniGraceState().quietPhase === 'ended' && document.querySelector('#mcBody .grc-now b') && document.querySelector('#mcBody .grc-now b').textContent === '安静结束啦'", timeout=5000)
+            m24g_end = pet.evaluate("() => ({rc: window.__miniGraceState().renderCount, state: window.__miniGraceState()})")
+            pet.keyboard.press("Escape")
+            pet.wait_for_function("() => document.getElementById('miniCard').hidden", timeout=3000)
+            m24g_esc = pet.evaluate("""() => {
+              const visible = Array.from(document.getElementById('stage').children).filter(function (el) {
+                return el.id !== 'petWrap' && !el.hidden && getComputedStyle(el).display !== 'none';
+              }).map(function (el) { return el.id; });
+              return {visible: visible, state: window.__miniGraceState(), ui: window.__miniUiState(),
+                      overflow: document.documentElement.scrollWidth - window.innerWidth};
+            }""")
+            m24g = {"rc0": rc0, "same": m24g_same, "on": m24g_on, "end": m24g_end, "esc": m24g_esc,
+                    "gets": quiet["gets"] - qgets0}
+            info["m24g"] = m24g
+            ck("M24g_silent_poll_same_then_quiet_transitions_and_esc",
+               m24g_same["renderCount"] == rc0 and m24g["gets"] >= 3
+               and m24g_on["rc"] > rc0 and m24g_on["state"]["quietActive"] is True
+               and m24g_on["state"]["ambientQuiet"] is True
+               and m24g_end["rc"] > m24g_on["rc"] and m24g_end["state"]["quietPhase"] == "ended"
+               and m24g_end["state"]["ambientQuiet"] is False
+               and m24g_esc["visible"] == [] and not m24g_esc["ui"]["cardOpen"]
+               and not m24g_esc["ui"]["menuOpen"] and m24g_esc["state"]["cardMode"] == ""
+               and m24g_esc["state"]["hasTimer"] is False and m24g_esc["state"]["graceClass"] is False
+               and m24g_esc["overflow"] <= 1, m24g)
+            grace.update({"phase": "normal", "days": 0, "until": 0, "started_at": 0, "returned_at": 0, "returned_days": 0})
+            quiet.update({"phase": "normal", "minutes": 0, "ended_minutes": 0, "until": 0, "ended_at": 0})
+            pet.evaluate("() => { window.__miniGraceSyncAmbient(); window.__miniQuietSyncAmbient(); }")
+            pet.wait_for_timeout(200)
 
             # ===== K477 贴边躲一躲：只露 64px / 靠近探头 / 离开缩回 / 菜单与说话时保持整只 =====
             # 多页场景里 pet 可能不是前台页，CSS transition 会被浏览器挂起；先切到前台再按真实几何等待
@@ -3834,7 +4209,7 @@ def main() -> int:
             grace_txt = (ROOT / "app" / "core" / "forgiving_absence.py").read_text(encoding="utf-8")
             eti_watch_txt = (ROOT / "electron" / "app" / "etiquette-watch.js").read_text(encoding="utf-8")
             s1 = {"title": "只留桌宠" in shell_txt and "点它打开菜单" in shell_txt,
-                  "ver": "20261221g" in shell_txt and "20261221d" not in (ROOT / "web" / "shell.html").read_text(encoding="utf-8"),
+                  "ver": "20261221h" in shell_txt and "20261221d" not in (ROOT / "web" / "shell.html").read_text(encoding="utf-8"),
                   "ipc": all(k in main_txt for k in ["mini:show-chat", "mini:hide-chat", "mini:open-room", "mini:drag-start", "mini:drag-move", "mini:drag-end", "mini:ignore", "mini:quiet"]),
                   "preload": all(k in pre_txt for k in ["miniShowChat", "miniHideChat", "miniOpenRoom", "miniIgnore", "miniDragStart", "miniDragMove", "miniDragEnd", "onMiniQuiet"]),
                   "quiet_main": "function hideMiniChat()" in main_txt and "mini:quiet" in main_txt,
@@ -3926,6 +4301,25 @@ def main() -> int:
                                                             "graceAway", "window.__miniGraceState",
                                                             "window.__miniGraceRefresh", "window.__miniGraceSyncAmbient",
                                                             "它不记欠账", "小假期中", "欢迎回来", 'addAct("歇 " + n + " 天"', "提前回来"]),
+                  "quiet_backend": all(k in feat_txt for k in ['"/api/pet/quiet"', '"/api/pet/quiet/start"', '"/api/pet/quiet/stop"', "class QuietStartIn"])
+                                   and all(k in (ROOT / "app" / "core" / "quiet_spell.py").read_text(encoding="utf-8")
+                                           for k in ["def snapshot(", "def start(", "def stop(", "def brief(",
+                                                     "def allows(", "def quiet_reason(", "QUIET_MINUTES", "ENDED_WINDOW_MS",
+                                                     "NORMAL_LINE", "ACTIVE_LINE", "ACTIVE_SUB", "ENDED_LINE", "LIMITS_NOTE"])
+                                   and all(k in (ROOT / "app" / "core" / "gentle_reminders.py").read_text(encoding="utf-8")
+                                           for k in ["quiet_spell.quiet_reason"])
+                                   and all(k in (ROOT / "app" / "safety" / "frequency.py").read_text(encoding="utf-8")
+                                           for k in ['quiet_spell.allows("proactive")'])
+                                   and all(k in (ROOT / "app" / "assistant" / "autonomy.py").read_text(encoding="utf-8")
+                                           for k in ["quiet_spell_reason", "quiet_spell.quiet_reason"])
+                                   and all(k in (ROOT / "app" / "tasks" / "presence_state.py").read_text(encoding="utf-8")
+                                           for k in ["quiet_spell", "quiet_until_text", "你说先安静一会儿"]),
+                  "quiet_card": all(k in mini_txt for k in ["/api/pet/quiet", "/api/pet/quiet/start", "/api/pet/quiet/stop",
+                                                           "quietActive", "quietSig", "quietSigOf", "applyQuietAmbient",
+                                                           "syncQuietAmbient", "window.__miniQuietState",
+                                                           "grc-quiet-row", "grc-acts-row", "grc-badge.quiet",
+                                                           "安静一会儿中", "安静结束啦", "提前结束", "歇一歇",
+                                                           "grc-now", "grc-stale"]),
                   "grace_10_items": "miGrace" in mini_txt and mini_txt.count('role="menuitem"') == 10,
                   "main_chat": "createMiniChat" in main_txt and "mini_chat.html" in main_txt and "miniChatWin.destroy()" in main_txt,
                   "edge_main": all(k in main_txt for k in ["edge-dock", "mini:edge", "dropOnEdge", "toggleTuck",
