@@ -105,12 +105,19 @@ def _recent_refs(n: int = 12) -> set[str]:
     return {r["source_ref"] or "" for r in rows}
 
 
+def _mat_ref_key(mat: dict) -> str:
+    """素材去重键：与落库的 moments.source_ref 完全同构（含 type/ref 两层）。"""
+    return json.dumps({"type": mat.get("type"), "ref": mat.get("ref")},
+                      ensure_ascii=False, sort_keys=True)
+
+
 def pick_material(mats: list[dict]) -> dict | None:
     if not mats:
         return None
     recent = _recent_refs()
     # 优先没用过的；都用过了就全放开（宁可重发也别不发）
-    fresh = [m for m in mats if json.dumps(m["ref"], ensure_ascii=False, sort_keys=True) not in recent]
+    # K629：旧实现拿裸 m["ref"] 去比落库的 {type, ref} 包装串，永远比不上，去重形同虚设。
+    fresh = [m for m in mats if _mat_ref_key(m) not in recent]
     pool = fresh or mats
     # 类型加权：对话/记忆优先，天气兜底
     weight = {"chat": 3, "memory": 3, "interaction": 2, "weather": 1, "thought": 1}
@@ -195,7 +202,7 @@ def generate_moment(slot: str | None = None, debug: bool = False) -> dict | None
         if not text:
             continue
         conn = db.get_conn()
-        ref = json.dumps({"type": mat["type"], "ref": mat["ref"]}, ensure_ascii=False, sort_keys=True)
+        ref = _mat_ref_key(mat)
         mood = "happy" if mat["type"] in ("chat", "interaction") else "calm"
         with db._lock:
             cur = conn.execute(

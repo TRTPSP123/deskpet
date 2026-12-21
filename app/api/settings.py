@@ -10,6 +10,7 @@ from ..core.safe import log_exc as _log_exc  # 静默异常留痕
 
 import os
 import shutil
+import sqlite3
 import time
 
 from fastapi import APIRouter, HTTPException, Request
@@ -452,16 +453,37 @@ def clear_teaching() -> dict:
 
 @router.post("/api/settings/export-memory")
 def export_memory(request: Request) -> dict:
-    """把库文件复制一份到桌面，换电脑时能带走。"""
+    """把库文件导出成一份完整快照（同目录 deskpet-backup-*.db），换电脑时能带走。
+
+    K629：旧实现直接 shutil.copy2(deskpet.db)；WAL 模式下已提交数据可能还在 -wal，
+    实测导出文件只有 4KB、打开报 no such table: settings。改用 SQLite 在线 backup API
+    在同一把写锁下生成一致副本，再原子替换到目标路径。
+    """
     _local_only(request, "导出记忆库")
-    src = config.data_dir / "deskpet.db"
+    src = db.root_db_path()
     if not src.exists():
         return {"ok": False, "error": "数据库文件不存在"}
     stamp = time.strftime("%Y%m%d-%H%M%S")
     dest = src.parent / f"deskpet-backup-{stamp}.db"
+    tmp = dest.with_name(f".{dest.name}.tmp")
     try:
-        shutil.copy2(src, dest)
+        conn = db.get_root_conn()
+        with db._lock:
+            if tmp.exists():
+                tmp.unlink()
+            dst = sqlite3.connect(str(tmp))
+            try:
+                conn.backup(dst)
+                dst.commit()
+            finally:
+                dst.close()
+        os.replace(tmp, dest)
         return {"ok": True, "path": str(dest)}
     except Exception as e:
+        try:
+            if tmp.exists():
+                tmp.unlink()
+        except Exception:
+            pass
         _log_exc("settings.py.L335", e)
         return {"ok": False, "error": f"{type(e).__name__}"}

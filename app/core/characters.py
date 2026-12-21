@@ -448,8 +448,9 @@ def ensure() -> dict:
             reg = _fresh_registry()
             _write_json(p, reg)
             return reg
-        changed = False
-        items = [it for it in reg["items"] if isinstance(it, dict) and it.get("id")]
+        raw_items = reg["items"]
+        changed = len(raw_items) != len([it for it in raw_items if isinstance(it, dict) and it.get("id")])
+        items = [it for it in raw_items if isinstance(it, dict) and it.get("id")]
         default_it = next((it for it in items if it.get("id") == DEFAULT_ID), None)
         if default_it is None:
             now = _now_ms()
@@ -466,27 +467,34 @@ def ensure() -> dict:
             default_it["name"] = root_name
             changed = True
         for it in items:
-            it.setdefault("created_at", _now_ms())
-            it.setdefault("dir", "." if it["id"] == DEFAULT_ID else f"characters/{it['id']}")
-            it.setdefault("description", "")
-            it.setdefault("llm_active", "")
-            it.setdefault("petpack_id", "")
-            it.setdefault("nickname", "")
-            it.setdefault("age_stage", "")
-            it.setdefault("age", "")
-            it.setdefault("gender", "")
-            it.setdefault("pronoun", "")
-            it.setdefault("self_call", "")
-            it.setdefault("call_user", "")
-            it.setdefault("address_style", "")
-            it.setdefault("aliases", [])
-            it.setdefault("personality", {})
+            defaults = {
+                "created_at": _now_ms(),
+                "dir": "." if it["id"] == DEFAULT_ID else f"characters/{it['id']}",
+                "description": "",
+                "llm_active": "",
+                "petpack_id": "",
+                "nickname": "",
+                "age_stage": "",
+                "age": "",
+                "gender": "",
+                "pronoun": "",
+                "self_call": "",
+                "call_user": "",
+                "address_style": "",
+                "aliases": [],
+                "personality": {},
+            }
+            for k, v in defaults.items():
+                if k not in it:
+                    it[k] = v
+                    # K629：旧实现只补在内存里不打 changed，没落盘；补齐字段/剔除脏条目都写回。
+                    changed = True
         active = str(reg.get("active") or DEFAULT_ID)
         if active not in {it["id"] for it in items}:
             active = DEFAULT_ID
             changed = True
         reg = {"version": 1, "active": active, "items": items}
-        if changed or len(items) != len(reg.get("items") or []):
+        if changed:
             _write_json(p, reg)
         return reg
 

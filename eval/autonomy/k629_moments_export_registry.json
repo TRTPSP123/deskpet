@@ -1,0 +1,63 @@
+{
+  "suite": "K629 朋友圈去重/点赞/导出记忆库/角色注册表自愈",
+  "passed": 11,
+  "total": 11,
+  "all_pass": true,
+  "results": [
+    {
+      "name": "A01_pick_material_skips_used_source_ref",
+      "ok": true,
+      "detail": "{\"picked\": {\"type\": \"memory\", \"text\": \"今天新发生的一件小事\", \"ref\": {\"episode_id\": 202, \"tag\": \"日常\"}}, \"used_ref\": \"{\\\"ref\\\": {\\\"msg_id\\\": 101, \\\"role\\\": \\\"user\\\"}, \\\"type\\\": \\\"chat\\\"}\"}"
+    },
+    {
+      "name": "A02_pick_material_all_used_falls_back",
+      "ok": true,
+      "detail": "{\"picked\": {\"type\": \"chat\", \"text\": \"用过的那条聊天素材\", \"ref\": {\"msg_id\": 101, \"role\": \"user\"}}}"
+    },
+    {
+      "name": "A03_generate_moment_source_ref_matches_key",
+      "ok": true,
+      "detail": "{\"made\": {\"id\": 2, \"content\": \"今天新发生的一件小事，心里挺舒坦\", \"mood\": \"calm\", \"source_type\": \"memory\", \"source_ref\": \"{\\\"ref\\\": {\\\"episode_id\\\": 202, \\\"tag\\\": \\\"日常\\\"}, \\\"type\\\": \\\"memory\\\"}\", \"time_slot\": \"noon\"}, \"stored\": {\"source_type\": \"memory\", \"source_ref\": \"{\\\"ref\\\": {\\\"episode_id\\\": 202, \\\"tag\\\": \\\"日常\\\"}, \\\"type\\\": \\\"memory\\\"}\"}}"
+    },
+    {
+      "name": "A04_newly_generated_source_ref_is_seen_by_recent",
+      "ok": true,
+      "detail": "{\"picked\": {\"type\": \"memory\", \"text\": \"今天新发生的一件小事\", \"ref\": {\"episode_id\": 202, \"tag\": \"日常\"}}, \"fresh_only\": []}"
+    },
+    {
+      "name": "B01_like_toggle_four_times_no_duplicate_markers",
+      "ok": true,
+      "detail": "{\"liked\": [true, false, true, false], \"counts(status,likes,markers)\": [[200, 1, 1], [200, 0, 0], [200, 1, 1], [200, 0, 0]]}"
+    },
+    {
+      "name": "B02_like_cleans_legacy_duplicate_markers",
+      "ok": true,
+      "detail": "{\"unlike\": {\"ok\": true, \"liked\": false}, \"after_un\": [0, 0], \"relike\": {\"ok\": true, \"liked\": true}, \"after_re\": [1, 1]}"
+    },
+    {
+      "name": "B03_like_missing_moment_no_orphan_rows",
+      "ok": true,
+      "detail": "{\"status\": 200, \"body\": {\"ok\": false, \"error\": \"动态不存在\"}, \"before\": [1, 1], \"after\": [1, 1]}"
+    },
+    {
+      "name": "C01_export_memory_includes_wal_commits",
+      "ok": true,
+      "detail": "{\"status\": 200, \"body\": {\"ok\": true, \"path\": \"D:\\\\Personal\\\\Temp\\\\dp-k629-test-1kks9vkl\\\\appdata\\\\data\\\\deskpet-backup-20261221-223800.db\"}, \"size\": 733184, \"integrity\": \"ok\", \"marker_found\": \"k629-wal-only-1797863880433\", \"expect_marker\": \"k629-wal-only-1797863880433\"}"
+    },
+    {
+      "name": "C02_export_memory_no_tmp_leftover",
+      "ok": true,
+      "detail": "{\"exported_path\": \"D:\\\\Personal\\\\Temp\\\\dp-k629-test-1kks9vkl\\\\appdata\\\\data\\\\deskpet-backup-20261221-223800.db\", \"tmp_leftovers\": []}"
+    },
+    {
+      "name": "D01_ensure_persists_cleanup_defaults_and_active",
+      "ok": true,
+      "detail": "{\"disk_active\": \"default\", \"disk_ids\": [\"default\", \"c-lazy\"], \"lazy\": {\"id\": \"c-lazy\", \"name\": \"懒角色\", \"created_at\": 1797863880471, \"dir\": \"characters/c-lazy\", \"description\": \"\", \"llm_active\": \"\", \"petpack_id\": \"\", \"nickname\": \"\", \"age_stage\": \"\", \"age\": \"\", \"gender\": \"\", \"pronoun\": \"\", \"self_call\": \"\", \"call_user\": \"\", \"address_style\": \"\", \"aliases\": [], \"personality\": {}}}"
+    },
+    {
+      "name": "D02_ensure_idempotent_after_self_heal",
+      "ok": true,
+      "detail": "{\"same_text\": true, \"active\": \"default\"}"
+    }
+  ]
+}

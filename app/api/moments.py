@@ -61,26 +61,30 @@ def today() -> dict:
     return {"ok": True, **moment_gen.count_today()}
 
 
+_LIKE_MARKER = "（点了个赞）"
+
+
 @router.post("/api/moments/like/{mid}")
 def like(mid: int) -> dict:
     conn = db.get_conn()
     with db._lock:
-        exists = conn.execute("SELECT 1 FROM moment_likes WHERE moment_id=?", (mid,)).fetchone()
-        if exists:
+        exists = conn.execute("SELECT 1 FROM moments WHERE id=?", (mid,)).fetchone()
+        if not exists:
+            return {"ok": False, "error": "动态不存在"}
+        liked_row = conn.execute("SELECT 1 FROM moment_likes WHERE moment_id=?", (mid,)).fetchone()
+        # K629：取消赞时连带删掉「点了个赞」互动评论（含旧版反复切换堆出来的），
+        # 重点赞只保留一条，避免评论数越点越多；不存在的动态不再写入孤儿点赞/评论。
+        conn.execute("DELETE FROM moment_comments WHERE moment_id=? AND role='user' AND content=?",
+                     (mid, _LIKE_MARKER))
+        if liked_row:
             conn.execute("DELETE FROM moment_likes WHERE moment_id=?", (mid,))
             liked = False
         else:
             conn.execute("INSERT INTO moment_likes(moment_id, created_at) VALUES(?,?)", (mid, _now()))
+            conn.execute("INSERT INTO moment_comments(moment_id, role, content, created_at) "
+                         "VALUES(?, 'user', ?, ?)", (mid, _LIKE_MARKER, _now()))
             liked = True
         conn.commit()
-    if liked:
-        # 「它记着」：把点赞写进互动素材（下次生成可能用）
-        try:
-            conn.execute("INSERT INTO moment_comments(moment_id, role, content, created_at) "
-                         "VALUES(?, 'user', ?, ?)", (mid, "（点了个赞）", _now()))
-            conn.commit()
-        except Exception as _e:
-            _log_exc("moments.like", _e)
     return {"ok": True, "liked": liked}
 
 

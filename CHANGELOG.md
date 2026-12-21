@@ -8,6 +8,17 @@
 
 ## 未发布
 
+### K629（2026-12-21）继续修漏洞：朋友圈素材去重失效、点赞切换堆评论/孤儿行、导出记忆库漏 WAL、角色注册表自愈不落盘（Bug修复 / 文档 / 讨论决策）
+
+- **Bug修复｜朋友圈素材去重永远失效**：`app/core/moment_gen.py` 落库 `moments.source_ref` 存的是 `json.dumps({"type","ref"}, sort_keys=True)` 两层包装串，旧 `pick_material()` 却拿裸 `json.dumps(m["ref"])` 去比，永远匹配不上，已用素材下一轮还能被选中。新增 `_mat_ref_key(mat)` 统一生成包装键，`pick_material()` 的 `fresh` 过滤和 `generate_moment()` 落库 `source_ref` 都改用同一函数；全部素材都用过仍回退到全量池（宁可重发也别不发）。`app/core/moment_gen.py` 9,165 B / SHA256 `C684C065A227DDC3166416E3C120EBD599344250097E2E1A49F5FE54A79FE9A9`。
+- **Bug修复｜朋友圈点赞反复切换堆「（点了个赞）」评论且可给不存在动态点赞**：旧 `like()` 每次点赞都追加一条评论、取消赞不删标记，探针 4 次切换 marker 数 1→1→2→2；对 `mid=999999` 也返回 `ok:true` 并写孤儿点赞/评论行。改为同一把 `db._lock` + 同一事务内：先校验动态存在（不存在返回 `200 + ok:false + 动态不存在`，不写任何行）；先删该动态所有 user 的 `（点了个赞）` 旧标记（含旧版重复堆出来的）；已赞则删点赞行，未赞则插点赞行并只插一条 marker；统一 `commit()`。`app/api/moments.py` 7,394 B / SHA256 `46B5C62ED6169A3B6604CE4BCE8B9D152B8258FB82F402485B8DDA48FAD91F0E`。
+- **Bug修复｜设置页导出记忆库直接复制 WAL 主库，导出空库/缺数据**：旧 `POST /api/settings/export-memory` 直接 `shutil.copy2(deskpet.db)`，探针在 `wal_autocheckpoint=0` 下写入后导出文件仅 4,096 B，打开报 `no such table: settings`（数据全在 2.0 MB WAL 中）。改为在 `db._lock` 下用 SQLite 在线 `conn.backup(dst)` 从根库连接生成一致副本，写到同目录 `.{dest}.tmp` 后 `commit`/关闭并 `os.replace` 原子落目标；异常清理临时文件并返回 `ok:false`；源路径取 `db.root_db_path()`，不再假设 `config.data_dir/deskpet.db`。`app/api/settings.py` 20,054 B / SHA256 `748C922F0D59D45257967B6D8E05CF9960C1DC377A21BD394E205694BED0D794`。
+- **Bug修复｜角色注册表 `ensure()` 自愈只改内存不落盘**：旧实现过滤脏条目、为缺字段角色 `setdefault` 默认值时不置 `changed`，且 `len(items) != len(reg.get("items"))` 实际比较的是刚构造的新字典恒为 False，垃圾条目和缺失字段下次读文件又回来。改为记录过滤前 `raw_items` 长度变化与每个补上的缺失默认键都置 `changed=True`，删掉恒 False 条件，`if changed: _write_json(p, reg)` 幂等落盘。`app/core/characters.py` 53,194 B / SHA256 `36916147FBB8B08861CF5C0426E05FCFD7434D3663783E219ADB2B17EE809CDA`。
+- **验证｜新增后端 11/11 + 相关旧回归全过**：新增 `scripts/test_k629_moments_export_registry.py`（14,973 B / SHA256 `E89A1FAF23CC99B64CAA752FFC49C33E8BC73F2D41451667CC5CB67D89B462DD`）**11/11 PASS**（`eval/autonomy/k629_moments_export_registry.json` 3,720 B / `743D347B5636825A2305C401FBB0953B81799F229A2DABB69DE02B0C9A5CA318`；A01–A04 去重键/兜底/写读同构/新素材立刻识别；B01–B03 四次点赞切换计数 `(1,1)→(0,0)→(1,1)→(0,0)`、旧重复 marker 清理、不存在动态不写孤儿行；C01–C02 WAL 未 checkpoint 时导出 733,184 B `integrity_check=ok` 含 marker 与核心表、无 `.tmp` 残留；D01–D02 脏注册表自愈落盘且二次调用幂等）。旧回归 K517 **65/65**、K628 **9/9**、K557 **108/108**、K594 **40/40**、K615 后端 **23/23** 全过；被旧测试重写的 tracked 旧证据已按显式文件路径 `git checkout --` 还原；本轮未改前端，未重跑 Playwright UI 套件。
+- **文档｜验收报告与总账**：验收报告 `eval\autonomy\K629-朋友圈去重点赞导出记忆库与注册表自愈修复-20261221.md` 7,850 B / SHA256 `60995B980525BCED46D998165BB2097D86C00985B7A20940904D77414A433502`（F 盘 `待完善\` 同哈希副本）；`CHANGELOG.md` 未发布顶部新增 K629 段；F 盘变更总账追加 K629 表格；本轮只修行为，说明书不修改。
+- **讨论决策 / 打包发布｜未打包**：沿用「攒几天批量发版」口径未升版本（`app/version.py` 仍 2.1.34）、未重打 `web.pak`/安装包、未上传 GitHub Release；本轮只提交源码、测试、证据与文档并 push `origin/main`；现装 `D:\DeskPet` 2.1.34 不含本轮修复，留待下次发版一并打包。
+- **提交与回填**：代码/测试/证据/报告/CHANGELOG 先提交，提交号与 F 盘总账回填见后一提交（main 已 push `origin/main`）。
+
 ### K628（2026-12-21）继续修漏洞：群聊记忆超 60 条丢消息、社交活动并发重复、群聊页等待期切群串状态（Bug修复 / 体验完善 / 文档 / 打包发布）
 
 - **Bug修复｜群聊「记进记忆」超过 60 条新消息会永久漏记**：`app/core/group_chat.py` 旧实现取「最新 60 条」并把 `memory_upto` 直接推到 `MAX(id)`；隔离探针插入 75 条消息后点一次记记忆，只处理了第 16–75 条、水位直接到 75，前 15 条再无机会被记。改为从水位之后按 `id ASC LIMIT 60` 取最早一批，水位只推进到本批末条 `batch_end`；落水位前在锁内重新统计 `remaining`，等模型期间新来的消息仍留在水位之上；返回新增 `remaining / batch_count`，还有剩余时 `skipped` 提示「已先记下较早的 60 条，还有 N 条没记，再点一次继续」，无剩余时保持原提示。`app/core/group_chat.py` 40,618 B / SHA256 `22CEBC5E1FCD68AC4AD985EF918ED955717D948BF75336C274E8EE8D2E259115`。
