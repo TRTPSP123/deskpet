@@ -535,6 +535,33 @@ _COERCE = {
 }
 
 
+# K517 多角色：这些设置属于「这个角色」——人格、外观、主会话、声线、与用户的关系 ID。
+# 其余（模型 Key/提供商/默认模型、搜索、总管、通道、提醒、磁盘策略…）都属于整个桌宠软件，
+# 统一存根库并由所有角色共用。按前缀/白名单分流，新加设置项不用改这里。
+_CHAR_SETTING_PREFIXES = ("persona.", "pet.")
+_CHAR_SETTING_KEYS = {
+    "bot_nickname", "bot_avatar",
+    "chat.avatar_face", "chat.face", "chat.main_session", "chat.gap_sec",
+    "app.gender_chosen", "app.style_chosen",
+    "voice.autoplay", "voice.source_hint", "voice.speed", "voice.sound_effect", "voice.speaker_id",
+    "identity.pet_id", "user.alias",
+    "proactive.focus_gap", "proactive.followup", "proactive.selfstate",
+    "travel.enabled", "postcard.enabled", "postcard.interval_days", "postcard.daily_limit",
+    "postcard.dir", "postcard.address", "postcard.provider", "postcard.stamp_mode",
+    "postcard.with_mini",
+}
+
+
+def is_character_key(key: str) -> bool:
+    k = str(key or "")
+    return k.startswith(_CHAR_SETTING_PREFIXES) or k in _CHAR_SETTING_KEYS
+
+
+def _conn_for_key(key: str):
+    """全局设置走根库；角色设置走当前角色库（根库与角色库可能是同一个文件）。"""
+    return db.get_conn() if is_character_key(key) else db.get_root_conn()
+
+
 def _coerce(key: str, value):
     """读设置时的兼容折算：只动明确知道没实现的旧值。"""
     m = _COERCE.get(key)
@@ -543,20 +570,39 @@ def _coerce(key: str, value):
     return m.get(value, value)
 
 
+def _apply_rows(values: dict, rows, *, char_only: bool | None) -> None:
+    """把 settings 表行覆盖进 values；char_only 过滤全局/角色键。"""
+    for row in rows:
+        k, v = row["key"], row["value"]
+        if k not in values:
+            continue
+        if char_only is True and not is_character_key(k):
+            continue
+        if char_only is False and is_character_key(k):
+            continue
+        default = values[k]
+        if isinstance(default, bool):
+            values[k] = str(v).lower() in ("1", "true", "yes", "on")
+        else:
+            values[k] = _coerce(k, v)
+
+
 def load() -> dict:
-    """读出全部设置：默认值打底，再覆盖数据库里存的。"""
+    """读出全部设置：默认值打底，再覆盖数据库里存的。
+
+    合并顺序：全局根库（只取非角色键）→ 当前角色库（只取角色键）。
+    这样新建角色天然拿到默认人格/外观，又不会继承默认角色的说话规矩；
+    老角色（默认角色）的角色键仍存在根库，由第二步读回来，完全兼容老数据。
+    """
     values = defaults()
     try:
-        conn = db.get_conn()
-        for row in conn.execute("SELECT key, value FROM settings").fetchall():
-            k, v = row["key"], row["value"]
-            if k not in values:
-                continue
-            default = values[k]
-            if isinstance(default, bool):
-                values[k] = str(v).lower() in ("1", "true", "yes", "on")
-            else:
-                values[k] = _coerce(k, v)
+        _apply_rows(values, db.get_root_conn().execute(
+            "SELECT key, value FROM settings").fetchall(), char_only=False)
+    except Exception:  # 无害：读不到/写不进就用默认，下次再试
+        pass
+    try:
+        _apply_rows(values, db.get_conn().execute(
+            "SELECT key, value FROM settings").fetchall(), char_only=True)
     except Exception:  # 无害：读不到/写不进就用默认，下次再试
         pass
     return values
@@ -565,7 +611,7 @@ def load() -> dict:
 def get(key: str, default=None):
     """直接查表：schema 之外的内部键（如自适应节奏）也要能读到。"""
     try:
-        conn = db.get_conn()
+        conn = _conn_for_key(key)
         row = conn.execute("SELECT value FROM settings WHERE key=?", (key,)).fetchone()
         if row is None:
             return default
@@ -576,7 +622,7 @@ def get(key: str, default=None):
 
 def set(key: str, value: str) -> None:
     """内部用：直接写一个键（不受 schema 限制，给自适应节奏这类隐藏状态用）。"""
-    conn = db.get_conn()
+    conn = _conn_for_key(key)
     with db._lock:
         conn.execute(
             "INSERT INTO settings(key, value) VALUES(?,?) "
@@ -609,7 +655,7 @@ def save(patch: dict, rejected: dict | None = None) -> dict:
     """只接受 schema 里存在的键，避免前端乱写；自由文本类按键要过闸门。"""
     valid = {it["key"] for it in _all_items()}
     cur = load()
-    conn = db.get_conn()
+    used: list = []
     with db._lock:
         for k, v in (patch or {}).items():
             if k not in valid:
@@ -623,12 +669,16 @@ def save(patch: dict, rejected: dict | None = None) -> dict:
                     if rejected is not None:
                         rejected[k] = reasons
                     continue
+            conn = _conn_for_key(k)
             conn.execute(
                 "INSERT INTO settings(key, value) VALUES(?,?) "
                 "ON CONFLICT(key) DO UPDATE SET value=excluded.value",
                 (k, sv),
             )
-        conn.commit()
+            if conn not in used:
+                used.append(conn)
+        for conn in used:
+            conn.commit()
     return load()
 
 

@@ -105,6 +105,66 @@
     background: #eef7ee; color: #2e7d32; font-weight: 600;
   }
   #navbar .pill.off { background: #fdecec; color: #c0392b; }
+  /* K517 多角色入口：顶栏的小胶囊，点开切换/创建角色与设置角色模型 */
+  #navbar .char-chip {
+    display: inline-flex; align-items: center; gap: 6px; height: 30px;
+    padding: 0 10px 0 5px; margin-right: 2px; border: 1px solid var(--line);
+    border-radius: 999px; background: #fff; color: var(--ink); font-size: 12.5px;
+    font-weight: 700; cursor: pointer; max-width: 150px;
+  }
+  #navbar .char-chip:hover { border-color: var(--brand); color: var(--brand); }
+  #navbar .char-chip .cc-av {
+    width: 21px; height: 21px; border-radius: 50%; flex: 0 0 21px;
+    display: inline-flex; align-items: center; justify-content: center;
+    background: var(--brand); color: #fff; font-size: 11px; font-weight: 700;
+  }
+  #navbar .char-chip #charBtnName { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  /* 角色管理弹窗 */
+  .char-mask {
+    position: fixed; inset: 0; z-index: 70; background: rgba(30,20,60,.32);
+    display: flex; align-items: center; justify-content: center; padding: 18px;
+  }
+  .char-mask[hidden] { display: none !important; }
+  .char-card {
+    width: min(650px, 100%); max-height: 88vh; overflow: auto; background: #fff;
+    border-radius: 16px; padding: 16px 16px 14px; box-shadow: 0 18px 50px rgba(40,25,90,.24);
+    color: var(--ink);
+  }
+  .char-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 4px; }
+  .char-head b { font-size: 16px; }
+  .char-head button { width: 30px; height: 28px; border: 0; border-radius: 8px; background: transparent; font-size: 16px; color: var(--ink2); cursor: pointer; }
+  .char-head button:hover { background: #f0eef8; }
+  .char-note { margin: 0 0 12px; font-size: 12px; line-height: 1.65; color: var(--ink2); }
+  .char-list { display: flex; flex-direction: column; gap: 8px; margin-bottom: 14px; }
+  .char-row { display: flex; align-items: flex-start; gap: 10px; border: 1px solid var(--line); border-radius: 12px; padding: 10px 11px; background: #fff; }
+  .char-row.on { border-color: #cdbcf8; background: #fbf9ff; }
+  .char-av { width: 36px; height: 36px; border-radius: 50%; flex: 0 0 36px; display: flex; align-items: center; justify-content: center; color: #fff; font-weight: 800; font-size: 14px; overflow: hidden; }
+  .char-av img { width: 100%; height: 100%; object-fit: cover; }
+  .char-info { flex: 1; min-width: 0; }
+  .char-line { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; font-size: 13.5px; }
+  .char-line .char-desc { font-size: 11.5px; color: var(--ink2); font-weight: 400; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 230px; }
+  .char-badge { font-size: 10.5px; font-weight: 700; color: var(--brand); background: #efe9ff; border-radius: 999px; padding: 2px 7px; }
+  .char-meta { font-size: 11px; color: #8d84a3; margin-top: 3px; word-break: break-all; }
+  .char-model-line { display: flex; align-items: center; gap: 6px; margin-top: 6px; font-size: 11.5px; color: var(--ink2); }
+  .char-model-line select { max-width: 260px; border: 1px solid var(--line); border-radius: 8px; padding: 4px 6px; font-size: 11.5px; color: var(--ink); background: #fff; outline: none; }
+  .char-model-line select:focus { border-color: var(--brand); }
+  .char-row-acts { display: flex; flex-direction: column; gap: 5px; flex: 0 0 auto; }
+  .char-btn { border: 1px solid var(--line); background: #fff; border-radius: 8px; padding: 5px 9px; font-size: 11.5px; font-weight: 600; color: var(--ink2); cursor: pointer; white-space: nowrap; }
+  .char-btn:hover { border-color: var(--brand); color: var(--brand); }
+  .char-btn.primary { background: var(--brand); border-color: var(--brand); color: #fff; }
+  .char-btn.primary:hover { filter: brightness(1.05); color: #fff; }
+  .char-btn.danger:hover { border-color: #c0392b; color: #c0392b; }
+  .char-new { border-top: 1px solid var(--line); padding-top: 12px; }
+  .char-sub { font-weight: 700; font-size: 13.5px; margin-bottom: 8px; }
+  .char-form { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .char-form input, .char-form select { width: 100%; border: 1px solid var(--line); border-radius: 9px; padding: 8px 9px; font: 12.5px inherit; color: var(--ink); background: #fbfaff; outline: none; }
+  .char-form input:focus, .char-form select:focus { border-color: var(--brand); background: #fff; }
+  .char-form #charName, .char-form #charDesc { grid-column: 1 / 2; }
+  .char-form #charPack, .char-form #charModel { grid-column: 2 / 3; }
+  .char-form #charCreate { grid-column: 1 / 3; border: 0; border-radius: 9px; padding: 9px 10px; background: var(--brand); color: #fff; font-size: 13px; font-weight: 700; cursor: pointer; }
+  .char-form #charCreate:disabled { opacity: .55; cursor: not-allowed; }
+  .char-tip { font-size: 11.5px; color: var(--ink2); margin-top: 7px; min-height: 16px; line-height: 1.5; }
+  .char-tip.err { color: #b8432f; }
 
   /* 主体：左内容 + 右形象栏。右栏宽度由当前角色的原始可见尺寸决定：
      角色小，框和右栏一起收窄；角色大，右栏变宽，把对话区往旁边让。 */
@@ -464,6 +524,7 @@
 
   <div id="navbar">
     <button class="tab on" data-page="chat">对话</button>
+    <button class="tab" data-page="group" title="用户和多个角色一起聊，角色之间也能直接对话">群聊</button>
     <button class="tab" data-page="memory" data-opt="1">记忆</button>
     <button class="tab" data-page="diary" data-opt="1">日记本</button>
     <button class="tab" data-page="galaxy" data-opt="1">记忆星图</button>
@@ -471,6 +532,9 @@
     <button class="tab" data-page="chatlog" data-opt="1" title="底本：所有说过的话，语音点开就放">聊天记录</button>
     <button class="tab" data-page="moments" data-opt="1" title="看它的朋友圈">朋友圈</button>
     <span class="right">
+      <button class="char-chip" id="charBtn" type="button" title="宠物角色：切换 / 创建 / 给角色单独指定模型" aria-label="宠物角色">
+        <span class="cc-av" id="charBtnAv">桌</span><span id="charBtnName" data-petname>小桌</span>
+      </button>
       <button class="nav-ico" id="navPhone" title="手机访问（二维码）" aria-label="手机访问">
         <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><rect x="7" y="2.5" width="10" height="19" rx="2.4"></rect><line x1="10.6" y1="18.6" x2="13.4" y2="18.6"></line></svg>
       </button>
@@ -493,6 +557,26 @@
   <div id="pageBar" hidden>
     <button id="pageBack" type="button">← 回到对话</button>
     <span id="pageName"></span>
+  </div>
+
+  <!-- K517 宠物角色管理：列表 / 切换 / 创建 / 删除 / 单角色模型覆盖 -->
+  <div id="charMask" class="char-mask" hidden>
+    <div class="char-card" role="dialog" aria-modal="true" aria-label="宠物角色">
+      <div class="char-head"><b>宠物角色</b><button id="charClose" type="button" aria-label="关闭">×</button></div>
+      <p class="char-note">每个角色各有一套独立的记忆、日记、聊天记录、人格和文件夹（默认角色沿用 data/，新角色在 data/characters/&lt;id&gt;/）。模型连接全软件共用一套；可以给某个角色单独指定不同模型，留空就跟随主设置。</p>
+      <div id="charList" class="char-list"></div>
+      <div class="char-new">
+        <div class="char-sub">＋ 创建一个新角色</div>
+        <div class="char-form">
+          <input id="charName" maxlength="12" placeholder="角色名字（比如 阿橘）" autocomplete="off">
+          <select id="charPack" title="初始形象"></select>
+          <input id="charDesc" maxlength="80" placeholder="一句话介绍（可不填）" autocomplete="off">
+          <select id="charModel" title="这个角色用的模型"></select>
+          <button id="charCreate" type="button">创建并切换</button>
+        </div>
+        <div id="charTip" class="char-tip"></div>
+      </div>
+    </div>
   </div>
 
   <div id="main">
@@ -993,6 +1077,7 @@
   var frame = document.getElementById('frame');
   var PAGES = {
     chat: '/index.html?v=20261221h',
+    group: '/group.html?v=20261221a',
     memory: '/memory.html',
     diary: '/diary.html',
     galaxy: '/galaxy.html',
@@ -1006,7 +1091,7 @@
   // 2026-12-05：顶部页签默认只留「对话」。记忆/日记本/星图/事件树/聊天记录/朋友圈
   // 都是可选页，在设置里勾上才出现在顶栏；不勾也能从设置里点开，但一定带一条「回到对话」。
   var TABS_KEY = 'shell.tabs';
-  var TAB_NAMES = { chat: '对话', memory: '记忆', diary: '日记本', galaxy: '记忆星图',
+  var TAB_NAMES = { chat: '对话', group: '群聊', memory: '记忆', diary: '日记本', galaxy: '记忆星图',
                     timeline: '事件树', chatlog: '聊天记录', moments: '朋友圈', pair: '手机访问' };
   function readTabs() {
     try {
@@ -1022,7 +1107,7 @@
     var on = readTabs();
     document.querySelectorAll('#navbar .tab').forEach(function (t) {
       var p = t.getAttribute('data-page');
-      t.hidden = !(p === 'chat' || on.indexOf(p) >= 0);
+      t.hidden = !(p === 'chat' || p === 'group' || on.indexOf(p) >= 0);
     });
   }
   applyTabs();
@@ -5294,6 +5379,223 @@
   var daysEl = document.getElementById('daysText'); if (daysEl) daysEl.textContent = '—';
 })();
 </script>
+  <!-- K517 多角色：顶栏角色胶囊 + 角色管理弹窗（独立脚本，与主壳逻辑解耦） -->
+  <script>
+  (function () {
+    var $ = function (id) { return document.getElementById(id); };
+    var PALETTE = ['#7c5cff', '#e26d9b', '#2fa58a', '#e08a2e', '#4f86e8', '#9a63d6', '#3c9fb5', '#d15b5b'];
+    var MODELS = [], PACKS = [], CHARS = [], creating = false;
+
+    function esc(s) {
+      return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
+        return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+      });
+    }
+    function hashColor(id) {
+      var h = 0, s = String(id || 'x');
+      for (var i = 0; i < s.length; i++) h = (h * 31 + s.charCodeAt(i)) >>> 0;
+      return PALETTE[h % PALETTE.length];
+    }
+    function initial(name) { return String(name || '?').trim().charAt(0) || '?'; }
+    function tip(msg, isErr) {
+      var t = $('charTip');
+      if (!t) return;
+      t.textContent = msg || '';
+      t.classList.toggle('err', !!isErr);
+    }
+    function api(path, opts) {
+      opts = opts || {};
+      var o = { method: opts.method || 'GET', headers: opts.headers || {}, cache: 'no-store' };
+      if (opts.body !== undefined) {
+        o.headers['Content-Type'] = 'application/json';
+        o.body = JSON.stringify(opts.body);
+      }
+      return fetch(path, o).then(function (r) {
+        return r.json().catch(function () { return {}; }).then(function (d) {
+          if (!r.ok) throw new Error((d && (d.detail || d.error || d.message)) || ('请求失败 ' + r.status));
+          return d;
+        });
+      });
+    }
+    function paintChip(active) {
+      var nameEl = $('charBtnName'), avEl = $('charBtnAv');
+      if (!active || !nameEl || !avEl) return;
+      nameEl.textContent = active.name || '小桌';
+      avEl.textContent = initial(active.name);
+      avEl.style.background = hashColor(active.id);
+    }
+    function refreshChip() {
+      return api('/api/characters').then(function (d) {
+        var items = d.items || [];
+        var active = items.filter(function (x) { return x.active; })[0] || items[0];
+        paintChip(active);
+      }).catch(function () {});
+    }
+
+    function modelOptions(cur) {
+      var h = '<option value="">跟随主设置</option>';
+      var has = false;
+      MODELS.forEach(function (m) {
+        if (m.key === cur) has = true;
+        h += '<option value="' + esc(m.key) + '"' + (m.key === cur ? ' selected' : '') + '>' +
+          esc(m.label || m.key) + (m.ok === false ? '（未配置）' : '') + '</option>';
+      });
+      if (cur && !has) h += '<option value="' + esc(cur) + '" selected>' + esc(cur) + '（自定义）</option>';
+      return h;
+    }
+    function packOptions() {
+      var h = '<option value="">初始形象：沿用当前形象</option><option value="system">系统形象</option>';
+      PACKS.forEach(function (p) {
+        h += '<option value="' + esc(p.id) + '">' + esc(p.name || p.id) + '</option>';
+      });
+      return h;
+    }
+
+    function renderList() {
+      var box = $('charList');
+      if (!CHARS.length) {
+        box.innerHTML = '<div style="font-size:12px;color:#9a92ab;padding:6px 2px">还没有角色数据</div>';
+        return;
+      }
+      box.innerHTML = CHARS.map(function (c) {
+        var color = hashColor(c.id);
+        var av = c.avatar_url
+          ? '<img src="' + esc(c.avatar_url) + '" alt="">'
+          : esc(initial(c.name));
+        var desc = c.description ? '<span class="char-desc" title="' + esc(c.description) + '">' + esc(c.description) + '</span>' : '';
+        var acts = '';
+        if (!c.active) acts += '<button class="char-btn primary" data-act="switch" data-id="' + esc(c.id) + '">切换</button>';
+        if (!c.is_default) acts += '<button class="char-btn danger" data-act="delete" data-id="' + esc(c.id) + '">删除</button>';
+        return '<div class="char-row' + (c.active ? ' on' : '') + '" data-row="' + esc(c.id) + '">' +
+          '<div class="char-av" style="background:' + color + '">' + av + '</div>' +
+          '<div class="char-info">' +
+            '<div class="char-line"><b>' + esc(c.name) + '</b>' +
+              (c.active ? '<span class="char-badge">当前出场</span>' : '') + desc + '</div>' +
+            '<div class="char-meta">数据目录：' + esc(c.folder_label || c.dir_label || 'data/') + ' · ' + esc(c.llm_effective_label || '') + '</div>' +
+            '<div class="char-model-line"><span>模型</span><select data-act="model" data-id="' + esc(c.id) + '" title="只对这个角色生效；留空跟随主设置">' +
+              modelOptions(c.llm_active || '') + '</select></div>' +
+          '</div>' +
+          '<div class="char-row-acts">' + acts + '</div>' +
+        '</div>';
+      }).join('');
+      box.querySelectorAll('[data-act=switch]').forEach(function (b) {
+        b.onclick = function () { activateChar(b.getAttribute('data-id')); };
+      });
+      box.querySelectorAll('[data-act=delete]').forEach(function (b) {
+        b.onclick = function () { deleteChar(b.getAttribute('data-id')); };
+      });
+      box.querySelectorAll('[data-act=model]').forEach(function (s) {
+        s.onchange = function () { setCharModel(s.getAttribute('data-id'), s.value); };
+      });
+    }
+
+    function reloadChars() {
+      return api('/api/characters').then(function (d) {
+        CHARS = d.items || [];
+        var active = CHARS.filter(function (x) { return x.active; })[0] || CHARS[0];
+        paintChip(active);
+        renderList();
+        return CHARS;
+      });
+    }
+    function activateChar(cid) {
+      tip('正在切换，请稍等…');
+      api('/api/characters/' + encodeURIComponent(cid) + '/activate', { method: 'POST', body: {} })
+        .then(function () {
+          tip('切换好了，正在刷新界面…');
+          setTimeout(function () { location.reload(); }, 180);
+        }).catch(function (e) { tip(e.message || '切换失败', true); });
+    }
+    function setCharModel(cid, key) {
+      api('/api/characters/' + encodeURIComponent(cid), { method: 'PATCH', body: { llm_active: key || '' } })
+        .then(function (d) {
+          CHARS = (d.items || CHARS);
+          tip(key ? '模型已单独指定给这个角色' : '这个角色恢复跟随主设置');
+          renderList();
+        }).catch(function (e) {
+          tip(e.message || '设置模型失败', true);
+          reloadChars();
+        });
+    }
+    function deleteChar(cid) {
+      var c = CHARS.filter(function (x) { return x.id === cid; })[0];
+      if (!c) return;
+      if (!confirm('删掉角色「' + c.name + '」？它的记忆、日记、人格和聊天记录会一起移进回收站（data/characters/.trash）。')) return;
+      api('/api/characters/' + encodeURIComponent(cid), { method: 'DELETE' })
+        .then(function () {
+          if (c.active) { tip('已删除，正在切回默认角色…'); setTimeout(function () { location.reload(); }, 180); return; }
+          tip('已删除角色「' + c.name + '」');
+          return reloadChars();
+        }).catch(function (e) { tip(e.message || '删除失败', true); });
+    }
+    function createChar() {
+      if (creating) return;
+      var nameEl = $('charName');
+      var name = nameEl.value.trim();
+      if (!name) { tip('先给新角色起个名字', true); nameEl.focus(); return; }
+      creating = true;
+      $('charCreate').disabled = true;
+      tip('正在给「' + name + '」建一套独立的记忆和人格…');
+      var body = {
+        name: name,
+        description: $('charDesc').value.trim(),
+        petpack_id: $('charPack').value,
+        llm_active: $('charModel').value,
+        activate: true
+      };
+      api('/api/characters', { method: 'POST', body: body }).then(function () {
+        creating = false;
+        tip('创建好了，正在刷新界面…');
+        setTimeout(function () { location.reload(); }, 220);
+      }).catch(function (e) {
+        creating = false;
+        $('charCreate').disabled = false;
+        tip(e.message || '创建失败', true);
+      });
+    }
+
+    function loadMeta() {
+      var pModel = api('/api/onboarding/models').then(function (d) {
+        MODELS = d.models || [];
+      }).catch(function () { MODELS = []; });
+      var pPack = api('/api/petpack/list').then(function (d) {
+        PACKS = d.items || [];
+      }).catch(function () { PACKS = []; });
+      return Promise.all([pModel, pPack]);
+    }
+    function openModal() {
+      var mask = $('charMask');
+      if (!mask) return;
+      mask.hidden = false;
+      $('charList').innerHTML = '<div style="font-size:12px;color:#9a92ab;padding:8px 2px">正在读取角色…</div>';
+      tip('');
+      Promise.all([loadMeta(), reloadChars()]).then(function () {
+        $('charPack').innerHTML = packOptions();
+        $('charModel').innerHTML = modelOptions('');
+        if (!creating) $('charCreate').disabled = false;
+      }).catch(function (e) {
+        tip(e.message || '读取角色失败', true);
+      });
+    }
+    function closeModal() { var m = $('charMask'); if (m) m.hidden = true; }
+
+    var btn = $('charBtn');
+    if (btn) btn.onclick = openModal;
+    var close = $('charClose');
+    if (close) close.onclick = closeModal;
+    var mask = $('charMask');
+    if (mask) mask.addEventListener('click', function (e) { if (e.target === mask) closeModal(); });
+    var cbtn = $('charCreate');
+    if (cbtn) cbtn.onclick = createChar;
+    var nameInput = $('charName');
+    if (nameInput) nameInput.addEventListener('keydown', function (e) { if (e.key === 'Enter') { e.preventDefault(); createChar(); } });
+    document.addEventListener('keydown', function (e) { if (e.key === 'Escape') closeModal(); });
+    window.__openCharModal = openModal;
+
+    refreshChip();
+    setTimeout(refreshChip, 1500);
+  })();
+  </script>
   <script src="/petid.js?v=20261202look" defer></script>
   <script src="/sfx.js" defer></script>
   <script src="/heartbeat.js?v=20261125hb" defer></script>

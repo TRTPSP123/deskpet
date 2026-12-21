@@ -168,29 +168,21 @@ def geocode(city: str) -> dict | None:
 def get_city() -> str:
     """城市读取顺序：数据库 settings（用户在设置页填的）→ config.yaml。"""
     try:
-        from .. import db as _db
+        from .. import settings_store as _ss
 
-        row = _db.get_conn().execute(
-            "SELECT value FROM settings WHERE key='weather_city'"
-        ).fetchone()
-        if row and (row["value"] or "").strip():
-            return row["value"].strip()
+        val = str(_ss.get("weather_city", "") or "").strip()
+        if val:
+            return val
     except Exception:  # 无害：读不到/写不进就用默认，下次再试
         pass
     return config.weather_city
 
 
 def set_city_db(city: str) -> None:
-    from .. import db as _db
+    # 城市属于全局设置（多角色共用），走 settings_store 分流的根库
+    from .. import settings_store as _ss
 
-    conn = _db.get_conn()
-    with _db._lock:
-        conn.execute(
-            "INSERT INTO settings(key, value) VALUES('weather_city', ?) "
-            "ON CONFLICT(key) DO UPDATE SET value=excluded.value",
-            (city,),
-        )
-        conn.commit()
+    _ss.set("weather_city", city or "")
 
 
 def _fetch() -> dict | None:

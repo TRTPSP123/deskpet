@@ -1,0 +1,403 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>群聊 · 小桌和它的伙伴们</title>
+<style>
+  :root{
+    --brand:#7c5cff; --brand2:#a78bfa; --ink:#2f2547; --ink2:#6b6185;
+    --line:#ebe6f6; --bg:#faf8fd; --card:#ffffff; --soft:#f4f0fc; --warn:#c0392b;
+  }
+  *{box-sizing:border-box}
+  html,body{height:100%;margin:0}
+  body{font-family:"Microsoft YaHei","PingFang SC",system-ui,sans-serif;color:var(--ink);background:var(--bg);overflow:hidden}
+  button{font-family:inherit}
+  .wrap{height:100%;display:flex}
+  /* 侧栏 */
+  .side{width:252px;flex:0 0 252px;background:#fff;border-right:1px solid var(--line);display:flex;flex-direction:column;min-height:0}
+  .side-head{height:56px;display:flex;align-items:center;justify-content:space-between;padding:0 14px;border-bottom:1px solid var(--line)}
+  .side-head b{font-size:16px}
+  .side-head .acts{display:flex;gap:6px}
+  .ibtn{width:30px;height:30px;border:1px solid var(--line);background:#fff;border-radius:9px;cursor:pointer;color:var(--ink2);font-size:16px;line-height:1}
+  .ibtn:hover{border-color:var(--brand);color:var(--brand)}
+  .newbtn{margin:12px 12px 6px;border:0;border-radius:10px;background:var(--brand);color:#fff;font-weight:700;font-size:13px;padding:10px 12px;cursor:pointer}
+  .newbtn:hover{filter:brightness(1.05)}
+  .glist{flex:1;overflow:auto;padding:6px 8px 12px}
+  .gitem{padding:10px 10px;border-radius:11px;cursor:pointer;margin-bottom:4px;border:1px solid transparent}
+  .gitem:hover{background:var(--soft)}
+  .gitem.on{background:var(--soft);border-color:#ddd1fb}
+  .gitem .gn{font-weight:700;font-size:13.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .gitem .gm{font-size:11.5px;color:var(--ink2);margin-top:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .gitem .gl{font-size:11.5px;color:#8d84a3;margin-top:4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .side-note{font-size:11px;color:#9a92ab;padding:10px 14px;border-top:1px solid var(--line);line-height:1.55}
+  /* 主区 */
+  .main{flex:1;min-width:0;display:flex;flex-direction:column;min-height:0}
+  .top{height:56px;flex:0 0 56px;background:#fff;border-bottom:1px solid var(--line);display:flex;align-items:center;gap:10px;padding:0 16px}
+  .top .title{font-weight:800;font-size:15.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:32%}
+  .members{display:flex;align-items:center;gap:6px;flex-wrap:nowrap;overflow:hidden;flex:1}
+  .chip{display:inline-flex;align-items:center;gap:5px;padding:3px 8px 3px 4px;border:1px solid var(--line);border-radius:999px;font-size:11.5px;color:var(--ink2);background:#fff;white-space:nowrap}
+  .mini-av{width:20px;height:20px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;color:#fff;font-size:11px;font-weight:700;flex:0 0 20px}
+  .top .acts{display:flex;gap:7px;align-items:center;flex:0 0 auto}
+  .btn{border:1px solid var(--line);background:#fff;color:var(--ink);border-radius:9px;padding:7px 11px;font-size:12.5px;font-weight:600;cursor:pointer;white-space:nowrap}
+  .btn:hover{border-color:var(--brand);color:var(--brand)}
+  .btn.primary{background:var(--brand);border-color:var(--brand);color:#fff}
+  .btn.primary:hover{filter:brightness(1.05);color:#fff}
+  .btn.danger:hover{border-color:var(--warn);color:var(--warn)}
+  .btn:disabled{opacity:.5;cursor:not-allowed}
+  .msgs{flex:1;overflow:auto;padding:18px 22px 10px;display:flex;flex-direction:column;gap:12px}
+  .empty{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;color:var(--ink2);gap:8px;padding:24px}
+  .empty .big{font-size:34px}
+  .empty b{color:var(--ink);font-size:16px}
+  .empty p{margin:0;font-size:13px;line-height:1.7;max-width:420px}
+  .msg{display:flex;gap:9px;align-items:flex-start;max-width:82%}
+  .msg.user{align-self:flex-end;flex-direction:row-reverse}
+  .msg .av{width:32px;height:32px;border-radius:50%;flex:0 0 32px;display:flex;align-items:center;justify-content:center;color:#fff;font-weight:700;font-size:13px;margin-top:2px}
+  .msg.user .av{background:#8f84b5}
+  .bubble{background:#fff;border:1px solid var(--line);border-radius:4px 14px 14px 14px;padding:9px 12px;box-shadow:0 1px 2px rgba(60,40,120,.04)}
+  .msg.user .bubble{background:var(--brand);border-color:var(--brand);color:#fff;border-radius:14px 4px 14px 14px}
+  .bubble .who{font-size:11.5px;color:var(--ink2);margin-bottom:3px;font-weight:700}
+  .msg.user .bubble .who{color:#efeaff}
+  .bubble .txt{white-space:pre-wrap;word-break:break-word;font-size:13.5px;line-height:1.62}
+  .sys{align-self:center;font-size:11.5px;color:#9a92ab;background:#f3f0fa;padding:4px 10px;border-radius:999px}
+  .typing{align-self:flex-start;font-size:12px;color:var(--ink2);padding-left:42px}
+  .composer{background:#fff;border-top:1px solid var(--line);padding:10px 14px 12px}
+  .composer .hint{font-size:11px;color:#9a92ab;margin:0 2px 7px;display:flex;justify-content:space-between;gap:10px}
+  .crow{display:flex;gap:8px;align-items:flex-end}
+  .crow textarea{flex:1;min-height:40px;max-height:110px;resize:vertical;border:1px solid var(--line);border-radius:11px;padding:9px 11px;font:13.5px/1.5 inherit;outline:none;background:#fbfaff;color:var(--ink)}
+  .crow textarea:focus{border-color:var(--brand);background:#fff}
+  .crow .send{height:40px;padding:0 18px;border-radius:11px}
+  /* 弹窗 */
+  .mask{position:fixed;inset:0;background:rgba(30,20,60,.32);display:none;align-items:center;justify-content:center;z-index:20;padding:16px}
+  .mask.on{display:flex}
+  .modal{width:min(460px,100%);max-height:86vh;overflow:auto;background:#fff;border-radius:16px;box-shadow:0 16px 44px rgba(40,25,90,.22);padding:16px 16px 14px}
+  .modal h3{margin:0 0 4px;font-size:16px}
+  .modal .sub{font-size:12px;color:var(--ink2);line-height:1.55;margin-bottom:10px}
+  .modal input[type=text]{width:100%;border:1px solid var(--line);border-radius:10px;padding:9px 11px;font:13.5px inherit;outline:none;margin-bottom:10px}
+  .modal input[type=text]:focus{border-color:var(--brand)}
+  .pick{display:flex;flex-direction:column;gap:6px;margin-bottom:12px}
+  .pick label{display:flex;align-items:center;gap:9px;border:1px solid var(--line);border-radius:11px;padding:8px 10px;cursor:pointer}
+  .pick label:hover{border-color:#cbbcf7;background:#fcfbff}
+  .pick input{accent-color:var(--brand)}
+  .pick .pn{font-weight:700;font-size:13px}
+  .pick .pd{font-size:11px;color:var(--ink2);margin-left:auto}
+  .modal .foot{display:flex;justify-content:flex-end;gap:8px;margin-top:4px}
+  .warnline{font-size:12px;color:#a06012;background:#fff7e8;border-radius:9px;padding:8px 10px;line-height:1.55;margin-bottom:10px}
+  .toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);background:rgba(40,30,70,.92);color:#fff;padding:8px 14px;border-radius:999px;font-size:12.5px;opacity:0;pointer-events:none;transition:opacity .2s;z-index:30}
+  .toast.on{opacity:1}
+  @media (max-width:640px){
+    .side{width:176px;flex-basis:176px}
+    .top .title{max-width:40%}
+    .members{display:none}
+    .msg{max-width:94%}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <aside class="side">
+    <div class="side-head">
+      <b>群聊</b>
+      <div class="acts">
+        <button class="ibtn" id="btnRefresh" title="刷新">↻</button>
+        <button class="ibtn" id="btnNew" title="新建群聊">＋</button>
+      </div>
+    </div>
+    <button class="newbtn" id="btnNew2">＋ 新建群聊</button>
+    <div class="glist" id="glist"></div>
+    <div class="side-note">群聊记录单独保存；每个角色用自己的性格、记忆和模型说话，互相不会串。</div>
+  </aside>
+  <main class="main">
+    <div class="top" id="top" style="display:none">
+      <div class="title" id="gTitle"></div>
+      <div class="members" id="gMembers"></div>
+      <div class="acts">
+        <button class="btn" id="btnAuto" title="让角色们自己聊两条">让它们聊两句</button>
+        <button class="btn danger" id="btnDelGroup" title="删除这个群">删群</button>
+      </div>
+    </div>
+    <div class="empty" id="empty">
+      <div class="big">🐾</div>
+      <b>把几个角色拉进一个群</b>
+      <p>在这里你可以和多个宠物角色一起聊天，也可以点「让它们聊两句」，让角色和角色自己接话。<br>每个角色仍然是独立的一套记忆和性格。</p>
+    </div>
+    <div class="msgs" id="msgs" style="display:none"></div>
+    <div class="composer" id="composer" style="display:none">
+      <div class="hint">
+        <span>输入 @角色名 可以点名；不点名时大家都会接一句（最多 4 个）。</span>
+        <span id="sendHint"></span>
+      </div>
+      <div class="crow">
+        <textarea id="input" placeholder="跟群里的角色说点什么…（Enter 发送，Shift+Enter 换行）"></textarea>
+        <button class="btn primary send" id="btnSend">发送</button>
+      </div>
+    </div>
+  </main>
+</div>
+
+<div class="mask" id="mask">
+  <div class="modal" role="dialog" aria-modal="true" aria-label="新建群聊">
+    <h3>新建群聊</h3>
+    <div class="sub">群里有你，再选 2 个以上的宠物角色。它们会带着各自独立的记忆、人格和模型进群。</div>
+    <input type="text" id="gName" maxlength="30" placeholder="群名（不填自动起一个）" autocomplete="off">
+    <div class="pick" id="pick"></div>
+    <div class="warnline" id="pickWarn" style="display:none"></div>
+    <div class="foot">
+      <button class="btn" id="btnCancel">取消</button>
+      <button class="btn primary" id="btnCreate">建群</button>
+    </div>
+  </div>
+</div>
+<div class="toast" id="toast"></div>
+
+<script>
+(function(){
+  var $ = function(id){ return document.getElementById(id); };
+  var state = { chars: [], charsLoaded: false, groups: [], cur: null, busy: false, creating: false };
+  var PALETTE = ['#7c5cff','#e26d9b','#2fa58a','#e08a2e','#4f86e8','#9a63d6','#3c9fb5','#d15b5b'];
+
+  function esc(s){
+    return String(s == null ? '' : s).replace(/[&<>"']/g, function(c){
+      return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];
+    });
+  }
+  function hashColor(id){
+    var h = 0, s = String(id || 'x');
+    for (var i = 0; i < s.length; i++) h = (h * 31 + s.charCodeAt(i)) >>> 0;
+    return PALETTE[h % PALETTE.length];
+  }
+  function initial(name){ return String(name || '?').trim().charAt(0) || '?'; }
+  function toast(msg){
+    var t = $('toast');
+    t.textContent = msg || '';
+    t.classList.toggle('on', !!msg);
+    clearTimeout(toast._t);
+    if (msg) toast._t = setTimeout(function(){ t.classList.remove('on'); }, 2200);
+  }
+  function api(path, opts){
+    opts = opts || {};
+    var o = { method: opts.method || 'GET', headers: opts.headers || {}, cache: 'no-store' };
+    if (opts.body !== undefined){
+      o.headers['Content-Type'] = 'application/json';
+      o.body = JSON.stringify(opts.body);
+    }
+    return fetch(path, o).then(function(r){
+      return r.json().catch(function(){ return {}; }).then(function(data){
+        if (!r.ok) throw new Error((data && (data.detail || data.error)) || ('请求失败 ' + r.status));
+        return data;
+      });
+    });
+  }
+
+  function loadChars(force){
+    if (state.charsLoaded && !force) return Promise.resolve(state.chars);
+    return api('/api/characters').then(function(d){
+      state.chars = d.items || [];
+      state.charsLoaded = true;
+      return state.chars;
+    });
+  }
+  function loadGroups(){
+    return api('/api/groups').then(function(d){
+      state.groups = d.groups || [];
+      renderSide();
+      if (state.cur){
+        var found = state.groups.filter(function(g){ return g.id === state.cur.id; })[0];
+        if (found) state.cur = found;
+      }
+    });
+  }
+  function selectGroup(gid){
+    if (!gid) return Promise.resolve();
+    return api('/api/groups/' + encodeURIComponent(gid)).then(function(d){
+      state.cur = d.group;
+      renderSide(); renderMain();
+    }).catch(function(e){ toast(e.message || '打开群聊失败'); });
+  }
+
+  function renderSide(){
+    var box = $('glist');
+    if (!state.groups.length){
+      box.innerHTML = '<div style="padding:12px 8px;font-size:12px;color:#9a92ab;line-height:1.6">还没有群聊。点上面「新建群聊」，选两个角色一起聊。</div>';
+      return;
+    }
+    box.innerHTML = state.groups.map(function(g){
+      var names = (g.members || []).map(function(m){ return m.name; }).join('、');
+      var on = state.cur && state.cur.id === g.id ? ' on' : '';
+      return '<div class="gitem' + on + '" data-gid="' + esc(g.id) + '">' +
+        '<div class="gn">' + esc(g.name) + '</div>' +
+        '<div class="gm">你、' + esc(names || '暂无成员') + '</div>' +
+        '<div class="gl">' + (g.last_message ? (esc(g.last_sender || '') + '：' + esc(g.last_message)) : '还没人说话') + '</div>' +
+        '</div>';
+    }).join('');
+    box.querySelectorAll('.gitem').forEach(function(el){
+      el.onclick = function(){ selectGroup(el.getAttribute('data-gid')); };
+    });
+  }
+
+  function msgHtml(m){
+    if (m.sender_type === 'system') return '<div class="sys">' + esc(m.content) + '</div>';
+    var isUser = m.sender_type === 'user';
+    var color = isUser ? '#8f84b5' : hashColor(m.sender_id);
+    return '<div class="msg ' + (isUser ? 'user' : 'char') + '">' +
+      '<div class="av" style="background:' + color + '">' + esc(initial(isUser ? '我' : m.sender_name)) + '</div>' +
+      '<div class="bubble">' +
+        '<div class="who">' + esc(isUser ? '我' : (m.sender_name || '角色')) + '</div>' +
+        '<div class="txt">' + esc(m.content) + '</div>' +
+      '</div>' +
+    '</div>';
+  }
+
+  function renderMain(){
+    var g = state.cur;
+    if (!g){
+      $('top').style.display = 'none';
+      $('msgs').style.display = 'none';
+      $('composer').style.display = 'none';
+      $('empty').style.display = 'flex';
+      return;
+    }
+    $('empty').style.display = 'none';
+    $('top').style.display = 'flex';
+    $('msgs').style.display = 'flex';
+    $('composer').style.display = 'block';
+    $('gTitle').textContent = g.name || '群聊';
+    $('gMembers').innerHTML = (g.members || []).map(function(m){
+      return '<span class="chip"><span class="mini-av" style="background:' + hashColor(m.id) + '">' +
+        esc(initial(m.name)) + '</span>' + esc(m.name) + '</span>';
+    }).join('');
+    var box = $('msgs');
+    var html = (g.messages || []).map(msgHtml).join('');
+    if (state.busy) html += '<div class="typing">角色们正在想怎么接话…</div>';
+    box.innerHTML = html || '<div class="sys">群里还很安静，先打个招呼吧。</div>';
+    box.scrollTop = box.scrollHeight;
+    $('btnSend').disabled = state.busy;
+    $('btnAuto').disabled = state.busy || (g.members || []).filter(function(m){ return m.exists; }).length < 2;
+    $('sendHint').textContent = state.busy ? '在等回复…' : '';
+    $('input').disabled = state.busy;
+  }
+
+  function send(){
+    if (state.busy || !state.cur) return;
+    var text = $('input').value.trim();
+    if (!text){ $('input').focus(); return; }
+    state.busy = true;
+    $('input').value = '';
+    renderMain();
+    api('/api/groups/' + encodeURIComponent(state.cur.id) + '/messages', {
+      method: 'POST', body: { content: text }
+    }).then(function(d){
+      state.busy = false;
+      if (d.group) state.cur = d.group;
+      loadGroups();
+      renderMain();
+    }).catch(function(e){
+      state.busy = false;
+      $('input').value = text;
+      renderMain();
+      toast(e.message || '发送失败');
+    });
+  }
+
+  function autoChat(){
+    if (state.busy || !state.cur) return;
+    state.busy = true;
+    renderMain();
+    api('/api/groups/' + encodeURIComponent(state.cur.id) + '/auto', {
+      method: 'POST', body: { turns: 2 }
+    }).then(function(d){
+      state.busy = false;
+      if (d.group) state.cur = d.group;
+      loadGroups();
+      renderMain();
+    }).catch(function(e){
+      state.busy = false;
+      renderMain();
+      toast(e.message || '它们暂时聊不起来');
+    });
+  }
+
+  function openCreate(){
+    $('gName').value = '';
+    $('pickWarn').style.display = 'none';
+    $('pick').innerHTML = '<div style="font-size:12px;color:#9a92ab">正在读取角色列表…</div>';
+    $('mask').classList.add('on');
+    loadChars(true).then(function(chars){
+      if (!chars.length){
+        $('pick').innerHTML = '';
+        $('pickWarn').textContent = '还没有宠物角色';
+        $('pickWarn').style.display = 'block';
+        return;
+      }
+      $('pick').innerHTML = chars.map(function(c, i){
+        var tag = c.is_default ? '默认角色' : (c.llm_active ? '专属模型' : '跟随主设置');
+        return '<label><input type="checkbox" value="' + esc(c.id) + '" ' + (i < 2 ? 'checked' : '') + '>' +
+          '<span class="mini-av" style="background:' + hashColor(c.id) + '">' + esc(initial(c.name)) + '</span>' +
+          '<span class="pn">' + esc(c.name) + '</span>' +
+          '<span class="pd">' + (c.active ? '当前出场 · ' : '') + tag + '</span></label>';
+      }).join('');
+      if (chars.length < 2){
+        $('pickWarn').textContent = '现在只有 1 个角色。先去主窗口顶栏的「角色」里再创建一个，才能建群。';
+        $('pickWarn').style.display = 'block';
+      }
+    }).catch(function(e){
+      $('pick').innerHTML = '';
+      $('pickWarn').textContent = e.message || '读取角色失败';
+      $('pickWarn').style.display = 'block';
+    });
+  }
+  function closeCreate(){ if (!state.creating) $('mask').classList.remove('on'); }
+  function createGroup(){
+    if (state.creating) return;
+    var ids = [];
+    $('pick').querySelectorAll('input[type=checkbox]:checked').forEach(function(x){ ids.push(x.value); });
+    if (ids.length < 2){ toast('至少选 2 个角色'); return; }
+    state.creating = true;
+    $('btnCreate').disabled = true;
+    api('/api/groups', { method: 'POST', body: { name: $('gName').value.trim(), member_ids: ids } })
+      .then(function(d){
+        state.creating = false;
+        $('btnCreate').disabled = false;
+        $('mask').classList.remove('on');
+        state.cur = d.group;
+        return loadGroups().then(function(){ renderMain(); });
+      }).catch(function(e){
+        state.creating = false;
+        $('btnCreate').disabled = false;
+        toast(e.message || '建群失败');
+      });
+  }
+  function delGroup(){
+    if (!state.cur || state.busy) return;
+    if (!confirm('删掉群聊「' + state.cur.name + '」？群里的聊天记录会一起删掉。')) return;
+    api('/api/groups/' + encodeURIComponent(state.cur.id), { method: 'DELETE' }).then(function(){
+      state.cur = null;
+      state.busy = false;
+      renderMain();
+      return loadGroups();
+    }).catch(function(e){ toast(e.message || '删群失败'); });
+  }
+
+  $('btnNew').onclick = openCreate;
+  $('btnNew2').onclick = openCreate;
+  $('btnCancel').onclick = closeCreate;
+  $('btnCreate').onclick = createGroup;
+  $('mask').addEventListener('click', function(e){ if (e.target === $('mask')) closeCreate(); });
+  $('btnRefresh').onclick = function(){ loadChars(true).then(loadGroups).then(function(){ if (state.cur) return selectGroup(state.cur.id); }).catch(function(e){ toast(e.message || '刷新失败'); }); };
+  $('btnAuto').onclick = autoChat;
+  $('btnDelGroup').onclick = delGroup;
+  $('btnSend').onclick = send;
+  $('input').addEventListener('keydown', function(e){
+    if (e.key === 'Enter' && !e.shiftKey && !e.isComposing){
+      e.preventDefault(); send();
+    }
+  });
+  document.addEventListener('keydown', function(e){ if (e.key === 'Escape') closeCreate(); });
+
+  Promise.all([loadChars(true), loadGroups()]).then(function(){
+    renderSide(); renderMain();
+  }).catch(function(e){ toast(e.message || '加载失败'); });
+})();
+</script>
+</body>
+</html>

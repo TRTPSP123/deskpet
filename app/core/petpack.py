@@ -19,9 +19,22 @@ from typing import Any, Iterable
 
 from ..config import config
 
+# 形象库是全局共用的素材库（大文件不按角色复制）；「当前用哪套形象」按角色独立，
+# 存在各自数据目录下的 petpack_active.json。默认角色沿用旧 petpacks/active.json 兜底。
 PACK_ROOT: Path = config.data_dir / "petpacks"
 PACK_ROOT.mkdir(parents=True, exist_ok=True)
-_ACTIVE_FILE = PACK_ROOT / "active.json"
+_LEGACY_ACTIVE_FILE = PACK_ROOT / "active.json"
+
+
+def _active_file() -> Path:
+    return Path(config.data_dir) / "petpack_active.json"
+
+
+def _is_root_data_dir() -> bool:
+    try:
+        return Path(config.data_dir).resolve() == PACK_ROOT.parent.resolve()
+    except Exception:
+        return False
 # 随包分发的形象包（装完就有，来源见各包 manifest 的 license 字段）
 BUILTIN_ROOT: Path = Path(__file__).resolve().parent.parent / "data" / "builtin_pets"
 
@@ -631,24 +644,41 @@ def import_pack(raw_path: str, name: str | None = None) -> PackInfo:
 
 
 def _active_id() -> str:
-    try:
-        data = _read_json(_ACTIVE_FILE)
-        # 2026-12-08（主人：切不回系统形象）：这里以前 fallback="pet"，
-        # active.json 一删就又被当成正在用 pet，系统形象永远切不过去。
-        # 没激活必须是空字符串，不能再兜底成任何一个包。
-        return _slug(str(data.get("id") or ""), "")
-    except Exception:
-        return ""
+    # 新角色目录里有自己的 petpack_active.json 就只认它（空 id 表示系统形象）；
+    # 没有这个文件时，旧默认角色回退读 petpacks/active.json（兼容老数据）。
+    p = _active_file()
+    if p.exists():
+        try:
+            data = _read_json(p)
+            return _slug(str(data.get("id") or ""), "")
+        except Exception:
+            return ""
+    if _is_root_data_dir():
+        try:
+            data = _read_json(_LEGACY_ACTIVE_FILE)
+            # 2026-12-08（主人：切不回系统形象）：没激活必须是空字符串，不能兜底成某个包
+            return _slug(str(data.get("id") or ""), "")
+        except Exception:
+            return ""
+    return ""
 
 
 def set_active(pack_id: str) -> None:
     pack_id = _slug(pack_id, "")
+    p = _active_file()
+    p.parent.mkdir(parents=True, exist_ok=True)
     if pack_id:
         if not (PACK_ROOT / pack_id / "manifest.json").is_file():
             raise PetPackError("这个素材包还没导入。")
-        _ACTIVE_FILE.write_text(json.dumps({"id": pack_id}, ensure_ascii=False), "utf-8")
+        body = json.dumps({"id": pack_id}, ensure_ascii=False)
+        p.write_text(body, "utf-8")
+        if _is_root_data_dir():
+            _LEGACY_ACTIVE_FILE.write_text(body, "utf-8")
     else:
-        _ACTIVE_FILE.unlink(missing_ok=True)
+        # 显式写空，不能删文件——删了会回退读到旧的 legacy active.json，又切不回系统形象
+        p.write_text(json.dumps({"id": ""}, ensure_ascii=False), "utf-8")
+        if _is_root_data_dir():
+            _LEGACY_ACTIVE_FILE.unlink(missing_ok=True)
 
 
 def seed_builtin() -> list[str]:
@@ -717,7 +747,7 @@ def get_active() -> PackInfo | None:
 
 
 def reset_active() -> None:
-    _ACTIVE_FILE.unlink(missing_ok=True)
+    set_active("")
 
 
 def delete_pack(pack_id: str) -> None:
@@ -736,7 +766,10 @@ def delete_pack(pack_id: str) -> None:
     if not d.is_dir():
         raise PetPackError("这个素材包已经不在库里了。")
     if _active_id() == pid:
-        _ACTIVE_FILE.unlink(missing_ok=True)
+        try:
+            set_active("")
+        except Exception:
+            pass
     shutil.rmtree(d, ignore_errors=True)
     if d.exists():
         raise PetPackError("删不掉，可能文件正被占用，关掉软件再试一次。")

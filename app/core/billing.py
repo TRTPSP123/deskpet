@@ -159,8 +159,9 @@ def totals() -> dict:
     first = ""
     try:
         # 直接查库：billing.day.* 不在设置 schema 里，settings_store.load() 会把它们过滤掉
+        # 多角色：花费账在全局根库（settings_store.set 分流到根库），这里也要读根库
         from .. import db
-        rows = db.get_conn().execute(
+        rows = db.get_root_conn().execute(
             "SELECT key, value FROM settings WHERE key LIKE 'billing.day.%'"
         ).fetchall()
         for k, v in [(r["key"], r["value"]) for r in rows]:

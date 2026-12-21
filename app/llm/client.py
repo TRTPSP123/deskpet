@@ -236,14 +236,25 @@ MODELS = [
 ]
 
 def current_model() -> dict:
-    """当前生效的模型：{key, label, thinking, base_url, api_key, model}。"""
+    """当前生效的模型：{key, label, thinking, base_url, api_key, model}。
+
+    多角色（K517）：模型连接（提供商 / Key / base_url）全软件共用一套，存根库；
+    每个角色可以单独指定 `llm_active` 覆盖默认模型，留空则跟随「主设置」。
+    共用同一个模型不会串记忆/人格——隔离靠的是每个角色独立的数据目录与上下文。
+    """
     act = None
+    override = ""
+    try:
+        from ..core import characters as _characters
+        override = str(_characters.current_llm_override() or "").strip()
+    except Exception:
+        override = ""
     try:
         from .. import settings_store
         act = settings_store.get("llm.active", None)
     except Exception:
         act = None
-    act = (act or config.llm_active or "").strip()
+    act = (override or act or config.llm_active or "").strip()
     # 设置面板优先；没设或格式不对，用配置文件里的
     if ":" not in act:
         act = f"ark:{config.llm_model}" if config.llm_model else ""
@@ -268,8 +279,20 @@ def current_model() -> dict:
         ov_base = _ss.get(f"llm.base_url.{prov}", None)
     except Exception as _exc:  # 留痕，不再静默
         _log_exc('client.py.L176', _exc)
-    base = str(ov_base or p.get("base_url") or config.llm_base_url or "")
-    key = str(ov_key or p.get("api_key") or config.llm_api_key or "")
+    known_base = ""
+    try:
+        from ..api.onboarding import PROVIDERS as _PROVIDERS
+        known_base = next((str(x.get("base_url") or "") for x in _PROVIDERS
+                           if x.get("id") == prov), "")
+    except Exception:
+        known_base = ""
+    # 顶层 config.llm_base_url / api_key 是旧的「单模型」兼容字段，只对 ark 成立；
+    # 切到别家（角色专属模型）时不能把方舟地址/Key 错配给别家模型。
+    legacy_prov = prov in ("", "ark")
+    base = str(ov_base or p.get("base_url") or known_base
+               or (config.llm_base_url if legacy_prov else "") or "")
+    key = str(ov_key or p.get("api_key")
+              or (config.llm_api_key if legacy_prov else "") or "")
     meta = next((m for m in MODELS if m["key"] == act), None)
     # 只有火山方舟认 `thinking` 这个字段；其它家（DeepSeek / GLM / Kimi / 通义 / 硅基流动）
     # 收到不认识的字段会直接 400。所以这里不按模型名猜，按 provider 判。

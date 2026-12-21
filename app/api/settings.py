@@ -193,7 +193,7 @@ def migrate_data(req: MigrateIn, request: Request) -> dict:
         # 2026-12-13：以前只搬 files/persona，明信片、邮票、背景、语音包全留在老位置，
         # 表现就是「换了存储位置，信箱里的图全没了」。现在用户内容目录整包搬。
         keep_dirs = {"files", "persona", "postcards", "backgrounds", "voices",
-                     "petpacks", "plugins", "fonts"}
+                     "petpacks", "plugins", "fonts", "characters"}
         for f in src.iterdir():
             if f.is_file():
                 shutil.copy2(f, dest / f.name)
@@ -252,6 +252,10 @@ def migrate_data(req: MigrateIn, request: Request) -> dict:
             _db.close_conn()
             config.data_dir = dest
             config.db_path = dest / "deskpet.db"
+            try:
+                _db.set_root_db_path(dest / "deskpet.db")
+            except Exception:
+                pass
             _db.get_conn()
             # 让明信片模块重新算目录，并把老位置剩下的图再搬一次（如果还有）
             try:
@@ -337,6 +341,13 @@ def save_profile(req: ProfilePatch) -> dict:
                 (key, val or ""),
             )
         conn.commit()
+    # K517：当前角色改名后同步角色注册表（主窗口角色按钮/列表显示新名字）
+    if req.bot_nickname is not None:
+        try:
+            from ..core import characters as _characters
+            _characters.on_profile_name_changed(req.bot_nickname)
+        except Exception:
+            pass
     return {"ok": True}
 
 

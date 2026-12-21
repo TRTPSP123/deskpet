@@ -27,6 +27,8 @@ from .api import backgrounds as backgrounds_api  # noqa: E402
 from .api import channel as channel_api  # noqa: E402
 from .api import chatlog as chatlog_api  # noqa: E402
 from .api import petpack as petpack_api  # noqa: E402
+from .api import characters as characters_api  # noqa: E402
+from .api import groups as groups_api  # noqa: E402
 from .api import assistant as assistant_api  # noqa: E402
 from .api import autonomy as autonomy_api  # noqa: E402
 from .api import (admin as admin_api,
@@ -227,6 +229,16 @@ async def lifespan(app: FastAPI):
     _apply_pending_import()
     # 启动即初始化数据库（建表、WAL、默认开关）
     db.get_conn()
+    # K517 多角色：读角色注册表，切回上次出场的角色（默认角色原位不动）
+    try:
+        from .core import characters as _characters
+
+        _characters.ensure()
+        _characters.restore_active()
+    except Exception as _exc:  # noqa: BLE001
+        from .core.safe import log_exc as _log_exc
+
+        _log_exc("characters.restore_active", _exc)
     # 2026-12-15：把随包分发的形象包铺到用户目录（只补缺，不覆盖用户改动）
     try:
         from .core import petpack as _petpack
@@ -484,6 +496,8 @@ app.include_router(admin_api.router)
 app.include_router(caps.router)
 app.include_router(safety.router)
 app.include_router(session.router)
+app.include_router(characters_api.router)
+app.include_router(groups_api.router)
 app.include_router(message.router)
 app.include_router(activity.router)
 app.include_router(health.router)

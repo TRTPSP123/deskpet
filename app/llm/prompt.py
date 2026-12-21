@@ -45,6 +45,16 @@ def build_system_prompt() -> str:
     except Exception:
         _mode = "balanced"
     persona = load_persona(_mode)
+    # K517 多角色：人格卡原文是默认角色「小桌」写的；切到别的角色时把称谓换成它自己的名字，
+    # 并在最前面明确身份，避免新角色在聊天/群聊里自称「小桌」串人格。
+    try:
+        from .. import settings_store as _ss
+        _pet_name = str(_ss.get("bot_nickname", "") or "").strip()
+    except Exception:
+        _pet_name = ""
+    if _pet_name and _pet_name != "小桌":
+        persona = persona.replace("小桌", _pet_name)
+        persona = f"你的名字是「{_pet_name}」。不要自称「小桌」。\n\n" + persona
     # 角色放大（2026-12-17）：非平衡模式在系统提示词头部先给短而硬的角色内核，
     # 压过默认卡里 150+ 行通用条款；尾部再放一次自检（用户自定义规矩仍排最后）。
     _char_head = character_mod.kernel(_mode)

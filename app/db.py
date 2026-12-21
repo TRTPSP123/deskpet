@@ -25,6 +25,102 @@ _inited = False
 _gen = 0                 # 2.1.23：close_conn 后递增；别的线程下次取连接发现代数变了会重开
 _all_conns: list = []    # 打过的连接（关库时一并清掉，避免旧连接继续写已搬走的库）
 
+# 全局根库（多角色 K517）：API Key / 模型默认 / 搜索 / 总管等全局设置固定存在
+# 程序最初打开的那个库里；角色切换只换「当前角色库」，不能把这些全局设置也搬走。
+# 根库路径在第一次需要时锁定，之后不再跟随 config.db_path 变化（除非显式 rebase）。
+_root_path: Path | None = None
+_root_gen = 0
+_root_local = threading.local()
+_root_conns: list = []
+
+
+def root_db_path() -> Path:
+    """全局根库路径（首次调用时锁定为当前 config.db_path）。"""
+    global _root_path
+    with _lock:
+        if _root_path is None:
+            _root_path = Path(config.db_path).resolve()
+        return _root_path
+
+
+def set_root_db_path(path) -> None:
+    """数据整体搬家后重定根库路径；普通角色切换不会调用。"""
+    global _root_path, _root_gen
+    newp = Path(path).resolve()
+    with _lock:
+        if _root_path is not None and newp == _root_path:
+            return
+        _root_gen += 1
+        _root_path = newp
+        conns = list(_root_conns)
+        _root_conns.clear()
+    for c in conns:
+        try:
+            c.close()
+        except Exception:
+            pass
+    try:
+        _root_local.conn = None
+        _root_local.gen = -1
+    except Exception:
+        pass
+
+
+def get_root_conn() -> sqlite3.Connection:
+    """全局根库连接（每线程一条，与当前角色库连接互不干扰）。"""
+    global _root_path
+    with _lock:
+        if _root_path is None:
+            _root_path = Path(config.db_path).resolve()
+        conn = getattr(_root_local, "conn", None)
+        if conn is not None and getattr(_root_local, "gen", -1) != _root_gen:
+            try:
+                conn.close()
+            except Exception:
+                pass
+            conn = None
+            _root_local.conn = None
+        if conn is None:
+            _root_path.parent.mkdir(parents=True, exist_ok=True)
+            conn = sqlite3.connect(str(_root_path), check_same_thread=False)
+            conn.row_factory = sqlite3.Row
+            conn.execute("PRAGMA journal_mode=WAL;")
+            conn.execute("PRAGMA foreign_keys=ON;")
+            conn.execute("PRAGMA synchronous=NORMAL;")
+            conn.execute("PRAGMA busy_timeout=5000;")
+            _root_conns.append(conn)
+            _root_local.conn = conn
+            _root_local.gen = _root_gen
+            try:
+                has = conn.execute(
+                    "SELECT 1 FROM sqlite_master WHERE type='table' AND name='settings'"
+                ).fetchone()
+                if not has:
+                    _init_schema(conn)
+            except Exception:
+                pass
+        return conn
+
+
+def init_db_file(path) -> Path:
+    """在任意路径初始化一份新库（新宠物角色的独立库），不切换当前连接。"""
+    p = Path(path)
+    p.parent.mkdir(parents=True, exist_ok=True)
+    conn = sqlite3.connect(str(p), check_same_thread=False)
+    conn.row_factory = sqlite3.Row
+    try:
+        conn.execute("PRAGMA journal_mode=WAL;")
+        conn.execute("PRAGMA foreign_keys=ON;")
+        conn.execute("PRAGMA synchronous=NORMAL;")
+        conn.execute("PRAGMA busy_timeout=5000;")
+        _init_schema(conn)
+    finally:
+        try:
+            conn.close()
+        except Exception:
+            pass
+    return p
+
 
 def _new_conn() -> sqlite3.Connection:
     config.data_dir.mkdir(parents=True, exist_ok=True)
