@@ -23,7 +23,7 @@
     max-height:118px; overflow:hidden; word-break:break-word; font-size:12px; color:#3d3358;
   }
 
-  /* 点桌宠弹出的菜单（K359/K391/K437：9 项，压紧行高，底部不压桌宠） */
+  /* 点桌宠弹出的菜单（K457–K476：10 项，压紧行高，底部不压桌宠） */
   #petMenu {
     position:absolute; left:50%; top:8px; transform:translateX(-50%); z-index:12; width:184px;
     background:rgba(255,255,255,.98); border:1px solid #e3dcf4; border-radius:14px;
@@ -31,7 +31,7 @@
   }
   #petMenu button {
     display:flex; align-items:center; gap:8px; width:100%; border:0; background:transparent;
-    text-align:left; font:inherit; font-size:11.5px; line-height:1.25; color:#3d3358; padding:1.5px 9px;
+    text-align:left; font:inherit; font-size:11.5px; line-height:1.2; color:#3d3358; padding:1px 9px;
     border-radius:9px; cursor:pointer;
   }
   #petMenu button:hover { background:#f3eeff; color:#5b43d6; }
@@ -78,15 +78,15 @@
   #mcActs button:hover { filter:brightness(.97); }
   #mcActs button:disabled { opacity:.45; cursor:default; filter:none; }
 
-  /* K359–K376：今天的小事卡片（紧凑、不横向溢出）；K390：小发现卡片共用紧凑骨架；K397–K416：小本卡片共用；K417–K436：一周小历共用；K437–K456：场合礼仪共用 */
-  #miniCard.card-life, #miniCard.card-walk, #miniCard.card-book, #miniCard.card-week, #miniCard.card-eti { max-height:248px; padding:6px 9px 6px; }
-  .card-life .mc-head #mcIco, .card-walk .mc-head #mcIco, .card-book .mc-head #mcIco, .card-week .mc-head #mcIco, .card-eti .mc-head #mcIco { font-size:13px; }
-  .card-life .mc-head b, .card-walk .mc-head b, .card-book .mc-head b, .card-week .mc-head b, .card-eti .mc-head b { font-size:12px; }
-  .card-life #mcClose, .card-walk #mcClose, .card-book #mcClose, .card-week #mcClose, .card-eti #mcClose { width:20px; height:20px; flex-basis:20px; line-height:20px; font-size:14px; }
-  .card-life #mcBody, .card-walk #mcBody, .card-book #mcBody, .card-week #mcBody, .card-eti #mcBody { margin-top:2px; font-size:11.5px; line-height:1.35; }
-  .card-life #mcBody .mu-note, .card-walk #mcBody .mu-note, .card-book #mcBody .mu-note, .card-week #mcBody .mu-note, .card-eti #mcBody .mu-note { font-size:10px; margin-top:1px; line-height:1.3; }
-  .card-life #mcActs, .card-walk #mcActs, .card-book #mcActs, .card-week #mcActs, .card-eti #mcActs { margin-top:5px; gap:3px; }
-  .card-life #mcActs button, .card-walk #mcActs button, .card-book #mcActs button, .card-week #mcActs button, .card-eti #mcActs button { min-width:48px; font-size:10.5px; padding:3px 6px; border-radius:7px; }
+  /* K359–K376：今天的小事卡片（紧凑、不横向溢出）；K390：小发现卡片共用紧凑骨架；K397–K416：小本卡片共用；K417–K436：一周小历共用；K437–K456：场合礼仪共用；K457–K476：不记仇的小假期共用 */
+  #miniCard.card-life, #miniCard.card-walk, #miniCard.card-book, #miniCard.card-week, #miniCard.card-eti, #miniCard.card-grace { max-height:248px; padding:6px 9px 6px; }
+  .card-life .mc-head #mcIco, .card-walk .mc-head #mcIco, .card-book .mc-head #mcIco, .card-week .mc-head #mcIco, .card-eti .mc-head #mcIco, .card-grace .mc-head #mcIco { font-size:13px; }
+  .card-life .mc-head b, .card-walk .mc-head b, .card-book .mc-head b, .card-week .mc-head b, .card-eti .mc-head b, .card-grace .mc-head b { font-size:12px; }
+  .card-life #mcClose, .card-walk #mcClose, .card-book #mcClose, .card-week #mcClose, .card-eti #mcClose, .card-grace #mcClose { width:20px; height:20px; flex-basis:20px; line-height:20px; font-size:14px; }
+  .card-life #mcBody, .card-walk #mcBody, .card-book #mcBody, .card-week #mcBody, .card-eti #mcBody, .card-grace #mcBody { margin-top:2px; font-size:11.5px; line-height:1.35; }
+  .card-life #mcBody .mu-note, .card-walk #mcBody .mu-note, .card-book #mcBody .mu-note, .card-week #mcBody .mu-note, .card-eti #mcBody .mu-note, .card-grace #mcBody .mu-note { font-size:10px; margin-top:1px; line-height:1.3; }
+  .card-life #mcActs, .card-walk #mcActs, .card-book #mcActs, .card-week #mcActs, .card-eti #mcActs, .card-grace #mcActs { margin-top:5px; gap:3px; }
+  .card-life #mcActs button, .card-walk #mcActs button, .card-book #mcActs button, .card-week #mcActs button, .card-eti #mcActs button, .card-grace #mcActs button { min-width:48px; font-size:10.5px; padding:3px 6px; border-radius:7px; }
   .mg-summary { display:flex; align-items:center; gap:6px; font-size:10.5px; color:var(--sub); line-height:1.25; }
   .mg-summary b { color:#40345f; font-weight:700; }
   .mg-goal { margin-top:2px; }
@@ -174,6 +174,17 @@
   .eti-stale { color:#b26b16; font-size:9.5px; line-height:1.25; }
   .card-eti #mcBody .mb-limits { font-size:9px; line-height:1.2; margin-top:0; }
   .card-eti #mcActs { margin-top:4px; }
+  /* K457–K476：不记仇的小假期（日常 / 小假期中 / 欢迎回来 三态） */
+  .grc-now { display:flex; align-items:center; gap:6px; margin-top:1px; }
+  .grc-now b { flex:1; min-width:0; font-size:11.5px; color:#3a2d63; line-height:1.25; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .grc-badge { flex:0 0 auto; font-size:9px; line-height:1.4; padding:0 5px; border-radius:999px; background:#e9f6ee; color:#2c8754; }
+  .grc-badge.away { background:#fff1df; color:#9a5a12; }
+  .grc-badge.back { background:#f2edff; color:#5b43d6; }
+  .grc-line { font-size:11px; color:#4a4166; line-height:1.35; margin-top:2px; }
+  .grc-sub { font-size:10px; color:#8b869c; line-height:1.3; margin-top:1px; }
+  .grc-stale { color:#b26b16; font-size:9.5px; line-height:1.25; }
+  .card-grace #mcBody .mb-limits { font-size:9px; line-height:1.2; margin-top:2px; }
+  .card-grace #mcActs { margin-top:4px; }
 
   /* 只有它：正常状态下画面里只留桌宠形象 */
   #petWrap {
@@ -218,6 +229,7 @@
     <button id="miEtiquette" type="button" role="menuitem"><span class="ico">🎩</span><span>场合礼仪</span></button>
     <button id="miLife" type="button" role="menuitem"><span class="ico">🌱</span><span>今天的小事</span><span id="miLifeDot" class="udot" hidden aria-label="它今天做完了一件小事"></span></button>
     <button id="miWalk" type="button" role="menuitem"><span class="ico">✨</span><span>小发现</span></button>
+    <button id="miGrace" type="button" role="menuitem"><span class="ico">🕊️</span><span>歇几天</span></button>
     <div class="msep"></div>
     <button id="miRoom" type="button" role="menuitem"><span class="ico">🏠</span><span>回到房间</span></button>
     <button id="miHide" type="button" role="menuitem"><span class="ico">🙈</span><span>收进托盘</span></button>
@@ -507,6 +519,8 @@
   var weekPollTimer = 0, weekSig = "", lastWeek = null, weekBusy = false, weekRenderCount = 0, weekEnd = "";
   var etiPollTimer = 0, etiSig = "", lastEti = null, etiBusy = false, etiRenderCount = 0;
   var etiQuiet = false, etiScene = "free", etiMode = "free";
+  var gracePollTimer = 0, graceSig = "", lastGrace = null, graceBusy = false, graceRenderCount = 0;
+  var graceAway = false, gracePhase = "normal";
   var chatFocused = false, unreadCount = 0;
   function setUnread(n) {
     unreadCount = Math.max(0, Number(n || 0));
@@ -531,7 +545,7 @@
   function showBubble(text) {
     var s = String(text || "").trim();
     if (!s) return;
-    if (etiQuiet) return;
+    if (etiQuiet || graceAway) return;
     if (!menuEl.hidden || !cardEl.hidden) return;
     if (s.length > 120) s = s.slice(0, 120) + "…";
     bubbleEl.textContent = s;
@@ -567,6 +581,7 @@
     cardEl.setAttribute("aria-label", "小桌卡片：" + title);
     mcBody.innerHTML = "";
     mcActs.innerHTML = "";
+    cardEl.classList.remove("card-life", "card-walk", "card-book", "card-week", "card-eti", "card-grace");
     cardEl.hidden = false;
     setIgnore(false); hot = true;
   }
@@ -605,11 +620,16 @@
     etiPollTimer = 0;
     etiSig = "";
     etiBusy = false;
+    clearInterval(gracePollTimer);
+    gracePollTimer = 0;
+    graceSig = "";
+    graceBusy = false;
     cardEl.classList.remove("card-life");
     cardEl.classList.remove("card-walk");
     cardEl.classList.remove("card-book");
     cardEl.classList.remove("card-week");
     cardEl.classList.remove("card-eti");
+    cardEl.classList.remove("card-grace");
     cardEl.hidden = true;
     cardMode = "";
     musicBusy = false;
@@ -941,7 +961,7 @@
   window.__miniLifeMood = function () { return { expr: lifeMoodExpr, cur: curExpr }; };
   window.__miniApplyLifeMood = applyLifeMood;
   function refreshAmbientLife() {
-    if (cardMode === "life" || etiQuiet) return;
+    if (cardMode === "life" || etiQuiet || graceAway) return;
     api("/api/pet/micro-life", { cache: "no-store" }).then(function (d) {
       if (!d || !d.ok || cardMode === "life") return;
       lastAmbientLife = d;
@@ -1951,6 +1971,162 @@
   }
   window.__miniEtiquetteSyncAmbient = syncEtiquetteAmbient;
 
+  /* ===== 不记仇的小假期（K457–K476：出门几天，它不攒提醒、不记欠账） ===== */
+  function graceSigOf(d) {
+    if (!d || !d.ok) return "none";
+    return [d.phase || "", d.days || 0, d.until || 0, d.until_text || "",
+            d.returned_at || 0, d.returned_days || 0, d.normal_line || "", d.away_line || "",
+            d.away_sub || "", d.returned_line || "", d.welcome_line || "",
+            d.limits_note || "", (d.options || []).join(",")].join("~");
+  }
+  function applyGraceAmbient(d) {
+    if (!d || !d.ok) return;
+    gracePhase = d.phase || "normal";
+    graceAway = gracePhase === "away";
+  }
+  window.__miniGraceState = function () {
+    return {
+      cardMode: cardMode, hasTimer: !!gracePollTimer, sig: graceSig, busy: !!graceBusy,
+      renderCount: graceRenderCount, phase: (lastGrace && lastGrace.phase) || "",
+      days: (lastGrace && lastGrace.days) || 0, away: !!(lastGrace && lastGrace.away),
+      welcome: !!(lastGrace && lastGrace.welcome),
+      untilText: (lastGrace && lastGrace.until_text) || "",
+      returnedDays: (lastGrace && lastGrace.returned_days) || 0,
+      stale: !!mcBody.querySelector(".grc-stale"),
+      graceClass: cardEl.classList.contains("card-grace"),
+      ambientAway: graceAway, ambientPhase: gracePhase
+    };
+  };
+  function pollGrace() {
+    if (cardMode !== "grace" || graceBusy) return;
+    fetchGrace(true);
+  }
+  window.__miniGraceRefresh = pollGrace;
+  function openGraceCard() {
+    cardMode = "grace";
+    graceSig = "";
+    lastGrace = null;
+    graceBusy = false;
+    clearInterval(gracePollTimer);
+    gracePollTimer = setInterval(pollGrace, 30000);
+    showCard("🕊️", "歇几天");
+    cardEl.classList.add("card-grace");
+    mcBody.appendChild(line("正在问问它是不是在歇假…", "mc-note"));
+    fetchGrace(false);
+  }
+  function fetchGrace(silent) {
+    if (cardMode !== "grace") return;
+    api("/api/pet/grace", { cache: "no-store" }).then(function (d) {
+      if (cardMode !== "grace") return;
+      if (!d || !d.ok) throw new Error("bad grace");
+      applyGraceAmbient(d);
+      var sig = graceSigOf(d);
+      if (silent && sig === graceSig) return;
+      graceSig = sig;
+      lastGrace = d;
+      renderGrace(d, "");
+    }).catch(function () {
+      if (cardMode !== "grace") return;
+      if (lastGrace) {
+        if (!mcBody.querySelector(".grc-stale")) {
+          var topEl = mcBody.querySelector(".grc-now");
+          var noteEl = line("刚才没问到，先看上次的状态。", "grc-stale");
+          if (topEl && topEl.parentNode === mcBody) mcBody.insertBefore(noteEl, topEl.nextSibling);
+          else mcBody.insertBefore(noteEl, mcBody.firstChild);
+        }
+        return;
+      }
+      if (silent) return;
+      mcBody.innerHTML = "";
+      mcBody.appendChild(line("暂时没问到它现在是不是在歇假。", "mc-note"));
+      mcActs.innerHTML = "";
+      addAct("重试", true, function () { fetchGrace(false); });
+    });
+  }
+  function setGraceButtonsBusy(on) {
+    Array.prototype.forEach.call(mcActs.querySelectorAll("button"), function (b) { b.disabled = !!on; });
+  }
+  function saveGrace(path, body) {
+    if (graceBusy) return;
+    graceBusy = true;
+    setGraceButtonsBusy(true);
+    var opt = { method: "POST", headers: { "Content-Type": "application/json" } };
+    if (body) opt.body = JSON.stringify(body);
+    api(path, opt).then(function (d) {
+      graceBusy = false;
+      if (cardMode !== "grace") return;
+      if (!d || !d.ok) throw new Error("bad grace action");
+      applyGraceAmbient(d);
+      graceSig = graceSigOf(d);
+      lastGrace = d;
+      renderGrace(d, "");
+    }).catch(function () {
+      graceBusy = false;
+      if (cardMode !== "grace") return;
+      setGraceButtonsBusy(false);
+      if (lastGrace) {
+        if (!mcBody.querySelector(".grc-stale")) {
+          var topEl = mcBody.querySelector(".grc-now");
+          var noteEl = line("刚才没改成，先保留原来的。", "grc-stale");
+          if (topEl && topEl.parentNode === mcBody) mcBody.insertBefore(noteEl, topEl.nextSibling);
+          else mcBody.insertBefore(noteEl, mcBody.firstChild);
+        }
+      } else {
+        fetchGrace(false);
+      }
+    });
+  }
+  function renderGrace(d, note) {
+    if (cardMode !== "grace") return;
+    graceRenderCount += 1;
+    mcBody.innerHTML = "";
+    var phase = d.phase || "normal";
+    var top = document.createElement("div");
+    top.className = "grc-now";
+    var title = document.createElement("b");
+    var badge = document.createElement("span");
+    badge.className = "grc-badge" + (phase === "away" ? " away" : (phase === "returned" ? " back" : ""));
+    if (phase === "away") {
+      title.textContent = "小假期中";
+      badge.textContent = d.until_text || "歇假中";
+    } else if (phase === "returned") {
+      title.textContent = "欢迎回来";
+      badge.textContent = "小假期结束";
+    } else {
+      title.textContent = "它不记欠账";
+      badge.textContent = "照常";
+    }
+    top.appendChild(title); top.appendChild(badge); mcBody.appendChild(top);
+    if (note) mcBody.appendChild(line(note, "grc-stale"));
+    var mainLine = phase === "away" ? (d.away_line || "") : (phase === "returned" ? (d.returned_line || "") : (d.normal_line || ""));
+    if (mainLine) mcBody.appendChild(line(mainLine, "grc-line"));
+    if (phase === "away") {
+      if (d.away_sub) mcBody.appendChild(line(d.away_sub, "grc-sub"));
+      if (d.remaining_text) mcBody.appendChild(line(d.remaining_text, "grc-sub"));
+    }
+    mcBody.appendChild(line(d.limits_note || "小假期只在本地记一个到期时间，不联网、不调模型。", "mb-limits"));
+    mcActs.innerHTML = "";
+    if (phase === "away") {
+      addAct("提前回来", true, function () { saveGrace("/api/pet/grace/back", null); });
+    } else {
+      (d.options || [1, 3, 7]).forEach(function (n, idx) {
+        var b = addAct("歇 " + n + " 天", idx === 0, function () { saveGrace("/api/pet/grace/away", { days: n }); });
+        b.dataset.days = String(n);
+        b.setAttribute("aria-label", "歇 " + n + " 天小假期：期间不攒提醒、不记欠账");
+      });
+    }
+    addAct("刷新", false, function () { fetchGrace(false); });
+    if (graceBusy) setGraceButtonsBusy(true);
+  }
+  function syncGraceAmbient() {
+    if (cardMode === "grace") return;
+    api("/api/pet/grace", { cache: "no-store" }).then(function (d) {
+      if (!d || !d.ok) return;
+      applyGraceAmbient(d);
+    }).catch(function () {});
+  }
+  window.__miniGraceSyncAmbient = syncGraceAmbient;
+
   /* ===== 启动 ===== */
   function boot() {
     if (typeof bridge.onMiniQuiet === "function") bridge.onMiniQuiet(quietAll);
@@ -1966,6 +2142,7 @@
     $("miWater").onclick = function () { hideMenu(); openWaterCard(); };
     $("miWeather").onclick = function () { hideMenu(); openWeatherCard(); };
     $("miEtiquette").onclick = function () { hideMenu(); openEtiquetteCard(); };
+    $("miGrace").onclick = function () { hideMenu(); openGraceCard(); };
     $("miLife").onclick = function () { hideMenu(); openLifeCard(); };
     $("miWalk").onclick = function () { hideMenu(); openWalkCard(); };
     $("miRoom").onclick = function () { hideMenu(); hideCard(); openRoom(); };
@@ -2038,7 +2215,7 @@
         var msg = null;
         try { msg = JSON.parse(e.newValue || "null"); } catch (err) {}
         if (msg && msg.text && Date.now() - Number(msg.at || 0) < 15000) {
-          if (!etiQuiet) {
+          if (!etiQuiet && !graceAway) {
             showBubble(msg.text);
             if (msg.emotion) setPet(msg.emotion);
             if (!chatFocused) setUnread(unreadCount + 1);
@@ -2059,6 +2236,8 @@
     setInterval(function () { if (!document.hidden) loadPack(false).catch(function () {}); }, 12000);
     syncEtiquetteAmbient();
     setInterval(function () { if (!document.hidden) syncEtiquetteAmbient(); }, 12000);
+    syncGraceAmbient();
+    setInterval(function () { if (!document.hidden) syncGraceAmbient(); }, 30000);
     refreshAmbientLife();
     setInterval(function () { if (!document.hidden) refreshAmbientLife(); }, 60000);
   }

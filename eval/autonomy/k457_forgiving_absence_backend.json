@@ -1,0 +1,129 @@
+{
+  "suite": "K457-K476 不记仇的小假期 后端",
+  "generated_at": 1797821809396,
+  "total": 24,
+  "passed": 24,
+  "all_ok": true,
+  "results": [
+    {
+      "name": "A1_routes_registered",
+      "ok": true,
+      "detail": "[\"/api/pet/grace\", \"/api/pet/grace/away\", \"/api/pet/grace/back\"]"
+    },
+    {
+      "name": "A2_normal_snapshot_shape",
+      "ok": true,
+      "detail": "{\"ok\": true, \"phase\": \"normal\", \"active\": false, \"away\": false, \"welcome\": false, \"days\": 0, \"started_at\": 0, \"until\": 0, \"until_text\": \"\", \"remaining_ms\": 0, \"remaining_text\": \"\", \"returned_at\": 0, \"returned_days\": 0, \"normal_line\": \"你出门几天，它不攒提醒、不追着补，回来也不用道歉。\", \"away_line\": \"这几天它自己待着：不攒提醒，也不追着补小事。\", \"away_sub\": \"回来那天不用补，今天照常就行。\", \"returned_line\": \"这几天它没攒提醒，也没记欠账；今天从零开始就好。\", \"welcome_line\": \"\", \"limits_note\": \"小假期只在本地记一个到期时间，不联网、不调模型。\", \"options\": [1, 3, 7], \"updated_at\": 1797818400000}"
+    },
+    {
+      "name": "A3_invalid_days_rejected_state_unchanged",
+      "ok": true,
+      "detail": "{\"accepted_bad\": [], \"state\": \"\"}"
+    },
+    {
+      "name": "A4_start_3_days",
+      "ok": true,
+      "detail": "{\"ok\": true, \"phase\": \"away\", \"active\": true, \"away\": true, \"welcome\": false, \"days\": 3, \"started_at\": 1797818400000, \"until\": 1798077600000, \"until_text\": \"12月24日 周四\", \"remaining_ms\": 259200000, \"remaining_text\": \"还有 3 天\", \"returned_at\": 0, \"returned_days\": 0, \"normal_line\": \"你出门几天，它不攒提醒、不追着补，回来也不用道歉。\", \"away_line\": \"这几天它自己待着：不攒提醒，也不追着补小事。\", \"away_sub\": \"回来那天不用补，今天照常就行。\", \"returned_line\": \"这几天它没攒提醒，也没记欠账；今天从零开始就好。\", \"welcome_line\": \"\", \"limits_note\": \"小假期只在本地记一个到期时间，不联网、不调模型。\", \"options\": [1, 3, 7], \"updated_at\": 1797818400000}"
+    },
+    {
+      "name": "A5_channel_gate_auto_blocked_manual_allowed",
+      "ok": true,
+      "detail": "{\"auto\": {\"proactive\": false, \"auto\": false, \"greet\": false, \"tick\": false}, \"manual\": {\"manual\": true, \"card\": true, \"open\": true}}"
+    },
+    {
+      "name": "A6_away_persists_and_counts_down",
+      "ok": true,
+      "detail": "{\"snap\": {\"ok\": true, \"phase\": \"away\", \"active\": true, \"away\": true, \"welcome\": false, \"days\": 3, \"started_at\": 1797818400000, \"until\": 1798077600000, \"until_text\": \"12月24日 周四\", \"remaining_ms\": 255600000, \"remaining_text\": \"还有 2 天 23 小时\", \"returned_at\": 0, \"returned_days\": 0, \"normal_line\": \"你出门几天，它不攒提醒、不追着补，回来也不用道歉。\", \"away_line\": \"这几天它自己待着：不攒提醒，也不追着补小事。\", \"away_sub\": \"回来那天不用补，今天照常就行。\", \"returned_line\": \"这几天它没攒提醒，也没记欠账；今天从零开始就好。\", \"welcome_line\": \"\", \"limits_note\": \"小假期只在本地记一个到期时间，不联网、不调模型。\", \"options\": [1, 3, 7], \"updated_at\": 1797822000000}, \"brief\": {\"phase\": \"away\", \"active\": true, \"welcome\": false, \"until\": 1798077600000, \"until_text\": \"12月24日 周四\"}}"
+    },
+    {
+      "name": "A7_before_until_still_away",
+      "ok": true,
+      "detail": "{\"ok\": true, \"phase\": \"away\", \"active\": true, \"away\": true, \"welcome\": false, \"days\": 3, \"started_at\": 1797818400000, \"until\": 1798077600000, \"until_text\": \"12月24日 周四\", \"remaining_ms\": 1, \"remaining_text\": \"不到 1 小时\", \"returned_at\": 0, \"returned_days\": 0, \"normal_line\": \"你出门几天，它不攒提醒、不追着补，回来也不用道歉。\", \"away_line\": \"这几天它自己待着：不攒提醒，也不追着补小事。\", \"away_sub\": \"回来那天不用补，今天照常就行。\", \"returned_line\": \"这几天它没攒提醒，也没记欠账；今天从零开始就好。\", \"welcome_line\": \"\", \"limits_note\": \"小假期只在本地记一个到期时间，不联网、不调模型。\", \"options\": [1, 3, 7], \"updated_at\": 1798077599999}"
+    },
+    {
+      "name": "A8_auto_settle_at_until",
+      "ok": true,
+      "detail": "{\"ok\": true, \"phase\": \"returned\", \"active\": false, \"away\": false, \"welcome\": true, \"days\": 0, \"started_at\": 0, \"until\": 0, \"until_text\": \"\", \"remaining_ms\": 0, \"remaining_text\": \"\", \"returned_at\": 1798077600000, \"returned_days\": 3, \"normal_line\": \"你出门几天，它不攒提醒、不追着补，回来也不用道歉。\", \"away_line\": \"这几天它自己待着：不攒提醒，也不追着补小事。\", \"away_sub\": \"回来那天不用补，今天照常就行。\", \"returned_line\": \"这几天它没攒提醒，也没记欠账；今天从零开始就好。\", \"welcome_line\": \"欢迎回来。这几天它没攒提醒，也没记欠账，今天从零开始就好。\", \"limits_note\": \"小假期只在本地记一个到期时间，不联网、不调模型。\", \"options\": [1, 3, 7], \"updated_at\": 1798077600000}"
+    },
+    {
+      "name": "A9_welcome_window_24h_then_normal",
+      "ok": true,
+      "detail": "{\"edge\": \"returned\", \"over\": {\"ok\": true, \"phase\": \"normal\", \"active\": false, \"away\": false, \"welcome\": false, \"days\": 0, \"started_at\": 0, \"until\": 0, \"until_text\": \"\", \"remaining_ms\": 0, \"remaining_text\": \"\", \"returned_at\": 0, \"returned_days\": 0, \"normal_line\": \"你出门几天，它不攒提醒、不追着补，回来也不用道歉。\", \"away_line\": \"这几天它自己待着：不攒提醒，也不追着补小事。\", \"away_sub\": \"回来那天不用补，今天照常就行。\", \"returned_line\": \"这几天它没攒提醒，也没记欠账；今天从零开始就好。\", \"welcome_line\": \"\", \"limits_note\": \"小假期只在本地记一个到期时间，不联网、不调模型。\", \"options\": [1, 3, 7], \"updated_at\": 1798164000001}}"
+    },
+    {
+      "name": "A10_end_early_returned_and_idempotent",
+      "ok": true,
+      "detail": "{\"back1\": {\"ok\": true, \"phase\": \"returned\", \"active\": false, \"away\": false, \"welcome\": true, \"days\": 0, \"started_at\": 0, \"until\": 0, \"until_text\": \"\", \"remaining_ms\": 0, \"remaining_text\": \"\", \"returned_at\": 1797825600000, \"returned_days\": 7, \"normal_line\": \"你出门几天，它不攒提醒、不追着补，回来也不用道歉。\", \"away_line\": \"这几天它自己待着：不攒提醒，也不追着补小事。\", \"away_sub\": \"回来那天不用补，今天照常就行。\", \"returned_line\": \"这几天它没攒提醒，也没记欠账；今天从零开始就好。\", \"welcome_line\": \"欢迎回来。这几天它没攒提醒，也没记欠账，今天从零开始就好。\", \"limits_note\": \"小假期只在本地记一个到期时间，不联网、不调模型。\", \"options\": [1, 3, 7], \"updated_at\": 1797825600000}, \"back2\": {\"ok\": true, \"phase\": \"returned\", \"active\": false, \"away\": false, \"welcome\": true, \"days\": 0, \"started_at\": 0, \"until\": 0, \"until_text\": \"\", \"remaining_ms\": 0, \"remaining_text\": \"\", \"returned_at\": 1797825600000, \"returned_days\": 7, \"normal_line\": \"你出门几天，它不攒提醒、不追着补，回来也不用道歉。\", \"away_line\": \"这几天它自己待着：不攒提醒，也不追着补小事。\", \"away_sub\": \"回来那天不用补，今天照常就行。\", \"returned_line\": \"这几天它没攒提醒，也没记欠账；今天从零开始就好。\", \"welcome_line\": \"欢迎回来。这几天它没攒提醒，也没记欠账，今天从零开始就好。\", \"limits_note\": \"小假期只在本地记一个到期时间，不联网、不调模型。\", \"options\": [1, 3, 7], \"updated_at\": 1797836400000}}"
+    },
+    {
+      "name": "A11_end_early_normal_noop",
+      "ok": true,
+      "detail": "{\"ok\": true, \"phase\": \"normal\", \"active\": false, \"away\": false, \"welcome\": false, \"days\": 0, \"started_at\": 0, \"until\": 0, \"until_text\": \"\", \"remaining_ms\": 0, \"remaining_text\": \"\", \"returned_at\": 0, \"returned_days\": 0, \"normal_line\": \"你出门几天，它不攒提醒、不追着补，回来也不用道歉。\", \"away_line\": \"这几天它自己待着：不攒提醒，也不追着补小事。\", \"away_sub\": \"回来那天不用补，今天照常就行。\", \"returned_line\": \"这几天它没攒提醒，也没记欠账；今天从零开始就好。\", \"welcome_line\": \"\", \"limits_note\": \"小假期只在本地记一个到期时间，不联网、不调模型。\", \"options\": [1, 3, 7], \"updated_at\": 1797818400000}"
+    },
+    {
+      "name": "A12_start_after_returned_resets",
+      "ok": true,
+      "detail": "{\"ok\": true, \"phase\": \"away\", \"active\": true, \"away\": true, \"welcome\": false, \"days\": 3, \"started_at\": 1797818402000, \"until\": 1798077602000, \"until_text\": \"12月24日 周四\", \"remaining_ms\": 259200000, \"remaining_text\": \"还有 3 天\", \"returned_at\": 0, \"returned_days\": 0, \"normal_line\": \"你出门几天，它不攒提醒、不追着补，回来也不用道歉。\", \"away_line\": \"这几天它自己待着：不攒提醒，也不追着补小事。\", \"away_sub\": \"回来那天不用补，今天照常就行。\", \"returned_line\": \"这几天它没攒提醒，也没记欠账；今天从零开始就好。\", \"welcome_line\": \"\", \"limits_note\": \"小假期只在本地记一个到期时间，不联网、不调模型。\", \"options\": [1, 3, 7], \"updated_at\": 1797818402000}"
+    },
+    {
+      "name": "A13_start_resets_reminder_schedule",
+      "ok": true,
+      "detail": "{\"water_pending\": \"0\", \"water_snooze_until\": \"0\", \"water_next_at\": \"0\", \"water_last_done_at\": \"1234567\", \"water_on\": \"1\", \"water_minutes\": \"60\", \"stand_pending\": \"0\", \"stand_snooze_until\": \"0\", \"stand_next_at\": \"0\", \"stand_on\": \"1\"}"
+    },
+    {
+      "name": "A14_reminders_quiet_during_away_then_fresh_after",
+      "ok": true,
+      "detail": "{\"mid\": {\"quiet\": \"grace_away\", \"w\": {\"kind\": \"water\", \"enabled\": true, \"minutes\": 60, \"pending\": false, \"due\": false, \"suppressed\": \"\", \"next_at\": 1797908400000, \"snooze_until\": 0, \"last_done_at\": 1234567}}, \"ret\": {\"quiet\": \"\", \"w\": {\"kind\": \"water\", \"enabled\": true, \"minutes\": 60, \"pending\": false, \"due\": false, \"suppressed\": \"\", \"next_at\": 1798081201000, \"snooze_until\": 0, \"last_done_at\": 1234567}}}"
+    },
+    {
+      "name": "A15_end_early_resets_reminder_schedule",
+      "ok": true,
+      "detail": "{\"vals\": {\"pending\": \"0\", \"snooze_until\": \"0\", \"next_at\": \"0\"}, \"reminders\": []}"
+    },
+    {
+      "name": "A16_frequency_gate_blocks_away_allows_back",
+      "ok": true,
+      "detail": "{\"away\": false, \"back\": true}"
+    },
+    {
+      "name": "A17_autonomy_gate_and_tick_skip",
+      "ok": true,
+      "detail": "{\"gate_away\": {\"paused\": false, \"focus\": false, \"fullscreen\": false, \"etiquette\": false, \"etiquette_reason\": \"\", \"grace\": true, \"grace_reason\": \"grace_away\", \"quiet\": true, \"night\": false}, \"skip\": \"grace_away\", \"force\": \"\", \"gate_back\": {\"paused\": false, \"focus\": false, \"fullscreen\": false, \"etiquette\": false, \"etiquette_reason\": \"\", \"grace\": false, \"grace_reason\": \"\", \"quiet\": false, \"night\": false}}"
+    },
+    {
+      "name": "A18_chat_with_lead_auto_skips_grace",
+      "ok": true,
+      "detail": "{\"ok\": true, \"skipped\": \"grace_away\"}"
+    },
+    {
+      "name": "A19_presence_away_holiday_priority_no_greet",
+      "ok": true,
+      "detail": "{\"away\": {\"state\": \"away_holiday\", \"label\": \"你出门了，它自己待会儿 · 到 12月21日 周一 回来\", \"greet\": false, \"since_sec\": 0, \"idle_sec\": 0, \"fullscreen\": false, \"manual_quiet\": false, \"hour\": 12, \"grace_away\": true, \"grace_until_text\": \"12月21日 周一\"}, \"manual\": \"away_holiday\", \"focus\": \"focus\", \"back\": \"active\"}"
+    },
+    {
+      "name": "A20_pet_action_away_and_back",
+      "ok": true,
+      "detail": "{\"away\": {\"id\": \"away\", \"name\": \"它自己在待着\", \"why\": \"小假期中，到 12月24日 周四 回来；不攒提醒，也不记欠账\", \"asset\": \"\", \"emotion\": \"calm\", \"temp_emotion\": {}, \"state\": \"idle\"}, \"back\": {\"id\": \"game\", \"name\": \"玩游戏\", \"why\": \"空闲，自己找点事做\", \"asset\": \"\", \"emotion\": \"happy\", \"temp_emotion\": {\"name\": \"\", \"seconds_left\": 0}}}"
+    },
+    {
+      "name": "A21_api_get_post_shape_and_400",
+      "ok": true,
+      "detail": "{\"code400\": 400, \"away\": \"away\", \"back\": \"returned\"}"
+    },
+    {
+      "name": "A22_corrupt_state_fails_safe_normal",
+      "ok": true,
+      "detail": "{\"{bad\": \"normal\", \"[]\": \"normal\", \"{\\\"until\\\": 1797904800000, \\\"days\\\": 2, \\\"sta\": \"normal\", \"{\\\"until\\\": 1797818400000, \\\"days\\\": 3, \\\"sta\": \"normal\", \"{\\\"until\\\": 1797904800000, \\\"days\\\": 3, \\\"sta\": \"normal\", \"{\\\"returned_at\\\": 1797818400000, \\\"returned\": \"normal\", \"{\\\"until\\\": -5, \\\"days\\\": 3, \\\"started_at\\\": 1\": \"normal\"}"
+    },
+    {
+      "name": "A23_privacy_and_static_boundaries",
+      "ok": true,
+      "detail": "{\"bad\": [], \"leak\": [], \"raw\": \"{\\\"started_at\\\":1797818400000,\\\"until\\\":1798077600000,\\\"days\\\":3,\\\"returned_at\\\":0,\\\"returned_days\\\":0}\"}"
+    },
+    {
+      "name": "A24_idempotent_snapshot_and_reset_for_grace",
+      "ok": true,
+      "detail": "{\"a_equal\": true, \"snap_equal\": true, \"reset\": {\"ok\": true, \"reset\": [\"water\", \"stand\"], \"at\": 1797818400500}}"
+    }
+  ]
+}

@@ -1,7 +1,7 @@
 {
   "ok": true,
-  "total": 86,
-  "passed": 86,
+  "total": 93,
+  "passed": 93,
   "results": [
     {
       "name": "M1_pet_only_default",
@@ -16,7 +16,7 @@
     {
       "name": "M3_click_pet_opens_menu",
       "ok": true,
-      "detail": "{\"items\": [\"💬打开对话框\", \"🎵听歌控制\", \"💧提醒喝水\", \"🌤今日天气\", \"🎩场合礼仪\", \"🌱今天的小事\", \"✨小发现\", \"🏠回到房间\", \"🙈收进托盘\"], \"hidden\": false, \"menuBottom\": 179.375, \"petTop\": 192, \"overflow\": 0, \"calls\": [[\"ignore\", false], [\"ignore\", true], [\"ignore\", false], [\"dragStart\"], [\"dragEnd\"], [\"ignore\", false]]}"
+      "detail": "{\"items\": [\"💬打开对话框\", \"🎵听歌控制\", \"💧提醒喝水\", \"🌤今日天气\", \"🎩场合礼仪\", \"🌱今天的小事\", \"✨小发现\", \"🕊️歇几天\", \"🏠回到房间\", \"🙈收进托盘\"], \"hidden\": false, \"menuBottom\": 180.96875, \"petTop\": 192, \"overflow\": 0, \"calls\": [[\"ignore\", false], [\"ignore\", true], [\"ignore\", false], [\"dragStart\"], [\"dragEnd\"], [\"ignore\", false]]}"
     },
     {
       "name": "M4_drag_moves_without_menu",
@@ -36,7 +36,7 @@
     {
       "name": "M7_weather_ok_card",
       "ok": true,
-      "detail": "{\"title\": \"今日天气\", \"body\": \"12°合肥 · 晴湿度 45% · 风 6km/h更新于 08:38 · 每 5 分钟自动刷新\", \"temp\": \"12°\", \"desc\": \"合肥 · 晴\", \"acts\": [\"刷新\"], \"cardRect\": [8, 8, 284, 138.140625], \"overflow\": 0}"
+      "detail": "{\"title\": \"今日天气\", \"body\": \"12°合肥 · 晴湿度 45% · 风 6km/h更新于 11:18 · 每 5 分钟自动刷新\", \"temp\": \"12°\", \"desc\": \"合肥 · 晴\", \"acts\": [\"刷新\"], \"cardRect\": [8, 8, 284, 138.140625], \"overflow\": 0}"
     },
     {
       "name": "M7b_card_is_hotzone",
@@ -51,7 +51,7 @@
     {
       "name": "M7f_weather_updated_line_and_auto_refresh",
       "ok": true,
-      "detail": "{\"updated\": \"更新于 08:38 · 每 5 分钟自动刷新\", \"ui\": {\"temp\": \"15°\", \"desc\": \"合肥 · 多云\", \"meta\": \"体感 17° · 湿度 60% · 风 8km/h\", \"updated\": \"更新于 08:38 · 每 5 分钟自动刷新\", \"timer\": true, \"overflow\": 0}, \"gets\": 2, \"timer_after\": false}"
+      "detail": "{\"updated\": \"更新于 11:18 · 每 5 分钟自动刷新\", \"ui\": {\"temp\": \"15°\", \"desc\": \"合肥 · 多云\", \"meta\": \"体感 17° · 湿度 60% · 风 8km/h\", \"updated\": \"更新于 11:18 · 每 5 分钟自动刷新\", \"timer\": true, \"overflow\": 0}, \"gets\": 2, \"timer_after\": false}"
     },
     {
       "name": "M7c_music_no_session",
@@ -81,22 +81,22 @@
     {
       "name": "M8b_water_enable_timer",
       "ok": true,
-      "detail": "{\"ui\": {\"body\": \"已开启喝水提醒。定时喝水提醒已开：每 60 分钟一次，约 60 分钟后提醒你。下次提醒：09:39\", \"acts\": [\"我现在喝过啦\", \"10 分钟后再提醒\", \"关闭定时\"]}, \"setting\": \"1\", \"status\": {\"kind\": \"water\", \"enabled\": true, \"minutes\": 60, \"pending\": false, \"due\": false, \"suppressed\": \"\", \"next_at\": 1797817149640, \"snooze_until\": 0, \"last_done_at\": 0}}"
+      "detail": "{\"ui\": {\"body\": \"已开启喝水提醒。定时喝水提醒已开：每 60 分钟一次，约 60 分钟后提醒你。下次提醒：12:18\", \"acts\": [\"我现在喝过啦\", \"10 分钟后再提醒\", \"关闭定时\"]}, \"setting\": \"1\", \"status\": {\"kind\": \"water\", \"enabled\": true, \"minutes\": 60, \"pending\": false, \"due\": false, \"suppressed\": \"\", \"next_at\": 1797826723391, \"snooze_until\": 0, \"last_done_at\": 0}}"
     },
     {
       "name": "M8c_water_ack_restarts",
       "ok": true,
-      "detail": "{\"ui\": \"喝过啦，已从现在重新计时。定时喝水提醒已开：每 60 分钟一次，约 60 分钟后提醒你。下次提醒：09:39上次喝过：08:39\", \"item\": {\"kind\": \"water\", \"enabled\": true, \"minutes\": 60, \"pending\": false, \"due\": false, \"suppressed\": \"\", \"next_at\": 1797817149837, \"snooze_until\": 0, \"last_done_at\": 1797813549837}}"
+      "detail": "{\"ui\": \"喝过啦，已从现在重新计时。定时喝水提醒已开：每 60 分钟一次，约 60 分钟后提醒你。下次提醒：12:18上次喝过：11:18\", \"item\": {\"kind\": \"water\", \"enabled\": true, \"minutes\": 60, \"pending\": false, \"due\": false, \"suppressed\": \"\", \"next_at\": 1797826723555, \"snooze_until\": 0, \"last_done_at\": 1797823123555}}"
     },
     {
       "name": "M8d_water_snooze",
       "ok": true,
-      "detail": "{\"ui\": \"好，10 分钟后再提醒你。定时喝水提醒已开：每 60 分钟一次（现在是安静时段或已延后，到点先压着）。下次提醒：08:49上次喝过：08:39\", \"item\": {\"kind\": \"water\", \"enabled\": true, \"minutes\": 60, \"pending\": true, \"due\": false, \"suppressed\": \"snoozed\", \"next_at\": 1797817149837, \"snooze_until\": 1797814149926, \"last_done_at\": 1797813549837}}"
+      "detail": "{\"ui\": \"好，10 分钟后再提醒你。定时喝水提醒已开：每 60 分钟一次（现在是安静时段或已延后，到点先压着）。下次提醒：11:28上次喝过：11:18\", \"item\": {\"kind\": \"water\", \"enabled\": true, \"minutes\": 60, \"pending\": true, \"due\": false, \"suppressed\": \"snoozed\", \"next_at\": 1797826723555, \"snooze_until\": 1797823723627, \"last_done_at\": 1797823123555}}"
     },
     {
       "name": "M8f_water_auto_refresh_while_open",
       "ok": true,
-      "detail": "{\"before\": \"好，10 分钟后再提醒你。定时喝水提醒已开：每 60 分钟一次（现在是安静时段或已延后，到点先压着）。下次提醒：08:49上次喝过：08:39\", \"after\": {\"body\": \"定时喝水提醒已开：每 60 分钟一次，约 60 分钟后提醒你。下次提醒：09:39上次喝过：08:39\", \"state\": {\"hasTimer\": true, \"sig\": \"{\\\"ok\\\":true,\\\"enabled\\\":{\\\"water\\\":true,\\\"stand\\\":false},\\\"intervals\\\":{\\\"water\\\":60,\\\"stand\\\":60},\\\"quiet\\\":\\\"\\\",\\\"reminders\\\":[],\\\"items\\\":[{\\\"kind\\\":\\\"water\\\",\\\"enabled\\\":true,\\\"minutes\\\":60,\\\"pending\\\":false,\\\"due\\\":false,\\\"suppressed\\\":\\\"\\\",\\\"next_at\\\":1797817149966,\\\"snooze_until\\\":0,\\\"last_done_at\\\":1797813549966},{\\\"kind\\\":\\\"stand\\\",\\\"enabled\\\":false,\\\"minutes\\\":60,\\\"pending\\\":false,\\\"due\\\":false,\\\"suppressed\\\":\\\"\\\",\\\"next_at\\\":0,\\\"snooze_until\\\":0,\\\"last_done_at\\\":0}]}\", \"busy\": false}, \"overflow\": 0}, \"last_before\": 1797813549837, \"last_after\": 1797813549966}"
+      "detail": "{\"before\": \"好，10 分钟后再提醒你。定时喝水提醒已开：每 60 分钟一次（现在是安静时段或已延后，到点先压着）。下次提醒：11:28上次喝过：11:18\", \"after\": {\"body\": \"定时喝水提醒已开：每 60 分钟一次，约 60 分钟后提醒你。下次提醒：12:18上次喝过：11:18\", \"state\": {\"hasTimer\": true, \"sig\": \"{\\\"ok\\\":true,\\\"enabled\\\":{\\\"water\\\":true,\\\"stand\\\":false},\\\"intervals\\\":{\\\"water\\\":60,\\\"stand\\\":60},\\\"quiet\\\":\\\"\\\",\\\"reminders\\\":[],\\\"items\\\":[{\\\"kind\\\":\\\"water\\\",\\\"enabled\\\":true,\\\"minutes\\\":60,\\\"pending\\\":false,\\\"due\\\":false,\\\"suppressed\\\":\\\"\\\",\\\"next_at\\\":1797826723690,\\\"snooze_until\\\":0,\\\"last_done_at\\\":1797823123690},{\\\"kind\\\":\\\"stand\\\",\\\"enabled\\\":false,\\\"minutes\\\":60,\\\"pending\\\":false,\\\"due\\\":false,\\\"suppressed\\\":\\\"\\\",\\\"next_at\\\":0,\\\"snooze_until\\\":0,\\\"last_done_at\\\":0}]}\", \"busy\": false}, \"overflow\": 0}, \"last_before\": 1797823123555, \"last_after\": 1797823123690}"
     },
     {
       "name": "M8h_water_busy_disables_buttons",
@@ -106,7 +106,7 @@
     {
       "name": "M8e_water_disable_timer",
       "ok": true,
-      "detail": "{\"ui\": \"已关闭定时喝水提醒。该喝口水啦。定时提醒还没开，点下面可以开启每 60 分钟的喝水提醒。上次喝过：08:39\", \"setting\": \"0\"}"
+      "detail": "{\"ui\": \"已关闭定时喝水提醒。该喝口水啦。定时提醒还没开，点下面可以开启每 60 分钟的喝水提醒。上次喝过：11:18\", \"setting\": \"0\"}"
     },
     {
       "name": "M8g_water_timer_stops_on_close",
@@ -121,7 +121,7 @@
     {
       "name": "M10_chat_send_reply_and_broadcast",
       "ok": true,
-      "detail": "{\"rows\": 4, \"bubbles\": [\"今天也要记得喝水呀。\", \"我在呢\", \"在吗\", \"收到啦，我陪你聊会儿。\"], \"say\": \"{\\\"text\\\":\\\"收到啦，我陪你聊会儿。\\\",\\\"emotion\\\":\\\"happy\\\",\\\"at\\\":1797813550404,\\\"seq\\\":4}\"}"
+      "detail": "{\"rows\": 4, \"bubbles\": [\"今天也要记得喝水呀。\", \"我在呢\", \"在吗\", \"收到啦，我陪你聊会儿。\"], \"say\": \"{\\\"text\\\":\\\"收到啦，我陪你聊会儿。\\\",\\\"emotion\\\":\\\"happy\\\",\\\"at\\\":1797823124188,\\\"seq\\\":4}\"}"
     },
     {
       "name": "M10b_work_status_strip",
@@ -161,12 +161,12 @@
     {
       "name": "M11_pet_bubble_and_emotion",
       "ok": true,
-      "detail": "{\"ui\": {\"menuOpen\": false, \"cardOpen\": false, \"cardTitle\": \"提醒喝水\", \"cardText\": \"已关闭定时喝水提醒。该喝口水啦。定时提醒还没开，点下面可以开启每 60 分钟的喝水提醒。上次喝过：08:39\", \"bubbleOpen\": true, \"bubbleText\": \"收到啦，我陪你聊会儿。\", \"talking\": false}, \"mini\": {\"packId\": \"\", \"packVideo\": \"\", \"packCover\": \"\", \"live\": null, \"vidOn\": false, \"vidSrc\": \"\", \"vidPaused\": true, \"vidLoop\": true, \"imgOff\": false, \"imgSrc\": \"/icons/avatar-bot-happy.png\"}, \"petSrc\": \"/icons/avatar-bot-happy.png\"}"
+      "detail": "{\"ui\": {\"menuOpen\": false, \"cardOpen\": false, \"cardTitle\": \"提醒喝水\", \"cardText\": \"已关闭定时喝水提醒。该喝口水啦。定时提醒还没开，点下面可以开启每 60 分钟的喝水提醒。上次喝过：11:18\", \"bubbleOpen\": true, \"bubbleText\": \"收到啦，我陪你聊会儿。\", \"talking\": false}, \"mini\": {\"packId\": \"\", \"packVideo\": \"\", \"packCover\": \"\", \"live\": null, \"vidOn\": false, \"vidSrc\": \"\", \"vidPaused\": true, \"vidLoop\": true, \"imgOff\": false, \"imgSrc\": \"/icons/avatar-bot-happy.png\"}, \"petSrc\": \"/icons/avatar-bot-happy.png\"}"
     },
     {
       "name": "M12_pet_mirror_still_works",
       "ok": true,
-      "detail": "{\"live\": {\"url\": \"/icons/avatar-bot-happy.png\", \"loop\": true, \"state\": \"happy\", \"at\": 1797813552588}, \"imgSrc\": \"/icons/avatar-bot-happy.png\", \"talking_on\": true, \"talking_off\": false}"
+      "detail": "{\"live\": {\"url\": \"/icons/avatar-bot-happy.png\", \"loop\": true, \"state\": \"happy\", \"at\": 1797823126267}, \"imgSrc\": \"/icons/avatar-bot-happy.png\", \"talking_on\": true, \"talking_off\": false}"
     },
     {
       "name": "M13a_escape_hides_chat",
@@ -181,7 +181,7 @@
     {
       "name": "M14_quiet_after_chat_close",
       "ok": true,
-      "detail": "{\"ui\": {\"menuOpen\": false, \"cardOpen\": false, \"cardTitle\": \"提醒喝水\", \"cardText\": \"已关闭定时喝水提醒。该喝口水啦。定时提醒还没开，点下面可以开启每 60 分钟的喝水提醒。上次喝过：08:39\", \"bubbleOpen\": false, \"bubbleText\": \"收起来啦\", \"talking\": false}, \"visible\": [], \"talkDisplay\": \"none\", \"wrapTitle\": null, \"petVisible\": true, \"bodyBg\": \"rgba(0, 0, 0, 0)\", \"overflow\": 0}"
+      "detail": "{\"ui\": {\"menuOpen\": false, \"cardOpen\": false, \"cardTitle\": \"提醒喝水\", \"cardText\": \"已关闭定时喝水提醒。该喝口水啦。定时提醒还没开，点下面可以开启每 60 分钟的喝水提醒。上次喝过：11:18\", \"bubbleOpen\": false, \"bubbleText\": \"收起来啦\", \"talking\": false}, \"visible\": [], \"talkDisplay\": \"none\", \"wrapTitle\": null, \"petVisible\": true, \"bodyBg\": \"rgba(0, 0, 0, 0)\", \"overflow\": 0}"
     },
     {
       "name": "M15a_life_card_open_content",
@@ -424,9 +424,44 @@
       "detail": "{\"err\": {\"body\": \"暂时没问到它现在在什么场合。\", \"acts\": [{\"t\": \"重试\", \"d\": false}], \"state\": {\"cardMode\": \"eti\", \"hasTimer\": true, \"sig\": \"\", \"busy\": false, \"renderCount\": 8, \"scene\": \"\", \"sceneLabel\": \"\", \"etiMode\": \"\", \"hide\": false, \"quiet\": false, \"rulesCount\": 0, \"stale\": false, \"etiClass\": true, \"ambientQuiet\": false, \"ambientScene\": \"free\", \"ambientMode\": \"free\"}}, \"ok\": {\"body\": \"此刻：日常照常陪着现在可以照常陪着。开会先让路 ›全屏看东西先让路 ›写文档 / 干活安静陪着 ›日常照常陪着 ›只看前台窗口的类别和是否全屏，不读标题和内容，也不上传。开会、全屏时它会自动让路，结束后自己回来；写东西时安静陪着。\", \"acts\": [\"刷新\"], \"state\": {\"cardMode\": \"eti\", \"hasTimer\": true, \"sig\": \"1~free~日常~free~照常陪着~0~0~现在可以照常陪着。~只看前台窗口的类别和是否全屏，不读标题和内容，也不上传。~开会、全屏时它会自动让路，结束后自己回来；写东西时安静陪着。~meeting:yield:开会:先让路|fullscreen:yield:全屏看东西:先让路|work:quiet:写文档 / 干活:安静陪着|free:free:日常:照常陪着\", \"busy\": false, \"renderCount\": 9, \"scene\": \"free\", \"sceneLabel\": \"日常\", \"etiMode\": \"free\", \"hide\": false, \"quiet\": false, \"rulesCount\": 4, \"stale\": false, \"etiClass\": true, \"ambientQuiet\": false, \"ambientScene\": \"free\", \"ambientMode\": \"free\"}, \"ui\": {\"menuOpen\": false, \"cardOpen\": true, \"cardTitle\": \"场合礼仪\", \"cardText\": \"此刻：日常照常陪着现在可以照常陪着。开会先让路 ›全屏看东西先让路 ›写文档 / 干活安静陪着 ›日常照常陪着 ›只看前台窗口的类别和是否全屏，不读标题和内容，也不上传。开会、全屏时它会自动让路，结束后自己回来；写东西时安静陪着。\", \"bubbleOpen\": false, \"bubbleText\": \"自由啦\", \"talking\": false}}, \"esc\": {\"visible\": [], \"state\": {\"cardMode\": \"\", \"hasTimer\": false, \"sig\": \"\", \"busy\": false, \"renderCount\": 9, \"scene\": \"free\", \"sceneLabel\": \"日常\", \"etiMode\": \"free\", \"hide\": false, \"quiet\": false, \"rulesCount\": 4, \"stale\": false, \"etiClass\": false, \"ambientQuiet\": false, \"ambientScene\": \"free\", \"ambientMode\": \"free\"}, \"ui\": {\"menuOpen\": false, \"cardOpen\": false, \"cardTitle\": \"场合礼仪\", \"cardText\": \"此刻：日常照常陪着现在可以照常陪着。开会先让路 ›全屏看东西先让路 ›写文档 / 干活安静陪着 ›日常照常陪着 ›只看前台窗口的类别和是否全屏，不读标题和内容，也不上传。开会、全屏时它会自动让路，结束后自己回来；写东西时安静陪着。\", \"bubbleOpen\": false, \"bubble"
     },
     {
+      "name": "M22a_grace_normal_card_compact",
+      "ok": true,
+      "detail": "{\"title\": \"歇几天\", \"nowTitle\": \"它不记欠账\", \"badge\": \"照常\", \"badgeCls\": \"grc-badge\", \"line\": \"你出门几天，它不攒提醒、不追着补，回来也不用道歉。\", \"body\": \"它不记欠账照常你出门几天，它不攒提醒、不追着补，回来也不用道歉。小假期只在本地记一个到期时间，不联网、不调模型。\", \"acts\": [{\"t\": \"歇 1 天\", \"primary\": true, \"d\": false, \"days\": \"1\"}, {\"t\": \"歇 3 天\", \"primary\": false, \"d\": false, \"days\": \"3\"}, {\"t\": \"歇 7 天\", \"primary\": false, \"d\": false, \"days\": \"7\"}, {\"t\": \"刷新\", \"primary\": false, \"d\": false, \"days\": null}], \"state\": {\"cardMode\": \"grace\", \"hasTimer\": true, \"sig\": \"normal~0~0~~0~0~你出门几天，它不攒提醒、不追着补，回来也不用道歉。~这几天它自己待着：不攒提醒，也不追着补小事。~回来那天不用补，今天照常就行。~这几天它没攒提醒，也没记欠账；今天从零开始就好。~~小假期只在本地记一个到期时间，不联网、不调模型。~1,3,7\", \"busy\": false, \"renderCount\": 1, \"phase\": \"normal\", \"days\": 0, \"away\": false, \"welcome\": false, \"untilText\": \"\", \"returnedDays\": 0, \"stale\": false, \"graceClass\": true, \"ambientAway\": false, \"ambientPhase\": \"normal\"}, \"ui\": {\"menuOpen\": false, \"cardOpen\": true, \"cardTitle\": \"歇几天\", \"cardText\": \"它不记欠账照常你出门几天，它不攒提醒、不追着补，回来也不用道歉。小假期只在本地记一个到期时间，不联网、不调模型。\", \"bubbleOpen\": false, \"bubbleText\": \"自由啦\", \"talking\": false}, \"menuHidden\": true, \"overflow\": 0, \"scrollW\": 0, \"scrollH\": 0, \"cardH\": 120.859375}"
+    },
+    {
+      "name": "M22b_start_3d_busy_then_away_state",
+      "ok": true,
+      "detail": "{\"busy\": {\"state\": {\"cardMode\": \"grace\", \"hasTimer\": true, \"sig\": \"normal~0~0~~0~0~你出门几天，它不攒提醒、不追着补，回来也不用道歉。~这几天它自己待着：不攒提醒，也不追着补小事。~回来那天不用补，今天照常就行。~这几天它没攒提醒，也没记欠账；今天从零开始就好。~~小假期只在本地记一个到期时间，不联网、不调模型。~1,3,7\", \"busy\": true, \"renderCount\": 1, \"phase\": \"normal\", \"days\": 0, \"away\": false, \"welcome\": false, \"untilText\": \"\", \"returnedDays\": 0, \"stale\": false, \"graceClass\": true, \"ambientAway\": false, \"ambientPhase\": \"normal\"}, \"actsDisabled\": [true, true, true, true], \"nowTitle\": \"它不记欠账\", \"body\": \"它不记欠账照常你出门几天，它不攒提醒、不追着补，回来也不用道歉。小假期只在本地记一个到期时间，不联网、不调模型。\"}, \"away\": {\"nowTitle\": \"小假期中\", \"badge\": \"12月24日 周四\", \"badgeCls\": \"grc-badge away\", \"line\": \"这几天它自己待着：不攒提醒，也不追着补小事。\", \"subs\": [\"回来那天不用补，今天照常就行。\", \"还有 3 天\"], \"body\": \"小假期中12月24日 周四这几天它自己待着：不攒提醒，也不追着补小事。回来那天不用补，今天照常就行。还有 3 天小假期只在本地记一个到期时间，不联网、不调模型。\", \"acts\": [\"提前回来\", \"刷新\"], \"state\": {\"cardMode\": \"grace\", \"hasTimer\": true, \"sig\": \"away~3~1798077600000~12月24日 周四~0~0~你出门几天，它不攒提醒、不追着补，回来也不用道歉。~这几天它自己待着：不攒提醒，也不追着补小事。~回来那天不用补，今天照常就行。~这几天它没攒提醒，也没记欠账；今天从零开始就好。~~小假期只在本地记一个到期时间，不联网、不调模型。~1,3,7\", \"busy\": false, \"renderCount\": 2, \"phase\": \"away\", \"days\": 3, \"away\": true, \"welcome\": false, \"untilText\": \"12月24日 周四\", \"returnedDays\": 0, \"stale\": false, \"graceClass\": true, \"ambientAway\": true, \"ambientPhase\": \"away\"}, \"overflow\": 0, \"scrollW\": 0, \"scrollH\": 0, \"cardH\": 134.015625}, \"posts\": 1, \"last_action\": {\"days\": 3}}"
+    },
+    {
+      "name": "M22c_early_back_failure_keeps_ui_then_returned",
+      "ok": true,
+      "detail": "{\"fail\": {\"stale\": 1, \"staleText\": \"刚才没改成，先保留原来的。\", \"nowTitle\": \"小假期中\", \"body\": \"小假期中12月24日 周四刚才没改成，先保留原来的。这几天它自己待着：不攒提醒，也不追着补小事。回来那天不用补，今天照常就行。还有 3 天小假期只在本地记一个到期时间，不联网、不调模型。\", \"actsDisabled\": [false, false], \"state\": {\"cardMode\": \"grace\", \"hasTimer\": true, \"sig\": \"away~3~1798077600000~12月24日 周四~0~0~你出门几天，它不攒提醒、不追着补，回来也不用道歉。~这几天它自己待着：不攒提醒，也不追着补小事。~回来那天不用补，今天照常就行。~这几天它没攒提醒，也没记欠账；今天从零开始就好。~~小假期只在本地记一个到期时间，不联网、不调模型。~1,3,7\", \"busy\": false, \"renderCount\": 2, \"phase\": \"away\", \"days\": 3, \"away\": true, \"welcome\": false, \"untilText\": \"12月24日 周四\", \"returnedDays\": 0, \"stale\": true, \"graceClass\": true, \"ambientAway\": true, \"ambientPhase\": \"away\"}}, \"ok\": {\"nowTitle\": \"欢迎回来\", \"badge\": \"小假期结束\", \"badgeCls\": \"grc-badge back\", \"line\": \"这几天它没攒提醒，也没记欠账；今天从零开始就好。\", \"stale\": 0, \"acts\": [\"歇 1 天\", \"歇 3 天\", \"歇 7 天\", \"刷新\"], \"state\": {\"cardMode\": \"grace\", \"hasTimer\": true, \"sig\": \"returned~0~0~~1797825600000~3~你出门几天，它不攒提醒、不追着补，回来也不用道歉。~这几天它自己待着：不攒提醒，也不追着补小事。~回来那天不用补，今天照常就行。~这几天它没攒提醒，也没记欠账；今天从零开始就好。~欢迎回来。这几天它没攒提醒，也没记欠账，今天从零开始就好。~小假期只在本地记一个到期时间，不联网、不调模型。~1,3,7\", \"busy\": false, \"renderCount\": 3, \"phase\": \"returned\", \"days\": 0, \"away\": false, \"welcome\": true, \"untilText\": \"\", \"returnedDays\": 3, \"stale\": false, \"graceClass\": true, \"ambientAway\": false, \"ambientPhase\": \"returned\"}, \"overflow\": 0, \"scrollH\": 0, \"cardH\": 106.015625}, \"back_posts\": 2}"
+    },
+    {
+      "name": "M22d_one_day_then_back_and_refresh",
+      "ok": true,
+      "detail": "{\"away\": {\"badge\": \"12月22日 周二\", \"body\": \"小假期中12月22日 周二这几天它自己待着：不攒提醒，也不追着补小事。回来那天不用补，今天照常就行。还有 1 天小假期只在本地记一个到期时间，不联网、不调模型。\", \"state\": {\"cardMode\": \"grace\", \"hasTimer\": true, \"sig\": \"away~1~1797904800000~12月22日 周二~0~0~你出门几天，它不攒提醒、不追着补，回来也不用道歉。~这几天它自己待着：不攒提醒，也不追着补小事。~回来那天不用补，今天照常就行。~这几天它没攒提醒，也没记欠账；今天从零开始就好。~~小假期只在本地记一个到期时间，不联网、不调模型。~1,3,7\", \"busy\": false, \"renderCount\": 4, \"phase\": \"away\", \"days\": 1, \"away\": true, \"welcome\": false, \"untilText\": \"12月22日 周二\", \"returnedDays\": 0, \"stale\": false, \"graceClass\": true, \"ambientAway\": true, \"ambientPhase\": \"away\"}}, \"back\": {\"cardMode\": \"grace\", \"hasTimer\": true, \"sig\": \"returned~0~0~~1797825600000~1~你出门几天，它不攒提醒、不追着补，回来也不用道歉。~这几天它自己待着：不攒提醒，也不追着补小事。~回来那天不用补，今天照常就行。~这几天它没攒提醒，也没记欠账；今天从零开始就好。~欢迎回来。这几天它没攒提醒，也没记欠账，今天从零开始就好。~小假期只在本地记一个到期时间，不联网、不调模型。~1,3,7\", \"busy\": false, \"renderCount\": 5, \"phase\": \"returned\", \"days\": 0, \"away\": false, \"welcome\": true, \"untilText\": \"\", \"returnedDays\": 1, \"stale\": false, \"graceClass\": true, \"ambientAway\": false, \"ambientPhase\": \"returned\"}, \"last_action\": {\"days\": 1}, \"away_posts\": 2, \"gets\": 1}"
+    },
+    {
+      "name": "M22e_silent_poll_same_sig_then_redraw",
+      "ok": true,
+      "detail": "{\"same\": {\"rc\": 6, \"state\": {\"cardMode\": \"grace\", \"hasTimer\": true, \"sig\": \"returned~0~0~~1797825600000~1~你出门几天，它不攒提醒、不追着补，回来也不用道歉。~这几天它自己待着：不攒提醒，也不追着补小事。~回来那天不用补，今天照常就行。~这几天它没攒提醒，也没记欠账；今天从零开始就好。~欢迎回来。这几天它没攒提醒，也没记欠账，今天从零开始就好。~小假期只在本地记一个到期时间，不联网、不调模型。~1,3,7\", \"busy\": false, \"renderCount\": 6, \"phase\": \"returned\", \"days\": 0, \"away\": false, \"welcome\": true, \"untilText\": \"\", \"returnedDays\": 1, \"stale\": false, \"graceClass\": true, \"ambientAway\": false, \"ambientPhase\": \"returned\"}}, \"normal\": {\"rc\": 7, \"state\": {\"cardMode\": \"grace\", \"hasTimer\": true, \"sig\": \"normal~0~0~~0~0~你出门几天，它不攒提醒、不追着补，回来也不用道歉。~这几天它自己待着：不攒提醒，也不追着补小事。~回来那天不用补，今天照常就行。~这几天它没攒提醒，也没记欠账；今天从零开始就好。~~小假期只在本地记一个到期时间，不联网、不调模型。~1,3,7\", \"busy\": false, \"renderCount\": 7, \"phase\": \"normal\", \"days\": 0, \"away\": false, \"welcome\": false, \"untilText\": \"\", \"returnedDays\": 0, \"stale\": false, \"graceClass\": true, \"ambientAway\": false, \"ambientPhase\": \"normal\"}, \"acts\": [\"歇 1 天\", \"歇 3 天\", \"歇 7 天\", \"刷新\"]}, \"rc0\": 6, \"gets\": 3}"
+    },
+    {
+      "name": "M22f_ambient_gate_after_close_and_release",
+      "ok": true,
+      "detail": "{\"away\": {\"unread\": {\"count\": 0, \"dot\": false, \"chatFocused\": false}, \"bubbleHidden\": true, \"bubbleText\": \"自由啦\", \"state\": {\"cardMode\": \"\", \"hasTimer\": false, \"sig\": \"\", \"busy\": false, \"renderCount\": 7, \"phase\": \"normal\", \"days\": 0, \"away\": false, \"welcome\": false, \"untilText\": \"\", \"returnedDays\": 0, \"stale\": false, \"graceClass\": false, \"ambientAway\": true, \"ambientPhase\": \"away\"}, \"ui\": {\"menuOpen\": false, \"cardOpen\": false, \"cardTitle\": \"歇几天\", \"cardText\": \"它不记欠账照常你出门几天，它不攒提醒、不追着补，回来也不用道歉。小假期只在本地记一个到期时间，不联网、不调模型。\", \"bubbleOpen\": false, \"bubbleText\": \"自由啦\", \"talking\": false}, \"visible\": []}, \"free\": {\"unread\": {\"count\": 1, \"dot\": true, \"chatFocused\": false}, \"bubbleHidden\": false, \"bubbleText\": \"照常啦\", \"state\": {\"cardMode\": \"\", \"hasTimer\": false, \"sig\": \"\", \"busy\": false, \"renderCount\": 7, \"phase\": \"normal\", \"days\": 0, \"away\": false, \"welcome\": false, \"untilText\": \"\", \"returnedDays\": 0, \"stale\": false, \"graceClass\": false, \"ambientAway\": false, \"ambientPhase\": \"normal\"}, \"overflow\": 0}}"
+    },
+    {
+      "name": "M22g_first_load_fail_retry_poll_stale_and_esc",
+      "ok": true,
+      "detail": "{\"err\": {\"body\": \"暂时没问到它现在是不是在歇假。\", \"acts\": [{\"t\": \"重试\", \"d\": false}], \"state\": {\"cardMode\": \"grace\", \"hasTimer\": true, \"sig\": \"\", \"busy\": false, \"renderCount\": 7, \"phase\": \"\", \"days\": 0, \"away\": false, \"welcome\": false, \"untilText\": \"\", \"returnedDays\": 0, \"stale\": false, \"graceClass\": true, \"ambientAway\": false, \"ambientPhase\": \"normal\"}, \"ui\": {\"menuOpen\": false, \"cardOpen\": true, \"cardTitle\": \"歇几天\", \"cardText\": \"暂时没问到它现在是不是在歇假。\", \"bubbleOpen\": false, \"bubbleText\": \"照常啦\", \"talking\": false}}, \"ok\": {\"body\": \"它不记欠账照常你出门几天，它不攒提醒、不追着补，回来也不用道歉。小假期只在本地记一个到期时间，不联网、不调模型。\", \"acts\": [\"歇 1 天\", \"歇 3 天\", \"歇 7 天\", \"刷新\"], \"state\": {\"cardMode\": \"grace\", \"hasTimer\": true, \"sig\": \"normal~0~0~~0~0~你出门几天，它不攒提醒、不追着补，回来也不用道歉。~这几天它自己待着：不攒提醒，也不追着补小事。~回来那天不用补，今天照常就行。~这几天它没攒提醒，也没记欠账；今天从零开始就好。~~小假期只在本地记一个到期时间，不联网、不调模型。~1,3,7\", \"busy\": false, \"renderCount\": 8, \"phase\": \"normal\", \"days\": 0, \"away\": false, \"welcome\": false, \"untilText\": \"\", \"returnedDays\": 0, \"stale\": false, \"graceClass\": true, \"ambientAway\": false, \"ambientPhase\": \"normal\"}}, \"stale\": {\"stale\": 1, \"staleText\": \"刚才没问到，先看上次的状态。\", \"nowTitle\": \"它不记欠账\", \"actsDisabled\": [false, false, false, false], \"state\": {\"cardMode\": \"grace\", \"hasTimer\": true, \"sig\": \"normal~0~0~~0~0~你出门几天，它不攒提醒、不追着补，回来也不用道歉。~这几天它自己待着：不攒提醒，也不追着补小事。~回来那天不用补，今天照常就行。~这几天它没攒提醒，也没记欠账；今天从零开始就好。~~小假期只在本地记一个到期时间，不联网、不调模型。~1,3,7\", \"busy\": false, \"renderCount\": 8, \"phase\": \"normal\", \"days\": 0, \"away\": false, \"welcome\": false, \"untilText\": \"\", \"returnedDays\": 0, \"stale\": true, \"graceClass\": true, \"ambientAway\": false, \"ambientPhase\": \"normal\"}}, \"recover\": {\"cardMode\": \"grace\", \"hasTimer\": true, \"sig\": \"normal~0~0~~0~0~你出门几天，它不攒提醒、不追着补，回来也不用道歉。~这几天它自己待着：不攒提醒，也不追着补小事。~回来那天不用补，今天照常就行。~这几天它没攒提醒，也没记欠账；今天从零开始就好。~~小假期只在本地记一个到期时间，不联网、不调模型。~1,3,7\", \"busy\": false, \"renderCount\": 9, \"p"
+    },
+    {
       "name": "S1_static_contracts",
       "ok": true,
-      "detail": "{\"title\": true, \"ver\": true, \"ipc\": true, \"preload\": true, \"quiet_main\": true, \"music_card\": true, \"music_auto\": true, \"water_time\": true, \"water_auto\": true, \"water_busy\": true, \"weather_stale\": true, \"weather_auto\": true, \"work_strip\": true, \"input_history\": true, \"retry_send\": true, \"work_elapsed\": true, \"work_counts\": true, \"unread_dot\": true, \"unread_count\": true, \"music_busy\": true, \"ime_guard\": true, \"esc_hide\": true, \"history_retry\": true, \"focus_refresh\": true, \"long_text_wrap\": true, \"life_backend\": true, \"life_card\": true, \"life_ambient\": true, \"walk_backend\": true, \"walk_card\": true, \"book_backend\": true, \"book_card\": true, \"week_backend\": true, \"week_card\": true, \"etiquette_backend\": true, \"etiquette_card\": true, \"etiquette_electron\": true, \"main_chat\": true}"
+      "detail": "{\"title\": true, \"ver\": true, \"ipc\": true, \"preload\": true, \"quiet_main\": true, \"music_card\": true, \"music_auto\": true, \"water_time\": true, \"water_auto\": true, \"water_busy\": true, \"weather_stale\": true, \"weather_auto\": true, \"work_strip\": true, \"input_history\": true, \"retry_send\": true, \"work_elapsed\": true, \"work_counts\": true, \"unread_dot\": true, \"unread_count\": true, \"music_busy\": true, \"ime_guard\": true, \"esc_hide\": true, \"history_retry\": true, \"focus_refresh\": true, \"long_text_wrap\": true, \"life_backend\": true, \"life_card\": true, \"life_ambient\": true, \"walk_backend\": true, \"walk_card\": true, \"book_backend\": true, \"book_card\": true, \"week_backend\": true, \"week_card\": true, \"etiquette_backend\": true, \"etiquette_card\": true, \"etiquette_electron\": true, \"grace_backend\": true, \"grace_card\": true, \"grace_10_items\": true, \"main_chat\": true}"
     },
     {
       "name": "F1_no_js_errors",
@@ -435,9 +470,9 @@
     }
   ],
   "info": {
-    "base": "http://127.0.0.1:56310",
-    "tmp": "D:\\Personal\\Temp\\dp-k334-pw-10m88n8c",
-    "tag": "k437",
+    "base": "http://127.0.0.1:64135",
+    "tmp": "D:\\Personal\\Temp\\dp-k334-pw-pfttymw8",
+    "tag": "k457",
     "m1": {
       "bg": "rgba(0, 0, 0, 0)",
       "htmlBg": "rgba(0, 0, 0, 0)",
@@ -481,11 +516,12 @@
         "🎩场合礼仪",
         "🌱今天的小事",
         "✨小发现",
+        "🕊️歇几天",
         "🏠回到房间",
         "🙈收进托盘"
       ],
       "hidden": false,
-      "menuBottom": 179.375,
+      "menuBottom": 180.96875,
       "petTop": 192,
       "overflow": 0,
       "calls": [
@@ -580,7 +616,7 @@
     },
     "m7": {
       "title": "今日天气",
-      "body": "12°合肥 · 晴湿度 45% · 风 6km/h更新于 08:38 · 每 5 分钟自动刷新",
+      "body": "12°合肥 · 晴湿度 45% · 风 6km/h更新于 11:18 · 每 5 分钟自动刷新",
       "temp": "12°",
       "desc": "合肥 · 晴",
       "acts": [
@@ -609,12 +645,12 @@
       "overflow": 0
     },
     "m7f": {
-      "updated": "更新于 08:38 · 每 5 分钟自动刷新",
+      "updated": "更新于 11:18 · 每 5 分钟自动刷新",
       "ui": {
         "temp": "15°",
         "desc": "合肥 · 多云",
         "meta": "体感 17° · 湿度 60% · 风 8km/h",
-        "updated": "更新于 08:38 · 每 5 分钟自动刷新",
+        "updated": "更新于 11:18 · 每 5 分钟自动刷新",
         "timer": true,
         "overflow": 0
       },
@@ -731,7 +767,7 @@
     },
     "m8_enabled": {
       "ui": {
-        "body": "已开启喝水提醒。定时喝水提醒已开：每 60 分钟一次，约 60 分钟后提醒你。下次提醒：09:39",
+        "body": "已开启喝水提醒。定时喝水提醒已开：每 60 分钟一次，约 60 分钟后提醒你。下次提醒：12:18",
         "acts": [
           "我现在喝过啦",
           "10 分钟后再提醒",
@@ -746,13 +782,13 @@
         "pending": false,
         "due": false,
         "suppressed": "",
-        "next_at": 1797817149640,
+        "next_at": 1797826723391,
         "snooze_until": 0,
         "last_done_at": 0
       }
     },
     "m8_ack": {
-      "ui": "喝过啦，已从现在重新计时。定时喝水提醒已开：每 60 分钟一次，约 60 分钟后提醒你。下次提醒：09:39上次喝过：08:39",
+      "ui": "喝过啦，已从现在重新计时。定时喝水提醒已开：每 60 分钟一次，约 60 分钟后提醒你。下次提醒：12:18上次喝过：11:18",
       "item": {
         "kind": "water",
         "enabled": true,
@@ -760,13 +796,13 @@
         "pending": false,
         "due": false,
         "suppressed": "",
-        "next_at": 1797817149837,
+        "next_at": 1797826723555,
         "snooze_until": 0,
-        "last_done_at": 1797813549837
+        "last_done_at": 1797823123555
       }
     },
     "m8_snooze": {
-      "ui": "好，10 分钟后再提醒你。定时喝水提醒已开：每 60 分钟一次（现在是安静时段或已延后，到点先压着）。下次提醒：08:49上次喝过：08:39",
+      "ui": "好，10 分钟后再提醒你。定时喝水提醒已开：每 60 分钟一次（现在是安静时段或已延后，到点先压着）。下次提醒：11:28上次喝过：11:18",
       "item": {
         "kind": "water",
         "enabled": true,
@@ -774,24 +810,24 @@
         "pending": true,
         "due": false,
         "suppressed": "snoozed",
-        "next_at": 1797817149837,
-        "snooze_until": 1797814149926,
-        "last_done_at": 1797813549837
+        "next_at": 1797826723555,
+        "snooze_until": 1797823723627,
+        "last_done_at": 1797823123555
       }
     },
     "m8f": {
-      "before": "好，10 分钟后再提醒你。定时喝水提醒已开：每 60 分钟一次（现在是安静时段或已延后，到点先压着）。下次提醒：08:49上次喝过：08:39",
+      "before": "好，10 分钟后再提醒你。定时喝水提醒已开：每 60 分钟一次（现在是安静时段或已延后，到点先压着）。下次提醒：11:28上次喝过：11:18",
       "after": {
-        "body": "定时喝水提醒已开：每 60 分钟一次，约 60 分钟后提醒你。下次提醒：09:39上次喝过：08:39",
+        "body": "定时喝水提醒已开：每 60 分钟一次，约 60 分钟后提醒你。下次提醒：12:18上次喝过：11:18",
         "state": {
           "hasTimer": true,
-          "sig": "{\"ok\":true,\"enabled\":{\"water\":true,\"stand\":false},\"intervals\":{\"water\":60,\"stand\":60},\"quiet\":\"\",\"reminders\":[],\"items\":[{\"kind\":\"water\",\"enabled\":true,\"minutes\":60,\"pending\":false,\"due\":false,\"suppressed\":\"\",\"next_at\":1797817149966,\"snooze_until\":0,\"last_done_at\":1797813549966},{\"kind\":\"stand\",\"enabled\":false,\"minutes\":60,\"pending\":false,\"due\":false,\"suppressed\":\"\",\"next_at\":0,\"snooze_until\":0,\"last_done_at\":0}]}",
+          "sig": "{\"ok\":true,\"enabled\":{\"water\":true,\"stand\":false},\"intervals\":{\"water\":60,\"stand\":60},\"quiet\":\"\",\"reminders\":[],\"items\":[{\"kind\":\"water\",\"enabled\":true,\"minutes\":60,\"pending\":false,\"due\":false,\"suppressed\":\"\",\"next_at\":1797826723690,\"snooze_until\":0,\"last_done_at\":1797823123690},{\"kind\":\"stand\",\"enabled\":false,\"minutes\":60,\"pending\":false,\"due\":false,\"suppressed\":\"\",\"next_at\":0,\"snooze_until\":0,\"last_done_at\":0}]}",
           "busy": false
         },
         "overflow": 0
       },
-      "last_before": 1797813549837,
-      "last_after": 1797813549966
+      "last_before": 1797823123555,
+      "last_after": 1797823123690
     },
     "m8h": {
       "busy": {
@@ -813,7 +849,7 @@
       }
     },
     "m8_disable": {
-      "ui": "已关闭定时喝水提醒。该喝口水啦。定时提醒还没开，点下面可以开启每 60 分钟的喝水提醒。上次喝过：08:39",
+      "ui": "已关闭定时喝水提醒。该喝口水啦。定时提醒还没开，点下面可以开启每 60 分钟的喝水提醒。上次喝过：11:18",
       "setting": "0"
     },
     "m8_timer_after_close": false,
@@ -872,7 +908,7 @@
         "在吗",
         "收到啦，我陪你聊会儿。"
       ],
-      "say": "{\"text\":\"收到啦，我陪你聊会儿。\",\"emotion\":\"happy\",\"at\":1797813550404,\"seq\":4}"
+      "say": "{\"text\":\"收到啦，我陪你聊会儿。\",\"emotion\":\"happy\",\"at\":1797823124188,\"seq\":4}"
     },
     "m10b": {
       "waiting": {
@@ -1049,7 +1085,7 @@
         "menuOpen": false,
         "cardOpen": false,
         "cardTitle": "提醒喝水",
-        "cardText": "已关闭定时喝水提醒。该喝口水啦。定时提醒还没开，点下面可以开启每 60 分钟的喝水提醒。上次喝过：08:39",
+        "cardText": "已关闭定时喝水提醒。该喝口水啦。定时提醒还没开，点下面可以开启每 60 分钟的喝水提醒。上次喝过：11:18",
         "bubbleOpen": true,
         "bubbleText": "收到啦，我陪你聊会儿。",
         "talking": false
@@ -1073,7 +1109,7 @@
         "url": "/icons/avatar-bot-happy.png",
         "loop": true,
         "state": "happy",
-        "at": 1797813552588
+        "at": 1797823126267
       },
       "imgSrc": "/icons/avatar-bot-happy.png",
       "talking_on": true,
@@ -1104,7 +1140,7 @@
         "menuOpen": false,
         "cardOpen": false,
         "cardTitle": "提醒喝水",
-        "cardText": "已关闭定时喝水提醒。该喝口水啦。定时提醒还没开，点下面可以开启每 60 分钟的喝水提醒。上次喝过：08:39",
+        "cardText": "已关闭定时喝水提醒。该喝口水啦。定时提醒还没开，点下面可以开启每 60 分钟的喝水提醒。上次喝过：11:18",
         "bubbleOpen": false,
         "bubbleText": "收起来啦",
         "talking": false
@@ -1210,7 +1246,7 @@
       "state": {
         "mode": "life",
         "hasTimer": true,
-        "sig": "{\"day\":\"2026-12-21\",\"goals\":[{\"id\":\"g1\",\"title\":\"在窗口边来回走两圈\",\"action\":\"peek\",\"status\":\"open\",\"status_text\":\"做了个开头（56%）\",\"progress_ticks\":9,\"target_ticks\":16,\"progress_pct\":56,\"done\":false},{\"id\":\"g2\",\"title\":\"慢慢眨几次眼，发会儿呆\",\"action\":\"breathe\",\"status\":\"open\",\"status_text\":\"做了个开头（6%）\",\"progress_ticks\":1,\"target_ticks\":16,\"progress_pct\":6,\"done\":false}],\"stats\":{\"day\":\"2026-12-21\",\"total\":2,\"done\":0,\"abandoned\":0,\"open\":2},\"mood\":{\"mood_label\":\"happy\",\"mood_text\":\"开心\",\"expression\":\"happy\",\"energy\":0.78,\"valence\":0.05,\"arousal\":0.35,\"curiosity\":0.55,\"competence\":0.5,\"autonomy\":0.52},\"ritual\":{\"enabled\":true,\"day\":\"2026-12-21\",\"minute\":540,\"slots\":[{\"id\":\"morning_peek\",\"label\":\"早上照个面\",\"time\":\"08:30\",\"action_id\":\"idle\",\"state\":\"missed\",\"fired_at\":0,\"fired_hm\":\"\"},{\"id\":\"afternoon_stretch\",\"label\":\"下午伸个懒腰\",\"time\":\"15:00\",\"action_id\":\"bored\",\"state\":\"upcoming\",\"fired_at\":0,\"fired_hm\":\"\"},{\"id\":\"night_winddown\",\"label\":\"夜里收个尾\",\"time\":\"22:30\",\"action_id\":\"write\",\"state\":\"upcoming\",\"fired_at\":0,\"fired_hm\":\"\"}],\"fired\":[],\"next\":{\"id\":\"afternoon_stretch\",\"label\":\"下午伸个懒腰\",\"time\":\"15:00\",\"action_id\":\"bored\",\"state\":\"upcoming\",\"fired_at\":0,\"fired_hm\":\"\",\"tomorrow\":false}},\"focus\":{\"on\":false,\"minutes\":0,\"left_sec\":0,\"left_min\":0,\"done_pending\":false,\"until\":0},\"preference\":\"今天有点偏爱靠窗的亮光\",\"cd\":1797813738231}",
+        "sig": "{\"day\":\"2026-12-21\",\"goals\":[{\"id\":\"g1\",\"title\":\"在窗口边来回走两圈\",\"action\":\"peek\",\"status\":\"open\",\"status_text\":\"做了个开头（56%）\",\"progress_ticks\":9,\"target_ticks\":16,\"progress_pct\":56,\"done\":false},{\"id\":\"g2\",\"title\":\"慢慢眨几次眼，发会儿呆\",\"action\":\"breathe\",\"status\":\"open\",\"status_text\":\"做了个开头（6%）\",\"progress_ticks\":1,\"target_ticks\":16,\"progress_pct\":6,\"done\":false}],\"stats\":{\"day\":\"2026-12-21\",\"total\":2,\"done\":0,\"abandoned\":0,\"open\":2},\"mood\":{\"mood_label\":\"happy\",\"mood_text\":\"开心\",\"expression\":\"happy\",\"energy\":0.78,\"valence\":0.05,\"arousal\":0.35,\"curiosity\":0.55,\"competence\":0.5,\"autonomy\":0.52},\"ritual\":{\"enabled\":true,\"day\":\"2026-12-21\",\"minute\":540,\"slots\":[{\"id\":\"morning_peek\",\"label\":\"早上照个面\",\"time\":\"08:30\",\"action_id\":\"idle\",\"state\":\"missed\",\"fired_at\":0,\"fired_hm\":\"\"},{\"id\":\"afternoon_stretch\",\"label\":\"下午伸个懒腰\",\"time\":\"15:00\",\"action_id\":\"bored\",\"state\":\"upcoming\",\"fired_at\":0,\"fired_hm\":\"\"},{\"id\":\"night_winddown\",\"label\":\"夜里收个尾\",\"time\":\"22:30\",\"action_id\":\"write\",\"state\":\"upcoming\",\"fired_at\":0,\"fired_hm\":\"\"}],\"fired\":[],\"next\":{\"id\":\"afternoon_stretch\",\"label\":\"下午伸个懒腰\",\"time\":\"15:00\",\"action_id\":\"bored\",\"state\":\"upcoming\",\"fired_at\":0,\"fired_hm\":\"\",\"tomorrow\":false}},\"focus\":{\"on\":false,\"minutes\":0,\"left_sec\":0,\"left_min\":0,\"done_pending\":false,\"until\":0},\"preference\":\"今天有点偏爱靠窗的亮光\",\"cd\":1797823311933}",
         "busy": false,
         "renderCount": 3,
         "day": "2026-12-21",
@@ -3554,6 +3590,501 @@
         "overflow": 0
       }
     },
+    "m22a": {
+      "title": "歇几天",
+      "nowTitle": "它不记欠账",
+      "badge": "照常",
+      "badgeCls": "grc-badge",
+      "line": "你出门几天，它不攒提醒、不追着补，回来也不用道歉。",
+      "body": "它不记欠账照常你出门几天，它不攒提醒、不追着补，回来也不用道歉。小假期只在本地记一个到期时间，不联网、不调模型。",
+      "acts": [
+        {
+          "t": "歇 1 天",
+          "primary": true,
+          "d": false,
+          "days": "1"
+        },
+        {
+          "t": "歇 3 天",
+          "primary": false,
+          "d": false,
+          "days": "3"
+        },
+        {
+          "t": "歇 7 天",
+          "primary": false,
+          "d": false,
+          "days": "7"
+        },
+        {
+          "t": "刷新",
+          "primary": false,
+          "d": false,
+          "days": null
+        }
+      ],
+      "state": {
+        "cardMode": "grace",
+        "hasTimer": true,
+        "sig": "normal~0~0~~0~0~你出门几天，它不攒提醒、不追着补，回来也不用道歉。~这几天它自己待着：不攒提醒，也不追着补小事。~回来那天不用补，今天照常就行。~这几天它没攒提醒，也没记欠账；今天从零开始就好。~~小假期只在本地记一个到期时间，不联网、不调模型。~1,3,7",
+        "busy": false,
+        "renderCount": 1,
+        "phase": "normal",
+        "days": 0,
+        "away": false,
+        "welcome": false,
+        "untilText": "",
+        "returnedDays": 0,
+        "stale": false,
+        "graceClass": true,
+        "ambientAway": false,
+        "ambientPhase": "normal"
+      },
+      "ui": {
+        "menuOpen": false,
+        "cardOpen": true,
+        "cardTitle": "歇几天",
+        "cardText": "它不记欠账照常你出门几天，它不攒提醒、不追着补，回来也不用道歉。小假期只在本地记一个到期时间，不联网、不调模型。",
+        "bubbleOpen": false,
+        "bubbleText": "自由啦",
+        "talking": false
+      },
+      "menuHidden": true,
+      "overflow": 0,
+      "scrollW": 0,
+      "scrollH": 0,
+      "cardH": 120.859375
+    },
+    "m22b": {
+      "busy": {
+        "state": {
+          "cardMode": "grace",
+          "hasTimer": true,
+          "sig": "normal~0~0~~0~0~你出门几天，它不攒提醒、不追着补，回来也不用道歉。~这几天它自己待着：不攒提醒，也不追着补小事。~回来那天不用补，今天照常就行。~这几天它没攒提醒，也没记欠账；今天从零开始就好。~~小假期只在本地记一个到期时间，不联网、不调模型。~1,3,7",
+          "busy": true,
+          "renderCount": 1,
+          "phase": "normal",
+          "days": 0,
+          "away": false,
+          "welcome": false,
+          "untilText": "",
+          "returnedDays": 0,
+          "stale": false,
+          "graceClass": true,
+          "ambientAway": false,
+          "ambientPhase": "normal"
+        },
+        "actsDisabled": [
+          true,
+          true,
+          true,
+          true
+        ],
+        "nowTitle": "它不记欠账",
+        "body": "它不记欠账照常你出门几天，它不攒提醒、不追着补，回来也不用道歉。小假期只在本地记一个到期时间，不联网、不调模型。"
+      },
+      "away": {
+        "nowTitle": "小假期中",
+        "badge": "12月24日 周四",
+        "badgeCls": "grc-badge away",
+        "line": "这几天它自己待着：不攒提醒，也不追着补小事。",
+        "subs": [
+          "回来那天不用补，今天照常就行。",
+          "还有 3 天"
+        ],
+        "body": "小假期中12月24日 周四这几天它自己待着：不攒提醒，也不追着补小事。回来那天不用补，今天照常就行。还有 3 天小假期只在本地记一个到期时间，不联网、不调模型。",
+        "acts": [
+          "提前回来",
+          "刷新"
+        ],
+        "state": {
+          "cardMode": "grace",
+          "hasTimer": true,
+          "sig": "away~3~1798077600000~12月24日 周四~0~0~你出门几天，它不攒提醒、不追着补，回来也不用道歉。~这几天它自己待着：不攒提醒，也不追着补小事。~回来那天不用补，今天照常就行。~这几天它没攒提醒，也没记欠账；今天从零开始就好。~~小假期只在本地记一个到期时间，不联网、不调模型。~1,3,7",
+          "busy": false,
+          "renderCount": 2,
+          "phase": "away",
+          "days": 3,
+          "away": true,
+          "welcome": false,
+          "untilText": "12月24日 周四",
+          "returnedDays": 0,
+          "stale": false,
+          "graceClass": true,
+          "ambientAway": true,
+          "ambientPhase": "away"
+        },
+        "overflow": 0,
+        "scrollW": 0,
+        "scrollH": 0,
+        "cardH": 134.015625
+      },
+      "posts": 1,
+      "last_action": {
+        "days": 3
+      }
+    },
+    "m22c": {
+      "fail": {
+        "stale": 1,
+        "staleText": "刚才没改成，先保留原来的。",
+        "nowTitle": "小假期中",
+        "body": "小假期中12月24日 周四刚才没改成，先保留原来的。这几天它自己待着：不攒提醒，也不追着补小事。回来那天不用补，今天照常就行。还有 3 天小假期只在本地记一个到期时间，不联网、不调模型。",
+        "actsDisabled": [
+          false,
+          false
+        ],
+        "state": {
+          "cardMode": "grace",
+          "hasTimer": true,
+          "sig": "away~3~1798077600000~12月24日 周四~0~0~你出门几天，它不攒提醒、不追着补，回来也不用道歉。~这几天它自己待着：不攒提醒，也不追着补小事。~回来那天不用补，今天照常就行。~这几天它没攒提醒，也没记欠账；今天从零开始就好。~~小假期只在本地记一个到期时间，不联网、不调模型。~1,3,7",
+          "busy": false,
+          "renderCount": 2,
+          "phase": "away",
+          "days": 3,
+          "away": true,
+          "welcome": false,
+          "untilText": "12月24日 周四",
+          "returnedDays": 0,
+          "stale": true,
+          "graceClass": true,
+          "ambientAway": true,
+          "ambientPhase": "away"
+        }
+      },
+      "ok": {
+        "nowTitle": "欢迎回来",
+        "badge": "小假期结束",
+        "badgeCls": "grc-badge back",
+        "line": "这几天它没攒提醒，也没记欠账；今天从零开始就好。",
+        "stale": 0,
+        "acts": [
+          "歇 1 天",
+          "歇 3 天",
+          "歇 7 天",
+          "刷新"
+        ],
+        "state": {
+          "cardMode": "grace",
+          "hasTimer": true,
+          "sig": "returned~0~0~~1797825600000~3~你出门几天，它不攒提醒、不追着补，回来也不用道歉。~这几天它自己待着：不攒提醒，也不追着补小事。~回来那天不用补，今天照常就行。~这几天它没攒提醒，也没记欠账；今天从零开始就好。~欢迎回来。这几天它没攒提醒，也没记欠账，今天从零开始就好。~小假期只在本地记一个到期时间，不联网、不调模型。~1,3,7",
+          "busy": false,
+          "renderCount": 3,
+          "phase": "returned",
+          "days": 0,
+          "away": false,
+          "welcome": true,
+          "untilText": "",
+          "returnedDays": 3,
+          "stale": false,
+          "graceClass": true,
+          "ambientAway": false,
+          "ambientPhase": "returned"
+        },
+        "overflow": 0,
+        "scrollH": 0,
+        "cardH": 106.015625
+      },
+      "back_posts": 2
+    },
+    "m22d": {
+      "away": {
+        "badge": "12月22日 周二",
+        "body": "小假期中12月22日 周二这几天它自己待着：不攒提醒，也不追着补小事。回来那天不用补，今天照常就行。还有 1 天小假期只在本地记一个到期时间，不联网、不调模型。",
+        "state": {
+          "cardMode": "grace",
+          "hasTimer": true,
+          "sig": "away~1~1797904800000~12月22日 周二~0~0~你出门几天，它不攒提醒、不追着补，回来也不用道歉。~这几天它自己待着：不攒提醒，也不追着补小事。~回来那天不用补，今天照常就行。~这几天它没攒提醒，也没记欠账；今天从零开始就好。~~小假期只在本地记一个到期时间，不联网、不调模型。~1,3,7",
+          "busy": false,
+          "renderCount": 4,
+          "phase": "away",
+          "days": 1,
+          "away": true,
+          "welcome": false,
+          "untilText": "12月22日 周二",
+          "returnedDays": 0,
+          "stale": false,
+          "graceClass": true,
+          "ambientAway": true,
+          "ambientPhase": "away"
+        }
+      },
+      "back": {
+        "cardMode": "grace",
+        "hasTimer": true,
+        "sig": "returned~0~0~~1797825600000~1~你出门几天，它不攒提醒、不追着补，回来也不用道歉。~这几天它自己待着：不攒提醒，也不追着补小事。~回来那天不用补，今天照常就行。~这几天它没攒提醒，也没记欠账；今天从零开始就好。~欢迎回来。这几天它没攒提醒，也没记欠账，今天从零开始就好。~小假期只在本地记一个到期时间，不联网、不调模型。~1,3,7",
+        "busy": false,
+        "renderCount": 5,
+        "phase": "returned",
+        "days": 0,
+        "away": false,
+        "welcome": true,
+        "untilText": "",
+        "returnedDays": 1,
+        "stale": false,
+        "graceClass": true,
+        "ambientAway": false,
+        "ambientPhase": "returned"
+      },
+      "last_action": {
+        "days": 1
+      },
+      "away_posts": 2,
+      "gets": 1
+    },
+    "m22e": {
+      "same": {
+        "rc": 6,
+        "state": {
+          "cardMode": "grace",
+          "hasTimer": true,
+          "sig": "returned~0~0~~1797825600000~1~你出门几天，它不攒提醒、不追着补，回来也不用道歉。~这几天它自己待着：不攒提醒，也不追着补小事。~回来那天不用补，今天照常就行。~这几天它没攒提醒，也没记欠账；今天从零开始就好。~欢迎回来。这几天它没攒提醒，也没记欠账，今天从零开始就好。~小假期只在本地记一个到期时间，不联网、不调模型。~1,3,7",
+          "busy": false,
+          "renderCount": 6,
+          "phase": "returned",
+          "days": 0,
+          "away": false,
+          "welcome": true,
+          "untilText": "",
+          "returnedDays": 1,
+          "stale": false,
+          "graceClass": true,
+          "ambientAway": false,
+          "ambientPhase": "returned"
+        }
+      },
+      "normal": {
+        "rc": 7,
+        "state": {
+          "cardMode": "grace",
+          "hasTimer": true,
+          "sig": "normal~0~0~~0~0~你出门几天，它不攒提醒、不追着补，回来也不用道歉。~这几天它自己待着：不攒提醒，也不追着补小事。~回来那天不用补，今天照常就行。~这几天它没攒提醒，也没记欠账；今天从零开始就好。~~小假期只在本地记一个到期时间，不联网、不调模型。~1,3,7",
+          "busy": false,
+          "renderCount": 7,
+          "phase": "normal",
+          "days": 0,
+          "away": false,
+          "welcome": false,
+          "untilText": "",
+          "returnedDays": 0,
+          "stale": false,
+          "graceClass": true,
+          "ambientAway": false,
+          "ambientPhase": "normal"
+        },
+        "acts": [
+          "歇 1 天",
+          "歇 3 天",
+          "歇 7 天",
+          "刷新"
+        ]
+      },
+      "rc0": 6,
+      "gets": 3
+    },
+    "m22f": {
+      "away": {
+        "unread": {
+          "count": 0,
+          "dot": false,
+          "chatFocused": false
+        },
+        "bubbleHidden": true,
+        "bubbleText": "自由啦",
+        "state": {
+          "cardMode": "",
+          "hasTimer": false,
+          "sig": "",
+          "busy": false,
+          "renderCount": 7,
+          "phase": "normal",
+          "days": 0,
+          "away": false,
+          "welcome": false,
+          "untilText": "",
+          "returnedDays": 0,
+          "stale": false,
+          "graceClass": false,
+          "ambientAway": true,
+          "ambientPhase": "away"
+        },
+        "ui": {
+          "menuOpen": false,
+          "cardOpen": false,
+          "cardTitle": "歇几天",
+          "cardText": "它不记欠账照常你出门几天，它不攒提醒、不追着补，回来也不用道歉。小假期只在本地记一个到期时间，不联网、不调模型。",
+          "bubbleOpen": false,
+          "bubbleText": "自由啦",
+          "talking": false
+        },
+        "visible": []
+      },
+      "free": {
+        "unread": {
+          "count": 1,
+          "dot": true,
+          "chatFocused": false
+        },
+        "bubbleHidden": false,
+        "bubbleText": "照常啦",
+        "state": {
+          "cardMode": "",
+          "hasTimer": false,
+          "sig": "",
+          "busy": false,
+          "renderCount": 7,
+          "phase": "normal",
+          "days": 0,
+          "away": false,
+          "welcome": false,
+          "untilText": "",
+          "returnedDays": 0,
+          "stale": false,
+          "graceClass": false,
+          "ambientAway": false,
+          "ambientPhase": "normal"
+        },
+        "overflow": 0
+      }
+    },
+    "m22g": {
+      "err": {
+        "body": "暂时没问到它现在是不是在歇假。",
+        "acts": [
+          {
+            "t": "重试",
+            "d": false
+          }
+        ],
+        "state": {
+          "cardMode": "grace",
+          "hasTimer": true,
+          "sig": "",
+          "busy": false,
+          "renderCount": 7,
+          "phase": "",
+          "days": 0,
+          "away": false,
+          "welcome": false,
+          "untilText": "",
+          "returnedDays": 0,
+          "stale": false,
+          "graceClass": true,
+          "ambientAway": false,
+          "ambientPhase": "normal"
+        },
+        "ui": {
+          "menuOpen": false,
+          "cardOpen": true,
+          "cardTitle": "歇几天",
+          "cardText": "暂时没问到它现在是不是在歇假。",
+          "bubbleOpen": false,
+          "bubbleText": "照常啦",
+          "talking": false
+        }
+      },
+      "ok": {
+        "body": "它不记欠账照常你出门几天，它不攒提醒、不追着补，回来也不用道歉。小假期只在本地记一个到期时间，不联网、不调模型。",
+        "acts": [
+          "歇 1 天",
+          "歇 3 天",
+          "歇 7 天",
+          "刷新"
+        ],
+        "state": {
+          "cardMode": "grace",
+          "hasTimer": true,
+          "sig": "normal~0~0~~0~0~你出门几天，它不攒提醒、不追着补，回来也不用道歉。~这几天它自己待着：不攒提醒，也不追着补小事。~回来那天不用补，今天照常就行。~这几天它没攒提醒，也没记欠账；今天从零开始就好。~~小假期只在本地记一个到期时间，不联网、不调模型。~1,3,7",
+          "busy": false,
+          "renderCount": 8,
+          "phase": "normal",
+          "days": 0,
+          "away": false,
+          "welcome": false,
+          "untilText": "",
+          "returnedDays": 0,
+          "stale": false,
+          "graceClass": true,
+          "ambientAway": false,
+          "ambientPhase": "normal"
+        }
+      },
+      "stale": {
+        "stale": 1,
+        "staleText": "刚才没问到，先看上次的状态。",
+        "nowTitle": "它不记欠账",
+        "actsDisabled": [
+          false,
+          false,
+          false,
+          false
+        ],
+        "state": {
+          "cardMode": "grace",
+          "hasTimer": true,
+          "sig": "normal~0~0~~0~0~你出门几天，它不攒提醒、不追着补，回来也不用道歉。~这几天它自己待着：不攒提醒，也不追着补小事。~回来那天不用补，今天照常就行。~这几天它没攒提醒，也没记欠账；今天从零开始就好。~~小假期只在本地记一个到期时间，不联网、不调模型。~1,3,7",
+          "busy": false,
+          "renderCount": 8,
+          "phase": "normal",
+          "days": 0,
+          "away": false,
+          "welcome": false,
+          "untilText": "",
+          "returnedDays": 0,
+          "stale": true,
+          "graceClass": true,
+          "ambientAway": false,
+          "ambientPhase": "normal"
+        }
+      },
+      "recover": {
+        "cardMode": "grace",
+        "hasTimer": true,
+        "sig": "normal~0~0~~0~0~你出门几天，它不攒提醒、不追着补，回来也不用道歉。~这几天它自己待着：不攒提醒，也不追着补小事。~回来那天不用补，今天照常就行。~这几天它没攒提醒，也没记欠账；今天从零开始就好。~~小假期只在本地记一个到期时间，不联网、不调模型。~1,3,7",
+        "busy": false,
+        "renderCount": 9,
+        "phase": "normal",
+        "days": 0,
+        "away": false,
+        "welcome": false,
+        "untilText": "",
+        "returnedDays": 0,
+        "stale": false,
+        "graceClass": true,
+        "ambientAway": false,
+        "ambientPhase": "normal"
+      },
+      "esc": {
+        "visible": [],
+        "state": {
+          "cardMode": "",
+          "hasTimer": false,
+          "sig": "",
+          "busy": false,
+          "renderCount": 9,
+          "phase": "normal",
+          "days": 0,
+          "away": false,
+          "welcome": false,
+          "untilText": "",
+          "returnedDays": 0,
+          "stale": false,
+          "graceClass": false,
+          "ambientAway": false,
+          "ambientPhase": "normal"
+        },
+        "ui": {
+          "menuOpen": false,
+          "cardOpen": false,
+          "cardTitle": "歇几天",
+          "cardText": "它不记欠账照常你出门几天，它不攒提醒、不追着补，回来也不用道歉。小假期只在本地记一个到期时间，不联网、不调模型。",
+          "bubbleOpen": false,
+          "bubbleText": "照常啦",
+          "talking": false
+        },
+        "overflow": 0
+      }
+    },
     "static": {
       "title": true,
       "ver": true,
@@ -3592,6 +4123,9 @@
       "etiquette_backend": true,
       "etiquette_card": true,
       "etiquette_electron": true,
+      "grace_backend": true,
+      "grace_card": true,
+      "grace_10_items": true,
       "main_chat": true
     }
   }

@@ -273,6 +273,45 @@ def main() -> int:
             def _eti_mode_label(m):
                 return {"yield": "先让路", "quiet": "安静陪着", "free": "照常陪着"}.get(m, "照常陪着")
 
+            # K457–K476 不记仇的小假期 mock（默认 normal，不影响前面的 M1–M21）
+            grace = {
+                "gets": 0, "away_posts": 0, "back_posts": 0,
+                "fail_get": 0, "fail_action": 0, "last_action": None,
+                "phase": "normal", "days": 0, "started_at": 0, "until": 0,
+                "returned_at": 0, "returned_days": 0,
+            }
+            GRACE_NORMAL_LINE = "你出门几天，它不攒提醒、不追着补，回来也不用道歉。"
+            GRACE_AWAY_LINE = "这几天它自己待着：不攒提醒，也不追着补小事。"
+            GRACE_AWAY_SUB = "回来那天不用补，今天照常就行。"
+            GRACE_RETURNED_LINE = "这几天它没攒提醒，也没记欠账；今天从零开始就好。"
+            GRACE_WELCOME_LINE = "欢迎回来。这几天它没攒提醒，也没记欠账，今天从零开始就好。"
+            GRACE_LIMITS = "小假期只在本地记一个到期时间，不联网、不调模型。"
+            GRACE_T0 = 1797818400000
+
+            def _grace_until_text(days):
+                return {1: "12月22日 周二", 3: "12月24日 周四", 7: "12月28日 周一"}.get(int(days or 0), "")
+
+            def make_grace():
+                phase = grace.get("phase") or "normal"
+                away = phase == "away"
+                returned = phase == "returned"
+                days = int(grace.get("days") or 0) if away else 0
+                until = int(grace.get("until") or 0) if away else 0
+                return {
+                    "ok": True, "phase": phase, "active": away, "away": away, "welcome": returned,
+                    "days": days, "started_at": int(grace.get("started_at") or 0) if away else 0,
+                    "until": until, "until_text": _grace_until_text(days) if away else "",
+                    "remaining_ms": (days * 86400000 if away else 0),
+                    "remaining_text": (("还有 %d 天" % days) if away else ""),
+                    "returned_at": int(grace.get("returned_at") or 0) if returned else 0,
+                    "returned_days": int(grace.get("returned_days") or 0) if returned else 0,
+                    "normal_line": GRACE_NORMAL_LINE, "away_line": GRACE_AWAY_LINE,
+                    "away_sub": GRACE_AWAY_SUB, "returned_line": GRACE_RETURNED_LINE,
+                    "welcome_line": GRACE_WELCOME_LINE if returned else "",
+                    "limits_note": GRACE_LIMITS, "options": [1, 3, 7],
+                    "updated_at": 1797814800000,
+                }
+
             def _eti_reason(scene, mode, enabled):
                 if not enabled:
                     return "场合礼仪已关闭，按原来的方式陪着你。"
@@ -719,6 +758,59 @@ def main() -> int:
                     eti["rules"][sc] = md
                     route.fulfill(status=200, content_type="application/json",
                                   body=json.dumps(make_etiquette(), ensure_ascii=False))
+                elif u.path == "/api/pet/grace":
+                    grace["gets"] += 1
+                    if grace.get("fail_get", 0) > 0:
+                        grace["fail_get"] -= 1
+                        route.fulfill(status=500, content_type="application/json", body="{}")
+                        return
+                    route.fulfill(status=200, content_type="application/json",
+                                  body=json.dumps(make_grace(), ensure_ascii=False))
+                elif u.path == "/api/pet/grace/away":
+                    grace["away_posts"] += 1
+                    try:
+                        payload = json.loads(route.request.post_data or "{}")
+                    except Exception:
+                        payload = {}
+                    grace["last_action"] = payload
+                    if grace.get("fail_action", 0) > 0:
+                        grace["fail_action"] -= 1
+                        route.fulfill(status=500, content_type="application/json",
+                                      body=json.dumps({"ok": False, "error": "mock boom"}))
+                        return
+                    try:
+                        d = int(payload.get("days"))
+                    except Exception:
+                        d = 0
+                    if d not in (1, 3, 7):
+                        route.fulfill(status=400, content_type="application/json",
+                                      body=json.dumps({"detail": "days must be one of 1, 3, 7"}))
+                        return
+                    grace["phase"] = "away"
+                    grace["days"] = d
+                    grace["started_at"] = GRACE_T0
+                    grace["until"] = GRACE_T0 + d * 86400000
+                    grace["returned_at"] = 0
+                    grace["returned_days"] = 0
+                    route.fulfill(status=200, content_type="application/json",
+                                  body=json.dumps(make_grace(), ensure_ascii=False))
+                elif u.path == "/api/pet/grace/back":
+                    grace["back_posts"] += 1
+                    grace["last_action"] = {}
+                    if grace.get("fail_action", 0) > 0:
+                        grace["fail_action"] -= 1
+                        route.fulfill(status=500, content_type="application/json",
+                                      body=json.dumps({"ok": False, "error": "mock boom"}))
+                        return
+                    if grace.get("phase") == "away":
+                        grace["returned_days"] = int(grace.get("days") or 0)
+                        grace["returned_at"] = 1797825600000
+                        grace["phase"] = "returned"
+                        grace["days"] = 0
+                        grace["started_at"] = 0
+                        grace["until"] = 0
+                    route.fulfill(status=200, content_type="application/json",
+                                  body=json.dumps(make_grace(), ensure_ascii=False))
                 elif u.path == "/api/focus/session":
                     if route.request.method != "POST":
                         route.continue_()
@@ -773,6 +865,9 @@ def main() -> int:
             pet.route("**/api/pet/weekbook*", pet_route)
             pet.route("**/api/pet/etiquette*", pet_route)
             pet.route("**/api/pet/etiquette/rule", pet_route)
+            pet.route("**/api/pet/grace*", pet_route)
+            pet.route("**/api/pet/grace/away", pet_route)
+            pet.route("**/api/pet/grace/back", pet_route)
             pet.route("**/api/focus/session*", pet_route)
             pet.route("**/api/focus/session/ack", pet_route)
             pet.route("**/api/settings", pet_route)
@@ -836,8 +931,8 @@ def main() -> int:
               };
             }""")
             info["m3"] = m3
-            want_items = ["打开对话框", "听歌控制", "提醒喝水", "今日天气", "场合礼仪", "今天的小事", "小发现", "回到房间", "收进托盘"]
-            ck("M3_click_pet_opens_menu", not m3["hidden"] and len(m3["items"]) == 9
+            want_items = ["打开对话框", "听歌控制", "提醒喝水", "今日天气", "场合礼仪", "今天的小事", "小发现", "歇几天", "回到房间", "收进托盘"]
+            ck("M3_click_pet_opens_menu", not m3["hidden"] and len(m3["items"]) == 10
                and all(w in " ".join(m3["items"]) for w in want_items)
                and m3["menuBottom"] <= m3["petTop"] + 1 and m3["overflow"] <= 1
                and ["dragStart"] in m3["calls"] and ["dragEnd"] in m3["calls"], m3)
@@ -3115,6 +3210,335 @@ def main() -> int:
                and m21g_esc["state"]["cardMode"] == "" and m21g_esc["state"]["hasTimer"] is False
                and m21g_esc["state"]["etiClass"] is False and m21g_esc["overflow"] <= 1, m21g)
 
+            # ===== K457–K476 不记仇的小假期（菜单第 10 项「歇几天」） =====
+            # M22a 日常态：它不记欠账 + 照常徽标 + 1/3/7 天按钮 + 刷新，紧凑无溢出
+            grace.update({"phase": "normal", "days": 0, "until": 0, "started_at": 0,
+                          "returned_at": 0, "returned_days": 0, "fail_get": 0, "fail_action": 0})
+            pet.mouse.click(150, 300)
+            pet.wait_for_function("() => !document.getElementById('petMenu').hidden", timeout=4000)
+            pet.locator("#miGrace").click()
+            pet.wait_for_function("() => window.__miniGraceState && window.__miniGraceState().phase === 'normal' && document.querySelector('#mcBody .grc-now b') && document.querySelector('#mcBody .grc-now b').textContent === '它不记欠账'", timeout=5000)
+            m22a = pet.evaluate("""() => {
+              const card = document.getElementById('miniCard');
+              const body = document.getElementById('mcBody');
+              const acts = Array.from(document.querySelectorAll('#mcActs button')).map(function (b) {
+                return {t: b.textContent, primary: b.className === 'primary', d: b.disabled, days: b.dataset.days || null};
+              });
+              return {
+                title: document.getElementById('mcTitle').textContent,
+                nowTitle: (body.querySelector('.grc-now b') || {}).textContent || '',
+                badge: (body.querySelector('.grc-badge') || {}).textContent || '',
+                badgeCls: (body.querySelector('.grc-badge') || {}).className || '',
+                line: (body.querySelector('.grc-line') || {}).textContent || '',
+                body: body.textContent, acts: acts,
+                state: window.__miniGraceState(), ui: window.__miniUiState(),
+                menuHidden: document.getElementById('petMenu').hidden,
+                overflow: document.documentElement.scrollWidth - window.innerWidth,
+                scrollW: body.scrollWidth - body.clientWidth,
+                scrollH: body.scrollHeight - body.clientHeight,
+                cardH: card.getBoundingClientRect().height,
+              };
+            }""")
+            info["m22a"] = m22a
+            ck("M22a_grace_normal_card_compact",
+               m22a["title"] == "歇几天" and m22a["nowTitle"] == "它不记欠账"
+               and m22a["badge"] == "照常" and "grc-badge" in m22a["badgeCls"]
+               and m22a["line"] == GRACE_NORMAL_LINE and "不攒提醒" in m22a["line"]
+               and "本地记一个到期时间" in m22a["body"] and "不联网" in m22a["body"]
+               and [a["t"] for a in m22a["acts"]] == ["歇 1 天", "歇 3 天", "歇 7 天", "刷新"]
+               and [a["days"] for a in m22a["acts"]] == ["1", "3", "7", None]
+               and m22a["acts"][0]["primary"] is True and all(not a["d"] for a in m22a["acts"])
+               and m22a["state"]["cardMode"] == "grace" and m22a["state"]["graceClass"] is True
+               and m22a["state"]["hasTimer"] is True and m22a["state"]["phase"] == "normal"
+               and m22a["state"]["ambientAway"] is False and m22a["state"]["stale"] is False
+               and m22a["menuHidden"] and m22a["overflow"] <= 1
+               and m22a["scrollW"] <= 1 and m22a["scrollH"] <= 2 and m22a["cardH"] <= 248, m22a)
+            raw_grace_normal = SHOT / f"raw_grace_normal_{args.tag}.png"
+            pet.screenshot(path=str(raw_grace_normal), omit_background=True)
+
+            # M22b 点「歇 3 天」：请求中按钮禁用、旧 DOM 保留；成功切到小假期中 + 日期徽标 + 提前回来
+            pet.evaluate("""() => {
+              window.__grRealFetch = window.fetch.bind(window);
+              window.__grHold = true;
+              window.fetch = function (url, opts) {
+                if (window.__grHold && String(url).indexOf('/api/pet/grace/away') === 0) {
+                  window.__grHold = false;
+                  return new Promise(function (res) {
+                    setTimeout(function () { res(window.__grRealFetch(url, opts)); }, 500);
+                  });
+                }
+                return window.__grRealFetch(url, opts);
+              };
+            }""")
+            pet.locator("#mcActs button", has_text="歇 3 天").click()
+            pet.wait_for_function("() => window.__miniGraceState().busy === true", timeout=2500)
+            m22b_busy = pet.evaluate("""() => ({
+              state: window.__miniGraceState(),
+              actsDisabled: Array.from(document.querySelectorAll('#mcActs button')).map(function (b) { return b.disabled; }),
+              nowTitle: (document.querySelector('#mcBody .grc-now b') || {}).textContent || '',
+              body: document.getElementById('mcBody').textContent})""")
+            pet.wait_for_function("() => window.__miniGraceState().busy === false && window.__miniGraceState().phase === 'away' && document.querySelector('#mcBody .grc-now b') && document.querySelector('#mcBody .grc-now b').textContent === '小假期中'", timeout=6000)
+            pet.evaluate("() => { window.fetch = window.__grRealFetch; }")
+            m22b_away = pet.evaluate("""() => {
+              const card = document.getElementById('miniCard');
+              const body = document.getElementById('mcBody');
+              return {
+                nowTitle: (body.querySelector('.grc-now b') || {}).textContent || '',
+                badge: (body.querySelector('.grc-badge') || {}).textContent || '',
+                badgeCls: (body.querySelector('.grc-badge') || {}).className || '',
+                line: (body.querySelector('.grc-line') || {}).textContent || '',
+                subs: Array.from(body.querySelectorAll('.grc-sub')).map(function (x) { return x.textContent; }),
+                body: body.textContent,
+                acts: Array.from(document.querySelectorAll('#mcActs button')).map(function (b) { return b.textContent; }),
+                state: window.__miniGraceState(),
+                overflow: document.documentElement.scrollWidth - window.innerWidth,
+                scrollW: body.scrollWidth - body.clientWidth,
+                scrollH: body.scrollHeight - body.clientHeight,
+                cardH: card.getBoundingClientRect().height,
+              };
+            }""")
+            m22b = {"busy": m22b_busy, "away": m22b_away,
+                    "posts": grace["away_posts"], "last_action": grace["last_action"]}
+            info["m22b"] = m22b
+            ck("M22b_start_3d_busy_then_away_state",
+               all(m22b_busy["actsDisabled"]) and m22b_busy["state"]["busy"] is True
+               and m22b_busy["nowTitle"] == "它不记欠账" and "它不记欠账" in m22b_busy["body"]
+               and m22b["posts"] == 1 and m22b["last_action"] == {"days": 3}
+               and m22b_away["nowTitle"] == "小假期中" and m22b_away["badge"] == "12月24日 周四"
+               and "away" in m22b_away["badgeCls"] and m22b_away["line"] == GRACE_AWAY_LINE
+               and GRACE_AWAY_SUB in m22b_away["subs"] and "还有 3 天" in m22b_away["subs"]
+               and m22b_away["acts"] == ["提前回来", "刷新"]
+               and m22b_away["state"]["phase"] == "away" and m22b_away["state"]["days"] == 3
+               and m22b_away["state"]["ambientAway"] is True and m22b_away["state"]["ambientPhase"] == "away"
+               and m22b_away["state"]["stale"] is False
+               and m22b_away["overflow"] <= 1 and m22b_away["scrollW"] <= 1
+               and m22b_away["scrollH"] <= 2 and m22b_away["cardH"] <= 248, m22b)
+            raw_grace_away = SHOT / f"raw_grace_away_{args.tag}.png"
+            pet.screenshot(path=str(raw_grace_away), omit_background=True)
+
+            # M22c 提前回来失败：旧现场保留 + 唯一 stale + 按钮恢复；再点成功 → 欢迎回来
+            grace["fail_action"] = 1
+            pet.locator("#mcActs button", has_text="提前回来").click()
+            pet.wait_for_function("() => document.querySelectorAll('#miniCard .grc-stale').length === 1", timeout=4000)
+            m22c_fail = pet.evaluate("""() => ({
+              stale: document.querySelectorAll('#miniCard .grc-stale').length,
+              staleText: (document.querySelector('#miniCard .grc-stale') || {}).textContent || '',
+              nowTitle: (document.querySelector('#mcBody .grc-now b') || {}).textContent || '',
+              body: document.getElementById('mcBody').textContent,
+              actsDisabled: Array.from(document.querySelectorAll('#mcActs button')).map(function (b) { return b.disabled; }),
+              state: window.__miniGraceState()})""")
+            pet.locator("#mcActs button", has_text="提前回来").click()
+            pet.wait_for_function("() => window.__miniGraceState().phase === 'returned' && document.querySelector('#mcBody .grc-now b') && document.querySelector('#mcBody .grc-now b').textContent === '欢迎回来'", timeout=5000)
+            m22c_ok = pet.evaluate("""() => {
+              const card = document.getElementById('miniCard');
+              const body = document.getElementById('mcBody');
+              return {
+                nowTitle: (body.querySelector('.grc-now b') || {}).textContent || '',
+                badge: (body.querySelector('.grc-badge') || {}).textContent || '',
+                badgeCls: (body.querySelector('.grc-badge') || {}).className || '',
+                line: (body.querySelector('.grc-line') || {}).textContent || '',
+                stale: document.querySelectorAll('#miniCard .grc-stale').length,
+                acts: Array.from(document.querySelectorAll('#mcActs button')).map(function (b) { return b.textContent; }),
+                state: window.__miniGraceState(),
+                overflow: document.documentElement.scrollWidth - window.innerWidth,
+                scrollH: body.scrollHeight - body.clientHeight,
+                cardH: card.getBoundingClientRect().height,
+              };
+            }""")
+            m22c = {"fail": m22c_fail, "ok": m22c_ok, "back_posts": grace["back_posts"]}
+            info["m22c"] = m22c
+            ck("M22c_early_back_failure_keeps_ui_then_returned",
+               m22c_fail["stale"] == 1 and m22c_fail["staleText"] == "刚才没改成，先保留原来的。"
+               and m22c_fail["nowTitle"] == "小假期中" and "不攒提醒" in m22c_fail["body"]
+               and all(not d for d in m22c_fail["actsDisabled"])
+               and m22c_fail["state"]["busy"] is False and m22c_fail["state"]["phase"] == "away"
+               and m22c_fail["state"]["ambientAway"] is True and m22c_fail["state"]["stale"] is True
+               and m22c["back_posts"] == 2
+               and m22c_ok["nowTitle"] == "欢迎回来" and m22c_ok["badge"] == "小假期结束"
+               and "back" in m22c_ok["badgeCls"] and m22c_ok["line"] == GRACE_RETURNED_LINE
+               and m22c_ok["stale"] == 0
+               and m22c_ok["acts"] == ["歇 1 天", "歇 3 天", "歇 7 天", "刷新"]
+               and m22c_ok["state"]["phase"] == "returned" and m22c_ok["state"]["welcome"] is True
+               and m22c_ok["state"]["returnedDays"] == 3
+               and m22c_ok["state"]["ambientAway"] is False and m22c_ok["state"]["ambientPhase"] == "returned"
+               and m22c_ok["overflow"] <= 1 and m22c_ok["scrollH"] <= 2 and m22c_ok["cardH"] <= 248,
+               m22c)
+            raw_grace_returned = SHOT / f"raw_grace_returned_{args.tag}.png"
+            pet.screenshot(path=str(raw_grace_returned), omit_background=True)
+            # 三态合成图：日常 / 小假期中 / 欢迎回来
+            _raws = [raw_grace_normal, raw_grace_away, raw_grace_returned]
+            _strip = make_bg(430 * 3, 460)
+            for _i, _rp in enumerate(_raws):
+                _panel = make_bg(430, 460)
+                _im = Image.open(_rp).convert("RGBA")
+                _panel.paste(_im, (65, 30), _im)
+                _strip.paste(_panel, (430 * _i, 0))
+            _strip.save(SHOT / f"k334_grace_card_{args.tag}.png")
+
+            # M22d 欢迎回来态再歇 1 天：日期徽标 / 剩余 1 天 / 载荷正确；提前回来 returnedDays=1
+            pet.locator("#mcActs button", has_text="歇 1 天").click()
+            pet.wait_for_function("() => window.__miniGraceState().phase === 'away' && window.__miniGraceState().days === 1 && document.querySelector('#mcBody .grc-badge').textContent === '12月22日 周二'", timeout=5000)
+            m22d_away = pet.evaluate("""() => ({
+              badge: document.querySelector('#mcBody .grc-badge').textContent,
+              body: document.getElementById('mcBody').textContent,
+              state: window.__miniGraceState()})""")
+            m22d_last_action = grace["last_action"]
+            pet.locator("#mcActs button", has_text="提前回来").click()
+            pet.wait_for_function("() => window.__miniGraceState().phase === 'returned' && window.__miniGraceState().returnedDays === 1", timeout=5000)
+            m22d_back = pet.evaluate("() => window.__miniGraceState()")
+            gets_before = grace["gets"]
+            pet.locator("#mcActs button", has_text="刷新").click()
+            pet.wait_for_timeout(250)
+            m22d = {"away": m22d_away, "back": m22d_back, "last_action": m22d_last_action,
+                    "away_posts": grace["away_posts"], "gets": grace["gets"] - gets_before}
+            info["m22d"] = m22d
+            ck("M22d_one_day_then_back_and_refresh",
+               m22d_away["badge"] == "12月22日 周二" and "还有 1 天" in m22d_away["body"]
+               and m22d_away["state"]["days"] == 1 and m22d_away["state"]["ambientAway"] is True
+               and m22d["last_action"] == {"days": 1} and m22d["away_posts"] == 2
+               and m22d_back["phase"] == "returned" and m22d_back["returnedDays"] == 1
+               and m22d_back["ambientAway"] is False and m22d["gets"] >= 1, m22d)
+
+            # M22e 30 秒静默轮询：同签名不重绘；欢迎期结束回日常才重绘
+            rc0 = pet.evaluate("() => window.__miniGraceState().renderCount")
+            gets0 = grace["gets"]
+            pet.evaluate("() => window.__miniGraceRefresh()")
+            pet.wait_for_timeout(250)
+            pet.evaluate("() => window.__miniGraceRefresh()")
+            pet.wait_for_timeout(250)
+            m22e_same = pet.evaluate("() => ({rc: window.__miniGraceState().renderCount, state: window.__miniGraceState()})")
+            grace["phase"] = "normal"
+            pet.evaluate("() => window.__miniGraceRefresh()")
+            pet.wait_for_function("() => window.__miniGraceState().phase === 'normal' && document.querySelector('#mcBody .grc-now b') && document.querySelector('#mcBody .grc-now b').textContent === '它不记欠账'", timeout=5000)
+            m22e_normal = pet.evaluate("""() => ({
+              rc: window.__miniGraceState().renderCount, state: window.__miniGraceState(),
+              acts: Array.from(document.querySelectorAll('#mcActs button')).map(function (b) { return b.textContent; })})""")
+            m22e = {"same": m22e_same, "normal": m22e_normal, "rc0": rc0,
+                    "gets": grace["gets"] - gets0}
+            info["m22e"] = m22e
+            ck("M22e_silent_poll_same_sig_then_redraw",
+               m22e_same["rc"] == rc0 and m22e["gets"] >= 3
+               and m22e_normal["rc"] > rc0 and m22e_normal["state"]["phase"] == "normal"
+               and m22e_normal["state"]["ambientAway"] is False
+               and m22e_normal["state"]["ambientPhase"] == "normal"
+               and m22e_normal["acts"] == ["歇 1 天", "歇 3 天", "歇 7 天", "刷新"], m22e)
+
+            # M22f 收起卡片后 ambient 门控仍在：小假期中不冒气泡/不涨未读；回日常恢复；Esc 清理
+            pet.keyboard.press("Escape")
+            pet.wait_for_function("() => document.getElementById('miniCard').hidden", timeout=3000)
+            grace.update({"phase": "away", "days": 3, "started_at": GRACE_T0, "until": GRACE_T0 + 3 * 86400000})
+            pet.evaluate("() => window.__miniGraceSyncAmbient()")
+            pet.wait_for_function("() => window.__miniGraceState().ambientAway === true", timeout=4000)
+            pet.evaluate("""() => {
+              window.dispatchEvent(new StorageEvent('storage', {key: 'deskpet.mini.chatfocus', newValue: '1'}));
+              window.dispatchEvent(new StorageEvent('storage', {key: 'deskpet.mini.chatfocus', newValue: '0'}));
+              window.dispatchEvent(new StorageEvent('storage', {key: 'deskpet.mini.say', newValue: JSON.stringify({text: '歇假中别冒出来', at: Date.now(), emotion: 'happy'})}));
+            }""")
+            pet.wait_for_timeout(250)
+            m22f_away = pet.evaluate("""() => ({
+              unread: window.__miniUnreadState(), bubbleHidden: document.getElementById('petBubble').hidden,
+              bubbleText: document.getElementById('petBubble').textContent,
+              state: window.__miniGraceState(), ui: window.__miniUiState(),
+              visible: Array.from(document.getElementById('stage').children).filter(function (el) {
+                return el.id !== 'petWrap' && !el.hidden && getComputedStyle(el).display !== 'none';
+              }).map(function (el) { return el.id; })})""")
+            grace["phase"] = "normal"
+            pet.evaluate("() => window.__miniGraceSyncAmbient()")
+            pet.wait_for_function("() => window.__miniGraceState().ambientAway === false && window.__miniGraceState().ambientPhase === 'normal'", timeout=4000)
+            pet.evaluate("""() => {
+              window.dispatchEvent(new StorageEvent('storage', {key: 'deskpet.mini.say', newValue: JSON.stringify({text: '照常啦', at: Date.now(), emotion: 'happy'})}));
+            }""")
+            pet.wait_for_timeout(300)
+            m22f_free = pet.evaluate("""() => ({
+              unread: window.__miniUnreadState(), bubbleHidden: document.getElementById('petBubble').hidden,
+              bubbleText: document.getElementById('petBubble').textContent,
+              state: window.__miniGraceState(), overflow: document.documentElement.scrollWidth - window.innerWidth})""")
+            m22f = {"away": m22f_away, "free": m22f_free}
+            info["m22f"] = m22f
+            ck("M22f_ambient_gate_after_close_and_release",
+               m22f_away["state"]["cardMode"] == "" and m22f_away["state"]["hasTimer"] is False
+               and m22f_away["state"]["graceClass"] is False and m22f_away["state"]["ambientAway"] is True
+               and m22f_away["state"]["ambientPhase"] == "away"
+               and m22f_away["unread"]["count"] == 0 and m22f_away["unread"]["dot"] is False
+               and m22f_away["bubbleHidden"] is True and m22f_away["visible"] == []
+               and m22f_free["state"]["ambientAway"] is False and m22f_free["state"]["ambientPhase"] == "normal"
+               and m22f_free["unread"]["count"] == 1 and m22f_free["unread"]["dot"] is True
+               and m22f_free["bubbleHidden"] is False and "照常啦" in m22f_free["bubbleText"]
+               and m22f_free["overflow"] <= 1, m22f)
+
+            # M22g 首次加载失败：只给「重试」；重试成功恢复；刷新失败保留旧 DOM + 唯一 stale；Esc 清理
+            grace.update({"phase": "normal", "days": 0, "until": 0, "started_at": 0,
+                          "returned_at": 0, "returned_days": 0, "fail_get": 0, "fail_action": 0})
+            pet.evaluate("""() => {
+              window.__grRealFetch2 = window.fetch.bind(window);
+              window.__grFailOnce = true;
+              window.fetch = function (url, opts) {
+                if (window.__grFailOnce && String(url).indexOf('/api/pet/grace') === 0
+                    && String(url).indexOf('/away') < 0 && String(url).indexOf('/back') < 0) {
+                  window.__grFailOnce = false;
+                  return Promise.resolve(new Response('{}', {status: 500, headers: {'Content-Type': 'application/json'}}));
+                }
+                return window.__grRealFetch2(url, opts);
+              };
+            }""")
+            pet.mouse.click(150, 300)
+            pet.wait_for_function("() => !document.getElementById('petMenu').hidden", timeout=4000)
+            pet.locator("#miGrace").click()
+            pet.wait_for_function("() => document.getElementById('mcBody').textContent.includes('暂时没问到它现在是不是在歇假。')", timeout=4000)
+            m22g_err = pet.evaluate("""() => ({
+              body: document.getElementById('mcBody').textContent,
+              acts: Array.from(document.querySelectorAll('#mcActs button')).map(function (b) { return {t: b.textContent, d: b.disabled}; }),
+              state: window.__miniGraceState(), ui: window.__miniUiState()})""")
+            pet.evaluate("() => { window.fetch = window.__grRealFetch2; }")
+            pet.locator("#mcActs button", has_text="重试").click()
+            pet.wait_for_function("() => window.__miniGraceState().phase === 'normal' && document.querySelector('#mcBody .grc-now b') && document.querySelector('#mcBody .grc-now b').textContent === '它不记欠账'", timeout=5000)
+            m22g_ok = pet.evaluate("""() => ({
+              body: document.getElementById('mcBody').textContent,
+              acts: Array.from(document.querySelectorAll('#mcActs button')).map(function (b) { return b.textContent; }),
+              state: window.__miniGraceState()})""")
+            grace["fail_get"] = 1
+            pet.evaluate("() => window.__miniGraceRefresh()")
+            pet.wait_for_function("() => document.querySelectorAll('#miniCard .grc-stale').length === 1", timeout=4000)
+            m22g_stale = pet.evaluate("""() => ({
+              stale: document.querySelectorAll('#miniCard .grc-stale').length,
+              staleText: (document.querySelector('#miniCard .grc-stale') || {}).textContent || '',
+              nowTitle: (document.querySelector('#mcBody .grc-now b') || {}).textContent || '',
+              actsDisabled: Array.from(document.querySelectorAll('#mcActs button')).map(function (b) { return b.disabled; }),
+              state: window.__miniGraceState()})""")
+            pet.locator("#mcActs button", has_text="刷新").click()
+            pet.wait_for_function("() => document.querySelectorAll('#miniCard .grc-stale').length === 0 && window.__miniGraceState().busy === false", timeout=5000)
+            m22g_recover = pet.evaluate("() => window.__miniGraceState()")
+            pet.keyboard.press("Escape")
+            pet.wait_for_function("() => document.getElementById('miniCard').hidden", timeout=3000)
+            m22g_esc = pet.evaluate("""() => {
+              const visible = Array.from(document.getElementById('stage').children).filter(function (el) {
+                return el.id !== 'petWrap' && !el.hidden && getComputedStyle(el).display !== 'none';
+              }).map(function (el) { return el.id; });
+              return {visible: visible, state: window.__miniGraceState(), ui: window.__miniUiState(),
+                      overflow: document.documentElement.scrollWidth - window.innerWidth};
+            }""")
+            m22g = {"err": m22g_err, "ok": m22g_ok, "stale": m22g_stale,
+                    "recover": m22g_recover, "esc": m22g_esc}
+            info["m22g"] = m22g
+            ck("M22g_first_load_fail_retry_poll_stale_and_esc",
+               "暂时没问到它现在是不是在歇假。" in m22g_err["body"]
+               and m22g_err["acts"] == [{"t": "重试", "d": False}]
+               and m22g_err["state"]["cardMode"] == "grace" and m22g_err["state"]["graceClass"] is True
+               and m22g_err["state"]["busy"] is False and m22g_err["state"]["stale"] is False
+               and "它不记欠账" in m22g_ok["body"]
+               and m22g_ok["acts"] == ["歇 1 天", "歇 3 天", "歇 7 天", "刷新"]
+               and m22g_ok["state"]["hasTimer"] is True and m22g_ok["state"]["ambientAway"] is False
+               and m22g_stale["stale"] == 1
+               and m22g_stale["staleText"] == "刚才没问到，先看上次的状态。"
+               and m22g_stale["nowTitle"] == "它不记欠账"
+               and all(not d for d in m22g_stale["actsDisabled"])
+               and m22g_stale["state"]["stale"] is True and m22g_stale["state"]["busy"] is False
+               and m22g_recover["stale"] is False
+               and m22g_esc["visible"] == [] and not m22g_esc["ui"]["cardOpen"]
+               and not m22g_esc["ui"]["menuOpen"] and m22g_esc["state"]["cardMode"] == ""
+               and m22g_esc["state"]["hasTimer"] is False
+               and m22g_esc["state"]["graceClass"] is False and m22g_esc["overflow"] <= 1, m22g)
+
             # 静态约定：壳体标题/版本、main.js IPC、新页面文件
             shell_txt = (ROOT / "web" / "shell.html").read_text(encoding="utf-8")
             main_txt = (ROOT / "electron" / "app" / "main.js").read_text(encoding="utf-8")
@@ -3129,9 +3553,10 @@ def main() -> int:
             book_txt = (ROOT / "app" / "core" / "daybook.py").read_text(encoding="utf-8")
             week_txt = (ROOT / "app" / "core" / "weekbook.py").read_text(encoding="utf-8")
             eti_txt = (ROOT / "app" / "core" / "context_etiquette.py").read_text(encoding="utf-8")
+            grace_txt = (ROOT / "app" / "core" / "forgiving_absence.py").read_text(encoding="utf-8")
             eti_watch_txt = (ROOT / "electron" / "app" / "etiquette-watch.js").read_text(encoding="utf-8")
             s1 = {"title": "只留桌宠" in shell_txt and "点它打开菜单" in shell_txt,
-                  "ver": "20261221e" in shell_txt and "20261221d" not in (ROOT / "web" / "shell.html").read_text(encoding="utf-8"),
+                  "ver": "20261221f" in shell_txt and "20261221d" not in (ROOT / "web" / "shell.html").read_text(encoding="utf-8"),
                   "ipc": all(k in main_txt for k in ["mini:show-chat", "mini:hide-chat", "mini:open-room", "mini:drag-start", "mini:drag-move", "mini:drag-end", "mini:ignore", "mini:quiet"]),
                   "preload": all(k in pre_txt for k in ["miniShowChat", "miniHideChat", "miniOpenRoom", "miniIgnore", "miniDragStart", "miniDragMove", "miniDragEnd", "onMiniQuiet"]),
                   "quiet_main": "function hideMiniChat()" in main_txt and "mini:quiet" in main_txt,
@@ -3203,6 +3628,27 @@ def main() -> int:
                                                                         "/api/pet/etiquette", "etiquetteWatch.decide",
                                                                         "etiquetteWatch.bypass", "bypassEtiquetteIfHidden",
                                                                         "applyEtiquettePayload", "mini:quiet"]),
+                  "grace_backend": all(k in feat_txt for k in ['"/api/pet/grace"', '"/api/pet/grace/away"', '"/api/pet/grace/back"'])
+                                   and all(k in grace_txt for k in ["def snapshot(", "def start(", "def end_early(",
+                                                                    "def allows(", "def quiet_reason(", "AWAY_DAYS",
+                                                                    "WELCOME_WINDOW_MS", "NORMAL_LINE", "AWAY_LINE",
+                                                                    "RETURNED_LINE", "WELCOME_LINE", "LIMITS_NOTE"])
+                                   and all(k in (ROOT / "app" / "core" / "gentle_reminders.py").read_text(encoding="utf-8")
+                                           for k in ["reset_for_grace", "forgiving_absence"])
+                                   and all(k in (ROOT / "app" / "safety" / "frequency.py").read_text(encoding="utf-8")
+                                           for k in ["forgiving_absence", 'allows("proactive")'])
+                                   and all(k in (ROOT / "app" / "assistant" / "autonomy.py").read_text(encoding="utf-8")
+                                           for k in ["grace_reason", 'gate.get("grace")'])
+                                   and all(k in (ROOT / "app" / "tasks" / "presence_state.py").read_text(encoding="utf-8")
+                                           for k in ["away_holiday", "grace_away", "grace_until_text"]),
+                  "grace_card": all(k in mini_txt for k in ["miGrace", "openGraceCard", "/api/pet/grace",
+                                                            "/api/pet/grace/away", "/api/pet/grace/back", "card-grace",
+                                                            "grc-now", "grc-badge", "grc-line", "grc-stale",
+                                                            "gracePollTimer", "setInterval(pollGrace, 30000)",
+                                                            "graceAway", "window.__miniGraceState",
+                                                            "window.__miniGraceRefresh", "window.__miniGraceSyncAmbient",
+                                                            "它不记欠账", "小假期中", "欢迎回来", 'addAct("歇 " + n + " 天"', "提前回来"]),
+                  "grace_10_items": "miGrace" in mini_txt and mini_txt.count('role="menuitem"') == 10,
                   "main_chat": "createMiniChat" in main_txt and "mini_chat.html" in main_txt and "miniChatWin.destroy()" in main_txt}
             info["static"] = s1
             ck("S1_static_contracts", all(s1.values()), s1)

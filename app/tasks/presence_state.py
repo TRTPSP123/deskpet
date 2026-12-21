@@ -46,6 +46,7 @@ LABELS = {
     "quiet": "安静中",
     "sleep": "深夜，它睡着了",
     "away": "你离开了，它打个盹",
+    "away_holiday": "你出门了，它自己待会儿",
     "back": "你回来啦",
     "idle": "你停了手，它自己待会儿",
     "active": "你在，它醒着",
@@ -130,14 +131,26 @@ def snapshot() -> dict:
         etiquette_quiet = bool(context_etiquette.quiet_reason())
     except Exception:
         etiquette_quiet = False
+    grace_away = False
+    grace_until_text = ""
+    try:
+        # K457–K476：不记仇的小假期——你出门了，它自己待着；不催账、不触发回来问候
+        from ..core import forgiving_absence
+        _gb = forgiving_absence.brief()
+        grace_away = bool(_gb.get("active"))
+        grace_until_text = str(_gb.get("until_text") or "")
+    except Exception:
+        grace_away = False
 
     idle = idle_seconds()
 
-    # —— 优先级：专注陪伴 > 别打扰/全屏/场合礼仪 > 深夜 > 离开/回来 > 闲/在用 ——
+    # —— 优先级：专注陪伴 > 小假期 > 别打扰/全屏/场合礼仪 > 深夜 > 离开/回来 > 闲/在用 ——
     greet = False
     state = "active"
     if pomo and pomo.get("on"):
         state = "focus"
+    elif grace_away:
+        state = "away_holiday"
     elif quit_manual or fullscreen or etiquette_quiet:
         state = "quiet"
     elif hour >= SLEEP_HOURS[0] or hour < SLEEP_HOURS[1]:
@@ -180,6 +193,8 @@ def snapshot() -> dict:
         label = "陪你专注中 · 还剩 %d 分钟" % _minute_left(int(pomo.get("until") or 0))
     if state == "sleep":
         label = "深夜了，它先睡"
+    if state == "away_holiday":
+        label = "你出门了，它自己待会儿" + ((" · 到 %s 回来" % grace_until_text) if grace_until_text else "")
 
     out = {
         "state": state,
@@ -190,6 +205,8 @@ def snapshot() -> dict:
         "fullscreen": bool(fullscreen),
         "manual_quiet": bool(quit_manual),
         "hour": hour,
+        "grace_away": bool(grace_away),
+        "grace_until_text": grace_until_text,
     }
     if pomo and pomo.get("on"):
         out["pomodoro"] = {

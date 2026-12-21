@@ -46,6 +46,13 @@ def can_fire(session_id: str, rule_type: str, cooldown_hours: int = 24, daily_li
             return False
     except Exception:
         pass
+    # K457–K476：不记仇的小假期——期间不发自动主动消息，也不攒到回来补发
+    try:
+        from ..core import forgiving_absence
+        if not forgiving_absence.allows("proactive"):
+            return False
+    except Exception:
+        pass
     # 今日主动总数
     today_start = int(datetime.datetime.combine(datetime.date.today(), datetime.time.min).timestamp() * 1000)
     n_today = conn.execute(

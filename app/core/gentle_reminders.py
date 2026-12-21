@@ -98,6 +98,14 @@ def _quiet_reason(now_ms: int) -> str:
     except Exception:
         pass
     try:
+        # K457–K476：不记仇的小假期——期间不冒提醒，开始时已清空待冒，结束也不补旧提醒
+        from . import forgiving_absence
+        gr = forgiving_absence.quiet_reason(now_ms)
+        if gr:
+            return gr
+    except Exception:
+        pass
+    try:
         if _truthy(settings_store.get("proactive.quiet_respect", True)):
             hour = time.localtime(now_ms / 1000.0).tm_hour
             if hour >= 23 or hour < 6:
@@ -200,3 +208,18 @@ def snooze(kind: str, minutes: int = SNOOZE_DEFAULT_MIN, now_ms: int | None = No
             settings_store.set(_key(k, "pending"), "1")
             settings_store.set(_key(k, "snooze_until"), str(now + mins * 60000))
         return _status_locked(now)
+
+
+def reset_for_grace(now_ms: int | None = None) -> dict:
+    """K457–K476：小假期开始/结束时清零提醒时间表。
+
+    清 pending / snooze_until / next_at，保留 last_done_at；不删开关和间隔。
+    下次 status() 会按现在重新计时，不会补弹几天前的旧提醒。
+    """
+    now = int(now_ms if now_ms is not None else _now_ms())
+    with LOCK:
+        for kind in KINDS:
+            settings_store.set(_key(kind, "pending"), "0")
+            settings_store.set(_key(kind, "snooze_until"), "0")
+            settings_store.set(_key(kind, "next_at"), "0")
+    return {"ok": True, "reset": list(KINDS), "at": now}

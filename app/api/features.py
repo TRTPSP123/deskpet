@@ -221,6 +221,17 @@ def pet_action() -> dict:
                     "asset": "", "emotion": "calm", "temp_emotion": {}, "state": "idle"}
     except Exception:
         pass
+    # K457–K476：不记仇的小假期——优先于普通安静/场合，说明它自己在待着、不攒提醒也不记欠账
+    try:
+        from ..core import forgiving_absence as _grace
+        _gs = _grace.snapshot()
+        if _gs.get("phase") == "away":
+            _ut = str(_gs.get("until_text") or "")
+            return {"id": "away", "name": "它自己在待着",
+                    "why": "小假期中" + (("，到 %s 回来" % _ut) if _ut else "") + "；不攒提醒，也不记欠账",
+                    "asset": "", "emotion": "calm", "temp_emotion": {}, "state": "idle"}
+    except Exception:
+        pass
     try:
         from .. import settings_store as _ss
         quiet_why = ""
@@ -633,6 +644,47 @@ def pet_etiquette_rule(req: EtiquetteRuleIn) -> dict:
         return context_etiquette.set_rule(req.scene, req.mode)
     except ValueError as exc:
         raise HTTPException(status_code=400, detail=str(exc)) from exc
+    except Exception as exc:  # noqa: BLE001
+        return {"ok": False, "error": type(exc).__name__}
+
+
+@router.get("/api/pet/grace")
+def pet_grace() -> dict:
+    """K457–K476：不记仇的小假期快照（纯本地到期状态；到期自动结算）。"""
+    from ..core import forgiving_absence
+    try:
+        return forgiving_absence.snapshot()
+    except Exception as exc:  # noqa: BLE001
+        return {"ok": False, "phase": "normal", "active": False, "away": False,
+                "welcome": False, "days": 0, "until": 0, "until_text": "",
+                "remaining_text": "", "returned_days": 0, "welcome_line": "",
+                "normal_line": "", "limits_note": "", "options": [1, 3, 7],
+                "updated_at": 0, "error": type(exc).__name__}
+
+
+class GraceAwayIn(BaseModel):
+    days: int = 0
+
+
+@router.post("/api/pet/grace/away")
+def pet_grace_away(req: GraceAwayIn) -> dict:
+    """K457–K476：开始 1 / 3 / 7 天小假期；非法天数 400。"""
+    from fastapi import HTTPException
+    from ..core import forgiving_absence
+    try:
+        return forgiving_absence.start(req.days)
+    except ValueError as exc:
+        raise HTTPException(status_code=400, detail=str(exc)) from exc
+    except Exception as exc:  # noqa: BLE001
+        return {"ok": False, "error": type(exc).__name__}
+
+
+@router.post("/api/pet/grace/back")
+def pet_grace_back() -> dict:
+    """K457–K476：提前回来；与到期结算同一路径，不补旧提醒。"""
+    from ..core import forgiving_absence
+    try:
+        return forgiving_absence.end_early()
     except Exception as exc:  # noqa: BLE001
         return {"ok": False, "error": type(exc).__name__}
 
