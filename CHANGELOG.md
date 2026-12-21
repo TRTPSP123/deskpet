@@ -17,7 +17,7 @@
 - **验证｜新增 20/20 + 旧回归 6 套全过**：新增 `scripts/test_k630_audit_fixes.py`（31,066 B / `4B733EEEAF74C4FD45627F99FB7FAFE18D238F8E15F5D8F22D0DCD73B67390E0`）**20/20 PASS**（`eval/autonomy/k630_audit_fixes.json` 5,908 B / `1C8A975785471E61A3525CE4AB5A4F48715B8B3A6B8346976C18E35424F10688`；R01–R20 覆盖搜索游标/快照失败中止/开关失败回真/专注 session/字符串 0/能力缺行/配对并发/录音格式/WAL 导出/导入校验/pending 备份清 WAL/limit 夹紧/音色解析/目录 ts/费用最高档/搜索关停/跨会话开关/边界隔离/热加载字体脱敏）；旧回归 K629 **11/11**、K517 **65/65**、K628 **9/9**、K557 **108/108**、K594 **40/40**、K615 后端 **23/23** 全过；被旧测试重写的 tracked 旧证据已按显式路径 `git checkout --` 还原；`py_compile` 21 个源码 + 新脚本退出码 0；未改前端未重跑 Playwright。额外运行 `test_world_model_v2.py` 有 1 条 S5 FAIL（本地 23 点 `presence=sleep/hour=23` 导致，`dont_mention/user_stopped` 隔离断言均 PASS，不在本轮回归基线内，留待单独排查）。
 - **文档｜验收报告与总账**：验收报告 `eval\autonomy\K630-连续20轮审计修复-20261221.md` 13,263 B / SHA256 `68C6A067F0A5C3A75A622A34C022AEE253470D4086962CBD0EA5F1B6F209D567`（F 盘 `待完善\` 同哈希副本）；`CHANGELOG.md` 未发布顶部新增 K630 段；F 盘变更总账追加 K630 表格；只修行为不改说明书。
 - **讨论决策 / 打包发布｜未打包**：沿用「攒几天批量发版」口径未升版本（`app/version.py` 仍 2.1.34）、未重打 `web.pak`/安装包、未上传 GitHub Release；现装 `D:\DeskPet` 2.1.34 不含本轮修复，留待下次发版一并打包；本轮只提交源码、测试、证据与文档并 push `origin/main`。
-- **提交与回填**：代码/测试/证据/报告/CHANGELOG 提交见后一提交回填（main 已 push `origin/main`）。
+- **提交与回填**：代码/测试/证据/报告/CHANGELOG 提交 `b060f55d80a98b731c8adc15d6d5c0a70aeb8cc9`（main，已 push `origin/main`）；验收报告 `eval\autonomy\K630-连续20轮审计修复-20261221.md` 13,263 B / SHA256 `68C6A067F0A5C3A75A622A34C022AEE253470D4086962CBD0EA5F1B6F209D567`（F 盘 `待完善\` 同哈希副本）；F 盘总账追加 K630；文档/回填见后一提交（main 已 push `origin/main`）。
 
 ### K629（2026-12-21）继续修漏洞：朋友圈素材去重失效、点赞切换堆评论/孤儿行、导出记忆库漏 WAL、角色注册表自愈不落盘（Bug修复 / 文档 / 讨论决策）
 
