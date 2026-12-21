@@ -1,7 +1,7 @@
 {
   "ok": true,
-  "total": 79,
-  "passed": 79,
+  "total": 86,
+  "passed": 86,
   "results": [
     {
       "name": "M1_pet_only_default",
@@ -16,7 +16,7 @@
     {
       "name": "M3_click_pet_opens_menu",
       "ok": true,
-      "detail": "{\"items\": [\"💬打开对话框\", \"🎵听歌控制\", \"💧提醒喝水\", \"🌤今日天气\", \"🌱今天的小事\", \"✨小发现\", \"🏠回到房间\", \"🙈收进托盘\"], \"hidden\": false, \"menuBottom\": 177, \"petTop\": 192, \"overflow\": 0, \"calls\": [[\"ignore\", false], [\"ignore\", true], [\"ignore\", false], [\"dragStart\"], [\"dragEnd\"], [\"ignore\", false]]}"
+      "detail": "{\"items\": [\"💬打开对话框\", \"🎵听歌控制\", \"💧提醒喝水\", \"🌤今日天气\", \"🎩场合礼仪\", \"🌱今天的小事\", \"✨小发现\", \"🏠回到房间\", \"🙈收进托盘\"], \"hidden\": false, \"menuBottom\": 179.375, \"petTop\": 192, \"overflow\": 0, \"calls\": [[\"ignore\", false], [\"ignore\", true], [\"ignore\", false], [\"dragStart\"], [\"dragEnd\"], [\"ignore\", false]]}"
     },
     {
       "name": "M4_drag_moves_without_menu",
@@ -36,7 +36,7 @@
     {
       "name": "M7_weather_ok_card",
       "ok": true,
-      "detail": "{\"title\": \"今日天气\", \"body\": \"12°合肥 · 晴湿度 45% · 风 6km/h更新于 07:51 · 每 5 分钟自动刷新\", \"temp\": \"12°\", \"desc\": \"合肥 · 晴\", \"acts\": [\"刷新\"], \"cardRect\": [8, 8, 284, 138.140625], \"overflow\": 0}"
+      "detail": "{\"title\": \"今日天气\", \"body\": \"12°合肥 · 晴湿度 45% · 风 6km/h更新于 08:38 · 每 5 分钟自动刷新\", \"temp\": \"12°\", \"desc\": \"合肥 · 晴\", \"acts\": [\"刷新\"], \"cardRect\": [8, 8, 284, 138.140625], \"overflow\": 0}"
     },
     {
       "name": "M7b_card_is_hotzone",
@@ -51,7 +51,7 @@
     {
       "name": "M7f_weather_updated_line_and_auto_refresh",
       "ok": true,
-      "detail": "{\"updated\": \"更新于 07:51 · 每 5 分钟自动刷新\", \"ui\": {\"temp\": \"15°\", \"desc\": \"合肥 · 多云\", \"meta\": \"体感 17° · 湿度 60% · 风 8km/h\", \"updated\": \"更新于 07:51 · 每 5 分钟自动刷新\", \"timer\": true, \"overflow\": 0}, \"gets\": 2, \"timer_after\": false}"
+      "detail": "{\"updated\": \"更新于 08:38 · 每 5 分钟自动刷新\", \"ui\": {\"temp\": \"15°\", \"desc\": \"合肥 · 多云\", \"meta\": \"体感 17° · 湿度 60% · 风 8km/h\", \"updated\": \"更新于 08:38 · 每 5 分钟自动刷新\", \"timer\": true, \"overflow\": 0}, \"gets\": 2, \"timer_after\": false}"
     },
     {
       "name": "M7c_music_no_session",
@@ -81,22 +81,22 @@
     {
       "name": "M8b_water_enable_timer",
       "ok": true,
-      "detail": "{\"ui\": {\"body\": \"已开启喝水提醒。定时喝水提醒已开：每 60 分钟一次，约 60 分钟后提醒你。下次提醒：08:51\", \"acts\": [\"我现在喝过啦\", \"10 分钟后再提醒\", \"关闭定时\"]}, \"setting\": \"1\", \"status\": {\"kind\": \"water\", \"enabled\": true, \"minutes\": 60, \"pending\": false, \"due\": false, \"suppressed\": \"\", \"next_at\": 1797814301420, \"snooze_until\": 0, \"last_done_at\": 0}}"
+      "detail": "{\"ui\": {\"body\": \"已开启喝水提醒。定时喝水提醒已开：每 60 分钟一次，约 60 分钟后提醒你。下次提醒：09:39\", \"acts\": [\"我现在喝过啦\", \"10 分钟后再提醒\", \"关闭定时\"]}, \"setting\": \"1\", \"status\": {\"kind\": \"water\", \"enabled\": true, \"minutes\": 60, \"pending\": false, \"due\": false, \"suppressed\": \"\", \"next_at\": 1797817149640, \"snooze_until\": 0, \"last_done_at\": 0}}"
     },
     {
       "name": "M8c_water_ack_restarts",
       "ok": true,
-      "detail": "{\"ui\": \"喝过啦，已从现在重新计时。定时喝水提醒已开：每 60 分钟一次，约 60 分钟后提醒你。下次提醒：08:51上次喝过：07:51\", \"item\": {\"kind\": \"water\", \"enabled\": true, \"minutes\": 60, \"pending\": false, \"due\": false, \"suppressed\": \"\", \"next_at\": 1797814301602, \"snooze_until\": 0, \"last_done_at\": 1797810701602}}"
+      "detail": "{\"ui\": \"喝过啦，已从现在重新计时。定时喝水提醒已开：每 60 分钟一次，约 60 分钟后提醒你。下次提醒：09:39上次喝过：08:39\", \"item\": {\"kind\": \"water\", \"enabled\": true, \"minutes\": 60, \"pending\": false, \"due\": false, \"suppressed\": \"\", \"next_at\": 1797817149837, \"snooze_until\": 0, \"last_done_at\": 1797813549837}}"
     },
     {
       "name": "M8d_water_snooze",
       "ok": true,
-      "detail": "{\"ui\": \"好，10 分钟后再提醒你。定时喝水提醒已开：每 60 分钟一次（现在是安静时段或已延后，到点先压着）。下次提醒：08:01上次喝过：07:51\", \"item\": {\"kind\": \"water\", \"enabled\": true, \"minutes\": 60, \"pending\": true, \"due\": false, \"suppressed\": \"snoozed\", \"next_at\": 1797814301602, \"snooze_until\": 1797811301695, \"last_done_at\": 1797810701602}}"
+      "detail": "{\"ui\": \"好，10 分钟后再提醒你。定时喝水提醒已开：每 60 分钟一次（现在是安静时段或已延后，到点先压着）。下次提醒：08:49上次喝过：08:39\", \"item\": {\"kind\": \"water\", \"enabled\": true, \"minutes\": 60, \"pending\": true, \"due\": false, \"suppressed\": \"snoozed\", \"next_at\": 1797817149837, \"snooze_until\": 1797814149926, \"last_done_at\": 1797813549837}}"
     },
     {
       "name": "M8f_water_auto_refresh_while_open",
       "ok": true,
-      "detail": "{\"before\": \"好，10 分钟后再提醒你。定时喝水提醒已开：每 60 分钟一次（现在是安静时段或已延后，到点先压着）。下次提醒：08:01上次喝过：07:51\", \"after\": {\"body\": \"定时喝水提醒已开：每 60 分钟一次，约 60 分钟后提醒你。下次提醒：08:51上次喝过：07:51\", \"state\": {\"hasTimer\": true, \"sig\": \"{\\\"ok\\\":true,\\\"enabled\\\":{\\\"water\\\":true,\\\"stand\\\":false},\\\"intervals\\\":{\\\"water\\\":60,\\\"stand\\\":60},\\\"quiet\\\":\\\"\\\",\\\"reminders\\\":[],\\\"items\\\":[{\\\"kind\\\":\\\"water\\\",\\\"enabled\\\":true,\\\"minutes\\\":60,\\\"pending\\\":false,\\\"due\\\":false,\\\"suppressed\\\":\\\"\\\",\\\"next_at\\\":1797814301756,\\\"snooze_until\\\":0,\\\"last_done_at\\\":1797810701756},{\\\"kind\\\":\\\"stand\\\",\\\"enabled\\\":false,\\\"minutes\\\":60,\\\"pending\\\":false,\\\"due\\\":false,\\\"suppressed\\\":\\\"\\\",\\\"next_at\\\":0,\\\"snooze_until\\\":0,\\\"last_done_at\\\":0}]}\", \"busy\": false}, \"overflow\": 0}, \"last_before\": 1797810701602, \"last_after\": 1797810701756}"
+      "detail": "{\"before\": \"好，10 分钟后再提醒你。定时喝水提醒已开：每 60 分钟一次（现在是安静时段或已延后，到点先压着）。下次提醒：08:49上次喝过：08:39\", \"after\": {\"body\": \"定时喝水提醒已开：每 60 分钟一次，约 60 分钟后提醒你。下次提醒：09:39上次喝过：08:39\", \"state\": {\"hasTimer\": true, \"sig\": \"{\\\"ok\\\":true,\\\"enabled\\\":{\\\"water\\\":true,\\\"stand\\\":false},\\\"intervals\\\":{\\\"water\\\":60,\\\"stand\\\":60},\\\"quiet\\\":\\\"\\\",\\\"reminders\\\":[],\\\"items\\\":[{\\\"kind\\\":\\\"water\\\",\\\"enabled\\\":true,\\\"minutes\\\":60,\\\"pending\\\":false,\\\"due\\\":false,\\\"suppressed\\\":\\\"\\\",\\\"next_at\\\":1797817149966,\\\"snooze_until\\\":0,\\\"last_done_at\\\":1797813549966},{\\\"kind\\\":\\\"stand\\\",\\\"enabled\\\":false,\\\"minutes\\\":60,\\\"pending\\\":false,\\\"due\\\":false,\\\"suppressed\\\":\\\"\\\",\\\"next_at\\\":0,\\\"snooze_until\\\":0,\\\"last_done_at\\\":0}]}\", \"busy\": false}, \"overflow\": 0}, \"last_before\": 1797813549837, \"last_after\": 1797813549966}"
     },
     {
       "name": "M8h_water_busy_disables_buttons",
@@ -106,7 +106,7 @@
     {
       "name": "M8e_water_disable_timer",
       "ok": true,
-      "detail": "{\"ui\": \"已关闭定时喝水提醒。该喝口水啦。定时提醒还没开，点下面可以开启每 60 分钟的喝水提醒。上次喝过：07:51\", \"setting\": \"0\"}"
+      "detail": "{\"ui\": \"已关闭定时喝水提醒。该喝口水啦。定时提醒还没开，点下面可以开启每 60 分钟的喝水提醒。上次喝过：08:39\", \"setting\": \"0\"}"
     },
     {
       "name": "M8g_water_timer_stops_on_close",
@@ -121,7 +121,7 @@
     {
       "name": "M10_chat_send_reply_and_broadcast",
       "ok": true,
-      "detail": "{\"rows\": 4, \"bubbles\": [\"今天也要记得喝水呀。\", \"我在呢\", \"在吗\", \"收到啦，我陪你聊会儿。\"], \"say\": \"{\\\"text\\\":\\\"收到啦，我陪你聊会儿。\\\",\\\"emotion\\\":\\\"happy\\\",\\\"at\\\":1797810702214,\\\"seq\\\":4}\"}"
+      "detail": "{\"rows\": 4, \"bubbles\": [\"今天也要记得喝水呀。\", \"我在呢\", \"在吗\", \"收到啦，我陪你聊会儿。\"], \"say\": \"{\\\"text\\\":\\\"收到啦，我陪你聊会儿。\\\",\\\"emotion\\\":\\\"happy\\\",\\\"at\\\":1797813550404,\\\"seq\\\":4}\"}"
     },
     {
       "name": "M10b_work_status_strip",
@@ -161,12 +161,12 @@
     {
       "name": "M11_pet_bubble_and_emotion",
       "ok": true,
-      "detail": "{\"ui\": {\"menuOpen\": false, \"cardOpen\": false, \"cardTitle\": \"提醒喝水\", \"cardText\": \"已关闭定时喝水提醒。该喝口水啦。定时提醒还没开，点下面可以开启每 60 分钟的喝水提醒。上次喝过：07:51\", \"bubbleOpen\": true, \"bubbleText\": \"收到啦，我陪你聊会儿。\", \"talking\": false}, \"mini\": {\"packId\": \"\", \"packVideo\": \"\", \"packCover\": \"\", \"live\": null, \"vidOn\": false, \"vidSrc\": \"\", \"vidPaused\": true, \"vidLoop\": true, \"imgOff\": false, \"imgSrc\": \"/icons/avatar-bot-happy.png\"}, \"petSrc\": \"/icons/avatar-bot-happy.png\"}"
+      "detail": "{\"ui\": {\"menuOpen\": false, \"cardOpen\": false, \"cardTitle\": \"提醒喝水\", \"cardText\": \"已关闭定时喝水提醒。该喝口水啦。定时提醒还没开，点下面可以开启每 60 分钟的喝水提醒。上次喝过：08:39\", \"bubbleOpen\": true, \"bubbleText\": \"收到啦，我陪你聊会儿。\", \"talking\": false}, \"mini\": {\"packId\": \"\", \"packVideo\": \"\", \"packCover\": \"\", \"live\": null, \"vidOn\": false, \"vidSrc\": \"\", \"vidPaused\": true, \"vidLoop\": true, \"imgOff\": false, \"imgSrc\": \"/icons/avatar-bot-happy.png\"}, \"petSrc\": \"/icons/avatar-bot-happy.png\"}"
     },
     {
       "name": "M12_pet_mirror_still_works",
       "ok": true,
-      "detail": "{\"live\": {\"url\": \"/icons/avatar-bot-happy.png\", \"loop\": true, \"state\": \"happy\", \"at\": 1797810704224}, \"imgSrc\": \"/icons/avatar-bot-happy.png\", \"talking_on\": true, \"talking_off\": false}"
+      "detail": "{\"live\": {\"url\": \"/icons/avatar-bot-happy.png\", \"loop\": true, \"state\": \"happy\", \"at\": 1797813552588}, \"imgSrc\": \"/icons/avatar-bot-happy.png\", \"talking_on\": true, \"talking_off\": false}"
     },
     {
       "name": "M13a_escape_hides_chat",
@@ -181,7 +181,7 @@
     {
       "name": "M14_quiet_after_chat_close",
       "ok": true,
-      "detail": "{\"ui\": {\"menuOpen\": false, \"cardOpen\": false, \"cardTitle\": \"提醒喝水\", \"cardText\": \"已关闭定时喝水提醒。该喝口水啦。定时提醒还没开，点下面可以开启每 60 分钟的喝水提醒。上次喝过：07:51\", \"bubbleOpen\": false, \"bubbleText\": \"收起来啦\", \"talking\": false}, \"visible\": [], \"talkDisplay\": \"none\", \"wrapTitle\": null, \"petVisible\": true, \"bodyBg\": \"rgba(0, 0, 0, 0)\", \"overflow\": 0}"
+      "detail": "{\"ui\": {\"menuOpen\": false, \"cardOpen\": false, \"cardTitle\": \"提醒喝水\", \"cardText\": \"已关闭定时喝水提醒。该喝口水啦。定时提醒还没开，点下面可以开启每 60 分钟的喝水提醒。上次喝过：08:39\", \"bubbleOpen\": false, \"bubbleText\": \"收起来啦\", \"talking\": false}, \"visible\": [], \"talkDisplay\": \"none\", \"wrapTitle\": null, \"petVisible\": true, \"bodyBg\": \"rgba(0, 0, 0, 0)\", \"overflow\": 0}"
     },
     {
       "name": "M15a_life_card_open_content",
@@ -389,9 +389,44 @@
       "detail": "{\"visible\": [], \"week\": {\"mode\": \"\", \"hasTimer\": false, \"sig\": \"\", \"busy\": false, \"renderCount\": 10, \"endDay\": \"2026-12-21\", \"startDay\": \"2026-12-15\", \"isCurrent\": true, \"prevEnd\": \"2026-12-14\", \"nextEnd\": \"\", \"daysCount\": 7, \"highlightDay\": \"2026-12-21\", \"stale\": false, \"weekClass\": false}, \"book\": {\"mode\": \"\", \"hasTimer\": false, \"sig\": \"\", \"busy\": false, \"renderCount\": 18, \"day\": \"2026-12-21\", \"bookDay\": \"\", \"bookmarked\": false, \"stale\": false, \"bookClass\": false, \"daysCount\": 3}, \"walk\": {\"mode\": \"\", \"hasTimer\": false, \"sig\": \"\", \"busy\": false, \"renderCount\": 16, \"day\": \"2026-12-21\", \"count\": 0, \"latestTitle\": \"\", \"stale\": false, \"walkClass\": false}, \"ui\": {\"menuOpen\": false, \"cardOpen\": false, \"cardTitle\": \"它的一周\", \"cardText\": \"‹12月15日 – 12月21日 · 最近七天›这一周它做完了 5 件小事，还有 1 件留在手边，在桌边转了 4 圈，带回 4 个小发现，照面了 4 个小仪式，给 2 页折了角。二15三16四17五18六19日20一21最想留下的一页：12月21日 周一 · 你给它折过角。一周小历只把最近七天的小本收在一起，不排名，也不催你。\", \"bubbleOpen\": false, \"bubbleText\": \"收起来啦\", \"talking\": false}, \"overflow\": 0}"
     },
     {
+      "name": "M21a_etiquette_card_meeting_compact",
+      "ok": true,
+      "detail": "{\"title\": \"场合礼仪\", \"body\": \"此刻：开会先让路你正在开会，它先不打扰。开会先让路 ›全屏看东西先让路 ›写文档 / 干活安静陪着 ›日常照常陪着 ›只看前台窗口的类别和是否全屏，不读标题和内容，也不上传。开会、全屏时它会自动让路，结束后自己回来；写东西时安静陪着。\", \"now\": \"此刻：开会\", \"badge\": \"先让路\", \"badgeCls\": \"eti-badge yield\", \"why\": \"你正在开会，它先不打扰。\", \"priv\": \"只看前台窗口的类别和是否全屏，不读标题和内容，也不上传。\", \"limits\": \"开会、全屏时它会自动让路，结束后自己回来；写东西时安静陪着。\", \"rows\": [{\"label\": \"开会\", \"text\": \"先让路 ›\", \"cls\": \"m-yield\", \"scene\": \"meeting\", \"mode\": \"yield\", \"d\": false}, {\"label\": \"全屏看东西\", \"text\": \"先让路 ›\", \"cls\": \"m-yield\", \"scene\": \"fullscreen\", \"mode\": \"yield\", \"d\": false}, {\"label\": \"写文档 / 干活\", \"text\": \"安静陪着 ›\", \"cls\": \"m-quiet\", \"scene\": \"work\", \"mode\": \"quiet\", \"d\": false}, {\"label\": \"日常\", \"text\": \"照常陪着 ›\", \"cls\": \"m-free\", \"scene\": \"free\", \"mode\": \"free\", \"d\": false}], \"acts\": [{\"t\": \"刷新\", \"d\": false, \"pr\": null}], \"state\": {\"cardMode\": \"eti\", \"hasTimer\": true, \"sig\": \"1~meeting~开会~yield~先让路~1~1~你正在开会，它先不打扰。~只看前台窗口的类别和是否全屏，不读标题和内容，也不上传。~开会、全屏时它会自动让路，结束后自己回来；写东西时安静陪着。~meeting:yield:开会:先让路|fullscreen:yield:全屏看东西:先让路|work:quiet:写文档 / 干活:安静陪着|free:free:日常:照常陪着\", \"busy\": false, \"renderCount\": 1, \"scene\": \"meeting\", \"sceneLabel\": \"开会\", \"etiMode\": \"yield\", \"hide\": true, \"quiet\": true, \"rulesCount\": 4, \"stale\": false, \"etiClass\": true, \"ambientQuiet\": true, \"ambientScene\": \"meeting\", \"ambientMode\": \"yield\"}, \"ui\": {\"menuOpen\": false, \"cardOpen\": true, \"cardTitle\": \"场合礼仪\", \"cardText\": \"此刻：开会先让路你正在开会，它先不打扰。开会先让路 ›全屏看东西先让路 ›写文档 / 干活安静陪着 ›日常照常陪着 ›只看前台窗口的类别和是否全屏，不读标题和内容，也不上传。开会、全屏时它会自动让路，结束后自己回来；写东西时安静陪着。\", \"bubbleOpen\": false, \"bubbleText\": \"收起来啦\", \"talking\": false}, \"overflow\": 0, \"scrollW\": 282, \"clientW\": 282, \"scrollH\": 213, \"clientH\": 213, \"cardH\": 214.5625, \"menuHidden\": true}"
+    },
+    {
+      "name": "M21b_rule_cycle_busy_and_post",
+      "ok": true,
+      "detail": "{\"busy\": {\"state\": {\"cardMode\": \"eti\", \"hasTimer\": true, \"sig\": \"1~meeting~开会~yield~先让路~1~1~你正在开会，它先不打扰。~只看前台窗口的类别和是否全屏，不读标题和内容，也不上传。~开会、全屏时它会自动让路，结束后自己回来；写东西时安静陪着。~meeting:yield:开会:先让路|fullscreen:yield:全屏看东西:先让路|work:quiet:写文档 / 干活:安静陪着|free:free:日常:照常陪着\", \"busy\": true, \"renderCount\": 1, \"scene\": \"meeting\", \"sceneLabel\": \"开会\", \"etiMode\": \"yield\", \"hide\": true, \"quiet\": true, \"rulesCount\": 4, \"stale\": false, \"etiClass\": true, \"ambientQuiet\": true, \"ambientScene\": \"meeting\", \"ambientMode\": \"yield\"}, \"ruleDisabled\": [true, true, true, true], \"actsDisabled\": [true]}, \"quiet\": {\"state\": {\"cardMode\": \"eti\", \"hasTimer\": true, \"sig\": \"1~meeting~开会~quiet~安静陪着~0~1~你正在开会，它先不打扰。~只看前台窗口的类别和是否全屏，不读标题和内容，也不上传。~开会、全屏时它会自动让路，结束后自己回来；写东西时安静陪着。~meeting:quiet:开会:安静陪着|fullscreen:yield:全屏看东西:先让路|work:quiet:写文档 / 干活:安静陪着|free:free:日常:照常陪着\", \"busy\": false, \"renderCount\": 2, \"scene\": \"meeting\", \"sceneLabel\": \"开会\", \"etiMode\": \"quiet\", \"hide\": false, \"quiet\": true, \"rulesCount\": 4, \"stale\": false, \"etiClass\": true, \"ambientQuiet\": true, \"ambientScene\": \"meeting\", \"ambientMode\": \"quiet\"}, \"badge\": \"安静陪着\", \"why\": \"你正在开会，它先不打扰。\", \"row\": \"安静陪着 ›\"}, \"free\": {\"state\": {\"cardMode\": \"eti\", \"hasTimer\": true, \"sig\": \"1~meeting~开会~free~照常陪着~0~0~你在开会，不过你让它照常陪着。~只看前台窗口的类别和是否全屏，不读标题和内容，也不上传。~开会、全屏时它会自动让路，结束后自己回来；写东西时安静陪着。~meeting:free:开会:照常陪着|fullscreen:yield:全屏看东西:先让路|work:quiet:写文档 / 干活:安静陪着|free:free:日常:照常陪着\", \"busy\": false, \"renderCount\": 3, \"scene\": \"meeting\", \"sceneLabel\": \"开会\", \"etiMode\": \"free\", \"hide\": false, \"quiet\": false, \"rulesCount\": 4, \"stale\": false, \"etiClass\": true, \"ambientQuiet\": false, \"ambientScene\": \"meeting\", \"ambientMode\": \"free\"}, \"badge\": \"照常陪着\", \"badgeCls\": \"eti-badge free\", \"why\": \"你在开会，不过你让它照常陪着。\", \"rowCls\": \"m-free\"}, \"back\": {\"state\": {\"cardMode\": \"eti\", \"hasTimer\": true, \"sig\""
+    },
+    {
+      "name": "M21c_rule_save_failure_keeps_ui_and_stale",
+      "ok": true,
+      "detail": "{\"fail\": {\"body\": \"此刻：开会先让路你正在开会，它先不打扰。刚才没改成，先保留原来的。开会先让路 ›全屏看东西先让路 ›写文档 / 干活安静陪着 ›日常照常陪着 ›只看前台窗口的类别和是否全屏，不读标题和内容，也不上传。开会、全屏时它会自动让路，结束后自己回来；写东西时安静陪着。\", \"stale\": 1, \"staleText\": \"刚才没改成，先保留原来的。\", \"fsRow\": \"先让路 ›\", \"ruleDisabled\": [false, false, false, false], \"actsDisabled\": [false], \"state\": {\"cardMode\": \"eti\", \"hasTimer\": true, \"sig\": \"1~meeting~开会~yield~先让路~1~1~你正在开会，它先不打扰。~只看前台窗口的类别和是否全屏，不读标题和内容，也不上传。~开会、全屏时它会自动让路，结束后自己回来；写东西时安静陪着。~meeting:yield:开会:先让路|fullscreen:yield:全屏看东西:先让路|work:quiet:写文档 / 干活:安静陪着|free:free:日常:照常陪着\", \"busy\": false, \"renderCount\": 4, \"scene\": \"meeting\", \"sceneLabel\": \"开会\", \"etiMode\": \"yield\", \"hide\": true, \"quiet\": true, \"rulesCount\": 4, \"stale\": true, \"etiClass\": true, \"ambientQuiet\": true, \"ambientScene\": \"meeting\", \"ambientMode\": \"yield\"}}, \"ok\": {\"stale\": 0, \"state\": {\"cardMode\": \"eti\", \"hasTimer\": true, \"sig\": \"1~meeting~开会~yield~先让路~1~1~你正在开会，它先不打扰。~只看前台窗口的类别和是否全屏，不读标题和内容，也不上传。~开会、全屏时它会自动让路，结束后自己回来；写东西时安静陪着。~meeting:yield:开会:先让路|fullscreen:yield:全屏看东西:先让路|work:quiet:写文档 / 干活:安静陪着|free:free:日常:照常陪着\", \"busy\": false, \"renderCount\": 5, \"scene\": \"meeting\", \"sceneLabel\": \"开会\", \"etiMode\": \"yield\", \"hide\": true, \"quiet\": true, \"rulesCount\": 4, \"stale\": false, \"etiClass\": true, \"ambientQuiet\": true, \"ambientScene\": \"meeting\", \"ambientMode\": \"yield\"}, \"fsRow\": \"先让路 ›\"}, \"posts\": 1}"
+    },
+    {
+      "name": "M21d_refresh_failure_keeps_last_and_recovers",
+      "ok": true,
+      "detail": "{\"fail\": {\"body\": \"此刻：开会先让路你正在开会，它先不打扰。刚才没问到，先看上次的状态。开会先让路 ›全屏看东西先让路 ›写文档 / 干活安静陪着 ›日常照常陪着 ›只看前台窗口的类别和是否全屏，不读标题和内容，也不上传。开会、全屏时它会自动让路，结束后自己回来；写东西时安静陪着。\", \"stale\": 1, \"staleText\": \"刚才没问到，先看上次的状态。\", \"acts\": [{\"t\": \"刷新\", \"d\": false}], \"state\": {\"cardMode\": \"eti\", \"hasTimer\": true, \"sig\": \"1~meeting~开会~yield~先让路~1~1~你正在开会，它先不打扰。~只看前台窗口的类别和是否全屏，不读标题和内容，也不上传。~开会、全屏时它会自动让路，结束后自己回来；写东西时安静陪着。~meeting:yield:开会:先让路|fullscreen:yield:全屏看东西:先让路|work:quiet:写文档 / 干活:安静陪着|free:free:日常:照常陪着\", \"busy\": false, \"renderCount\": 5, \"scene\": \"meeting\", \"sceneLabel\": \"开会\", \"etiMode\": \"yield\", \"hide\": true, \"quiet\": true, \"rulesCount\": 4, \"stale\": true, \"etiClass\": true, \"ambientQuiet\": true, \"ambientScene\": \"meeting\", \"ambientMode\": \"yield\"}}, \"ok\": {\"stale\": 0, \"state\": {\"cardMode\": \"eti\", \"hasTimer\": true, \"sig\": \"1~meeting~开会~yield~先让路~1~1~你正在开会，它先不打扰。~只看前台窗口的类别和是否全屏，不读标题和内容，也不上传。~开会、全屏时它会自动让路，结束后自己回来；写东西时安静陪着。~meeting:yield:开会:先让路|fullscreen:yield:全屏看东西:先让路|work:quiet:写文档 / 干活:安静陪着|free:free:日常:照常陪着\", \"busy\": false, \"renderCount\": 6, \"scene\": \"meeting\", \"sceneLabel\": \"开会\", \"etiMode\": \"yield\", \"hide\": true, \"quiet\": true, \"rulesCount\": 4, \"stale\": false, \"etiClass\": true, \"ambientQuiet\": true, \"ambientScene\": \"meeting\", \"ambientMode\": \"yield\"}}, \"gets\": 2}"
+    },
+    {
+      "name": "M21e_silent_poll_same_sig_then_work_redraw",
+      "ok": true,
+      "detail": "{\"same\": {\"rc\": 6, \"state\": {\"cardMode\": \"eti\", \"hasTimer\": true, \"sig\": \"1~meeting~开会~yield~先让路~1~1~你正在开会，它先不打扰。~只看前台窗口的类别和是否全屏，不读标题和内容，也不上传。~开会、全屏时它会自动让路，结束后自己回来；写东西时安静陪着。~meeting:yield:开会:先让路|fullscreen:yield:全屏看东西:先让路|work:quiet:写文档 / 干活:安静陪着|free:free:日常:照常陪着\", \"busy\": false, \"renderCount\": 6, \"scene\": \"meeting\", \"sceneLabel\": \"开会\", \"etiMode\": \"yield\", \"hide\": true, \"quiet\": true, \"rulesCount\": 4, \"stale\": false, \"etiClass\": true, \"ambientQuiet\": true, \"ambientScene\": \"meeting\", \"ambientMode\": \"yield\"}}, \"work\": {\"rc\": 7, \"state\": {\"cardMode\": \"eti\", \"hasTimer\": true, \"sig\": \"1~work~写文档 / 干活~quiet~安静陪着~0~1~你在写东西，它安静陪着。~只看前台窗口的类别和是否全屏，不读标题和内容，也不上传。~开会、全屏时它会自动让路，结束后自己回来；写东西时安静陪着。~meeting:yield:开会:先让路|fullscreen:yield:全屏看东西:先让路|work:quiet:写文档 / 干活:安静陪着|free:free:日常:照常陪着\", \"busy\": false, \"renderCount\": 7, \"scene\": \"work\", \"sceneLabel\": \"写文档 / 干活\", \"etiMode\": \"quiet\", \"hide\": false, \"quiet\": true, \"rulesCount\": 4, \"stale\": false, \"etiClass\": true, \"ambientQuiet\": true, \"ambientScene\": \"work\", \"ambientMode\": \"quiet\"}, \"badge\": \"安静陪着\", \"why\": \"你在写东西，它安静陪着。\"}, \"rc0\": 6, \"gets\": 3}"
+    },
+    {
+      "name": "M21f_ambient_gate_after_close_and_release",
+      "ok": true,
+      "detail": "{\"quiet\": {\"unread\": {\"count\": 0, \"dot\": false, \"chatFocused\": false}, \"bubbleHidden\": true, \"bubbleText\": \"收起来啦\", \"state\": {\"cardMode\": \"\", \"hasTimer\": false, \"sig\": \"\", \"busy\": false, \"renderCount\": 8, \"scene\": \"meeting\", \"sceneLabel\": \"开会\", \"etiMode\": \"yield\", \"hide\": true, \"quiet\": true, \"rulesCount\": 4, \"stale\": false, \"etiClass\": false, \"ambientQuiet\": true, \"ambientScene\": \"meeting\", \"ambientMode\": \"yield\"}, \"ui\": {\"menuOpen\": false, \"cardOpen\": false, \"cardTitle\": \"场合礼仪\", \"cardText\": \"此刻：开会先让路你正在开会，它先不打扰。开会先让路 ›全屏看东西先让路 ›写文档 / 干活安静陪着 ›日常照常陪着 ›只看前台窗口的类别和是否全屏，不读标题和内容，也不上传。开会、全屏时它会自动让路，结束后自己回来；写东西时安静陪着。\", \"bubbleOpen\": false, \"bubbleText\": \"收起来啦\", \"talking\": false}, \"visible\": []}, \"free\": {\"unread\": {\"count\": 1, \"dot\": true, \"chatFocused\": false}, \"bubbleHidden\": false, \"bubbleText\": \"自由啦\", \"state\": {\"cardMode\": \"\", \"hasTimer\": false, \"sig\": \"\", \"busy\": false, \"renderCount\": 8, \"scene\": \"meeting\", \"sceneLabel\": \"开会\", \"etiMode\": \"yield\", \"hide\": true, \"quiet\": true, \"rulesCount\": 4, \"stale\": false, \"etiClass\": false, \"ambientQuiet\": false, \"ambientScene\": \"free\", \"ambientMode\": \"free\"}, \"overflow\": 0}}"
+    },
+    {
+      "name": "M21g_first_load_fail_retry_and_esc_cleanup",
+      "ok": true,
+      "detail": "{\"err\": {\"body\": \"暂时没问到它现在在什么场合。\", \"acts\": [{\"t\": \"重试\", \"d\": false}], \"state\": {\"cardMode\": \"eti\", \"hasTimer\": true, \"sig\": \"\", \"busy\": false, \"renderCount\": 8, \"scene\": \"\", \"sceneLabel\": \"\", \"etiMode\": \"\", \"hide\": false, \"quiet\": false, \"rulesCount\": 0, \"stale\": false, \"etiClass\": true, \"ambientQuiet\": false, \"ambientScene\": \"free\", \"ambientMode\": \"free\"}}, \"ok\": {\"body\": \"此刻：日常照常陪着现在可以照常陪着。开会先让路 ›全屏看东西先让路 ›写文档 / 干活安静陪着 ›日常照常陪着 ›只看前台窗口的类别和是否全屏，不读标题和内容，也不上传。开会、全屏时它会自动让路，结束后自己回来；写东西时安静陪着。\", \"acts\": [\"刷新\"], \"state\": {\"cardMode\": \"eti\", \"hasTimer\": true, \"sig\": \"1~free~日常~free~照常陪着~0~0~现在可以照常陪着。~只看前台窗口的类别和是否全屏，不读标题和内容，也不上传。~开会、全屏时它会自动让路，结束后自己回来；写东西时安静陪着。~meeting:yield:开会:先让路|fullscreen:yield:全屏看东西:先让路|work:quiet:写文档 / 干活:安静陪着|free:free:日常:照常陪着\", \"busy\": false, \"renderCount\": 9, \"scene\": \"free\", \"sceneLabel\": \"日常\", \"etiMode\": \"free\", \"hide\": false, \"quiet\": false, \"rulesCount\": 4, \"stale\": false, \"etiClass\": true, \"ambientQuiet\": false, \"ambientScene\": \"free\", \"ambientMode\": \"free\"}, \"ui\": {\"menuOpen\": false, \"cardOpen\": true, \"cardTitle\": \"场合礼仪\", \"cardText\": \"此刻：日常照常陪着现在可以照常陪着。开会先让路 ›全屏看东西先让路 ›写文档 / 干活安静陪着 ›日常照常陪着 ›只看前台窗口的类别和是否全屏，不读标题和内容，也不上传。开会、全屏时它会自动让路，结束后自己回来；写东西时安静陪着。\", \"bubbleOpen\": false, \"bubbleText\": \"自由啦\", \"talking\": false}}, \"esc\": {\"visible\": [], \"state\": {\"cardMode\": \"\", \"hasTimer\": false, \"sig\": \"\", \"busy\": false, \"renderCount\": 9, \"scene\": \"free\", \"sceneLabel\": \"日常\", \"etiMode\": \"free\", \"hide\": false, \"quiet\": false, \"rulesCount\": 4, \"stale\": false, \"etiClass\": false, \"ambientQuiet\": false, \"ambientScene\": \"free\", \"ambientMode\": \"free\"}, \"ui\": {\"menuOpen\": false, \"cardOpen\": false, \"cardTitle\": \"场合礼仪\", \"cardText\": \"此刻：日常照常陪着现在可以照常陪着。开会先让路 ›全屏看东西先让路 ›写文档 / 干活安静陪着 ›日常照常陪着 ›只看前台窗口的类别和是否全屏，不读标题和内容，也不上传。开会、全屏时它会自动让路，结束后自己回来；写东西时安静陪着。\", \"bubbleOpen\": false, \"bubble"
+    },
+    {
       "name": "S1_static_contracts",
       "ok": true,
-      "detail": "{\"title\": true, \"ver\": true, \"ipc\": true, \"preload\": true, \"quiet_main\": true, \"music_card\": true, \"music_auto\": true, \"water_time\": true, \"water_auto\": true, \"water_busy\": true, \"weather_stale\": true, \"weather_auto\": true, \"work_strip\": true, \"input_history\": true, \"retry_send\": true, \"work_elapsed\": true, \"work_counts\": true, \"unread_dot\": true, \"unread_count\": true, \"music_busy\": true, \"ime_guard\": true, \"esc_hide\": true, \"history_retry\": true, \"focus_refresh\": true, \"long_text_wrap\": true, \"life_backend\": true, \"life_card\": true, \"life_ambient\": true, \"walk_backend\": true, \"walk_card\": true, \"book_backend\": true, \"book_card\": true, \"week_backend\": true, \"week_card\": true, \"main_chat\": true}"
+      "detail": "{\"title\": true, \"ver\": true, \"ipc\": true, \"preload\": true, \"quiet_main\": true, \"music_card\": true, \"music_auto\": true, \"water_time\": true, \"water_auto\": true, \"water_busy\": true, \"weather_stale\": true, \"weather_auto\": true, \"work_strip\": true, \"input_history\": true, \"retry_send\": true, \"work_elapsed\": true, \"work_counts\": true, \"unread_dot\": true, \"unread_count\": true, \"music_busy\": true, \"ime_guard\": true, \"esc_hide\": true, \"history_retry\": true, \"focus_refresh\": true, \"long_text_wrap\": true, \"life_backend\": true, \"life_card\": true, \"life_ambient\": true, \"walk_backend\": true, \"walk_card\": true, \"book_backend\": true, \"book_card\": true, \"week_backend\": true, \"week_card\": true, \"etiquette_backend\": true, \"etiquette_card\": true, \"etiquette_electron\": true, \"main_chat\": true}"
     },
     {
       "name": "F1_no_js_errors",
@@ -400,9 +435,9 @@
     }
   ],
   "info": {
-    "base": "http://127.0.0.1:53427",
-    "tmp": "D:\\Personal\\Temp\\dp-k334-pw-ykqa8x23",
-    "tag": "k417",
+    "base": "http://127.0.0.1:56310",
+    "tmp": "D:\\Personal\\Temp\\dp-k334-pw-10m88n8c",
+    "tag": "k437",
     "m1": {
       "bg": "rgba(0, 0, 0, 0)",
       "htmlBg": "rgba(0, 0, 0, 0)",
@@ -443,13 +478,14 @@
         "🎵听歌控制",
         "💧提醒喝水",
         "🌤今日天气",
+        "🎩场合礼仪",
         "🌱今天的小事",
         "✨小发现",
         "🏠回到房间",
         "🙈收进托盘"
       ],
       "hidden": false,
-      "menuBottom": 177,
+      "menuBottom": 179.375,
       "petTop": 192,
       "overflow": 0,
       "calls": [
@@ -544,7 +580,7 @@
     },
     "m7": {
       "title": "今日天气",
-      "body": "12°合肥 · 晴湿度 45% · 风 6km/h更新于 07:51 · 每 5 分钟自动刷新",
+      "body": "12°合肥 · 晴湿度 45% · 风 6km/h更新于 08:38 · 每 5 分钟自动刷新",
       "temp": "12°",
       "desc": "合肥 · 晴",
       "acts": [
@@ -573,12 +609,12 @@
       "overflow": 0
     },
     "m7f": {
-      "updated": "更新于 07:51 · 每 5 分钟自动刷新",
+      "updated": "更新于 08:38 · 每 5 分钟自动刷新",
       "ui": {
         "temp": "15°",
         "desc": "合肥 · 多云",
         "meta": "体感 17° · 湿度 60% · 风 8km/h",
-        "updated": "更新于 07:51 · 每 5 分钟自动刷新",
+        "updated": "更新于 08:38 · 每 5 分钟自动刷新",
         "timer": true,
         "overflow": 0
       },
@@ -695,7 +731,7 @@
     },
     "m8_enabled": {
       "ui": {
-        "body": "已开启喝水提醒。定时喝水提醒已开：每 60 分钟一次，约 60 分钟后提醒你。下次提醒：08:51",
+        "body": "已开启喝水提醒。定时喝水提醒已开：每 60 分钟一次，约 60 分钟后提醒你。下次提醒：09:39",
         "acts": [
           "我现在喝过啦",
           "10 分钟后再提醒",
@@ -710,13 +746,13 @@
         "pending": false,
         "due": false,
         "suppressed": "",
-        "next_at": 1797814301420,
+        "next_at": 1797817149640,
         "snooze_until": 0,
         "last_done_at": 0
       }
     },
     "m8_ack": {
-      "ui": "喝过啦，已从现在重新计时。定时喝水提醒已开：每 60 分钟一次，约 60 分钟后提醒你。下次提醒：08:51上次喝过：07:51",
+      "ui": "喝过啦，已从现在重新计时。定时喝水提醒已开：每 60 分钟一次，约 60 分钟后提醒你。下次提醒：09:39上次喝过：08:39",
       "item": {
         "kind": "water",
         "enabled": true,
@@ -724,13 +760,13 @@
         "pending": false,
         "due": false,
         "suppressed": "",
-        "next_at": 1797814301602,
+        "next_at": 1797817149837,
         "snooze_until": 0,
-        "last_done_at": 1797810701602
+        "last_done_at": 1797813549837
       }
     },
     "m8_snooze": {
-      "ui": "好，10 分钟后再提醒你。定时喝水提醒已开：每 60 分钟一次（现在是安静时段或已延后，到点先压着）。下次提醒：08:01上次喝过：07:51",
+      "ui": "好，10 分钟后再提醒你。定时喝水提醒已开：每 60 分钟一次（现在是安静时段或已延后，到点先压着）。下次提醒：08:49上次喝过：08:39",
       "item": {
         "kind": "water",
         "enabled": true,
@@ -738,24 +774,24 @@
         "pending": true,
         "due": false,
         "suppressed": "snoozed",
-        "next_at": 1797814301602,
-        "snooze_until": 1797811301695,
-        "last_done_at": 1797810701602
+        "next_at": 1797817149837,
+        "snooze_until": 1797814149926,
+        "last_done_at": 1797813549837
       }
     },
     "m8f": {
-      "before": "好，10 分钟后再提醒你。定时喝水提醒已开：每 60 分钟一次（现在是安静时段或已延后，到点先压着）。下次提醒：08:01上次喝过：07:51",
+      "before": "好，10 分钟后再提醒你。定时喝水提醒已开：每 60 分钟一次（现在是安静时段或已延后，到点先压着）。下次提醒：08:49上次喝过：08:39",
       "after": {
-        "body": "定时喝水提醒已开：每 60 分钟一次，约 60 分钟后提醒你。下次提醒：08:51上次喝过：07:51",
+        "body": "定时喝水提醒已开：每 60 分钟一次，约 60 分钟后提醒你。下次提醒：09:39上次喝过：08:39",
         "state": {
           "hasTimer": true,
-          "sig": "{\"ok\":true,\"enabled\":{\"water\":true,\"stand\":false},\"intervals\":{\"water\":60,\"stand\":60},\"quiet\":\"\",\"reminders\":[],\"items\":[{\"kind\":\"water\",\"enabled\":true,\"minutes\":60,\"pending\":false,\"due\":false,\"suppressed\":\"\",\"next_at\":1797814301756,\"snooze_until\":0,\"last_done_at\":1797810701756},{\"kind\":\"stand\",\"enabled\":false,\"minutes\":60,\"pending\":false,\"due\":false,\"suppressed\":\"\",\"next_at\":0,\"snooze_until\":0,\"last_done_at\":0}]}",
+          "sig": "{\"ok\":true,\"enabled\":{\"water\":true,\"stand\":false},\"intervals\":{\"water\":60,\"stand\":60},\"quiet\":\"\",\"reminders\":[],\"items\":[{\"kind\":\"water\",\"enabled\":true,\"minutes\":60,\"pending\":false,\"due\":false,\"suppressed\":\"\",\"next_at\":1797817149966,\"snooze_until\":0,\"last_done_at\":1797813549966},{\"kind\":\"stand\",\"enabled\":false,\"minutes\":60,\"pending\":false,\"due\":false,\"suppressed\":\"\",\"next_at\":0,\"snooze_until\":0,\"last_done_at\":0}]}",
           "busy": false
         },
         "overflow": 0
       },
-      "last_before": 1797810701602,
-      "last_after": 1797810701756
+      "last_before": 1797813549837,
+      "last_after": 1797813549966
     },
     "m8h": {
       "busy": {
@@ -777,7 +813,7 @@
       }
     },
     "m8_disable": {
-      "ui": "已关闭定时喝水提醒。该喝口水啦。定时提醒还没开，点下面可以开启每 60 分钟的喝水提醒。上次喝过：07:51",
+      "ui": "已关闭定时喝水提醒。该喝口水啦。定时提醒还没开，点下面可以开启每 60 分钟的喝水提醒。上次喝过：08:39",
       "setting": "0"
     },
     "m8_timer_after_close": false,
@@ -836,7 +872,7 @@
         "在吗",
         "收到啦，我陪你聊会儿。"
       ],
-      "say": "{\"text\":\"收到啦，我陪你聊会儿。\",\"emotion\":\"happy\",\"at\":1797810702214,\"seq\":4}"
+      "say": "{\"text\":\"收到啦，我陪你聊会儿。\",\"emotion\":\"happy\",\"at\":1797813550404,\"seq\":4}"
     },
     "m10b": {
       "waiting": {
@@ -1013,7 +1049,7 @@
         "menuOpen": false,
         "cardOpen": false,
         "cardTitle": "提醒喝水",
-        "cardText": "已关闭定时喝水提醒。该喝口水啦。定时提醒还没开，点下面可以开启每 60 分钟的喝水提醒。上次喝过：07:51",
+        "cardText": "已关闭定时喝水提醒。该喝口水啦。定时提醒还没开，点下面可以开启每 60 分钟的喝水提醒。上次喝过：08:39",
         "bubbleOpen": true,
         "bubbleText": "收到啦，我陪你聊会儿。",
         "talking": false
@@ -1037,7 +1073,7 @@
         "url": "/icons/avatar-bot-happy.png",
         "loop": true,
         "state": "happy",
-        "at": 1797810704224
+        "at": 1797813552588
       },
       "imgSrc": "/icons/avatar-bot-happy.png",
       "talking_on": true,
@@ -1068,7 +1104,7 @@
         "menuOpen": false,
         "cardOpen": false,
         "cardTitle": "提醒喝水",
-        "cardText": "已关闭定时喝水提醒。该喝口水啦。定时提醒还没开，点下面可以开启每 60 分钟的喝水提醒。上次喝过：07:51",
+        "cardText": "已关闭定时喝水提醒。该喝口水啦。定时提醒还没开，点下面可以开启每 60 分钟的喝水提醒。上次喝过：08:39",
         "bubbleOpen": false,
         "bubbleText": "收起来啦",
         "talking": false
@@ -1174,7 +1210,7 @@
       "state": {
         "mode": "life",
         "hasTimer": true,
-        "sig": "{\"day\":\"2026-12-21\",\"goals\":[{\"id\":\"g1\",\"title\":\"在窗口边来回走两圈\",\"action\":\"peek\",\"status\":\"open\",\"status_text\":\"做了个开头（56%）\",\"progress_ticks\":9,\"target_ticks\":16,\"progress_pct\":56,\"done\":false},{\"id\":\"g2\",\"title\":\"慢慢眨几次眼，发会儿呆\",\"action\":\"breathe\",\"status\":\"open\",\"status_text\":\"做了个开头（6%）\",\"progress_ticks\":1,\"target_ticks\":16,\"progress_pct\":6,\"done\":false}],\"stats\":{\"day\":\"2026-12-21\",\"total\":2,\"done\":0,\"abandoned\":0,\"open\":2},\"mood\":{\"mood_label\":\"happy\",\"mood_text\":\"开心\",\"expression\":\"happy\",\"energy\":0.78,\"valence\":0.05,\"arousal\":0.35,\"curiosity\":0.55,\"competence\":0.5,\"autonomy\":0.52},\"ritual\":{\"enabled\":true,\"day\":\"2026-12-21\",\"minute\":540,\"slots\":[{\"id\":\"morning_peek\",\"label\":\"早上照个面\",\"time\":\"08:30\",\"action_id\":\"idle\",\"state\":\"missed\",\"fired_at\":0,\"fired_hm\":\"\"},{\"id\":\"afternoon_stretch\",\"label\":\"下午伸个懒腰\",\"time\":\"15:00\",\"action_id\":\"bored\",\"state\":\"upcoming\",\"fired_at\":0,\"fired_hm\":\"\"},{\"id\":\"night_winddown\",\"label\":\"夜里收个尾\",\"time\":\"22:30\",\"action_id\":\"write\",\"state\":\"upcoming\",\"fired_at\":0,\"fired_hm\":\"\"}],\"fired\":[],\"next\":{\"id\":\"afternoon_stretch\",\"label\":\"下午伸个懒腰\",\"time\":\"15:00\",\"action_id\":\"bored\",\"state\":\"upcoming\",\"fired_at\":0,\"fired_hm\":\"\",\"tomorrow\":false}},\"focus\":{\"on\":false,\"minutes\":0,\"left_sec\":0,\"left_min\":0,\"done_pending\":false,\"until\":0},\"preference\":\"今天有点偏爱靠窗的亮光\",\"cd\":1797810889859}",
+        "sig": "{\"day\":\"2026-12-21\",\"goals\":[{\"id\":\"g1\",\"title\":\"在窗口边来回走两圈\",\"action\":\"peek\",\"status\":\"open\",\"status_text\":\"做了个开头（56%）\",\"progress_ticks\":9,\"target_ticks\":16,\"progress_pct\":56,\"done\":false},{\"id\":\"g2\",\"title\":\"慢慢眨几次眼，发会儿呆\",\"action\":\"breathe\",\"status\":\"open\",\"status_text\":\"做了个开头（6%）\",\"progress_ticks\":1,\"target_ticks\":16,\"progress_pct\":6,\"done\":false}],\"stats\":{\"day\":\"2026-12-21\",\"total\":2,\"done\":0,\"abandoned\":0,\"open\":2},\"mood\":{\"mood_label\":\"happy\",\"mood_text\":\"开心\",\"expression\":\"happy\",\"energy\":0.78,\"valence\":0.05,\"arousal\":0.35,\"curiosity\":0.55,\"competence\":0.5,\"autonomy\":0.52},\"ritual\":{\"enabled\":true,\"day\":\"2026-12-21\",\"minute\":540,\"slots\":[{\"id\":\"morning_peek\",\"label\":\"早上照个面\",\"time\":\"08:30\",\"action_id\":\"idle\",\"state\":\"missed\",\"fired_at\":0,\"fired_hm\":\"\"},{\"id\":\"afternoon_stretch\",\"label\":\"下午伸个懒腰\",\"time\":\"15:00\",\"action_id\":\"bored\",\"state\":\"upcoming\",\"fired_at\":0,\"fired_hm\":\"\"},{\"id\":\"night_winddown\",\"label\":\"夜里收个尾\",\"time\":\"22:30\",\"action_id\":\"write\",\"state\":\"upcoming\",\"fired_at\":0,\"fired_hm\":\"\"}],\"fired\":[],\"next\":{\"id\":\"afternoon_stretch\",\"label\":\"下午伸个懒腰\",\"time\":\"15:00\",\"action_id\":\"bored\",\"state\":\"upcoming\",\"fired_at\":0,\"fired_hm\":\"\",\"tomorrow\":false}},\"focus\":{\"on\":false,\"minutes\":0,\"left_sec\":0,\"left_min\":0,\"done_pending\":false,\"until\":0},\"preference\":\"今天有点偏爱靠窗的亮光\",\"cd\":1797813738231}",
         "busy": false,
         "renderCount": 3,
         "day": "2026-12-21",
@@ -3010,6 +3046,514 @@
       },
       "overflow": 0
     },
+    "m21a": {
+      "title": "场合礼仪",
+      "body": "此刻：开会先让路你正在开会，它先不打扰。开会先让路 ›全屏看东西先让路 ›写文档 / 干活安静陪着 ›日常照常陪着 ›只看前台窗口的类别和是否全屏，不读标题和内容，也不上传。开会、全屏时它会自动让路，结束后自己回来；写东西时安静陪着。",
+      "now": "此刻：开会",
+      "badge": "先让路",
+      "badgeCls": "eti-badge yield",
+      "why": "你正在开会，它先不打扰。",
+      "priv": "只看前台窗口的类别和是否全屏，不读标题和内容，也不上传。",
+      "limits": "开会、全屏时它会自动让路，结束后自己回来；写东西时安静陪着。",
+      "rows": [
+        {
+          "label": "开会",
+          "text": "先让路 ›",
+          "cls": "m-yield",
+          "scene": "meeting",
+          "mode": "yield",
+          "d": false
+        },
+        {
+          "label": "全屏看东西",
+          "text": "先让路 ›",
+          "cls": "m-yield",
+          "scene": "fullscreen",
+          "mode": "yield",
+          "d": false
+        },
+        {
+          "label": "写文档 / 干活",
+          "text": "安静陪着 ›",
+          "cls": "m-quiet",
+          "scene": "work",
+          "mode": "quiet",
+          "d": false
+        },
+        {
+          "label": "日常",
+          "text": "照常陪着 ›",
+          "cls": "m-free",
+          "scene": "free",
+          "mode": "free",
+          "d": false
+        }
+      ],
+      "acts": [
+        {
+          "t": "刷新",
+          "d": false,
+          "pr": null
+        }
+      ],
+      "state": {
+        "cardMode": "eti",
+        "hasTimer": true,
+        "sig": "1~meeting~开会~yield~先让路~1~1~你正在开会，它先不打扰。~只看前台窗口的类别和是否全屏，不读标题和内容，也不上传。~开会、全屏时它会自动让路，结束后自己回来；写东西时安静陪着。~meeting:yield:开会:先让路|fullscreen:yield:全屏看东西:先让路|work:quiet:写文档 / 干活:安静陪着|free:free:日常:照常陪着",
+        "busy": false,
+        "renderCount": 1,
+        "scene": "meeting",
+        "sceneLabel": "开会",
+        "etiMode": "yield",
+        "hide": true,
+        "quiet": true,
+        "rulesCount": 4,
+        "stale": false,
+        "etiClass": true,
+        "ambientQuiet": true,
+        "ambientScene": "meeting",
+        "ambientMode": "yield"
+      },
+      "ui": {
+        "menuOpen": false,
+        "cardOpen": true,
+        "cardTitle": "场合礼仪",
+        "cardText": "此刻：开会先让路你正在开会，它先不打扰。开会先让路 ›全屏看东西先让路 ›写文档 / 干活安静陪着 ›日常照常陪着 ›只看前台窗口的类别和是否全屏，不读标题和内容，也不上传。开会、全屏时它会自动让路，结束后自己回来；写东西时安静陪着。",
+        "bubbleOpen": false,
+        "bubbleText": "收起来啦",
+        "talking": false
+      },
+      "overflow": 0,
+      "scrollW": 282,
+      "clientW": 282,
+      "scrollH": 213,
+      "clientH": 213,
+      "cardH": 214.5625,
+      "menuHidden": true
+    },
+    "m21b": {
+      "busy": {
+        "state": {
+          "cardMode": "eti",
+          "hasTimer": true,
+          "sig": "1~meeting~开会~yield~先让路~1~1~你正在开会，它先不打扰。~只看前台窗口的类别和是否全屏，不读标题和内容，也不上传。~开会、全屏时它会自动让路，结束后自己回来；写东西时安静陪着。~meeting:yield:开会:先让路|fullscreen:yield:全屏看东西:先让路|work:quiet:写文档 / 干活:安静陪着|free:free:日常:照常陪着",
+          "busy": true,
+          "renderCount": 1,
+          "scene": "meeting",
+          "sceneLabel": "开会",
+          "etiMode": "yield",
+          "hide": true,
+          "quiet": true,
+          "rulesCount": 4,
+          "stale": false,
+          "etiClass": true,
+          "ambientQuiet": true,
+          "ambientScene": "meeting",
+          "ambientMode": "yield"
+        },
+        "ruleDisabled": [
+          true,
+          true,
+          true,
+          true
+        ],
+        "actsDisabled": [
+          true
+        ]
+      },
+      "quiet": {
+        "state": {
+          "cardMode": "eti",
+          "hasTimer": true,
+          "sig": "1~meeting~开会~quiet~安静陪着~0~1~你正在开会，它先不打扰。~只看前台窗口的类别和是否全屏，不读标题和内容，也不上传。~开会、全屏时它会自动让路，结束后自己回来；写东西时安静陪着。~meeting:quiet:开会:安静陪着|fullscreen:yield:全屏看东西:先让路|work:quiet:写文档 / 干活:安静陪着|free:free:日常:照常陪着",
+          "busy": false,
+          "renderCount": 2,
+          "scene": "meeting",
+          "sceneLabel": "开会",
+          "etiMode": "quiet",
+          "hide": false,
+          "quiet": true,
+          "rulesCount": 4,
+          "stale": false,
+          "etiClass": true,
+          "ambientQuiet": true,
+          "ambientScene": "meeting",
+          "ambientMode": "quiet"
+        },
+        "badge": "安静陪着",
+        "why": "你正在开会，它先不打扰。",
+        "row": "安静陪着 ›"
+      },
+      "free": {
+        "state": {
+          "cardMode": "eti",
+          "hasTimer": true,
+          "sig": "1~meeting~开会~free~照常陪着~0~0~你在开会，不过你让它照常陪着。~只看前台窗口的类别和是否全屏，不读标题和内容，也不上传。~开会、全屏时它会自动让路，结束后自己回来；写东西时安静陪着。~meeting:free:开会:照常陪着|fullscreen:yield:全屏看东西:先让路|work:quiet:写文档 / 干活:安静陪着|free:free:日常:照常陪着",
+          "busy": false,
+          "renderCount": 3,
+          "scene": "meeting",
+          "sceneLabel": "开会",
+          "etiMode": "free",
+          "hide": false,
+          "quiet": false,
+          "rulesCount": 4,
+          "stale": false,
+          "etiClass": true,
+          "ambientQuiet": false,
+          "ambientScene": "meeting",
+          "ambientMode": "free"
+        },
+        "badge": "照常陪着",
+        "badgeCls": "eti-badge free",
+        "why": "你在开会，不过你让它照常陪着。",
+        "rowCls": "m-free"
+      },
+      "back": {
+        "state": {
+          "cardMode": "eti",
+          "hasTimer": true,
+          "sig": "1~meeting~开会~yield~先让路~1~1~你正在开会，它先不打扰。~只看前台窗口的类别和是否全屏，不读标题和内容，也不上传。~开会、全屏时它会自动让路，结束后自己回来；写东西时安静陪着。~meeting:yield:开会:先让路|fullscreen:yield:全屏看东西:先让路|work:quiet:写文档 / 干活:安静陪着|free:free:日常:照常陪着",
+          "busy": false,
+          "renderCount": 4,
+          "scene": "meeting",
+          "sceneLabel": "开会",
+          "etiMode": "yield",
+          "hide": true,
+          "quiet": true,
+          "rulesCount": 4,
+          "stale": false,
+          "etiClass": true,
+          "ambientQuiet": true,
+          "ambientScene": "meeting",
+          "ambientMode": "yield"
+        },
+        "badge": "先让路"
+      },
+      "posts": 3,
+      "last_post": {
+        "scene": "meeting",
+        "mode": "yield"
+      }
+    },
+    "m21c": {
+      "fail": {
+        "body": "此刻：开会先让路你正在开会，它先不打扰。刚才没改成，先保留原来的。开会先让路 ›全屏看东西先让路 ›写文档 / 干活安静陪着 ›日常照常陪着 ›只看前台窗口的类别和是否全屏，不读标题和内容，也不上传。开会、全屏时它会自动让路，结束后自己回来；写东西时安静陪着。",
+        "stale": 1,
+        "staleText": "刚才没改成，先保留原来的。",
+        "fsRow": "先让路 ›",
+        "ruleDisabled": [
+          false,
+          false,
+          false,
+          false
+        ],
+        "actsDisabled": [
+          false
+        ],
+        "state": {
+          "cardMode": "eti",
+          "hasTimer": true,
+          "sig": "1~meeting~开会~yield~先让路~1~1~你正在开会，它先不打扰。~只看前台窗口的类别和是否全屏，不读标题和内容，也不上传。~开会、全屏时它会自动让路，结束后自己回来；写东西时安静陪着。~meeting:yield:开会:先让路|fullscreen:yield:全屏看东西:先让路|work:quiet:写文档 / 干活:安静陪着|free:free:日常:照常陪着",
+          "busy": false,
+          "renderCount": 4,
+          "scene": "meeting",
+          "sceneLabel": "开会",
+          "etiMode": "yield",
+          "hide": true,
+          "quiet": true,
+          "rulesCount": 4,
+          "stale": true,
+          "etiClass": true,
+          "ambientQuiet": true,
+          "ambientScene": "meeting",
+          "ambientMode": "yield"
+        }
+      },
+      "ok": {
+        "stale": 0,
+        "state": {
+          "cardMode": "eti",
+          "hasTimer": true,
+          "sig": "1~meeting~开会~yield~先让路~1~1~你正在开会，它先不打扰。~只看前台窗口的类别和是否全屏，不读标题和内容，也不上传。~开会、全屏时它会自动让路，结束后自己回来；写东西时安静陪着。~meeting:yield:开会:先让路|fullscreen:yield:全屏看东西:先让路|work:quiet:写文档 / 干活:安静陪着|free:free:日常:照常陪着",
+          "busy": false,
+          "renderCount": 5,
+          "scene": "meeting",
+          "sceneLabel": "开会",
+          "etiMode": "yield",
+          "hide": true,
+          "quiet": true,
+          "rulesCount": 4,
+          "stale": false,
+          "etiClass": true,
+          "ambientQuiet": true,
+          "ambientScene": "meeting",
+          "ambientMode": "yield"
+        },
+        "fsRow": "先让路 ›"
+      },
+      "posts": 1
+    },
+    "m21d": {
+      "fail": {
+        "body": "此刻：开会先让路你正在开会，它先不打扰。刚才没问到，先看上次的状态。开会先让路 ›全屏看东西先让路 ›写文档 / 干活安静陪着 ›日常照常陪着 ›只看前台窗口的类别和是否全屏，不读标题和内容，也不上传。开会、全屏时它会自动让路，结束后自己回来；写东西时安静陪着。",
+        "stale": 1,
+        "staleText": "刚才没问到，先看上次的状态。",
+        "acts": [
+          {
+            "t": "刷新",
+            "d": false
+          }
+        ],
+        "state": {
+          "cardMode": "eti",
+          "hasTimer": true,
+          "sig": "1~meeting~开会~yield~先让路~1~1~你正在开会，它先不打扰。~只看前台窗口的类别和是否全屏，不读标题和内容，也不上传。~开会、全屏时它会自动让路，结束后自己回来；写东西时安静陪着。~meeting:yield:开会:先让路|fullscreen:yield:全屏看东西:先让路|work:quiet:写文档 / 干活:安静陪着|free:free:日常:照常陪着",
+          "busy": false,
+          "renderCount": 5,
+          "scene": "meeting",
+          "sceneLabel": "开会",
+          "etiMode": "yield",
+          "hide": true,
+          "quiet": true,
+          "rulesCount": 4,
+          "stale": true,
+          "etiClass": true,
+          "ambientQuiet": true,
+          "ambientScene": "meeting",
+          "ambientMode": "yield"
+        }
+      },
+      "ok": {
+        "stale": 0,
+        "state": {
+          "cardMode": "eti",
+          "hasTimer": true,
+          "sig": "1~meeting~开会~yield~先让路~1~1~你正在开会，它先不打扰。~只看前台窗口的类别和是否全屏，不读标题和内容，也不上传。~开会、全屏时它会自动让路，结束后自己回来；写东西时安静陪着。~meeting:yield:开会:先让路|fullscreen:yield:全屏看东西:先让路|work:quiet:写文档 / 干活:安静陪着|free:free:日常:照常陪着",
+          "busy": false,
+          "renderCount": 6,
+          "scene": "meeting",
+          "sceneLabel": "开会",
+          "etiMode": "yield",
+          "hide": true,
+          "quiet": true,
+          "rulesCount": 4,
+          "stale": false,
+          "etiClass": true,
+          "ambientQuiet": true,
+          "ambientScene": "meeting",
+          "ambientMode": "yield"
+        }
+      },
+      "gets": 2
+    },
+    "m21e": {
+      "same": {
+        "rc": 6,
+        "state": {
+          "cardMode": "eti",
+          "hasTimer": true,
+          "sig": "1~meeting~开会~yield~先让路~1~1~你正在开会，它先不打扰。~只看前台窗口的类别和是否全屏，不读标题和内容，也不上传。~开会、全屏时它会自动让路，结束后自己回来；写东西时安静陪着。~meeting:yield:开会:先让路|fullscreen:yield:全屏看东西:先让路|work:quiet:写文档 / 干活:安静陪着|free:free:日常:照常陪着",
+          "busy": false,
+          "renderCount": 6,
+          "scene": "meeting",
+          "sceneLabel": "开会",
+          "etiMode": "yield",
+          "hide": true,
+          "quiet": true,
+          "rulesCount": 4,
+          "stale": false,
+          "etiClass": true,
+          "ambientQuiet": true,
+          "ambientScene": "meeting",
+          "ambientMode": "yield"
+        }
+      },
+      "work": {
+        "rc": 7,
+        "state": {
+          "cardMode": "eti",
+          "hasTimer": true,
+          "sig": "1~work~写文档 / 干活~quiet~安静陪着~0~1~你在写东西，它安静陪着。~只看前台窗口的类别和是否全屏，不读标题和内容，也不上传。~开会、全屏时它会自动让路，结束后自己回来；写东西时安静陪着。~meeting:yield:开会:先让路|fullscreen:yield:全屏看东西:先让路|work:quiet:写文档 / 干活:安静陪着|free:free:日常:照常陪着",
+          "busy": false,
+          "renderCount": 7,
+          "scene": "work",
+          "sceneLabel": "写文档 / 干活",
+          "etiMode": "quiet",
+          "hide": false,
+          "quiet": true,
+          "rulesCount": 4,
+          "stale": false,
+          "etiClass": true,
+          "ambientQuiet": true,
+          "ambientScene": "work",
+          "ambientMode": "quiet"
+        },
+        "badge": "安静陪着",
+        "why": "你在写东西，它安静陪着。"
+      },
+      "rc0": 6,
+      "gets": 3
+    },
+    "m21f": {
+      "quiet": {
+        "unread": {
+          "count": 0,
+          "dot": false,
+          "chatFocused": false
+        },
+        "bubbleHidden": true,
+        "bubbleText": "收起来啦",
+        "state": {
+          "cardMode": "",
+          "hasTimer": false,
+          "sig": "",
+          "busy": false,
+          "renderCount": 8,
+          "scene": "meeting",
+          "sceneLabel": "开会",
+          "etiMode": "yield",
+          "hide": true,
+          "quiet": true,
+          "rulesCount": 4,
+          "stale": false,
+          "etiClass": false,
+          "ambientQuiet": true,
+          "ambientScene": "meeting",
+          "ambientMode": "yield"
+        },
+        "ui": {
+          "menuOpen": false,
+          "cardOpen": false,
+          "cardTitle": "场合礼仪",
+          "cardText": "此刻：开会先让路你正在开会，它先不打扰。开会先让路 ›全屏看东西先让路 ›写文档 / 干活安静陪着 ›日常照常陪着 ›只看前台窗口的类别和是否全屏，不读标题和内容，也不上传。开会、全屏时它会自动让路，结束后自己回来；写东西时安静陪着。",
+          "bubbleOpen": false,
+          "bubbleText": "收起来啦",
+          "talking": false
+        },
+        "visible": []
+      },
+      "free": {
+        "unread": {
+          "count": 1,
+          "dot": true,
+          "chatFocused": false
+        },
+        "bubbleHidden": false,
+        "bubbleText": "自由啦",
+        "state": {
+          "cardMode": "",
+          "hasTimer": false,
+          "sig": "",
+          "busy": false,
+          "renderCount": 8,
+          "scene": "meeting",
+          "sceneLabel": "开会",
+          "etiMode": "yield",
+          "hide": true,
+          "quiet": true,
+          "rulesCount": 4,
+          "stale": false,
+          "etiClass": false,
+          "ambientQuiet": false,
+          "ambientScene": "free",
+          "ambientMode": "free"
+        },
+        "overflow": 0
+      }
+    },
+    "m21g": {
+      "err": {
+        "body": "暂时没问到它现在在什么场合。",
+        "acts": [
+          {
+            "t": "重试",
+            "d": false
+          }
+        ],
+        "state": {
+          "cardMode": "eti",
+          "hasTimer": true,
+          "sig": "",
+          "busy": false,
+          "renderCount": 8,
+          "scene": "",
+          "sceneLabel": "",
+          "etiMode": "",
+          "hide": false,
+          "quiet": false,
+          "rulesCount": 0,
+          "stale": false,
+          "etiClass": true,
+          "ambientQuiet": false,
+          "ambientScene": "free",
+          "ambientMode": "free"
+        }
+      },
+      "ok": {
+        "body": "此刻：日常照常陪着现在可以照常陪着。开会先让路 ›全屏看东西先让路 ›写文档 / 干活安静陪着 ›日常照常陪着 ›只看前台窗口的类别和是否全屏，不读标题和内容，也不上传。开会、全屏时它会自动让路，结束后自己回来；写东西时安静陪着。",
+        "acts": [
+          "刷新"
+        ],
+        "state": {
+          "cardMode": "eti",
+          "hasTimer": true,
+          "sig": "1~free~日常~free~照常陪着~0~0~现在可以照常陪着。~只看前台窗口的类别和是否全屏，不读标题和内容，也不上传。~开会、全屏时它会自动让路，结束后自己回来；写东西时安静陪着。~meeting:yield:开会:先让路|fullscreen:yield:全屏看东西:先让路|work:quiet:写文档 / 干活:安静陪着|free:free:日常:照常陪着",
+          "busy": false,
+          "renderCount": 9,
+          "scene": "free",
+          "sceneLabel": "日常",
+          "etiMode": "free",
+          "hide": false,
+          "quiet": false,
+          "rulesCount": 4,
+          "stale": false,
+          "etiClass": true,
+          "ambientQuiet": false,
+          "ambientScene": "free",
+          "ambientMode": "free"
+        },
+        "ui": {
+          "menuOpen": false,
+          "cardOpen": true,
+          "cardTitle": "场合礼仪",
+          "cardText": "此刻：日常照常陪着现在可以照常陪着。开会先让路 ›全屏看东西先让路 ›写文档 / 干活安静陪着 ›日常照常陪着 ›只看前台窗口的类别和是否全屏，不读标题和内容，也不上传。开会、全屏时它会自动让路，结束后自己回来；写东西时安静陪着。",
+          "bubbleOpen": false,
+          "bubbleText": "自由啦",
+          "talking": false
+        }
+      },
+      "esc": {
+        "visible": [],
+        "state": {
+          "cardMode": "",
+          "hasTimer": false,
+          "sig": "",
+          "busy": false,
+          "renderCount": 9,
+          "scene": "free",
+          "sceneLabel": "日常",
+          "etiMode": "free",
+          "hide": false,
+          "quiet": false,
+          "rulesCount": 4,
+          "stale": false,
+          "etiClass": false,
+          "ambientQuiet": false,
+          "ambientScene": "free",
+          "ambientMode": "free"
+        },
+        "ui": {
+          "menuOpen": false,
+          "cardOpen": false,
+          "cardTitle": "场合礼仪",
+          "cardText": "此刻：日常照常陪着现在可以照常陪着。开会先让路 ›全屏看东西先让路 ›写文档 / 干活安静陪着 ›日常照常陪着 ›只看前台窗口的类别和是否全屏，不读标题和内容，也不上传。开会、全屏时它会自动让路，结束后自己回来；写东西时安静陪着。",
+          "bubbleOpen": false,
+          "bubbleText": "自由啦",
+          "talking": false
+        },
+        "overflow": 0
+      }
+    },
     "static": {
       "title": true,
       "ver": true,
@@ -3045,6 +3589,9 @@
       "book_card": true,
       "week_backend": true,
       "week_card": true,
+      "etiquette_backend": true,
+      "etiquette_card": true,
+      "etiquette_electron": true,
       "main_chat": true
     }
   }

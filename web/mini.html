@@ -23,7 +23,7 @@
     max-height:118px; overflow:hidden; word-break:break-word; font-size:12px; color:#3d3358;
   }
 
-  /* 点桌宠弹出的菜单（K359/K391：8 项，压紧行高，底部不压桌宠） */
+  /* 点桌宠弹出的菜单（K359/K391/K437：9 项，压紧行高，底部不压桌宠） */
   #petMenu {
     position:absolute; left:50%; top:8px; transform:translateX(-50%); z-index:12; width:184px;
     background:rgba(255,255,255,.98); border:1px solid #e3dcf4; border-radius:14px;
@@ -31,14 +31,14 @@
   }
   #petMenu button {
     display:flex; align-items:center; gap:8px; width:100%; border:0; background:transparent;
-    text-align:left; font:inherit; font-size:12px; line-height:1.25; color:#3d3358; padding:2px 9px;
+    text-align:left; font:inherit; font-size:11.5px; line-height:1.25; color:#3d3358; padding:1.5px 9px;
     border-radius:9px; cursor:pointer;
   }
   #petMenu button:hover { background:#f3eeff; color:#5b43d6; }
   #petMenu button .ico { width:18px; text-align:center; flex:0 0 18px; }
   #petMenu button .udot { width:7px; height:7px; border-radius:50%; background:#e5484d; flex:0 0 7px; margin-left:auto; box-shadow:0 0 0 2px rgba(229,72,77,.16); }
   #petMenu #miChat.has-unread { color:#5b43d6; font-weight:600; }
-  #petMenu .msep { height:1px; background:#eee8f8; margin:3px 6px; }
+  #petMenu .msep { height:1px; background:#eee8f8; margin:2px 6px; }
 
   /* 天气 / 喝水卡片 */
   #miniCard {
@@ -78,15 +78,15 @@
   #mcActs button:hover { filter:brightness(.97); }
   #mcActs button:disabled { opacity:.45; cursor:default; filter:none; }
 
-  /* K359–K376：今天的小事卡片（紧凑、不横向溢出）；K390：小发现卡片共用紧凑骨架；K397–K416：小本卡片共用；K417–K436：一周小历共用 */
-  #miniCard.card-life, #miniCard.card-walk, #miniCard.card-book, #miniCard.card-week { max-height:248px; padding:6px 9px 6px; }
-  .card-life .mc-head #mcIco, .card-walk .mc-head #mcIco, .card-book .mc-head #mcIco, .card-week .mc-head #mcIco { font-size:13px; }
-  .card-life .mc-head b, .card-walk .mc-head b, .card-book .mc-head b, .card-week .mc-head b { font-size:12px; }
-  .card-life #mcClose, .card-walk #mcClose, .card-book #mcClose, .card-week #mcClose { width:20px; height:20px; flex-basis:20px; line-height:20px; font-size:14px; }
-  .card-life #mcBody, .card-walk #mcBody, .card-book #mcBody, .card-week #mcBody { margin-top:2px; font-size:11.5px; line-height:1.35; }
-  .card-life #mcBody .mu-note, .card-walk #mcBody .mu-note, .card-book #mcBody .mu-note, .card-week #mcBody .mu-note { font-size:10px; margin-top:1px; line-height:1.3; }
-  .card-life #mcActs, .card-walk #mcActs, .card-book #mcActs, .card-week #mcActs { margin-top:5px; gap:3px; }
-  .card-life #mcActs button, .card-walk #mcActs button, .card-book #mcActs button, .card-week #mcActs button { min-width:48px; font-size:10.5px; padding:3px 6px; border-radius:7px; }
+  /* K359–K376：今天的小事卡片（紧凑、不横向溢出）；K390：小发现卡片共用紧凑骨架；K397–K416：小本卡片共用；K417–K436：一周小历共用；K437–K456：场合礼仪共用 */
+  #miniCard.card-life, #miniCard.card-walk, #miniCard.card-book, #miniCard.card-week, #miniCard.card-eti { max-height:248px; padding:6px 9px 6px; }
+  .card-life .mc-head #mcIco, .card-walk .mc-head #mcIco, .card-book .mc-head #mcIco, .card-week .mc-head #mcIco, .card-eti .mc-head #mcIco { font-size:13px; }
+  .card-life .mc-head b, .card-walk .mc-head b, .card-book .mc-head b, .card-week .mc-head b, .card-eti .mc-head b { font-size:12px; }
+  .card-life #mcClose, .card-walk #mcClose, .card-book #mcClose, .card-week #mcClose, .card-eti #mcClose { width:20px; height:20px; flex-basis:20px; line-height:20px; font-size:14px; }
+  .card-life #mcBody, .card-walk #mcBody, .card-book #mcBody, .card-week #mcBody, .card-eti #mcBody { margin-top:2px; font-size:11.5px; line-height:1.35; }
+  .card-life #mcBody .mu-note, .card-walk #mcBody .mu-note, .card-book #mcBody .mu-note, .card-week #mcBody .mu-note, .card-eti #mcBody .mu-note { font-size:10px; margin-top:1px; line-height:1.3; }
+  .card-life #mcActs, .card-walk #mcActs, .card-book #mcActs, .card-week #mcActs, .card-eti #mcActs { margin-top:5px; gap:3px; }
+  .card-life #mcActs button, .card-walk #mcActs button, .card-book #mcActs button, .card-week #mcActs button, .card-eti #mcActs button { min-width:48px; font-size:10.5px; padding:3px 6px; border-radius:7px; }
   .mg-summary { display:flex; align-items:center; gap:6px; font-size:10.5px; color:var(--sub); line-height:1.25; }
   .mg-summary b { color:#40345f; font-weight:700; }
   .mg-goal { margin-top:2px; }
@@ -155,6 +155,25 @@
   .card-week #mcBody .mb-limits { font-size:9px; line-height:1.2; margin-top:0; }
   .card-week #mcActs { margin-top:4px; }
   .wb-stale { color:#b26b16; }
+  /* K437–K456：场合礼仪（此刻场合 + 四行规则，一眼看懂、点按切换） */
+  .eti-now { display:flex; align-items:center; gap:6px; margin-top:1px; }
+  .eti-now b { flex:1; min-width:0; font-size:11.5px; color:#3a2d63; line-height:1.25; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .eti-badge { flex:0 0 auto; font-size:9px; line-height:1.4; padding:0 5px; border-radius:999px; background:#f2edff; color:#5b43d6; }
+  .eti-badge.yield { background:#fff1df; color:#9a5a12; }
+  .eti-badge.free { background:#e9f6ee; color:#2c8754; }
+  .eti-why { font-size:10px; color:#4a4166; line-height:1.28; margin-top:1px; }
+  .eti-rules { display:flex; flex-direction:column; gap:2px; margin-top:3px; }
+  .eti-row { display:flex; align-items:center; gap:5px; min-height:20px; }
+  .eti-row span { flex:1; min-width:0; font-size:10.5px; color:#4a4166; line-height:1.25; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .eti-row button { flex:0 0 auto; border:1px solid #e3dcf4; background:#fff; color:#5b43d6; border-radius:7px; font-size:10px; line-height:1.35; padding:1px 6px; cursor:pointer; font-family:inherit; }
+  .eti-row button.m-yield { background:#fff4e6; border-color:#f0d7b5; color:#9a5a12; }
+  .eti-row button.m-quiet { background:#f2edff; border-color:#d9ccfb; color:#5b43d6; }
+  .eti-row button.m-free { background:#edf8f1; border-color:#cfe9d8; color:#2c8754; }
+  .eti-row button:disabled { opacity:.45; cursor:default; }
+  .eti-priv { font-size:9px; color:#9a92b0; line-height:1.2; margin-top:3px; }
+  .eti-stale { color:#b26b16; font-size:9.5px; line-height:1.25; }
+  .card-eti #mcBody .mb-limits { font-size:9px; line-height:1.2; margin-top:0; }
+  .card-eti #mcActs { margin-top:4px; }
 
   /* 只有它：正常状态下画面里只留桌宠形象 */
   #petWrap {
@@ -196,6 +215,7 @@
     <button id="miMusic" type="button" role="menuitem"><span class="ico">🎵</span><span>听歌控制</span></button>
     <button id="miWater" type="button" role="menuitem"><span class="ico">💧</span><span>提醒喝水</span></button>
     <button id="miWeather" type="button" role="menuitem"><span class="ico">🌤</span><span>今日天气</span></button>
+    <button id="miEtiquette" type="button" role="menuitem"><span class="ico">🎩</span><span>场合礼仪</span></button>
     <button id="miLife" type="button" role="menuitem"><span class="ico">🌱</span><span>今天的小事</span><span id="miLifeDot" class="udot" hidden aria-label="它今天做完了一件小事"></span></button>
     <button id="miWalk" type="button" role="menuitem"><span class="ico">✨</span><span>小发现</span></button>
     <div class="msep"></div>
@@ -485,6 +505,8 @@
   var walkPollTimer = 0, walkSig = "", lastWalk = null, walkBusy = false, walkRenderCount = 0;
   var bookPollTimer = 0, bookSig = "", lastBook = null, bookBusy = false, bookRenderCount = 0, bookDay = "";
   var weekPollTimer = 0, weekSig = "", lastWeek = null, weekBusy = false, weekRenderCount = 0, weekEnd = "";
+  var etiPollTimer = 0, etiSig = "", lastEti = null, etiBusy = false, etiRenderCount = 0;
+  var etiQuiet = false, etiScene = "free", etiMode = "free";
   var chatFocused = false, unreadCount = 0;
   function setUnread(n) {
     unreadCount = Math.max(0, Number(n || 0));
@@ -509,6 +531,7 @@
   function showBubble(text) {
     var s = String(text || "").trim();
     if (!s) return;
+    if (etiQuiet) return;
     if (!menuEl.hidden || !cardEl.hidden) return;
     if (s.length > 120) s = s.slice(0, 120) + "…";
     bubbleEl.textContent = s;
@@ -578,10 +601,15 @@
     weekSig = "";
     weekBusy = false;
     weekEnd = "";
+    clearInterval(etiPollTimer);
+    etiPollTimer = 0;
+    etiSig = "";
+    etiBusy = false;
     cardEl.classList.remove("card-life");
     cardEl.classList.remove("card-walk");
     cardEl.classList.remove("card-book");
     cardEl.classList.remove("card-week");
+    cardEl.classList.remove("card-eti");
     cardEl.hidden = true;
     cardMode = "";
     musicBusy = false;
@@ -913,7 +941,7 @@
   window.__miniLifeMood = function () { return { expr: lifeMoodExpr, cur: curExpr }; };
   window.__miniApplyLifeMood = applyLifeMood;
   function refreshAmbientLife() {
-    if (cardMode === "life") return;
+    if (cardMode === "life" || etiQuiet) return;
     api("/api/pet/micro-life", { cache: "no-store" }).then(function (d) {
       if (!d || !d.ok || cardMode === "life") return;
       lastAmbientLife = d;
@@ -1763,6 +1791,166 @@
     if (e.key === "Escape") { hideMenu(); hideCard(); }
   });
 
+  /* ===== 场合礼仪（K437–K456：知道什么时候该让路） ===== */
+  function etiSigOf(d) {
+    if (!d || !d.ok) return "none";
+    var rules = (d.rules || []).map(function (r) { return [r.scene, r.mode, r.label || "", r.mode_label || ""].join(":"); }).join("|");
+    return [d.enabled ? 1 : 0, d.scene || "", d.scene_label || "", d.mode || "", d.mode_label || "",
+            d.hide ? 1 : 0, d.quiet ? 1 : 0, d.reason || "", d.privacy || "", d.limits_note || "", rules].join("~");
+  }
+  function applyEtiquetteAmbient(d) {
+    if (!d || !d.ok) return;
+    etiQuiet = !!(d.enabled && d.quiet);
+    etiScene = d.scene || "free";
+    etiMode = d.mode || "free";
+  }
+  window.__miniEtiquetteState = function () {
+    return {
+      cardMode: cardMode, hasTimer: !!etiPollTimer, sig: etiSig, busy: !!etiBusy,
+      renderCount: etiRenderCount, scene: (lastEti && lastEti.scene) || "",
+      sceneLabel: (lastEti && lastEti.scene_label) || "", etiMode: (lastEti && lastEti.mode) || "",
+      hide: !!(lastEti && lastEti.hide), quiet: !!(lastEti && lastEti.quiet),
+      rulesCount: lastEti ? (lastEti.rules || []).length : 0,
+      stale: !!mcBody.querySelector(".eti-stale"),
+      etiClass: cardEl.classList.contains("card-eti"),
+      ambientQuiet: etiQuiet, ambientScene: etiScene, ambientMode: etiMode
+    };
+  };
+  function pollEtiquette() {
+    if (cardMode !== "eti" || etiBusy) return;
+    fetchEtiquette(true);
+  }
+  window.__miniEtiquetteRefresh = pollEtiquette;
+  function openEtiquetteCard() {
+    cardMode = "eti";
+    etiSig = "";
+    lastEti = null;
+    etiBusy = false;
+    clearInterval(etiPollTimer);
+    etiPollTimer = setInterval(pollEtiquette, 30000);
+    showCard("🎩", "场合礼仪");
+    cardEl.classList.add("card-eti");
+    mcBody.appendChild(line("正在看看现在是什么场合…", "mc-note"));
+    fetchEtiquette(false);
+  }
+  function fetchEtiquette(silent) {
+    if (cardMode !== "eti") return;
+    api("/api/pet/etiquette", { cache: "no-store" }).then(function (d) {
+      if (cardMode !== "eti") return;
+      if (!d || !d.ok) throw new Error("bad etiquette");
+      applyEtiquetteAmbient(d);
+      var sig = etiSigOf(d);
+      if (silent && sig === etiSig) return;
+      etiSig = sig;
+      lastEti = d;
+      renderEtiquette(d, "");
+    }).catch(function () {
+      if (cardMode !== "eti") return;
+      if (silent) return;
+      if (lastEti) {
+        if (!mcBody.querySelector(".eti-stale")) {
+          var rulesEl = mcBody.querySelector(".eti-rules");
+          var noteEl = line("刚才没问到，先看上次的状态。", "eti-stale");
+          if (rulesEl) mcBody.insertBefore(noteEl, rulesEl); else mcBody.appendChild(noteEl);
+        }
+        return;
+      }
+      mcBody.innerHTML = "";
+      mcBody.appendChild(line("暂时没问到它现在在什么场合。", "mc-note"));
+      mcActs.innerHTML = "";
+      addAct("重试", true, function () { fetchEtiquette(false); });
+    });
+  }
+  function nextEtiquetteMode(m) {
+    if (m === "yield") return "quiet";
+    if (m === "quiet") return "free";
+    return "yield";
+  }
+  function setEtiquetteButtonsBusy(on) {
+    Array.prototype.forEach.call(mcActs.querySelectorAll("button"), function (b) { b.disabled = !!on; });
+    Array.prototype.forEach.call(mcBody.querySelectorAll(".eti-row button"), function (b) { b.disabled = !!on; });
+  }
+  function saveEtiquetteRule(scene, mode) {
+    if (etiBusy) return;
+    etiBusy = true;
+    setEtiquetteButtonsBusy(true);
+    api("/api/pet/etiquette/rule", {
+      method: "POST", headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ scene: scene, mode: mode })
+    }).then(function (d) {
+      etiBusy = false;
+      if (cardMode !== "eti") return;
+      if (!d || !d.ok) throw new Error("bad etiquette rule");
+      applyEtiquetteAmbient(d);
+      etiSig = etiSigOf(d);
+      lastEti = d;
+      renderEtiquette(d, "");
+    }).catch(function () {
+      etiBusy = false;
+      if (cardMode !== "eti") return;
+      setEtiquetteButtonsBusy(false);
+      if (lastEti) {
+        if (!mcBody.querySelector(".eti-stale")) {
+          var rulesEl = mcBody.querySelector(".eti-rules");
+          var noteEl = line("刚才没改成，先保留原来的。", "eti-stale");
+          if (rulesEl) mcBody.insertBefore(noteEl, rulesEl); else mcBody.appendChild(noteEl);
+        }
+      } else {
+        fetchEtiquette(false);
+      }
+    });
+  }
+  function renderEtiquette(d, note) {
+    if (cardMode !== "eti") return;
+    etiRenderCount += 1;
+    mcBody.innerHTML = "";
+    var now = document.createElement("div");
+    now.className = "eti-now";
+    var cur = document.createElement("b");
+    cur.textContent = "此刻：" + (d.scene_label || "日常");
+    var badge = document.createElement("span");
+    var m = d.mode || "free";
+    badge.className = "eti-badge" + (m === "yield" ? " yield" : (m === "quiet" ? "" : " free"));
+    badge.textContent = d.mode_label || "照常陪着";
+    now.appendChild(cur); now.appendChild(badge); mcBody.appendChild(now);
+    if (note) mcBody.appendChild(line(note, "eti-stale"));
+    mcBody.appendChild(line(d.reason || "", "eti-why"));
+    var wrap = document.createElement("div");
+    wrap.className = "eti-rules";
+    var rules = d.rules || [];
+    rules.forEach(function (r) {
+      var row = document.createElement("div");
+      row.className = "eti-row";
+      var label = document.createElement("span");
+      label.textContent = r.label || r.scene || "";
+      var btn = document.createElement("button");
+      btn.type = "button";
+      btn.dataset.scene = r.scene || "";
+      btn.dataset.mode = r.mode || "free";
+      btn.className = "m-" + (r.mode || "free");
+      btn.textContent = (r.mode_label || "照常陪着") + " ›";
+      btn.title = (r.mode_hint || "点一下切换") + "（点按切换）";
+      btn.setAttribute("aria-label", (r.label || r.scene) + "：" + (r.mode_label || "照常陪着") + "，点按切换");
+      btn.disabled = !!etiBusy || !d.enabled;
+      btn.onclick = function () { if (!etiBusy && d.enabled) saveEtiquetteRule(r.scene, nextEtiquetteMode(r.mode)); };
+      row.appendChild(label); row.appendChild(btn); wrap.appendChild(row);
+    });
+    mcBody.appendChild(wrap);
+    mcBody.appendChild(line(d.privacy || "只看前台窗口的类别和是否全屏，不读标题和内容，也不上传。", "eti-priv"));
+    mcBody.appendChild(line(d.limits_note || "开会、全屏时它会自动让路，结束后自己回来；写东西时安静陪着。", "mb-limits"));
+    mcActs.innerHTML = "";
+    addAct("刷新", false, function () { fetchEtiquette(false); });
+    if (etiBusy) setEtiquetteButtonsBusy(true);
+  }
+  function syncEtiquetteAmbient() {
+    if (cardMode === "eti") return;
+    api("/api/pet/etiquette", { cache: "no-store" }).then(function (d) {
+      if (!d || !d.ok) return;
+      applyEtiquetteAmbient(d);
+    }).catch(function () {});
+  }
+  window.__miniEtiquetteSyncAmbient = syncEtiquetteAmbient;
+
   /* ===== 启动 ===== */
   function boot() {
     if (typeof bridge.onMiniQuiet === "function") bridge.onMiniQuiet(quietAll);
@@ -1777,6 +1965,7 @@
     $("miMusic").onclick = function () { hideMenu(); openMusicCard(); };
     $("miWater").onclick = function () { hideMenu(); openWaterCard(); };
     $("miWeather").onclick = function () { hideMenu(); openWeatherCard(); };
+    $("miEtiquette").onclick = function () { hideMenu(); openEtiquetteCard(); };
     $("miLife").onclick = function () { hideMenu(); openLifeCard(); };
     $("miWalk").onclick = function () { hideMenu(); openWalkCard(); };
     $("miRoom").onclick = function () { hideMenu(); hideCard(); openRoom(); };
@@ -1849,9 +2038,11 @@
         var msg = null;
         try { msg = JSON.parse(e.newValue || "null"); } catch (err) {}
         if (msg && msg.text && Date.now() - Number(msg.at || 0) < 15000) {
-          showBubble(msg.text);
-          if (msg.emotion) setPet(msg.emotion);
-          if (!chatFocused) setUnread(unreadCount + 1);
+          if (!etiQuiet) {
+            showBubble(msg.text);
+            if (msg.emotion) setPet(msg.emotion);
+            if (!chatFocused) setUnread(unreadCount + 1);
+          }
         }
       }
       if (e.key === "deskpet.mini.talk") {
@@ -1866,6 +2057,8 @@
     });
     miniTalkTimer = 0;
     setInterval(function () { if (!document.hidden) loadPack(false).catch(function () {}); }, 12000);
+    syncEtiquetteAmbient();
+    setInterval(function () { if (!document.hidden) syncEtiquetteAmbient(); }, 12000);
     refreshAmbientLife();
     setInterval(function () { if (!document.hidden) refreshAmbientLife(); }, 60000);
   }

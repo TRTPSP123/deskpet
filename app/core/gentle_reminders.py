@@ -90,6 +90,14 @@ def _quiet_reason(now_ms: int) -> str:
     except Exception:
         pass
     try:
+        # K437–K456：场合感礼仪（开会/全屏让路、写东西安静陪着）——挂起不丢，离开场合后照常补冒
+        from . import context_etiquette
+        er = context_etiquette.quiet_reason()
+        if er:
+            return er
+    except Exception:
+        pass
+    try:
         if _truthy(settings_store.get("proactive.quiet_respect", True)):
             hour = time.localtime(now_ms / 1000.0).tm_hour
             if hour >= 23 or hour < 6:

@@ -39,6 +39,13 @@ def can_fire(session_id: str, rule_type: str, cooldown_hours: int = 24, daily_li
                 return False
     except Exception:
         pass
+    # K437–K456：场合感礼仪统一门禁（开会/全屏让路、写东西安静）
+    try:
+        from ..core import context_etiquette
+        if not context_etiquette.allows("proactive"):
+            return False
+    except Exception:
+        pass
     # 今日主动总数
     today_start = int(datetime.datetime.combine(datetime.date.today(), datetime.time.min).timestamp() * 1000)
     n_today = conn.execute(

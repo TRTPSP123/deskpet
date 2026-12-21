@@ -193,7 +193,8 @@ def world_snapshot(conn, now_ms: int) -> dict:
 
 
 def _gate_state(conn, now_ms: int) -> dict:
-    gate = {"paused": False, "focus": False, "fullscreen": False, "quiet": False, "night": False}
+    gate = {"paused": False, "focus": False, "fullscreen": False,
+            "etiquette": False, "etiquette_reason": "", "quiet": False, "night": False}
     try:
         from ..core import guardian
         gate["paused"] = bool(guardian.is_paused())
@@ -211,9 +212,17 @@ def _gate_state(conn, now_ms: int) -> dict:
         gate["fullscreen"] = bool(_flag(_cfg(), "ui.focus_auto", True) and fullscreen_active())
     except Exception:
         pass
+    # K437–K456：场合感礼仪——开会/写东西/全屏让路时，自动翻手帐和找总管都跳过；手动 force 不受影响。
+    try:
+        from ..core import context_etiquette
+        gate["etiquette_reason"] = str(context_etiquette.quiet_reason() or "")
+        gate["etiquette"] = bool(gate["etiquette_reason"])
+    except Exception:
+        pass
     hour = int(time.localtime(float(now_ms) / 1000.0).tm_hour)
     gate["night"] = hour < 7 or hour >= 23
-    gate["quiet"] = bool(gate["paused"] or gate["focus"] or gate["fullscreen"] or gate["night"])
+    gate["quiet"] = bool(gate["paused"] or gate["focus"] or gate["fullscreen"]
+                         or gate["etiquette"] or gate["night"])
     return gate
 
 
@@ -640,6 +649,9 @@ def tick(session_id: str = "", now_ms: int | None = None, force: bool = False,
                 return {"ok": True, "skipped": "focus_on", "created": None, "ticket": _ticket_for_day(conn, sid, day)}
             if gate["fullscreen"]:
                 return {"ok": True, "skipped": "fullscreen", "created": None, "ticket": _ticket_for_day(conn, sid, day)}
+            if gate.get("etiquette"):
+                return {"ok": True, "skipped": gate.get("etiquette_reason") or "etiquette",
+                        "created": None, "ticket": _ticket_for_day(conn, sid, day)}
             if gate["night"]:
                 return {"ok": True, "skipped": "night", "created": None, "ticket": _ticket_for_day(conn, sid, day)}
             if _journal_count_today(conn, sid, day, origin="auto") >= _daily_cap():
@@ -852,6 +864,8 @@ def chat_with_lead(session_id: str = "", manual: bool = False, blocking: bool = 
             return {"ok": True, "skipped": "focus_on"}
         if gate["fullscreen"]:
             return {"ok": True, "skipped": "fullscreen"}
+        if gate.get("etiquette"):
+            return {"ok": True, "skipped": gate.get("etiquette_reason") or "etiquette"}
         hour = int(time.localtime(float(now) / 1000.0).tm_hour)
         if hour < 8 or hour >= 22:
             return {"ok": True, "skipped": "quiet_hours"}

@@ -1,0 +1,129 @@
+{
+  "suite": "K437-K456 场合感礼仪 后端",
+  "generated_at": 1797813109543,
+  "total": 24,
+  "passed": 24,
+  "all_ok": true,
+  "results": [
+    {
+      "name": "A1_routes_registered",
+      "ok": true,
+      "detail": "[\"/api/pet/etiquette\", \"/api/pet/etiquette/rule\"]"
+    },
+    {
+      "name": "A2_free_default_rules",
+      "ok": true,
+      "detail": "{\"scene\": \"free\", \"mode\": \"free\", \"hide\": false, \"quiet\": false, \"reason\": \"现在可以照常陪着。\", \"privacy\": \"只看前台窗口的类别和是否全屏，不读标题和内容，也不上传。\"}"
+    },
+    {
+      "name": "A3_windowed_meeting_detected",
+      "ok": true,
+      "detail": "{\"ok\": true, \"version\": 1, \"enabled\": true, \"scene\": \"meeting\", \"scene_label\": \"开会\", \"mode\": \"yield\", \"mode_label\": \"先让路\", \"hide\": true, \"quiet\": true, \"reason\": \"你正在开会，它先不打扰。\", \"source\": \"local\", \"privacy\": \"只看前台窗口的类别和是否全屏，不读标题和内容，也不上传。\", \"limits_note\": \"开会、全屏时它会自动让路，结束后自己回来；写东西时安静陪着。\", \"suppress\": {\"proactive\": true, \"bubble\": true, \"sound\": true, \"reminder\": true, \"ambient\": true, \"autonomy\": true}, \"rules\": [{\"scene\": \"meeting\", \"label\": \"开会\", \"mode\": \"yield\", \"mode_label\": \"先让路\", \"mode_hint\": \"自动收起，结束后回来\", \"hide\": true, \"quiet\": true}, {\"scene\": \"fullscreen\", \"label\": \"全屏看东西\", \"mode\": \"yield\", \"mode_label\": \"先让路\", \"mode_hint\": \"自动收起，结束后回来\", \"hide\": true, \"quiet\": true}, {\"scene\": \"work\", \"label\": \"写文档 / 干活\", \"mode\": \"quiet\", \"mode_label\": \"安静陪着\", \"mode_hint\": \"不隐藏，但不主动冒出\", \"hide\": false, \"quiet\": true}, {\"scene\": \"free\", \"label\": \"日常\", \"mode\": \"free\", \"mode_label\": \"照常陪着\", \"mode_hint\": \"像平时一样陪着\", \"hide\": false, \"quiet\": false}], \"updated_at\": 1797813109535}"
+    },
+    {
+      "name": "A4_meeting_wins_over_fullscreen",
+      "ok": true,
+      "detail": "meeting"
+    },
+    {
+      "name": "A5_fullscreen_yield",
+      "ok": true,
+      "detail": "{\"ok\": true, \"version\": 1, \"enabled\": true, \"scene\": \"fullscreen\", \"scene_label\": \"全屏看东西\", \"mode\": \"yield\", \"mode_label\": \"先让路\", \"hide\": true, \"quiet\": true, \"reason\": \"你在全屏看东西，它先让路。\", \"source\": \"local\", \"privacy\": \"只看前台窗口的类别和是否全屏，不读标题和内容，也不上传。\", \"limits_note\": \"开会、全屏时它会自动让路，结束后自己回来；写东西时安静陪着。\", \"suppress\": {\"proactive\": true, \"bubble\": true, \"sound\": true, \"reminder\": true, \"ambient\": true, \"autonomy\": true}, \"rules\": [{\"scene\": \"meeting\", \"label\": \"开会\", \"mode\": \"yield\", \"mode_label\": \"先让路\", \"mode_hint\": \"自动收起，结束后回来\", \"hide\": true, \"quiet\": true}, {\"scene\": \"fullscreen\", \"label\": \"全屏看东西\", \"mode\": \"yield\", \"mode_label\": \"先让路\", \"mode_hint\": \"自动收起，结束后回来\", \"hide\": true, \"quiet\": true}, {\"scene\": \"work\", \"label\": \"写文档 / 干活\", \"mode\": \"quiet\", \"mode_label\": \"安静陪着\", \"mode_hint\": \"不隐藏，但不主动冒出\", \"hide\": false, \"quiet\": true}, {\"scene\": \"free\", \"label\": \"日常\", \"mode\": \"free\", \"mode_label\": \"照常陪着\", \"mode_hint\": \"像平时一样陪着\", \"hide\": false, \"quiet\": false}], \"updated_at\": 1797813109535}"
+    },
+    {
+      "name": "A6_work_quiet_not_hide",
+      "ok": true,
+      "detail": "{\"ok\": true, \"version\": 1, \"enabled\": true, \"scene\": \"work\", \"scene_label\": \"写文档 / 干活\", \"mode\": \"quiet\", \"mode_label\": \"安静陪着\", \"hide\": false, \"quiet\": true, \"reason\": \"你在写东西，它安静陪着。\", \"source\": \"local\", \"privacy\": \"只看前台窗口的类别和是否全屏，不读标题和内容，也不上传。\", \"limits_note\": \"开会、全屏时它会自动让路，结束后自己回来；写东西时安静陪着。\", \"suppress\": {\"proactive\": true, \"bubble\": true, \"sound\": true, \"reminder\": true, \"ambient\": true, \"autonomy\": true}, \"rules\": [{\"scene\": \"meeting\", \"label\": \"开会\", \"mode\": \"yield\", \"mode_label\": \"先让路\", \"mode_hint\": \"自动收起，结束后回来\", \"hide\": true, \"quiet\": true}, {\"scene\": \"fullscreen\", \"label\": \"全屏看东西\", \"mode\": \"yield\", \"mode_label\": \"先让路\", \"mode_hint\": \"自动收起，结束后回来\", \"hide\": true, \"quiet\": true}, {\"scene\": \"work\", \"label\": \"写文档 / 干活\", \"mode\": \"quiet\", \"mode_label\": \"安静陪着\", \"mode_hint\": \"不隐藏，但不主动冒出\", \"hide\": false, \"quiet\": true}, {\"scene\": \"free\", \"label\": \"日常\", \"mode\": \"free\", \"mode_label\": \"照常陪着\", \"mode_hint\": \"像平时一样陪着\", \"hide\": false, \"quiet\": false}], \"updated_at\": 1797813109535}"
+    },
+    {
+      "name": "A7_unknown_and_self_are_free",
+      "ok": true,
+      "detail": "[\"free\", \"free\", \"free\", \"free\", \"free\", \"free\"]"
+    },
+    {
+      "name": "A8_exe_path_normalized",
+      "ok": true,
+      "detail": "{\"meeting\": \"meeting\", \"work\": \"work\"}"
+    },
+    {
+      "name": "A9_snapshot_never_leaks_raw_process",
+      "ok": true,
+      "detail": "{\"bad_keys\": []}"
+    },
+    {
+      "name": "A10_rule_meeting_to_quiet_persists",
+      "ok": true,
+      "detail": "{\"persisted\": {\"free\": \"free\", \"fullscreen\": \"yield\", \"meeting\": \"quiet\", \"work\": \"quiet\"}, \"mode\": \"quiet\", \"hide\": false}"
+    },
+    {
+      "name": "A11_rule_work_to_free",
+      "ok": true,
+      "detail": "{\"mode\": \"free\", \"quiet\": false}"
+    },
+    {
+      "name": "A12_invalid_rule_rejected",
+      "ok": true,
+      "detail": "{\"accepted_bad\": [], \"rules\": {\"meeting\": \"yield\", \"fullscreen\": \"yield\", \"work\": \"quiet\", \"free\": \"free\"}}"
+    },
+    {
+      "name": "A13_disabled_is_fail_safe_free",
+      "ok": true,
+      "detail": "{\"ok\": true, \"version\": 1, \"enabled\": false, \"scene\": \"meeting\", \"scene_label\": \"开会\", \"mode\": \"free\", \"mode_label\": \"照常陪着\", \"hide\": false, \"quiet\": false, \"reason\": \"场合礼仪已关闭，按原来的方式陪着你。\", \"source\": \"local\", \"privacy\": \"只看前台窗口的类别和是否全屏，不读标题和内容，也不上传。\", \"limits_note\": \"开会、全屏时它会自动让路，结束后自己回来；写东西时安静陪着。\", \"suppress\": {\"proactive\": false, \"bubble\": false, \"sound\": false, \"reminder\": false, \"ambient\": false, \"autonomy\": false}, \"rules\": [{\"scene\": \"meeting\", \"label\": \"开会\", \"mode\": \"yield\", \"mode_label\": \"先让路\", \"mode_hint\": \"自动收起，结束后回来\", \"hide\": false, \"quiet\": false}, {\"scene\": \"fullscreen\", \"label\": \"全屏看东西\", \"mode\": \"yield\", \"mode_label\": \"先让路\", \"mode_hint\": \"自动收起，结束后回来\", \"hide\": false, \"quiet\": false}, {\"scene\": \"work\", \"label\": \"写文档 / 干活\", \"mode\": \"quiet\", \"mode_label\": \"安静陪着\", \"mode_hint\": \"不隐藏，但不主动冒出\", \"hide\": false, \"quiet\": false}, {\"scene\": \"free\", \"label\": \"日常\", \"mode\": \"free\", \"mode_label\": \"照常陪着\", \"mode_hint\": \"像平时一样陪着\", \"hide\": false, \"quiet\": false}], \"updated_at\": 1797813109537}"
+    },
+    {
+      "name": "A14_channel_gate_auto_blocked_manual_allowed",
+      "ok": true,
+      "detail": "{\"auto\": {\"proactive\": false, \"bubble\": false, \"sound\": false, \"reminder\": false, \"ambient\": false, \"autonomy\": false}, \"manual\": {\"manual\": true, \"card\": true, \"open\": true}, \"free\": true}"
+    },
+    {
+      "name": "A15_quiet_reason_exact",
+      "ok": true,
+      "detail": "[\"etiquette_meeting\", \"etiquette_work\", \"etiquette_fullscreen\", \"\"]"
+    },
+    {
+      "name": "A16_api_get_post_shape",
+      "ok": true,
+      "detail": "{\"code400\": 400, \"keys\": [\"enabled\", \"hide\", \"limits_note\", \"mode\", \"mode_label\", \"ok\", \"privacy\", \"quiet\", \"reason\", \"rules\", \"scene\", \"scene_label\"]}"
+    },
+    {
+      "name": "A17_reminders_suppressed_then_released",
+      "ok": true,
+      "detail": "{\"during\": {\"kind\": \"water\", \"enabled\": true, \"minutes\": 60, \"pending\": true, \"due\": false, \"suppressed\": \"etiquette_meeting\", \"next_at\": 1797825600000, \"snooze_until\": 0, \"last_done_at\": 0}, \"after\": [{\"kind\": \"water\", \"icon\": \"💧\", \"title\": \"喝口水\", \"text\": \"忙了这么久，先喝两口水再继续吧。\", \"cta\": \"喝过了\", \"done\": \"喝过啦，继续加油。\", \"minutes\": 60, \"next_at\": 1797825600000}]}"
+    },
+    {
+      "name": "A18_frequency_gate_meeting_blocks_free_allows",
+      "ok": true,
+      "detail": "{\"meeting\": false, \"free\": true}"
+    },
+    {
+      "name": "A19_presence_enters_quiet_on_meeting",
+      "ok": true,
+      "detail": "{\"state\": \"quiet\", \"label\": \"安静中（全屏）\", \"greet\": false, \"since_sec\": 0, \"idle_sec\": 0, \"fullscreen\": false, \"manual_quiet\": false, \"hour\": 8}"
+    },
+    {
+      "name": "A20_autonomy_gate_meeting_blocks",
+      "ok": true,
+      "detail": "{\"meet\": {\"paused\": false, \"focus\": false, \"fullscreen\": false, \"etiquette\": true, \"etiquette_reason\": \"etiquette_meeting\", \"quiet\": true, \"night\": false}, \"free\": {\"paused\": false, \"focus\": false, \"fullscreen\": false, \"etiquette\": false, \"etiquette_reason\": \"\", \"quiet\": false, \"night\": false}}"
+    },
+    {
+      "name": "A21_pet_action_reflects_yield",
+      "ok": true,
+      "detail": "{\"id\": \"quiet\", \"name\": \"它先让路了\", \"why\": \"你正在开会，它先不打扰。\", \"asset\": \"\", \"emotion\": \"calm\", \"temp_emotion\": {}}"
+    },
+    {
+      "name": "A22_no_llm_network_db_and_no_window_title",
+      "ok": true,
+      "detail": "{\"bad_imports\": []}"
+    },
+    {
+      "name": "A23_settings_schema_has_etiquette_switch",
+      "ok": true,
+      "detail": "{\"key\": \"etiquette.enabled\", \"label\": \"场合感礼仪（知道什么时候让路）\", \"type\": \"switch\", \"default\": true, \"desc\": \"开会时自动收起，看全屏时让路，写文档/写代码时安静陪着，离开场合自己回来。只读前台窗口类别和是否全屏，不读标题和内容、不上传；每种场合的应对可在桌宠菜单「场合礼仪」里改。\"}"
+    },
+    {
+      "name": "A24_snapshot_stable_no_observation_history",
+      "ok": true,
+      "detail": "{\"stable\": true}"
+    }
+  ]
+}

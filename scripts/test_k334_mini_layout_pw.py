@@ -259,6 +259,55 @@ def main() -> int:
                 "marks": {"2026-12-21": True, "2026-12-19": True},
             }
 
+            # K437–K456 场合感礼仪 mock（默认 free，不影响前面 M1–M20 的气泡/未读用例）
+            eti = {
+                "gets": 0, "posts": 0, "fail_next": 0, "rule_fail_next": 0,
+                "enabled": True, "scene": "free", "last_post": None,
+                "rules": {"meeting": "yield", "fullscreen": "yield", "work": "quiet", "free": "free"},
+            }
+            ETI_META = [("meeting", "开会", "开会时先让路，不弹气泡也不出声。"),
+                        ("fullscreen", "全屏看东西", "看全屏时先让路，退出后自己回来。"),
+                        ("work", "写文档 / 干活", "写东西时安静陪着，不主动打扰。"),
+                        ("free", "日常", "平常怎么陪，现在就怎么陪。")]
+
+            def _eti_mode_label(m):
+                return {"yield": "先让路", "quiet": "安静陪着", "free": "照常陪着"}.get(m, "照常陪着")
+
+            def _eti_reason(scene, mode, enabled):
+                if not enabled:
+                    return "场合礼仪已关闭，按原来的方式陪着你。"
+                if scene == "meeting":
+                    return "你正在开会，它先不打扰。" if mode != "free" else "你在开会，不过你让它照常陪着。"
+                if scene == "fullscreen":
+                    return "你在全屏看东西，它先让路。" if mode != "free" else "你在全屏，不过你让它照常陪着。"
+                if scene == "work":
+                    return "你在写东西，它安静陪着。" if mode != "free" else "你在写东西，不过你让它照常陪着。"
+                return "现在可以照常陪着。"
+
+            def make_etiquette():
+                scene = eti["scene"]
+                mode = eti["rules"].get(scene, "free") if eti["enabled"] else "free"
+                quiet = bool(eti["enabled"] and mode in ("yield", "quiet"))
+                hide = bool(eti["enabled"] and mode == "yield")
+                rows = []
+                for sc, label, hint in ETI_META:
+                    md = eti["rules"].get(sc, "free") if eti["enabled"] else "free"
+                    rows.append({"scene": sc, "label": label, "mode": md, "mode_label": _eti_mode_label(md),
+                                 "mode_hint": hint, "hide": bool(eti["enabled"] and md == "yield"),
+                                 "quiet": bool(eti["enabled"] and md in ("yield", "quiet"))})
+                scene_label = dict((a, b) for a, b, _ in ETI_META).get(scene, "日常")
+                return {
+                    "ok": True, "version": 1, "enabled": bool(eti["enabled"]),
+                    "scene": scene, "scene_label": scene_label,
+                    "mode": mode, "mode_label": _eti_mode_label(mode),
+                    "hide": hide, "quiet": quiet, "reason": _eti_reason(scene, mode, eti["enabled"]),
+                    "source": "local",
+                    "privacy": "只看前台窗口的类别和是否全屏，不读标题和内容，也不上传。",
+                    "limits_note": "开会、全屏时它会自动让路，结束后自己回来；写东西时安静陪着。",
+                    "suppress": {k: quiet for k in ("proactive", "bubble", "sound", "reminder", "ambient", "autonomy")},
+                    "rules": rows, "updated_at": 1797814800000,
+                }
+
             def _wk_day(day, wd_short, wd, num, is_today=False, has_any=False, bookmarked=False,
                         goals_total=0, goals_done=0, goals_open=0, rituals=0, walks=0, note=""):
                 return {
@@ -641,6 +690,35 @@ def main() -> int:
                     eq = parse_qs(u.query).get("end", [""])[0]
                     route.fulfill(status=200, content_type="application/json",
                                   body=json.dumps(make_week(eq), ensure_ascii=False))
+                elif u.path == "/api/pet/etiquette":
+                    eti["gets"] += 1
+                    if eti.get("fail_next", 0) > 0:
+                        eti["fail_next"] -= 1
+                        route.fulfill(status=500, content_type="application/json", body="{}")
+                        return
+                    route.fulfill(status=200, content_type="application/json",
+                                  body=json.dumps(make_etiquette(), ensure_ascii=False))
+                elif u.path == "/api/pet/etiquette/rule":
+                    eti["posts"] += 1
+                    try:
+                        payload = json.loads(route.request.post_data or "{}")
+                    except Exception:
+                        payload = {}
+                    eti["last_post"] = payload
+                    if eti.get("rule_fail_next", 0) > 0:
+                        eti["rule_fail_next"] -= 1
+                        route.fulfill(status=500, content_type="application/json",
+                                      body=json.dumps({"ok": False, "error": "mock boom"}))
+                        return
+                    sc = str(payload.get("scene") or "")
+                    md = str(payload.get("mode") or "")
+                    if sc not in eti["rules"] or md not in ("yield", "quiet", "free"):
+                        route.fulfill(status=400, content_type="application/json",
+                                      body=json.dumps({"detail": "bad rule"}))
+                        return
+                    eti["rules"][sc] = md
+                    route.fulfill(status=200, content_type="application/json",
+                                  body=json.dumps(make_etiquette(), ensure_ascii=False))
                 elif u.path == "/api/focus/session":
                     if route.request.method != "POST":
                         route.continue_()
@@ -693,6 +771,8 @@ def main() -> int:
             pet.route("**/api/pet/daybook*", pet_route)
             pet.route("**/api/pet/daybook/bookmark", pet_route)
             pet.route("**/api/pet/weekbook*", pet_route)
+            pet.route("**/api/pet/etiquette*", pet_route)
+            pet.route("**/api/pet/etiquette/rule", pet_route)
             pet.route("**/api/focus/session*", pet_route)
             pet.route("**/api/focus/session/ack", pet_route)
             pet.route("**/api/settings", pet_route)
@@ -756,8 +836,8 @@ def main() -> int:
               };
             }""")
             info["m3"] = m3
-            want_items = ["打开对话框", "听歌控制", "提醒喝水", "今日天气", "今天的小事", "小发现", "回到房间", "收进托盘"]
-            ck("M3_click_pet_opens_menu", not m3["hidden"] and len(m3["items"]) == 8
+            want_items = ["打开对话框", "听歌控制", "提醒喝水", "今日天气", "场合礼仪", "今天的小事", "小发现", "回到房间", "收进托盘"]
+            ck("M3_click_pet_opens_menu", not m3["hidden"] and len(m3["items"]) == 9
                and all(w in " ".join(m3["items"]) for w in want_items)
                and m3["menuBottom"] <= m3["petTop"] + 1 and m3["overflow"] <= 1
                and ["dragStart"] in m3["calls"] and ["dragEnd"] in m3["calls"], m3)
@@ -2738,6 +2818,303 @@ def main() -> int:
                and m20h["walk"]["mode"] == "" and m20h["walk"]["hasTimer"] is False
                and m20h["walk"]["walkClass"] is False and m20h["overflow"] <= 1, m20h)
 
+            # ===== K437–K456 场合感礼仪（此刻场合 + 四场合规则点按切换 + 自动安静门控） =====
+            eti.update({"gets": 0, "posts": 0, "fail_next": 0, "rule_fail_next": 0,
+                        "enabled": True, "scene": "meeting", "last_post": None,
+                        "rules": {"meeting": "yield", "fullscreen": "yield", "work": "quiet", "free": "free"}})
+            # 停掉 12 秒后台场合同步，避免与用例内手动改 mock 抢时序
+            pet.evaluate("() => { try { Object.defineProperty(document, 'hidden', {value: true, configurable: true}); return document.hidden === true; } catch (e) { return false; } }")
+
+            # M21a 菜单「场合礼仪」：此刻场合 + 四行规则 + 隐私/边界说明，紧凑无溢出
+            pet.mouse.click(150, 300)
+            pet.wait_for_function("() => !document.getElementById('petMenu').hidden", timeout=4000)
+            pet.locator("#miEtiquette").click()
+            pet.wait_for_function("() => document.getElementById('mcTitle').textContent === '场合礼仪' && document.getElementById('mcBody').textContent.includes('此刻：开会')", timeout=5000)
+            m21a = pet.evaluate("""() => {
+              const card = document.getElementById('miniCard');
+              const rows = Array.from(document.querySelectorAll('#miniCard .eti-row')).map(function (r) {
+                const b = r.querySelector('button');
+                return {label: (r.querySelector('span') || {}).textContent || '',
+                        text: b ? b.textContent : '', cls: b ? b.className : '',
+                        scene: b ? b.dataset.scene : '', mode: b ? b.dataset.mode : '',
+                        d: b ? b.disabled : null};
+              });
+              const acts = Array.from(document.querySelectorAll('#mcActs button')).map(function (b) {
+                return {t: b.textContent, d: b.disabled, pr: b.getAttribute('aria-pressed')};
+              });
+              const badge = document.querySelector('#miniCard .eti-badge');
+              return {title: document.getElementById('mcTitle').textContent,
+                body: document.getElementById('mcBody').textContent,
+                now: (document.querySelector('#miniCard .eti-now b') || {}).textContent || '',
+                badge: badge ? badge.textContent : '', badgeCls: badge ? badge.className : '',
+                why: (document.querySelector('#miniCard .eti-why') || {}).textContent || '',
+                priv: (document.querySelector('#miniCard .eti-priv') || {}).textContent || '',
+                limits: (document.querySelector('#miniCard .mb-limits') || {}).textContent || '',
+                rows: rows, acts: acts,
+                state: window.__miniEtiquetteState(), ui: window.__miniUiState(),
+                overflow: document.documentElement.scrollWidth - window.innerWidth,
+                scrollW: card.scrollWidth, clientW: card.clientWidth,
+                scrollH: card.scrollHeight, clientH: card.clientHeight,
+                cardH: card.getBoundingClientRect().height,
+                menuHidden: document.getElementById('petMenu').hidden};
+            }""")
+            info["m21a"] = m21a
+            ck("M21a_etiquette_card_meeting_compact",
+               m21a["title"] == "场合礼仪" and m21a["now"] == "此刻：开会"
+               and m21a["badge"] == "先让路" and "yield" in m21a["badgeCls"]
+               and "你正在开会" in m21a["why"]
+               and [r["label"] for r in m21a["rows"]] == ["开会", "全屏看东西", "写文档 / 干活", "日常"]
+               and [r["text"] for r in m21a["rows"]] == ["先让路 ›", "先让路 ›", "安静陪着 ›", "照常陪着 ›"]
+               and [r["cls"] for r in m21a["rows"]] == ["m-yield", "m-yield", "m-quiet", "m-free"]
+               and [r["scene"] for r in m21a["rows"]] == ["meeting", "fullscreen", "work", "free"]
+               and all(not r["d"] for r in m21a["rows"])
+               and "不读标题和内容，也不上传" in m21a["priv"]
+               and "开会、全屏时它会自动让路" in m21a["limits"]
+               and m21a["acts"] == [{"t": "刷新", "d": False, "pr": None}]
+               and m21a["state"]["cardMode"] == "eti" and m21a["state"]["etiClass"] is True
+               and m21a["state"]["hasTimer"] is True and m21a["state"]["scene"] == "meeting"
+               and m21a["state"]["etiMode"] == "yield" and m21a["state"]["hide"] is True
+               and m21a["state"]["quiet"] is True and m21a["state"]["rulesCount"] == 4
+               and m21a["state"]["ambientQuiet"] is True
+               and m21a["state"]["stale"] is False and m21a["ui"]["cardOpen"] is True
+               and m21a["menuHidden"] and m21a["overflow"] <= 1
+               and m21a["scrollW"] - m21a["clientW"] <= 1
+               and m21a["scrollH"] - m21a["clientH"] <= 2
+               and m21a["cardH"] <= 248, m21a)
+            raw_eti = SHOT / f"raw_etiquette_card_{args.tag}.png"
+            pet.screenshot(path=str(raw_eti), omit_background=True)
+            composite_pet(raw_eti, SHOT / f"k334_etiquette_card_{args.tag}.png")
+
+            # M21b 点按循环 yield→quiet→free→yield；请求中按钮禁用；POST 载荷正确
+            p0 = eti["posts"]
+            pet.evaluate("""() => {
+              window.__etiRealFetch = window.fetch.bind(window);
+              window.fetch = function (url, opts) {
+                if (String(url).indexOf('/api/pet/etiquette/rule') >= 0) {
+                  return new Promise(function (resolve, reject) {
+                    setTimeout(function () { window.__etiRealFetch(url, opts).then(resolve, reject); }, 450);
+                  });
+                }
+                return window.__etiRealFetch(url, opts);
+              };
+            }""")
+            pet.locator('#miniCard .eti-row button[data-scene="meeting"]').click()
+            pet.wait_for_function("() => window.__miniEtiquetteState().busy === true", timeout=2500)
+            m21b_busy = pet.evaluate("""() => ({
+              state: window.__miniEtiquetteState(),
+              ruleDisabled: Array.from(document.querySelectorAll('#miniCard .eti-row button')).map(function (b) { return b.disabled; }),
+              actsDisabled: Array.from(document.querySelectorAll('#mcActs button')).map(function (b) { return b.disabled; })})""")
+            pet.wait_for_function("() => window.__miniEtiquetteState().busy === false && window.__miniEtiquetteState().etiMode === 'quiet' && document.querySelector('#miniCard .eti-row button[data-scene=\"meeting\"]').textContent === '安静陪着 ›'", timeout=5000)
+            pet.evaluate("() => { window.fetch = window.__etiRealFetch; }")
+            m21b_quiet = pet.evaluate("""() => ({
+              state: window.__miniEtiquetteState(),
+              badge: (document.querySelector('#miniCard .eti-badge') || {}).textContent || '',
+              why: (document.querySelector('#miniCard .eti-why') || {}).textContent || '',
+              row: (document.querySelector('#miniCard .eti-row button[data-scene=\"meeting\"]') || {}).textContent || ''})""")
+            pet.locator('#miniCard .eti-row button[data-scene="meeting"]').click()
+            pet.wait_for_function("() => window.__miniEtiquetteState().etiMode === 'free' && window.__miniEtiquetteState().busy === false && document.querySelector('#miniCard .eti-row button[data-scene=\"meeting\"]').textContent === '照常陪着 ›'", timeout=5000)
+            m21b_free = pet.evaluate("""() => ({
+              state: window.__miniEtiquetteState(),
+              badge: (document.querySelector('#miniCard .eti-badge') || {}).textContent || '',
+              badgeCls: (document.querySelector('#miniCard .eti-badge') || {}).className || '',
+              why: (document.querySelector('#miniCard .eti-why') || {}).textContent || '',
+              rowCls: (document.querySelector('#miniCard .eti-row button[data-scene=\"meeting\"]') || {}).className || ''})""")
+            pet.locator('#miniCard .eti-row button[data-scene="meeting"]').click()
+            pet.wait_for_function("() => window.__miniEtiquetteState().etiMode === 'yield' && window.__miniEtiquetteState().busy === false && document.querySelector('#miniCard .eti-row button[data-scene=\"meeting\"]').textContent === '先让路 ›'", timeout=5000)
+            m21b_back = pet.evaluate("""() => ({state: window.__miniEtiquetteState(),
+              badge: (document.querySelector('#miniCard .eti-badge') || {}).textContent || ''})""")
+            m21b = {"busy": m21b_busy, "quiet": m21b_quiet, "free": m21b_free, "back": m21b_back,
+                    "posts": eti["posts"] - p0, "last_post": eti["last_post"]}
+            info["m21b"] = m21b
+            ck("M21b_rule_cycle_busy_and_post",
+               m21b_busy["state"]["busy"] is True and all(m21b_busy["ruleDisabled"])
+               and all(m21b_busy["actsDisabled"])
+               and m21b["posts"] == 3
+               and m21b["last_post"] == {"scene": "meeting", "mode": "yield"}
+               and m21b_quiet["state"]["etiMode"] == "quiet" and m21b_quiet["state"]["hide"] is False
+               and m21b_quiet["state"]["quiet"] is True and m21b_quiet["state"]["ambientQuiet"] is True
+               and m21b_quiet["badge"] == "安静陪着" and "不打扰" in m21b_quiet["why"]
+               and m21b_quiet["row"] == "安静陪着 ›"
+               and m21b_free["state"]["etiMode"] == "free" and m21b_free["state"]["quiet"] is False
+               and m21b_free["state"]["ambientQuiet"] is False and m21b_free["badge"] == "照常陪着"
+               and "free" in m21b_free["badgeCls"] and "不过你让它照常陪着" in m21b_free["why"]
+               and "m-free" in m21b_free["rowCls"]
+               and m21b_back["state"]["etiMode"] == "yield" and m21b_back["state"]["hide"] is True
+               and m21b_back["state"]["ambientQuiet"] is True and m21b_back["badge"] == "先让路", m21b)
+
+            # M21c 保存失败：保留旧规则与旧现场，仅一条 stale 提示，按钮恢复可点
+            p1 = eti["posts"]
+            eti["rule_fail_next"] = 1
+            pet.locator('#miniCard .eti-row button[data-scene="fullscreen"]').click()
+            pet.wait_for_function("() => !!document.querySelector('#miniCard .eti-stale')", timeout=4000)
+            m21c_fail = pet.evaluate("""() => ({
+              body: document.getElementById('mcBody').textContent,
+              stale: document.querySelectorAll('#miniCard .eti-stale').length,
+              staleText: (document.querySelector('#miniCard .eti-stale') || {}).textContent || '',
+              fsRow: (document.querySelector('#miniCard .eti-row button[data-scene=\"fullscreen\"]') || {}).textContent || '',
+              ruleDisabled: Array.from(document.querySelectorAll('#miniCard .eti-row button')).map(function (b) { return b.disabled; }),
+              actsDisabled: Array.from(document.querySelectorAll('#mcActs button')).map(function (b) { return b.disabled; }),
+              state: window.__miniEtiquetteState()})""")
+            pet.locator("#mcActs button", has_text="刷新").click()
+            pet.wait_for_function("() => !document.querySelector('#miniCard .eti-stale')", timeout=4000)
+            m21c_ok = pet.evaluate("""() => ({stale: document.querySelectorAll('#miniCard .eti-stale').length,
+              state: window.__miniEtiquetteState(),
+              fsRow: (document.querySelector('#miniCard .eti-row button[data-scene=\"fullscreen\"]') || {}).textContent || ''})""")
+            m21c = {"fail": m21c_fail, "ok": m21c_ok, "posts": eti["posts"] - p1}
+            info["m21c"] = m21c
+            ck("M21c_rule_save_failure_keeps_ui_and_stale",
+               m21c["posts"] == 1 and m21c_fail["stale"] == 1
+               and m21c_fail["staleText"] == "刚才没改成，先保留原来的。"
+               and "此刻：开会" in m21c_fail["body"] and "你正在开会" in m21c_fail["body"]
+               and m21c_fail["fsRow"] == "先让路 ›"
+               and not any(m21c_fail["ruleDisabled"]) and not any(m21c_fail["actsDisabled"])
+               and m21c_fail["state"]["busy"] is False and m21c_fail["state"]["stale"] is True
+               and m21c_fail["state"]["etiMode"] == "yield" and m21c_fail["state"]["ambientQuiet"] is True
+               and m21c_ok["stale"] == 0 and m21c_ok["state"]["stale"] is False
+               and m21c_ok["fsRow"] == "先让路 ›", m21c)
+
+            # M21d 刷新失败：保留旧状态 + stale；恢复后清掉
+            g0 = eti["gets"]
+            eti["fail_next"] = 1
+            pet.locator("#mcActs button", has_text="刷新").click()
+            pet.wait_for_function("() => !!document.querySelector('#miniCard .eti-stale')", timeout=4000)
+            m21d_fail = pet.evaluate("""() => ({
+              body: document.getElementById('mcBody').textContent,
+              stale: document.querySelectorAll('#miniCard .eti-stale').length,
+              staleText: (document.querySelector('#miniCard .eti-stale') || {}).textContent || '',
+              acts: Array.from(document.querySelectorAll('#mcActs button')).map(function (b) { return {t: b.textContent, d: b.disabled}; }),
+              state: window.__miniEtiquetteState()})""")
+            pet.locator("#mcActs button", has_text="刷新").click()
+            pet.wait_for_function("() => !document.querySelector('#miniCard .eti-stale')", timeout=4000)
+            m21d_ok = pet.evaluate("() => ({stale: document.querySelectorAll('#miniCard .eti-stale').length, state: window.__miniEtiquetteState()})")
+            m21d = {"fail": m21d_fail, "ok": m21d_ok, "gets": eti["gets"] - g0}
+            info["m21d"] = m21d
+            ck("M21d_refresh_failure_keeps_last_and_recovers",
+               m21d["gets"] >= 2 and m21d_fail["stale"] == 1
+               and m21d_fail["staleText"] == "刚才没问到，先看上次的状态。"
+               and "此刻：开会" in m21d_fail["body"] and "此刻开会" not in m21d_fail["body"]
+               and all(not x["d"] for x in m21d_fail["acts"]) and m21d_fail["acts"][0]["t"] == "刷新"
+               and m21d_fail["state"]["stale"] is True and m21d_fail["state"]["busy"] is False
+               and m21d_ok["stale"] == 0 and m21d_ok["state"]["stale"] is False, m21d)
+
+            # M21e 30 秒静默轮询：同签名不重绘；场景变化（会议→写文档）才重绘并更新 ambient
+            rc0 = pet.evaluate("() => window.__miniEtiquetteState().renderCount")
+            g1 = eti["gets"]
+            pet.evaluate("() => window.__miniEtiquetteRefresh()")
+            pet.wait_for_timeout(300)
+            m21e_same = pet.evaluate("() => ({rc: window.__miniEtiquetteState().renderCount, state: window.__miniEtiquetteState()})")
+            eti["scene"] = "work"
+            pet.evaluate("() => window.__miniEtiquetteRefresh()")
+            pet.wait_for_function("() => window.__miniEtiquetteState().scene === 'work' && document.getElementById('mcBody').textContent.includes('此刻：写文档 / 干活')", timeout=4000)
+            m21e_work = pet.evaluate("""() => ({
+              rc: window.__miniEtiquetteState().renderCount, state: window.__miniEtiquetteState(),
+              badge: (document.querySelector('#miniCard .eti-badge') || {}).textContent || '',
+              why: (document.querySelector('#miniCard .eti-why') || {}).textContent || ''})""")
+            eti["scene"] = "meeting"
+            pet.evaluate("() => window.__miniEtiquetteRefresh()")
+            pet.wait_for_function("() => window.__miniEtiquetteState().scene === 'meeting' && document.getElementById('mcBody').textContent.includes('此刻：开会')", timeout=4000)
+            m21e = {"same": m21e_same, "work": m21e_work, "rc0": rc0, "gets": eti["gets"] - g1}
+            info["m21e"] = m21e
+            ck("M21e_silent_poll_same_sig_then_work_redraw",
+               m21e_same["rc"] == rc0 and m21e["gets"] >= 3
+               and m21e_work["rc"] > rc0 and m21e_work["state"]["scene"] == "work"
+               and m21e_work["state"]["etiMode"] == "quiet" and m21e_work["state"]["hide"] is False
+               and m21e_work["state"]["quiet"] is True and m21e_work["state"]["ambientQuiet"] is True
+               and m21e_work["badge"] == "安静陪着" and "写东西" in m21e_work["why"], m21e)
+
+            # M21f 收起卡片后安静门控仍在：会议时不冒气泡/不涨未读；回日常后恢复
+            pet.keyboard.press("Escape")
+            pet.wait_for_function("() => document.getElementById('miniCard').hidden", timeout=3000)
+            pet.evaluate("""() => {
+              window.dispatchEvent(new StorageEvent('storage', {key: 'deskpet.mini.chatfocus', newValue: '1'}));
+              window.dispatchEvent(new StorageEvent('storage', {key: 'deskpet.mini.chatfocus', newValue: '0'}));
+              window.dispatchEvent(new StorageEvent('storage', {key: 'deskpet.mini.say', newValue: JSON.stringify({text: '开会时别冒出来', at: Date.now(), emotion: 'happy'})}));
+            }""")
+            pet.wait_for_timeout(250)
+            m21f_quiet = pet.evaluate("""() => ({
+              unread: window.__miniUnreadState(), bubbleHidden: document.getElementById('petBubble').hidden,
+              bubbleText: document.getElementById('petBubble').textContent,
+              state: window.__miniEtiquetteState(), ui: window.__miniUiState(),
+              visible: Array.from(document.getElementById('stage').children).filter(function (el) {
+                return el.id !== 'petWrap' && !el.hidden && getComputedStyle(el).display !== 'none';
+              }).map(function (el) { return el.id; })})""")
+            eti["scene"] = "free"
+            pet.evaluate("() => window.__miniEtiquetteSyncAmbient()")
+            pet.wait_for_function("() => window.__miniEtiquetteState().ambientQuiet === false && window.__miniEtiquetteState().ambientScene === 'free'", timeout=4000)
+            pet.evaluate("""() => {
+              window.dispatchEvent(new StorageEvent('storage', {key: 'deskpet.mini.say', newValue: JSON.stringify({text: '自由啦', at: Date.now(), emotion: 'happy'})}));
+            }""")
+            pet.wait_for_timeout(300)
+            m21f_free = pet.evaluate("""() => ({
+              unread: window.__miniUnreadState(), bubbleHidden: document.getElementById('petBubble').hidden,
+              bubbleText: document.getElementById('petBubble').textContent,
+              state: window.__miniEtiquetteState(), overflow: document.documentElement.scrollWidth - window.innerWidth})""")
+            m21f = {"quiet": m21f_quiet, "free": m21f_free}
+            info["m21f"] = m21f
+            ck("M21f_ambient_gate_after_close_and_release",
+               m21f_quiet["state"]["cardMode"] == "" and m21f_quiet["state"]["hasTimer"] is False
+               and m21f_quiet["state"]["etiClass"] is False and m21f_quiet["state"]["ambientQuiet"] is True
+               and m21f_quiet["state"]["ambientScene"] == "meeting"
+               and m21f_quiet["unread"]["count"] == 0 and m21f_quiet["unread"]["dot"] is False
+               and m21f_quiet["bubbleHidden"] is True and m21f_quiet["visible"] == []
+               and m21f_free["state"]["ambientQuiet"] is False and m21f_free["state"]["ambientScene"] == "free"
+               and m21f_free["unread"]["count"] == 1 and m21f_free["unread"]["dot"] is True
+               and m21f_free["bubbleHidden"] is False and "自由啦" in m21f_free["bubbleText"]
+               and m21f_free["overflow"] <= 1, m21f)
+
+            # M21g 首次加载失败：错误态只给「重试」，重试成功恢复四行规则；Esc 清理干净
+            pet.evaluate("""() => {
+              window.__etiRealFetch2 = window.fetch.bind(window);
+              window.__etiFailOnce = true;
+              window.fetch = function (url, opts) {
+                if (window.__etiFailOnce && String(url).indexOf('/api/pet/etiquette') === 0 && String(url).indexOf('/rule') < 0) {
+                  window.__etiFailOnce = false;
+                  return Promise.resolve(new Response('{}', {status: 500, headers: {'Content-Type': 'application/json'}}));
+                }
+                return window.__etiRealFetch2(url, opts);
+              };
+            }""")
+            pet.mouse.click(150, 300)
+            pet.wait_for_function("() => !document.getElementById('petMenu').hidden", timeout=4000)
+            pet.locator("#miEtiquette").click()
+            pet.wait_for_function("() => document.getElementById('mcBody').textContent.includes('暂时没问到它现在在什么场合。')", timeout=4000)
+            m21g_err = pet.evaluate("""() => ({
+              body: document.getElementById('mcBody').textContent,
+              acts: Array.from(document.querySelectorAll('#mcActs button')).map(function (b) { return {t: b.textContent, d: b.disabled}; }),
+              state: window.__miniEtiquetteState()})""")
+            pet.evaluate("() => { window.fetch = window.__etiRealFetch2; }")
+            pet.locator("#mcActs button", has_text="重试").click()
+            pet.wait_for_function("() => document.getElementById('mcBody').textContent.includes('此刻：日常') && document.querySelectorAll('#miniCard .eti-row').length === 4", timeout=5000)
+            m21g_ok = pet.evaluate("""() => ({
+              body: document.getElementById('mcBody').textContent,
+              acts: Array.from(document.querySelectorAll('#mcActs button')).map(function (b) { return b.textContent; }),
+              state: window.__miniEtiquetteState(), ui: window.__miniUiState()})""")
+            pet.keyboard.press("Escape")
+            pet.wait_for_function("() => document.getElementById('miniCard').hidden", timeout=3000)
+            m21g_esc = pet.evaluate("""() => {
+              const visible = Array.from(document.getElementById('stage').children).filter(function (el) {
+                return el.id !== 'petWrap' && !el.hidden && getComputedStyle(el).display !== 'none';
+              }).map(function (el) { return el.id; });
+              return {visible: visible, state: window.__miniEtiquetteState(), ui: window.__miniUiState(),
+                      overflow: document.documentElement.scrollWidth - window.innerWidth};
+            }""")
+            pet.evaluate("() => { try { delete document.hidden; } catch (e) {} }")
+            eti["scene"] = "free"
+            m21g = {"err": m21g_err, "ok": m21g_ok, "esc": m21g_esc}
+            info["m21g"] = m21g
+            ck("M21g_first_load_fail_retry_and_esc_cleanup",
+               "暂时没问到它现在在什么场合。" in m21g_err["body"]
+               and m21g_err["acts"] == [{"t": "重试", "d": False}]
+               and m21g_err["state"]["cardMode"] == "eti" and m21g_err["state"]["etiClass"] is True
+               and m21g_err["state"]["busy"] is False and m21g_err["state"]["stale"] is False
+               and "此刻：日常" in m21g_ok["body"] and "不读标题和内容，也不上传" in m21g_ok["body"]
+               and m21g_ok["acts"] == ["刷新"] and m21g_ok["state"]["scene"] == "free"
+               and m21g_ok["state"]["rulesCount"] == 4 and m21g_ok["state"]["hasTimer"] is True
+               and m21g_ok["state"]["ambientQuiet"] is False
+               and m21g_esc["visible"] == [] and not m21g_esc["ui"]["cardOpen"] and not m21g_esc["ui"]["menuOpen"]
+               and m21g_esc["state"]["cardMode"] == "" and m21g_esc["state"]["hasTimer"] is False
+               and m21g_esc["state"]["etiClass"] is False and m21g_esc["overflow"] <= 1, m21g)
+
             # 静态约定：壳体标题/版本、main.js IPC、新页面文件
             shell_txt = (ROOT / "web" / "shell.html").read_text(encoding="utf-8")
             main_txt = (ROOT / "electron" / "app" / "main.js").read_text(encoding="utf-8")
@@ -2751,8 +3128,10 @@ def main() -> int:
             walk_txt = (ROOT / "app" / "core" / "curiosity_walk.py").read_text(encoding="utf-8")
             book_txt = (ROOT / "app" / "core" / "daybook.py").read_text(encoding="utf-8")
             week_txt = (ROOT / "app" / "core" / "weekbook.py").read_text(encoding="utf-8")
+            eti_txt = (ROOT / "app" / "core" / "context_etiquette.py").read_text(encoding="utf-8")
+            eti_watch_txt = (ROOT / "electron" / "app" / "etiquette-watch.js").read_text(encoding="utf-8")
             s1 = {"title": "只留桌宠" in shell_txt and "点它打开菜单" in shell_txt,
-                  "ver": "20261221d" in shell_txt and "20261220r" not in (ROOT / "web" / "shell.html").read_text(encoding="utf-8"),
+                  "ver": "20261221e" in shell_txt and "20261221d" not in (ROOT / "web" / "shell.html").read_text(encoding="utf-8"),
                   "ipc": all(k in main_txt for k in ["mini:show-chat", "mini:hide-chat", "mini:open-room", "mini:drag-start", "mini:drag-move", "mini:drag-end", "mini:ignore", "mini:quiet"]),
                   "preload": all(k in pre_txt for k in ["miniShowChat", "miniHideChat", "miniOpenRoom", "miniIgnore", "miniDragStart", "miniDragMove", "miniDragEnd", "onMiniQuiet"]),
                   "quiet_main": "function hideMiniChat()" in main_txt and "mini:quiet" in main_txt,
@@ -2809,6 +3188,21 @@ def main() -> int:
                                                            "weekPollTimer", "setInterval(pollWeek, 30000)",
                                                            "最想留下的一页：", "__miniWeekState", "__miniWeekRefresh",
                                                            "回到小本", "这一周"]),
+                  "etiquette_backend": all(k in feat_txt for k in ['"/api/pet/etiquette"', '"/api/pet/etiquette/rule"'])
+                                       and all(k in eti_txt for k in ["def snapshot(", "def set_rule(", "def allows(",
+                                                                       "def quiet_reason(", "PRIVACY_NOTE", "LIMITS_NOTE",
+                                                                       "MEETING_EXES", "WORK_EXES", "AUTO_CHANNELS"]),
+                  "etiquette_card": all(k in mini_txt for k in ["miEtiquette", "openEtiquetteCard", "/api/pet/etiquette",
+                                                               "/api/pet/etiquette/rule", "card-eti", "eti-row", "eti-badge",
+                                                               "eti-priv", "eti-stale", "etiPollTimer",
+                                                               "setInterval(pollEtiquette, 30000)", "etiQuiet",
+                                                               "window.__miniEtiquetteState", "window.__miniEtiquetteRefresh",
+                                                               "window.__miniEtiquetteSyncAmbient", "安静陪着", "照常陪着"]),
+                  "etiquette_electron": all(k in eti_watch_txt for k in ["function decide(", "function bypass(", "function normalize("])
+                                        and all(k in main_txt for k in ["etiquette-watch", "startEtiquetteWatch",
+                                                                        "/api/pet/etiquette", "etiquetteWatch.decide",
+                                                                        "etiquetteWatch.bypass", "bypassEtiquetteIfHidden",
+                                                                        "applyEtiquettePayload", "mini:quiet"]),
                   "main_chat": "createMiniChat" in main_txt and "mini_chat.html" in main_txt and "miniChatWin.destroy()" in main_txt}
             info["static"] = s1
             ck("S1_static_contracts", all(s1.values()), s1)

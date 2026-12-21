@@ -224,6 +224,7 @@ def pet_action() -> dict:
     try:
         from .. import settings_store as _ss
         quiet_why = ""
+        quiet_name = "安静中"
         if focus_on():
             quiet_why = "你开了别打扰"
         else:
@@ -232,8 +233,18 @@ def pet_action() -> dict:
                 from ..safety.foreground import fullscreen_active
                 if fullscreen_active():
                     quiet_why = "你在全屏，它先不打扰"
+        # K437–K456：场合礼仪（开会/写东西/全屏让路）——只在旧逻辑没拦住时补充
+        if not quiet_why:
+            try:
+                from ..core import context_etiquette as _eti
+                _es = _eti.snapshot()
+                if _es.get("enabled") and _es.get("quiet"):
+                    quiet_why = str(_es.get("reason") or "这个场合它先安静")
+                    quiet_name = "它先让路了" if _es.get("hide") else "安静陪着"
+            except Exception:
+                pass
         if quiet_why:
-            return {"id": "quiet", "name": "安静中", "why": quiet_why,
+            return {"id": "quiet", "name": quiet_name, "why": quiet_why,
                     "asset": "", "emotion": "calm", "temp_emotion": {}}
     except Exception:
         pass
@@ -593,6 +604,37 @@ def pet_weekbook(end: str = "") -> dict:
         return {"ok": False, "error": type(exc).__name__, "days": [], "totals": {},
                 "summary": "", "highlight": None, "prev_end": "", "next_end": "",
                 "limits_note": ""}
+
+
+@router.get("/api/pet/etiquette")
+def pet_etiquette() -> dict:
+    """K437–K456：场合感礼仪策略快照（只返回场合类别，不返回原始进程名/窗口标题）。"""
+    from ..core import context_etiquette
+    try:
+        return context_etiquette.snapshot()
+    except Exception as exc:  # noqa: BLE001
+        return {"ok": False, "enabled": False, "scene": "free", "scene_label": "日常",
+                "mode": "free", "mode_label": "照常陪着", "hide": False, "quiet": False,
+                "reason": "", "source": "local", "privacy": "", "limits_note": "",
+                "suppress": {}, "rules": [], "updated_at": 0, "error": type(exc).__name__}
+
+
+class EtiquetteRuleIn(BaseModel):
+    scene: str = ""
+    mode: str = ""
+
+
+@router.post("/api/pet/etiquette/rule")
+def pet_etiquette_rule(req: EtiquetteRuleIn) -> dict:
+    """K437–K456：用户按场合切换应对档位（yield/quiet/free），只存本地设置。"""
+    from fastapi import HTTPException
+    from ..core import context_etiquette
+    try:
+        return context_etiquette.set_rule(req.scene, req.mode)
+    except ValueError as exc:
+        raise HTTPException(status_code=400, detail=str(exc)) from exc
+    except Exception as exc:  # noqa: BLE001
+        return {"ok": False, "error": type(exc).__name__}
 
 
 @router.get("/api/pet/reminders/status")

@@ -1,0 +1,165 @@
+{
+  "suite": "K437-K456 场合感礼仪 Electron",
+  "generated_at": 1797813124741,
+  "total": 15,
+  "passed": 15,
+  "all_ok": true,
+  "results": [
+    {
+      "name": "E1_create_state",
+      "ok": true,
+      "detail": {
+        "hidden": false,
+        "scene": "",
+        "mode": "",
+        "bypassScene": "",
+        "restore": {
+          "mini": false,
+          "chat": false,
+          "overlay": false
+        }
+      }
+    },
+    {
+      "name": "E2_bad_payload_fail_safe_idle",
+      "ok": true,
+      "detail": [
+        "idle",
+        "idle",
+        "idle",
+        "idle",
+        "idle"
+      ]
+    },
+    {
+      "name": "E3_meeting_yield_hides_once",
+      "ok": true,
+      "detail": {
+        "type": "hide",
+        "scene": "meeting",
+        "mode": "yield"
+      }
+    },
+    {
+      "name": "E4_same_scene_no_repeat_hide",
+      "ok": true,
+      "detail": {
+        "type": "idle",
+        "scene": "meeting",
+        "mode": "yield",
+        "restore": {
+          "mini": false,
+          "chat": false,
+          "overlay": false
+        }
+      }
+    },
+    {
+      "name": "E5_restore_kept_while_hidden",
+      "ok": true,
+      "detail": {
+        "mini": true,
+        "chat": false,
+        "overlay": true
+      }
+    },
+    {
+      "name": "E6_leave_scene_shows_with_restore",
+      "ok": true,
+      "detail": {
+        "type": "show",
+        "scene": "free",
+        "mode": "free",
+        "restore": {
+          "mini": true,
+          "chat": false,
+          "overlay": true
+        }
+      }
+    },
+    {
+      "name": "E7_reenter_hides_again",
+      "ok": true,
+      "detail": "hide"
+    },
+    {
+      "name": "E7b_bypass_makes_visible_and_marks_scene",
+      "ok": true,
+      "detail": {
+        "hidden": false,
+        "scene": "meeting",
+        "mode": "yield",
+        "bypassScene": "meeting",
+        "restore": {
+          "mini": false,
+          "chat": false,
+          "overlay": false
+        }
+      }
+    },
+    {
+      "name": "E8_bypass_respected_same_scene",
+      "ok": true,
+      "detail": "idle"
+    },
+    {
+      "name": "E9_scene_change_clears_bypass_and_hides",
+      "ok": true,
+      "detail": {
+        "type": "hide",
+        "scene": "fullscreen",
+        "mode": "yield"
+      }
+    },
+    {
+      "name": "E10_leave_fullscreen_shows",
+      "ok": true,
+      "detail": {
+        "type": "show",
+        "scene": "free",
+        "mode": "free",
+        "restore": {
+          "mini": false,
+          "chat": false,
+          "overlay": false
+        }
+      }
+    },
+    {
+      "name": "E11_quiet_and_disabled_never_hide",
+      "ok": true,
+      "detail": {
+        "n1": {
+          "enabled": false,
+          "scene": "meeting",
+          "mode": "free",
+          "hide": false
+        }
+      }
+    },
+    {
+      "name": "E12_disabled_double_guard",
+      "ok": true,
+      "detail": {
+        "enabled": false,
+        "scene": "free",
+        "mode": "free",
+        "hide": false
+      }
+    },
+    {
+      "name": "E13_main_js_wired",
+      "ok": true,
+      "detail": {
+        "missing": []
+      }
+    },
+    {
+      "name": "E14_main_js_restore_only_previously_visible",
+      "ok": true,
+      "detail": {
+        "blockLen": 2600
+      }
+    }
+  ]
+}

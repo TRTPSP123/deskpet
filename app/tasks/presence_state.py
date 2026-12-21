@@ -123,15 +123,22 @@ def snapshot() -> dict:
             fullscreen = bool(fullscreen_active())
     except Exception:
         fullscreen = False
+    etiquette_quiet = False
+    try:
+        # K437–K456：开会/写东西等场合按「场合礼仪」进入安静，不触发回来问候
+        from ..core import context_etiquette
+        etiquette_quiet = bool(context_etiquette.quiet_reason())
+    except Exception:
+        etiquette_quiet = False
 
     idle = idle_seconds()
 
-    # —— 优先级：专注陪伴 > 别打扰/全屏 > 深夜 > 离开/回来 > 闲/在用 ——
+    # —— 优先级：专注陪伴 > 别打扰/全屏/场合礼仪 > 深夜 > 离开/回来 > 闲/在用 ——
     greet = False
     state = "active"
     if pomo and pomo.get("on"):
         state = "focus"
-    elif quit_manual or fullscreen:
+    elif quit_manual or fullscreen or etiquette_quiet:
         state = "quiet"
     elif hour >= SLEEP_HOURS[0] or hour < SLEEP_HOURS[1]:
         state = "sleep"

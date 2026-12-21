@@ -15,6 +15,7 @@ const fs = require("fs");
 const {
   MINI_PET_W, MINI_PET_H, MINI_CHAT_W, MINI_CHAT_H, dockMiniChatBounds,
 } = require("./mini-layout");
+const etiquetteWatch = require("./etiquette-watch");
 
 const DEFAULT_URL = "http://127.0.0.1:8600";
 let win = null;
@@ -29,6 +30,9 @@ let spawnedByUs = false;
 let closing = false;          // 正在走"退出"这条路（不是收进托盘）
 let saveBoundsTimer = null;
 let miniSaveTimer = null;
+let etiquetteState = etiquetteWatch.createState();
+let etiquetteTimer = null;
+let etiquettePolling = false;
 
 function baseUrl() {
   return (process.env.DESKPET_URL || DEFAULT_URL).replace(/\/+$/, "");
@@ -183,6 +187,71 @@ function httpGetJson(url, timeoutMs = 2000) {
     req.on("timeout", () => { req.destroy(); resolve(null); });
     req.on("error", () => resolve(null));
   });
+}
+
+function isEtiquetteHidden() {
+  return !!(etiquetteState && etiquetteState.hidden);
+}
+
+// 用户让路期间主动叫出桌宠：本场合内不再反复隐藏，场景变了再恢复自动
+function bypassEtiquetteIfHidden() {
+  if (!isEtiquetteHidden()) return;
+  etiquetteState = etiquetteWatch.bypass(etiquetteState, etiquetteState.scene);
+  trayLog("etiquette manual-bypass scene=" + (etiquetteState.bypassScene || ""));
+}
+
+function applyEtiquettePayload(payload) {
+  const res = etiquetteWatch.decide(etiquetteState, payload);
+  etiquetteState = res.state;
+  const a = res.action || {};
+  if (a.type === "hide") {
+    const restore = {
+      mini: !!(miniWin && !miniWin.isDestroyed() && miniWin.isVisible()),
+      chat: !!(miniChatWin && !miniChatWin.isDestroyed() && miniChatWin.isVisible()),
+      overlay: !!(overlayWin && !overlayWin.isDestroyed() && overlayWin.isVisible()),
+    };
+    etiquetteState.restore = restore;
+    if (restore.overlay) overlayWin.hide();
+    if (restore.chat) miniChatWin.hide();
+    if (restore.mini) {
+      if (miniWin.webContents && !miniWin.webContents.isDestroyed()) {
+        try { miniWin.webContents.send("mini:quiet"); } catch (e) {}
+      }
+      miniWin.hide();
+    }
+    trayLog(`etiquette hide scene=${a.scene} mode=${a.mode} mini=${restore.mini ? 1 : 0} chat=${restore.chat ? 1 : 0} overlay=${restore.overlay ? 1 : 0}`);
+  } else if (a.type === "show") {
+    const r = a.restore || {};
+    try {
+      if (r.overlay && overlayWin && !overlayWin.isDestroyed()) {
+        try { overlayWin.showInactive(); } catch (e) { overlayWin.show(); }
+      }
+      if (r.chat && miniChatWin && !miniChatWin.isDestroyed()) miniChatWin.show();
+      if (r.mini && miniWin && !miniWin.isDestroyed()) {
+        try { miniWin.showInactive(); } catch (e) { miniWin.show(); }
+      }
+    } catch (e) {}
+    trayLog(`etiquette show scene=${a.scene} mode=${a.mode}`);
+  }
+}
+
+async function pollEtiquette() {
+  if (etiquettePolling || closing) return;
+  etiquettePolling = true;
+  try {
+    const d = await httpGetJson(baseUrl() + "/api/pet/etiquette", 1500);
+    if (d) applyEtiquettePayload(d);
+  } catch (e) {
+    // 后端没起来 / 返回异常：保持现状，绝不因为识别失败去藏桌宠
+  } finally {
+    etiquettePolling = false;
+  }
+}
+
+function startEtiquetteWatch() {
+  if (etiquetteTimer) return;
+  etiquetteTimer = setInterval(pollEtiquette, 4000);
+  pollEtiquette();
 }
 
 // 2026-12-07：开机自启。壳负责写注册表，数据库里的 app.autostart 是唯一真源。
@@ -491,6 +560,7 @@ function showRoom() {
 }
 
 function showMini() {
+  bypassEtiquetteIfHidden();
   if (overlayWin && !overlayWin.isDestroyed()) overlayWin.hide();
   if (!miniWin || miniWin.isDestroyed()) { createMini(); return; }
   miniWin.show();
@@ -524,12 +594,15 @@ function dockMiniChat() {
 function showMiniChat() {
   if (!miniWin || miniWin.isDestroyed()) createMini();
   if (!miniChatWin || miniChatWin.isDestroyed()) createMiniChat();
+  if (isEtiquetteHidden()) { etiquetteState.restore.chat = true; return; }
+  bypassEtiquetteIfHidden();
   dockMiniChat();
   miniChatWin.show();
   miniChatWin.focus();
 }
 
 function hideMiniChat() {
+  if (etiquetteState && etiquetteState.restore) etiquetteState.restore.chat = false;
   if (miniChatWin && !miniChatWin.isDestroyed()) miniChatWin.hide();
   // K335：对话框收起后，桌宠窗立刻清掉气泡/说话点/菜单/卡片，只留桌宠形象
   if (miniWin && !miniWin.isDestroyed() && miniWin.webContents && !miniWin.webContents.isDestroyed()) {
@@ -538,12 +611,16 @@ function hideMiniChat() {
 }
 
 function openMiniRoom() {
+  if (etiquetteState && etiquetteState.restore) etiquetteState.restore.mini = false;
   hideMiniChat();
   if (miniWin && !miniWin.isDestroyed()) miniWin.hide();
   showRoom();
 }
 
 function hideAll() {
+  if (etiquetteState && etiquetteState.restore) {
+    etiquetteState.restore = { mini: false, chat: false, overlay: false };
+  }
   if (overlayWin && !overlayWin.isDestroyed()) overlayWin.hide();
   hideMiniChat();
   if (miniWin && !miniWin.isDestroyed()) miniWin.hide();
@@ -590,7 +667,10 @@ function ensureDesktopShortcut() {
 }
 
 function createMini() {
-  if (miniWin && !miniWin.isDestroyed()) { miniWin.show(); return; }
+  if (miniWin && !miniWin.isDestroyed()) {
+    if (isEtiquetteHidden()) { etiquetteState.restore.mini = true; return; }
+    miniWin.show(); return;
+  }
   const base = baseUrl();
   const st = readMiniState();
   const useWork = primaryWorkDip();
@@ -625,9 +705,13 @@ function createMini() {
   miniWin.setAlwaysOnTop(true, "floating");
   miniWin.setIgnoreMouseEvents(true, { forward: true });
   miniWin.once("ready-to-show", () => {
-    if (miniWin && !miniWin.isDestroyed()) {
-      try { miniWin.showInactive(); } catch (e) { miniWin.show(); }
+    if (!miniWin || miniWin.isDestroyed()) return;
+    if (isEtiquetteHidden()) {
+      // 场合礼仪让路期间：不抢前台，只记下"本来要显示"，离开场合后自动回来
+      etiquetteState.restore.mini = true;
+      return;
     }
+    try { miniWin.showInactive(); } catch (e) { miniWin.show(); }
   });
   miniWin.on("move", () => {
     if (miniSaveTimer) clearTimeout(miniSaveTimer);
@@ -731,6 +815,7 @@ function createOverlay() {
 }
 
 function enterOverlay() {
+  bypassEtiquetteIfHidden();
   if (win && !win.isDestroyed()) win.hide();
   if (miniWin && !miniWin.isDestroyed()) miniWin.hide();
   const ow = createOverlay();
@@ -833,6 +918,7 @@ function trayLog(msg) {
 async function quitAll() {
   if (closing) return;
   closing = true;
+  if (etiquetteTimer) { clearInterval(etiquetteTimer); etiquetteTimer = null; }
   try {
     const base = baseUrl();
     await quitBackend(base);
@@ -869,6 +955,8 @@ app.whenReady().then(() => {
   // 后端的 watchdog 会在 120 秒后把它自己收掉——托盘再点开就得冷启动。
   // 每 25 秒一次，顺便也当了"壳还活着"的凭据：壳一死，120 秒后后端自己退。
   keepBackendAwake(baseUrl());
+  // K437–K456：场合感礼仪——每 4 秒问一次本地后端当前是否该让路；失败保持现状
+  startEtiquetteWatch();
 });
 
   // 素材包：只让用户选本机文件夹；导入逻辑仍在本地后端，渲染层拿不到文件句柄
@@ -903,7 +991,10 @@ app.whenReady().then(() => {
   ipcMain.on("win:enter-mini", () => { enterMini(); });
   ipcMain.on("win:hide-all", () => { hideAll(); });
   ipcMain.on("mini:show", () => { showMini(); });
-  ipcMain.on("mini:hide", () => { if (miniWin && !miniWin.isDestroyed()) miniWin.hide(); });
+  ipcMain.on("mini:hide", () => {
+    if (etiquetteState && etiquetteState.restore) etiquetteState.restore.mini = false;
+    if (miniWin && !miniWin.isDestroyed()) miniWin.hide();
+  });
   // K334：迷你桌宠独立小窗 + 旁边对话侧栏
   ipcMain.on("mini:show-chat", () => { showMiniChat(); });
   ipcMain.on("mini:hide-chat", () => { hideMiniChat(); });
@@ -954,6 +1045,7 @@ app.whenReady().then(() => {
   });
   ipcMain.on("overlay:show-room", () => { leaveOverlayToRoom(); });
   ipcMain.on("overlay:hide", () => {
+    if (etiquetteState && etiquetteState.restore) etiquetteState.restore.overlay = false;
     if (overlayWin && !overlayWin.isDestroyed()) overlayWin.hide();
   });
   ipcMain.on("app:quit", () => { quitAll(); });
