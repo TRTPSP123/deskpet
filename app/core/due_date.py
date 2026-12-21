@@ -40,9 +40,12 @@ def due_day_of(text: str, base_ms: int | None = None) -> str:
     m = _YMD.search(t)
     if m:
         got = _safe_date(int(m.group(1)), int(m.group(2)), int(m.group(3)))
-        if got:
-            delta = (got - base).days
-            return got.isoformat() if 0 < delta <= 400 else ""
+        if not got:
+            return ""
+        delta = (got - base).days
+        # 页面里写了完整年月日就只认这一个日期：
+        # 过去/太远/不合法都直接空，不能掉进下面按月日重新解释成明年。
+        return got.isoformat() if 0 < delta <= 400 else ""
 
     # 2) 月日（没写年份）：先看今年；今年已过只认「跨年很近（≤120 天）」的下一次，
     #    刚过去的日期（45 天内）当成在说过去的事，不硬算成明年。

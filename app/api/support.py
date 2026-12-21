@@ -16,11 +16,15 @@ def tail_log() -> str:
     if not path.exists():
         raise HTTPException(404, detail="还没有日志（这次启动没写文件）")
     try:
-        data = path.read_bytes()
+        size = path.stat().st_size
+        keep = min(size, _TAIL)
+        with path.open("rb") as f:
+            if size > _TAIL:
+                f.seek(size - _TAIL)
+            tail = f.read(keep)
     except OSError as exc:  # pragma: no cover - 权限之类
         raise HTTPException(500, detail=f"读不到日志：{exc}") from exc
-    tail = data[-_TAIL:]
     text = tail.decode("utf-8", errors="replace")
-    if len(data) > _TAIL:
+    if size > _TAIL:
         text = "（只显示最后 200KB）\n" + text
     return text

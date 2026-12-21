@@ -1,0 +1,108 @@
+{
+  "suite": "K632 连续 20 轮审计修复（20 轮 / 20 个缺陷点）",
+  "passed": 20,
+  "total": 20,
+  "all_pass": true,
+  "results": [
+    {
+      "name": "R01_support_log_tail_seek_only",
+      "ok": true,
+      "detail": "{\"err\": \"\", \"prefix\": \"（只显示最后 200KB）\\n3456789\\n行内\", \"tail_len\": 146302, \"small\": \"small-tail\\n\"}"
+    },
+    {
+      "name": "R02_desktop_enabled_to_bool",
+      "ok": true,
+      "detail": "{\"direct\": {\"0\": false, \"off\": false, \"no\": false, \"false\": false, \"1\": true, \"on\": true, \"yes\": true, \"true\": true}, \"api_off\": {\"enabled\": false}, \"api_on\": {\"enabled\": true}}"
+    },
+    {
+      "name": "R03_http_duplicate_keeps_source_bracket",
+      "ok": true,
+      "detail": "{\"status\": 200, \"reply\": {\"seq\": 2, \"message_id\": \"9f090b1e71674d32b795f606745a69ab\", \"content\": \"语音回复\", \"content_type\": \"voice\", \"audio\": \"clip_test.mp3\", \"audio_ms\": 1200, \"time\": 1797897391145, \"source\": \"tts\", \"bracket\": \"（笑）\", \"duplicate\": true}, \"gen_called\": false}"
+    },
+    {
+      "name": "R04_message_audio_ms_non_negative",
+      "ok": true,
+      "detail": "{\"status\": 200, \"audio_ms\": 0}"
+    },
+    {
+      "name": "R05_search_like_escapes_wildcards",
+      "ok": true,
+      "detail": "{\"store_pct\": [\"进展 100% 完成\"], \"store_us\": [\"下划线 a_b 测试\"], \"chatlog_pct\": [\"进展 100% 完成\"], \"chatlog_us\": [\"下划线 a_b 测试\"]}"
+    },
+    {
+      "name": "R06_voice_suffix_mime_fallback",
+      "ok": true,
+      "detail": "{\"sfx\": {\"webm\": \".webm\", \"m4a\": \".m4a\", \"mp3\": \".mp3\", \"ogg\": \".ogg\", \"wav\": \".wav\"}, \"fmts\": [\"webm\"], \"clip\": \"05b8ddc5467a41bb.webm\", \"content_type\": \"audio/webm\"}"
+    },
+    {
+      "name": "R07_call_save_rolls_back_clip_on_db_failure",
+      "ok": true,
+      "detail": "{\"body\": {\"ok\": false, \"error\": \"写入聊天记录失败：db write failed\"}, \"new_files\": []}"
+    },
+    {
+      "name": "R08_backup_snapshot_includes_wal",
+      "ok": true,
+      "detail": "{\"wal_size\": 20632, \"snap_dir\": \"D:\\\\Personal\\\\Temp\\\\dp-k632-test-p04li6qt\\\\k632_backup_src\\\\backup\\\\k632wal_20261222_075631\", \"rows\": [\"committed-in-wal\"]}"
+    },
+    {
+      "name": "R09_due_date_full_past_date_not_promoted",
+      "ok": true,
+      "detail": "{\"past\": \"\", \"past2\": \"\", \"future\": \"2027-01-05\", \"md\": \"2027-01-05\", \"bad\": \"\"}"
+    },
+    {
+      "name": "R10_proactive_boolean_toggles_unified",
+      "ok": true,
+      "detail": "{\"quiet\": {\"0\": false, \"off\": false, \"no\": false, \"false\": false, \"1\": true, \"on\": true, \"yes\": true, \"true\": true}, \"reason\": {\"0\": false, \"off\": false, \"no\": false, \"false\": false, \"1\": true, \"on\": true, \"yes\": true, \"true\": true}, \"shadow_touched\": false, \"follow_touched\": false, \"probe_action\": \"thought\"}"
+    },
+    {
+      "name": "R11_selfstate_feature_on_default_off",
+      "ok": true,
+      "detail": "{\"values\": {\"0\": false, \"off\": false, \"no\": false, \"false\": false, \"1\": true, \"on\": true, \"yes\": true, \"true\": true}, \"on_exception\": false}"
+    },
+    {
+      "name": "R12_save_message_idempotency_rechecks_under_lock",
+      "ok": true,
+      "detail": "{\"exc\": \"\", \"dup\": {\"message_id\": \"f9d53d91918f4be996f8ffb5116aafae\", \"seq\": 1, \"time\": 1797897391399, \"duplicate\": true}, \"count\": 1, \"seq_before\": 1, \"seq_after\": 1, \"find_calls\": 2}"
+    },
+    {
+      "name": "R13_proactive_stats_ignore_muted_deleted",
+      "ok": true,
+      "detail": "{\"today\": {\"total\": 1, \"ignored\": 1, \"by_type\": [{\"type\": \"daily_time\", \"count\": 1}]}, \"normal_msg\": \"ffa11b2a8b414b898dbc8329b0298154\"}"
+    },
+    {
+      "name": "R14_backgrounds_stale_duplicate_and_delete_order",
+      "ok": true,
+      "detail": "{\"first_id\": \"bg_2e712029\", \"new_id\": \"bg_974516c5\", \"new_exists\": true, \"catalog_ids\": [\"bg_974516c5\"], \"delete_err\": \"RuntimeError\", \"path2_exists_after_failed_delete\": true, \"slot_after\": \"\"}"
+    },
+    {
+      "name": "R15_fonts_stale_duplicate_response_and_delete_order",
+      "ok": true,
+      "detail": "{\"first_id\": \"custom_ae4c3d4a\", \"new_id\": \"custom_230d663c\", \"created\": true, \"new_exists\": true, \"reupload_dup\": null, \"catalog_ids\": [\"custom_230d663c\"], \"dup_has_fonts\": true, \"delete_err\": \"RuntimeError\", \"path2_exists\": true, \"slot_after\": \"\"}"
+    },
+    {
+      "name": "R16_onboarding_save_accepts_discovered_model",
+      "ok": true,
+      "detail": "{\"status\": 200, \"active\": \"deepseek:k632-custom-model\", \"body_ok\": true}"
+    },
+    {
+      "name": "R17_presence_bounded_memory",
+      "ok": true,
+      "detail": "{\"sent\": 296, \"stored\": 256, \"newest_kept\": true, \"oldest_evicted\": true}"
+    },
+    {
+      "name": "R18_activity_inner_thought_length_cap",
+      "ok": true,
+      "detail": "{\"status\": 200, \"body\": {\"ok\": false, \"error\": \"thought 太长（上限 2000 字）\"}, \"inserted\": 0}"
+    },
+    {
+      "name": "R19_pair_qr_rejects_control_chars",
+      "ok": true,
+      "detail": "{\"bad_status\": 400, \"ok_status\": 200, \"ok_header\": \"http://192.168.1.2:8600/\"}"
+    },
+    {
+      "name": "R20_micro_goals_ensure_day_no_duplicate_apply",
+      "ok": true,
+      "detail": "{\"res\": {\"day\": \"2026-12-22\", \"created\": 0, \"abandoned\": 0}, \"rows\": 2, \"applied\": [], \"stale_calls\": 1}"
+    }
+  ]
+}

@@ -110,16 +110,22 @@ def ensure_day(conn, now: int | None = None) -> dict:
         seed = sum(ord(c) for c in d) % len(_TEMPLATES)
         picks = [_TEMPLATES[(seed + i) % len(_TEMPLATES)] for i in range(2)]
         with db._lock:
-            for idx, (title, action, target) in enumerate(picks):
-                gid = f"goal_{d.replace('-', '')}_{idx}"
-                conn.execute(
-                    "INSERT OR IGNORE INTO micro_goals(id, day_key, title, action, source, status, "
-                    "progress_ticks, target_ticks, created_at, updated_at) VALUES(?,?,?,?,?,?,?,?,?,?)",
-                    (gid, d, title, action, "template", "open", 0, int(target), now, now))
-            conn.commit()
-        created = len(picks)
-        # 自主感：今天这两件小事是它自己挑的（仅状态核小增量，不通知用户）
-        _apply(conn, {"autonomy": 0.02}, f"micro_goal:new:{d}", now)
+            # 锁内再确认一次：两个线程同时跨日时，后进来的不能重复发自主感、
+            # 也不能把 created 谎报成 2（INSERT OR IGNORE 实际插了 0 行）。
+            fresh = conn.execute(
+                "SELECT 1 FROM micro_goals WHERE day_key=? LIMIT 1", (d,)).fetchone()
+            if not fresh:
+                for idx, (title, action, target) in enumerate(picks):
+                    gid = f"goal_{d.replace('-', '')}_{idx}"
+                    cur = conn.execute(
+                        "INSERT OR IGNORE INTO micro_goals(id, day_key, title, action, source, status, "
+                        "progress_ticks, target_ticks, created_at, updated_at) VALUES(?,?,?,?,?,?,?,?,?,?)",
+                        (gid, d, title, action, "template", "open", 0, int(target), now, now))
+                    created += max(0, int(cur.rowcount or 0))
+                conn.commit()
+        if created:
+            # 自主感：今天这两件小事是它自己挑的（仅状态核小增量，不通知用户）
+            _apply(conn, {"autonomy": 0.02}, f"micro_goal:new:{d}", now)
     return {"day": d, "created": created, "abandoned": abandoned}
 
 

@@ -43,6 +43,8 @@ def post_inner(req: InnerIn) -> dict:
     thought = (req.thought or "").strip()
     if not thought:
         return {"ok": False, "error": "empty"}
+    if len(thought) > 2000:
+        return {"ok": False, "error": "thought 太长（上限 2000 字）"}
     rec = activity.record(req.session_id, "chat", detail="在和你聊天",
                           feeling=thought, source="inner")
     return {"ok": True, "record": rec}

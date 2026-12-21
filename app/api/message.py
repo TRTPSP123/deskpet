@@ -107,7 +107,7 @@ def send_message(req: MessageIn) -> dict:
         content_type=req.content_type,
         origin=(req.origin or "self"),
         audio=(req.audio or ""),
-        audio_ms=int(req.audio_ms or 0),
+        audio_ms=max(0, int(req.audio_ms or 0)),
         speaker=(req.speaker or ""),
         attachments=attachments,
     )
@@ -150,6 +150,8 @@ def send_message(req: MessageIn) -> dict:
                     "audio": reply_msg.get("audio") or "",
                     "audio_ms": reply_msg.get("audio_ms") or 0,
                     "time": reply_msg["time"],
+                    "source": reply_msg.get("source") or "",
+                    "bracket": reply_msg.get("bracket") or "",
                     "duplicate": True,
                 },
             }

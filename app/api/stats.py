@@ -20,14 +20,14 @@ def _ms(d: dt.date) -> int:
 def _summary(conn, start_ms: int) -> dict:
     rows = conn.execute(
         "SELECT COALESCE(NULLIF(context_tag,''),'模板') AS t, COUNT(*) AS c "
-        "FROM messages WHERE role='proactive' AND time>=? GROUP BY t ORDER BY c DESC",
+        "FROM messages WHERE role='proactive' AND status='normal' AND time>=? GROUP BY t ORDER BY c DESC",
         (start_ms,),
     ).fetchall()
     total = sum(r["c"] for r in rows)
     # 用户在这条之后 10 分钟内有没有接话，粗算“被忽略”
     ignored = conn.execute(
-        "SELECT COUNT(*) c FROM messages p WHERE p.role='proactive' AND p.time>=? AND NOT EXISTS ("
-        "  SELECT 1 FROM messages u WHERE u.session_id=p.session_id AND u.role='user'"
+        "SELECT COUNT(*) c FROM messages p WHERE p.role='proactive' AND p.status='normal' AND p.time>=? AND NOT EXISTS ("
+        "  SELECT 1 FROM messages u WHERE u.session_id=p.session_id AND u.role='user' AND u.status='normal'"
         "  AND u.time>p.time AND u.time<p.time+600000)",
         (start_ms,),
     ).fetchone()["c"]

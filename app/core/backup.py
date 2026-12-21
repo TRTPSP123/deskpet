@@ -1,8 +1,10 @@
 ﻿"""数据快照。对应文档 13.2：更新前/导入前自动快照，防更新丢数据。"""
 from __future__ import annotations
 
+import os
 import re
 import shutil
+import sqlite3
 import time
 
 from ..config import config
@@ -12,17 +14,33 @@ def snapshot_data(reason: str = "update") -> str:
     """复制 deskpet.db + data/files/ 到 backup/<reason>_<时间戳>/，返回快照目录。"""
     from .. import db
 
-    # 先 checkpoint：把 WAL 合并进 db 文件，确保快照完整
-    conn = db.get_conn()
-    with db._lock:
-        conn.execute("PRAGMA wal_checkpoint(TRUNCATE);")
     backup_root = config.data_dir.parent / "backup"
     backup_root.mkdir(parents=True, exist_ok=True)
     stamp = time.strftime("%Y%m%d_%H%M%S")
     target = backup_root / f"{reason}_{stamp}"
     target.mkdir(parents=True, exist_ok=True)
     if config.db_path.exists():
-        shutil.copy2(config.db_path, target / "deskpet.db")
+        # 用 SQLite 在线备份而不是直接 copy2：只拷贝主库文件会漏掉已提交但还在 WAL 里的数据。
+        dst = target / "deskpet.db"
+        tmp_db = target / ".deskpet.db.tmp"
+        try:
+            with db._lock:
+                src = sqlite3.connect(str(config.db_path), timeout=10)
+                try:
+                    out = sqlite3.connect(str(tmp_db))
+                    try:
+                        src.backup(out)
+                    finally:
+                        out.close()
+                finally:
+                    src.close()
+            os.replace(tmp_db, dst)
+        except Exception:
+            try:
+                tmp_db.unlink(missing_ok=True)
+            except OSError:
+                pass
+            raise
     files_dir = config.data_dir / "files"
     if files_dir.exists():
         shutil.copytree(files_dir, target / "files", dirs_exist_ok=True)

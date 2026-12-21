@@ -36,8 +36,7 @@ def _quiet_respected() -> bool:
     """安静时段要不要拦住主动消息（用户可在设置里关掉）。追问不受这条限制。"""
     try:
         from .. import settings_store
-        v = str(settings_store.get("proactive.quiet_respect", "1"))
-        return v not in ("0", "false", "False", "")
+        return settings_store.get_bool("proactive.quiet_respect", True)
     except Exception:
         return True
 
@@ -158,7 +157,7 @@ def _reason_layer_on() -> bool:
     """K298 结构化由头层开关（默认开；置 0 退回旧模板/模型生成）。"""
     try:
         from .. import settings_store
-        return str(settings_store.get("proactive.reason_layer", "1")) not in ("0", "false", "False", "")
+        return settings_store.get_bool("proactive.reason_layer", True)
     except Exception:
         return True
 
@@ -226,7 +225,7 @@ def _shadow_probe(sid: str, now: datetime.datetime) -> tuple[str, dict | None]:
         return "daily_time", None
     try:
         from .. import settings_store
-        if str(settings_store.get("thoughts.proactive", "0")) in ("1", "true", "True"):
+        if settings_store.get_bool("thoughts.proactive", False):
             from ..memory import thoughts as _th
             if _th.due(sid, daily_limit=_thoughts_budget()):
                 return "thought", None
@@ -251,8 +250,7 @@ def _shadow_sample(sid: str, now: datetime.datetime) -> None:
     绝不发送、不写消息、不推前端、不消耗频率。默认开 `proactive.shadow_sampler`，置 0 关。"""
     try:
         from .. import settings_store
-        v = str(settings_store.get("proactive.shadow_sampler", "1"))
-        if v in ("0", "false", "False", ""):
+        if not settings_store.get_bool("proactive.shadow_sampler", True):
             return
     except Exception:
         return
@@ -358,9 +356,9 @@ def _check_followup(sid: str, now: datetime.datetime) -> None:
     # 总开关：设置里「持续主动聊天」（兼容旧 key proactive.followup）
     try:
         from .. import settings_store
-        v = str(settings_store.get("proactive.continuous",
-                                   settings_store.get("proactive.followup", "1")))
-        if v in ("0", "false", "False", ""):
+        if not settings_store.get_bool(
+                "proactive.continuous",
+                settings_store.get_bool("proactive.followup", True)):
             return
     except Exception as _exc:  # 留痕，不再静默
         _log_exc('proactive.L149', _exc)
@@ -388,7 +386,7 @@ def _check_followup(sid: str, now: datetime.datetime) -> None:
     # 深层想法（默认关）：有"还没说过的想法"时，先把它说出来，而不是再抛话题
     try:
         from .. import settings_store
-        if str(settings_store.get("thoughts.proactive", "0")) in ("1", "true", "True"):
+        if settings_store.get_bool("thoughts.proactive", False):
             from ..memory import thoughts as _th
             _d = _th.due(sid, daily_limit=_thoughts_budget())
             if _d:

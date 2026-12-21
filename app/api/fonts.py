@@ -104,6 +104,29 @@ def _public(row: dict) -> dict:
     }
 
 
+def _row_path(row: dict | None) -> Path | None:
+    if not row:
+        return None
+    fid = str(row.get("id") or "")
+    ext = str(row.get("ext") or "")
+    if not _ID_RE.match(fid) or ext not in FORMATS:
+        return None
+    return FONT_DIR / f"{fid}.{ext}"
+
+
+def _row_ok(row: dict | None) -> bool:
+    p = _row_path(row)
+    try:
+        return bool(p and p.is_file())
+    except OSError:
+        return False
+
+
+def _clean_rows(rows: list[dict] | None = None) -> list[dict]:
+    rows = _load_index() if rows is None else rows
+    return [r for r in rows if isinstance(r, dict) and _row_ok(r)]
+
+
 def _clean_label(name: str) -> str:
     name = Path(name or "我的字体").stem
     name = re.sub(r"[\r\n\t]+", " ", name).strip()
@@ -112,8 +135,8 @@ def _clean_label(name: str) -> str:
 
 
 def catalog_payload() -> dict:
-    rows = _load_index()
-    custom = [_public(r) for r in rows if _ID_RE.match(str(r.get("id") or ""))]
+    rows = _clean_rows()
+    custom = [_public(r) for r in rows]
     return {
         "ok": True,
         "fonts": list(BUILTINS) + custom,
@@ -136,8 +159,10 @@ def list_fonts() -> dict:
 
 @router.post("/api/fonts/upload")
 async def upload_font(file: UploadFile = File(...)) -> dict:
-    data = await file.read(MAX_BYTES + 1)
-    await file.close()
+    try:
+        data = await file.read(MAX_BYTES + 1)
+    finally:
+        await file.close()
     if not data:
         raise HTTPException(status_code=400, detail="文件是空的，换一个字体文件试试。")
     if len(data) > MAX_BYTES:
@@ -150,10 +175,13 @@ async def upload_font(file: UploadFile = File(...)) -> dict:
 
     sha = hashlib.sha256(data).hexdigest()
     with _LOCK:
-        rows = _load_index()
+        # 索引里文件已丢失的残留记录不算重复
+        rows = _clean_rows(_load_index())
         for r in rows:
             if r.get("sha256") == sha:
+                _save_index(rows)
                 return {"ok": True, "duplicate": True, "font": _public(r),
+                        "fonts": list(BUILTINS) + [_public(x) for x in rows],
                         "message": "这个字体已经传过了，直接在上面选它。"}
         fid = "custom_" + uuid.uuid4().hex[:8]
         while (FONT_DIR / f"{fid}.{ext}").exists():
@@ -191,15 +219,15 @@ def delete_font(font_id: str) -> dict:
         row = next((r for r in rows if r.get("id") == font_id), None)
         if row is None:
             raise HTTPException(status_code=404, detail="这个字体不在库里，可能已经删过。")
-        path = FONT_DIR / f"{font_id}.{row.get('ext')}"
-        path.unlink(missing_ok=True)
-        rows = [r for r in rows if r.get("id") != font_id]
-        _save_index(rows)
-    # 仍指向它的设置要清掉，否则页面会去找一个不存在的文件
-    cur = settings_store.load()
-    patch = {k: "" for k in _REF_KEYS if cur.get(k) == font_id}
-    if patch:
-        settings_store.save(patch)
+        # 顺序：先清设置引用 → 再原子写新索引 → 最后删文件，避免指向已删字体或残留坏索引
+        cur = settings_store.load()
+        patch = {k: "" for k in _REF_KEYS if cur.get(k) == font_id}
+        if patch:
+            settings_store.save(patch)
+        _save_index([r for r in rows if r.get("id") != font_id])
+        p = _row_path(row)
+        if p:
+            p.unlink(missing_ok=True)
     # K630：不能返回 settings_store.load() 全量设置——里面包含语音/通道等 secret 字段，
     # 删个字体不该把 API Key 一起回给前端；只回字体引用键。
     return {"ok": True, "values": {k: settings_store.get(k, "") for k in _REF_KEYS},

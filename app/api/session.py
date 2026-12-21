@@ -101,6 +101,27 @@ def session_brief(session_id: str) -> dict:
 # 页面是否开着（内存态，不落库）：他切到别的 App 时，不该在这儿自说自话。
 # 2026-11-19 按设备分开记：手机和电脑是两回事——人可能在手机前，电脑页面还挂着。
 _PRESENCE: dict[str, dict[str, dict]] = {}
+_PRESENCE_MAX = 256
+_PRESENCE_TTL_SEC = 24 * 3600
+
+
+def _prune_presence(now_ts: float) -> None:
+    """清理过期/过多的页面在线记录，避免任意 session_id 把内存撑大。"""
+    stale = [
+        sid for sid, per in _PRESENCE.items()
+        if not per or all((now_ts - float(st.get("ts") or 0)) > _PRESENCE_TTL_SEC
+                          for st in per.values())
+    ]
+    for sid in stale:
+        _PRESENCE.pop(sid, None)
+    if len(_PRESENCE) > _PRESENCE_MAX:
+        # 最久没上报的会话先淘汰
+        ordered = sorted(
+            _PRESENCE.items(),
+            key=lambda kv: max((float(st.get("ts") or 0) for st in kv[1].values()), default=0.0),
+        )
+        for sid, _per in ordered[:len(_PRESENCE) - _PRESENCE_MAX]:
+            _PRESENCE.pop(sid, None)
 
 
 class PresenceIn(BaseModel):
@@ -115,9 +136,13 @@ def set_presence(req: PresenceIn) -> dict:
     dev = (req.device or "desktop").strip().lower()
     if dev not in ("desktop", "mobile"):
         dev = "desktop"
-    _PRESENCE.setdefault(req.session_id, {})[dev] = {
-        "visible": bool(req.visible), "ts": _t.time(),
+    sid = (req.session_id or "")[:128]
+    now_ts = _t.time()
+    _prune_presence(now_ts)
+    _PRESENCE.setdefault(sid, {})[dev] = {
+        "visible": bool(req.visible), "ts": now_ts,
     }
+    _prune_presence(now_ts)
     return {"ok": True}
 
 
@@ -166,8 +191,7 @@ def desktop_enabled() -> bool:
     """
     try:
         from .. import settings_store
-        v = str(settings_store.get("presence.desktop_enabled", "1"))
-        return v not in ("0", "false", "False", "")
+        return settings_store.get_bool("presence.desktop_enabled", True)
     except Exception:
         return True
 

@@ -51,6 +51,17 @@ def _suffix(name: str, mime: str = "") -> str:
         return ".webm"
     if n.endswith(".m4a"):
         return ".m4a"
+    if n.endswith(".wav"):
+        return ".wav"
+    ct = (mime or "").lower()
+    if "webm" in ct:
+        return ".webm"
+    if "mpeg" in ct or "mp3" in ct:
+        return ".mp3"
+    if "ogg" in ct or "opus" in ct:
+        return ".ogg"
+    if "mp4" in ct or "m4a" in ct or "aac" in ct:
+        return ".m4a"
     return ".wav"
 
 
@@ -446,6 +457,10 @@ async def call_save(
             audio=clip, audio_ms=ms, origin="self",
         )
     except Exception as exc:  # noqa: BLE001
+        try:
+            os.remove(path)
+        except OSError:
+            pass
         return {"ok": False, "error": "写入聊天记录失败：" + str(exc)[:80]}
     if text:
         try:

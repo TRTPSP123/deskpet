@@ -99,9 +99,31 @@ def _public(row: dict) -> dict:
     }
 
 
+def _row_path(row: dict | None) -> Path | None:
+    if not row:
+        return None
+    rid = str(row.get("id") or "")
+    ext = str(row.get("ext") or "")
+    if not _ID_RE.match(rid) or ext not in FORMATS:
+        return None
+    return BG_DIR / f"{rid}.{ext}"
+
+
+def _row_ok(row: dict | None) -> bool:
+    p = _row_path(row)
+    try:
+        return bool(p and p.is_file())
+    except OSError:
+        return False
+
+
+def _clean_rows(rows: list[dict] | None = None) -> list[dict]:
+    rows = _load_index() if rows is None else rows
+    return [r for r in rows if isinstance(r, dict) and _row_ok(r)]
+
+
 def _rows_by_id() -> dict:
-    rows = _load_index()
-    return {str(r.get("id")): r for r in rows if _ID_RE.match(str(r.get("id") or ""))}
+    return {str(r.get("id")): r for r in _clean_rows()}
 
 
 def _slots_payload() -> list[dict]:
@@ -123,8 +145,8 @@ def _slots_payload() -> list[dict]:
 
 def catalog_payload() -> dict:
     ensure_dir()
-    rows = _load_index()
-    custom = [_public(r) for r in rows if _ID_RE.match(str(r.get("id") or ""))]
+    rows = _clean_rows()
+    custom = [_public(r) for r in rows]
     slots = _slots_payload()
     return {
         "ok": True,
@@ -141,18 +163,22 @@ def catalog_payload() -> dict:
 
 
 def _remove_unused(bg_id: str) -> None:
-    """如果这张图已经不被任何位置引用，就把文件和索引一起清掉。"""
+    """如果这张图已经不被任何位置引用，就把索引和文件一起清掉。"""
     if not bg_id:
         return
-    if any(settings_store.get(k, "") == bg_id for k in _REF_KEYS):
-        return
     with _LOCK:
+        # 锁内再确认一次引用，避免与刚绑定这张图的并发上传打架
+        if any(settings_store.get(k, "") == bg_id for k in _REF_KEYS):
+            return
         rows = _load_index()
         row = next((r for r in rows if r.get("id") == bg_id), None)
         if not row:
             return
-        (BG_DIR / f"{bg_id}.{row.get('ext')}").unlink(missing_ok=True)
+        # 先保存新索引再删文件：索引写失败时文件还在，最多少一份孤儿文件，不会留坏记录
         _save_index([r for r in rows if r.get("id") != bg_id])
+        p = _row_path(row)
+        if p:
+            p.unlink(missing_ok=True)
 
 
 @router.get("/api/backgrounds")
@@ -165,8 +191,10 @@ async def upload_background(file: UploadFile = File(...), slot: str = Form(...))
     key = next((item[1] for item in SLOTS if item[0] == slot), "")
     if not key:
         raise HTTPException(status_code=400, detail="只能设置聊天窗口或朋友圈的背景。")
-    data = await file.read(MAX_BYTES + 1)
-    await file.close()
+    try:
+        data = await file.read(MAX_BYTES + 1)
+    finally:
+        await file.close()
     if not data:
         raise HTTPException(status_code=400, detail="文件是空的，换一张图片试试。")
     if len(data) > MAX_BYTES:
@@ -177,7 +205,8 @@ async def upload_background(file: UploadFile = File(...), slot: str = Form(...))
 
     sha = hashlib.sha256(data).hexdigest()
     with _LOCK:
-        rows = _load_index()
+        # 索引里文件已丢失的残留记录不能算重复，顺手清掉
+        rows = _clean_rows(_load_index())
         old_id = str(settings_store.get(key, "") or "")
         row = next((r for r in rows if r.get("sha256") == sha), None)
         duplicate = row is not None
@@ -228,9 +257,13 @@ def delete_background(bg_id: str) -> dict:
         row = next((r for r in rows if r.get("id") == bg_id), None)
         if row is None:
             raise HTTPException(status_code=404, detail="这张背景不在库里，可能已经删过。")
-        (BG_DIR / f"{bg_id}.{row.get('ext')}").unlink(missing_ok=True)
+        # 顺序：先清设置引用 → 再原子写新索引 → 最后删文件。
+        # 任何一步失败都不会出现「设置还指着已删文件」或「索引留着坏记录」。
+        patch = {k: "" for k in _REF_KEYS if settings_store.get(k, "") == bg_id}
+        if patch:
+            settings_store.save(patch)
         _save_index([r for r in rows if r.get("id") != bg_id])
-    patch = {k: "" for k in _REF_KEYS if settings_store.get(k, "") == bg_id}
-    if patch:
-        settings_store.save(patch)
+        p = _row_path(row)
+        if p:
+            p.unlink(missing_ok=True)
     return {"ok": True, "values": {k: settings_store.get(k, "") for k in _REF_KEYS}, **catalog_payload()}

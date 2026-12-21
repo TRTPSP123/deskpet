@@ -100,6 +100,8 @@ def qr(u: str = Query(..., max_length=300), s: int = Query(190, ge=80, le=600)) 
     它是项目源码，被静态 import，PyInstaller 一定收集得到，不可能再漏。
     地址是局域网 IP，绝不发第三方二维码服务。
     """
+    if any(ord(ch) < 32 or ord(ch) == 127 for ch in str(u or "")):
+        raise HTTPException(status_code=400, detail="二维码地址里不能有换行或控制字符")
     try:
         svg = _qr.svg_for(u, size_px=s)
     except Exception as exc:  # 内容太长、编码失败等，原样告诉前端

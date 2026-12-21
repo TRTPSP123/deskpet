@@ -224,7 +224,7 @@ def save_llm(inp: SaveIn) -> dict:
     if not key:
         return {"ok": False, "error": "key 是空的"}
     model = (inp.model or "").strip() or p["default_model"]
-    if model not in p["models"]:
+    if model not in p["models"] and model not in _get_discovered(p["id"]):
         model = p["default_model"]
 
     settings_store.set(f"llm.api_key.{p['id']}", key)

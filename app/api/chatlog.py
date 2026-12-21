@@ -100,8 +100,9 @@ def chatlog_messages(
     where = base
     args: list = list(ids)
     if q:
-        where += " AND m.content LIKE ?"
-        args.append("%" + q + "%")
+        esc = q.replace("\\", "\\\\").replace("%", "\\%").replace("_", "\\_")
+        where += " AND m.content LIKE ? ESCAPE '\\'"
+        args.append("%" + esc + "%")
     if before_ts and int(before_ts) > 0:
         where += " AND (m.time < ? OR (m.time = ? AND m.id < ?))"
         args += [int(before_ts), int(before_ts), before_id or ""]

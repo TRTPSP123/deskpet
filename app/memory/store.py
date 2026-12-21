@@ -113,6 +113,13 @@ def save_message(
             return existing
 
     with db._lock:
+        # 幂等检查放进锁内再查一次：两个同 client_msg_id 请求并发时，
+        # 锁外预检可能都看不到对方，后进来的不能靠唯一索引报错收场。
+        if role == "user":
+            existing = idempotency.find_existing(conn, client_msg_id)
+            if existing:
+                existing["duplicate"] = True
+                return existing
         # 2026-12-05：phone/proactive 两个线程同时写时撞过
         # "UNIQUE constraint failed: messages.session_id, messages.seq"。
         # 原因是失败的那次写留了个没回滚的事务，后面 next_seq 的 SELECT 一直在旧快照上，
@@ -145,6 +152,11 @@ def save_message(
                     conn.rollback()
                 except Exception:  # noqa: BLE001 - 回滚失败也要往下重试
                     pass
+                if role == "user":
+                    existing = idempotency.find_existing(conn, client_msg_id)
+                    if existing:
+                        existing["duplicate"] = True
+                        return existing
                 if _try == 4:
                     raise
     return {"message_id": message_id, "seq": s, "time": now, "duplicate": False}
@@ -249,8 +261,8 @@ def search_messages(session_id: str, q: str, limit: int = 200) -> list[dict]:
     _ensure_audio_cols(conn)
     cur = conn.execute(
         "SELECT id, seq, role, content, content_type, input_mode, time, source, audio, audio_ms, speaker, attachments FROM messages "
-        "WHERE session_id=? AND status='normal' AND content LIKE ? ORDER BY seq ASC LIMIT ?",
-        (session_id, "%" + q + "%", limit),
+        "WHERE session_id=? AND status='normal' AND content LIKE ? ESCAPE '\\' ORDER BY seq ASC LIMIT ?",
+        (session_id, "%" + q.replace("\\", "\\\\").replace("%", "\\%").replace("_", "\\_") + "%", limit),
     )
     return _with_attachments([dict(r) for r in cur.fetchall()])
 

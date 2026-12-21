@@ -227,10 +227,9 @@ def _feature_on() -> bool:
     try:
         from .. import settings_store
 
-        v = str(settings_store.get("proactive.selfstate", "0")).strip().lower()
-        return v not in ("0", "false", "no", "off", "")
+        return settings_store.get_bool("proactive.selfstate", False)
     except Exception:
-        return True
+        return False
 
 
 def _daily_max() -> int:
