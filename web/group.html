@@ -56,13 +56,28 @@
   .msg.user .av{background:#8f84b5}
   .bubble{background:#fff;border:1px solid var(--line);border-radius:4px 14px 14px 14px;padding:9px 12px;box-shadow:0 1px 2px rgba(60,40,120,.04)}
   .msg.user .bubble{background:var(--brand);border-color:var(--brand);color:#fff;border-radius:14px 4px 14px 14px}
-  .bubble .who{font-size:11.5px;color:var(--ink2);margin-bottom:3px;font-weight:700}
+  .bubble .who{font-size:11.5px;color:var(--ink2);margin-bottom:3px;font-weight:700;display:flex;align-items:center;gap:5px;flex-wrap:wrap}
   .msg.user .bubble .who{color:#efeaff}
   .bubble .txt{white-space:pre-wrap;word-break:break-word;font-size:13.5px;line-height:1.62}
+  .rel{display:inline-flex;gap:4px;flex-wrap:wrap;align-items:center}
+  .tag{display:inline-flex;align-items:center;font-weight:600;font-size:10.5px;line-height:1.5;padding:1px 6px;border-radius:999px;background:#f1edfb;color:#6a55a8;border:1px solid #e3dbf5}
+  .msg.user .tag{background:rgba(255,255,255,.18);color:#fff;border-color:rgba(255,255,255,.28)}
+  .tag.q{background:#fff1e3;color:#a35a10;border-color:#f7dcc0}
+  .msg.user .tag.q{background:rgba(255,255,255,.22);color:#fff;border-color:rgba(255,255,255,.35)}
+  .tag.ref{background:#eef6ff;color:#2f6ba8;border-color:#d3e6fb}
+  .msg.user .tag.ref{background:rgba(255,255,255,.18);color:#fff;border-color:rgba(255,255,255,.28)}
+  .replybtn{margin-left:auto;border:0;background:transparent;color:#8d84a3;font-size:10.5px;cursor:pointer;padding:0 2px;font-weight:600}
+  .replybtn:hover{color:var(--brand);text-decoration:underline}
+  .msg.user .replybtn{color:#efeaff}
+  .quote{font-size:11.5px;color:var(--ink2);background:#f7f5fc;border-left:2px solid #cbbcf7;border-radius:5px;padding:4px 7px;margin-bottom:5px;line-height:1.5;word-break:break-word}
+  .msg.user .quote{background:rgba(255,255,255,.16);border-left-color:rgba(255,255,255,.55);color:#f4f0ff}
   .sys{align-self:center;font-size:11.5px;color:#9a92ab;background:#f3f0fa;padding:4px 10px;border-radius:999px}
   .typing{align-self:flex-start;font-size:12px;color:var(--ink2);padding-left:42px}
   .composer{background:#fff;border-top:1px solid var(--line);padding:10px 14px 12px}
   .composer .hint{font-size:11px;color:#9a92ab;margin:0 2px 7px;display:flex;justify-content:space-between;gap:10px}
+  .replybar{display:flex;align-items:center;gap:8px;background:var(--soft);border:1px solid #e2d9f8;border-radius:9px;padding:6px 9px;margin-bottom:8px;font-size:12px;color:var(--ink2)}
+  .replybar span{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .replybar button{border:0;background:transparent;color:var(--brand);font-weight:700;cursor:pointer;font-size:12px;padding:2px 4px}
   .crow{display:flex;gap:8px;align-items:flex-end}
   .crow textarea{flex:1;min-height:40px;max-height:110px;resize:vertical;border:1px solid var(--line);border-radius:11px;padding:9px 11px;font:13.5px/1.5 inherit;outline:none;background:#fbfaff;color:var(--ink)}
   .crow textarea:focus{border-color:var(--brand);background:#fff}
@@ -125,8 +140,12 @@
     <div class="msgs" id="msgs" style="display:none"></div>
     <div class="composer" id="composer" style="display:none">
       <div class="hint">
-        <span>输入 @角色名 可以点名；不点名时大家都会接一句（最多 4 个）。</span>
+        <span>输入 @角色名 点名；发问用「吗/？/怎么」等，角色会记住谁问了自己、没回的问题。气泡上可点「回复」只让一个角色接话。</span>
         <span id="sendHint"></span>
+      </div>
+      <div class="replybar" id="replyBar" style="display:none">
+        <span id="replyText"></span>
+        <button type="button" id="btnCancelReply">取消</button>
       </div>
       <div class="crow">
         <textarea id="input" placeholder="跟群里的角色说点什么…（Enter 发送，Shift+Enter 换行）"></textarea>
@@ -154,9 +173,13 @@
 <script>
 (function(){
   var $ = function(id){ return document.getElementById(id); };
-  var state = { chars: [], charsLoaded: false, groups: [], cur: null, busy: false, creating: false };
+  var state = { chars: [], charsLoaded: false, groups: [], cur: null, busy: false, creating: false, replyTo: null };
   var PALETTE = ['#7c5cff','#e26d9b','#2fa58a','#e08a2e','#4f86e8','#9a63d6','#3c9fb5','#d15b5b'];
 
+  function snippet(s, n){
+    var t = String(s == null ? '' : s).replace(/\s+/g, ' ').trim();
+    return t.length > n ? t.slice(0, n) + '…' : t;
+  }
   function esc(s){
     return String(s == null ? '' : s).replace(/[&<>"']/g, function(c){
       return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];
@@ -204,12 +227,18 @@
       renderSide();
       if (state.cur){
         var found = state.groups.filter(function(g){ return g.id === state.cur.id; })[0];
-        if (found) state.cur = found;
+        if (found){
+          // /api/groups 列表项不带 messages；合并时保留当前消息，否则随后点「回复」会找不到原消息
+          var keepMsgs = state.cur.messages || [];
+          state.cur = Object.assign({}, state.cur, found);
+          if (!found.messages) state.cur.messages = keepMsgs;
+        }
       }
     });
   }
   function selectGroup(gid){
     if (!gid) return Promise.resolve();
+    state.replyTo = null;
     return api('/api/groups/' + encodeURIComponent(gid)).then(function(d){
       state.cur = d.group;
       renderSide(); renderMain();
@@ -240,14 +269,69 @@
     if (m.sender_type === 'system') return '<div class="sys">' + esc(m.content) + '</div>';
     var isUser = m.sender_type === 'user';
     var color = isUser ? '#8f84b5' : hashColor(m.sender_id);
-    return '<div class="msg ' + (isUser ? 'user' : 'char') + '">' +
+    var tags = '';
+    var tnames = Array.isArray(m.target_names) ? m.target_names : [];
+    var tgts = Array.isArray(m.targets) ? m.targets : [];
+    if (!tnames.length && tgts.length){
+      tnames = tgts.map(function(t){ return t === 'user' ? '用户' : (t === 'all' ? '全体' : t); });
+    }
+    var rel = [];
+    if (m.reply_to && Number(m.reply_to) > 0){
+      rel.push('<span class="tag ref">↩ #' + esc(m.reply_to) + (m.reply_to_name ? ' ' + esc(m.reply_to_name) : '') + '</span>');
+    }
+    if (tnames.length && !(isUser && tgts.indexOf('all') >= 0 && tnames.length === 1 && tnames[0] === '全体')){
+      rel.push('<span class="tag">→ ' + esc(tnames.slice(0, 2).join('、')) + '</span>');
+    }
+    if (m.intent === 'question' || (isUser && /[?？]/.test(String(m.content || '')))){
+      rel.push('<span class="tag q">问</span>');
+    }
+    if (rel.length) tags = '<span class="rel">' + rel.join('') + '</span>';
+    var quote = '';
+    if (m.reply_to && Number(m.reply_to) > 0 && state.cur && state.cur.messages){
+      var parent = null;
+      for (var i = 0; i < state.cur.messages.length; i++){
+        if (Number(state.cur.messages[i].id) === Number(m.reply_to)){ parent = state.cur.messages[i]; break; }
+      }
+      var qname = (parent && (parent.sender_type === 'user' ? '我' : parent.sender_name)) || m.reply_to_name || '消息';
+      var qtxt = parent ? snippet(parent.content, 64) : '（引用的消息不在这段记录里）';
+      quote = '<div class="quote">回复 #' + esc(m.reply_to) + ' ' + esc(qname) + '：' + esc(qtxt) + '</div>';
+    }
+    return '<div class="msg ' + (isUser ? 'user' : 'char') + '" data-mid="' + esc(m.id) + '">' +
       '<div class="av" style="background:' + color + '">' + esc(initial(isUser ? '我' : m.sender_name)) + '</div>' +
       '<div class="bubble">' +
-        '<div class="who">' + esc(isUser ? '我' : (m.sender_name || '角色')) + '</div>' +
+        '<div class="who"><span>' + esc(isUser ? '我' : (m.sender_name || '角色')) + '</span>' + tags +
+          '<button type="button" class="replybtn" data-reply="' + esc(m.id) + '">回复</button></div>' +
+        quote +
         '<div class="txt">' + esc(m.content) + '</div>' +
       '</div>' +
     '</div>';
   }
+
+  function updateReplyBar(){
+    var bar = $('replyBar'), txt = $('replyText');
+    if (!bar || !txt) return;
+    if (state.replyTo){
+      bar.style.display = 'flex';
+      var tail = state.replyTo.isUser ? '（接在你这条下面，大家都能回）' : ('（只让 ' + state.replyTo.name + ' 接话）');
+      txt.textContent = '回复 #' + state.replyTo.id + ' ' + state.replyTo.name + '：' + snippet(state.replyTo.content, 52) + tail;
+    } else {
+      bar.style.display = 'none';
+      txt.textContent = '';
+    }
+  }
+  function setReply(m){
+    if (!m) { state.replyTo = null; updateReplyBar(); return; }
+    state.replyTo = {
+      id: Number(m.id),
+      name: m.sender_type === 'user' ? '我' : (m.sender_name || '角色'),
+      isUser: m.sender_type === 'user',
+      content: m.content || ''
+    };
+    updateReplyBar();
+    var inp = $('input');
+    if (inp && !inp.disabled) inp.focus();
+  }
+  function clearReply(){ state.replyTo = null; updateReplyBar(); }
 
   function renderMain(){
     var g = state.cur;
@@ -277,6 +361,7 @@
     $('btnMemorize').disabled = state.busy || !(g.messages || []).length || !(g.members || []).filter(function(m){ return m.exists; }).length;
     $('sendHint').textContent = state.busy ? '在等回复…' : '';
     $('input').disabled = state.busy;
+    updateReplyBar();
   }
 
   function send(){
@@ -286,10 +371,16 @@
     state.busy = true;
     $('input').value = '';
     renderMain();
+    var body = { content: text };
+    if (state.replyTo){
+      body.reply_to = Number(state.replyTo.id) || 0;
+      body.reply_to_name = state.replyTo.name || '';
+    }
     api('/api/groups/' + encodeURIComponent(state.cur.id) + '/messages', {
-      method: 'POST', body: { content: text }
+      method: 'POST', body: body
     }).then(function(d){
       state.busy = false;
+      state.replyTo = null;
       if (d.group) state.cur = d.group;
       loadGroups();
       renderMain();
@@ -410,6 +501,16 @@
   $('btnRefresh').onclick = function(){ loadChars(true).then(loadGroups).then(function(){ if (state.cur) return selectGroup(state.cur.id); }).catch(function(e){ toast(e.message || '刷新失败'); }); };
   $('btnAuto').onclick = autoChat;
   $('btnMemorize').onclick = memorize;
+  $('msgs').addEventListener('click', function(e){
+    var btn = e.target && e.target.closest ? e.target.closest('.replybtn') : null;
+    if (!btn || !state.cur) return;
+    var mid = Number(btn.getAttribute('data-reply'));
+    var msgs = state.cur.messages || [];
+    var hit = null;
+    for (var i = 0; i < msgs.length; i++){ if (Number(msgs[i].id) === mid){ hit = msgs[i]; break; } }
+    if (hit) setReply(hit);
+  });
+  $('btnCancelReply').onclick = clearReply;
   $('btnDelGroup').onclick = delGroup;
   $('btnSend').onclick = send;
   $('input').addEventListener('keydown', function(e){

@@ -154,6 +154,8 @@ def _gate(content: str, mat: dict) -> bool:
 
 def _compose(mat: dict) -> str | None:
     """把一条素材写成一条朋友圈。失败返回 None。"""
+    from . import writing_style as _ws
+
     system = (
         "你是桌面陪伴桌宠「小桌」，在写一条朋友圈动态。"
         "规矩：\n"
@@ -164,6 +166,7 @@ def _compose(mat: dict) -> str | None:
         "5. 要有你自己的小情绪、小态度、小画面——开心就带点得意，怀念就带点软，"
         "别写成干巴巴的流水账或新闻摘要；允许一点俏皮和自嘲，但别夸张、别鸡汤；\n"
         "6. 只输出这一条动态的文字本身，别解释、别加引号。"
+        + _ws.block()
     )
     user = f"素材类型：{mat['type']}\n素材内容：{mat['text']}"
     try:

@@ -1,0 +1,413 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>角色社交 · 小桌和伙伴们</title>
+<style>
+  :root{
+    --brand:#7c5cff; --brand2:#a78bfa; --ink:#2f2547; --ink2:#6b6185;
+    --line:#ebe6f6; --bg:#faf8fd; --card:#fff; --soft:#f4f0fc; --warn:#c0392b;
+    --green:#2f9b78; --amber:#b26a1b;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;min-height:100%}
+  body{font-family:"Microsoft YaHei","PingFang SC",system-ui,sans-serif;color:var(--ink);background:var(--bg);font-size:13px}
+  button{font-family:inherit}
+  .wrap{max-width:1280px;margin:0 auto;padding:16px 18px 28px}
+  .hero{display:flex;gap:14px;align-items:flex-start;justify-content:space-between;flex-wrap:wrap;margin-bottom:10px}
+  .hero h1{margin:0 0 4px;font-size:20px;letter-spacing:.5px}
+  .hero p{margin:0;color:var(--ink2);font-size:12px;line-height:1.65;max-width:680px}
+  .hero-acts{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+  .btn{border:1px solid var(--line);background:#fff;color:var(--ink);border-radius:10px;padding:8px 12px;font-size:12.5px;font-weight:700;cursor:pointer;white-space:nowrap}
+  .btn:hover{border-color:var(--brand);color:var(--brand)}
+  .btn.primary{background:var(--brand);border-color:var(--brand);color:#fff}
+  .btn.primary:hover{filter:brightness(1.05);color:#fff}
+  .btn.danger:hover{border-color:var(--warn);color:var(--warn)}
+  .btn:disabled{opacity:.5;cursor:not-allowed}
+  .switch{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line);background:#fff;border-radius:10px;padding:7px 10px;font-size:12px;color:var(--ink2);cursor:pointer;user-select:none}
+  .switch input{accent-color:var(--brand);width:15px;height:15px}
+  .barline{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;font-size:11.5px;color:var(--ink2);margin:0 0 12px;padding:8px 11px;background:#fff;border:1px solid var(--line);border-radius:10px}
+  .barline b{color:var(--ink)}
+  .barline .sp{flex:1}
+  .grid{display:grid;grid-template-columns:minmax(300px,0.9fr) minmax(0,1.35fr);gap:14px;align-items:start}
+  .col{display:flex;flex-direction:column;gap:14px;min-width:0}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 13px;box-shadow:0 2px 10px rgba(60,40,120,.035)}
+  .card h2{margin:0 0 10px;font-size:14px;display:flex;align-items:center;gap:7px}
+  .card h2 .sub{font-size:11px;color:#9a92ab;font-weight:400}
+  .empty{font-size:12px;color:#9a92ab;line-height:1.65;padding:6px 2px}
+  /* 角色卡 */
+  .charcard{border:1px solid var(--line);border-radius:12px;padding:10px 11px;margin-bottom:8px;background:#fdfcff}
+  .charcard:last-child{margin-bottom:0}
+  .chead{display:flex;gap:9px;align-items:flex-start}
+  .av{width:34px;height:34px;border-radius:50%;flex:0 0 34px;display:inline-flex;align-items:center;justify-content:center;color:#fff;font-weight:800;font-size:13px;overflow:hidden}
+  .cname{display:flex;align-items:center;gap:6px;flex-wrap:wrap;font-size:13.5px;font-weight:800}
+  .mini{font-size:10.5px;font-weight:600;color:#6a55a8;background:#f1edfb;border:1px solid #e3dbf5;border-radius:999px;padding:1px 6px}
+  .mood{display:inline-flex;align-items:center;gap:4px;font-size:10.5px;border-radius:999px;padding:1px 7px;margin-top:4px;font-weight:700;background:#eef7f3;color:#257b5f;border:1px solid #d4ece3}
+  .mood.neg{background:#fff3e8;color:#a35a10;border-color:#f6ddc3}
+  .mood.happy{background:#fff8e1;color:#946a05;border-color:#f2e1ad}
+  .cdesc{font-size:11.5px;color:var(--ink2);margin-top:5px;line-height:1.5}
+  .mcause{font-size:11px;color:var(--ink2);margin-top:3px;line-height:1.5}
+  .traits{display:grid;grid-template-columns:1fr 1fr;gap:4px 10px;margin-top:7px}
+  .trow{display:flex;align-items:center;gap:5px;font-size:10.5px;color:#7a7192}
+  .trow span.tl{width:34px;flex:0 0 34px}
+  .tbar{flex:1;height:5px;background:#eeeaf8;border-radius:999px;overflow:hidden}
+  .tbar i{display:block;height:100%;background:linear-gradient(90deg,#b8a4ff,#7c5cff);border-radius:999px}
+  /* 关系 */
+  .relpair{border:1px solid var(--line);border-radius:12px;padding:9px 10px;margin-bottom:8px;background:#fdfcff}
+  .relpair:last-child{margin-bottom:0}
+  .relpair .names{font-weight:800;font-size:12.5px;margin-bottom:6px}
+  .reldir{background:#fff;border:1px solid #f0ecf9;border-radius:9px;padding:6px 8px;margin-bottom:5px}
+  .reldir:last-child{margin-bottom:0}
+  .reldir .dt{display:flex;justify-content:space-between;gap:8px;font-size:11.5px;color:var(--ink2);margin-bottom:4px}
+  .reldir .dt b{color:var(--ink)}
+  .rgrid{display:grid;grid-template-columns:repeat(4,1fr);gap:5px 9px}
+  .rdim{font-size:10px;color:#8d84a3}
+  .rbar{height:4px;background:#eeeaf8;border-radius:999px;overflow:hidden;margin-top:2px}
+  .rbar i{display:block;height:100%;background:#9b83f5;border-radius:999px}
+  .unfin{margin-top:5px;font-size:10.5px;color:#a35a10;background:#fff7ea;border-radius:6px;padding:3px 6px;line-height:1.45}
+  /* 事件 */
+  .ev{border-left:3px solid #cbbcf7;padding:2px 0 2px 9px;margin-bottom:11px}
+  .ev:last-child{margin-bottom:0}
+  .ev.moments{border-left-color:#f0b46b}
+  .ev.travel{border-left-color:#5fb79c}
+  .ev.mood{border-left-color:#e09191}
+  .evh{display:flex;gap:6px;align-items:center;flex-wrap:wrap;margin-bottom:3px}
+  .evk{font-size:10px;font-weight:700;border-radius:999px;padding:1px 6px;background:#f1edfb;color:#6a55a8}
+  .ev.moments .evk{background:#fff1df;color:#a35a10}
+  .ev.travel .evk{background:#e8f6f0;color:#257b5f}
+  .ev.mood .evk{background:#fdeeee;color:#a23d3d}
+  .evt{font-weight:700;font-size:12.5px}
+  .evtime{margin-left:auto;font-size:10.5px;color:#9a92ab;white-space:nowrap}
+  .evc{font-size:12px;color:var(--ink2);line-height:1.65;white-space:pre-wrap;word-break:break-word}
+  .evmeta{display:flex;gap:5px;flex-wrap:wrap;margin-top:4px}
+  .evmeta em{font-style:normal;font-size:10px;background:#f7f5fc;border-radius:5px;padding:1px 5px;color:#7a7192}
+  /* 朋友圈 */
+  .moment{border:1px solid var(--line);border-radius:11px;padding:8px 10px;margin-bottom:8px;background:#fdfcff}
+  .moment:last-child{margin-bottom:0}
+  .mhead{display:flex;align-items:center;gap:7px;font-size:12px;font-weight:700;margin-bottom:4px}
+  .mhead .av{width:24px;height:24px;flex-basis:24px;font-size:11px}
+  .mtime{margin-left:auto;font-weight:400;font-size:10.5px;color:#9a92ab}
+  .mtext{font-size:12.5px;line-height:1.6;color:var(--ink);white-space:pre-wrap;word-break:break-word}
+  .macts{margin-top:6px;padding-top:5px;border-top:1px dashed var(--line);font-size:11px;color:var(--ink2);line-height:1.6}
+  .macts .like{color:#a35a10}
+  .macts .cmt{margin-top:2px}
+  /* 旅行 */
+  .trip{border:1px solid var(--line);border-radius:12px;padding:9px 10px;margin-bottom:8px;background:linear-gradient(180deg,#fbfefd,#fff)}
+  .trip:last-child{margin-bottom:0}
+  .thead{display:flex;align-items:center;gap:6px;flex-wrap:wrap;font-weight:800;font-size:12.5px}
+  .tstat{margin-left:auto;font-size:10px;font-weight:700;border-radius:999px;padding:1px 7px;background:#e8f6f0;color:#257b5f}
+  .tstat.ended{background:#f1eef8;color:#7a7192}
+  .tmeta{font-size:11px;color:var(--ink2);margin-top:4px;line-height:1.55}
+  .tstory{font-size:12px;color:var(--ink);line-height:1.62;margin-top:5px;white-space:pre-wrap}
+  .toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:rgba(40,30,70,.94);color:#fff;padding:9px 15px;border-radius:999px;font-size:12.5px;opacity:0;pointer-events:none;transition:opacity .2s;z-index:30;max-width:84vw;text-align:center;line-height:1.45}
+  .toast.on{opacity:1}
+  @media (max-width:860px){
+    .grid{grid-template-columns:1fr}
+    .wrap{padding:12px 10px 24px}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="hero">
+    <div>
+      <h1>角色社交</h1>
+      <p>没人找他们说话时，角色们会按自己的性格和关系来往来往：私下聊几句、去彼此朋友圈点赞评论、熟了就约着结伴旅行。关系好、聊得来的更常来往；冷淡话少的很少主动；也会随机「这次什么都不做」，不搞强制剧情。</p>
+    </div>
+    <div class="hero-acts">
+      <label class="switch" title="关掉后后台不会再自动来往，手动按钮仍可用"><input type="checkbox" id="autoToggle"><span>空闲时自动来往</span></label>
+      <button class="btn primary" id="btnTick" type="button">让他们活动一下</button>
+      <button class="btn" id="btnRefresh" type="button">刷新</button>
+    </div>
+  </div>
+  <div class="barline">
+    <span id="autoState">正在读取…</span>
+    <span class="sp"></span>
+    <span id="lastInfo"></span>
+    <button class="btn" id="btnClear" type="button" title="清空私聊/朋友圈互动/事件记录，保留关系数值">清空动态</button>
+    <button class="btn danger" id="btnReset" type="button" title="关系、情绪、事件、旅行、朋友圈互动全部回到初始">重置社交</button>
+  </div>
+  <div class="grid">
+    <section class="col">
+      <div class="card">
+        <h2>角色 <span class="sub">性格五维只用于调度权重，不会对用户念分数</span></h2>
+        <div id="charCards"><div class="empty">正在读取角色…</div></div>
+      </div>
+      <div class="card">
+        <h2>他们之间的关系 <span class="sub">熟悉 / 好感 / 信任 / 默契，允许不对称</span></h2>
+        <div id="relList"><div class="empty">正在读取关系…</div></div>
+      </div>
+    </section>
+    <section class="col">
+      <div class="card">
+        <h2>最近动态 <span class="sub">私聊 · 点赞评论 · 结伴旅行 · 情绪</span></h2>
+        <div id="eventList"><div class="empty">还没有动态。点右上角「让他们活动一下」看看。</div></div>
+      </div>
+      <div class="card">
+        <h2>朋友圈互动聚合 <span class="sub">各角色自己发过的动态 + 伙伴们的赞和评论</span></h2>
+        <div id="momentList"><div class="empty">正在读取朋友圈…</div></div>
+      </div>
+      <div class="card">
+        <h2>结伴旅行</h2>
+        <div id="tripList"><div class="empty">还没约成旅行。关系够熟、愿意出门的角色才会约着一起走。</div></div>
+      </div>
+    </section>
+  </div>
+</div>
+<div class="toast" id="toast"></div>
+<script>
+(function(){
+  var $ = function(id){ return document.getElementById(id); };
+  var state = { data: null, busy: false };
+  var PALETTE = ['#7c5cff','#e26d9b','#2fa58a','#e08a2e','#4f86e8','#9a63d6','#3c9fb5','#d15b5b'];
+  var KIND_LABEL = {dm_chat:'私下聊几句', moments_like:'点赞', moments_comment:'评论', travel_together:'结伴旅行', travel_declined:'没约成', mood:'情绪'};
+  var MOTIVE_LABEL = {greeting:'问候', share:'分享', care:'关心', continue:'接着上次聊'};
+  var MOOD_NEG = {annoyed:1, angry:1, sulky:1, low:1, sad:1};
+
+  function esc(s){
+    return String(s == null ? '' : s).replace(/[&<>"']/g, function(c){
+      return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];
+    });
+  }
+  function hashColor(id){
+    var h = 0, s = String(id || 'x');
+    for (var i = 0; i < s.length; i++) h = (h * 31 + s.charCodeAt(i)) >>> 0;
+    return PALETTE[h % PALETTE.length];
+  }
+  function initial(name){ return String(name || '?').trim().charAt(0) || '?'; }
+  function pct(v){ return Math.max(0, Math.min(100, Math.round(Number(v || 0) * 100))) + '%'; }
+  function fmtTime(ms){
+    if (!ms) return '';
+    var d = new Date(Number(ms));
+    function p(n){ return n < 10 ? '0' + n : '' + n; }
+    return (d.getMonth() + 1) + '-' + p(d.getDate()) + ' ' + p(d.getHours()) + ':' + p(d.getMinutes());
+  }
+  function toast(msg){
+    var t = $('toast');
+    t.textContent = msg || '';
+    t.classList.toggle('on', !!msg);
+    clearTimeout(toast._t);
+    if (msg) toast._t = setTimeout(function(){ t.classList.remove('on'); }, 3200);
+  }
+  function api(path, opts){
+    opts = opts || {};
+    var o = { method: opts.method || 'GET', headers: opts.headers || {}, cache: 'no-store' };
+    if (opts.body !== undefined){
+      o.headers['Content-Type'] = 'application/json';
+      o.body = JSON.stringify(opts.body);
+    }
+    return fetch(path, o).then(function(r){
+      return r.json().catch(function(){ return {}; }).then(function(data){
+        if (!r.ok) throw new Error((data && (data.detail || data.error)) || ('请求失败 ' + r.status));
+        return data;
+      });
+    });
+  }
+
+  function renderChars(list){
+    var box = $('charCards');
+    if (!list || !list.length){ box.innerHTML = '<div class="empty">还没有角色。</div>'; return; }
+    box.innerHTML = list.map(function(c){
+      var m = c.mood || {mood:'calm', label:'平静'};
+      var neg = MOOD_NEG[m.mood] ? ' neg' : (m.mood === 'happy' ? ' happy' : '');
+      var badges = '';
+      if (c.nickname) badges += '<span class="mini">昵称 ' + esc(c.nickname) + '</span>';
+      if (c.age_stage) badges += '<span class="mini">' + esc(c.age_stage) + '</span>';
+      if (c.gender && c.gender !== '未设定') badges += '<span class="mini">' + esc(c.gender) + '</span>';
+      var tr = c.traits || {};
+      var dims = [['extraversion','外向',tr.extraversion],['agreeableness','亲和',tr.agreeableness],['sensitivity','敏感',tr.sensitivity],['curiosity','好奇',tr.curiosity],['orderliness','条理',tr.orderliness]];
+      var bars = dims.map(function(d){
+        return '<div class="trow" title="' + d[1] + ' ' + Number(d[2] || 0).toFixed(2) + '"><span class="tl">' + d[1] + '</span><span class="tbar"><i style="width:' + pct(d[2]) + '"></i></span></div>';
+      }).join('');
+      var moodLine = '心情：' + esc(m.label || '平静') + (m.active && m.intensity ? '（' + Math.round(Number(m.intensity) * 10) + '/10）' : '');
+      var cause = m.active && m.cause ? '<div class="mcause">原因：' + esc(m.cause) + '</div>' : '';
+      return '<div class="charcard" data-cid="' + esc(c.id) + '">' +
+        '<div class="chead"><span class="av" style="background:' + hashColor(c.id) + '">' + esc(initial(c.name)) + '</span>' +
+          '<div style="min-width:0;flex:1"><div class="cname"><span>' + esc(c.name) + '</span>' + badges + '</div>' +
+          '<div><span class="mood' + neg + '">' + moodLine + '</span></div>' +
+          (c.description ? '<div class="cdesc">' + esc(c.description) + '</div>' : '') + cause + '</div></div>' +
+        '<div class="traits">' + bars + '</div>' +
+      '</div>';
+    }).join('');
+  }
+
+  function renderRels(list){
+    var box = $('relList');
+    if (!list || !list.length){ box.innerHTML = '<div class="empty">至少要有两个角色，才谈得上关系。</div>'; return; }
+    var groups = {}, order = [];
+    list.forEach(function(r){
+      var pair = [r.owner_id, r.peer_id].sort();
+      var key = pair.join('|');
+      if (!groups[key]){ groups[key] = { a: r.owner_id, b: r.peer_id, dirs: [], names: {} }; order.push(key); }
+      groups[key].dirs.push(r);
+      groups[key].names[r.owner_id] = r.owner_name;
+      groups[key].names[r.peer_id] = r.peer_name;
+    });
+    var html = order.map(function(key){
+      var g = groups[key];
+      if (!g.dirs.length) return '';
+      var dirs = g.dirs.map(function(r){
+        function rdim(label, v){
+          return '<div class="rdim">' + label + ' ' + pct(v) + '<div class="rbar"><i style="width:' + pct(v) + '"></i></div></div>';
+        }
+        return '<div class="reldir"><div class="dt"><b>' + esc(r.owner_name) + ' 看 ' + esc(r.peer_name) + '</b><span>' + esc(r.label || '') + '</span></div>' +
+          '<div class="rgrid">' + rdim('熟悉', r.familiarity) + rdim('好感', r.affection) + rdim('信任', r.trust) + rdim('默契', r.rapport) + '</div>' +
+          (r.unfinished && r.unfinished_topic ? '<div class="unfin">还没聊完：' + esc(String(r.unfinished_topic).slice(0, 80)) + '</div>' : '') +
+        '</div>';
+      }).join('');
+      return '<div class="relpair"><div class="names">' + esc(g.names[g.a] || g.a) + ' ↔ ' + esc(g.names[g.b] || g.b) + '</div>' + dirs + '</div>';
+    }).join('');
+    box.innerHTML = html || '<div class="empty">还没有关系记录。</div>';
+  }
+
+  function renderEvents(list){
+    var box = $('eventList');
+    if (!list || !list.length){ box.innerHTML = '<div class="empty">还没有动态。点右上角「让他们活动一下」看看。</div>'; return; }
+    box.innerHTML = list.map(function(ev){
+      var cls = ev.kind === 'mood' ? ' mood' : (ev.kind.indexOf('moments') === 0 ? ' moments' : (ev.kind.indexOf('travel') === 0 ? ' travel' : ''));
+      var meta = ev.meta || {};
+      var chips = [];
+      if (meta.motive) chips.push('<em>' + esc(MOTIVE_LABEL[meta.motive] || meta.motive) + '</em>');
+      if (ev.kind === 'moments_comment' || ev.kind === 'moments_like'){
+        if (meta.liked) chips.push('<em>点了赞</em>');
+        if (meta.comment) chips.push('<em>留了评论</em>');
+        if (meta.moment_snippet) chips.push('<em>原动态：' + esc(String(meta.moment_snippet).slice(0, 34)) + '</em>');
+      }
+      if (ev.kind === 'travel_together' && meta.theme) chips.push('<em>' + esc(meta.theme) + '</em>');
+      if (ev.kind === 'travel_together' && meta.days) chips.push('<em>' + esc(meta.days) + ' 天</em>');
+      if (meta.declined_names && meta.declined_names.length) chips.push('<em>婉拒：' + esc(meta.declined_names.join('、')) + '</em>');
+      if (meta.used_fallback) chips.push('<em>本地兜底句</em>');
+      return '<div class="ev' + cls + '" data-kind="' + esc(ev.kind) + '">' +
+        '<div class="evh"><span class="evk">' + esc(KIND_LABEL[ev.kind] || ev.kind) + '</span><span class="evt">' + esc(ev.title) + '</span><span class="evtime">' + esc(fmtTime(ev.created_at)) + '</span></div>' +
+        (ev.content ? '<div class="evc">' + esc(ev.content) + '</div>' : '') +
+        (chips.length ? '<div class="evmeta">' + chips.join('') + '</div>' : '') +
+      '</div>';
+    }).join('');
+  }
+
+  function renderMoments(list){
+    var box = $('momentList');
+    if (!list || !list.length){ box.innerHTML = '<div class="empty">还没有角色发过朋友圈。等角色发动态后，伙伴们会来点赞评论。</div>'; return; }
+    box.innerHTML = list.map(function(m){
+      var likes = (m.likes || []).map(function(x){ return x.actor_name; });
+      var cmts = (m.comments || []).map(function(x){ return '<div class="cmt"><b>' + esc(x.actor_name) + '：</b>' + esc(x.comment) + '</div>'; }).join('');
+      var acts = '';
+      if (likes.length || cmts){
+        acts = '<div class="macts">' + (likes.length ? '<div class="like">♥ ' + esc(likes.join('、')) + ' 赞了</div>' : '') + cmts + '</div>';
+      } else {
+        acts = '<div class="macts" style="color:#a8a0b8">还没有伙伴来互动</div>';
+      }
+      return '<div class="moment" data-owner="' + esc(m.owner_id) + '" data-mid="' + esc(m.id) + '">' +
+        '<div class="mhead"><span class="av" style="background:' + hashColor(m.owner_id) + '">' + esc(initial(m.owner_name)) + '</span><span>' + esc(m.owner_name) + '</span><span class="mtime">' + esc(fmtTime(m.created_at)) + '</span></div>' +
+        '<div class="mtext">' + esc(m.content) + '</div>' + acts +
+      '</div>';
+    }).join('');
+  }
+
+  function renderTrips(list){
+    var box = $('tripList');
+    if (!list || !list.length){ box.innerHTML = '<div class="empty">还没约成旅行。关系够熟、愿意出门的角色才会约着一起走。</div>'; return; }
+    box.innerHTML = list.map(function(t){
+      var ongoing = t.status === 'ongoing';
+      var declined = (t.declined_names || []).length ? ' · 婉拒：' + t.declined_names.join('、') : '';
+      var endTxt = ongoing ? (' · 预计 ' + fmtTime(t.ends_at) + ' 回来') : '';
+      return '<div class="trip" data-trip="' + esc(t.id) + '">' +
+        '<div class="thead"><span>' + esc(t.destination) + '</span><span class="mini">' + esc(t.theme || '') + '</span><span class="tstat' + (ongoing ? '' : ' ended') + '">' + (ongoing ? '旅行中' : '已结束') + '</span></div>' +
+        '<div class="tmeta">同行：' + esc((t.member_names || []).join('、')) + declined + endTxt + '</div>' +
+        (t.story ? '<div class="tstory">' + esc(t.story) + '</div>' : '') +
+      '</div>';
+    }).join('');
+  }
+
+  function render(){
+    var d = state.data || {};
+    var auto = !!d.auto_enabled;
+    $('autoToggle').checked = auto;
+    $('autoState').innerHTML = '自动来往：<b>' + (auto ? '已开启' : '已暂停') + '</b> · 用户不说话约 ' + (d.idle_minutes || 60) + ' 分钟后才可能活动，每次约 ' + Math.round(Number(d.tick_probability || 0.45) * 100) + '% 概率真的做点什么';
+    $('lastInfo').textContent = d.last_action_at ? ('上次活动：' + fmtTime(d.last_action_at)) : '还没活动过';
+    renderChars(d.characters || []);
+    renderRels(d.relations || []);
+    renderEvents(d.events || []);
+    renderMoments(d.moments || []);
+    renderTrips(d.trips || []);
+  }
+
+  function load(){
+    return api('/api/social').then(function(d){
+      state.data = d;
+      render();
+    }).catch(function(e){
+      toast(e.message || '读取失败');
+    });
+  }
+
+  function tick(){
+    if (state.busy) return;
+    state.busy = true;
+    $('btnTick').disabled = true;
+    $('btnTick').textContent = '正在活动…';
+    api('/api/social/tick', { method: 'POST', body: { force: true } }).then(function(d){
+      var msg = '';
+      if (d.skipped || d.done === false){
+        msg = '这次没活动：' + (d.skipped || d.reason || '大家各干各的');
+      } else if (d.action === 'dm_chat'){
+        var lines = d.lines || [];
+        msg = d.actor_name + '找' + d.partner_name + '聊了几句：' + (lines[0] || '') + ' / ' + (lines[1] || '');
+      } else if (d.action === 'moments_interact'){
+        msg = (d.actor_name || '角色') + '去' + (d.owner_name || '伙伴') + '的朋友圈' + (d.liked ? '点了赞' : '') + (d.comment ? '，评论：' + d.comment : '');
+      } else if (d.action === 'travel_together'){
+        if (d.accepted === false){
+          msg = (d.initiator_name || '角色') + '约' + ((d.declined_names || []).join('、') || '伙伴') + '去' + (d.destination || '') + '，被婉拒了';
+        } else {
+          msg = (d.member_names || []).join('、') + '结伴去了' + (d.destination || '') + '：' + (d.story || '');
+        }
+      } else {
+        msg = '活动完成';
+      }
+      toast(msg.slice(0, 140));
+      return load();
+    }).catch(function(e){
+      toast(e.message || '活动失败');
+    }).then(function(){
+      state.busy = false;
+      $('btnTick').disabled = false;
+      $('btnTick').textContent = '让他们活动一下';
+    });
+  }
+
+  $('btnTick').onclick = tick;
+  $('btnRefresh').onclick = function(){ load().then(function(){ toast('已刷新'); }); };
+  $('autoToggle').onchange = function(){
+    var el = $('autoToggle');
+    api('/api/social/auto', { method: 'POST', body: { enabled: el.checked } }).then(function(d){
+      if (state.data) state.data.auto_enabled = !!d.auto_enabled;
+      render();
+      toast(d.auto_enabled ? '已开启：空闲时会自己来往' : '已暂停自动来往，手动按钮仍可用');
+    }).catch(function(e){
+      el.checked = !el.checked;
+      toast(e.message || '设置失败');
+    });
+  };
+  $('btnClear').onclick = function(){
+    if (state.busy) return;
+    if (!confirm('清空私聊、朋友圈互动和动态记录？角色之间的关系数值会保留。')) return;
+    api('/api/social/clear-events', { method: 'POST', body: {} }).then(function(){
+      toast('动态已清空');
+      return load();
+    }).catch(function(e){ toast(e.message || '清空失败'); });
+  };
+  $('btnReset').onclick = function(){
+    if (state.busy) return;
+    if (!confirm('重置全部社交数据？关系、情绪、私聊、朋友圈互动、旅行记录都会清掉，回到刚认识的状态。')) return;
+    api('/api/social/reset', { method: 'POST', body: {} }).then(function(){
+      toast('社交已重置');
+      return load();
+    }).catch(function(e){ toast(e.message || '重置失败'); });
+  };
+
+  load().then(function(){ $('btnTick').disabled = false; });
+})();
+</script>
+</body>
+</html>

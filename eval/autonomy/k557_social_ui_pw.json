@@ -1,0 +1,119 @@
+{
+  "suite": "K557-K583_social_v3_ui",
+  "at": "2026-12-21 18:19:43",
+  "passed": 22,
+  "total": 22,
+  "all_ok": true,
+  "results": [
+    {
+      "name": "U1_shell_social_tab_default_visible",
+      "ok": true,
+      "detail": "{\"social\": true, \"group\": true}"
+    },
+    {
+      "name": "U2_create_role_with_identity_personality",
+      "ok": true,
+      "detail": "{\"id\": \"c_6b95670c\", \"nickname\": \"橘座\", \"aliases\": [\"小橘\", \"橘座\"], \"pers\": {\"extraversion\": 0.2, \"agreeableness\": 0.4, \"likes\": [\"晒太阳\", \"小鱼干\"], \"dislikes\": [\"吵闹\"]}}"
+    },
+    {
+      "name": "U3_persona_summary_shows_identity_and_custom",
+      "ok": true,
+      "detail": "身份与性格（可选）：昵称 橘座 · 成年 · 3 岁 · 男 · 代词 他 · 性格已自定义"
+    },
+    {
+      "name": "U3b_persona_form_prefilled",
+      "ok": true,
+      "detail": "{\"nickname\": \"橘座\", \"extra\": \"0.2\", \"likes\": \"晒太阳、小鱼干\"}"
+    },
+    {
+      "name": "U3c_save_persona_partial_keeps_custom_dims",
+      "ok": true,
+      "detail": "{\"call_user\": \"老板\", \"extra\": 0.2, \"likes\": [\"晒太阳\", \"小鱼干\"]}"
+    },
+    {
+      "name": "U3d_identity_only_save_keeps_auto_personality",
+      "ok": true,
+      "detail": "{\"nickname\": \"桌桌\", \"pers_keys\": [], \"source\": \"derived\"}"
+    },
+    {
+      "name": "U4_group_question_renders_tags_and_quotes",
+      "ok": true,
+      "detail": "{\"user\": 1, \"char\": 2, \"q\": 1, \"ref\": 2, \"tags\": 5, \"quote\": 2, \"reply\": 3}"
+    },
+    {
+      "name": "U5_replybar_shows_target",
+      "ok": true,
+      "detail": "回复 #3 阿橘：好呀，收到～（只让 阿橘 接话）"
+    },
+    {
+      "name": "U5b_quote_reply_only_target_role",
+      "ok": true,
+      "detail": "{\"user\": 2, \"char\": 3, \"last\": \"阿 阿橘 ↩ #4 用户 → 用户 回复 回复 #4 我：那你呢？ 好呀，收到～\", \"bar_hidden\": true}"
+    },
+    {
+      "name": "U5c_cancel_reply_hides_bar",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "U5d_group_standalone_shows_quotes",
+      "ok": true,
+      "detail": "{\"quote\": 4, \"title\": \"多线测试群\"}"
+    },
+    {
+      "name": "U6_social_page_chars_mood_relations_moments",
+      "ok": true,
+      "detail": "{\"cards\": 2, \"rel_pairs\": 1, \"rel_dirs\": 2, \"moment_cards\": 1, \"rel_head\": \"小桌 ↔ 阿橘 小桌 看 阿橘 关系挺好 熟悉 60% 好感 60% 信任 55% 默契 50% 阿橘 看 小桌 关系很铁 熟悉 70% 好感 82% 信任 75% 默契 70%\"}"
+    },
+    {
+      "name": "U6b_social_auto_toggle_on_by_default",
+      "ok": true,
+      "detail": "{\"checked\": true}"
+    },
+    {
+      "name": "U7_social_tick_creates_event_ui",
+      "ok": true,
+      "detail": "{\"toast\": \"小桌去阿橘的朋友圈点了赞，评论：看着挺舒服。\", \"ev\": \"评论 小桌给阿橘的朋友圈点赞并留了句评论 12-21 18:19 看着挺舒服。 点了赞 留了评论 原动态：阿橘今天在窗台晒了一下午太阳。\"}"
+    },
+    {
+      "name": "U8_social_auto_toggle_persists",
+      "ok": true,
+      "detail": "{\"auto\": false, \"state\": \"自动来往：已暂停 · 用户不说话约 60 分钟后才可能活动，每次约 45% 概率真的做点什么\"}"
+    },
+    {
+      "name": "U8b_social_auto_toggle_back_on",
+      "ok": true,
+      "detail": "{\"auto\": true}"
+    },
+    {
+      "name": "U9_social_clear_events_keeps_relations",
+      "ok": true,
+      "detail": "{\"ev\": 0, \"rels\": 1}"
+    },
+    {
+      "name": "U10_social_reset_clears_mood_and_relations",
+      "ok": true,
+      "detail": "{\"cards\": \"小 小桌 昵称 桌桌 心情：平静 默认角色，沿用原来的 data/ 目录 外向 亲和 敏感 好奇 条理 阿 阿橘 昵称 橘座 成年 男 心情：平静 一只话少的橘猫 外向 亲和 敏感 好奇 条理\", \"rel\": \"小桌 ↔ 阿橘 小桌 看 阿橘 还不太熟 熟悉 18% 好感 15% 信任 15% 默契 10% 阿橘 看 小桌 还不太熟 熟悉 18% 好感 15% 信任 15% 默契 10%\"}"
+    },
+    {
+      "name": "U11_social_trip_card_rendered",
+      "ok": true,
+      "detail": "{\"api\": {\"accepted\": true, \"destination\": \"长沙橘子洲\", \"member_names\": [\"阿橘\", \"小桌\"], \"story\": \"一起去了趟，走了不少路，吃了点东西，回来挺高兴。\"}, \"ui\": \"长沙橘子洲 逛吃两日 旅行中 同行：阿橘、小桌 · 预计 12-23 18:19 回来 一起去了趟，走了不少路，吃了点东西，回来挺高兴。\"}"
+    },
+    {
+      "name": "U12_social_standalone_page",
+      "ok": true,
+      "detail": "{\"cards\": 2, \"trips\": 1}"
+    },
+    {
+      "name": "U13_no_page_errors",
+      "ok": true,
+      "detail": "{\"errors\": []}"
+    },
+    {
+      "name": "U14_console_errors_logged",
+      "ok": true,
+      "detail": "{\"console_errors\": []}"
+    }
+  ]
+}

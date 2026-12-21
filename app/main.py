@@ -29,6 +29,7 @@ from .api import chatlog as chatlog_api  # noqa: E402
 from .api import petpack as petpack_api  # noqa: E402
 from .api import characters as characters_api  # noqa: E402
 from .api import groups as groups_api  # noqa: E402
+from .api import social as social_api  # noqa: E402
 from .api import assistant as assistant_api  # noqa: E402
 from .api import autonomy as autonomy_api  # noqa: E402
 from .api import (admin as admin_api,
@@ -308,6 +309,13 @@ async def lifespan(app: FastAPI):
     # 小桌的朋友圈：早中晚随机发真实动态
     from .tasks import moment_scheduler
     moment_scheduler.start_scheduler()
+    # 角色自主社交：按性格和关系自己串门、点赞评论、结伴旅行（带空闲门控与随机跳过）
+    try:
+        from .tasks import social_scheduler
+        social_scheduler.start_scheduler()
+    except Exception as _exc:  # noqa: BLE001
+        from .core.safe import log_exc as _log_exc
+        _log_exc("social.start", _exc)
     # 桌宠日常行为日志：白天轮换空闲行为（看剧/出门/浏览…），给日记和谈资攒素材
     from .memory import activity as _activity_sched
     _activity_sched.start_scheduler()
@@ -498,6 +506,7 @@ app.include_router(safety.router)
 app.include_router(session.router)
 app.include_router(characters_api.router)
 app.include_router(groups_api.router)
+app.include_router(social_api.router)
 app.include_router(message.router)
 app.include_router(activity.router)
 app.include_router(health.router)

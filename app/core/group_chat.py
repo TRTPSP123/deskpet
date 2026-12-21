@@ -125,6 +125,7 @@ def _member_public(member_ids: list[str]) -> list[dict]:
         if it:
             out.append({"id": mid, "name": it.get("name") or mid,
                         "avatar_url": it.get("avatar_url") or "",
+                        "aliases": list(it.get("aliases") or []),
                         "llm_effective": it.get("llm_effective") or "",
                         "exists": True})
         else:
@@ -134,12 +135,25 @@ def _member_public(member_ids: list[str]) -> list[dict]:
 
 
 def _msg_public(row) -> dict:
-    meta = {}
     try:
         meta = json.loads(row["meta"] or "{}")
+        if not isinstance(meta, dict):
+            meta = {"_legacy": meta}
     except Exception:
         meta = {}
-    return {
+    # K563 多线对话：把关系信息提升到顶层，同时兼容旧消息 meta={"reply_to":"user"}
+    legacy = meta.get("reply_to") == "user"
+    raw_rt = meta.get("reply_to")
+    reply_to = int(raw_rt) if isinstance(raw_rt, int) and not isinstance(raw_rt, bool) and raw_rt > 0 else 0
+    targets = [str(x) for x in (meta.get("targets") or []) if x] if isinstance(meta.get("targets"), list) else []
+    target_names = [str(x) for x in (meta.get("target_names") or []) if x] if isinstance(meta.get("target_names"), list) else []
+    if legacy:
+        targets, target_names = ["user"], ["用户"]
+    try:
+        thread_root = int(meta.get("thread_root") or 0)
+    except Exception:
+        thread_root = 0
+    out = {
         "id": int(row["id"]),
         "group_id": row["group_id"],
         "sender_type": row["sender_type"],
@@ -148,7 +162,17 @@ def _msg_public(row) -> dict:
         "content": row["content"] or "",
         "created_at": int(row["created_at"] or 0),
         "meta": meta,
+        "reply_to": reply_to,
+        "reply_to_name": str(meta.get("reply_to_name") or ("用户" if legacy else "")),
+        "targets": targets,
+        "target_names": target_names,
+        "thread_root": thread_root,
+        "intent": str(meta.get("intent") or ""),
+        "route": str(meta.get("route") or ("legacy_user_reply" if legacy else "")),
     }
+    if legacy:
+        out["legacy_reply_to"] = "user"
+    return out
 
 
 def _group_public(row) -> dict:
@@ -283,16 +307,226 @@ def _recent_messages(gid: str, limit: int = 40) -> list[dict]:
     return [_msg_public(r) for r in rows]
 
 
+_QUESTION_RE = re.compile(
+    r"[?？]|(?:什么|啥|怎么|咋|如何|为什么|为啥|哪个|哪里|哪儿|谁|几|多少|吗|要不要|是不是|能不能|可不可以|行不行|好不好)"
+)
+
+
+def _looks_like_question(text: str) -> bool:
+    """判断像不像提问；不用单字「呢」，避免把「我听着呢」误判成问句。"""
+    return bool(_QUESTION_RE.search(str(text or "")))
+
+
+def _sender_token(m: dict) -> str:
+    if m.get("sender_type") == "user":
+        return "user"
+    return str(m.get("sender_id") or m.get("sender_name") or "")
+
+
+def _sender_label(m: dict) -> str:
+    if m.get("sender_type") == "user":
+        return "用户"
+    return str(m.get("sender_name") or m.get("sender_id") or "角色")
+
+
+def _member_token_map(group_pub: dict) -> dict[str, dict]:
+    return {str(m.get("id")): m for m in (group_pub.get("members") or []) if m.get("exists")}
+
+
+def _target_label(token: str, group_pub: dict) -> str:
+    if token == "user":
+        return "用户"
+    if token == "all":
+        return "全体"
+    m = _member_token_map(group_pub).get(token)
+    return str(m.get("name") or token) if m else str(token)
+
+
+def _explicit_mentions(text: str, group_pub: dict) -> tuple[list[str], list[str]]:
+    """解析显式 @：@全体/@all 或 @角色名/@别名。返回 (token 列表, 显示名列表)。"""
+    members = [m for m in group_pub.get("members") or [] if m.get("exists")]
+    t = str(text or "")
+    if "@all" in t.lower() or "@全体" in t:
+        return ["all"], ["全体"]
+    pairs: list[tuple[str, dict]] = []
+    for m in members:
+        for nm in [m.get("name")] + list(m.get("aliases") or []):
+            s = str(nm or "").strip()
+            if s:
+                pairs.append((s, m))
+    pairs.sort(key=lambda x: -len(x[0]))
+    ids: list[str] = []
+    names: list[str] = []
+    for nm, m in pairs:
+        if f"@{nm}" in t or ("@" + nm.replace(" ", "")) in t.replace(" ", ""):
+            mid = str(m.get("id"))
+            if mid not in ids:
+                ids.append(mid)
+                names.append(str(m.get("name") or mid))
+    return ids, names
+
+
+def _is_question_msg(m: dict) -> bool:
+    return bool(m.get("intent") == "question" or _looks_like_question(m.get("content") or ""))
+
+
+def _question_addressed_to(m: dict, me: str, group_pub: dict) -> bool:
+    if _sender_token(m) == me:
+        return False
+    targets = list(m.get("targets") or [])
+    if not targets:
+        return True
+    if "all" in targets or me in targets:
+        return True
+    # 旧消息没有 targets：用户公开提问算问大家
+    if m.get("sender_type") == "user" and not m.get("route"):
+        return True
+    return False
+
+
+def _answered_by(rows: list[dict], q: dict, me: str) -> dict | None:
+    q_tok = _sender_token(q)
+    for m in rows:
+        if m.get("id", 0) <= q.get("id", 0):
+            continue
+        if m.get("sender_type") != "character" or m.get("sender_id") != me:
+            continue
+        if int(m.get("reply_to") or 0) == int(q.get("id") or 0):
+            return m
+        # 兼容旧消息（meta.reply_to="user"）或缺 reply_to 的数据
+        mt = list(m.get("targets") or [])
+        if not int(m.get("reply_to") or 0) and (q_tok in mt or "all" in mt):
+            return m
+    return None
+
+
+def _pending_questions(rows: list[dict], member: dict, group_pub: dict) -> list[dict]:
+    me = str(member["id"])
+    out = []
+    for q in rows:
+        if not _is_question_msg(q):
+            continue
+        if not _question_addressed_to(q, me, group_pub):
+            continue
+        if _answered_by(rows, q, me):
+            continue
+        out.append(q)
+    return out
+
+
+def _my_questions(rows: list[dict], member: dict) -> list[dict]:
+    me = str(member["id"])
+    out = []
+    for q in rows:
+        if q.get("sender_type") != "character" or q.get("sender_id") != me:
+            continue
+        if not _is_question_msg(q):
+            continue
+        rep = None
+        for m in rows:
+            if m.get("id", 0) <= q.get("id", 0):
+                continue
+            if _sender_token(m) == me:
+                continue
+            if int(m.get("reply_to") or 0) == int(q.get("id") or 0):
+                rep = m
+                break
+            if str(q.get("id")) == str(m.get("thread_root") or "") and _sender_token(m) in (q.get("targets") or []):
+                rep = m
+                break
+        out.append({"question": q, "reply": rep})
+    return out
+
+
+def _recent_other_lines(rows: list[dict], me: str, group_pub: dict, limit: int = 4) -> list[str]:
+    out: list[str] = []
+    for m in reversed(rows[-12:]):
+        if _sender_token(m) == me:
+            continue
+        targets = [t for t in (m.get("targets") or []) if t != me]
+        if not targets and not _is_question_msg(m):
+            continue
+        names = [(_target_label(t, group_pub)) for t in targets]
+        text = re.sub(r"\s+", " ", str(m.get("content") or "")).strip()
+        if len(text) > 42:
+            text = text[:42] + "…"
+        tgt = ("→" + "、".join(names)) if names else ""
+        out.append(f"#{m['id']} {_sender_label(m)}{tgt}：{text}")
+        if len(out) >= limit:
+            break
+    return list(reversed(out))
+
+
+def _addressing_block(group_pub: dict, member: dict, rows: list[dict], plan: dict | None = None) -> str:
+    """给发言角色的「多线关系」提示：在回谁、问过啥、谁接了、还欠谁一句。"""
+    me = str(member["id"])
+    plan = plan or {}
+    cur_rt = int(plan.get("reply_to") or 0)
+    pending = [q for q in _pending_questions(rows, member, group_pub) if int(q.get("id") or 0) != cur_rt]
+    my_qs = _my_questions(rows, member)
+    lines = ["\n\n【群聊里的多线关系（先看这里）】"]
+    cur = str(plan.get("current_desc") or "").strip()
+    if cur:
+        lines.append("- 你这轮正在回应：" + cur)
+    if pending:
+        lines.append("- 别人问过你、还等你回的（挑最该回的回，不用每条都答）：")
+        for q in pending[-3:]:
+            text = re.sub(r"\s+", " ", str(q.get("content") or "")).strip()
+            if len(text) > 60:
+                text = text[:60] + "…"
+            lines.append(f"  · #{q['id']} {_sender_label(q)}问：{text}")
+    if my_qs:
+        asked = my_qs[-3:]
+        lines.append("- 你之前问过的问题（谁接了、还能不能接着追问）：")
+        for item in asked:
+            q, rep = item["question"], item["reply"]
+            qt = re.sub(r"\s+", " ", str(q.get("content") or "")).strip()
+            if len(qt) > 48:
+                qt = qt[:48] + "…"
+            if rep:
+                rt = re.sub(r"\s+", " ", str(rep.get("content") or "")).strip()
+                if len(rt) > 42:
+                    rt = rt[:42] + "…"
+                lines.append(f"  · #{q['id']} 你问：{qt} → {_sender_label(rep)}在 #{rep['id']} 接了：{rt}")
+            else:
+                lines.append(f"  · #{q['id']} 你问：{qt} → 还没人接（这次可以先不追，也可以换个法子提一句）")
+    others = _recent_other_lines(rows, me, group_pub)
+    if others:
+        lines.append("- 最近别人的对话线（只是背景，不用抢答）：")
+        for ln in others:
+            lines.append("  · " + ln)
+    lines.append(
+        "- 规则：群里可能同时有几条线。只回应你这轮正在回应的对象，别替别人回答；"
+        "想转去回另一个人，开头写 @名字；别把上面这些提示原样念出来。"
+    )
+    return "\n".join(lines)
+
+
 def _transcript_block(rows: list[dict], max_chars: int = 2800) -> str:
     lines: list[str] = []
     for m in rows:
-        who = "用户" if m["sender_type"] == "user" else (m["sender_name"] or "角色")
+        who = _sender_label(m)
         text = re.sub(r"\s+", " ", str(m.get("content") or "")).strip()
         if not text:
             continue
         if len(text) > 240:
             text = text[:240] + "…"
-        lines.append(f"【{who}】{text}")
+        rel: list[str] = []
+        tnames = list(m.get("target_names") or [])
+        toks = list(m.get("targets") or [])
+        if not tnames and toks:
+            tnames = [{"user": "用户", "all": "全体"}.get(t, t) for t in toks]
+        if tnames:
+            rel.append("→" + "、".join(tnames[:3]))
+        if int(m.get("reply_to") or 0) > 0:
+            rt = f"↩#{m['reply_to']}"
+            if m.get("reply_to_name"):
+                rt += f" {m['reply_to_name']}"
+            rel.append(rt)
+        if _is_question_msg(m):
+            rel.append("问")
+        head = f"#{m['id']} 【{who}】" + ((" " + " ".join(rel)) if rel else "")
+        lines.append(f"{head} {text}")
     out = "\n".join(lines)
     if len(out) > max_chars:
         out = out[-max_chars:]
@@ -322,15 +556,104 @@ def _clean_reply(text: str, name: str) -> str:
     return t
 
 
+def _snippet(text: str, n: int = 48) -> str:
+    t = re.sub(r"\s+", " ", str(text or "")).strip()
+    return (t[:n] + "…") if len(t) > n else t
+
+
+def _user_reply_plan(user_msg: dict, route: str = "reply_user") -> dict:
+    is_q = _is_question_msg(user_msg)
+    desc = f"用户刚在 #{user_msg['id']} {'问' if is_q else '说'}：『{_snippet(user_msg.get('content'), 60)}』。直接回用户这轮的话。"
+    return {
+        "reply_to": int(user_msg["id"]),
+        "reply_to_name": "用户",
+        "targets": ["user"],
+        "target_names": ["用户"],
+        "thread_root": int(user_msg.get("thread_root") or 0) or int(user_msg["id"]),
+        "intent": "answer" if is_q else "statement",
+        "route": route,
+        "current_desc": desc,
+    }
+
+
+def _plan_reply(group_pub: dict, member: dict, rows: list[dict]) -> dict:
+    """角色自己接话时决定这轮回哪条、走哪条线。"""
+    me = str(member.get("id") or "")
+    pending = _pending_questions(rows, member, group_pub)
+    if pending:
+        q = pending[-1]
+        tok = _sender_token(q)
+        nm = _sender_label(q)
+        return {
+            "reply_to": int(q["id"]),
+            "reply_to_name": nm,
+            "targets": [tok],
+            "target_names": [nm],
+            "thread_root": int(q.get("thread_root") or 0) or int(q["id"]),
+            "intent": "answer",
+            "route": "answer_pending_question",
+            "current_desc": (
+                f"{nm}在 #{q['id']} 问你：『{_snippet(q.get('content'), 60)}』。"
+                "这是点名/问到你头上的问题，先直接回它；如果同时有人插了别的话，也可以先应一句再回。"
+            ),
+        }
+    target = next((m for m in reversed(rows) if _sender_token(m) != me), None)
+    if target is not None:
+        tok = _sender_token(target)
+        nm = _sender_label(target)
+        is_q = _is_question_msg(target)
+        is_user = target.get("sender_type") == "user"
+        if is_user:
+            route = "reply_user_question" if is_q else "reply_user"
+        elif is_q:
+            route = "continue_thread_answer"
+        else:
+            route = "continue_thread"
+        desc = f"{nm}在 #{target['id']} {'问你' if is_q else '说'}：『{_snippet(target.get('content'), 60)}』。"
+        return {
+            "reply_to": int(target["id"]),
+            "reply_to_name": nm,
+            "targets": [tok],
+            "target_names": [nm],
+            "thread_root": int(target.get("thread_root") or 0) or int(target["id"]),
+            "intent": "answer" if is_q else "statement",
+            "route": route,
+            "current_desc": desc + ("直接回这个问题。" if is_q else "顺着这条线接一句，别抢别人的话。"),
+        }
+    return {
+        "reply_to": 0, "reply_to_name": "", "targets": ["all"], "target_names": ["全体"],
+        "thread_root": 0, "intent": "statement", "route": "start_topic",
+        "current_desc": "群里还没人说话，你起个头或随口打个招呼。",
+    }
+
+
+def _final_meta(plan: dict, *, auto: bool = False, turn: int = 0) -> dict:
+    meta = {
+        "reply_to": int(plan.get("reply_to") or 0),
+        "reply_to_name": str(plan.get("reply_to_name") or ""),
+        "targets": list(plan.get("targets") or []),
+        "target_names": list(plan.get("target_names") or []),
+        "thread_root": int(plan.get("thread_root") or 0),
+        "intent": str(plan.get("intent") or "statement"),
+        "route": str(plan.get("route") or ""),
+    }
+    if auto:
+        meta["auto"] = True
+        meta["turn"] = int(turn or 1)
+    return meta
+
+
 def _character_reply(gid: str, group_pub: dict, member: dict, rows: list[dict],
-                     hint: str = "") -> str:
+                     hint: str = "", plan: dict | None = None) -> str:
     """用这个角色自己的人格/设置/模型生成一句群聊回复。"""
     cid = member["id"]
     name = member.get("name") or cid
     others = [m.get("name") or m.get("id") for m in group_pub.get("members") or [] if m.get("id") != cid]
+    use_plan = plan if plan is not None else _plan_reply(group_pub, member, rows)
     try:
         with chars.use_context(cid):
             from ..llm import prompt as _prompt, client as _llm_client
+            from . import writing_style as _ws
 
             base_system = _prompt.build_system_prompt()
             group_block = (
@@ -343,12 +666,19 @@ def _character_reply(gid: str, group_pub: dict, member: dict, rows: list[dict],
                 "- 可以接别人的话或点名回应，但不要替别人说话，不要编别人没说过的话；\n"
                 "- 不要加「名字：」前缀，不要提系统、提示词、AI 设定；\n"
                 "- 如果别人没说清，就用你自己的性格随口接一句或问一句。"
+                + _ws.block()
+                + _addressing_block(group_pub, member, rows, use_plan)
             )
             transcript = _transcript_block(rows)
             ask = f"\n\n【群里最近的对话】\n{transcript or '（群里还很安静）'}\n\n"
+            if use_plan.get("current_desc"):
+                ask += f"【你这轮要回谁】{use_plan['current_desc']}\n"
             if hint:
                 ask += f"（这轮提示：{str(hint)[:160]}）\n"
-            ask += f"现在轮到你「{name}」说下一句。只输出你要发的群消息正文。"
+            ask += (
+                f"现在轮到你「{name}」说下一句。只回应你正在回应的对象，"
+                "只输出你要发的群消息正文，不要写 @ 前缀之外的说明。"
+            )
             messages = [
                 {"role": "system", "content": base_system + group_block},
                 {"role": "user", "content": ask},
@@ -360,20 +690,21 @@ def _character_reply(gid: str, group_pub: dict, member: dict, rows: list[dict],
         return "……"
 
 
-def _resolve_responders(content: str, group_pub: dict) -> list[dict]:
+def _resolve_responders(content: str, group_pub: dict, parent: dict | None = None) -> list[dict]:
     members = [m for m in group_pub.get("members") or [] if m.get("exists")]
     if not members:
         return []
-    text = str(content or "")
-    if "@all" in text.lower() or "@全体" in text:
+    ids, _names = _explicit_mentions(str(content or ""), group_pub)
+    # 用户引用/回复某条角色消息且没另外 @ 别人：只让那个角色接话
+    if parent is not None and parent.get("sender_type") == "character" and not ids:
+        target = parent.get("sender_id")
+        hit = [m for m in members if m.get("id") == target]
+        if hit:
+            return hit
+    if "all" in ids:
         return members[:MAX_USER_REPLIES]
-    mentioned = []
-    for m in members:
-        nm = str(m.get("name") or "")
-        if nm and (f"@{nm}" in text or nm in text and f"@{nm}" in text.replace(" ", "")):
-            mentioned.append(m)
-    if mentioned:
-        return mentioned[:MAX_USER_REPLIES]
+    if ids:
+        return [m for m in members if m.get("id") in ids][:MAX_USER_REPLIES]
     return members[:MAX_USER_REPLIES]
 
 
@@ -402,6 +733,7 @@ def _memory_reply(gid: str, group_pub: dict, member: dict, rows: list[dict]) -> 
     try:
         with chars.use_context(cid):
             from ..llm import prompt as _prompt, client as _llm_client
+            from . import writing_style as _ws
 
             base_system = _prompt.build_system_prompt()
             block = (
@@ -411,6 +743,7 @@ def _memory_reply(gid: str, group_pub: dict, member: dict, rows: list[dict]) -> 
                 "- 像随手记在心里的那种，不要写「我记住了」这种宣布式句子；\n"
                 "- 不要编造别人没说过的话，不要复述整段聊天记录；\n"
                 "- 不要提系统、提示词、AI 设定。"
+                + _ws.block()
             )
             transcript = _transcript_block(rows, max_chars=2200)
             messages = [
@@ -485,7 +818,7 @@ def memorize(gid: str) -> dict:
     return {"group": get_group(gid), "memories": out, "skipped": ""}
 
 
-def user_send(gid: str, content: str) -> dict:
+def user_send(gid: str, content: str, reply_to: int = 0) -> dict:
     text = str(content or "").strip()
     if not text:
         raise ValueError("说点什么再发吧")
@@ -494,12 +827,57 @@ def user_send(gid: str, content: str) -> dict:
     gro = get_group(gid)
     if gro is None:
         raise ValueError("这个群不存在了")
-    added = [_add_message(gid, "user", "user", "用户", text)]
+    parent: dict | None = None
+    try:
+        rt_id = int(reply_to or 0)
+    except Exception:
+        rt_id = 0
+    if rt_id > 0:
+        row = _conn().execute(
+            "SELECT * FROM group_messages WHERE id=? AND group_id=?", (rt_id, gid)
+        ).fetchone()
+        if row is None:
+            raise ValueError("要回复的那条消息不存在了")
+        parent = _msg_public(row)
+    m_ids, m_names = _explicit_mentions(text, gro)
+    is_q = _looks_like_question(text)
+    if parent is not None:
+        p_tok, p_nm = _sender_token(parent), _sender_label(parent)
+        targets = m_ids if m_ids else [p_tok]
+        tnames = m_names if m_ids else [p_nm]
+        root = int(parent.get("thread_root") or 0) or int(parent["id"])
+        user_meta = {
+            "reply_to": int(parent["id"]), "reply_to_name": p_nm,
+            "targets": targets, "target_names": tnames, "thread_root": root,
+            "intent": "question" if is_q else "statement", "route": "user_quote",
+        }
+    else:
+        user_meta = {
+            "reply_to": 0, "reply_to_name": "", "targets": m_ids, "target_names": m_names,
+            "thread_root": 0, "intent": "question" if is_q else "statement",
+            "route": ("user_all" if "all" in m_ids else
+                      ("user_mention" if m_ids else ("user_question" if is_q else "user_broadcast"))),
+        }
+    user_msg = _add_message(gid, "user", "user", "用户", text, user_meta)
+    added = [user_msg]
+    if parent is not None:
+        reply_route = "reply_user_quote"
+    elif "all" in m_ids:
+        reply_route = "reply_user_all"
+    elif m_ids:
+        reply_route = "reply_user_mention"
+    elif is_q:
+        reply_route = "reply_user_question"
+    else:
+        reply_route = "reply_user"
     # 逐个角色回应：每个都看到前面角色刚说的话，形成你来我往
-    for m in _resolve_responders(text, gro):
+    for m in _resolve_responders(text, gro, parent=parent):
         rows = _recent_messages(gid, 40)
-        reply = _character_reply(gid, gro, m, rows)
-        added.append(_add_message(gid, "character", m["id"], m["name"], reply, {"reply_to": "user"}))
+        plan = _user_reply_plan(user_msg, route=reply_route)
+        reply = _character_reply(gid, gro, m, rows, plan=plan)
+        added.append(_add_message(
+            gid, "character", m["id"], m["name"], reply, _final_meta(plan)
+        ))
     return {"group": get_group(gid), "messages": added}
 
 
@@ -525,18 +903,16 @@ def auto_chat(gid: str, turns: int = 2, starter_id: str = "", hint: str = "") ->
         last_char = next((r["sender_id"] for r in reversed(rows0) if r["sender_type"] == "character"), "")
         if last_char and any(m["id"] == last_char for m in members):
             idx = (next(i for i, m in enumerate(members) if m["id"] == last_char) + 1) % len(members)
-    members_no_self = len(members) >= 2
     added: list[dict] = []
     for t in range(n):
-        if not members_no_self:
-            break
         m = members[(idx + t) % len(members)]
         rows = _recent_messages(gid, 40)
-        reply = _character_reply(gid, gro, m, rows, hint=hint if t == 0 else "")
+        plan = _plan_reply(gro, m, rows)
+        reply = _character_reply(gid, gro, m, rows, hint=hint if t == 0 else "", plan=plan)
         if not reply:
             reply = "……"
         added.append(_add_message(
             gid, "character", m["id"], m["name"], reply,
-            {"auto": True, "turn": t + 1},
+            _final_meta(plan, auto=True, turn=t + 1),
         ))
     return {"group": get_group(gid), "messages": added}

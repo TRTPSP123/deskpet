@@ -161,6 +161,25 @@
   .char-conn-acts button { border: 1px solid var(--line); background: #fff; border-radius: 7px; padding: 4px 8px; font-size: 11px; color: var(--ink2); cursor: pointer; }
   .char-conn-acts button.primary { background: var(--brand); border-color: var(--brand); color: #fff; }
   .char-conn-tip { margin-top: 4px; line-height: 1.45; color: #9a92ab; }
+  /* K557 身份卡与结构化性格（可选） */
+  .char-persona { margin-top: 6px; border: 1px dashed var(--line); border-radius: 9px; padding: 6px 8px; background: #fcfbff; font-size: 11.5px; color: var(--ink2); }
+  .char-persona summary { cursor: pointer; outline: none; }
+  .char-persona[open] summary { margin-bottom: 6px; color: var(--ink); }
+  .persona-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+  .persona-grid label { display: flex; flex-direction: column; gap: 3px; font-size: 10.5px; color: #8d84a3; }
+  .persona-grid input, .persona-grid select { width: 100%; box-sizing: border-box; border: 1px solid var(--line); border-radius: 7px; padding: 5px 7px; font: 11.5px inherit; color: var(--ink); background: #fff; outline: none; }
+  .persona-grid input:focus, .persona-grid select:focus { border-color: var(--brand); }
+  .persona-grid .full { grid-column: 1 / 3; }
+  .persona-dims { display: grid; grid-template-columns: 1fr 1fr; gap: 4px 10px; margin-top: 3px; }
+  .persona-dim { display: flex; align-items: center; gap: 6px; font-size: 10.5px; color: #6b6185; }
+  .persona-dim span { flex: 0 0 46px; }
+  .persona-dim input[type=range] { flex: 1; padding: 0; accent-color: var(--brand); }
+  .persona-acts { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 7px; }
+  .persona-acts button { border: 1px solid var(--line); background: #fff; border-radius: 7px; padding: 4px 8px; font-size: 11px; color: var(--ink2); cursor: pointer; }
+  .persona-acts button.primary { background: var(--brand); border-color: var(--brand); color: #fff; }
+  .char-form .wide { grid-column: 1 / 3; }
+  .char-form details.char-more { grid-column: 1 / 3; border: 1px dashed var(--line); border-radius: 9px; padding: 7px 9px; background: #fcfbff; font-size: 11.5px; color: var(--ink2); }
+  .char-form details.char-more summary { cursor: pointer; outline: none; }
   .char-row-acts { display: flex; flex-direction: column; gap: 5px; flex: 0 0 auto; }
   .char-btn { border: 1px solid var(--line); background: #fff; border-radius: 8px; padding: 5px 9px; font-size: 11.5px; font-weight: 600; color: var(--ink2); cursor: pointer; white-space: nowrap; }
   .char-btn:hover { border-color: var(--brand); color: var(--brand); }
@@ -538,6 +557,7 @@
   <div id="navbar">
     <button class="tab on" data-page="chat">对话</button>
     <button class="tab" data-page="group" title="用户和多个角色一起聊，角色之间也能直接对话">群聊</button>
+    <button class="tab" data-page="social" title="角色之间的关系、私下聊天、朋友圈互动和结伴旅行">社交</button>
     <button class="tab" data-page="memory" data-opt="1">记忆</button>
     <button class="tab" data-page="diary" data-opt="1">日记本</button>
     <button class="tab" data-page="galaxy" data-opt="1">记忆星图</button>
@@ -585,6 +605,32 @@
           <select id="charPack" title="初始形象"></select>
           <input id="charDesc" maxlength="80" placeholder="一句话介绍（可不填）" autocomplete="off">
           <select id="charModel" title="这个角色用的模型"></select>
+          <details class="char-more" id="charMore">
+            <summary>身份卡与性格（可选，不填就按人格内核 / 描述自动来）</summary>
+            <div class="persona-grid" style="margin-top:7px">
+              <label>昵称 / 小名<input id="charNickname" maxlength="12" placeholder="熟了怎么叫（可不填）" autocomplete="off"></label>
+              <label>年龄感<select id="charAgeStage"><option value="">不设定</option><option value="幼年">幼年</option><option value="少年">少年</option><option value="青年">青年</option><option value="成年">成年</option><option value="长辈">长辈</option></select></label>
+              <label>数字年龄（仅参考）<input id="charAge" maxlength="3" inputmode="numeric" placeholder="可不填，比如 22" autocomplete="off"></label>
+              <label>性别<select id="charGender"><option value="">不设定</option><option value="未设定">未设定</option><option value="女">女</option><option value="男">男</option><option value="其他">其他</option></select></label>
+              <label>第三人称<select id="charPronoun"><option value="">按名字/不指定</option><option value="她">她</option><option value="他">他</option><option value="TA">TA</option><option value="只叫名字">只叫名字</option></select></label>
+              <label>自称<input id="charSelfCall" maxlength="12" placeholder="比如：我 / 本喵" autocomplete="off"></label>
+              <label>平时叫用户<input id="charCallUser" maxlength="12" placeholder="比如：你 / 老板" autocomplete="off"></label>
+              <label>称呼风格<select id="charAddressStyle"><option value="">自动</option><option value="auto">自动</option><option value="name">叫名字</option><option value="nickname">熟了叫昵称</option></select></label>
+              <label class="full">别名（群聊 @ 也能叫，逗号隔开）<input id="charAliases" maxlength="80" placeholder="比如：小橘、橘座" autocomplete="off"></label>
+              <div class="full">
+                <div style="font-size:10.5px;color:#8d84a3;margin-bottom:2px">性格五维（0–1；不调就用内核推导）</div>
+                <div class="persona-dims">
+                  <label class="persona-dim"><span>外向度</span><input type="range" id="cpExtra" min="0" max="1" step="0.05" value="0.5"></label>
+                  <label class="persona-dim"><span>亲和度</span><input type="range" id="cpAgree" min="0" max="1" step="0.05" value="0.5"></label>
+                  <label class="persona-dim"><span>敏感度</span><input type="range" id="cpSens" min="0" max="1" step="0.05" value="0.5"></label>
+                  <label class="persona-dim"><span>好奇度</span><input type="range" id="cpCur" min="0" max="1" step="0.05" value="0.5"></label>
+                  <label class="persona-dim"><span>条理性</span><input type="range" id="cpOrder" min="0" max="1" step="0.05" value="0.5"></label>
+                </div>
+              </div>
+              <label>喜欢（逗号隔开）<input id="cpLikes" maxlength="80" placeholder="比如：晒太阳、小鱼干" autocomplete="off"></label>
+              <label>不喜欢（逗号隔开）<input id="cpDislikes" maxlength="80" placeholder="比如：吵闹、被吵醒" autocomplete="off"></label>
+            </div>
+          </details>
           <button id="charCreate" type="button">创建并切换</button>
         </div>
         <div id="charTip" class="char-tip"></div>
@@ -1090,7 +1136,8 @@
   var frame = document.getElementById('frame');
   var PAGES = {
     chat: '/index.html?v=20261221h',
-    group: '/group.html?v=20261221a',
+    group: '/group.html?v=20261221b',
+    social: '/social.html?v=20261221a',
     memory: '/memory.html',
     diary: '/diary.html',
     galaxy: '/galaxy.html',
@@ -1104,7 +1151,7 @@
   // 2026-12-05：顶部页签默认只留「对话」。记忆/日记本/星图/事件树/聊天记录/朋友圈
   // 都是可选页，在设置里勾上才出现在顶栏；不勾也能从设置里点开，但一定带一条「回到对话」。
   var TABS_KEY = 'shell.tabs';
-  var TAB_NAMES = { chat: '对话', group: '群聊', memory: '记忆', diary: '日记本', galaxy: '记忆星图',
+  var TAB_NAMES = { chat: '对话', group: '群聊', social: '社交', memory: '记忆', diary: '日记本', galaxy: '记忆星图',
                     timeline: '事件树', chatlog: '聊天记录', moments: '朋友圈', pair: '手机访问' };
   function readTabs() {
     try {
@@ -1120,7 +1167,7 @@
     var on = readTabs();
     document.querySelectorAll('#navbar .tab').forEach(function (t) {
       var p = t.getAttribute('data-page');
-      t.hidden = !(p === 'chat' || p === 'group' || on.indexOf(p) >= 0);
+      t.hidden = !(p === 'chat' || p === 'group' || p === 'social' || on.indexOf(p) >= 0);
     });
   }
   applyTabs();
@@ -5464,6 +5511,57 @@
       return h;
     }
 
+    function splitTags(s) {
+      return String(s || '').split(/[,，、;；\s]+/).map(function (x) { return x.trim(); }).filter(function (x, i, arr) { return x && arr.indexOf(x) === i; });
+    }
+    function htmlOpts(list, cur) {
+      var v = String(cur == null ? '' : cur);
+      return list.map(function (it) {
+        return '<option value="' + esc(it[0]) + '"' + (v === it[0] ? ' selected' : '') + '>' + esc(it[1]) + '</option>';
+      }).join('');
+    }
+    function personaSummary(c) {
+      var bits = [];
+      if (c.nickname) bits.push('昵称 ' + c.nickname);
+      if (c.age_stage) bits.push(c.age_stage);
+      if (c.age) bits.push(c.age + ' 岁');
+      if (c.gender) bits.push(c.gender);
+      if (c.pronoun) bits.push('代词 ' + c.pronoun);
+      bits.push((c.personality && ['extraversion', 'agreeableness', 'sensitivity', 'curiosity', 'orderliness'].some(function (k) { return typeof c.personality[k] === 'number'; })) ? '性格已自定义' : '性格按内核自动');
+      return '身份与性格（可选）：' + bits.join(' · ');
+    }
+    function personaHtml(c) {
+      var p = c.personality || {};
+      var eff = (c.personality_effective && c.personality_effective.dims) || {};
+      function dimVal(k) { return (typeof p[k] === 'number') ? p[k] : ((typeof eff[k] === 'number') ? eff[k] : 0.5); }
+      function dimRow(k, label) {
+        var dv = dimVal(k).toFixed(2);
+        return '<label class="persona-dim"><span>' + label + '</span><input type="range" data-pf-dim="' + k + '" data-orig="' + dv + '" min="0" max="1" step="0.05" value="' + dv + '"></label>';
+      }
+      var likes = (p.likes || (c.personality_effective && c.personality_effective.likes) || []).join('、');
+      var dislikes = (p.dislikes || (c.personality_effective && c.personality_effective.dislikes) || []).join('、');
+      return '<details class="char-persona" data-persona="' + esc(c.id) + '"><summary>' + esc(personaSummary(c)) + '</summary>' +
+        '<div class="persona-grid">' +
+          '<label>昵称 / 小名<input data-pf="nickname" maxlength="12" placeholder="可不填" value="' + esc(c.nickname || '') + '" autocomplete="off"></label>' +
+          '<label>年龄感<select data-pf="age_stage">' + htmlOpts([['', '不设定'], ['幼年', '幼年'], ['少年', '少年'], ['青年', '青年'], ['成年', '成年'], ['长辈', '长辈']], c.age_stage) + '</select></label>' +
+          '<label>数字年龄（仅参考）<input data-pf="age" maxlength="3" inputmode="numeric" placeholder="可不填" value="' + esc(c.age || '') + '" autocomplete="off"></label>' +
+          '<label>性别<select data-pf="gender">' + htmlOpts([['', '不设定'], ['未设定', '未设定'], ['女', '女'], ['男', '男'], ['其他', '其他']], c.gender) + '</select></label>' +
+          '<label>第三人称<select data-pf="pronoun">' + htmlOpts([['', '按名字/不指定'], ['她', '她'], ['他', '他'], ['TA', 'TA'], ['只叫名字', '只叫名字']], c.pronoun) + '</select></label>' +
+          '<label>自称<input data-pf="self_call" maxlength="12" placeholder="比如：我 / 本喵" value="' + esc(c.self_call || '') + '" autocomplete="off"></label>' +
+          '<label>平时叫用户<input data-pf="call_user" maxlength="12" placeholder="比如：你 / 老板" value="' + esc(c.call_user || '') + '" autocomplete="off"></label>' +
+          '<label>称呼风格<select data-pf="address_style">' + htmlOpts([['', '自动'], ['auto', '按关系自动'], ['name', '叫名字'], ['nickname', '熟了叫昵称']], c.address_style) + '</select></label>' +
+          '<label class="full">别名（群聊 @ 也能叫，逗号隔开）<input data-pf="aliases" maxlength="80" placeholder="比如：小橘、橘座" value="' + esc((c.aliases || []).join('、')) + '" autocomplete="off"></label>' +
+          '<div class="full"><div style="font-size:10.5px;color:#8d84a3;margin-bottom:2px">性格五维（0–1，只用于私下调度权重，不会把分数念出来）</div>' +
+            '<div class="persona-dims">' + dimRow('extraversion', '外向度') + dimRow('agreeableness', '亲和度') +
+              dimRow('sensitivity', '敏感度') + dimRow('curiosity', '好奇度') + dimRow('orderliness', '条理性') + '</div></div>' +
+          '<label>喜欢（逗号隔开）<input data-pf="likes" data-orig="' + esc(likes) + '" maxlength="80" placeholder="比如：晒太阳、小鱼干" value="' + esc(likes) + '" autocomplete="off"></label>' +
+          '<label>不喜欢（逗号隔开）<input data-pf="dislikes" data-orig="' + esc(dislikes) + '" maxlength="80" placeholder="比如：吵闹、被吵醒" value="' + esc(dislikes) + '" autocomplete="off"></label>' +
+        '</div>' +
+        '<div class="persona-acts"><button class="primary" data-act="savepersona" data-id="' + esc(c.id) + '">保存身份与性格</button>' +
+          '<button data-act="clearpersona" data-id="' + esc(c.id) + '" title="清空自定义性格数值，回到按人格内核/描述推导">恢复自动推导</button></div>' +
+        '</details>';
+    }
+
     function renderList() {
       var box = $('charList');
       if (!CHARS.length) {
@@ -5499,7 +5597,7 @@
             '<div class="char-meta">数据目录：' + esc(c.folder_label || c.dir_label || 'data/') + ' · ' + esc(c.llm_effective_label || '') + '</div>' +
             '<div class="char-model-line"><span>模型</span><select data-act="model" data-id="' + esc(c.id) + '" title="只对这个角色生效；留空跟随主设置">' +
               modelOptions(c.llm_active || '') + '</select></div>' +
-            stateHtml + connHtml +
+            stateHtml + personaHtml(c) + connHtml +
           '</div>' +
           '<div class="char-row-acts">' + acts + '</div>' +
         '</div>';
@@ -5530,6 +5628,49 @@
           var cid = b.getAttribute('data-id');
           if (!confirm('清除这个角色的独立连接？之后它会重新共用全局 Key / 接口地址。')) return;
           setCharConn(cid, { llm_conn_clear: true }, '已清除独立连接，恢复共用全局');
+        };
+      });
+      box.querySelectorAll('[data-act=savepersona]').forEach(function (b) {
+        b.onclick = function () {
+          var cid = b.getAttribute('data-id');
+          var c = CHARS.filter(function (x) { return x.id === cid; })[0];
+          var row = box.querySelector('.char-row[data-row="' + cid + '"]');
+          var wrap = row ? row.querySelector('[data-persona="' + cid + '"]') : null;
+          if (!c || !wrap) return;
+          function val(name) { var el = wrap.querySelector('[data-pf="' + name + '"]'); return el ? String(el.value || '').trim() : ''; }
+          var pers = {};
+          if (c.personality) Object.keys(c.personality).forEach(function (k) { pers[k] = c.personality[k]; });
+          ['extraversion', 'agreeableness', 'sensitivity', 'curiosity', 'orderliness'].forEach(function (k) {
+            var el = wrap.querySelector('[data-pf-dim="' + k + '"]');
+            if (!el) return;
+            var orig = el.getAttribute('data-orig');
+            // 只有本来就自定义过、或这次真的拖动了滑块，才把这一维写进自定义性格；
+            // 只改昵称/称呼时保持「按内核推导」不被打成自定义。
+            if (typeof pers[k] === 'number' || (orig !== null && Math.abs(Number(el.value) - Number(orig)) > 1e-9)) {
+              pers[k] = Number(el.value);
+            }
+          });
+          var nLikes = splitTags(val('likes')), nDislikes = splitTags(val('dislikes'));
+          // 本来就有自定义喜欢/不喜欢时允许清空；否则只有这次真的改过文字才写，
+          // 免得只改昵称就把内核/描述推导出来的爱好冻进自定义性格。
+          var lkEl = wrap.querySelector('[data-pf="likes"]'), dkEl = wrap.querySelector('[data-pf="dislikes"]');
+          var likesChanged = !!lkEl && String(lkEl.value || '').trim() !== String(lkEl.getAttribute('data-orig') || '').trim();
+          var dislikesChanged = !!dkEl && String(dkEl.value || '').trim() !== String(dkEl.getAttribute('data-orig') || '').trim();
+          if ((c.personality && 'likes' in c.personality) || likesChanged) pers.likes = nLikes;
+          if ((c.personality && 'dislikes' in c.personality) || dislikesChanged) pers.dislikes = nDislikes;
+          setCharPersona(cid, {
+            nickname: val('nickname'), age_stage: val('age_stage'), age: val('age'),
+            gender: val('gender'), pronoun: val('pronoun'), self_call: val('self_call'),
+            call_user: val('call_user'), address_style: val('address_style'),
+            aliases: splitTags(val('aliases')), personality: pers
+          }, '身份与性格已保存');
+        };
+      });
+      box.querySelectorAll('[data-act=clearpersona]').forEach(function (b) {
+        b.onclick = function () {
+          var cid = b.getAttribute('data-id');
+          if (!confirm('把性格数值恢复成按人格内核 / 描述自动推导？身份卡里的称呼和年龄不会动。')) return;
+          setCharPersona(cid, { personality: {} }, '性格已恢复自动推导');
         };
       });
     }
@@ -5573,6 +5714,17 @@
           reloadChars();
         });
     }
+    function setCharPersona(cid, body, okMsg) {
+      api('/api/characters/' + encodeURIComponent(cid), { method: 'PATCH', body: body })
+        .then(function (d) {
+          if (d.character) CHARS = CHARS.map(function (x) { return x.id === d.character.id ? d.character : x; });
+          tip(okMsg || '身份与性格已保存');
+          renderList();
+        }).catch(function (e) {
+          tip(e.message || '保存身份与性格失败', true);
+          reloadChars();
+        });
+    }
     function deleteChar(cid) {
       var c = CHARS.filter(function (x) { return x.id === cid; })[0];
       if (!c) return;
@@ -5599,6 +5751,30 @@
         llm_active: $('charModel').value,
         activate: true
       };
+      function cval(id) { var el = $(id); return el ? String(el.value || '').trim() : ''; }
+      body.nickname = cval('charNickname');
+      body.age_stage = cval('charAgeStage');
+      body.age = cval('charAge');
+      body.gender = cval('charGender');
+      body.pronoun = cval('charPronoun');
+      body.self_call = cval('charSelfCall');
+      body.call_user = cval('charCallUser');
+      body.address_style = cval('charAddressStyle');
+      body.aliases = splitTags(cval('charAliases'));
+      var more = $('charMore');
+      var pLikes = splitTags(cval('cpLikes'));
+      var pDislikes = splitTags(cval('cpDislikes'));
+      if ((more && more.getAttribute('data-touched') === '1') || pLikes.length || pDislikes.length) {
+        body.personality = {
+          extraversion: Number(cval('cpExtra') || 0.5),
+          agreeableness: Number(cval('cpAgree') || 0.5),
+          sensitivity: Number(cval('cpSens') || 0.5),
+          curiosity: Number(cval('cpCur') || 0.5),
+          orderliness: Number(cval('cpOrder') || 0.5),
+          likes: pLikes,
+          dislikes: pDislikes
+        };
+      }
       api('/api/characters', { method: 'POST', body: body }).then(function () {
         creating = false;
         tip('创建好了，正在刷新界面…');
@@ -5625,6 +5801,20 @@
       mask.hidden = false;
       $('charList').innerHTML = '<div style="font-size:12px;color:#9a92ab;padding:8px 2px">正在读取角色…</div>';
       tip('');
+      var more = $('charMore');
+      if (more) {
+        more.removeAttribute('data-touched');
+        more.querySelectorAll('input[type=range]').forEach(function (el) { el.value = '0.5'; });
+        more.querySelectorAll('input[type=text], input:not([type])').forEach(function (el) { el.value = ''; });
+        more.querySelectorAll('select').forEach(function (el) { el.selectedIndex = 0; });
+        more.querySelectorAll('input[type=range]').forEach(function (el) {
+          el.addEventListener('input', function () { more.setAttribute('data-touched', '1'); });
+        });
+        ['cpLikes', 'cpDislikes'].forEach(function (id) {
+          var el = $(id);
+          if (el) el.addEventListener('input', function () { more.setAttribute('data-touched', '1'); });
+        });
+      }
       Promise.all([loadMeta(), reloadChars()]).then(function () {
         $('charPack').innerHTML = packOptions();
         $('charModel').innerHTML = modelOptions('');

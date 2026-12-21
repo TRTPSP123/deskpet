@@ -141,8 +141,15 @@ def build_system_prompt() -> str:
     try:
         from ..core import persona_core as _pc
         text += _pc.block()
-    except Exception as _exc:  # 留痕，不再静默
+    except Exception as _exc:  # noqa: BLE001
         _log_exc('prompt.py.persona_core', _exc)
+
+    # K557 身份卡 + 结构化性格（可选字段；留空则只给推导出的自然语言性格）
+    try:
+        from ..core import characters as _chars
+        text += _chars.identity_block()
+    except Exception as _exc:  # noqa: BLE001
+        _log_exc('prompt.py.identity', _exc)
 
     # K537 群聊印象：只属于当前角色自己的群聊记忆（每个角色目录独立存一份）
     try:

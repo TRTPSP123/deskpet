@@ -16,6 +16,7 @@ class GroupIn(BaseModel):
 
 class SendIn(BaseModel):
     content: str = Field("", max_length=4000)
+    reply_to: int = 0
 
 
 class AutoIn(BaseModel):
@@ -57,7 +58,7 @@ def delete_group(gid: str) -> dict:
 @router.post("/{gid}/messages")
 def send_group_message(gid: str, req: SendIn) -> dict:
     try:
-        out = group_chat.user_send(gid, req.content)
+        out = group_chat.user_send(gid, req.content, reply_to=req.reply_to)
         return {"ok": True, **out}
     except ValueError as e:
         raise HTTPException(status_code=400, detail=str(e))

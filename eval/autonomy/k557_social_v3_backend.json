@@ -1,0 +1,549 @@
+{
+  "suite": "k557_social_v3_backend",
+  "time": "2026-12-21 18:20:51",
+  "passed": 108,
+  "total": 108,
+  "all_ok": true,
+  "results": [
+    {
+      "name": "A01_style_block_plain_words",
+      "ok": true,
+      "detail": "\n\n【说话和写字的口径】\n- 用普通人的大白话、口语，俗一点也没关系，别端着；\n- 写日记、经历、记忆、朋友圈、印象、私聊时以实事求是的白描为主：发生了什么、感觉怎么样、为什么；\n- 高兴就写高兴，不高兴就写不高兴，有具体的事就写具体的事；\n- 少写似是而非、散文腔、文青腔的句子，不要只铺气氛不给人看懂内容；再文艺的话"
+    },
+    {
+      "name": "A02_vague_detector",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "A03_clean_text_strips_decor",
+      "ok": true,
+      "detail": "今天挺高兴"
+    },
+    {
+      "name": "A04_clean_text_truncates",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "B01_default_identity_optional",
+      "ok": true,
+      "detail": "{\"nickname\": \"\", \"age_stage\": \"\", \"gender\": \"\", \"aliases\": []}"
+    },
+    {
+      "name": "B02_default_personality_effective",
+      "ok": true,
+      "detail": "{\"dims\": {\"extraversion\": 0.5, \"agreeableness\": 0.55, \"sensitivity\": 0.5, \"curiosity\": 0.5, \"orderliness\": 0.5}, \"expression\": {\"verbosity\": 0.5, \"directness\": 0.5, \"humor\": 0.625, \"gentleness\": 0.55}, \"social\": {\"initiative\": 0.525, \"slow_warm\": 0.55, \"forgiving\": 0.55, \"interrupt_tolerance\": 0.625}, \"likes\": [], \"dislikes\": [], \"source\": \"derived\", \"base\": \"\", \"base_text\": \"\"}"
+    },
+    {
+      "name": "B03_create_identity_fields",
+      "ok": true,
+      "detail": "{\"nickname\": \"橘座\", \"age_stage\": \"成年\", \"age\": \"3\", \"gender\": \"男\", \"pronoun\": \"他\", \"self_call\": \"本喵\", \"address_style\": \"auto\", \"aliases\": [\"小橘\", \"橘座\"]}"
+    },
+    {
+      "name": "B04_personality_stored_and_effective",
+      "ok": true,
+      "detail": "{\"dims\": {\"extraversion\": 0.18, \"agreeableness\": 0.42, \"sensitivity\": 0.62, \"curiosity\": 0.35, \"orderliness\": 0.6}, \"expression\": {\"verbosity\": 0.25, \"directness\": 0.75, \"humor\": 0.2, \"gentleness\": 0.42}, \"social\": {\"initiative\": 0.15, \"slow_warm\": 0.8, \"forgiving\": 0.45, \"interrupt_tolerance\": 0.559}, \"likes\": [\"晒太阳\", \"小鱼干\"], \"dislikes\": [\"吵闹\", \"突然被抱\"], \"source\": \"custom\", \"base\": \"stubborn\", \"base_text\": \"有点轴，认死理，嘴上不服气\"}"
+    },
+    {
+      "name": "B05_api_create_with_identity",
+      "ok": true,
+      "detail": "{\"ok\":true,\"character\":{\"id\":\"c_d3e45e9e\",\"name\":\"阿桃\",\"description\":\"活泼开朗话痨，喜欢热闹\",\"created_at\":1797848419681,\"is_default\":false,\"active\":true,\"folder\":\"D:\\\\Personal\\\\Temp\\\\dp-k557-0yrlomwc\\\\appdata\\\\data\\\\characters\\\\c_d3e45e9e\",\"folder_label\":\"data/characters/c_d3e45e9e\",\"db_path\":\"D:\\\\Personal\\\\Te"
+    },
+    {
+      "name": "B06_api_identity_normalized",
+      "ok": true,
+      "detail": "{\"id\": \"c_d3e45e9e\", \"name\": \"阿桃\", \"gender\": \"女\", \"age\": \"20\", \"aliases\": [\"桃子\"]}"
+    },
+    {
+      "name": "B07_derived_from_description",
+      "ok": true,
+      "detail": "{\"dims\": {\"extraversion\": 0.28, \"agreeableness\": 0.35, \"sensitivity\": 0.45, \"curiosity\": 0.4, \"orderliness\": 0.7}, \"expression\": {\"verbosity\": 0.346, \"directness\": 0.5, \"humor\": 0.496, \"gentleness\": 0.35}, \"social\": {\"initiative\": 0.36, \"slow_warm\": 0.628, \"forgiving\": 0.35, \"interrupt_tolerance\": 0.652}, \"likes\": [\"看书\"], \"dislikes\": [], \"source\": \"derived\", \"base\": \"stubborn\", \"base_text\": \"有点轴，认死理，嘴上不服气\"}"
+    },
+    {
+      "name": "B07b_switch_back_default_for_following_tests",
+      "ok": true,
+      "detail": "{\"active\": \"default\", \"status\": 200}"
+    },
+    {
+      "name": "B08_reject_invalid_gender",
+      "ok": true,
+      "detail": "CharacterError: 性别只能选 未设定/女/男/其他，或留空"
+    },
+    {
+      "name": "B09_reject_invalid_age",
+      "ok": true,
+      "detail": "CharacterError: 年龄要么留空，要么填 1–999 的数字"
+    },
+    {
+      "name": "B10_reject_invalid_age_stage",
+      "ok": true,
+      "detail": "CharacterError: 年龄感只能是 幼年/少年/青年/成年/长辈，或留空"
+    },
+    {
+      "name": "B11_reject_alias_conflict",
+      "ok": true,
+      "detail": "CharacterError: 别名「阿橘」和别的角色重名了，换一个"
+    },
+    {
+      "name": "B12_reject_too_many_aliases",
+      "ok": true,
+      "detail": "CharacterError: 别名最多 5 个"
+    },
+    {
+      "name": "B13_reject_non_numeric_personality",
+      "ok": true,
+      "detail": "CharacterError: 性格数值「extraversion」要是 0 到 1 之间的数字"
+    },
+    {
+      "name": "B14_personality_values_clamped",
+      "ok": true,
+      "detail": "{\"extraversion\": 1.0, \"agreeableness\": 0.0}"
+    },
+    {
+      "name": "B15_update_alias_conflict_rejected",
+      "ok": true,
+      "detail": "CharacterError: 别名「小橘」和别的角色重名了，换一个"
+    },
+    {
+      "name": "B16_reject_too_long_nickname",
+      "ok": true,
+      "detail": "CharacterError: 称呼最多 12 个字"
+    },
+    {
+      "name": "B17_update_identity",
+      "ok": true,
+      "detail": "{\"nickname\": \"慢哥\", \"age_stage\": \"青年\", \"gender\": \"男\", \"pronoun\": \"TA\", \"call_user\": \"老板\"}"
+    },
+    {
+      "name": "B18_clear_identity_and_personality",
+      "ok": true,
+      "detail": "{\"dims\": {\"extraversion\": 0.28, \"agreeableness\": 0.35, \"sensitivity\": 0.45, \"curiosity\": 0.4, \"orderliness\": 0.7}, \"expression\": {\"verbosity\": 0.346, \"directness\": 0.5, \"humor\": 0.496, \"gentleness\": 0.35}, \"social\": {\"initiative\": 0.36, \"slow_warm\": 0.628, \"forgiving\": 0.35, \"interrupt_tolerance\": 0.652}, \"likes\": [\"别人随口提的小事被记住\", \"把一件乱的事理顺的那一刻\", \"一句话被说到点子上\"], \"dislikes\": [], \"source\": \"derived\", \"base\": \"stubborn\", \"base_text\": \"有点轴，认死理，嘴上不服气\"}"
+    },
+    {
+      "name": "B19_identity_block_natural_language",
+      "ok": true,
+      "detail": "\n\n【你的身份和性格（只作背景，别一次全背出来）】\n- 身份：你的名字是「阿橘」；熟人会叫你「橘座」；年龄感偏成年，自己说 3 岁；性别：男，第三人称用「他」；你平时自称「本喵」；你平时叫用户「你」。这些只在相关时自然用上，别主动反复报年龄、性别。\n- 性格：外向度偏低，不太主动找人；亲和度中等；敏感度中等；好奇心一般；条理性一般。\n- 说话和社交：话偏少，说话直接，有点慢热，被打断会有点在意见好就收；主动程度低，记不记仇：看情况。\n- 喜欢：晒太阳、小鱼干；不喜欢：吵闹、突然被抱。"
+    },
+    {
+      "name": "B20_identity_block_gender_pronoun",
+      "ok": true,
+      "detail": "\n\n【你的身份和性格（只作背景，别一次全背出来）】\n- 身份：你的名字是「阿慢」；熟人会叫你「慢哥」；年龄感偏青年；性别：男，第三人称用「TA」；你平时叫用户「老板」。这些只在相关时自然用上，别主动反复报年龄、性别。\n- 性格：外向度偏低，不太主动找人；亲和度中等；敏感度中等；好奇心偏弱，对不熟的事兴趣不大；条理性一般。\n- 说话和社交：话偏少，说话还算直接，有点慢热，讨厌别人打断；主动程度低，记不记仇：看情况。\n- 喜欢：别人随口提的小事被记住、把一件乱的事理顺的那一刻、一"
+    },
+    {
+      "name": "B21_prompt_injects_identity",
+      "ok": true,
+      "detail": "{\"len\": 7481}"
+    },
+    {
+      "name": "B22_context_restored_after_use",
+      "ok": true,
+      "detail": "default"
+    },
+    {
+      "name": "C01_group_created_members_aliases",
+      "ok": true,
+      "detail": "[{\"id\": \"c_15375b7e\", \"name\": \"阿橘\", \"aliases\": [\"小橘\", \"橘座\"]}, {\"id\": \"c_d3e45e9e\", \"name\": \"阿桃\", \"aliases\": [\"桃子\"]}]"
+    },
+    {
+      "name": "C02_question_detection",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "C03_mention_by_alias",
+      "ok": true,
+      "detail": "{\"ids\": [\"c_15375b7e\"], \"names\": [\"阿橘\"]}"
+    },
+    {
+      "name": "C04_mention_all",
+      "ok": true,
+      "detail": "{\"ids\": [\"all\"], \"names\": [\"全体\"]}"
+    },
+    {
+      "name": "C05_user_question_meta",
+      "ok": true,
+      "detail": "{\"id\": 1, \"intent\": \"question\", \"route\": \"user_question\", \"reply_to\": 0, \"targets\": [], \"thread_root\": 0}"
+    },
+    {
+      "name": "C06_two_roles_answer_user",
+      "ok": true,
+      "detail": "[{\"id\": 2, \"sender_id\": \"c_15375b7e\", \"reply_to\": 1, \"route\": \"reply_user_question\", \"intent\": \"answer\", \"thread_root\": 1, \"targets\": [\"user\"]}, {\"id\": 3, \"sender_id\": \"c_d3e45e9e\", \"reply_to\": 1, \"route\": \"reply_user_question\", \"intent\": \"answer\", \"thread_root\": 1, \"targets\": [\"user\"]}]"
+    },
+    {
+      "name": "C07_addressing_prompt_and_style_injected",
+      "ok": true,
+      "detail": "{\"n\": 2, \"u0\": \"\\n\\n【群里最近的对话】\\n#1 【用户】 问 你们俩今天吃啥了？\\n\\n【你这轮要回谁】用户刚在 #1 问：『你们俩今天吃啥了？』。直接回用户这轮的话。\\n现在轮到你「阿橘」说下一句。只回应你正在回应的对象，只输出你要发的群消息正文，不要写 @ 前缀之外的说明。\"}"
+    },
+    {
+      "name": "C08_user_quote_routes_single_role",
+      "ok": true,
+      "detail": "{\"um2\": {\"id\": 4, \"route\": \"user_quote\", \"reply_to\": 3, \"targets\": [\"c_d3e45e9e\"], \"thread_root\": 1}, \"only\": [{\"sender_id\": \"c_d3e45e9e\", \"route\": \"reply_user_quote\", \"reply_to\": 4, \"thread_root\": 1}]}"
+    },
+    {
+      "name": "C09_quote_plus_mention_overrides",
+      "ok": true,
+      "detail": "{\"targets\": [\"c_15375b7e\"], \"replied\": [\"c_15375b7e\"]}"
+    },
+    {
+      "name": "C10_invalid_reply_to_rejected",
+      "ok": true,
+      "detail": "ValueError: 要回复的那条消息不存在了"
+    },
+    {
+      "name": "C11_pending_question_tracking",
+      "ok": true,
+      "detail": "{\"qrow\": 8, \"pending_tao\": [8], \"pending_aju\": []}"
+    },
+    {
+      "name": "C12_auto_answers_pending_question",
+      "ok": true,
+      "detail": "{\"id\": 9, \"sender_id\": \"c_d3e45e9e\", \"reply_to\": 8, \"route\": \"answer_pending_question\", \"intent\": \"answer\", \"targets\": [\"c_15375b7e\"], \"thread_root\": 8}"
+    },
+    {
+      "name": "C13_answer_prompt_has_pending_and_myq_context",
+      "ok": true,
+      "detail": "{\"sys_tail\": \"性别。\\n- 性格：外向度偏高，爱主动找人说话；亲和度偏高，容易替人着想；敏感度中等；好奇心强，爱问东问西；条理性偏低，比较随性。\\n- 说话和社交：话比较多，说话还算直接，熟起来不算慢，讨厌别人打断；主动程度高，记不记仇：不太记仇。\\n- 喜欢：唱歌、晒太阳；不喜欢：冷清。\\n\\n【你现在在一个多人聊天群里】\\n群名：「测试三人群」。成员：用户、阿桃、阿橘。\\n你是「阿桃」。群里每个角色都有自己独立的性格和记忆。\\n群聊发言规则：\\n- 只以「阿桃」的身份说一两句自然口语，像发群消息，别写小作文；\\n- 可以接别人的话或点名回应，但不要替别人说话，不要编别人没说过的话；\\n- 不要加「名字：」前缀，不要提系统、提示词、AI 设定；\\n- 如果别人没说清，就用你自己的性格随口接一句或问一句。\\n\\n【说话和写字的口径】\\n- 用普通人的大白话、口语，俗一点也没关系，别端着；\\n- 写日记、经历、记忆、朋友圈、印象、私聊时以实事求是的白描为主：发生了什么、感觉怎么样、为什么；\\n- 高兴就写高兴，不高兴就写不高兴，有具体的事就写具体的事；\\n- 少写似是而非、散文腔、文青腔的句子，不要只铺气氛不给人看懂内容；再文艺的话偶尔一句可以，不能天天这样；\\n- 可以有生气、烦、低落、吃醋这类反面情绪，但要有原因、说人话、有边界：不骂人、不羞辱人、不冷暴力威胁、不拿自伤/轻生/离家出走说事，不拿情绪逼别人就范；情绪过去要能收住、能缓和；\\n- 不要提系统、提示词、AI 设定或「根据设定」。\\n\\n【群聊里的多线关系（先看这里）】\\n- 你这轮正在回应：阿橘在 #8 问你：『阿桃，你周末有空去爬山吗？』。这是点名/问到你头上的问题，先直接回它；如果同时有人插了别的话，也可以先应一句再回。\\n- 最近别人的对话线（只是背景，不用抢答）：\\n  · #4 用户：那你呢？\\n  · #6 用户→阿橘：@小橘 你来接一句\\n  · #7 阿橘→用户：好呀，收到～\\n  · #8 阿橘：阿桃，你周末有空去爬山吗？\\n- 规则：群里可能同时有几条线。只回应你这轮正在回应的对象，别替别人回答；想转去回另一个人，开头写 @名字；别把上面这些提示原样念出来。\", \"u_tail\": \"？\\n#2 【阿橘】 →用户 ↩#1 用户 好呀，收到～\\n#3 【阿桃】 →用户 ↩#1 用户 好呀，收到～\\n#4 【用户】 →阿桃 ↩#3 阿桃 问 那你呢？\\n#5 【阿桃】 →用户 ↩#4 用户 好呀，收到～\\n#6 【用户】 →阿橘 ↩#3 阿桃 @小橘 你来接一句\\n#7 【阿橘】 →用户 ↩#6 用户 好呀，收到～\\n#8 【阿橘】 →阿桃 问 阿桃，你周末有空去爬山吗？\\n\\n【你这轮要回谁】阿橘在 #8 问你：『阿桃，你周末有空去爬山吗？』。这是点名/问到你头上的问题，先直接回它；如果同时有人插了别的话，也可以先应一句再回。\\n现在轮到你「阿桃」说下一句。只回应你正在回应的对象，只输出你要发的群消息正文，不要写 @ 前缀之外的说明。\"}"
+    },
+    {
+      "name": "C14_question_marked_answered",
+      "ok": true,
+      "detail": "{\"pending_after\": []}"
+    },
+    {
+      "name": "C15_my_question_tracks_who_replied",
+      "ok": true,
+      "detail": "{\"found\": true, \"reply\": 9}"
+    },
+    {
+      "name": "C16_auto_continues_thread",
+      "ok": true,
+      "detail": "{\"id\": 10, \"sender_id\": \"c_15375b7e\", \"reply_to\": 9, \"route\": \"continue_thread\", \"targets\": [\"c_d3e45e9e\"], \"thread_root\": 8}"
+    },
+    {
+      "name": "C17_transcript_has_thread_markers",
+      "ok": true,
+      "detail": "\n\n【群里最近的对话】\n#1 【用户】 问 你们俩今天吃啥了？\n#2 【阿橘】 →用户 ↩#1 用户 好呀，收到～\n#3 【阿桃】 →用户 ↩#1 用户 好呀，收到～\n#4 【用户】 →阿桃 ↩#3 阿桃 问 那你呢？\n#5 【阿桃】 →用户 ↩#4 用户 好呀，收到～\n#6 【用户】 →阿橘 ↩#3 阿桃 @小橘 你来接一句\n#7 【阿橘】 →用户 ↩#6 用户 好呀，收到～\n#8 【阿橘】 →阿桃 问 阿桃，你周末有空去爬山吗？\n#9 【阿桃】 →阿橘 ↩#8 阿橘 好呀，收到～\n\n【你这轮要回谁】阿桃在 #9 说：『好呀，收到～』。顺着这条线接一句，别抢别人的话。\n现在轮到你「阿橘」说下一句。只回应你正在回应的对象，只输出你要发的群消息正文，不要写 @ 前缀之外的说明。"
+    },
+    {
+      "name": "C18_legacy_meta_compat",
+      "ok": true,
+      "detail": "{\"reply_to\": 0, \"targets\": [\"user\"], \"target_names\": [\"用户\"], \"route\": \"legacy_user_reply\", \"intent\": \"\", \"thread_root\": 0, \"legacy_reply_to\": \"user\"}"
+    },
+    {
+      "name": "C19_memorize_uses_plain_style",
+      "ok": true,
+      "detail": "{\"memories\": 2, \"n\": 2, \"skipped\": \"\"}"
+    },
+    {
+      "name": "D01_traits_talky_gt_quiet",
+      "ok": true,
+      "detail": "{\"tao\": {\"extraversion\": 0.9, \"agreeableness\": 0.8, \"sensitivity\": 0.35, \"curiosity\": 0.85, \"orderliness\": 0.3, \"sociability\": 0.865, \"expression\": {\"verbosity\": 0.78, \"directness\": 0.5, \"humor\": 0.91, \"gentleness\": 0.8}, \"social\": {\"initiative\": 0.825, \"slow_warm\": 0.36, \"forgiving\": 0.8, \"interrupt_tolerance\": 0.708}, \"likes\": [\"唱歌\", \"晒太阳\"], \"dislikes\": [\"冷清\"], \"source\": \"custom\"}, \"aju\": {\"extraversion\": 0.18, \"agreeableness\": 0.42, \"sensitivity\": 0.62, \"curiosity\": 0.35, \"orderliness\": 0.6, \"sociability\": 0.274, \"expression\": {\"verbosity\": 0.25, \"directness\": 0.75, \"humor\": 0.2, \"gentleness\": 0.42}, \"social\": {\"initiative\": 0.15, \"slow_warm\": 0.8, \"forgiving\": 0.45, \"interrupt_tolerance\": 0.559}, \"likes\": [\"晒太阳\", \"小鱼干\"], \"dislikes\": [\"吵闹\", \"突然被抱\"], \"source\": \"custom\"}, \"man\": {\"extraversion\": 0.12, \"agreeableness\": 0.4, \"sensitivity\": 0.4, \"curiosity\": 0.3, \"orderliness\": 0.6, \"sociability\": 0.226, \"expression\": {\"verbosity\": 0.234, \"directness\": 0.5, \"humor\": 0.394, \"gentleness\": 0.4}, \"social\": {\"initiative\": 0.24, \"slow_warm\": 0.682, \"forgiving\": 0.4, \"interrupt_tolerance\": 0.68}, \"likes\": [\"别人随口提的小事被记住\", \"把一件乱的事理顺的那一刻\", \"一句话被说到点子上\"], \"dislikes\": [], \"source\": \"custom\"}}"
+    },
+    {
+      "name": "D02_actor_weight_ordered",
+      "ok": true,
+      "detail": "{\"tao\": 2.039, \"aju\": 0.472, \"man\": 0.379}"
+    },
+    {
+      "name": "D03_actor_sampling_biased_by_personality",
+      "ok": true,
+      "detail": "{\"counts\": {\"tao\": 410, \"aju\": 108, \"man\": 82}}"
+    },
+    {
+      "name": "D04_relation_directed_asymmetric",
+      "ok": true,
+      "detail": "{\"aju_to_tao\": {\"owner_id\": \"c_15375b7e\", \"peer_id\": \"c_d3e45e9e\", \"familiarity\": 0.8, \"affection\": 0.9, \"trust\": 0.8, \"rapport\": 0.7, \"unfinished\": false, \"unfinished_topic\": \"\", \"last_talk_at\": 0, \"last_like_at\": 0, \"updated_at\": 1797848425090}, \"tao_to_aju\": {\"owner_id\": \"c_d3e45e9e\", \"peer_id\": \"c_15375b7e\", \"familiarity\": 0.18, \"affection\": 0.15, \"trust\": 0.15, \"rapport\": 0.1, \"unfinished\": false, \"unfinished_topic\": \"\", \"last_talk_at\": 0, \"last_like_at\": 0, \"updated_at\": 0}}"
+    },
+    {
+      "name": "D05_relation_values_clamped",
+      "ok": true,
+      "detail": "{\"owner_id\": \"c_15375b7e\", \"peer_id\": \"c_d3e45e9e\", \"familiarity\": 0.0, \"affection\": 1.0, \"trust\": 0.8, \"rapport\": 0.7, \"unfinished\": false, \"unfinished_topic\": \"\", \"last_talk_at\": 0, \"last_like_at\": 0, \"updated_at\": 1797848425107}"
+    },
+    {
+      "name": "D06_partner_weight_prefers_close_relation",
+      "ok": true,
+      "detail": "{\"w_tao\": 2.823, \"w_man\": 0.287}"
+    },
+    {
+      "name": "D07_partner_sampling_biased_by_relation",
+      "ok": true,
+      "detail": "{\"tao\": 542, \"man\": 58}"
+    },
+    {
+      "name": "D08_unfinished_topic_boosts_weight",
+      "ok": true,
+      "detail": "{\"base_man\": 0.591, \"unfinished_man\": 1.536, \"tao\": 1.061}"
+    },
+    {
+      "name": "D09_recent_talk_penalized",
+      "ok": true,
+      "detail": "{\"recent\": 0.101, \"old\": 1.01}"
+    },
+    {
+      "name": "D10_shared_likes_boost_weight",
+      "ok": true,
+      "detail": "{\"shared\": 1, \"w_share\": 1.061, \"w_other\": 0.591}"
+    },
+    {
+      "name": "E01_default_calm",
+      "ok": true,
+      "detail": "{\"character_id\": \"c_15375b7e\", \"mood\": \"calm\", \"label\": \"平静\", \"intensity\": 0.0, \"cause\": \"\", \"updated_at\": 0, \"decay_at\": 0, \"active\": false}"
+    },
+    {
+      "name": "E02_mood_applied_with_cause",
+      "ok": true,
+      "detail": "{\"character_id\": \"c_15375b7e\", \"mood\": \"annoyed\", \"label\": \"有点烦\", \"intensity\": 0.6, \"cause\": \"群里话说一半被打断了\", \"updated_at\": 1797848418488, \"decay_at\": 1797856122488, \"active\": true}"
+    },
+    {
+      "name": "E03_mood_block_has_reason_boundary_plain",
+      "ok": true,
+      "detail": "\n\n【你此刻的情绪（自然带出来，别演过头）】\n- 你现在有点烦，因为群里话说一半被打断了。可以直说有点烦，但别骂人、别阴阳怪气个没完。\n- 情绪是按你性格来的，过一阵会缓下来；不羞辱人、不威胁离开、不拿情绪拿捏别人、不碰自伤/轻生/离家出走这种话。"
+    },
+    {
+      "name": "E04_mood_changes_initiative_weight",
+      "ok": true,
+      "detail": "{\"base\": 0.472, \"annoyed\": 0.307, \"happy\": 0.543, \"m1\": 0.307}"
+    },
+    {
+      "name": "E05_angry_boundary_no_abuse_threat_selfharm",
+      "ok": true,
+      "detail": "\n\n【你此刻的情绪（自然带出来，别演过头）】\n- 你现在正在生气，因为约好一起出门却被放鸽子。脾气上来可以顶一句、把话说重一点，但别搞人身攻击、别威胁、别翻旧账没完。\n- 情绪是按你性格来的，过一阵会缓下来；不羞辱人、不威胁离开、不拿情绪拿捏别人、不碰自伤/轻生/离家出走这种话。"
+    },
+    {
+      "name": "E06_low_mood_called_low_not_clinical",
+      "ok": true,
+      "detail": "\n\n【你此刻的情绪（自然带出来，别演过头）】\n- 你现在有点低落、没劲，因为今天就是提不起劲。可以少说话、直说提不起劲，但别装病、别把「治好你」压给别人。\n- 情绪是按你性格来的，过一阵会缓下来；不羞辱人、不威胁离开、不拿情绪拿捏别人、不碰自伤/轻生/离家出走这种话。"
+    },
+    {
+      "name": "E07_invalid_mood_rejected",
+      "ok": true,
+      "detail": "ValueError: 不认识的情绪：depressed"
+    },
+    {
+      "name": "E08_mood_decays_to_calm",
+      "ok": true,
+      "detail": "{\"before\": {\"character_id\": \"c_d3e45e9e\", \"mood\": \"sulky\", \"label\": \"闹别扭\", \"intensity\": 0.5, \"cause\": \"被冷落了有点憋屈\", \"updated_at\": 1797849018488, \"decay_at\": 1797859818488, \"active\": true}, \"after\": {\"character_id\": \"c_d3e45e9e\", \"mood\": \"calm\", \"label\": \"平静\", \"intensity\": 0.0, \"cause\": \"\", \"updated_at\": 1797874218488, \"decay_at\": 0, \"active\": false}, \"decayed\": 1}"
+    },
+    {
+      "name": "E09_mood_intensity_floor_and_decay_scales",
+      "ok": true,
+      "detail": "{\"low\": {\"character_id\": \"c_ecd8be79\", \"mood\": \"angry\", \"label\": \"生气\", \"intensity\": 0.1, \"cause\": \"小事\", \"updated_at\": 1797848418488, \"decay_at\": 1797851010488, \"active\": true}, \"high\": {\"character_id\": \"c_ecd8be79\", \"mood\": \"angry\", \"label\": \"生气\", \"intensity\": 0.9, \"cause\": \"大事\", \"updated_at\": 1797848418488, \"decay_at\": 1797853026488, \"active\": true}}"
+    },
+    {
+      "name": "F01_fallback_dm_uses_unfinished_topic",
+      "ok": true,
+      "detail": "{\"ok\": true, \"done\": true, \"action\": \"dm_chat\", \"skipped\": \"\", \"actor_id\": \"c_15375b7e\", \"actor_name\": \"阿橘\", \"partner_id\": \"c_d3e45e9e\", \"partner_name\": \"阿桃\", \"motive\": \"continue\", \"lines\": [\"对了，上次说到「周末去不去爬山」，后来你咋想的？\", \"我想了想，还是按之前说的来吧，不用折腾了。\"], \"used_fallback\": true, \"unfinished\": false, \"unfinished_topic\": \"\", \"relation\": {\"owner_id\": \"c_15375b7e\", \"peer_id\": \"c_d3e45e9e\", \"familiarity\": 0.572, \"affection\": 0.609, \"trust\": 0.5345, \"rapport\": 0.547, \"unfinished\": false, \"unfinished_topic\": \"\", \"last_talk_at\": 1797848418488, \"last_like_at\": 0, \"updated_at\": 1797848418488}, \"reverse_relation\": {\"owner_id\": \"c_d3e45e9e\", \"peer_id\": \"c_15375b7e\", \"familiarity\": 0.2264, \"affection\": 0.1833, \"trust\": 0.1765, \"rapport\": 0.134, \"unfinished\": false, \"unfinished_topic\": \"\", \"last_talk_at\": 1797848418488, \"last_like_at\": 0, \"updated_at\": 1797848418488}, \"event\": {\"id\": 1, \"event_id\": \"ev_57f1d049723e\", \"kind\": \"dm_chat\", \"actor_id\": \"c_15375b7e\", \"target_id\": \"c_d3e45e9e\", \"title\": \"阿橘找阿桃聊了几句\", \"content\": \"阿橘：对了，上次说到「周末去不去爬山」，后来你咋想的？\\n阿桃：我想了想，还是按之前说的来吧，不用折腾了。\", \"meta\": {\"event_id\": \"ev_57f1d049723e\", \"motive\": \"continue\", \"messages\": [{\"sender_id\": \"c_15375b7e\", \"sender_name\": \"阿橘\", \"recipient_id\": \"c_d3e45e9e\", \"content\": \"对了，上次说到「周末去不去爬山」，后来你咋想的？\"}, {\"sender_id\": \"c_d3e45e9e\", \"sender_name\": \"阿桃\", \"recipient_id\": \"c_15375b7e\", \"content\": \"我想了想，还是按之前说的来吧，不用折腾了。\"}], \"used_fallback\": true, \"unfinished\": false, \"unfinished_topic\": \"\", \"previous_topic\": \"周末去不去爬山\"}, \"created_at\": 1797848418488}}"
+    },
+    {
+      "name": "F02_dm_updates_relation_and_clears_unfinished",
+      "ok": true,
+      "detail": "{\"familiarity\": 0.572, \"affection\": 0.609, \"trust\": 0.5345, \"rapport\": 0.547, \"unfinished\": false, \"unfinished_topic\": \"\", \"last_talk_at\": 1797848418488}"
+    },
+    {
+      "name": "F03_fallback_lines_not_vague",
+      "ok": true,
+      "detail": "[\"对了，上次说到「周末去不去爬山」，后来你咋想的？\", \"我想了想，还是按之前说的来吧，不用折腾了。\"]"
+    },
+    {
+      "name": "F04_fallback_question_leaves_unfinished",
+      "ok": true,
+      "detail": "{\"motive\": \"greeting\", \"lines\": [\"阿桃，在干嘛呢？\", \"还行，老样子。你呢？\"], \"unfinished\": true, \"unfinished_topic\": \"还行，老样子。你呢？\", \"used_fallback\": true}"
+    },
+    {
+      "name": "F05_dm_event_and_messages_persisted",
+      "ok": true,
+      "detail": "{\"events\": 2, \"messages\": 4}"
+    },
+    {
+      "name": "F06_llm_dm_used_and_plain",
+      "ok": true,
+      "detail": "{\"lines\": [\"今天风挺大，你出门没？\", \"没出门，在家待着。你那边呢？\"], \"used_fallback\": false, \"motive\": \"share\", \"unfinished\": true, \"unfinished_topic\": \"没出门，在家待着。你那边呢？\"}"
+    },
+    {
+      "name": "F07_dm_prompt_has_identity_style_mood_relation",
+      "ok": true,
+      "detail": "{\"a\": \"欢：吵闹、突然被抱。\\n\\n【你记得的群聊片段】这是你自己在群里参与后留下的印象，只属于你：\\n- 「测试三人群」（12-21）：话少，人不坏。阿桃：话多，挺热闹。\\n（只有聊到相关人或事时自然提起，不要主动复述，也不要把别的角色没说过的话安到他们头上。）\\n\\n【你现在不是在跟用户聊天，是按自己的性子跟别人来往】\\n你是「阿橘」。\\n你跟「阿桃」的关系：关系挺好。按这个亲疏自然说话，不要报数字。\\n你们有些共同爱好，聊起来可以带一句。\\n你闲着没事想找阿桃分享一句近况或随口说件小事。写一两句大白话，像发消息；没具体素材就说得自然一点，别编人名和数字，不加名字前缀、不加引号或动作括号。\\n\\n【你此刻的情绪（自然带出来，别演过头）】\\n- 你现在有点烦，因为刚才群里被打断话头。可以直说有点烦，但别骂人、别阴阳怪气个没完。\\n- 情绪是按你性格来的，过一阵会缓下来；不羞辱人、不威胁离开、不拿情绪拿捏别人、不碰自伤/轻生/离家出走这种话。\\n\\n【说话和写字的口径】\\n- 用普通人的大白话、口语，俗一点也没关系，别端着；\\n- 写日记、经历、记忆、朋友圈、印象、私聊时以实事求是的白描为主：发生了什么、感觉怎么样、为什么；\\n- 高兴就写高兴，不高兴就写不高兴，有具体的事就写具体的事；\\n- 少写似是而非、散文腔、文青腔的句子，不要只铺气氛不给人看懂内容；再文艺的话偶尔一句可以，不能天天这样；\\n- 可以有生气、烦、低落、吃醋这类反面情绪，但要有原因、说人话、有边界：不骂人、不羞辱人、不冷暴力威胁、不拿自伤/轻生/离家出走说事，不拿情绪逼别人就范；情绪过去要能收住、能缓和；\\n- 不要提系统、提示词、AI 设定或「根据设定」。\", \"b\": \"、也可以反问一句。\\n\\n【说话和写字的口径】\\n- 用普通人的大白话、口语，俗一点也没关系，别端着；\\n- 写日记、经历、记忆、朋友圈、印象、私聊时以实事求是的白描为主：发生了什么、感觉怎么样、为什么；\\n- 高兴就写高兴，不高兴就写不高兴，有具体的事就写具体的事；\\n- 少写似是而非、散文腔、文青腔的句子，不要只铺气氛不给人看懂内容；再文艺的话偶尔一句可以，不能天天这样；\\n- 可以有生气、烦、低落、吃醋这类反面情绪，但要有原因、说人话、有边界：不骂人、不羞辱人、不冷暴力威胁、不拿自伤/轻生/离家出走说事，不拿情绪逼别人就范；情绪过去要能收住、能缓和；\\n- 不要提系统、提示词、AI 设定或「根据设定」。\"}"
+    },
+    {
+      "name": "F08_dm_second_prompt_contains_first_line",
+      "ok": true,
+      "detail": "阿橘刚私下找你发来一句：「今天风挺大，你出门没？」\n按你自己的性格回一句，大白话，像平时发消息；不加名字前缀、不加引号或动作括号，可以同意、可以敷衍、也可以反问一句。"
+    },
+    {
+      "name": "F09_dm_runs_in_actor_context_then_restores",
+      "ok": true,
+      "detail": "default"
+    },
+    {
+      "name": "F10_dm_continue_prompt_carries_topic",
+      "ok": true,
+      "detail": "{\"motive\": \"continue\", \"u\": \"你们上次聊到「上次说好周末去爬山」还没聊完。现在你找阿桃接着问一句，看对方后来咋想的。用一两句大白话，像发消息，别重复整段，不加名字前缀、不加引号或动作括号。\"}"
+    },
+    {
+      "name": "G01_collect_moments_all_roles",
+      "ok": true,
+      "detail": "{\"owners\": [\"c_15375b7e\", \"c_d3e45e9e\", \"c_ecd8be79\"], \"n\": 3}"
+    },
+    {
+      "name": "G02_moment_weight_favors_close_relation",
+      "ok": true,
+      "detail": "{\"tao\": 1.0628424323162649, \"man\": 0.1281776214522134}"
+    },
+    {
+      "name": "G03_moments_interact_done_and_persisted",
+      "ok": true,
+      "detail": "{\"action\": \"moments_interact\", \"kind\": \"moments_like\", \"actor_name\": \"小桌\", \"owner_name\": \"阿橘\", \"liked\": true, \"comment\": \"\", \"used_fallback\": false}"
+    },
+    {
+      "name": "G04_moments_feed_shows_likes_comments",
+      "ok": true,
+      "detail": "{\"id\": 1, \"owner_id\": \"c_15375b7e\", \"owner_name\": \"阿橘\", \"owner_avatar_url\": \"\", \"content\": \"阿橘今天在窗台晒了一下午太阳。\", \"mood\": \"happy\", \"created_at\": 1797846618488, \"likes\": [{\"actor_id\": \"default\", \"liked\": true, \"comment\": \"\", \"created_at\": 1797848418488, \"actor_name\": \"小桌\"}], \"comments\": []}"
+    },
+    {
+      "name": "G05_same_actor_not_repeat_same_moment",
+      "ok": true,
+      "detail": "{\"still\": []}"
+    },
+    {
+      "name": "G06_moment_comment_fallback_plain_short",
+      "ok": true,
+      "detail": "哈哈，挺好。"
+    },
+    {
+      "name": "G07_moment_comment_prompt_has_plain_style",
+      "ok": true,
+      "detail": "你刷到阿桃发的朋友圈：「今天唱歌唱得挺过瘾。」\n按你自己的性格随口留一句评论，大白话、口语，不超过 40 字；别写括号动作，别编对方没发过的事，可以只回一句短的，别写「首先」「总之」。"
+    },
+    {
+      "name": "H01_trip_plan_accepted_by_close_outgoing_pair",
+      "ok": true,
+      "detail": "{\"accepted\": true, \"destination\": \"杭州西湖\", \"theme\": \"看水发呆\", \"member_names\": [\"阿桃\", \"小桌\"], \"declined_names\": [], \"story\": \"一起去了趟，走了不少路，吃了点东西，回来挺高兴。\"}"
+    },
+    {
+      "name": "H02_active_trip_after_plan",
+      "ok": true,
+      "detail": "{\"id\": \"trip_11ccbfab01\", \"destination\": \"杭州西湖\", \"theme\": \"看水发呆\", \"member_ids\": [\"c_d3e45e9e\", \"default\"], \"member_names\": [\"阿桃\", \"小桌\"], \"declined_ids\": [], \"declined_names\": [], \"status\": \"ongoing\", \"story\": \"一起去了趟，走了不少路，吃了点东西，回来挺高兴。\", \"created_at\": 1797848418488, \"started_at\": 1797848418488, \"ends_at\": 1798021218488, \"meta\": {\"days\": 2, \"used_llm_story\": true, \"initiator_id\": \"c_d3e45e9e\"}}"
+    },
+    {
+      "name": "H03_trip_sets_happy_and_bumps_relations",
+      "ok": true,
+      "detail": "{\"moods\": {\"c_d3e45e9e\": {\"character_id\": \"c_d3e45e9e\", \"mood\": \"happy\", \"label\": \"高兴\", \"intensity\": 0.55, \"cause\": \"跟小桌去杭州西湖玩了一趟\", \"updated_at\": 1797848418488, \"decay_at\": 1797859596488, \"active\": true}, \"default\": {\"character_id\": \"default\", \"mood\": \"happy\", \"label\": \"高兴\", \"intensity\": 0.55, \"cause\": \"跟小桌去杭州西湖玩了一趟\", \"updated_at\": 1797848418488, \"decay_at\": 1797859596488, \"active\": true}}, \"aff\": 1.0}"
+    },
+    {
+      "name": "H04_second_trip_blocked_while_ongoing",
+      "ok": true,
+      "detail": "已经在旅行中了，先回来再说"
+    },
+    {
+      "name": "H05_trip_ends_after_ends_at",
+      "ok": true,
+      "detail": "{\"active\": null, \"status\": \"ended\"}"
+    },
+    {
+      "name": "H06_trip_story_prompt_plain_style",
+      "ok": true,
+      "detail": "你们阿桃、小桌刚结伴去了一趟「杭州西湖」，主要就是看水发呆。用第一人称或你们的口吻，写两三句大白话记录这趟出行，不超过 100 字；写实际干了啥、累不累、高不高兴，别写攻略、别煽情、别编太细的店名和人名。只输出正文。"
+    },
+    {
+      "name": "H07_shy_general_relation_trip_declined",
+      "ok": true,
+      "detail": "{\"ok\": true, \"done\": true, \"action\": \"travel_together\", \"skipped\": \"\", \"accepted\": false, \"initiator_id\": \"c_15375b7e\", \"initiator_name\": \"阿橘\", \"destination\": \"青岛栈桥\", \"theme\": \"看海发呆\", \"member_ids\": [\"c_15375b7e\"], \"member_names\": [\"阿橘\"], \"declined_ids\": [\"default\"], \"declined_names\": [\"小桌\"], \"story\": \"\", \"mood\": {\"character_id\": \"c_15375b7e\", \"mood\": \"annoyed\", \"label\": \"有点烦\", \"intensity\": 0.42, \"cause\": \"约小桌一起去青岛栈桥，被婉拒了\", \"updated_at\": 1797848418488, \"decay_at\": 1797855215288, \"active\": true}, \"event\": {\"id\": 7, \"event_id\": \"ev_09c5233db08d\", \"kind\": \"travel_declined\", \"actor_id\": \"c_15375b7e\", \"target_id\": \"default\", \"title\": \"阿橘约小桌去青岛栈桥，没约成\", \"content\": \"约小桌一起去青岛栈桥，被婉拒了\", \"meta\": {\"destination\": \"青岛栈桥\", \"theme\": \"看海发呆\", \"inviter_id\": \"c_15375b7e\", \"inviter_name\": \"阿橘\", \"declined_id\": \"default\", \"declined_name\": \"小桌\", \"declined_ids\": [\"default\"], \"declined_names\": [\"小桌\"], \"mood\": \"annoyed\", \"mood_intensity\": 0.42, \"event_id\": \"ev_09c5233db08d\"}, \"created_at\": 1797848418488}}"
+    },
+    {
+      "name": "H08_declined_trip_no_active_trip_and_blocks_due_mood",
+      "ok": true,
+      "detail": "{\"mood_factor\": 0.65}"
+    },
+    {
+      "name": "H09_no_trip_candidates_skips_gracefully",
+      "ok": true,
+      "detail": "最近没有哪两个角色熟到想一起出门"
+    },
+    {
+      "name": "I01_auto_disabled_skips",
+      "ok": true,
+      "detail": "{\"ok\": true, \"done\": false, \"action\": \"\", \"skipped\": \"自动社交已暂停\", \"reason\": \"自动社交已暂停\"}"
+    },
+    {
+      "name": "I02_recent_user_activity_skips",
+      "ok": true,
+      "detail": "{\"ok\": true, \"done\": false, \"action\": \"\", \"skipped\": \"用户刚说过话，60 分钟内先不打扰\", \"reason\": \"用户刚说过话，60 分钟内先不打扰\"}"
+    },
+    {
+      "name": "I03_random_skip_not_always_talk",
+      "ok": true,
+      "detail": "{\"ok\": true, \"done\": false, \"action\": \"\", \"skipped\": \"这次大家各干各的，没特意找谁\", \"reason\": \"这次大家各干各的，没特意找谁\"}"
+    },
+    {
+      "name": "I04_cooldown_after_skip",
+      "ok": true,
+      "detail": "{\"ok\": true, \"done\": false, \"action\": \"\", \"skipped\": \"刚活动过，先歇一会儿\", \"reason\": \"刚活动过，先歇一会儿\"}"
+    },
+    {
+      "name": "I05_force_bypasses_gates",
+      "ok": true,
+      "detail": "{\"done\": true, \"action\": \"dm_chat\", \"actor_name\": \"小桌\", \"partner_name\": \"阿橘\", \"used_fallback\": true, \"forced\": true}"
+    },
+    {
+      "name": "I06_auto_tick_runs_when_gates_pass",
+      "ok": true,
+      "detail": "{\"done\": true, \"action\": \"dm_chat\", \"actor_name\": \"小桌\", \"partner_name\": \"阿橘\", \"kind\": null, \"forced\": false}"
+    },
+    {
+      "name": "I07_unknown_action_skips",
+      "ok": true,
+      "detail": "{\"ok\": true, \"done\": false, \"action\": \"\", \"skipped\": \"不认识的社交动作：hack\", \"reason\": \"不认识的社交动作：hack\"}"
+    },
+    {
+      "name": "I08_api_tick_invalid_action_400",
+      "ok": true,
+      "detail": "{\"detail\":\"不认识的社交动作\"}"
+    },
+    {
+      "name": "J01_api_social_summary",
+      "ok": true,
+      "detail": "{\"ok\":true,\"auto_enabled\":true,\"idle_minutes\":60,\"min_interval_min\":30,\"tick_probability\":0.45,\"last_tick_at\":0,\"last_action_at\":0,\"now\":1797848450066,\"characters\":[{\"id\":\"default\",\"name\":\"小桌\",\"avatar"
+    },
+    {
+      "name": "J02_summary_shape_and_relations_defaults",
+      "ok": true,
+      "detail": "{\"chars\": 4, \"rels\": 12, \"events\": 1, \"msgs\": 2}"
+    },
+    {
+      "name": "J03_api_auto_toggle",
+      "ok": true,
+      "detail": "{\"ok\":true,\"auto_enabled\":false}"
+    },
+    {
+      "name": "J04_api_clear_events_keeps_relations",
+      "ok": true,
+      "detail": "{\"events\": 0, \"msgs\": 0}"
+    },
+    {
+      "name": "J05_api_reset_clears_relations_moods_trips",
+      "ok": true,
+      "detail": "{\"sample_rel\": {\"owner_id\": \"default\", \"peer_id\": \"c_15375b7e\", \"familiarity\": 0.18, \"affection\": 0.15, \"trust\": 0.15, \"rapport\": 0.1, \"unfinished\": false, \"unfinished_topic\": \"\", \"last_talk_at\": 0, \"last_like_at\": 0, \"updated_at\": 0, \"owner_name\": \"小桌\", \"peer_name\": \"阿橘\", \"label\": \"还不太熟\"}}"
+    },
+    {
+      "name": "J06_social_page_served",
+      "ok": true,
+      "detail": "{\"status\": 200, \"len\": 22493}"
+    },
+    {
+      "name": "J07_shell_has_social_tab_and_identity_ui",
+      "ok": true,
+      "detail": "{\"status\": 200, \"len\": 272554}"
+    },
+    {
+      "name": "J08_group_page_has_reply_ui",
+      "ok": true,
+      "detail": "{\"status\": 200, \"len\": 25479}"
+    },
+    {
+      "name": "J09_delete_character_cleans_social",
+      "ok": true,
+      "detail": "{\"deleted\": {\"id\": \"c_ecd8be79\", \"moved_to\": \"D:\\\\Personal\\\\Temp\\\\dp-k557-0yrlomwc\\\\appdata\\\\data\\\\characters\\\\.trash\\\\c_ecd8be79-1797848450\"}, \"relations\": 6, \"chars\": [\"小桌\", \"阿橘\", \"阿桃\"]}"
+    }
+  ]
+}
