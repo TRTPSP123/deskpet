@@ -95,26 +95,23 @@ def chatlog_messages(
             f"WHERE m.session_id IN ({ph}) AND m.status='normal'")
 
     q = (q or "").strip()
+    # K630：搜索与普通翻页共用同一套游标/倒序取最近 limit+1 条再反转，
+    # 否则搜索结果永远从最旧命中开始、before_ts 游标被忽略、翻页原地打转。
+    where = base
+    args: list = list(ids)
     if q:
-        rows = conn.execute(
-            base + " AND m.content LIKE ? ORDER BY m.time ASC, m.id ASC LIMIT ?",
-            (*ids, "%" + q + "%", limit),
-        ).fetchall()
-        out = [dict(r) for r in rows]
-        has_more = len(out) >= limit
-    else:
-        where = base
-        args: list = list(ids)
-        if before_ts and int(before_ts) > 0:
-            where += " AND (m.time < ? OR (m.time = ? AND m.id < ?))"
-            args += [int(before_ts), int(before_ts), before_id or ""]
-        rows = conn.execute(
-            where + " ORDER BY m.time DESC, m.id DESC LIMIT ?",
-            (*args, limit + 1),
-        ).fetchall()
-        has_more = len(rows) > limit
-        rows = rows[:limit]
-        out = [dict(r) for r in reversed(rows)]
+        where += " AND m.content LIKE ?"
+        args.append("%" + q + "%")
+    if before_ts and int(before_ts) > 0:
+        where += " AND (m.time < ? OR (m.time = ? AND m.id < ?))"
+        args += [int(before_ts), int(before_ts), before_id or ""]
+    rows = conn.execute(
+        where + " ORDER BY m.time DESC, m.id DESC LIMIT ?",
+        (*args, limit + 1),
+    ).fetchall()
+    has_more = len(rows) > limit
+    rows = rows[:limit]
+    out = [dict(r) for r in reversed(rows)]
 
     for m in out:
         src = labels.get(str(m.get("session_id") or ""), {})

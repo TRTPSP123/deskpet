@@ -4,8 +4,11 @@ from ..core.safe import log_exc as _log_exc  # 静默异常留痕
 
 import io
 import json
+import os
 import shutil
+import sqlite3
 import time
+import uuid
 import zipfile
 
 from fastapi import APIRouter, File, HTTPException, Request, UploadFile
@@ -217,46 +220,152 @@ def delete_node(req: NodeDeleteIn, request: Request) -> dict:
 def export_memory(request: Request) -> Response:
     """导出记忆包：manifest.json + deskpet.db + persona/。"""
     _local_only(request, "导出记忆包")
-    buf = io.BytesIO()
-    with zipfile.ZipFile(buf, "w", zipfile.ZIP_DEFLATED) as zf:
-        manifest = {"version": "2.0", "exported_at": int(time.time() * 1000)}
-        zf.writestr("manifest.json", json.dumps(manifest, ensure_ascii=False))
+    # K630：WAL 模式下直接 zf.write(config.db_path) 会漏掉还在 -wal 里的最新写入；
+    # 先用 SQLite 在线 backup 出一份一致副本再打包，临时文件无论成败都删掉。
+    tmp_db = None
+    config.data_dir.mkdir(parents=True, exist_ok=True)
+    try:
         if config.db_path.exists():
-            zf.write(config.db_path, "deskpet.db")
-        persona_dir = config.persona_default.parent
-        for p in persona_dir.glob("*.md"):
-            zf.write(p, f"persona/{p.name}")
-    buf.seek(0)
-    return Response(
-        buf.getvalue(),
-        media_type="application/zip",
-        headers={"Content-Disposition": "attachment; filename=deskpet-memory.zip"},
-    )
+            tmp_db = config.data_dir / f".export-memory-{uuid.uuid4().hex}.db"
+            with db._lock:
+                src = db.get_conn()
+                dst = sqlite3.connect(str(tmp_db))
+                try:
+                    src.backup(dst)
+                    dst.commit()
+                finally:
+                    dst.close()
+        buf = io.BytesIO()
+        with zipfile.ZipFile(buf, "w", zipfile.ZIP_DEFLATED) as zf:
+            manifest = {"version": "2.0", "exported_at": int(time.time() * 1000)}
+            zf.writestr("manifest.json", json.dumps(manifest, ensure_ascii=False))
+            if tmp_db is not None:
+                zf.write(tmp_db, "deskpet.db")
+            persona_dir = config.persona_default.parent
+            for p in persona_dir.glob("*.md"):
+                zf.write(p, f"persona/{p.name}")
+        buf.seek(0)
+        return Response(
+            buf.getvalue(),
+            media_type="application/zip",
+            headers={"Content-Disposition": "attachment; filename=deskpet-memory.zip"},
+        )
+    finally:
+        if tmp_db is not None:
+            try:
+                tmp_db.unlink(missing_ok=True)
+            except Exception:
+                pass
+
+
+MAX_IMPORT_BYTES = 300 * 1024 * 1024
+MAX_IMPORT_DB_BYTES = 512 * 1024 * 1024
+MAX_MANIFEST_BYTES = 64 * 1024
+_REQUIRED_IMPORT_TABLES = {"messages", "sessions"}
+
+
+def _validate_import_zip(zf: zipfile.ZipFile):
+    """校验记忆包并返回解压到临时路径的 db（调用方负责清理）。
+
+    K630：原来只看 zip 里有没有这两个文件名，垃圾 db/坏 manifest 也会被放到
+    pending 并在重启时直接替换主库。现在必须：manifest 是合法 JSON 对象、
+    deskpet.db 能被 SQLite 打开且通过 quick_check、含核心表、大小受限。
+    """
+    names = set(zf.namelist())
+    if "manifest.json" not in names or "deskpet.db" not in names:
+        raise HTTPException(status_code=400, detail="记忆包缺少 manifest.json 或 deskpet.db")
+    try:
+        info = zf.getinfo("deskpet.db")
+        if info.file_size > MAX_IMPORT_DB_BYTES:
+            raise HTTPException(status_code=400, detail="记忆包里的数据库太大，已拒绝导入")
+        raw_manifest = zf.read("manifest.json")
+    except HTTPException:
+        raise
+    except Exception:
+        raise HTTPException(status_code=400, detail="记忆包内容读取失败")
+    if len(raw_manifest) > MAX_MANIFEST_BYTES:
+        raise HTTPException(status_code=400, detail="manifest.json 过大")
+    try:
+        manifest = json.loads(raw_manifest.decode("utf-8"))
+    except Exception:
+        raise HTTPException(status_code=400, detail="manifest.json 不是合法 JSON")
+    if not isinstance(manifest, dict):
+        raise HTTPException(status_code=400, detail="manifest.json 格式不正确")
+
+    config.data_dir.mkdir(parents=True, exist_ok=True)
+    tmp_db = config.data_dir / f".import-check-{uuid.uuid4().hex}.db"
+    try:
+        total = 0
+        with zf.open("deskpet.db") as src, open(tmp_db, "wb") as dst:
+            while True:
+                chunk = src.read(1024 * 1024)
+                if not chunk:
+                    break
+                total += len(chunk)
+                if total > MAX_IMPORT_DB_BYTES:
+                    raise HTTPException(status_code=400, detail="记忆包里的数据库太大，已拒绝导入")
+                dst.write(chunk)
+        try:
+            conn = sqlite3.connect(str(tmp_db))
+            try:
+                qc = conn.execute("PRAGMA quick_check").fetchone()
+                if not qc or str(qc[0]).lower() != "ok":
+                    raise HTTPException(status_code=400, detail="deskpet.db 已损坏，无法导入")
+                tables = {
+                    str(r[0]) for r in conn.execute(
+                        "SELECT name FROM sqlite_master WHERE type='table'"
+                    ).fetchall()
+                }
+                if not _REQUIRED_IMPORT_TABLES.issubset(tables):
+                    raise HTTPException(
+                        status_code=400, detail="deskpet.db 缺少核心数据表（messages/sessions）")
+            finally:
+                conn.close()
+        except HTTPException:
+            raise
+        except Exception as exc:
+            raise HTTPException(
+                status_code=400, detail=f"deskpet.db 不是有效的 SQLite 记忆库：{type(exc).__name__}") from exc
+    except Exception:
+        try:
+            tmp_db.unlink(missing_ok=True)
+        except Exception:
+            pass
+        raise
+    return tmp_db
 
 
 @router.post("/api/memory/import")
 async def import_memory(request: Request, file: UploadFile = File(...)) -> dict:
-    """导入记忆包：校验 manifest → 快照当前数据 → 解压到待导入目录，重启后生效。"""
+    """导入记忆包：校验 manifest/数据库 → 快照当前数据 → 落待导入目录，重启后生效。"""
     _local_only(request, "导入记忆包")
-    data = await file.read()
+    data = await file.read(MAX_IMPORT_BYTES + 1)
+    if len(data) > MAX_IMPORT_BYTES:
+        raise HTTPException(status_code=413, detail="记忆包过大")
     try:
         zf = zipfile.ZipFile(io.BytesIO(data))
     except zipfile.BadZipFile:
         raise HTTPException(status_code=400, detail="不是有效的记忆包 zip")
-    # 校验 manifest
-    if "manifest.json" not in zf.namelist() or "deskpet.db" not in zf.namelist():
-        raise HTTPException(status_code=400, detail="记忆包缺少 manifest.json 或 deskpet.db")
 
-    # 快照当前数据到 backup（导入前防丢数据）
-    from ..core import backup
+    tmp_db = _validate_import_zip(zf)
+    try:
+        # 快照当前数据到 backup（导入前防丢数据）；快照失败则中止，不动现有 pending
+        from ..core import backup
+        try:
+            backup.snapshot_data("pre_import")
+        except Exception as exc:
+            raise HTTPException(
+                status_code=500, detail=f"导入前自动快照失败，已中止：{type(exc).__name__}") from exc
 
-    backup.snapshot_data("pre_import")
-
-    # 解压 db 到待导入目录（重启后生效）
-    pending = config.data_dir / "import"
-    pending.mkdir(parents=True, exist_ok=True)
-    with zf.open("deskpet.db") as src, open(pending / "deskpet.db", "wb") as dst:
-        shutil.copyfileobj(src, dst)
+        # 校验通过后才原子替换待导入 db，避免坏包覆盖之前排队的好包
+        pending = config.data_dir / "import"
+        pending.mkdir(parents=True, exist_ok=True)
+        os.replace(tmp_db, pending / "deskpet.db")
+    finally:
+        try:
+            tmp_db.unlink(missing_ok=True)
+        except Exception:
+            pass
 
     return {"ok": True, "msg": "记忆包已就绪，重启服务后生效", "backup": "pre_import 快照已存 backup/ 目录"}
 
@@ -282,6 +391,8 @@ def timeline(tag: str = "", limit: int = 30) -> dict:
 
     # 注意：episodes.id 有大量 NULL（写入路径只给 rowid），所以这里统一用 rowid 当 id 返回，
     # 否则前端拿到的 id 是 null，点开详情/以后做"从这条删掉"都会失准。
+    # K630：负数 LIMIT 在 SQLite 里等价于 LIMIT -1（返回整表），统一夹紧。
+    limit = max(1, min(int(limit or 30), 200))
     rows = conn.execute(
         "SELECT rowid AS rid, what, tag, when_time, salience, source_ids FROM episodes "
         "WHERE status='active' AND tag=? ORDER BY when_time DESC LIMIT ?",
@@ -303,6 +414,7 @@ def timeline(tag: str = "", limit: int = 30) -> dict:
 def changes(limit: int = 20) -> dict:
     """画像变更记录（慢变量）。他问"我变了吗"时前端也能翻。"""
     conn = db.get_conn()
+    limit = max(1, min(int(limit or 20), 200))
     rows = conn.execute(
         "SELECT category, old_value, new_value, said_at FROM profile_changes "
         "ORDER BY said_at DESC LIMIT ?", (limit,)

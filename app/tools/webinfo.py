@@ -718,8 +718,14 @@ def _is_casual_share(text: str, explicit: bool, recommend: bool) -> bool:
 
 
 def maybe_fetch(query: str, prev: str = "", is_voice: bool = False) -> str:
-    if not _setting("search.enabled", True):
-        return ""
+    # K630：search.enabled 存的是字符串 "0"/"1"；"0" 也是真值，必须按布尔解析，
+    # 否则用户关掉「允许联网搜索」后这里依旧放行。
+    try:
+        from .. import settings_store as _st
+        if not _st.get_bool("search.enabled", True):
+            return ""
+    except Exception:
+        pass
     # A 栏闸门（2026-11-21）：没授权就别出门。注意这里返回空串 = 当作"没查"，
     # 后面的来源凭证规矩会拦住"我刚搜到"这种话。
     if not _cap_ok():

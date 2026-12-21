@@ -74,9 +74,9 @@ def parse_bailian_voices(html: str) -> dict:
     """百炼音色：从页面里抓 voice 参数 + 相邻中文名。抓不全不报错。"""
     txt = html.replace("\u200b", "")
     out: dict[str, str] = {}
-    # 常见写法：「名称: 龙安欢」「voice 参数: longanhuan_v3.1」
-    for m in re.finditer(r"voice\s*参数[:：]\s*`?([a-zA-Z][a-zA-Z0-9_]*)`?", txt):
-        vid = m.group(1)
+    # K630：音色 ID 带点号/连字符（如 longanhuan_v3.1），原正则把点号截断成 longanhuan_v3。
+    for m in re.finditer(r"voice\s*参数[:：]\s*`?([a-zA-Z][a-zA-Z0-9_.\-]*)`?", txt):
+        vid = m.group(1).strip(".-")
         if not vid or len(vid) > 40:
             continue
         seg = txt[max(0, m.start() - 240):m.start()]
@@ -112,8 +112,11 @@ def parse_deepseek_price(html: str) -> dict:
 
 
 def _stamp(ok: bool, detail: str = "") -> None:
+    # K630：补上 ts，refresh() 才能按 7 天周期跳过；之前只写可读时间 at，
+    # refresh 永远读到 ts=0，重启就重新联网抓。
     settings_store.set("catalog.updated", json.dumps({
         "at": time.strftime("%Y-%m-%d %H:%M:%S"),
+        "ts": time.time(),
         "ok": ok, "detail": detail[:160],
     }, ensure_ascii=False))
 
@@ -124,6 +127,9 @@ def refresh(force: bool = False) -> dict:
         try:
             last = json.loads(settings_store.get("catalog.updated", "{}") or "{}")
             ts = last.get("ts") or 0
+            if not ts:
+                # 兼容旧数据：之前只有 catalog.updated_ts
+                ts = settings_store.get("catalog.updated_ts", 0) or 0
             if time.time() - float(ts) < INTERVAL:
                 return {"skipped": True}
         except Exception:

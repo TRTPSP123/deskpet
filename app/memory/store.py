@@ -243,7 +243,8 @@ def search_messages(session_id: str, q: str, limit: int = 200) -> list[dict]:
     q = (q or "").strip()
     if not q:
         return []
-    limit = min(int(limit or 200), 400)
+    # K630：负数会触发 SQLite LIMIT -1（整表），与其它读取接口统一夹到 1..400。
+    limit = max(1, min(int(limit or 200), 400))
     conn = db.get_conn()
     _ensure_audio_cols(conn)
     cur = conn.execute(

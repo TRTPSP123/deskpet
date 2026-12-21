@@ -188,7 +188,9 @@ def set_desktop_switch(req: DesktopSwitchIn) -> dict:
         settings_store.set("presence.desktop_enabled", "1" if req.enabled else "0")
     except Exception as _exc:  # 留痕，不再静默
         _log_exc('session.py.L133', _exc)
-    return {"ok": True, "enabled": bool(req.enabled)}
+        return {"ok": False, "enabled": desktop_enabled(),
+                "error": "保存电脑端主动发言开关失败"}
+    return {"ok": True, "enabled": desktop_enabled()}
 
 
 @router.get("/api/net/addresses")

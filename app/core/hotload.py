@@ -9,6 +9,7 @@
 from __future__ import annotations
 
 import importlib
+import importlib.util  # K630：只 import importlib 时 util 子模块不保证存在，插件加载会 AttributeError
 import traceback
 from pathlib import Path
 

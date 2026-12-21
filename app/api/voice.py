@@ -256,7 +256,10 @@ async def voice_clip(file: UploadFile = File(...), duration_ms: int = Form(0)) -
     except Exception as exc:  # noqa: BLE001
         return {"ok": False, "error": "音频保存失败：" + str(exc)[:80]}
     ms = int(duration_ms or 0) or _wav_ms(data)
-    fmt = {".wav": "wav", ".mp3": "mp3", ".ogg": "ogg"}.get(suf, "wav")
+    # K630：手机浏览器录音常见 webm/m4a；原来除 wav/mp3/ogg 外一律按 wav 送 ASR，
+    # 百炼还会按 16k 采样率发，导致识别失败/错字。
+    fmt = {".wav": "wav", ".mp3": "mp3", ".ogg": "ogg",
+           ".webm": "webm", ".m4a": "m4a"}.get(suf, "wav")
     text = await _transcribe_audio(data, fmt)
     # 顺带认一下这是不是主人的音色（2026-12-01 主人要求）：
     # 前 3 句当登记样本，之后才开始比对；只提示，不拦消息。

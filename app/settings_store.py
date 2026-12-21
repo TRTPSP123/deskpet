@@ -620,6 +620,34 @@ def get(key: str, default=None):
         return default
 
 
+def to_bool(value, default: bool = False) -> bool:
+    """把设置里的开关值（布尔或 "1"/"0"/"true"/"false" 字符串）统一解析成布尔。
+
+    2026-12-21 K630：settings_store.set() 落库时会把布尔转成 "1"/"0"；
+    直接 bool("0") 得到 True，导致关掉的开关实际还在生效（跨会话记忆、搜索、颜文字等）。
+    """
+    if value is None:
+        return bool(default)
+    if isinstance(value, bool):
+        return value
+    if isinstance(value, (int, float)):
+        return value != 0
+    s = str(value).strip().lower()
+    if s in ("1", "true", "yes", "on"):
+        return True
+    if s in ("0", "false", "no", "off", "none", ""):
+        return False
+    return bool(default)
+
+
+def get_bool(key: str, default: bool = False) -> bool:
+    """读开关类设置，按 to_bool 解析；读失败回退 default。"""
+    try:
+        return to_bool(get(key, default), default)
+    except Exception:
+        return bool(default)
+
+
 def set(key: str, value: str) -> None:
     """内部用：直接写一个键（不受 schema 限制，给自适应节奏这类隐藏状态用）。"""
     conn = _conn_for_key(key)

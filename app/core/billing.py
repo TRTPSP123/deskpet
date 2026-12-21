@@ -191,21 +191,31 @@ def take_warning() -> str | None:
         cost = float(data.get("cost") or 0.0)
         if cost < b * ratio:
             return None
-        # 95% 单独一档；80% 报过之后不再报
-        for step in (0.95, ratio):
-            if cost >= b * step:
-                key = f"billing.warned.{_today()}.{step}"
-                if settings_store.get(key, "") == "1":
-                    continue
-                settings_store.set(key, "1")
-                return (
-                    f"今天的模型费用已经用了 {cost:.2f} 元（预算 {b:.0f} 元，"
-                    f"{int(cost / b * 100)}%）。要不要趁现在充一下？"
-                    if step < 1 else
-                    f"今天的模型费用已经到 {cost:.2f} 元，预算 {b:.0f} 元基本用完了。"
-                    "再聊下去可能会因为欠费断掉，建议先充值。"
-                )
-        return None
+        # 95% 单独一档；80% 报过之后不再报。
+        # K630：一次从 0 跳到 96% 时，旧循环先报 95% 再在下一次报 80%，
+        # 顺序反了还连报两条。现在只报已跨过的最高档，并把同批低档一并标记为已报。
+        tiers = sorted({float(ratio), 0.95})
+        crossed = [step for step in tiers if cost >= b * step]
+        if not crossed:
+            return None
+
+        def _wkey(step: float) -> str:
+            return f"billing.warned.{_today()}.{step}"
+
+        highest = max(crossed)
+        if settings_store.get(_wkey(highest), "") == "1":
+            for step in crossed:
+                settings_store.set(_wkey(step), "1")
+            return None
+        for step in crossed:
+            settings_store.set(_wkey(step), "1")
+        return (
+            f"今天的模型费用已经用了 {cost:.2f} 元（预算 {b:.0f} 元，"
+            f"{int(cost / b * 100)}%）。要不要趁现在充一下？"
+            if highest < 1 else
+            f"今天的模型费用已经到 {cost:.2f} 元，预算 {b:.0f} 元基本用完了。"
+            "再聊下去可能会因为欠费断掉，建议先充值。"
+        )
     except Exception:
         return None
 

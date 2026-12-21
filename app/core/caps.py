@@ -99,14 +99,29 @@ def allow(key: str) -> bool:
 def mark_used(key: str, detail: str = "") -> None:
     """记一次使用；如果是 `once`，用完就收回 off。"""
     c = _conn()
+    now = _now()
     with db._lock:
-        c.execute("UPDATE capabilities SET uses=uses+1, last_used_at=? WHERE key=?", (_now(), key))
+        cur = c.execute("SELECT state FROM capabilities WHERE key=?", (key,)).fetchone()
+        if cur is not None:
+            c.execute("UPDATE capabilities SET uses=COALESCE(uses,0)+1, last_used_at=? WHERE key=?",
+                      (now, key))
+            cur_state = cur["state"] or "off"
+        else:
+            # K630：默认开启的能力（web_search 等）从来没写过 capabilities 行，
+            # 原 UPDATE 命中 0 行，导致用量统计永远 uses=0 / last_used_at=None。
+            cur_state = DEFAULT_STATE.get(key, "off")
+            if key in REGISTRY:
+                c.execute(
+                    "INSERT INTO capabilities(key, state, uses, last_used_at, updated_at) "
+                    "VALUES(?,?,?,?,?)",
+                    (key, cur_state, 1, now, now),
+                )
         c.execute("INSERT INTO cap_audit(id, key, action, detail, created_at) VALUES(?,?,?,?,?)",
-                  (uuid.uuid4().hex, key, "use", detail[:200], _now()))
-        if state_of(key) == "once":
-            c.execute("UPDATE capabilities SET state='off', updated_at=? WHERE key=?", (_now(), key))
+                  (uuid.uuid4().hex, key, "use", detail[:200], now))
+        if cur_state == "once":
+            c.execute("UPDATE capabilities SET state='off', updated_at=? WHERE key=?", (now, key))
             c.execute("INSERT INTO cap_audit(id, key, action, detail, created_at) VALUES(?,?,?,?,?)",
-                      (uuid.uuid4().hex, key, "revoke", "once 用完自动收回", _now()))
+                      (uuid.uuid4().hex, key, "revoke", "once 用完自动收回", now))
         c.commit()
 
 

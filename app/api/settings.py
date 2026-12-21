@@ -398,8 +398,9 @@ def clear_memory(request: Request) -> dict:
     try:
         from ..core import backup
         backup_path = backup.snapshot_data("before_clear")
-    except Exception as _exc:  # 留痕，不再静默
+    except Exception as _exc:  # K630：快照失败不能继续删库，否则用户反悔也捞不回来
         _log_exc('settings.py.L274', _exc)
+        return {"ok": False, "error": "清空前自动快照失败，已中止，数据没有动", "backup": ""}
     conn = db.get_conn()
     with db._lock:
         for table in ("messages_fts", "messages", "episodes", "summaries",

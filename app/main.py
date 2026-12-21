@@ -174,13 +174,47 @@ def _apply_pending_restore() -> None:
         flag.unlink(missing_ok=True)
 
 def _apply_pending_import() -> None:
-    """启动时若存在待导入记忆包，则替换数据库（导入的两段式后半段）。"""
+    """启动时若存在待导入记忆包，则替换数据库（导入的两段式后半段）。
+
+    K630：替换前先给当前库留一份一致备份，并清掉旧的 -wal/-shm；
+    否则上次异常退出残留的旧 WAL 会被套到新库上，导致新数据丢失或库损坏。
+    """
     import shutil
+    import sqlite3
+    import time
 
     pending = config.data_dir / "import" / "deskpet.db"
-    if pending.exists():
-        shutil.move(str(pending), str(config.db_path))
-        shutil.rmtree(config.data_dir / "import", ignore_errors=True)
+    if not pending.exists():
+        return
+    if config.db_path.exists():
+        try:
+            safe_dir = config.data_dir.parent / "backup"
+            safe_dir.mkdir(parents=True, exist_ok=True)
+            stamp = time.strftime("%Y%m%d_%H%M%S")
+            safe = safe_dir / f"pre-import-apply_{stamp}.db"
+            try:
+                src = sqlite3.connect(str(config.db_path))
+                dst = sqlite3.connect(str(safe))
+                try:
+                    src.backup(dst)
+                    dst.commit()
+                finally:
+                    dst.close()
+                    src.close()
+            except Exception:
+                shutil.copy2(config.db_path, safe)
+        except Exception:
+            pass
+    for suffix in ("-wal", "-shm"):
+        p = Path(str(config.db_path) + suffix)
+        if p.exists():
+            p.unlink(missing_ok=True)
+    shutil.move(str(pending), str(config.db_path))
+    for suffix in ("-wal", "-shm"):
+        p = Path(str(pending) + suffix)
+        if p.exists():
+            p.unlink(missing_ok=True)
+    shutil.rmtree(config.data_dir / "import", ignore_errors=True)
 
 
 def _quiet_asyncio_noise() -> None:

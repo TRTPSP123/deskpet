@@ -16,6 +16,7 @@ from __future__ import annotations
 import hashlib
 import ipaddress
 import secrets
+import threading
 import time
 import uuid
 
@@ -26,6 +27,7 @@ REQUIRE_KEY = "security.require_token"
 TOKEN_COOKIE = "deskpet_token"
 CODE_TTL_MS = 120_000                # 配对码 2 分钟
 MAX_TRIES = 5
+_CLAIM_LOCK = threading.Lock()       # K630：配对码读取/计次/兑换必须串行，防并发绕过 5 次上限
 
 
 def _sha(token: str) -> str:
@@ -108,7 +110,8 @@ def new_code() -> dict:
     """生成一次性配对码（只在电脑本机上调用）。"""
     code = f"{secrets.randbelow(1_000_000):06d}"
     exp = int(time.time() * 1000) + CODE_TTL_MS
-    settings_store.set(CODE_KEY, f"{code}|{exp}|0")
+    with _CLAIM_LOCK:
+        settings_store.set(CODE_KEY, f"{code}|{exp}|0")
     return {"code": code, "expires_in": CODE_TTL_MS // 1000}
 
 
@@ -135,7 +138,14 @@ def claim_ex(code: str, name: str, ip: str = "") -> dict:
     为什么拆：原来四种失败共用一句"配对码不对、过期了，或者试太多次了"，
     手机上的人不知道该重新要码、还是等两分钟、还是号码打错了。
     现在每一种都给一句话 + 还能试几次。
+    K630：加锁串行并容忍 code=None，避免并发猜码绕过 MAX_TRIES 或重复兑换。
     """
+    normalized = str(code or "").strip()
+    with _CLAIM_LOCK:
+        return _claim_ex_locked(normalized, name, ip)
+
+
+def _claim_ex_locked(code: str, name: str, ip: str) -> dict:
     p = _pending()
     if not p:
         return {"ok": False, "reason": "no_code", "message": "电脑上没有待用的配对码，先去电脑上点「生成配对码」。"}
@@ -147,7 +157,7 @@ def claim_ex(code: str, name: str, ip: str = "") -> dict:
     if tries >= MAX_TRIES:
         settings_store.set(CODE_KEY, "")
         return {"ok": False, "reason": "too_many", "message": f"这个码已经错过 {MAX_TRIES} 次、作废了，回电脑上重新生成一个。"}
-    if code.strip() != want:
+    if code != want:
         left = MAX_TRIES - tries - 1
         settings_store.set(CODE_KEY, f"{want}|{exp}|{tries + 1}")
         msg = f"配对码不对，还能试 {left} 次。" if left > 0 else "配对码不对，这次作废了，回电脑上重新生成一个。"

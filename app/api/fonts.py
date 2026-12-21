@@ -200,4 +200,7 @@ def delete_font(font_id: str) -> dict:
     patch = {k: "" for k in _REF_KEYS if cur.get(k) == font_id}
     if patch:
         settings_store.save(patch)
-    return {"ok": True, "values": settings_store.load(), "fonts": catalog_payload()["fonts"]}
+    # K630：不能返回 settings_store.load() 全量设置——里面包含语音/通道等 secret 字段，
+    # 删个字体不该把 API Key 一起回给前端；只回字体引用键。
+    return {"ok": True, "values": {k: settings_store.get(k, "") for k in _REF_KEYS},
+            "fonts": catalog_payload()["fonts"]}

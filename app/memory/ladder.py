@@ -272,8 +272,8 @@ def _switch(key: str, default: bool = True) -> bool:
     """读设置里的开关；没存过就按默认。设置里存在但 ladder 一直没读——这就是 #16 的真问题。"""
     try:
         from .. import settings_store as _st
-        v = _st.get(key)
-        return default if v is None else bool(v)
+        # K630：用 get_bool 解析 "0"/"1"，避免 bool("0") == True 导致关不掉。
+        return _st.get_bool(key, default)
     except Exception:
         return default
 

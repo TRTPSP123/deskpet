@@ -10,6 +10,7 @@ from fastapi import APIRouter
 from pydantic import BaseModel
 
 from .. import db
+from ..core.safe import log_exc as _log_exc
 
 router = APIRouter()
 
@@ -52,12 +53,15 @@ def _load_session() -> dict:
         return {}
 
 
-def _save_session(d: dict) -> None:
+def _save_session(d: dict) -> bool:
+    """K630：返回是否真的写盘成功，调用方不再在失败时谎报 ok=True。"""
     try:
         from .. import settings_store
         settings_store.set(SESSION_KEY, json.dumps(d, ensure_ascii=False))
-    except Exception:
-        pass
+        return True
+    except Exception as _exc:
+        _log_exc("features.save_session", _exc)
+        return False
 
 
 def focus_session_status() -> dict:
@@ -75,8 +79,8 @@ def focus_session_status() -> dict:
     # 到点：标一次 done_pending + 落一条本地记录
     if not s.get("done_pending"):
         s["done_pending"] = True
-        _save_session(s)
-        _log_focus_done(s, now)
+        if _save_session(s):
+            _log_focus_done(s, now)
     return {"on": False, "minutes": int(s.get("minutes") or 0), "until": until,
             "left_sec": 0, "left_min": 0, "done_pending": True}
 
@@ -116,7 +120,9 @@ def focus_until() -> int:
     except Exception:
         sess = 0
     best = max(manual, sess)
-    return best if best > now else best
+    # K630：文档约定 0 表示没开；之前 `best if best > now else best` 恒返回 best，
+    # 过期后仍给非零时间戳，调用方若只判非零会误以为还在专注/别打扰中。
+    return best if best > now else 0
 
 
 def manual_focus_on() -> bool:
@@ -369,11 +375,13 @@ def set_focus_session(req: FocusSessionIn) -> dict:
         if s:
             s["closed"] = True
             s["done_pending"] = False
-            _save_session(s)
+            if not _save_session(s):
+                return {"ok": False, "error": "保存专注设置失败", **focus_session_status()}
         return {"ok": True, **focus_session_status()}
     s = {"minutes": minutes, "started_at": now, "until": now + minutes * 60000,
          "done_pending": False, "closed": False}
-    _save_session(s)
+    if not _save_session(s):
+        return {"ok": False, "error": "保存专注设置失败", **focus_session_status()}
     return {"ok": True, **focus_session_status()}
 
 
@@ -384,7 +392,8 @@ def ack_focus_session() -> dict:
     if s:
         s["done_pending"] = False
         s["closed"] = True
-        _save_session(s)
+        if not _save_session(s):
+            return {"ok": False, "error": "保存专注设置失败"}
     return {"ok": True}
 
 

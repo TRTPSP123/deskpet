@@ -167,7 +167,8 @@ def retrieve_context(session_id: str, query: str, depth: str = "shallow",
     # 用户关掉「跨会话记忆」时就不捞，各会话自己记自己
     try:
         from .. import settings_store
-        cross_ok = bool(settings_store.get("memory.cross_session", True))
+        # K630：同一坑——字符串 "0" 用 bool() 解析是 True，关掉跨会话记忆仍会跨会话捞。
+        cross_ok = settings_store.get_bool("memory.cross_session", True)
     except Exception:
         cross_ok = True
     if cross_ok and len(kw) + len(fts) < 2:

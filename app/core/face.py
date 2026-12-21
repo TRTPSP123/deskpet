@@ -38,8 +38,8 @@ def enabled() -> bool:
     try:
         from .. import settings_store
 
-        v = settings_store.get("chat.face")
-        return bool(v) if v is not None else False
+        # K630：设置里存的是字符串 "0"/"1"，bool("0") 是 True，关掉颜文字会不生效。
+        return settings_store.get_bool("chat.face", False)
     except Exception:
         return False
 

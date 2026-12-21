@@ -191,7 +191,8 @@ def public_info_for_query(query: str, episodes: list[dict]) -> tuple[str, str]:
     name = a["name"]
     try:
         from .. import settings_store
-        if not bool(settings_store.get("search.enabled", True)):
+        # K630：搜索开关存的是 "0"/"1"；bool("0") 是 True，关掉联网搜索也照样查。
+        if not settings_store.get_bool("search.enabled", True):
             return "", ""
     except Exception:
         pass

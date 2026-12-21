@@ -185,11 +185,26 @@ def _relationship_warmth(conn, session_id: str, now: int) -> dict:
 def _boundaries(conn, session_id: str, presence_state: str, text: str = "", now: int = 0) -> dict:
     rows = []
     try:
+        try:
+            from . import identity
+            uid, pid = identity.current()
+        except Exception:
+            uid, pid = "", ""
+        # K630：constraints 按 (user_id, pet_id) 隔离，换宠物后旧宠物的「别提…」
+        # 不能继续套到新宠物身上；空 user/pet 的旧数据行按兼容口径保留。
         rows = conn.execute(
-            "SELECT id, kind, raw, value FROM constraints WHERE status='active'"
+            "SELECT id, kind, raw, value FROM constraints WHERE status='active' "
+            "AND ((COALESCE(user_id,'')=? AND COALESCE(pet_id,'')=?) "
+            "     OR (COALESCE(user_id,'')='' AND COALESCE(pet_id,'')=''))",
+            (uid or "", pid or ""),
         ).fetchall()
     except Exception:
-        rows = []
+        try:
+            rows = conn.execute(
+                "SELECT id, kind, raw, value FROM constraints WHERE status='active'"
+            ).fetchall()
+        except Exception:
+            rows = []
     relevant = []
     for r in rows:
         raw = str(r["raw"] or "")
