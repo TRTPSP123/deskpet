@@ -1,7 +1,7 @@
 {
   "ok": true,
-  "total": 93,
-  "passed": 93,
+  "total": 101,
+  "passed": 101,
   "results": [
     {
       "name": "M1_pet_only_default",
@@ -36,7 +36,7 @@
     {
       "name": "M7_weather_ok_card",
       "ok": true,
-      "detail": "{\"title\": \"今日天气\", \"body\": \"12°合肥 · 晴湿度 45% · 风 6km/h更新于 11:18 · 每 5 分钟自动刷新\", \"temp\": \"12°\", \"desc\": \"合肥 · 晴\", \"acts\": [\"刷新\"], \"cardRect\": [8, 8, 284, 138.140625], \"overflow\": 0}"
+      "detail": "{\"title\": \"今日天气\", \"body\": \"12°合肥 · 晴湿度 45% · 风 6km/h更新于 12:13 · 每 5 分钟自动刷新\", \"temp\": \"12°\", \"desc\": \"合肥 · 晴\", \"acts\": [\"刷新\"], \"cardRect\": [8, 8, 284, 138.140625], \"overflow\": 0}"
     },
     {
       "name": "M7b_card_is_hotzone",
@@ -51,7 +51,7 @@
     {
       "name": "M7f_weather_updated_line_and_auto_refresh",
       "ok": true,
-      "detail": "{\"updated\": \"更新于 11:18 · 每 5 分钟自动刷新\", \"ui\": {\"temp\": \"15°\", \"desc\": \"合肥 · 多云\", \"meta\": \"体感 17° · 湿度 60% · 风 8km/h\", \"updated\": \"更新于 11:18 · 每 5 分钟自动刷新\", \"timer\": true, \"overflow\": 0}, \"gets\": 2, \"timer_after\": false}"
+      "detail": "{\"updated\": \"更新于 12:13 · 每 5 分钟自动刷新\", \"ui\": {\"temp\": \"15°\", \"desc\": \"合肥 · 多云\", \"meta\": \"体感 17° · 湿度 60% · 风 8km/h\", \"updated\": \"更新于 12:13 · 每 5 分钟自动刷新\", \"timer\": true, \"overflow\": 0}, \"gets\": 2, \"timer_after\": false}"
     },
     {
       "name": "M7c_music_no_session",
@@ -81,22 +81,22 @@
     {
       "name": "M8b_water_enable_timer",
       "ok": true,
-      "detail": "{\"ui\": {\"body\": \"已开启喝水提醒。定时喝水提醒已开：每 60 分钟一次，约 60 分钟后提醒你。下次提醒：12:18\", \"acts\": [\"我现在喝过啦\", \"10 分钟后再提醒\", \"关闭定时\"]}, \"setting\": \"1\", \"status\": {\"kind\": \"water\", \"enabled\": true, \"minutes\": 60, \"pending\": false, \"due\": false, \"suppressed\": \"\", \"next_at\": 1797826723391, \"snooze_until\": 0, \"last_done_at\": 0}}"
+      "detail": "{\"ui\": {\"body\": \"已开启喝水提醒。定时喝水提醒已开：每 60 分钟一次，约 60 分钟后提醒你。下次提醒：13:13\", \"acts\": [\"我现在喝过啦\", \"10 分钟后再提醒\", \"关闭定时\"]}, \"setting\": \"1\", \"status\": {\"kind\": \"water\", \"enabled\": true, \"minutes\": 60, \"pending\": false, \"due\": false, \"suppressed\": \"\", \"next_at\": 1797830008252, \"snooze_until\": 0, \"last_done_at\": 0}}"
     },
     {
       "name": "M8c_water_ack_restarts",
       "ok": true,
-      "detail": "{\"ui\": \"喝过啦，已从现在重新计时。定时喝水提醒已开：每 60 分钟一次，约 60 分钟后提醒你。下次提醒：12:18上次喝过：11:18\", \"item\": {\"kind\": \"water\", \"enabled\": true, \"minutes\": 60, \"pending\": false, \"due\": false, \"suppressed\": \"\", \"next_at\": 1797826723555, \"snooze_until\": 0, \"last_done_at\": 1797823123555}}"
+      "detail": "{\"ui\": \"喝过啦，已从现在重新计时。定时喝水提醒已开：每 60 分钟一次，约 60 分钟后提醒你。下次提醒：13:13上次喝过：12:13\", \"item\": {\"kind\": \"water\", \"enabled\": true, \"minutes\": 60, \"pending\": false, \"due\": false, \"suppressed\": \"\", \"next_at\": 1797830008453, \"snooze_until\": 0, \"last_done_at\": 1797826408453}}"
     },
     {
       "name": "M8d_water_snooze",
       "ok": true,
-      "detail": "{\"ui\": \"好，10 分钟后再提醒你。定时喝水提醒已开：每 60 分钟一次（现在是安静时段或已延后，到点先压着）。下次提醒：11:28上次喝过：11:18\", \"item\": {\"kind\": \"water\", \"enabled\": true, \"minutes\": 60, \"pending\": true, \"due\": false, \"suppressed\": \"snoozed\", \"next_at\": 1797826723555, \"snooze_until\": 1797823723627, \"last_done_at\": 1797823123555}}"
+      "detail": "{\"ui\": \"好，10 分钟后再提醒你。定时喝水提醒已开：每 60 分钟一次（现在是安静时段或已延后，到点先压着）。下次提醒：12:23上次喝过：12:13\", \"item\": {\"kind\": \"water\", \"enabled\": true, \"minutes\": 60, \"pending\": true, \"due\": false, \"suppressed\": \"snoozed\", \"next_at\": 1797830008453, \"snooze_until\": 1797827008525, \"last_done_at\": 1797826408453}}"
     },
     {
       "name": "M8f_water_auto_refresh_while_open",
       "ok": true,
-      "detail": "{\"before\": \"好，10 分钟后再提醒你。定时喝水提醒已开：每 60 分钟一次（现在是安静时段或已延后，到点先压着）。下次提醒：11:28上次喝过：11:18\", \"after\": {\"body\": \"定时喝水提醒已开：每 60 分钟一次，约 60 分钟后提醒你。下次提醒：12:18上次喝过：11:18\", \"state\": {\"hasTimer\": true, \"sig\": \"{\\\"ok\\\":true,\\\"enabled\\\":{\\\"water\\\":true,\\\"stand\\\":false},\\\"intervals\\\":{\\\"water\\\":60,\\\"stand\\\":60},\\\"quiet\\\":\\\"\\\",\\\"reminders\\\":[],\\\"items\\\":[{\\\"kind\\\":\\\"water\\\",\\\"enabled\\\":true,\\\"minutes\\\":60,\\\"pending\\\":false,\\\"due\\\":false,\\\"suppressed\\\":\\\"\\\",\\\"next_at\\\":1797826723690,\\\"snooze_until\\\":0,\\\"last_done_at\\\":1797823123690},{\\\"kind\\\":\\\"stand\\\",\\\"enabled\\\":false,\\\"minutes\\\":60,\\\"pending\\\":false,\\\"due\\\":false,\\\"suppressed\\\":\\\"\\\",\\\"next_at\\\":0,\\\"snooze_until\\\":0,\\\"last_done_at\\\":0}]}\", \"busy\": false}, \"overflow\": 0}, \"last_before\": 1797823123555, \"last_after\": 1797823123690}"
+      "detail": "{\"before\": \"好，10 分钟后再提醒你。定时喝水提醒已开：每 60 分钟一次（现在是安静时段或已延后，到点先压着）。下次提醒：12:23上次喝过：12:13\", \"after\": {\"body\": \"定时喝水提醒已开：每 60 分钟一次，约 60 分钟后提醒你。下次提醒：13:13上次喝过：12:13\", \"state\": {\"hasTimer\": true, \"sig\": \"{\\\"ok\\\":true,\\\"enabled\\\":{\\\"water\\\":true,\\\"stand\\\":false},\\\"intervals\\\":{\\\"water\\\":60,\\\"stand\\\":60},\\\"quiet\\\":\\\"\\\",\\\"reminders\\\":[],\\\"items\\\":[{\\\"kind\\\":\\\"water\\\",\\\"enabled\\\":true,\\\"minutes\\\":60,\\\"pending\\\":false,\\\"due\\\":false,\\\"suppressed\\\":\\\"\\\",\\\"next_at\\\":1797830008588,\\\"snooze_until\\\":0,\\\"last_done_at\\\":1797826408588},{\\\"kind\\\":\\\"stand\\\",\\\"enabled\\\":false,\\\"minutes\\\":60,\\\"pending\\\":false,\\\"due\\\":false,\\\"suppressed\\\":\\\"\\\",\\\"next_at\\\":0,\\\"snooze_until\\\":0,\\\"last_done_at\\\":0}]}\", \"busy\": false}, \"overflow\": 0}, \"last_before\": 1797826408453, \"last_after\": 1797826408588}"
     },
     {
       "name": "M8h_water_busy_disables_buttons",
@@ -106,7 +106,7 @@
     {
       "name": "M8e_water_disable_timer",
       "ok": true,
-      "detail": "{\"ui\": \"已关闭定时喝水提醒。该喝口水啦。定时提醒还没开，点下面可以开启每 60 分钟的喝水提醒。上次喝过：11:18\", \"setting\": \"0\"}"
+      "detail": "{\"ui\": \"已关闭定时喝水提醒。该喝口水啦。定时提醒还没开，点下面可以开启每 60 分钟的喝水提醒。上次喝过：12:13\", \"setting\": \"0\"}"
     },
     {
       "name": "M8g_water_timer_stops_on_close",
@@ -121,7 +121,7 @@
     {
       "name": "M10_chat_send_reply_and_broadcast",
       "ok": true,
-      "detail": "{\"rows\": 4, \"bubbles\": [\"今天也要记得喝水呀。\", \"我在呢\", \"在吗\", \"收到啦，我陪你聊会儿。\"], \"say\": \"{\\\"text\\\":\\\"收到啦，我陪你聊会儿。\\\",\\\"emotion\\\":\\\"happy\\\",\\\"at\\\":1797823124188,\\\"seq\\\":4}\"}"
+      "detail": "{\"rows\": 4, \"bubbles\": [\"今天也要记得喝水呀。\", \"我在呢\", \"在吗\", \"收到啦，我陪你聊会儿。\"], \"say\": \"{\\\"text\\\":\\\"收到啦，我陪你聊会儿。\\\",\\\"emotion\\\":\\\"happy\\\",\\\"at\\\":1797826409054,\\\"seq\\\":4}\"}"
     },
     {
       "name": "M10b_work_status_strip",
@@ -161,12 +161,12 @@
     {
       "name": "M11_pet_bubble_and_emotion",
       "ok": true,
-      "detail": "{\"ui\": {\"menuOpen\": false, \"cardOpen\": false, \"cardTitle\": \"提醒喝水\", \"cardText\": \"已关闭定时喝水提醒。该喝口水啦。定时提醒还没开，点下面可以开启每 60 分钟的喝水提醒。上次喝过：11:18\", \"bubbleOpen\": true, \"bubbleText\": \"收到啦，我陪你聊会儿。\", \"talking\": false}, \"mini\": {\"packId\": \"\", \"packVideo\": \"\", \"packCover\": \"\", \"live\": null, \"vidOn\": false, \"vidSrc\": \"\", \"vidPaused\": true, \"vidLoop\": true, \"imgOff\": false, \"imgSrc\": \"/icons/avatar-bot-happy.png\"}, \"petSrc\": \"/icons/avatar-bot-happy.png\"}"
+      "detail": "{\"ui\": {\"menuOpen\": false, \"cardOpen\": false, \"cardTitle\": \"提醒喝水\", \"cardText\": \"已关闭定时喝水提醒。该喝口水啦。定时提醒还没开，点下面可以开启每 60 分钟的喝水提醒。上次喝过：12:13\", \"bubbleOpen\": true, \"bubbleText\": \"收到啦，我陪你聊会儿。\", \"talking\": false}, \"mini\": {\"packId\": \"\", \"packVideo\": \"\", \"packCover\": \"\", \"live\": null, \"vidOn\": false, \"vidSrc\": \"\", \"vidPaused\": true, \"vidLoop\": true, \"imgOff\": false, \"imgSrc\": \"/icons/avatar-bot-happy.png\"}, \"petSrc\": \"/icons/avatar-bot-happy.png\"}"
     },
     {
       "name": "M12_pet_mirror_still_works",
       "ok": true,
-      "detail": "{\"live\": {\"url\": \"/icons/avatar-bot-happy.png\", \"loop\": true, \"state\": \"happy\", \"at\": 1797823126267}, \"imgSrc\": \"/icons/avatar-bot-happy.png\", \"talking_on\": true, \"talking_off\": false}"
+      "detail": "{\"live\": {\"url\": \"/icons/avatar-bot-happy.png\", \"loop\": true, \"state\": \"happy\", \"at\": 1797826411166}, \"imgSrc\": \"/icons/avatar-bot-happy.png\", \"talking_on\": true, \"talking_off\": false}"
     },
     {
       "name": "M13a_escape_hides_chat",
@@ -181,7 +181,7 @@
     {
       "name": "M14_quiet_after_chat_close",
       "ok": true,
-      "detail": "{\"ui\": {\"menuOpen\": false, \"cardOpen\": false, \"cardTitle\": \"提醒喝水\", \"cardText\": \"已关闭定时喝水提醒。该喝口水啦。定时提醒还没开，点下面可以开启每 60 分钟的喝水提醒。上次喝过：11:18\", \"bubbleOpen\": false, \"bubbleText\": \"收起来啦\", \"talking\": false}, \"visible\": [], \"talkDisplay\": \"none\", \"wrapTitle\": null, \"petVisible\": true, \"bodyBg\": \"rgba(0, 0, 0, 0)\", \"overflow\": 0}"
+      "detail": "{\"ui\": {\"menuOpen\": false, \"cardOpen\": false, \"cardTitle\": \"提醒喝水\", \"cardText\": \"已关闭定时喝水提醒。该喝口水啦。定时提醒还没开，点下面可以开启每 60 分钟的喝水提醒。上次喝过：12:13\", \"bubbleOpen\": false, \"bubbleText\": \"收起来啦\", \"talking\": false}, \"visible\": [], \"talkDisplay\": \"none\", \"wrapTitle\": null, \"petVisible\": true, \"bodyBg\": \"rgba(0, 0, 0, 0)\", \"overflow\": 0}"
     },
     {
       "name": "M15a_life_card_open_content",
@@ -459,9 +459,49 @@
       "detail": "{\"err\": {\"body\": \"暂时没问到它现在是不是在歇假。\", \"acts\": [{\"t\": \"重试\", \"d\": false}], \"state\": {\"cardMode\": \"grace\", \"hasTimer\": true, \"sig\": \"\", \"busy\": false, \"renderCount\": 7, \"phase\": \"\", \"days\": 0, \"away\": false, \"welcome\": false, \"untilText\": \"\", \"returnedDays\": 0, \"stale\": false, \"graceClass\": true, \"ambientAway\": false, \"ambientPhase\": \"normal\"}, \"ui\": {\"menuOpen\": false, \"cardOpen\": true, \"cardTitle\": \"歇几天\", \"cardText\": \"暂时没问到它现在是不是在歇假。\", \"bubbleOpen\": false, \"bubbleText\": \"照常啦\", \"talking\": false}}, \"ok\": {\"body\": \"它不记欠账照常你出门几天，它不攒提醒、不追着补，回来也不用道歉。小假期只在本地记一个到期时间，不联网、不调模型。\", \"acts\": [\"歇 1 天\", \"歇 3 天\", \"歇 7 天\", \"刷新\"], \"state\": {\"cardMode\": \"grace\", \"hasTimer\": true, \"sig\": \"normal~0~0~~0~0~你出门几天，它不攒提醒、不追着补，回来也不用道歉。~这几天它自己待着：不攒提醒，也不追着补小事。~回来那天不用补，今天照常就行。~这几天它没攒提醒，也没记欠账；今天从零开始就好。~~小假期只在本地记一个到期时间，不联网、不调模型。~1,3,7\", \"busy\": false, \"renderCount\": 8, \"phase\": \"normal\", \"days\": 0, \"away\": false, \"welcome\": false, \"untilText\": \"\", \"returnedDays\": 0, \"stale\": false, \"graceClass\": true, \"ambientAway\": false, \"ambientPhase\": \"normal\"}}, \"stale\": {\"stale\": 1, \"staleText\": \"刚才没问到，先看上次的状态。\", \"nowTitle\": \"它不记欠账\", \"actsDisabled\": [false, false, false, false], \"state\": {\"cardMode\": \"grace\", \"hasTimer\": true, \"sig\": \"normal~0~0~~0~0~你出门几天，它不攒提醒、不追着补，回来也不用道歉。~这几天它自己待着：不攒提醒，也不追着补小事。~回来那天不用补，今天照常就行。~这几天它没攒提醒，也没记欠账；今天从零开始就好。~~小假期只在本地记一个到期时间，不联网、不调模型。~1,3,7\", \"busy\": false, \"renderCount\": 8, \"phase\": \"normal\", \"days\": 0, \"away\": false, \"welcome\": false, \"untilText\": \"\", \"returnedDays\": 0, \"stale\": true, \"graceClass\": true, \"ambientAway\": false, \"ambientPhase\": \"normal\"}}, \"recover\": {\"cardMode\": \"grace\", \"hasTimer\": true, \"sig\": \"normal~0~0~~0~0~你出门几天，它不攒提醒、不追着补，回来也不用道歉。~这几天它自己待着：不攒提醒，也不追着补小事。~回来那天不用补，今天照常就行。~这几天它没攒提醒，也没记欠账；今天从零开始就好。~~小假期只在本地记一个到期时间，不联网、不调模型。~1,3,7\", \"busy\": false, \"renderCount\": 9, \"p"
     },
     {
+      "name": "M23a_left_tuck_only_64px_and_first_hint",
+      "ok": true,
+      "detail": "{\"state\": {\"side\": \"left\", \"tucked\": true, \"mainTucked\": true, \"peeking\": false, \"held\": false, \"bubbleHold\": false, \"timer\": true, \"catch\": false, \"classes\": \"edge-left edge-tucked\", \"rect\": {\"left\": -86, \"right\": 114, \"top\": 192, \"bottom\": 392}}, \"transform\": \"matrix(1, 0, 0, 1, -136, 0)\", \"tx\": -136, \"bubbleHidden\": false, \"bubbleText\": \"放到边上我就躲一躲，不挡你；碰一下我就出来。\", \"bubbleRect\": {\"x\": 58, \"y\": 8, \"width\": 234, \"height\": 55.1875, \"top\": 8, \"right\": 292, \"bottom\": 63.1875, \"left\": 58}, \"hint\": \"1\", \"overflow\": 0}"
+    },
+    {
+      "name": "M23b_hover_peeks_hot_stays_then_auto_retuck",
+      "ok": true,
+      "detail": "{\"peek\": {\"state\": {\"side\": \"left\", \"tucked\": false, \"mainTucked\": true, \"peeking\": true, \"held\": false, \"bubbleHold\": false, \"timer\": false, \"catch\": true, \"classes\": \"edge-left\", \"rect\": {\"left\": 50, \"right\": 250, \"top\": 192, \"bottom\": 392}}, \"transform\": \"none\", \"tx\": 0, \"lastIgnore\": [\"ignore\", false]}, \"stay\": {\"side\": \"left\", \"tucked\": false, \"mainTucked\": true, \"peeking\": true, \"held\": false, \"bubbleHold\": false, \"timer\": false, \"catch\": true, \"classes\": \"edge-left\", \"rect\": {\"left\": 50, \"right\": 250, \"top\": 192, \"bottom\": 392}}, \"away\": {\"side\": \"left\", \"tucked\": false, \"mainTucked\": true, \"peeking\": true, \"held\": false, \"bubbleHold\": false, \"timer\": true, \"catch\": false, \"classes\": \"edge-left\", \"rect\": {\"left\": 50, \"right\": 250, \"top\": 192, \"bottom\": 392}}, \"retuck\": {\"state\": {\"side\": \"left\", \"tucked\": true, \"mainTucked\": true, \"peeking\": false, \"held\": false, \"bubbleHold\": false, \"timer\": false, \"catch\": false, \"classes\": \"edge-left edge-tucked\", \"rect\": {\"left\": -86, \"right\": 114, \"top\": 192, \"bottom\": 392}}, \"tx\": -136}}"
+    },
+    {
+      "name": "M23c_sliver_click_menu_keeps_full_then_esc_retuck",
+      "ok": true,
+      "detail": "{\"open\": {\"state\": {\"side\": \"left\", \"tucked\": false, \"mainTucked\": true, \"peeking\": true, \"held\": true, \"bubbleHold\": false, \"timer\": false, \"catch\": true, \"classes\": \"edge-left\", \"rect\": {\"left\": 50, \"right\": 250, \"top\": 192, \"bottom\": 392}}, \"menuOpen\": true, \"menuRect\": {\"x\": 58, \"y\": 8, \"width\": 184, \"height\": 172.96875, \"top\": 8, \"right\": 242, \"bottom\": 180.96875, \"left\": 58}, \"calls\": 17}, \"esc\": {\"state\": {\"side\": \"left\", \"tucked\": false, \"mainTucked\": true, \"peeking\": true, \"held\": false, \"bubbleHold\": false, \"timer\": false, \"catch\": true, \"classes\": \"edge-left\", \"rect\": {\"left\": 50, \"right\": 250, \"top\": 192, \"bottom\": 392}}, \"menuOpen\": false}, \"away\": {\"side\": \"left\", \"tucked\": false, \"mainTucked\": true, \"peeking\": true, \"held\": false, \"bubbleHold\": false, \"timer\": true, \"catch\": false, \"classes\": \"edge-left\", \"rect\": {\"left\": 50, \"right\": 250, \"top\": 192, \"bottom\": 392}}, \"retuck\": {\"side\": \"left\", \"tucked\": true, \"mainTucked\": true, \"peeking\": false, \"held\": false, \"bubbleHold\": false, \"timer\": false, \"catch\": false, \"classes\": \"edge-left edge-tucked\", \"rect\": {\"left\": -86, \"right\": 114, \"top\": 192, \"bottom\": 392}}}"
+    },
+    {
+      "name": "M23d_talk_peeks_temporarily_then_retucks",
+      "ok": true,
+      "detail": "{\"talk\": {\"state\": {\"side\": \"left\", \"tucked\": false, \"mainTucked\": true, \"peeking\": false, \"held\": true, \"bubbleHold\": true, \"timer\": false, \"catch\": false, \"classes\": \"edge-left\", \"rect\": {\"left\": 50, \"right\": 250, \"top\": 192, \"bottom\": 392}}, \"bubble\": \"贴着边也能说一句\", \"bubbleRect\": {\"x\": 58, \"y\": 8, \"width\": 234, \"height\": 36.59375, \"top\": 8, \"right\": 292, \"bottom\": 44.59375, \"left\": 58}}, \"after\": {\"state\": {\"side\": \"left\", \"tucked\": true, \"mainTucked\": true, \"peeking\": false, \"held\": false, \"bubbleHold\": false, \"timer\": false, \"catch\": false, \"classes\": \"edge-left edge-tucked\", \"rect\": {\"left\": -86, \"right\": 114, \"top\": 192, \"bottom\": 392}}, \"bubbleHidden\": true}}"
+    },
+    {
+      "name": "M23e_right_side_symmetric",
+      "ok": true,
+      "detail": "{\"tuck\": {\"state\": {\"side\": \"right\", \"tucked\": true, \"mainTucked\": true, \"peeking\": false, \"held\": false, \"bubbleHold\": false, \"timer\": true, \"catch\": false, \"classes\": \"edge-tucked edge-right\", \"rect\": {\"left\": 186, \"right\": 386, \"top\": 192, \"bottom\": 392}}, \"transform\": \"matrix(1, 0, 0, 1, 136, 0)\", \"petScale\": \"-1 1\", \"tx\": 136}, \"talk\": {\"state\": {\"side\": \"right\", \"tucked\": false, \"mainTucked\": true, \"peeking\": false, \"held\": true, \"bubbleHold\": true, \"timer\": true, \"catch\": false, \"classes\": \"edge-right\", \"rect\": {\"left\": 50, \"right\": 250, \"top\": 192, \"bottom\": 392}}, \"bubble\": \"右边也说一句\", \"bubbleRect\": {\"x\": 8, \"y\": 8, \"width\": 234, \"height\": 36.59375, \"top\": 8, \"right\": 242, \"bottom\": 44.59375, \"left\": 8}}, \"talkAfter\": {\"side\": \"right\", \"tucked\": true, \"mainTucked\": true, \"peeking\": false, \"held\": false, \"bubbleHold\": false, \"timer\": false, \"catch\": false, \"classes\": \"edge-right edge-tucked\", \"rect\": {\"left\": 186, \"right\": 386, \"top\": 192, \"bottom\": 392}}, \"peek\": {\"state\": {\"side\": \"right\", \"tucked\": false, \"mainTucked\": true, \"peeking\": true, \"held\": false, \"bubbleHold\": false, \"timer\": false, \"catch\": true, \"classes\": \"edge-right\", \"rect\": {\"left\": 50, \"right\": 250, \"top\": 192, \"bottom\": 392}}, \"tx\": 0, \"lastIgnore\": [\"ignore\", false]}, \"away\": {\"side\": \"right\", \"tucked\": false, \"mainTucked\": true, \"peeking\": true, \"held\": false, \"bubbleHold\": false, \"timer\": true, \"catch\": false, \"classes\": \"edge-right\", \"rect\": {\"left\": 50, \"right\": 250, \"top\": 192, \"bottom\": 392}}, \"retuck\": {\"state\": {\"side\": \"right\", \"tucked\": true, \"mainTucked\": true, \"peeking\": false, \"held\": false, \"bubbleHold\": false, \"timer\": false, \"catch\": false, \"classes\": \"edge-right edge-tucked\", \"rect\": {\"left\": 186, \"right\": 386, \"top\": 192, \"bottom\": 392}}, \"tx\": 136}}"
+    },
+    {
+      "name": "M23f_drag_from_sliver_shows_full_and_unpin_clears_edge",
+      "ok": true,
+      "detail": "{\"drag\": {\"state\": {\"side\": \"left\", \"tucked\": false, \"mainTucked\": true, \"peeking\": true, \"held\": true, \"bubbleHold\": false, \"timer\": false, \"catch\": false, \"classes\": \"edge-left\", \"rect\": {\"left\": 50, \"right\": 250, \"top\": 192, \"bottom\": 392}}, \"tx\": 0, \"dragging\": true, \"menuHidden\": true, \"calls\": [\"dragEnd\", \"ignore\", \"ignore\", \"ignore\", \"ignore\", \"ignore\", \"dragStart\", \"dragMove\", \"dragMove\", \"dragMove\", \"dragMove\", \"dragMove\"]}, \"free\": {\"state\": {\"side\": \"\", \"tucked\": false, \"mainTucked\": false, \"peeking\": false, \"held\": false, \"bubbleHold\": false, \"timer\": false, \"catch\": false, \"classes\": \"\", \"rect\": {\"left\": 50, \"right\": 250, \"top\": 192, \"bottom\": 392}}, \"tx\": 0}}"
+    },
+    {
+      "name": "M23g_hint_once_bad_payload_fail_safe",
+      "ok": true,
+      "detail": "{\"again\": {\"state\": {\"side\": \"left\", \"tucked\": true, \"mainTucked\": true, \"peeking\": false, \"held\": false, \"bubbleHold\": false, \"timer\": true, \"catch\": false, \"classes\": \"edge-left edge-tucked\", \"rect\": {\"left\": -86, \"right\": 114, \"top\": 192, \"bottom\": 392}}, \"bubbleHidden\": true}, \"bad\": {\"side\": \"\", \"tucked\": false, \"mainTucked\": false, \"peeking\": false, \"held\": false, \"bubbleHold\": false, \"timer\": false, \"catch\": false, \"classes\": \"\", \"rect\": {\"left\": 50, \"right\": 250, \"top\": 192, \"bottom\": 392}}, \"null\": {\"side\": \"\", \"tucked\": false, \"mainTucked\": false, \"peeking\": false, \"held\": false, \"bubbleHold\": false, \"timer\": false, \"catch\": false, \"classes\": \"\", \"rect\": {\"left\": 50, \"right\": 250, \"top\": 192, \"bottom\": 392}}, \"out\": {\"side\": \"left\", \"tucked\": false, \"mainTucked\": false, \"peeking\": false, \"held\": false, \"bubbleHold\": false, \"timer\": false, \"catch\": false, \"classes\": \"edge-left\", \"rect\": {\"left\": 50, \"right\": 250, \"top\": 192, \"bottom\": 392}}, \"clear\": {\"state\": {\"side\": \"\", \"tucked\": false, \"mainTucked\": false, \"peeking\": false, \"held\": false, \"bubbleHold\": false, \"timer\": false, \"catch\": false, \"classes\": \"\", \"rect\": {\"left\": 50, \"right\": 250, \"top\": 192, \"bottom\": 392}}, \"overflow\": 0}}"
+    },
+    {
+      "name": "M23h_card_kept_inside_screen_when_docked_then_retuck",
+      "ok": true,
+      "detail": "{\"card\": {\"rect\": {\"x\": 58, \"y\": 8, \"width\": 234, \"height\": 131.65625, \"top\": 8, \"right\": 292, \"bottom\": 139.65625, \"left\": 58}, \"scrollW\": 232, \"clientW\": 232, \"text\": \"\\n    🕊️歇几天×\\n    它不记欠账照常你出门几天，它不攒提醒、不追着补，回来也不用道歉。小假期只在本地记一个到期时间，不联网、不调模型。\\n    歇 1 天歇 3 天歇 7 天刷新\\n  \", \"state\": {\"side\": \"left\", \"tucked\": false, \"mainTucked\": true, \"peeking\": true, \"held\": true, \"bubbleHold\": false, \"timer\": false, \"catch\": false, \"classes\": \"edge-left\", \"rect\": {\"left\": 50, \"right\": 250, \"top\": 192, \"bottom\": 392}}, \"cardMode\": \"grace\"}, \"after\": {\"state\": {\"side\": \"left\", \"tucked\": true, \"mainTucked\": true, \"peeking\": false, \"held\": false, \"bubbleHold\": false, \"timer\": false, \"catch\": false, \"classes\": \"edge-left edge-tucked\", \"rect\": {\"left\": -86, \"right\": 114, \"top\": 192, \"bottom\": 392}}, \"visible\": []}}"
+    },
+    {
       "name": "S1_static_contracts",
       "ok": true,
-      "detail": "{\"title\": true, \"ver\": true, \"ipc\": true, \"preload\": true, \"quiet_main\": true, \"music_card\": true, \"music_auto\": true, \"water_time\": true, \"water_auto\": true, \"water_busy\": true, \"weather_stale\": true, \"weather_auto\": true, \"work_strip\": true, \"input_history\": true, \"retry_send\": true, \"work_elapsed\": true, \"work_counts\": true, \"unread_dot\": true, \"unread_count\": true, \"music_busy\": true, \"ime_guard\": true, \"esc_hide\": true, \"history_retry\": true, \"focus_refresh\": true, \"long_text_wrap\": true, \"life_backend\": true, \"life_card\": true, \"life_ambient\": true, \"walk_backend\": true, \"walk_card\": true, \"book_backend\": true, \"book_card\": true, \"week_backend\": true, \"week_card\": true, \"etiquette_backend\": true, \"etiquette_card\": true, \"etiquette_electron\": true, \"grace_backend\": true, \"grace_card\": true, \"grace_10_items\": true, \"main_chat\": true}"
+      "detail": "{\"title\": true, \"ver\": true, \"ipc\": true, \"preload\": true, \"quiet_main\": true, \"music_card\": true, \"music_auto\": true, \"water_time\": true, \"water_auto\": true, \"water_busy\": true, \"weather_stale\": true, \"weather_auto\": true, \"work_strip\": true, \"input_history\": true, \"retry_send\": true, \"work_elapsed\": true, \"work_counts\": true, \"unread_dot\": true, \"unread_count\": true, \"music_busy\": true, \"ime_guard\": true, \"esc_hide\": true, \"history_retry\": true, \"focus_refresh\": true, \"long_text_wrap\": true, \"life_backend\": true, \"life_card\": true, \"life_ambient\": true, \"walk_backend\": true, \"walk_card\": true, \"book_backend\": true, \"book_card\": true, \"week_backend\": true, \"week_card\": true, \"etiquette_backend\": true, \"etiquette_card\": true, \"etiquette_electron\": true, \"grace_backend\": true, \"grace_card\": true, \"grace_10_items\": true, \"main_chat\": true, \"edge_main\": true, \"edge_preload\": true, \"edge_ui\": true}"
     },
     {
       "name": "F1_no_js_errors",
@@ -470,9 +510,9 @@
     }
   ],
   "info": {
-    "base": "http://127.0.0.1:64135",
-    "tmp": "D:\\Personal\\Temp\\dp-k334-pw-pfttymw8",
-    "tag": "k457",
+    "base": "http://127.0.0.1:50967",
+    "tmp": "D:\\Personal\\Temp\\dp-k334-pw-ihitv5i0",
+    "tag": "k477",
     "m1": {
       "bg": "rgba(0, 0, 0, 0)",
       "htmlBg": "rgba(0, 0, 0, 0)",
@@ -616,7 +656,7 @@
     },
     "m7": {
       "title": "今日天气",
-      "body": "12°合肥 · 晴湿度 45% · 风 6km/h更新于 11:18 · 每 5 分钟自动刷新",
+      "body": "12°合肥 · 晴湿度 45% · 风 6km/h更新于 12:13 · 每 5 分钟自动刷新",
       "temp": "12°",
       "desc": "合肥 · 晴",
       "acts": [
@@ -645,12 +685,12 @@
       "overflow": 0
     },
     "m7f": {
-      "updated": "更新于 11:18 · 每 5 分钟自动刷新",
+      "updated": "更新于 12:13 · 每 5 分钟自动刷新",
       "ui": {
         "temp": "15°",
         "desc": "合肥 · 多云",
         "meta": "体感 17° · 湿度 60% · 风 8km/h",
-        "updated": "更新于 11:18 · 每 5 分钟自动刷新",
+        "updated": "更新于 12:13 · 每 5 分钟自动刷新",
         "timer": true,
         "overflow": 0
       },
@@ -767,7 +807,7 @@
     },
     "m8_enabled": {
       "ui": {
-        "body": "已开启喝水提醒。定时喝水提醒已开：每 60 分钟一次，约 60 分钟后提醒你。下次提醒：12:18",
+        "body": "已开启喝水提醒。定时喝水提醒已开：每 60 分钟一次，约 60 分钟后提醒你。下次提醒：13:13",
         "acts": [
           "我现在喝过啦",
           "10 分钟后再提醒",
@@ -782,13 +822,13 @@
         "pending": false,
         "due": false,
         "suppressed": "",
-        "next_at": 1797826723391,
+        "next_at": 1797830008252,
         "snooze_until": 0,
         "last_done_at": 0
       }
     },
     "m8_ack": {
-      "ui": "喝过啦，已从现在重新计时。定时喝水提醒已开：每 60 分钟一次，约 60 分钟后提醒你。下次提醒：12:18上次喝过：11:18",
+      "ui": "喝过啦，已从现在重新计时。定时喝水提醒已开：每 60 分钟一次，约 60 分钟后提醒你。下次提醒：13:13上次喝过：12:13",
       "item": {
         "kind": "water",
         "enabled": true,
@@ -796,13 +836,13 @@
         "pending": false,
         "due": false,
         "suppressed": "",
-        "next_at": 1797826723555,
+        "next_at": 1797830008453,
         "snooze_until": 0,
-        "last_done_at": 1797823123555
+        "last_done_at": 1797826408453
       }
     },
     "m8_snooze": {
-      "ui": "好，10 分钟后再提醒你。定时喝水提醒已开：每 60 分钟一次（现在是安静时段或已延后，到点先压着）。下次提醒：11:28上次喝过：11:18",
+      "ui": "好，10 分钟后再提醒你。定时喝水提醒已开：每 60 分钟一次（现在是安静时段或已延后，到点先压着）。下次提醒：12:23上次喝过：12:13",
       "item": {
         "kind": "water",
         "enabled": true,
@@ -810,24 +850,24 @@
         "pending": true,
         "due": false,
         "suppressed": "snoozed",
-        "next_at": 1797826723555,
-        "snooze_until": 1797823723627,
-        "last_done_at": 1797823123555
+        "next_at": 1797830008453,
+        "snooze_until": 1797827008525,
+        "last_done_at": 1797826408453
       }
     },
     "m8f": {
-      "before": "好，10 分钟后再提醒你。定时喝水提醒已开：每 60 分钟一次（现在是安静时段或已延后，到点先压着）。下次提醒：11:28上次喝过：11:18",
+      "before": "好，10 分钟后再提醒你。定时喝水提醒已开：每 60 分钟一次（现在是安静时段或已延后，到点先压着）。下次提醒：12:23上次喝过：12:13",
       "after": {
-        "body": "定时喝水提醒已开：每 60 分钟一次，约 60 分钟后提醒你。下次提醒：12:18上次喝过：11:18",
+        "body": "定时喝水提醒已开：每 60 分钟一次，约 60 分钟后提醒你。下次提醒：13:13上次喝过：12:13",
         "state": {
           "hasTimer": true,
-          "sig": "{\"ok\":true,\"enabled\":{\"water\":true,\"stand\":false},\"intervals\":{\"water\":60,\"stand\":60},\"quiet\":\"\",\"reminders\":[],\"items\":[{\"kind\":\"water\",\"enabled\":true,\"minutes\":60,\"pending\":false,\"due\":false,\"suppressed\":\"\",\"next_at\":1797826723690,\"snooze_until\":0,\"last_done_at\":1797823123690},{\"kind\":\"stand\",\"enabled\":false,\"minutes\":60,\"pending\":false,\"due\":false,\"suppressed\":\"\",\"next_at\":0,\"snooze_until\":0,\"last_done_at\":0}]}",
+          "sig": "{\"ok\":true,\"enabled\":{\"water\":true,\"stand\":false},\"intervals\":{\"water\":60,\"stand\":60},\"quiet\":\"\",\"reminders\":[],\"items\":[{\"kind\":\"water\",\"enabled\":true,\"minutes\":60,\"pending\":false,\"due\":false,\"suppressed\":\"\",\"next_at\":1797830008588,\"snooze_until\":0,\"last_done_at\":1797826408588},{\"kind\":\"stand\",\"enabled\":false,\"minutes\":60,\"pending\":false,\"due\":false,\"suppressed\":\"\",\"next_at\":0,\"snooze_until\":0,\"last_done_at\":0}]}",
           "busy": false
         },
         "overflow": 0
       },
-      "last_before": 1797823123555,
-      "last_after": 1797823123690
+      "last_before": 1797826408453,
+      "last_after": 1797826408588
     },
     "m8h": {
       "busy": {
@@ -849,7 +889,7 @@
       }
     },
     "m8_disable": {
-      "ui": "已关闭定时喝水提醒。该喝口水啦。定时提醒还没开，点下面可以开启每 60 分钟的喝水提醒。上次喝过：11:18",
+      "ui": "已关闭定时喝水提醒。该喝口水啦。定时提醒还没开，点下面可以开启每 60 分钟的喝水提醒。上次喝过：12:13",
       "setting": "0"
     },
     "m8_timer_after_close": false,
@@ -908,7 +948,7 @@
         "在吗",
         "收到啦，我陪你聊会儿。"
       ],
-      "say": "{\"text\":\"收到啦，我陪你聊会儿。\",\"emotion\":\"happy\",\"at\":1797823124188,\"seq\":4}"
+      "say": "{\"text\":\"收到啦，我陪你聊会儿。\",\"emotion\":\"happy\",\"at\":1797826409054,\"seq\":4}"
     },
     "m10b": {
       "waiting": {
@@ -1085,7 +1125,7 @@
         "menuOpen": false,
         "cardOpen": false,
         "cardTitle": "提醒喝水",
-        "cardText": "已关闭定时喝水提醒。该喝口水啦。定时提醒还没开，点下面可以开启每 60 分钟的喝水提醒。上次喝过：11:18",
+        "cardText": "已关闭定时喝水提醒。该喝口水啦。定时提醒还没开，点下面可以开启每 60 分钟的喝水提醒。上次喝过：12:13",
         "bubbleOpen": true,
         "bubbleText": "收到啦，我陪你聊会儿。",
         "talking": false
@@ -1109,7 +1149,7 @@
         "url": "/icons/avatar-bot-happy.png",
         "loop": true,
         "state": "happy",
-        "at": 1797823126267
+        "at": 1797826411166
       },
       "imgSrc": "/icons/avatar-bot-happy.png",
       "talking_on": true,
@@ -1140,7 +1180,7 @@
         "menuOpen": false,
         "cardOpen": false,
         "cardTitle": "提醒喝水",
-        "cardText": "已关闭定时喝水提醒。该喝口水啦。定时提醒还没开，点下面可以开启每 60 分钟的喝水提醒。上次喝过：11:18",
+        "cardText": "已关闭定时喝水提醒。该喝口水啦。定时提醒还没开，点下面可以开启每 60 分钟的喝水提醒。上次喝过：12:13",
         "bubbleOpen": false,
         "bubbleText": "收起来啦",
         "talking": false
@@ -1246,7 +1286,7 @@
       "state": {
         "mode": "life",
         "hasTimer": true,
-        "sig": "{\"day\":\"2026-12-21\",\"goals\":[{\"id\":\"g1\",\"title\":\"在窗口边来回走两圈\",\"action\":\"peek\",\"status\":\"open\",\"status_text\":\"做了个开头（56%）\",\"progress_ticks\":9,\"target_ticks\":16,\"progress_pct\":56,\"done\":false},{\"id\":\"g2\",\"title\":\"慢慢眨几次眼，发会儿呆\",\"action\":\"breathe\",\"status\":\"open\",\"status_text\":\"做了个开头（6%）\",\"progress_ticks\":1,\"target_ticks\":16,\"progress_pct\":6,\"done\":false}],\"stats\":{\"day\":\"2026-12-21\",\"total\":2,\"done\":0,\"abandoned\":0,\"open\":2},\"mood\":{\"mood_label\":\"happy\",\"mood_text\":\"开心\",\"expression\":\"happy\",\"energy\":0.78,\"valence\":0.05,\"arousal\":0.35,\"curiosity\":0.55,\"competence\":0.5,\"autonomy\":0.52},\"ritual\":{\"enabled\":true,\"day\":\"2026-12-21\",\"minute\":540,\"slots\":[{\"id\":\"morning_peek\",\"label\":\"早上照个面\",\"time\":\"08:30\",\"action_id\":\"idle\",\"state\":\"missed\",\"fired_at\":0,\"fired_hm\":\"\"},{\"id\":\"afternoon_stretch\",\"label\":\"下午伸个懒腰\",\"time\":\"15:00\",\"action_id\":\"bored\",\"state\":\"upcoming\",\"fired_at\":0,\"fired_hm\":\"\"},{\"id\":\"night_winddown\",\"label\":\"夜里收个尾\",\"time\":\"22:30\",\"action_id\":\"write\",\"state\":\"upcoming\",\"fired_at\":0,\"fired_hm\":\"\"}],\"fired\":[],\"next\":{\"id\":\"afternoon_stretch\",\"label\":\"下午伸个懒腰\",\"time\":\"15:00\",\"action_id\":\"bored\",\"state\":\"upcoming\",\"fired_at\":0,\"fired_hm\":\"\",\"tomorrow\":false}},\"focus\":{\"on\":false,\"minutes\":0,\"left_sec\":0,\"left_min\":0,\"done_pending\":false,\"until\":0},\"preference\":\"今天有点偏爱靠窗的亮光\",\"cd\":1797823311933}",
+        "sig": "{\"day\":\"2026-12-21\",\"goals\":[{\"id\":\"g1\",\"title\":\"在窗口边来回走两圈\",\"action\":\"peek\",\"status\":\"open\",\"status_text\":\"做了个开头（56%）\",\"progress_ticks\":9,\"target_ticks\":16,\"progress_pct\":56,\"done\":false},{\"id\":\"g2\",\"title\":\"慢慢眨几次眼，发会儿呆\",\"action\":\"breathe\",\"status\":\"open\",\"status_text\":\"做了个开头（6%）\",\"progress_ticks\":1,\"target_ticks\":16,\"progress_pct\":6,\"done\":false}],\"stats\":{\"day\":\"2026-12-21\",\"total\":2,\"done\":0,\"abandoned\":0,\"open\":2},\"mood\":{\"mood_label\":\"happy\",\"mood_text\":\"开心\",\"expression\":\"happy\",\"energy\":0.78,\"valence\":0.05,\"arousal\":0.35,\"curiosity\":0.55,\"competence\":0.5,\"autonomy\":0.52},\"ritual\":{\"enabled\":true,\"day\":\"2026-12-21\",\"minute\":540,\"slots\":[{\"id\":\"morning_peek\",\"label\":\"早上照个面\",\"time\":\"08:30\",\"action_id\":\"idle\",\"state\":\"missed\",\"fired_at\":0,\"fired_hm\":\"\"},{\"id\":\"afternoon_stretch\",\"label\":\"下午伸个懒腰\",\"time\":\"15:00\",\"action_id\":\"bored\",\"state\":\"upcoming\",\"fired_at\":0,\"fired_hm\":\"\"},{\"id\":\"night_winddown\",\"label\":\"夜里收个尾\",\"time\":\"22:30\",\"action_id\":\"write\",\"state\":\"upcoming\",\"fired_at\":0,\"fired_hm\":\"\"}],\"fired\":[],\"next\":{\"id\":\"afternoon_stretch\",\"label\":\"下午伸个懒腰\",\"time\":\"15:00\",\"action_id\":\"bored\",\"state\":\"upcoming\",\"fired_at\":0,\"fired_hm\":\"\",\"tomorrow\":false}},\"focus\":{\"on\":false,\"minutes\":0,\"left_sec\":0,\"left_min\":0,\"done_pending\":false,\"until\":0},\"preference\":\"今天有点偏爱靠窗的亮光\",\"cd\":1797826596804}",
         "busy": false,
         "renderCount": 3,
         "day": "2026-12-21",
@@ -4085,6 +4125,599 @@
         "overflow": 0
       }
     },
+    "m23a": {
+      "state": {
+        "side": "left",
+        "tucked": true,
+        "mainTucked": true,
+        "peeking": false,
+        "held": false,
+        "bubbleHold": false,
+        "timer": true,
+        "catch": false,
+        "classes": "edge-left edge-tucked",
+        "rect": {
+          "left": -86,
+          "right": 114,
+          "top": 192,
+          "bottom": 392
+        }
+      },
+      "transform": "matrix(1, 0, 0, 1, -136, 0)",
+      "tx": -136,
+      "bubbleHidden": false,
+      "bubbleText": "放到边上我就躲一躲，不挡你；碰一下我就出来。",
+      "bubbleRect": {
+        "x": 58,
+        "y": 8,
+        "width": 234,
+        "height": 55.1875,
+        "top": 8,
+        "right": 292,
+        "bottom": 63.1875,
+        "left": 58
+      },
+      "hint": "1",
+      "overflow": 0
+    },
+    "m23b": {
+      "peek": {
+        "state": {
+          "side": "left",
+          "tucked": false,
+          "mainTucked": true,
+          "peeking": true,
+          "held": false,
+          "bubbleHold": false,
+          "timer": false,
+          "catch": true,
+          "classes": "edge-left",
+          "rect": {
+            "left": 50,
+            "right": 250,
+            "top": 192,
+            "bottom": 392
+          }
+        },
+        "transform": "none",
+        "tx": 0,
+        "lastIgnore": [
+          "ignore",
+          false
+        ]
+      },
+      "stay": {
+        "side": "left",
+        "tucked": false,
+        "mainTucked": true,
+        "peeking": true,
+        "held": false,
+        "bubbleHold": false,
+        "timer": false,
+        "catch": true,
+        "classes": "edge-left",
+        "rect": {
+          "left": 50,
+          "right": 250,
+          "top": 192,
+          "bottom": 392
+        }
+      },
+      "away": {
+        "side": "left",
+        "tucked": false,
+        "mainTucked": true,
+        "peeking": true,
+        "held": false,
+        "bubbleHold": false,
+        "timer": true,
+        "catch": false,
+        "classes": "edge-left",
+        "rect": {
+          "left": 50,
+          "right": 250,
+          "top": 192,
+          "bottom": 392
+        }
+      },
+      "retuck": {
+        "state": {
+          "side": "left",
+          "tucked": true,
+          "mainTucked": true,
+          "peeking": false,
+          "held": false,
+          "bubbleHold": false,
+          "timer": false,
+          "catch": false,
+          "classes": "edge-left edge-tucked",
+          "rect": {
+            "left": -86,
+            "right": 114,
+            "top": 192,
+            "bottom": 392
+          }
+        },
+        "tx": -136
+      }
+    },
+    "m23c": {
+      "open": {
+        "state": {
+          "side": "left",
+          "tucked": false,
+          "mainTucked": true,
+          "peeking": true,
+          "held": true,
+          "bubbleHold": false,
+          "timer": false,
+          "catch": true,
+          "classes": "edge-left",
+          "rect": {
+            "left": 50,
+            "right": 250,
+            "top": 192,
+            "bottom": 392
+          }
+        },
+        "menuOpen": true,
+        "menuRect": {
+          "x": 58,
+          "y": 8,
+          "width": 184,
+          "height": 172.96875,
+          "top": 8,
+          "right": 242,
+          "bottom": 180.96875,
+          "left": 58
+        },
+        "calls": 17
+      },
+      "esc": {
+        "state": {
+          "side": "left",
+          "tucked": false,
+          "mainTucked": true,
+          "peeking": true,
+          "held": false,
+          "bubbleHold": false,
+          "timer": false,
+          "catch": true,
+          "classes": "edge-left",
+          "rect": {
+            "left": 50,
+            "right": 250,
+            "top": 192,
+            "bottom": 392
+          }
+        },
+        "menuOpen": false
+      },
+      "away": {
+        "side": "left",
+        "tucked": false,
+        "mainTucked": true,
+        "peeking": true,
+        "held": false,
+        "bubbleHold": false,
+        "timer": true,
+        "catch": false,
+        "classes": "edge-left",
+        "rect": {
+          "left": 50,
+          "right": 250,
+          "top": 192,
+          "bottom": 392
+        }
+      },
+      "retuck": {
+        "side": "left",
+        "tucked": true,
+        "mainTucked": true,
+        "peeking": false,
+        "held": false,
+        "bubbleHold": false,
+        "timer": false,
+        "catch": false,
+        "classes": "edge-left edge-tucked",
+        "rect": {
+          "left": -86,
+          "right": 114,
+          "top": 192,
+          "bottom": 392
+        }
+      }
+    },
+    "m23d": {
+      "talk": {
+        "state": {
+          "side": "left",
+          "tucked": false,
+          "mainTucked": true,
+          "peeking": false,
+          "held": true,
+          "bubbleHold": true,
+          "timer": false,
+          "catch": false,
+          "classes": "edge-left",
+          "rect": {
+            "left": 50,
+            "right": 250,
+            "top": 192,
+            "bottom": 392
+          }
+        },
+        "bubble": "贴着边也能说一句",
+        "bubbleRect": {
+          "x": 58,
+          "y": 8,
+          "width": 234,
+          "height": 36.59375,
+          "top": 8,
+          "right": 292,
+          "bottom": 44.59375,
+          "left": 58
+        }
+      },
+      "after": {
+        "state": {
+          "side": "left",
+          "tucked": true,
+          "mainTucked": true,
+          "peeking": false,
+          "held": false,
+          "bubbleHold": false,
+          "timer": false,
+          "catch": false,
+          "classes": "edge-left edge-tucked",
+          "rect": {
+            "left": -86,
+            "right": 114,
+            "top": 192,
+            "bottom": 392
+          }
+        },
+        "bubbleHidden": true
+      }
+    },
+    "m23e": {
+      "tuck": {
+        "state": {
+          "side": "right",
+          "tucked": true,
+          "mainTucked": true,
+          "peeking": false,
+          "held": false,
+          "bubbleHold": false,
+          "timer": true,
+          "catch": false,
+          "classes": "edge-tucked edge-right",
+          "rect": {
+            "left": 186,
+            "right": 386,
+            "top": 192,
+            "bottom": 392
+          }
+        },
+        "transform": "matrix(1, 0, 0, 1, 136, 0)",
+        "petScale": "-1 1",
+        "tx": 136
+      },
+      "talk": {
+        "state": {
+          "side": "right",
+          "tucked": false,
+          "mainTucked": true,
+          "peeking": false,
+          "held": true,
+          "bubbleHold": true,
+          "timer": true,
+          "catch": false,
+          "classes": "edge-right",
+          "rect": {
+            "left": 50,
+            "right": 250,
+            "top": 192,
+            "bottom": 392
+          }
+        },
+        "bubble": "右边也说一句",
+        "bubbleRect": {
+          "x": 8,
+          "y": 8,
+          "width": 234,
+          "height": 36.59375,
+          "top": 8,
+          "right": 242,
+          "bottom": 44.59375,
+          "left": 8
+        }
+      },
+      "talkAfter": {
+        "side": "right",
+        "tucked": true,
+        "mainTucked": true,
+        "peeking": false,
+        "held": false,
+        "bubbleHold": false,
+        "timer": false,
+        "catch": false,
+        "classes": "edge-right edge-tucked",
+        "rect": {
+          "left": 186,
+          "right": 386,
+          "top": 192,
+          "bottom": 392
+        }
+      },
+      "peek": {
+        "state": {
+          "side": "right",
+          "tucked": false,
+          "mainTucked": true,
+          "peeking": true,
+          "held": false,
+          "bubbleHold": false,
+          "timer": false,
+          "catch": true,
+          "classes": "edge-right",
+          "rect": {
+            "left": 50,
+            "right": 250,
+            "top": 192,
+            "bottom": 392
+          }
+        },
+        "tx": 0,
+        "lastIgnore": [
+          "ignore",
+          false
+        ]
+      },
+      "away": {
+        "side": "right",
+        "tucked": false,
+        "mainTucked": true,
+        "peeking": true,
+        "held": false,
+        "bubbleHold": false,
+        "timer": true,
+        "catch": false,
+        "classes": "edge-right",
+        "rect": {
+          "left": 50,
+          "right": 250,
+          "top": 192,
+          "bottom": 392
+        }
+      },
+      "retuck": {
+        "state": {
+          "side": "right",
+          "tucked": true,
+          "mainTucked": true,
+          "peeking": false,
+          "held": false,
+          "bubbleHold": false,
+          "timer": false,
+          "catch": false,
+          "classes": "edge-right edge-tucked",
+          "rect": {
+            "left": 186,
+            "right": 386,
+            "top": 192,
+            "bottom": 392
+          }
+        },
+        "tx": 136
+      }
+    },
+    "m23f": {
+      "drag": {
+        "state": {
+          "side": "left",
+          "tucked": false,
+          "mainTucked": true,
+          "peeking": true,
+          "held": true,
+          "bubbleHold": false,
+          "timer": false,
+          "catch": false,
+          "classes": "edge-left",
+          "rect": {
+            "left": 50,
+            "right": 250,
+            "top": 192,
+            "bottom": 392
+          }
+        },
+        "tx": 0,
+        "dragging": true,
+        "menuHidden": true,
+        "calls": [
+          "dragEnd",
+          "ignore",
+          "ignore",
+          "ignore",
+          "ignore",
+          "ignore",
+          "dragStart",
+          "dragMove",
+          "dragMove",
+          "dragMove",
+          "dragMove",
+          "dragMove"
+        ]
+      },
+      "free": {
+        "state": {
+          "side": "",
+          "tucked": false,
+          "mainTucked": false,
+          "peeking": false,
+          "held": false,
+          "bubbleHold": false,
+          "timer": false,
+          "catch": false,
+          "classes": "",
+          "rect": {
+            "left": 50,
+            "right": 250,
+            "top": 192,
+            "bottom": 392
+          }
+        },
+        "tx": 0
+      }
+    },
+    "m23g": {
+      "again": {
+        "state": {
+          "side": "left",
+          "tucked": true,
+          "mainTucked": true,
+          "peeking": false,
+          "held": false,
+          "bubbleHold": false,
+          "timer": true,
+          "catch": false,
+          "classes": "edge-left edge-tucked",
+          "rect": {
+            "left": -86,
+            "right": 114,
+            "top": 192,
+            "bottom": 392
+          }
+        },
+        "bubbleHidden": true
+      },
+      "bad": {
+        "side": "",
+        "tucked": false,
+        "mainTucked": false,
+        "peeking": false,
+        "held": false,
+        "bubbleHold": false,
+        "timer": false,
+        "catch": false,
+        "classes": "",
+        "rect": {
+          "left": 50,
+          "right": 250,
+          "top": 192,
+          "bottom": 392
+        }
+      },
+      "null": {
+        "side": "",
+        "tucked": false,
+        "mainTucked": false,
+        "peeking": false,
+        "held": false,
+        "bubbleHold": false,
+        "timer": false,
+        "catch": false,
+        "classes": "",
+        "rect": {
+          "left": 50,
+          "right": 250,
+          "top": 192,
+          "bottom": 392
+        }
+      },
+      "out": {
+        "side": "left",
+        "tucked": false,
+        "mainTucked": false,
+        "peeking": false,
+        "held": false,
+        "bubbleHold": false,
+        "timer": false,
+        "catch": false,
+        "classes": "edge-left",
+        "rect": {
+          "left": 50,
+          "right": 250,
+          "top": 192,
+          "bottom": 392
+        }
+      },
+      "clear": {
+        "state": {
+          "side": "",
+          "tucked": false,
+          "mainTucked": false,
+          "peeking": false,
+          "held": false,
+          "bubbleHold": false,
+          "timer": false,
+          "catch": false,
+          "classes": "",
+          "rect": {
+            "left": 50,
+            "right": 250,
+            "top": 192,
+            "bottom": 392
+          }
+        },
+        "overflow": 0
+      }
+    },
+    "m23h": {
+      "card": {
+        "rect": {
+          "x": 58,
+          "y": 8,
+          "width": 234,
+          "height": 131.65625,
+          "top": 8,
+          "right": 292,
+          "bottom": 139.65625,
+          "left": 58
+        },
+        "scrollW": 232,
+        "clientW": 232,
+        "text": "\n    🕊️歇几天×\n    它不记欠账照常你出门几天，它不攒提醒、不追着补，回来也不用道歉。小假期只在本地记一个到期时间，不联网、不调模型。\n    歇 1 天歇 3 天歇 7 天刷新\n  ",
+        "state": {
+          "side": "left",
+          "tucked": false,
+          "mainTucked": true,
+          "peeking": true,
+          "held": true,
+          "bubbleHold": false,
+          "timer": false,
+          "catch": false,
+          "classes": "edge-left",
+          "rect": {
+            "left": 50,
+            "right": 250,
+            "top": 192,
+            "bottom": 392
+          }
+        },
+        "cardMode": "grace"
+      },
+      "after": {
+        "state": {
+          "side": "left",
+          "tucked": true,
+          "mainTucked": true,
+          "peeking": false,
+          "held": false,
+          "bubbleHold": false,
+          "timer": false,
+          "catch": false,
+          "classes": "edge-left edge-tucked",
+          "rect": {
+            "left": -86,
+            "right": 114,
+            "top": 192,
+            "bottom": 392
+          }
+        },
+        "visible": []
+      }
+    },
     "static": {
       "title": true,
       "ver": true,
@@ -4126,7 +4759,10 @@
       "grace_backend": true,
       "grace_card": true,
       "grace_10_items": true,
-      "main_chat": true
+      "main_chat": true,
+      "edge_main": true,
+      "edge_preload": true,
+      "edge_ui": true
     }
   }
 }

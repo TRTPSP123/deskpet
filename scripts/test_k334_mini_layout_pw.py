@@ -49,6 +49,14 @@ def ck(name: str, cond: bool, detail="") -> None:
     print(("PASS " if cond else "FAIL ") + name + (" | " + s[:420] if detail != "" else ""), flush=True)
 
 
+def wait_pet_rect(pet, left: float, right: float, timeout: int = 3000) -> None:
+    """K477：等桌宠滑到目标位置（CSS transition 结束），不靠固定 sleep 碰运气。"""
+    pet.wait_for_function(
+        """([l, r]) => { const b = document.getElementById('petWrap').getBoundingClientRect();
+        return Math.abs(b.left - l) <= 0.6 && Math.abs(b.right - r) <= 0.6; }""",
+        arg=[left, right], timeout=timeout)
+
+
 MOCK_PET = """
 window.__calls = [];
 window.deskpetWin = {
@@ -61,6 +69,7 @@ window.deskpetWin = {
   miniHideChat: function () { window.__calls.push(['hideChat']); },
   miniOpenRoom: function () { window.__calls.push(['openRoom']); },
   onMiniQuiet: function (cb) { window.__quietCb = cb; },
+  onMiniEdge: function (cb) { window.__edgeCb = cb; },
   hideToTray: function () { window.__calls.push(['hideToTray']); },
   hideMiniWindow: function () { window.__calls.push(['hideMiniWindow']); }
 };
@@ -3539,6 +3548,275 @@ def main() -> int:
                and m22g_esc["state"]["hasTimer"] is False
                and m22g_esc["state"]["graceClass"] is False and m22g_esc["overflow"] <= 1, m22g)
 
+            # ===== K477 贴边躲一躲：只露 64px / 靠近探头 / 离开缩回 / 菜单与说话时保持整只 =====
+            # 多页场景里 pet 可能不是前台页，CSS transition 会被浏览器挂起；先切到前台再按真实几何等待
+            pet.bring_to_front()
+            pet.mouse.move(290, 20)
+            pet.evaluate("() => { try { localStorage.removeItem('deskpet.edge.hint'); } catch (e) {} }")
+            pet.evaluate("() => window.__edgeCb && window.__edgeCb({edge: 'left', tucked: true})")
+            wait_pet_rect(pet, -86, 114)
+            pet.wait_for_timeout(80)
+            m23a = pet.evaluate("""() => { const t = getComputedStyle(document.getElementById('petWrap')).transform;
+              return {state: window.__miniEdgeState(), transform: t,
+                tx: (!t || t === 'none') ? 0 : Math.round(new DOMMatrixReadOnly(t).m41 * 100) / 100,
+                bubbleHidden: document.getElementById('petBubble').hidden,
+                bubbleText: document.getElementById('petBubble').textContent,
+                bubbleRect: document.getElementById('petBubble').getBoundingClientRect().toJSON(),
+                hint: localStorage.getItem('deskpet.edge.hint'),
+                overflow: document.documentElement.scrollWidth - window.innerWidth}; }""")
+            info["m23a"] = m23a
+            ck("M23a_left_tuck_only_64px_and_first_hint",
+               m23a["state"]["side"] == "left" and m23a["state"]["tucked"] is True
+               and m23a["state"]["mainTucked"] is True and m23a["state"]["peeking"] is False
+               and m23a["state"]["held"] is False and m23a["state"]["bubbleHold"] is False
+               and "edge-left" in m23a["state"]["classes"] and "edge-tucked" in m23a["state"]["classes"]
+               and m23a["state"]["rect"]["right"] == 114 and m23a["state"]["rect"]["left"] == -86
+               and abs(m23a["tx"] + 136) <= 0.6
+               and m23a["bubbleHidden"] is False and "碰一下我就出来" in m23a["bubbleText"]
+               and m23a["bubbleRect"]["left"] >= 50 and m23a["bubbleRect"]["right"] <= 300
+               and m23a["hint"] == "1" and m23a["overflow"] <= 1, m23a)
+            pet.evaluate("() => { document.getElementById('petBubble').hidden = true; }")
+
+            # M23b 鼠标靠近露出的 64px 就整只探头；停在贴边热区不缩回；移到别处 1.8s 自动缩回
+            pet.mouse.move(120, 300)
+            pet.wait_for_function("() => window.__miniEdgeState().peeking === true", timeout=3000)
+            wait_pet_rect(pet, 50, 250)
+            pet.wait_for_timeout(80)
+            m23b_peek = pet.evaluate("""() => { const t = getComputedStyle(document.getElementById('petWrap')).transform;
+              return {state: window.__miniEdgeState(), transform: t,
+                tx: (!t || t === 'none') ? 0 : Math.round(new DOMMatrixReadOnly(t).m41 * 100) / 100,
+                lastIgnore: window.__calls.filter(function (c) { return c[0] === 'ignore'; }).slice(-1)[0] || null}; }""")
+            pet.mouse.move(118, 300)
+            pet.wait_for_timeout(250)
+            m23b_stay = pet.evaluate("() => window.__miniEdgeState()")
+            pet.mouse.move(290, 20)
+            pet.wait_for_timeout(250)
+            m23b_away = pet.evaluate("() => window.__miniEdgeState()")
+            wait_pet_rect(pet, -86, 114, timeout=3500)
+            pet.wait_for_timeout(80)
+            m23b_retuck = pet.evaluate("""() => { const t = getComputedStyle(document.getElementById('petWrap')).transform;
+              return {state: window.__miniEdgeState(),
+                tx: (!t || t === 'none') ? 0 : Math.round(new DOMMatrixReadOnly(t).m41 * 100) / 100}; }""")
+            m23b = {"peek": m23b_peek, "stay": m23b_stay, "away": m23b_away, "retuck": m23b_retuck}
+            info["m23b"] = m23b
+            ck("M23b_hover_peeks_hot_stays_then_auto_retuck",
+               m23b_peek["state"]["peeking"] is True and m23b_peek["state"]["tucked"] is False
+               and m23b_peek["state"]["rect"]["left"] == 50 and m23b_peek["state"]["rect"]["right"] == 250
+               and m23b_peek["state"]["timer"] is False and m23b_peek["lastIgnore"] == ["ignore", False]
+               and abs(m23b_peek["tx"]) <= 0.6
+               and m23b_stay["peeking"] is True and m23b_stay["tucked"] is False
+               and m23b_stay["timer"] is False and m23b_stay["catch"] is True
+               and m23b_away["peeking"] is True and m23b_away["tucked"] is False and m23b_away["timer"] is True
+               and m23b_retuck["state"]["tucked"] is True and m23b_retuck["state"]["peeking"] is False
+               and m23b_retuck["state"]["rect"]["right"] == 114 and m23b_retuck["state"]["rect"]["left"] == -86 and m23b_retuck["state"]["timer"] is False
+               and abs(m23b_retuck["tx"] + 136) <= 0.6, m23b)
+
+            # M23c 点露出的半边能弹菜单；菜单打开期间保持整只；Esc 后仍在边缘热区则继续探头，移开再缩回
+            pet.mouse.click(80, 300)
+            pet.wait_for_function("() => !document.getElementById('petMenu').hidden", timeout=3000)
+            wait_pet_rect(pet, 50, 250)
+            pet.wait_for_timeout(80)
+            m23c_open = pet.evaluate("""() => ({state: window.__miniEdgeState(),
+              menuOpen: !document.getElementById('petMenu').hidden,
+              menuRect: document.getElementById('petMenu').getBoundingClientRect().toJSON(),
+              calls: window.__calls.filter(function (c) { return c[0] === 'dragEnd'; }).length})""")
+            pet.keyboard.press("Escape")
+            pet.wait_for_function("() => document.getElementById('petMenu').hidden", timeout=3000)
+            pet.wait_for_timeout(150)
+            m23c_esc = pet.evaluate("() => ({state: window.__miniEdgeState(), menuOpen: !document.getElementById('petMenu').hidden})")
+            pet.mouse.move(290, 20)
+            pet.wait_for_timeout(250)
+            m23c_away = pet.evaluate("() => window.__miniEdgeState()")
+            wait_pet_rect(pet, -86, 114, timeout=3500)
+            pet.wait_for_timeout(80)
+            m23c_retuck = pet.evaluate("() => window.__miniEdgeState()")
+            m23c = {"open": m23c_open, "esc": m23c_esc, "away": m23c_away, "retuck": m23c_retuck}
+            info["m23c"] = m23c
+            ck("M23c_sliver_click_menu_keeps_full_then_esc_retuck",
+               m23c_open["menuOpen"] is True and m23c_open["state"]["held"] is True
+               and m23c_open["state"]["tucked"] is False and m23c_open["state"]["peeking"] is True
+               and m23c_open["state"]["rect"]["left"] == 50 and m23c_open["state"]["rect"]["right"] == 250
+               and m23c_open["calls"] >= 1
+               and m23c_open["menuRect"]["left"] >= 50 and m23c_open["menuRect"]["right"] <= 300
+               and m23c_esc["menuOpen"] is False and m23c_esc["state"]["held"] is False
+               and m23c_esc["state"]["peeking"] is True and m23c_esc["state"]["tucked"] is False
+               and m23c_away["timer"] is True and m23c_retuck["tucked"] is True
+               and m23c_retuck["rect"]["right"] == 114, m23c)
+
+            # M23d 躲着时有新话要说：临时整只探出来（bubbleHold），清掉气泡后自动缩回
+            pet.evaluate("""() => window.dispatchEvent(new StorageEvent('storage', {
+              key: 'deskpet.mini.say',
+              newValue: JSON.stringify({text: '贴着边也能说一句', at: Date.now(), emotion: 'happy'})}))""")
+            pet.wait_for_function("() => { const b = document.getElementById('petBubble'); return !b.hidden && b.textContent.indexOf('贴着边也能说一句') >= 0; }", timeout=4000)
+            wait_pet_rect(pet, 50, 250)
+            pet.wait_for_timeout(80)
+            m23d_talk = pet.evaluate("""() => ({state: window.__miniEdgeState(),
+              bubble: document.getElementById('petBubble').textContent,
+              bubbleRect: document.getElementById('petBubble').getBoundingClientRect().toJSON()})""")
+            pet.evaluate("() => window.__miniQuiet()")
+            wait_pet_rect(pet, -86, 114, timeout=3000)
+            pet.wait_for_timeout(80)
+            m23d_after = pet.evaluate("() => ({state: window.__miniEdgeState(), bubbleHidden: document.getElementById('petBubble').hidden})")
+            m23d = {"talk": m23d_talk, "after": m23d_after}
+            info["m23d"] = m23d
+            ck("M23d_talk_peeks_temporarily_then_retucks",
+               "贴着边也能说一句" in m23d_talk["bubble"] and m23d_talk["state"]["bubbleHold"] is True
+               and m23d_talk["bubbleRect"]["left"] >= 50 and m23d_talk["bubbleRect"]["right"] <= 300
+               and m23d_talk["state"]["held"] is True and m23d_talk["state"]["tucked"] is False
+               and m23d_talk["state"]["rect"]["left"] == 50 and m23d_talk["state"]["rect"]["right"] == 250
+               and m23d_after["bubbleHidden"] is True and m23d_after["state"]["bubbleHold"] is False
+               and m23d_after["state"]["held"] is False and m23d_after["state"]["tucked"] is True
+               and m23d_after["state"]["rect"]["right"] == 114, m23d)
+
+            # M23e 右侧贴边对称：只露右缘 64px；鼠标在右缘热区→探头；离开→缩回
+            pet.mouse.move(10, 20)
+            pet.evaluate("() => window.__edgeCb && window.__edgeCb({edge: 'right', tucked: true})")
+            wait_pet_rect(pet, 186, 386)
+            pet.wait_for_timeout(80)
+            m23e_tuck = pet.evaluate("""() => { const t = getComputedStyle(document.getElementById('petWrap')).transform;
+              return {state: window.__miniEdgeState(), transform: t,
+                petScale: getComputedStyle(document.getElementById('pet')).scale,
+                tx: (!t || t === 'none') ? 0 : Math.round(new DOMMatrixReadOnly(t).m41 * 100) / 100}; }""")
+            pet.evaluate("""() => window.dispatchEvent(new StorageEvent('storage', {
+              key: 'deskpet.mini.say',
+              newValue: JSON.stringify({text: '右边也说一句', at: Date.now(), emotion: 'happy'})}))""")
+            pet.wait_for_function("() => { const b = document.getElementById('petBubble'); return !b.hidden && b.textContent.indexOf('右边也说一句') >= 0; }", timeout=4000)
+            wait_pet_rect(pet, 50, 250)
+            pet.wait_for_timeout(80)
+            m23e_talk = pet.evaluate("""() => ({state: window.__miniEdgeState(),
+              bubble: document.getElementById('petBubble').textContent,
+              bubbleRect: document.getElementById('petBubble').getBoundingClientRect().toJSON()})""")
+            pet.evaluate("() => window.__miniQuiet()")
+            wait_pet_rect(pet, 186, 386, timeout=3000)
+            pet.wait_for_timeout(80)
+            m23e_talk_after = pet.evaluate("() => window.__miniEdgeState()")
+            pet.mouse.move(180, 300)
+            pet.wait_for_function("() => window.__miniEdgeState().peeking === true", timeout=3000)
+            wait_pet_rect(pet, 50, 250)
+            pet.wait_for_timeout(80)
+            m23e_peek = pet.evaluate("""() => { const t = getComputedStyle(document.getElementById('petWrap')).transform;
+              return {state: window.__miniEdgeState(),
+                tx: (!t || t === 'none') ? 0 : Math.round(new DOMMatrixReadOnly(t).m41 * 100) / 100,
+                lastIgnore: window.__calls.filter(function (c) { return c[0] === 'ignore'; }).slice(-1)[0] || null}; }""")
+            pet.mouse.move(10, 20)
+            pet.wait_for_timeout(250)
+            m23e_away = pet.evaluate("() => window.__miniEdgeState()")
+            wait_pet_rect(pet, 186, 386, timeout=3500)
+            pet.wait_for_timeout(80)
+            m23e_retuck = pet.evaluate("""() => { const t = getComputedStyle(document.getElementById('petWrap')).transform;
+              return {state: window.__miniEdgeState(),
+                tx: (!t || t === 'none') ? 0 : Math.round(new DOMMatrixReadOnly(t).m41 * 100) / 100}; }""")
+            m23e = {"tuck": m23e_tuck, "talk": m23e_talk, "talkAfter": m23e_talk_after,
+                    "peek": m23e_peek, "away": m23e_away, "retuck": m23e_retuck}
+            info["m23e"] = m23e
+            ck("M23e_right_side_symmetric",
+               m23e_tuck["state"]["side"] == "right" and m23e_tuck["state"]["tucked"] is True
+               and "edge-right" in m23e_tuck["state"]["classes"] and "edge-tucked" in m23e_tuck["state"]["classes"]
+               and m23e_tuck["state"]["rect"]["left"] == 186 and m23e_tuck["state"]["rect"]["right"] == 386
+               and abs(m23e_tuck["tx"] - 136) <= 0.6 and m23e_tuck["petScale"] == "-1 1"
+               and m23e_peek["state"]["peeking"] is True and m23e_peek["state"]["catch"] is True
+               and m23e_peek["state"]["rect"]["left"] == 50 and m23e_peek["state"]["rect"]["right"] == 250
+               and m23e_peek["state"]["timer"] is False and m23e_peek["lastIgnore"] == ["ignore", False]
+               and abs(m23e_peek["tx"]) <= 0.6
+               and "右边也说一句" in m23e["talk"]["bubble"] and m23e["talk"]["state"]["bubbleHold"] is True
+               and m23e["talk"]["bubbleRect"]["left"] >= 0 and m23e["talk"]["bubbleRect"]["right"] <= 250
+               and m23e_talk_after["tucked"] is True and m23e_talk_after["rect"]["left"] == 186
+               and m23e_away["timer"] is True and m23e_retuck["state"]["tucked"] is True
+               and m23e_retuck["state"]["rect"]["left"] == 186 and abs(m23e_retuck["tx"] - 136) <= 0.6, m23e)
+
+            # M23f 拖住露出的半边：拖动中恢复整只、不误弹菜单；拖走后收到取消贴边即恢复正常
+            pet.mouse.move(10, 20)
+            pet.evaluate("() => window.__edgeCb && window.__edgeCb({edge: 'left', tucked: true})")
+            wait_pet_rect(pet, -86, 114)
+            pet.wait_for_timeout(80)
+            pet.mouse.move(80, 300)
+            pet.mouse.down()
+            pet.mouse.move(160, 300, steps=5)
+            pet.wait_for_timeout(120)
+            m23f_drag = pet.evaluate("""() => ({state: window.__miniEdgeState(),
+              tx: (function () { const t = getComputedStyle(document.getElementById('petWrap')).transform;
+                return (!t || t === 'none') ? 0 : Math.round(new DOMMatrixReadOnly(t).m41 * 100) / 100; })(),
+              dragging: document.getElementById('petWrap').classList.contains('dragging'),
+              menuHidden: document.getElementById('petMenu').hidden,
+              calls: window.__calls.map(function (c) { return c[0]; }).slice(-12)})""")
+            pet.mouse.up()
+            pet.evaluate("() => window.__edgeCb && window.__edgeCb({edge: '', tucked: false})")
+            pet.wait_for_timeout(200)
+            m23f_free = pet.evaluate("""() => ({state: window.__miniEdgeState(),
+              tx: (function () { const t = getComputedStyle(document.getElementById('petWrap')).transform;
+                return (!t || t === 'none') ? 0 : Math.round(new DOMMatrixReadOnly(t).m41 * 100) / 100; })()})""")
+            m23f = {"drag": m23f_drag, "free": m23f_free}
+            info["m23f"] = m23f
+            ck("M23f_drag_from_sliver_shows_full_and_unpin_clears_edge",
+               m23f_drag["dragging"] is True and m23f_drag["menuHidden"] is True
+               and m23f_drag["state"]["held"] is True and m23f_drag["state"]["tucked"] is False
+               and m23f_drag["state"]["rect"]["left"] == 50 and m23f_drag["state"]["rect"]["right"] == 250
+               and abs(m23f_drag["tx"]) <= 0.6
+               and "dragStart" in m23f_drag["calls"] and "dragMove" in m23f_drag["calls"]
+               and m23f_free["state"]["side"] == "" and m23f_free["state"]["tucked"] is False
+               and "edge-left" not in m23f_free["state"]["classes"] and "edge-tucked" not in m23f_free["state"]["classes"]
+               and m23f_free["state"]["rect"]["left"] == 50 and m23f_free["state"]["rect"]["right"] == 250
+               and abs(m23f_free["tx"]) <= 0.6, m23f)
+
+            # M23g 提示只弹一次；坏消息/未知边/未躲状态都安全回退，不把桌宠藏丢
+            pet.mouse.move(290, 20)
+            pet.evaluate("() => window.__edgeCb && window.__edgeCb({edge: 'left', tucked: true})")
+            wait_pet_rect(pet, -86, 114)
+            pet.wait_for_timeout(80)
+            m23g_again = pet.evaluate("() => ({state: window.__miniEdgeState(), bubbleHidden: document.getElementById('petBubble').hidden})")
+            pet.evaluate("() => window.__edgeCb && window.__edgeCb({edge: 'top', tucked: true})")
+            pet.wait_for_timeout(250)
+            m23g_bad = pet.evaluate("() => window.__miniEdgeState()")
+            pet.evaluate("() => window.__edgeCb && window.__edgeCb(null)")
+            pet.wait_for_timeout(200)
+            m23g_null = pet.evaluate("() => window.__miniEdgeState()")
+            pet.evaluate("() => window.__edgeCb && window.__edgeCb({edge: 'left', tucked: false})")
+            pet.wait_for_timeout(250)
+            m23g_out = pet.evaluate("() => window.__miniEdgeState()")
+            pet.evaluate("() => window.__edgeCb && window.__edgeCb({edge: '', tucked: false})")
+            pet.wait_for_timeout(200)
+            m23g_clear = pet.evaluate("() => ({state: window.__miniEdgeState(), overflow: document.documentElement.scrollWidth - window.innerWidth})")
+            m23g = {"again": m23g_again, "bad": m23g_bad, "null": m23g_null, "out": m23g_out, "clear": m23g_clear}
+            info["m23g"] = m23g
+            ck("M23g_hint_once_bad_payload_fail_safe",
+               m23g_again["bubbleHidden"] is True and m23g_again["state"]["tucked"] is True
+               and m23g_bad["side"] == "" and m23g_bad["tucked"] is False and "edge-left" not in m23g_bad["classes"]
+               and m23g_null["side"] == "" and m23g_null["tucked"] is False
+               and m23g_out["side"] == "left" and m23g_out["tucked"] is False
+               and m23g_out["rect"]["left"] == 50 and m23g_out["rect"]["right"] == 250
+               and "edge-left" in m23g_out["classes"] and "edge-tucked" not in m23g_out["classes"]
+               and m23g_clear["state"]["side"] == "" and m23g_clear["state"]["tucked"] is False
+               and m23g_clear["overflow"] <= 1, m23g)
+
+            # M23h 贴边时打开卡片：卡片往屏幕内侧收 50px，不被左缘裁掉；Esc 后自动缩回
+            pet.mouse.move(290, 20)
+            pet.evaluate("() => window.__edgeCb && window.__edgeCb({edge: 'left', tucked: true})")
+            wait_pet_rect(pet, -86, 114)
+            pet.wait_for_timeout(80)
+            pet.mouse.click(80, 300)
+            pet.wait_for_function("() => !document.getElementById('petMenu').hidden", timeout=3000)
+            pet.locator("#miGrace").click()
+            pet.wait_for_function("() => window.__miniGraceState().cardMode === 'grace' && !document.getElementById('miniCard').hidden && document.querySelector('#mcBody .grc-now')", timeout=5000)
+            pet.wait_for_timeout(200)
+            m23h_card = pet.evaluate("""() => { const c = document.getElementById('miniCard'); const r = c.getBoundingClientRect();
+              return {rect: r.toJSON(), scrollW: c.scrollWidth, clientW: c.clientWidth, text: c.textContent.slice(0, 120),
+                state: window.__miniEdgeState(), cardMode: window.__miniGraceState().cardMode}; }""")
+            pet.mouse.move(290, 20)
+            pet.keyboard.press("Escape")
+            pet.wait_for_function("() => document.getElementById('miniCard').hidden", timeout=3000)
+            wait_pet_rect(pet, -86, 114, timeout=3500)
+            pet.wait_for_timeout(80)
+            m23h_after = pet.evaluate("() => ({state: window.__miniEdgeState(), visible: Array.from(document.getElementById('stage').children).filter(function (el) { return el.id !== 'petWrap' && !el.hidden && getComputedStyle(el).display !== 'none'; }).map(function (el) { return el.id; })})")
+            m23h = {"card": m23h_card, "after": m23h_after}
+            info["m23h"] = m23h
+            ck("M23h_card_kept_inside_screen_when_docked_then_retuck",
+               m23h_card["cardMode"] == "grace" and "它不记欠账" in m23h_card["text"]
+               and m23h_card["rect"]["left"] >= 50 and m23h_card["rect"]["right"] <= 300
+               and m23h_card["scrollW"] <= m23h_card["clientW"] + 1
+               and m23h_card["state"]["tucked"] is False and m23h_card["state"]["held"] is True
+               and m23h_after["state"]["tucked"] is True and m23h_after["state"]["rect"]["right"] == 114
+               and m23h_after["visible"] == [], m23h)
+
             # 静态约定：壳体标题/版本、main.js IPC、新页面文件
             shell_txt = (ROOT / "web" / "shell.html").read_text(encoding="utf-8")
             main_txt = (ROOT / "electron" / "app" / "main.js").read_text(encoding="utf-8")
@@ -3556,7 +3834,7 @@ def main() -> int:
             grace_txt = (ROOT / "app" / "core" / "forgiving_absence.py").read_text(encoding="utf-8")
             eti_watch_txt = (ROOT / "electron" / "app" / "etiquette-watch.js").read_text(encoding="utf-8")
             s1 = {"title": "只留桌宠" in shell_txt and "点它打开菜单" in shell_txt,
-                  "ver": "20261221f" in shell_txt and "20261221d" not in (ROOT / "web" / "shell.html").read_text(encoding="utf-8"),
+                  "ver": "20261221g" in shell_txt and "20261221d" not in (ROOT / "web" / "shell.html").read_text(encoding="utf-8"),
                   "ipc": all(k in main_txt for k in ["mini:show-chat", "mini:hide-chat", "mini:open-room", "mini:drag-start", "mini:drag-move", "mini:drag-end", "mini:ignore", "mini:quiet"]),
                   "preload": all(k in pre_txt for k in ["miniShowChat", "miniHideChat", "miniOpenRoom", "miniIgnore", "miniDragStart", "miniDragMove", "miniDragEnd", "onMiniQuiet"]),
                   "quiet_main": "function hideMiniChat()" in main_txt and "mini:quiet" in main_txt,
@@ -3649,7 +3927,14 @@ def main() -> int:
                                                             "window.__miniGraceRefresh", "window.__miniGraceSyncAmbient",
                                                             "它不记欠账", "小假期中", "欢迎回来", 'addAct("歇 " + n + " 天"', "提前回来"]),
                   "grace_10_items": "miGrace" in mini_txt and mini_txt.count('role="menuitem"') == 10,
-                  "main_chat": "createMiniChat" in main_txt and "mini_chat.html" in main_txt and "miniChatWin.destroy()" in main_txt}
+                  "main_chat": "createMiniChat" in main_txt and "mini_chat.html" in main_txt and "miniChatWin.destroy()" in main_txt,
+                  "edge_main": all(k in main_txt for k in ["edge-dock", "mini:edge", "dropOnEdge", "toggleTuck",
+                                                           "restoreDock", "sendMiniEdge", "toggleMiniEdge", "miniDock",
+                                                           "贴边躲一躲", "让它出来", "workDipForBounds"]),
+                  "edge_preload": all(k in pre_txt for k in ["onMiniEdge", "mini:edge"]),
+                  "edge_ui": all(k in mini_txt for k in ["onMiniEdge", "window.__miniEdgeState", "translateX(-136px)",
+                                                         "translateX(136px)", "edge-left", "edge-right", "edge-tucked",
+                                                         "deskpet.edge.hint", "碰一下我就出来", "EDGE_RETUCK_MS", "edgeCatch", "scale: -1 1"])}
             info["static"] = s1
             ck("S1_static_contracts", all(s1.values()), s1)
 

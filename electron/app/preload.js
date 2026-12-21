@@ -18,6 +18,8 @@ contextBridge.exposeInMainWorld("deskpetWin", {
   miniOpenRoom: () => ipcRenderer.send("mini:open-room"),
   // K335：主进程在对话窗收起后通知桌宠窗清掉气泡/说话点/卡片，只留桌宠
   onMiniQuiet: (cb) => { if (typeof cb === "function") ipcRenderer.on("mini:quiet", () => cb()); },
+  // K477：主进程把贴边躲一躲的状态（左/右、躲/出）同步给迷你窗
+  onMiniEdge: (cb) => { if (typeof cb === "function") ipcRenderer.on("mini:edge", (_e, msg) => cb(msg || {})); },
   miniIgnore: (ignore) => ipcRenderer.send("mini:ignore", !!ignore),
   miniDragStart: () => ipcRenderer.send("mini:drag-start"),
   miniDragMove: () => ipcRenderer.send("mini:drag-move"),

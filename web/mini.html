@@ -193,6 +193,17 @@
     -webkit-user-drag:none; touch-action:none;
   }
   #petWrap.dragging { cursor:grabbing; }
+  /* K477 贴边躲一躲：躲起来时只露 64px（露出 200px 里的 64px，往屏幕外滑 136px）；
+     贴近/点菜单/拖动/说话时整只出来。窗口本身停在屏幕边（x=-50 / 右缘-250），所以位移按 200-64 算 */
+  #stage.edge-left #petWrap, #stage.edge-right #petWrap { transition: transform .18s cubic-bezier(.2,.8,.2,1); }
+  #stage.edge-left.edge-tucked #petWrap { transform: translateX(-136px); }
+  #stage.edge-right.edge-tucked #petWrap { transform: translateX(136px); }
+  #petWrap.dragging { transform:none !important; transition:none !important; }
+  /* K477 贴边时窗口有 50px 在屏幕外：气泡/卡片往屏幕内侧收 50px，避免左边或右边被裁掉 */
+  #stage.edge-left #miniCard, #stage.edge-left #petBubble { left:58px; right:8px; }
+  #stage.edge-right #miniCard, #stage.edge-right #petBubble { left:8px; right:58px; }
+  /* 右贴边时把桌宠水平镜像：露在屏幕内的是脸那半边，不是后脑勺；用独立 scale 属性，不打架呼吸/按压动画 */
+  #stage.edge-right #pet, #stage.edge-right #petVid { scale: -1 1; }
   #pet {
     width:190px; height:190px; object-fit:contain; -webkit-user-drag:none; pointer-events:none;
     animation:breath 4.2s ease-in-out infinite; transform-origin:50% 92%;
@@ -480,6 +491,89 @@
     showImg(builtinPath(curExpr));
   }
 
+  /* ===== K477 贴边躲一躲：正常只留大半只，靠近探头，离开缩回 ===== */
+  var stageEl = $("stage");
+  var EDGE_PEEK_PX = 64, EDGE_RETUCK_MS = 1800, EDGE_AFTER_UI_MS = 900;
+  var edgeSide = "", edgeMainTucked = false, edgePeeking = false, edgeTimer = 0, edgeHintShown = false;
+  var bubbleHold = false;
+  function edgeHeld() {
+    return !menuEl.hidden || !cardEl.hidden || !!drag || petWrap.classList.contains("dragging") || bubbleHold;
+  }
+  function edgeCatch(x, y) {
+    if (!edgeSide || x < 0 || y < 0) return false;
+    var r = petWrap.getBoundingClientRect();
+    if (y < r.top || y > r.bottom) return false;
+    // 贴边时窗口本身有 50px 在屏幕外：左边屏幕起点=页内 x50，右边屏幕终点=页内 x250。
+    // 可见的 64px 小半边再往外多给 10px 热区，靠近一点就探头。
+    if (edgeSide === "left") return x <= 50 + EDGE_PEEK_PX + 10;
+    return x >= 250 - EDGE_PEEK_PX - 10 && x <= window.innerWidth;
+  }
+  function edgeNear(x, y) {
+    return !!edgeSide && (inRect(petWrap, x, y) || edgeCatch(x, y));
+  }
+  function edgeSync() {
+    var vis = !!(edgeSide && edgeMainTucked && !edgePeeking && !edgeHeld());
+    stageEl.classList.toggle("edge-left", edgeSide === "left");
+    stageEl.classList.toggle("edge-right", edgeSide === "right");
+    stageEl.classList.toggle("edge-tucked", vis);
+  }
+  function edgeClearTimer() {
+    if (edgeTimer) { clearTimeout(edgeTimer); edgeTimer = 0; }
+  }
+  function scheduleEdgeRetuck(ms) {
+    edgeClearTimer();
+    if (!edgeSide || !edgeMainTucked) return;
+    edgeTimer = setTimeout(function () {
+      edgeTimer = 0; edgePeeking = false; edgeSync(); refreshHot();
+    }, ms);
+  }
+  function edgePeekNow() {
+    edgeClearTimer();
+    if (edgeSide && edgeMainTucked && !edgePeeking) { edgePeeking = true; edgeSync(); refreshHot(); }
+  }
+  function edgeAfterUi() {
+    edgeClearTimer();
+    if (!edgeSide || !edgeMainTucked || edgeHeld()) { edgeSync(); return; }
+    if (edgeNear(lastMouse.x, lastMouse.y)) { edgePeeking = true; edgeSync(); }
+    else { edgePeeking = true; edgeSync(); scheduleEdgeRetuck(EDGE_AFTER_UI_MS); }
+  }
+  function edgeOnMouse(x, y) {
+    if (!edgeSide || !edgeMainTucked) return;
+    if (edgeHeld()) { edgeClearTimer(); return; }
+    if (edgeNear(x, y)) { edgeClearTimer(); if (!edgePeeking) edgePeekNow(); }
+    else if (edgePeeking) scheduleEdgeRetuck(EDGE_RETUCK_MS);
+  }
+  function applyMiniEdge(msg) {
+    var side = msg && (msg.edge === "left" || msg.edge === "right") ? msg.edge : "";
+    var tucked = !!(side && msg.tucked);
+    edgeSide = side; edgeMainTucked = tucked; edgePeeking = false; edgeClearTimer();
+    edgeSync();
+    if (!side || !tucked) { refreshHot(); return; }
+    if (!edgeHintShown) {
+      edgeHintShown = true;
+      try {
+        if (!localStorage.getItem("deskpet.edge.hint")) {
+          localStorage.setItem("deskpet.edge.hint", "1");
+          showBubble("放到边上我就躲一躲，不挡你；碰一下我就出来。", true);
+        }
+      } catch (e) {}
+    }
+    if (edgeHeld()) { refreshHot(); return; }
+    if (edgeNear(lastMouse.x, lastMouse.y)) edgePeekNow();
+    else scheduleEdgeRetuck(EDGE_RETUCK_MS);
+    refreshHot();
+  }
+  if (typeof bridge.onMiniEdge === "function") {
+    try { bridge.onMiniEdge(applyMiniEdge); } catch (e) {}
+  }
+  window.__miniEdgeState = function () {
+    var vis = !!(edgeSide && edgeMainTucked && !edgePeeking && !edgeHeld());
+    var r = petWrap.getBoundingClientRect();
+    return { side: edgeSide, tucked: vis, mainTucked: edgeMainTucked, peeking: edgePeeking,
+      held: edgeHeld(), bubbleHold: bubbleHold, timer: !!edgeTimer, catch: edgeCatch(lastMouse.x, lastMouse.y),
+      classes: stageEl.className, rect: { left: Math.round(r.left), right: Math.round(r.right), top: Math.round(r.top), bottom: Math.round(r.bottom) } };
+  };
+
   /* ===== 点击穿透：只有鼠标在桌宠/菜单/卡片上时才接管点击 ===== */
   var hot = false;
   var lastMouse = { x: -1, y: -1 };
@@ -494,7 +588,7 @@
     return x >= r.left && x <= r.right && y >= r.top && y <= r.bottom;
   }
   function pointHot(x, y) {
-    return inRect(petWrap, x, y) || inRect(menuEl, x, y) || inRect(cardEl, x, y);
+    return inRect(petWrap, x, y) || inRect(menuEl, x, y) || inRect(cardEl, x, y) || edgeCatch(x, y);
   }
   function refreshHot() {
     if (lastMouse.x < 0) return;
@@ -505,7 +599,11 @@
     lastMouse.x = e.clientX; lastMouse.y = e.clientY;
     var inside = pointHot(e.clientX, e.clientY);
     if (inside !== hot) { hot = inside; setIgnore(!inside); }
+    edgeOnMouse(e.clientX, e.clientY);
   }, true);
+  document.addEventListener("mouseleave", function () {
+    if (edgeSide && edgeMainTucked && !edgeHeld() && edgePeeking) scheduleEdgeRetuck(EDGE_RETUCK_MS);
+  });
 
   /* ===== 气泡 / 卡片 ===== */
   var bubbleTimer = 0, weatherTimer = 0, weatherRetry = 0, cardMode = "", waterBusy = false, musicBusy = false, miniTalkTimer = 0;
@@ -541,8 +639,9 @@
   function hideBubble() {
     if (bubbleTimer) clearTimeout(bubbleTimer);
     bubbleEl.hidden = true;
+    if (bubbleHold) { bubbleHold = false; edgeAfterUi(); }
   }
-  function showBubble(text) {
+  function showBubble(text, keepTucked) {
     var s = String(text || "").trim();
     if (!s) return;
     if (etiQuiet || graceAway) return;
@@ -550,8 +649,14 @@
     if (s.length > 120) s = s.slice(0, 120) + "…";
     bubbleEl.textContent = s;
     bubbleEl.hidden = false;
+    bubbleHold = !keepTucked;
     if (bubbleTimer) clearTimeout(bubbleTimer);
-    bubbleTimer = setTimeout(function () { bubbleEl.hidden = true; refreshHot(); }, 8000);
+    bubbleTimer = setTimeout(function () {
+      bubbleTimer = 0; bubbleEl.hidden = true;
+      if (bubbleHold) { bubbleHold = false; edgeAfterUi(); }
+      refreshHot();
+    }, 8000);
+    if (bubbleHold) edgeSync();
   }
   function line(text, cls) {
     var d = document.createElement("div");
@@ -568,9 +673,9 @@
     mcActs.appendChild(b);
     return b;
   }
-  function hideMenu() { menuEl.hidden = true; refreshHot(); }
+  function hideMenu() { menuEl.hidden = true; refreshHot(); edgeAfterUi(); }
   function toggleMenu() {
-    if (menuEl.hidden) { hideCard(); hideBubble(); menuEl.hidden = false; setIgnore(false); hot = true; }
+    if (menuEl.hidden) { hideCard(); hideBubble(); menuEl.hidden = false; setIgnore(false); hot = true; edgeAfterUi(); }
     else hideMenu();
   }
   function showCard(icon, title) {
@@ -584,6 +689,7 @@
     cardEl.classList.remove("card-life", "card-walk", "card-book", "card-week", "card-eti", "card-grace");
     cardEl.hidden = false;
     setIgnore(false); hot = true;
+    edgeAfterUi();
   }
   function hideCard() {
     clearTimeout(weatherTimer);
@@ -634,6 +740,7 @@
     cardMode = "";
     musicBusy = false;
     refreshHot();
+    edgeAfterUi();
   }
   function openRoom() {
     if (typeof bridge.miniOpenRoom === "function") bridge.miniOpenRoom();
@@ -1775,6 +1882,7 @@
     if (e.button !== 0) return;
     drag = { x: e.clientX, y: e.clientY, moved: false };
     petWrap.classList.add("dragging");
+    edgeClearTimer(); edgePeeking = true; edgeSync();
     if (typeof bridge.miniDragStart === "function") { try { bridge.miniDragStart(); } catch (err) {} }
     e.preventDefault();
   });
@@ -1794,6 +1902,7 @@
     drag = null;
     petWrap.classList.remove("dragging");
     if (typeof bridge.miniDragEnd === "function") { try { bridge.miniDragEnd(); } catch (err) {} }
+    edgeSync();
     if (!moved && e.button === 0) toggleMenu();
   });
   petWrap.addEventListener("contextmenu", function (e) {

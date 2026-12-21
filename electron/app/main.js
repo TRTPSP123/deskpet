@@ -15,6 +15,7 @@ const fs = require("fs");
 const {
   MINI_PET_W, MINI_PET_H, MINI_CHAT_W, MINI_CHAT_H, dockMiniChatBounds,
 } = require("./mini-layout");
+const edgeDock = require("./edge-dock");
 const etiquetteWatch = require("./etiquette-watch");
 
 const DEFAULT_URL = "http://127.0.0.1:8600";
@@ -22,6 +23,8 @@ let win = null;
 let miniWin = null;
 let miniChatWin = null;      // K334：迷你桌宠旁边的对话侧栏（独立小窗，默认藏）
 let miniDrag = null;
+let miniDock = { edge: "", tucked: false };   // K477：贴边躲一躲（left/right + 是否躲起来）
+let pendingMiniDock = null;                    // 迷你窗还没建时，托盘先点「贴边躲一躲」的初始位置
 let overlayWin = null;       // 2026-12-17 I-1：透明置顶桌宠窗（可选模式，默认关）
 let overlayDrag = null;
 let tray = null;
@@ -49,7 +52,8 @@ function readMiniState() {
     if (!s || typeof s !== "object") return null;
     const x = Number(s.x), y = Number(s.y);
     if (!Number.isFinite(x) || !Number.isFinite(y)) return null;
-    return { x: Math.round(x), y: Math.round(y) };
+    const edge = edgeDock.normEdge(s.edge);
+    return { x: Math.round(x), y: Math.round(y), edge, tucked: !!edge && s.tucked !== false };
   } catch (e) { return null; }
 }
 
@@ -60,9 +64,83 @@ function saveMiniState() {
     const file = miniStateFile();
     const tmp = file + ".tmp";
     fs.mkdirSync(path.dirname(file), { recursive: true });
-    fs.writeFileSync(tmp, JSON.stringify({ x: b.x, y: b.y }), "utf8");
+    fs.writeFileSync(tmp, JSON.stringify({
+      x: b.x, y: b.y, edge: miniDock.edge, tucked: !!miniDock.tucked,
+    }), "utf8");
     fs.renameSync(tmp, file);
   } catch (e) { /* 记不住位置不影响用 */ }
+}
+
+// K477：把「贴边躲一躲」的状态发给迷你窗渲染层（CSS 负责滑出/探头）。
+function sendMiniEdge() {
+  if (!miniWin || miniWin.isDestroyed() || !miniWin.webContents || miniWin.webContents.isDestroyed()) return;
+  try { miniWin.webContents.send("mini:edge", { edge: miniDock.edge, tucked: !!miniDock.tucked }); } catch (e) {}
+}
+
+// 工作区坐标统一折算成 DIP（和 primaryWorkDip 同一套 150% 缩放兜底），支持副屏/多屏。
+function workDipForDisplay(d) {
+  const work = d.workArea;
+  const sc = d.scaleFactor || 1;
+  const dipW = d.size.width / sc;
+  if (Math.abs(work.width - d.size.width) < 2 && Math.abs(dipW - d.size.width) > 2) {
+    return { x: Math.round(work.x / sc), y: Math.round(work.y / sc),
+      width: Math.round(work.width / sc), height: Math.round(work.height / sc) };
+  }
+  return work;
+}
+
+function workDipForBounds(bounds) {
+  try {
+    const d = screen.getDisplayMatching({
+      x: Math.round(bounds.x), y: Math.round(bounds.y),
+      width: Math.round(bounds.width), height: Math.round(bounds.height),
+    });
+    return workDipForDisplay(d);
+  } catch (e) { return primaryWorkDip(); }
+}
+
+function dockMiniChatIfVisible() {
+  if (miniChatWin && !miniChatWin.isDestroyed() && miniChatWin.isVisible()) dockMiniChat();
+}
+
+// 松手：靠近左/右缘就吸过去并躲起来；拖回中间就恢复正常、取消贴边。
+function snapMiniEdgeOnDrop() {
+  if (!miniWin || miniWin.isDestroyed()) return;
+  const b = miniWin.getBounds();
+  const work = workDipForBounds(b);
+  const r = edgeDock.dropOnEdge(b, work);
+  miniDock = { edge: r.edge, tucked: !!r.edge && r.tucked };
+  if (r.snapped) {
+    try { miniWin.setBounds(r.bounds); } catch (e) {}
+    dockMiniChatIfVisible();
+  }
+  sendMiniEdge();
+  saveMiniState();
+  refreshTrayMenu();
+}
+
+// 托盘菜单「贴边躲一躲 / 让它出来」：没贴边时按桌宠靠哪边近先贴过去，再躲起来。
+function toggleMiniEdge() {
+  if (!miniWin || miniWin.isDestroyed()) {
+    const work = primaryWorkDip();
+    const b = { x: work.x + work.width - MINI_PET_W - 16, y: work.y + work.height - MINI_PET_H - 12,
+      width: MINI_PET_W, height: MINI_PET_H };
+    const r = edgeDock.toggleTuck(b, work, { edge: "", tucked: false });
+    pendingMiniDock = { edge: r.edge, tucked: r.tucked, bounds: r.bounds };
+    showMini();
+    refreshTrayMenu();
+    return;
+  }
+  if (!miniWin.isVisible()) showMini();
+  const b = miniWin.getBounds();
+  const work = workDipForBounds(b);
+  const r = edgeDock.toggleTuck(b, work, miniDock);
+  miniDock = { edge: r.edge, tucked: r.tucked };
+  try { miniWin.setBounds(r.bounds); } catch (e) {}
+  dockMiniChatIfVisible();
+  sendMiniEdge();
+  saveMiniState();
+  refreshTrayMenu();
 }
 
 function overlayStateFile() {
@@ -565,20 +643,13 @@ function showMini() {
   if (!miniWin || miniWin.isDestroyed()) { createMini(); return; }
   miniWin.show();
   miniWin.focus();
+  sendMiniEdge();
 }
 
 // K334：迷你窗拆成两个独立小窗——桌宠小窗只显示桌宠；点桌宠「打开对话框」时，
 // 把对话侧栏停在桌宠左边或右边（优先右边，放不下换左边），不再把聊天叠在宠物下面。
 function primaryWorkDip() {
-  const d = screen.getPrimaryDisplay();
-  const work = d.workArea;
-  const sc = d.scaleFactor || 1;
-  const dipW = d.size.width / sc;
-  if (Math.abs(work.width - d.size.width) < 2 && Math.abs(dipW - d.size.width) > 2) {
-    return { x: Math.round(work.x / sc), y: Math.round(work.y / sc),
-      width: Math.round(work.width / sc), height: Math.round(work.height / sc) };
-  }
-  return work;
+  return workDipForDisplay(screen.getPrimaryDisplay());
 }
 
 function dockMiniChat() {
@@ -675,9 +746,24 @@ function createMini() {
   const st = readMiniState();
   const useWork = primaryWorkDip();
   const w = MINI_PET_W, h = MINI_PET_H;
-  // 默认贴右下角：eworkArea 在这台 150% 缩放的机器上可能是物理像素，按主窗口同样的办法折算
-  const x = st ? st.x : useWork.x + useWork.width - w - 16;
-  const y = st ? st.y : useWork.y + useWork.height - h - 12;
+  let x, y, initEdge = "", initTucked = false;
+  if (pendingMiniDock) {
+    // 托盘在迷你窗还没建时点了「贴边躲一躲」：直接按托盘算好的贴边坐标出生。
+    x = pendingMiniDock.bounds.x; y = pendingMiniDock.bounds.y;
+    initEdge = pendingMiniDock.edge; initTucked = !!pendingMiniDock.tucked;
+    pendingMiniDock = null;
+  } else {
+    const savedWork = st ? workDipForBounds({ x: st.x, y: st.y, width: w, height: h }) : useWork;
+    const restored = st ? edgeDock.restoreDock(st, savedWork, w, h) : null;
+    if (restored) {
+      x = restored.x; y = restored.y; initEdge = restored.edge; initTucked = restored.tucked;
+    } else {
+      // 默认贴右下角：eworkArea 在这台 150% 缩放的机器上可能是物理像素，按主窗口同样的办法折算
+      x = useWork.x + useWork.width - w - 16;
+      y = useWork.y + useWork.height - h - 12;
+    }
+  }
+  miniDock = { edge: initEdge, tucked: !!initEdge && initTucked };
 
   // K334：迷你窗只剩桌宠本身——透明、无边框、置顶、空白处点击穿透；点桌宠弹菜单。
   miniWin = new BrowserWindow({
@@ -722,6 +808,8 @@ function createMini() {
     if (!closing) { e.preventDefault(); hideMiniChat(); miniWin.hide(); }
   });
   miniWin.on("closed", () => { miniWin = null; });
+  // K477：页面加载完就把贴边状态同步过去（启动恢复 / 托盘先点的贴边都在这里生效）
+  miniWin.webContents.on("did-finish-load", () => { sendMiniEdge(); });
   miniWin.loadURL(base + "/mini.html?t=" + Date.now());
   // 对话侧栏提前建好但先藏着：它继续轮询新回复/自动播报，桌宠也能收到气泡。
   createMiniChat();
@@ -839,6 +927,8 @@ function refreshTrayMenu() {
   tray.setContextMenu(Menu.buildFromTemplate([
     { label: "打开房间", click: () => showRoom() },
     { label: "迷你窗", click: () => showMini() },
+    { label: !!(miniDock.edge && miniDock.tucked) ? "让它出来（取消贴边躲一躲）" : "贴边躲一躲（不挡工作区）",
+      click: () => toggleMiniEdge() },
     { label: "只留桌宠（透明置顶）", click: () => enterOverlay() },
     {
       label: "在桌面放个图标",
@@ -1006,6 +1096,8 @@ app.whenReady().then(() => {
   });
   ipcMain.on("mini:drag-start", () => {
     if (!miniWin || miniWin.isDestroyed()) return;
+    if (miniSaveTimer) { clearTimeout(miniSaveTimer); miniSaveTimer = null; }
+    miniDock = { edge: "", tucked: false };
     const c = screen.getCursorScreenPoint();
     const b = miniWin.getBounds();
     miniDrag = { dx: c.x - b.x, dy: c.y - b.y };
@@ -1018,7 +1110,9 @@ app.whenReady().then(() => {
   });
   ipcMain.on("mini:drag-end", () => {
     miniDrag = null;
-    saveMiniState();
+    if (miniSaveTimer) { clearTimeout(miniSaveTimer); miniSaveTimer = null; }
+    // K477：松手先判断贴边（吸附/躲起来或取消），再存位置，避免 500ms 防抖写回拖动中途的旧状态
+    snapMiniEdgeOnDrop();
     if (miniChatWin && !miniChatWin.isDestroyed() && miniChatWin.isVisible()) dockMiniChat();
   });
   // I-1 透明桌宠窗：开关/穿透/拖动/返回房间（只操作本桌面窗口，不读屏、不上传）

@@ -1,0 +1,286 @@
+{
+  "suite": "k477_edge_dock",
+  "ranAt": "2026-12-21T04:12:29.501Z",
+  "passed": 23,
+  "total": 23,
+  "results": [
+    {
+      "name": "E1_constants_and_peek_geometry",
+      "ok": true,
+      "detail": {
+        "snap": 44,
+        "peek": 64,
+        "left": -136,
+        "right": 136,
+        "lw": -50,
+        "rw": 1670,
+        "lScreenVis": [
+          0,
+          64
+        ],
+        "rScreenVis": [
+          1856,
+          1920
+        ],
+        "petW": 200
+      }
+    },
+    {
+      "name": "E2a_free_center_no_snap",
+      "ok": true,
+      "detail": {
+        "leftGap": 950,
+        "rightGap": 770
+      }
+    },
+    {
+      "name": "E2b_inside_left_no_snap",
+      "ok": true,
+      "detail": {
+        "gap": {
+          "leftGap": 250,
+          "rightGap": 1470
+        }
+      }
+    },
+    {
+      "name": "E2c_near_left_snaps",
+      "ok": true,
+      "detail": {
+        "leftGap": 30,
+        "rightGap": 1690
+      }
+    },
+    {
+      "name": "E2d_exact_left_boundary",
+      "ok": true,
+      "detail": {
+        "at": {
+          "leftGap": 44,
+          "rightGap": 1676
+        },
+        "out": {
+          "leftGap": 45,
+          "rightGap": 1675
+        }
+      }
+    },
+    {
+      "name": "E2e_near_right_snaps",
+      "ok": true,
+      "detail": {
+        "leftGap": 1720,
+        "rightGap": 0
+      }
+    },
+    {
+      "name": "E2f_far_from_right_no_snap",
+      "ok": true,
+      "detail": {
+        "leftGap": 1654,
+        "rightGap": 66
+      }
+    },
+    {
+      "name": "E2g_invalid_work_empty",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "E3a_left_flush",
+      "ok": true,
+      "detail": {
+        "edge": "left",
+        "tucked": true,
+        "snapped": true,
+        "bounds": {
+          "x": -50,
+          "y": 500,
+          "width": 300,
+          "height": 400
+        }
+      }
+    },
+    {
+      "name": "E3b_right_flush_top_clamped",
+      "ok": true,
+      "detail": {
+        "edge": "right",
+        "tucked": true,
+        "snapped": true,
+        "bounds": {
+          "x": 1670,
+          "y": 0,
+          "width": 300,
+          "height": 400
+        }
+      }
+    },
+    {
+      "name": "E3c_bottom_clamped",
+      "ok": true,
+      "detail": {
+        "edge": "right",
+        "tucked": true,
+        "snapped": true,
+        "bounds": {
+          "x": 1670,
+          "y": 640,
+          "width": 300,
+          "height": 400
+        }
+      }
+    },
+    {
+      "name": "E3d_center_stays_untucked",
+      "ok": true,
+      "detail": {
+        "edge": "",
+        "tucked": false,
+        "snapped": false,
+        "bounds": {
+          "x": 800,
+          "y": 300,
+          "width": 300,
+          "height": 400
+        }
+      }
+    },
+    {
+      "name": "E4a_second_monitor_right",
+      "ok": true,
+      "detail": {
+        "edge": "right",
+        "tucked": true,
+        "snapped": true,
+        "bounds": {
+          "x": 2950,
+          "y": 584,
+          "width": 300,
+          "height": 400
+        }
+      }
+    },
+    {
+      "name": "E4b_second_monitor_left",
+      "ok": true,
+      "detail": {
+        "edge": "left",
+        "tucked": true,
+        "snapped": true,
+        "bounds": {
+          "x": 1870,
+          "y": 10,
+          "width": 300,
+          "height": 400
+        }
+      }
+    },
+    {
+      "name": "E5a_no_edge_tucks_nearest_right",
+      "ok": true,
+      "detail": {
+        "edge": "right",
+        "tucked": true,
+        "bounds": {
+          "x": 1670,
+          "y": 500,
+          "width": 300,
+          "height": 400
+        }
+      }
+    },
+    {
+      "name": "E5b_tuck_toggles_out",
+      "ok": true,
+      "detail": {
+        "edge": "right",
+        "tucked": false,
+        "bounds": {
+          "x": 1670,
+          "y": 500,
+          "width": 300,
+          "height": 400
+        }
+      }
+    },
+    {
+      "name": "E5c_out_toggles_back_tucked",
+      "ok": true,
+      "detail": {
+        "edge": "right",
+        "tucked": true,
+        "bounds": {
+          "x": 1670,
+          "y": 500,
+          "width": 300,
+          "height": 400
+        }
+      }
+    },
+    {
+      "name": "E5d_no_edge_left_side",
+      "ok": true,
+      "detail": {
+        "edge": "left",
+        "tucked": true,
+        "bounds": {
+          "x": -50,
+          "y": 500,
+          "width": 300,
+          "height": 400
+        }
+      }
+    },
+    {
+      "name": "E6a_restore_left_tucked",
+      "ok": true,
+      "detail": {
+        "x": -50,
+        "y": 0,
+        "width": 300,
+        "height": 400,
+        "edge": "left",
+        "tucked": true
+      }
+    },
+    {
+      "name": "E6b_restore_right_peeked",
+      "ok": true,
+      "detail": {
+        "x": 1670,
+        "y": 500,
+        "width": 300,
+        "height": 400,
+        "edge": "right",
+        "tucked": false
+      }
+    },
+    {
+      "name": "E6c_bad_edge_falls_back_visible",
+      "ok": true,
+      "detail": {
+        "x": 500,
+        "y": 500,
+        "width": 300,
+        "height": 400,
+        "edge": "",
+        "tucked": false
+      }
+    },
+    {
+      "name": "E6d_invalid_saved_null",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "E7_static_contract",
+      "ok": true,
+      "detail": {
+        "missMain": [],
+        "missPre": [],
+        "missMini": []
+      }
+    }
+  ]
+}
