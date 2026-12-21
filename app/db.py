@@ -22,6 +22,7 @@ from .config import config
 _lock = threading.RLock()
 _local = threading.local()
 _inited = False
+_inited_paths: set[str] = set()   # K537：按库路径记录已建表，角色库无需靠全局复位重新初始化
 _gen = 0                 # 2.1.23：close_conn 后递增；别的线程下次取连接发现代数变了会重开
 _all_conns: list = []    # 打过的连接（关库时一并清掉，避免旧连接继续写已搬走的库）
 
@@ -122,9 +123,11 @@ def init_db_file(path) -> Path:
     return p
 
 
-def _new_conn() -> sqlite3.Connection:
-    config.data_dir.mkdir(parents=True, exist_ok=True)
-    conn = sqlite3.connect(str(config.db_path), check_same_thread=False)
+def _new_conn(data_dir=None, db_path=None) -> sqlite3.Connection:
+    data_dir = Path(data_dir if data_dir is not None else config.data_dir)
+    db_path = Path(db_path if db_path is not None else config.db_path)
+    data_dir.mkdir(parents=True, exist_ok=True)
+    conn = sqlite3.connect(str(db_path), check_same_thread=False)
     conn.row_factory = sqlite3.Row
     conn.execute("PRAGMA journal_mode=WAL;")
     conn.execute("PRAGMA foreign_keys=ON;")
@@ -135,32 +138,53 @@ def _new_conn() -> sqlite3.Connection:
     return conn
 
 
+def current_paths() -> tuple[Path, Path]:
+    """当前线程该连哪个库（K537）：群聊线程可临时处于某个角色上下文，不污染别线程。"""
+    try:
+        from .core import characters as _chars
+        p = _chars.context_paths()
+        return Path(p["data_dir"]), Path(p["db_path"])
+    except Exception:
+        return Path(config.data_dir), Path(config.db_path)
+
+
 def get_conn() -> sqlite3.Connection:
-    """获取本线程的连接（自动初始化 schema，只做一次）。"""
-    conn = getattr(_local, "conn", None)
-    if conn is not None and getattr(_local, "gen", -1) != _gen:
-        try:
-            conn.close()
-        except Exception:
-            pass
-        conn = None
+    """获取本线程当前角色上下文的连接（按库路径分桶，线程互不干扰）。
+
+    K537：原来群聊用全局切 config.data_dir/db_path + close_conn 所有连接的办法，
+    群聊等模型回复期间别的线程会读到群聊角色的库（串库）。现在角色上下文是线程本地的，
+    每个线程按「当前上下文对应的库路径」各开各的连接；普通线程始终连当前出场角色。
+    """
+    global _inited
+    data_dir, db_path = current_paths()
+    key = str(db_path.resolve())
+    conns = getattr(_local, "conns", None)
+    if conns is None or getattr(_local, "gen", -1) != _gen:
+        conns = {}
+        _local.conns = conns
+        _local.gen = _gen
         _local.conn = None
+    conn = conns.get(key)
     if conn is None:
-        global _inited
         with _lock:
-            conn = _new_conn()
-            _local.conn = conn
-            _local.gen = _gen
             if not _inited:
+                # 兼容旧测试手工 db._inited=False：要求当前库重新建表/迁移
+                _inited_paths.clear()
+            conn = _new_conn(data_dir, db_path)
+            conns[key] = conn
+            _local.conn = conn
+            if key not in _inited_paths:
                 try:
                     _init_schema(conn)
+                    _inited_paths.add(key)
                     _inited = True
                 except Exception:
+                    conns.pop(key, None)
+                    _local.conn = None
                     try:
                         conn.close()
                     except Exception:
                         pass
-                    _local.conn = None
                     raise
     return conn
 
@@ -188,6 +212,7 @@ def close_conn() -> None:
     with _lock:
         _gen += 1
         _inited = False
+        _inited_paths.clear()
         conns = list(_all_conns)
         _all_conns.clear()
     for c in conns:
@@ -196,8 +221,9 @@ def close_conn() -> None:
         except Exception:
             pass
     try:
+        _local.conns = {}
         _local.conn = None
-        _local.gen = -1
+        _local.gen = _gen
     except Exception:
         pass
 

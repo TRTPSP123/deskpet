@@ -105,13 +105,14 @@
     </div>
     <button class="newbtn" id="btnNew2">＋ 新建群聊</button>
     <div class="glist" id="glist"></div>
-    <div class="side-note">群聊记录单独保存；每个角色用自己的性格、记忆和模型说话，互相不会串。</div>
+    <div class="side-note">群聊记录单独保存；每个角色用自己的性格、记忆和模型说话，互相不会串。点「记进记忆」可让大家各自记住这段群聊。</div>
   </aside>
   <main class="main">
     <div class="top" id="top" style="display:none">
       <div class="title" id="gTitle"></div>
       <div class="members" id="gMembers"></div>
       <div class="acts">
+        <button class="btn" id="btnMemorize" title="把这段群聊分别记进每个角色自己的记忆">记进记忆</button>
         <button class="btn" id="btnAuto" title="让角色们自己聊两条">让它们聊两句</button>
         <button class="btn danger" id="btnDelGroup" title="删除这个群">删群</button>
       </div>
@@ -273,6 +274,7 @@
     box.scrollTop = box.scrollHeight;
     $('btnSend').disabled = state.busy;
     $('btnAuto').disabled = state.busy || (g.members || []).filter(function(m){ return m.exists; }).length < 2;
+    $('btnMemorize').disabled = state.busy || !(g.messages || []).length || !(g.members || []).filter(function(m){ return m.exists; }).length;
     $('sendHint').textContent = state.busy ? '在等回复…' : '';
     $('input').disabled = state.busy;
   }
@@ -317,6 +319,27 @@
     });
   }
 
+  function memorize(){
+    if (state.busy || !state.cur) return;
+    state.busy = true;
+    renderMain();
+    toast('正在把这段群聊分别记进各自的记忆…');
+    api('/api/groups/' + encodeURIComponent(state.cur.id) + '/memorize', {
+      method: 'POST', body: {}
+    }).then(function(d){
+      state.busy = false;
+      if (d.group) state.cur = d.group;
+      var n = (d.memories || []).length;
+      toast(d.skipped ? d.skipped : ('已分别记进 ' + n + ' 个角色的记忆'));
+      renderMain();
+      loadGroups();
+    }).catch(function(e){
+      state.busy = false;
+      renderMain();
+      toast(e.message || '记进记忆失败');
+    });
+  }
+
   function openCreate(){
     $('gName').value = '';
     $('pickWarn').style.display = 'none';
@@ -331,6 +354,7 @@
       }
       $('pick').innerHTML = chars.map(function(c, i){
         var tag = c.is_default ? '默认角色' : (c.llm_active ? '专属模型' : '跟随主设置');
+        if (!c.llm_effective_ready) tag += ' · 未配Key';
         return '<label><input type="checkbox" value="' + esc(c.id) + '" ' + (i < 2 ? 'checked' : '') + '>' +
           '<span class="mini-av" style="background:' + hashColor(c.id) + '">' + esc(initial(c.name)) + '</span>' +
           '<span class="pn">' + esc(c.name) + '</span>' +
@@ -385,6 +409,7 @@
   $('mask').addEventListener('click', function(e){ if (e.target === $('mask')) closeCreate(); });
   $('btnRefresh').onclick = function(){ loadChars(true).then(loadGroups).then(function(){ if (state.cur) return selectGroup(state.cur.id); }).catch(function(e){ toast(e.message || '刷新失败'); }); };
   $('btnAuto').onclick = autoChat;
+  $('btnMemorize').onclick = memorize;
   $('btnDelGroup').onclick = delGroup;
   $('btnSend').onclick = send;
   $('input').addEventListener('keydown', function(e){

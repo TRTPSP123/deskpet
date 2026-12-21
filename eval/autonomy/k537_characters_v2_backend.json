@@ -1,0 +1,335 @@
+{
+  "suite": "K537-K556_characters_v2",
+  "at": "2026-12-21 15:16:14",
+  "passed": 65,
+  "total": 65,
+  "all_ok": true,
+  "tmp_dir": "D:\\Personal\\Temp\\dp-k517-77jbclk2",
+  "results": [
+    {
+      "name": "B01_initial_default_only",
+      "ok": true,
+      "detail": "[{\"id\": \"default\", \"name\": \"小桌\", \"description\": \"默认角色，沿用原来的 data/ 目录\", \"created_at\": 1797837372081, \"is_default\": true, \"active\": true, \"folder\": \"D:\\\\Personal\\\\Temp\\\\dp-k517-77jbclk2\\\\appdata\\\\data\", \"folder_label\": \"data（默认目录）\", \"db_path\": \"D:\\\\Personal\\\\Temp\\\\dp-k517-77jbclk2\\\\appdata\\\\data\\\\deskpet.db\", \"petpack_id\": \"\", \"avatar_url\": \"\", \"llm_active\": \"\", \"llm_effective\": \"ark:doubao-seed-2-1-lite-260915\", \"llm_effective_label\": \"豆包（基础·便宜）\", \"llm_effective_ready\": true, \"llm_key_source\": \"global\", \"llm_has_custom_key\": false, \"llm_custom_key_hint\": \"\", \"llm_custom_base_url\": \"\"}]"
+    },
+    {
+      "name": "B02_global_keys_in_root_db",
+      "ok": true,
+      "detail": "[\"llm.active\", \"llm.api_key.ark\", \"llm.api_key.qwen\", \"search.enabled\"]"
+    },
+    {
+      "name": "B03_default_role_uses_legacy_root_db_file",
+      "ok": true,
+      "detail": "{\"db\": \"D:\\\\Personal\\\\Temp\\\\dp-k517-77jbclk2\\\\appdata\\\\data\\\\deskpet.db\"}"
+    },
+    {
+      "name": "B04_default_has_own_memory",
+      "ok": true,
+      "detail": "1"
+    },
+    {
+      "name": "B05_default_persona_rule_readable_and_core_created",
+      "ok": true,
+      "detail": "{\"val\": \"默认角色规矩：少用感叹号\"}"
+    },
+    {
+      "name": "B06_create_character_shape",
+      "ok": true,
+      "detail": "{\"id\": \"c_e73d438b\", \"name\": \"阿橘\", \"description\": \"一只话少的橘猫\", \"created_at\": 1797837372679, \"is_default\": false, \"active\": true, \"folder\": \"D:\\\\Personal\\\\Temp\\\\dp-k517-77jbclk2\\\\appdata\\\\data\\\\characters\\\\c_e73d438b\", \"folder_label\": \"data/characters/c_e73d438b\", \"db_path\": \"D:\\\\Personal\\\\Temp\\\\dp-k517-77jbclk2\\\\appdata\\\\data\\\\characters\\\\c_e73d438b\\\\deskpet.db\", \"petpack_id\": \"\", \"avatar_url\": \"\", \"llm_active\": \"\", \"llm_effective\": \"ark:doubao-seed-2-1-lite-260915\", \"llm_effective_label\": \"豆包（基础·便宜）\", \"llm_effective_ready\": true, \"llm_key_source\": \"global\", \"llm_has_custom_key\": false, \"llm_custom_key_hint\": \"\", \"llm_custom_base_url\": \"\"}"
+    },
+    {
+      "name": "B07_new_role_has_own_folder_files",
+      "ok": true,
+      "detail": "[\"deskpet.db\", \"deskpet.db-shm\", \"deskpet.db-wal\", \"meta.json\", \"persona\\\\core.json\", \"petpack_active.json\"]"
+    },
+    {
+      "name": "B08_hot_switched_to_new_role",
+      "ok": true,
+      "detail": "{\"data_dir\": \"D:\\\\Personal\\\\Temp\\\\dp-k517-77jbclk2\\\\appdata\\\\data\\\\characters\\\\c_e73d438b\", \"db_path\": \"D:\\\\Personal\\\\Temp\\\\dp-k517-77jbclk2\\\\appdata\\\\data\\\\characters\\\\c_e73d438b\\\\deskpet.db\"}"
+    },
+    {
+      "name": "B09_new_role_memory_starts_empty",
+      "ok": true,
+      "detail": "{\"msgs\": 0, \"nick\": \"阿橘\"}"
+    },
+    {
+      "name": "B10_speaking_rules_isolated",
+      "ok": true,
+      "detail": "{\"a_val\": \"\"}"
+    },
+    {
+      "name": "B11_persona_core_independent",
+      "ok": true,
+      "detail": "{\"a_path\": \"D:\\\\Personal\\\\Temp\\\\dp-k517-77jbclk2\\\\appdata\\\\data\\\\characters\\\\c_e73d438b\\\\persona\\\\core.json\", \"d_path\": \"D:\\\\Personal\\\\Temp\\\\dp-k517-77jbclk2\\\\appdata\\\\data\\\\persona\\\\core.json\", \"a_base\": \"stubborn\", \"d_base\": \"soft\"}"
+    },
+    {
+      "name": "B12_a_has_own_memory_and_rules",
+      "ok": true,
+      "detail": "{\"msgs\": 1, \"rule\": \"阿橘规矩：每次只说一句\"}"
+    },
+    {
+      "name": "B13_prompt_identity_new_role",
+      "ok": true,
+      "detail": "{\"len\": 7341, \"head\": \"你的名字是「阿橘」。不要自称「小桌」。\\n\\n你是桌面陪伴桌宠「阿橘」，元气、好奇、爱分享，但表达有分寸。\\n\\n底色：元气满满，语气轻快，反应积极。\\n分寸：不每句感叹号、不刷屏、不无脑打\"}"
+    },
+    {
+      "name": "B14_switch_back_default_paths",
+      "ok": true,
+      "detail": "{\"data_dir\": \"D:\\\\Personal\\\\Temp\\\\dp-k517-77jbclk2\\\\appdata\\\\data\"}"
+    },
+    {
+      "name": "B15_default_memory_untouched",
+      "ok": true,
+      "detail": "{\"sess_default\": 1, \"sess_aju\": 0, \"rule\": \"默认角色规矩：少用感叹号\"}"
+    },
+    {
+      "name": "B16_no_cross_role_memory_leak",
+      "ok": true,
+      "detail": "default db clean"
+    },
+    {
+      "name": "B17_default_model_follows_global",
+      "ok": true,
+      "detail": "{\"key\": \"ark:doubao-seed-2-1-lite-260915\", \"api_key\": \"sk-ark-test\", \"base_url\": \"https://ark.cn-beijing.volces.com/api/v3\", \"model\": \"doubao-seed-2-1-lite-260915\"}"
+    },
+    {
+      "name": "B18_new_role_inherits_global_model_same_key",
+      "ok": true,
+      "detail": "{\"key\": \"ark:doubao-seed-2-1-lite-260915\", \"api_key\": \"sk-ark-test\", \"base_url\": \"https://ark.cn-beijing.volces.com/api/v3\", \"model\": \"doubao-seed-2-1-lite-260915\"}"
+    },
+    {
+      "name": "B19_role_model_override_uses_global_qwen_key",
+      "ok": true,
+      "detail": "{\"key\": \"qwen:qwen-plus\", \"api_key\": \"sk-qwen-test\", \"base_url\": \"https://dashscope.aliyuncs.com/compatible-mode/v1\", \"model\": \"qwen-plus\"}"
+    },
+    {
+      "name": "B20_override_only_in_registry_not_in_role_db",
+      "ok": true,
+      "detail": "{\"a_llm_keys\": 0, \"root_qwen\": \"sk-qwen-test\"}"
+    },
+    {
+      "name": "B21_default_keeps_global_model_after_override_elsewhere",
+      "ok": true,
+      "detail": "{\"key\": \"ark:doubao-seed-2-1-lite-260915\"}"
+    },
+    {
+      "name": "B22_clear_override_falls_back_to_global",
+      "ok": true,
+      "detail": "{\"llm_active\": \"\", \"key\": \"ark:doubao-seed-2-1-lite-260915\"}"
+    },
+    {
+      "name": "B23_invalid_inputs_rejected",
+      "ok": true,
+      "detail": "[]"
+    },
+    {
+      "name": "B53_role_custom_key_and_base_override_global",
+      "ok": true,
+      "detail": "{\"key\": \"qwen:qwen-plus\", \"api_key\": \"sk-aju-own-12345678\", \"base_url\": \"https://custom.example/v1\", \"key_source\": \"role\", \"ready\": true}"
+    },
+    {
+      "name": "B54_role_credentials_stay_in_root_not_role_db",
+      "ok": true,
+      "detail": "0"
+    },
+    {
+      "name": "B55_default_role_still_uses_global_qwen_key",
+      "ok": true,
+      "detail": "{\"api_key\": \"sk-qwen-test\", \"base_url\": \"https://dashscope.aliyuncs.com/compatible-mode/v1\", \"key_source\": \"global\"}"
+    },
+    {
+      "name": "B56_invalid_role_credentials_rejected",
+      "ok": true,
+      "detail": "[]"
+    },
+    {
+      "name": "B57_clear_role_conn_falls_back_to_global",
+      "ok": true,
+      "detail": "{\"api_key\": \"sk-qwen-test\", \"base_url\": \"https://dashscope.aliyuncs.com/compatible-mode/v1\", \"key_source\": \"global\"}"
+    },
+    {
+      "name": "B24_api_list_characters",
+      "ok": true,
+      "detail": "{\"status\": 200, \"n\": 2}"
+    },
+    {
+      "name": "B25_api_patch_model",
+      "ok": true,
+      "detail": "{\"status\": 200, \"j\": \"qwen:qwen-plus\"}"
+    },
+    {
+      "name": "B25b_api_role_conn_saved_and_redacted",
+      "ok": true,
+      "detail": "{\"status\": 200, \"keys\": [\"active\", \"avatar_url\", \"created_at\", \"db_path\", \"description\", \"folder\", \"folder_label\", \"id\", \"is_default\", \"llm_active\", \"llm_custom_base_url\", \"llm_custom_key_hint\", \"llm_effective\", \"llm_effective_label\", \"llm_effective_ready\", \"llm_has_custom_key\", \"llm_key_source\", \"name\", \"petpack_id\"]}"
+    },
+    {
+      "name": "B25c_api_role_conn_clear",
+      "ok": true,
+      "detail": "{\"status\": 200, \"has\": false}"
+    },
+    {
+      "name": "B26_api_activate",
+      "ok": true,
+      "detail": "{\"status\": 200, \"active\": \"c_e73d438b\"}"
+    },
+    {
+      "name": "B27_api_create",
+      "ok": true,
+      "detail": "{\"status\": 200, \"id\": \"c_2a9de674\", \"err\": null}"
+    },
+    {
+      "name": "B28_api_duplicate_400",
+      "ok": true,
+      "detail": "{\"detail\":\"已经有一个叫「阿蓝」的角色了，换个名字\"}"
+    },
+    {
+      "name": "B29_api_delete_default_400",
+      "ok": true,
+      "detail": "{\"detail\":\"默认角色不能删\"}"
+    },
+    {
+      "name": "B30_api_delete_custom_ok",
+      "ok": true,
+      "detail": "{\"ok\":true,\"id\":\"c_2a9de674\",\"moved_to\":\"D:\\\\Personal\\\\Temp\\\\dp-k517-77jbclk2\\\\appdata\\\\data\\\\characters\\\\.trash\\\\c_2a9de674-1797837373\",\"active\":{\"id\":\"c_e73d4"
+    },
+    {
+      "name": "B31_group_page_served",
+      "ok": true,
+      "detail": "{\"status\": 200, \"len\": 19893}"
+    },
+    {
+      "name": "B31b_shell_has_char_entry_and_group_tab",
+      "ok": true,
+      "detail": "{\"status\": 200, \"len\": 257890}"
+    },
+    {
+      "name": "B32_api_groups_list",
+      "ok": true,
+      "detail": "{\"ok\":true,\"groups\":[]}"
+    },
+    {
+      "name": "B33_group_create_validation",
+      "ok": true,
+      "detail": "[]"
+    },
+    {
+      "name": "B34_group_created",
+      "ok": true,
+      "detail": "{\"id\": \"g_dc472f39\", \"members\": [{\"id\": \"default\", \"name\": \"小桌\", \"avatar_url\": \"\", \"llm_effective\": \"ark:doubao-seed-2-1-lite-260915\", \"exists\": true}, {\"id\": \"c_e73d438b\", \"name\": \"阿橘\", \"avatar_url\": \"\", \"llm_effective\": \"qwen:qwen-plus\", \"exists\": true}]}"
+    },
+    {
+      "name": "B35_group_auto_name",
+      "ok": true,
+      "detail": "小桌、阿橘的小群"
+    },
+    {
+      "name": "B36_group_user_send_replies_from_both",
+      "ok": true,
+      "detail": "{\"senders\": [\"用户\", \"小桌\", \"阿橘\"], \"contents\": [\"大家好，今天想聊点啥\", \"好呀，收到～\", \"好呀，收到～\"]}"
+    },
+    {
+      "name": "B37_each_speaker_used_own_data_dir",
+      "ok": true,
+      "detail": "[{\"name\": \"小桌\", \"db\": \"data\"}, {\"name\": \"阿橘\", \"db\": \"c_e73d438b\"}]"
+    },
+    {
+      "name": "B38_group_mention_targets_one",
+      "ok": true,
+      "detail": "{\"senders\": [\"用户\", \"阿橘\"], \"calls\": [\"阿橘\"]}"
+    },
+    {
+      "name": "B39_group_mention_all",
+      "ok": true,
+      "detail": "{\"senders\": [\"用户\", \"小桌\", \"阿橘\"]}"
+    },
+    {
+      "name": "B40_auto_chat_role_to_role",
+      "ok": true,
+      "detail": "{\"senders\": [\"小桌\", \"阿橘\"], \"meta\": [{\"auto\": true, \"turn\": 1}, {\"auto\": true, \"turn\": 2}]}"
+    },
+    {
+      "name": "B41_auto_chat_turns_clamped_to_6",
+      "ok": true,
+      "detail": "6"
+    },
+    {
+      "name": "B42_context_restored_after_group_chat",
+      "ok": true,
+      "detail": "{\"active\": \"default\", \"ctx\": \"default\"}"
+    },
+    {
+      "name": "B43_group_chat_does_not_touch_personal_memory",
+      "ok": true,
+      "detail": "{\"before\": 1, \"after\": 1}"
+    },
+    {
+      "name": "B44_group_history_persisted",
+      "ok": true,
+      "detail": "{\"n\": 16, \"last\": \"好呀，收到～\"}"
+    },
+    {
+      "name": "B58_group_memorize_writes_each_role_own_file",
+      "ok": true,
+      "detail": "{\"def\": [{\"group_id\": \"g_dc472f39\", \"group_name\": \"测试小群\", \"text\": \"这次群里聊天，我记住自己是小桌。\", \"message_count\": 16, \"last_msg_id\": 16, \"created_at\": 1797837374329}], \"a\": [{\"group_id\": \"g_dc472f39\", \"group_name\": \"测试小群\", \"text\": \"这次群里聊天，我记住自己是阿橘。\", \"message_count\": 16, \"last_msg_id\": 16, \"created_at\": 1797837374329}]}"
+    },
+    {
+      "name": "B59_group_memorize_skips_when_no_new_messages",
+      "ok": true,
+      "detail": "{\"skipped\": \"没有新消息需要记\"}"
+    },
+    {
+      "name": "B60_group_memory_injected_into_each_role_prompt_only",
+      "ok": true,
+      "detail": "{\"def_has\": true, \"a_has\": true}"
+    },
+    {
+      "name": "B61_group_reply_prompt_uses_speaker_own_group_memory",
+      "ok": true,
+      "detail": "{\"name\": \"阿橘\"}"
+    },
+    {
+      "name": "B62_thread_context_isolated_during_group_llm_wait",
+      "ok": true,
+      "detail": "{\"entered\": true, \"main_ctx\": \"default\", \"group_db\": \"deskpet.db\", \"main_db\": \"deskpet.db\", \"a_leak\": 0, \"err\": null}"
+    },
+    {
+      "name": "B45_delete_role_moves_trash_and_switches_default",
+      "ok": true,
+      "detail": "{\"moved_to\": \"D:\\\\Personal\\\\Temp\\\\dp-k517-77jbclk2\\\\appdata\\\\data\\\\characters\\\\.trash\\\\c_e73d438b-1797837374\", \"active\": \"default\"}"
+    },
+    {
+      "name": "B46_deleted_role_removed_from_groups",
+      "ok": true,
+      "detail": "[\"default\"]"
+    },
+    {
+      "name": "B47_auto_chat_requires_two_members",
+      "ok": true,
+      "detail": "群里至少要有 2 个角色，它们才能互相聊起来"
+    },
+    {
+      "name": "B48_default_cannot_be_deleted",
+      "ok": true,
+      "detail": "rejected"
+    },
+    {
+      "name": "B49_viewing_group_still_works_after_member_deleted",
+      "ok": true,
+      "detail": "20"
+    },
+    {
+      "name": "B50_restore_active_on_restart",
+      "ok": true,
+      "detail": "{\"restored\": \"小蓝\", \"data_dir\": \"D:\\\\Personal\\\\Temp\\\\dp-k517-77jbclk2\\\\appdata\\\\data\\\\characters\\\\c_58e0e35b\"}"
+    },
+    {
+      "name": "B51_global_settings_survive_role_switch",
+      "ok": true,
+      "detail": "{\"llm.active\": \"ark:doubao-seed-2-1-lite-260915\", \"search\": \"1\"}"
+    },
+    {
+      "name": "B52_new_role_db_no_global_keys",
+      "ok": true,
+      "detail": "0"
+    }
+  ]
+}

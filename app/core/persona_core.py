@@ -63,7 +63,13 @@ _cache_path: Path | None = None
 
 
 def _home() -> Path:
-    return Path(config.data_dir) / "persona"
+    # K537：跟随当前线程的角色上下文（群聊里各角色读自己的人格内核，不动全局 data_dir）
+    try:
+        from . import characters as _chars
+        base = Path(_chars.context_paths()["data_dir"])
+    except Exception:
+        base = Path(config.data_dir)
+    return base / "persona"
 
 
 def path() -> Path:

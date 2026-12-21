@@ -30,7 +30,7 @@ from ..config import config
 
 DEFAULT_ID = "default"
 _LOCK = threading.RLock()
-_TEMP_ID: str | None = None
+_CTX = threading.local()   # K537：角色上下文只属于当前线程，不切全局 config、不影响别线程
 _CID_RE = re.compile(r"^[a-z0-9_]{1,48}$")
 _MAX_NAME = 12
 
@@ -171,11 +171,29 @@ def active_id() -> str:
         return DEFAULT_ID
 
 
+def _thread_cid() -> str:
+    return str(getattr(_CTX, "cid", "") or "")
+
+
 def context_id() -> str:
-    """当前正在使用的角色上下文（临时群聊生成时可能是别的角色）。"""
-    if _TEMP_ID is not None:
-        return _TEMP_ID
+    """当前线程正在使用的角色上下文（群聊生成时是发言角色，其余线程仍是出场角色）。"""
+    cid = _thread_cid()
+    if cid:
+        return cid
     return active_id()
+
+
+def context_paths() -> dict:
+    """当前线程上下文对应的数据目录 / 数据库路径（db.get_conn 与 persona_core 用）。
+
+    普通线程没有临时上下文时直接用 config.data_dir/config.db_path（已由 switch_to 切到出场角色）；
+    群聊线程临时处于某角色上下文时，走该角色自己的目录与库，不去动 config。
+    """
+    cid = _thread_cid()
+    if cid:
+        return paths_for(cid)
+    return {"data_dir": Path(config.data_dir), "db_path": Path(config.db_path),
+            "folder": Path(config.data_dir)}
 
 
 def _raw_item(cid: str) -> dict | None:
@@ -276,6 +294,84 @@ def _pack_cover_url(pack_id: str) -> str:
         return ""
 
 
+def _root_set_str(key: str, value: str) -> None:
+    from .. import db
+
+    conn = db.get_root_conn()
+    with db._lock:
+        conn.execute(
+            "INSERT INTO settings(key, value) VALUES(?,?) "
+            "ON CONFLICT(key) DO UPDATE SET value=excluded.value",
+            (key, str(value)),
+        )
+        conn.commit()
+
+
+def _root_del_str(key: str) -> None:
+    from .. import db
+
+    conn = db.get_root_conn()
+    with db._lock:
+        conn.execute("DELETE FROM settings WHERE key=?", (key,))
+        conn.commit()
+
+
+def _role_cred_keys(cid: str) -> tuple[str, str]:
+    return f"llm.char_api_key.{cid}", f"llm.char_base_url.{cid}"
+
+
+def _read_role_cred(cid: str) -> tuple[str, str]:
+    try:
+        from .. import settings_store
+
+        k, b = _role_cred_keys(cid)
+        return (str(settings_store.get(k, "") or "").strip(),
+                str(settings_store.get(b, "") or "").strip())
+    except Exception:
+        return "", ""
+
+
+def _mask_key(key: str) -> str:
+    k = str(key or "")
+    if not k:
+        return ""
+    return "••••" + k[-4:] if len(k) >= 8 else "已保存"
+
+
+def _valid_llm_active(v: str) -> str:
+    v = str(v or "").strip()
+    if v in ("inherit", "__inherit__", "auto"):
+        return ""
+    if not v:
+        return ""
+    if ":" not in v or len(v) > 120:
+        raise CharacterError("模型格式不对（应该像 provider:model）")
+    prov, _, mid = v.partition(":")
+    prov, mid = prov.strip(), mid.strip()
+    if not prov or not mid:
+        raise CharacterError("模型格式不对（应该像 provider:model）")
+    allowed: set[str] = set()
+    try:
+        from ..llm import client as _llm_client
+
+        allowed |= {str(m.get("key", "")).split(":", 1)[0] for m in _llm_client.MODELS if m.get("key")}
+    except Exception:
+        pass
+    try:
+        allowed |= set((config.llm_providers or {}).keys())
+    except Exception:
+        pass
+    try:
+        from ..api.onboarding import PROVIDERS as _PROVIDERS
+
+        allowed |= {str(x.get("id") or "") for x in _PROVIDERS}
+    except Exception:
+        pass
+    if allowed and prov not in allowed:
+        raise CharacterError(f"不认识的模型提供商「{prov}」，检查一下模型选择")
+    return f"{prov}:{mid}"
+
+
 def _public_item(it: dict, active: str) -> dict:
     cid = it.get("id") or DEFAULT_ID
     folder = _char_folder(cid)
@@ -289,6 +385,18 @@ def _public_item(it: dict, active: str) -> dict:
             effective = str(settings_store.get("llm.active", "") or config.llm_active or "")
         except Exception:
             effective = ""
+    ready = False
+    key_source = "none"
+    try:
+        from ..llm import client as _llm_client
+
+        m = _llm_client.current_model(cid=cid, override=llm_active)
+        effective = str(m.get("key") or effective or "")
+        ready = bool(m.get("ready"))
+        key_source = str(m.get("key_source") or "none")
+    except Exception:
+        pass
+    role_key, role_base = _read_role_cred(cid)
     return {
         "id": cid,
         "name": str(it.get("name") or ("小桌" if cid == DEFAULT_ID else "新角色")),
@@ -304,6 +412,11 @@ def _public_item(it: dict, active: str) -> dict:
         "llm_active": llm_active,
         "llm_effective": effective,
         "llm_effective_label": _model_label(effective),
+        "llm_effective_ready": ready,
+        "llm_key_source": key_source,
+        "llm_has_custom_key": bool(role_key),
+        "llm_custom_key_hint": _mask_key(role_key),
+        "llm_custom_base_url": role_base,
     }
 
 
@@ -420,9 +533,7 @@ def create_character(name: str, petpack_id: str = "", llm_active: str = "",
     if len(name) > _MAX_NAME:
         raise CharacterError(f"名字最多 {_MAX_NAME} 个字")
     desc = str(description or "").strip()[:80]
-    llm_active = str(llm_active or "").strip()
-    if llm_active and (":" not in llm_active or len(llm_active) > 120):
-        raise CharacterError("模型格式不对（应该像 provider:model）")
+    llm_active = _valid_llm_active(llm_active)
 
     with _LOCK:
         reg = ensure()
@@ -495,7 +606,9 @@ def _update_meta(cid: str, patch: dict) -> None:
 
 
 def update_character(cid: str, *, name: str | None = None, petpack_id: str | None = None,
-                     llm_active: str | None = None, description: str | None = None) -> dict:
+                     llm_active: str | None = None, description: str | None = None,
+                     llm_api_key: str | None = None, llm_base_url: str | None = None,
+                     llm_conn_clear: bool = False) -> dict:
     with _LOCK:
         reg = ensure()
         it = next((x for x in reg["items"] if x.get("id") == cid), None)
@@ -519,15 +632,34 @@ def update_character(cid: str, *, name: str | None = None, petpack_id: str | Non
             it["description"] = d
             _update_meta(cid, {"description": d})
         if llm_active is not None:
-            v = str(llm_active).strip()
-            if v in ("inherit", "__inherit__", "auto"):
-                v = ""
-            if v and (":" not in v or len(v) > 120):
-                raise CharacterError("模型格式不对（应该像 provider:model）")
-            it["llm_active"] = v
+            it["llm_active"] = _valid_llm_active(llm_active)
         if petpack_id is not None:
             _write_char_pack_id(cid, petpack_id)
             it["petpack_id"] = _read_char_pack_id(cid)
+        # K537 角色级独立连接（可选）：Key / base_url 存根库，不进角色库、不回传明文
+        key_k, base_k = _role_cred_keys(cid)
+        if llm_conn_clear:
+            _root_del_str(key_k)
+            _root_del_str(base_k)
+        else:
+            if llm_api_key is not None:
+                v = str(llm_api_key).strip()
+                if "\n" in v or "\r" in v or len(v) > 400:
+                    raise CharacterError("Key 太长了，检查一下有没有复制多行")
+                if v:
+                    _root_set_str(key_k, v)
+                else:
+                    _root_del_str(key_k)
+            if llm_base_url is not None:
+                b = str(llm_base_url).strip()
+                if b and (not b.startswith("http://") and not b.startswith("https://")):
+                    raise CharacterError("接口地址要以 http:// 或 https:// 开头")
+                if len(b) > 300:
+                    raise CharacterError("接口地址太长了")
+                if b:
+                    _root_set_str(base_k, b)
+                else:
+                    _root_del_str(base_k)
         _save_registry(reg)
         return get_item(cid)
 
@@ -562,6 +694,13 @@ def delete_character(cid: str) -> dict:
             raise CharacterError("找不到这个角色")
         if str(reg.get("active") or DEFAULT_ID) == cid:
             switch_to(DEFAULT_ID)
+            # 删角色要把文件夹移走（Windows 上还有打开句柄会移不动）：切回默认后再收掉旧连接
+            try:
+                from .. import db
+
+                db.close_conn()
+            except Exception:
+                pass
         folder = _char_folder(cid)
         moved_to = ""
         if folder.exists():
@@ -576,6 +715,13 @@ def delete_character(cid: str) -> dict:
         reg = ensure()
         reg["items"] = [x for x in reg["items"] if x.get("id") != cid]
         _save_registry(reg)
+        # 角色独立模型连接随角色一起清掉，不在根库留孤儿 Key
+        try:
+            key_k, base_k = _role_cred_keys(cid)
+            _root_del_str(key_k)
+            _root_del_str(base_k)
+        except Exception:
+            pass
         try:
             from . import group_chat as _gc
 
@@ -586,17 +732,14 @@ def delete_character(cid: str) -> dict:
 
 
 def _apply_paths(target_dir: Path, target_db: Path) -> None:
-    """把运行时上下文切到指定角色的数据目录 / 独立库。"""
+    """把运行时上下文切到指定角色的数据目录 / 独立库（作用于当前线程后续 get_conn）。"""
     from .. import db
 
     target_dir = Path(target_dir)
     target_db = Path(target_db)
-    try:
-        db.get_conn().execute("PRAGMA wal_checkpoint(TRUNCATE)")
-    except Exception:
-        pass
-    db.close_conn()
     target_dir.mkdir(parents=True, exist_ok=True)
+    # K537：连接按「线程 + 库路径」分桶，切出场角色只需改当前路径，不再全局 close_conn；
+    # 否则切角色瞬间会打断群聊线程 / 后台线程正在用的连接。
     config.data_dir = target_dir
     config.db_path = target_db
     db.get_conn()
@@ -649,43 +792,115 @@ def restore_active() -> dict:
         return get_item(cid)
 
 
-@contextlib.contextmanager
-def temporary_use(cid: str):
-    """临时切到某角色上下文（群聊发言用），结束后切回原来的角色。
+_GROUP_MEM_MAX = 20
 
-    注意：整段持有全局 _LOCK，群聊中多个角色顺序发言，不会同时切换串库。
+
+def group_memories_path(cid: str | None = None) -> Path:
+    """某角色的「群聊印象」文件（每个角色自己的目录，跟个人记忆一起走）。"""
+    cid = str(cid or context_id())
+    return _char_folder(cid) / "persona" / "group_memories.json"
+
+
+def group_memories(cid: str | None = None, limit: int = 3) -> list[dict]:
+    p = group_memories_path(cid)
+    if not p.exists():
+        return []
+    data = _read_json(p)
+    items = data.get("items") if isinstance(data, dict) else data
+    if not isinstance(items, list):
+        return []
+    out = [x for x in items if isinstance(x, dict) and str(x.get("text") or "").strip()]
+    out.sort(key=lambda x: int(x.get("created_at") or 0))
+    if limit and limit > 0:
+        out = out[-limit:]
+    return out
+
+
+def append_group_memory(cid: str, entry: dict) -> list[dict]:
+    """把一条群聊印象追加进该角色自己的文件，最多保留最近 20 条。"""
+    p = group_memories_path(cid)
+    items = group_memories(cid, limit=0)
+    rec = {
+        "group_id": str(entry.get("group_id") or ""),
+        "group_name": str(entry.get("group_name") or "群聊"),
+        "text": str(entry.get("text") or "").strip()[:300],
+        "message_count": int(entry.get("message_count") or 0),
+        "last_msg_id": int(entry.get("last_msg_id") or 0),
+        "created_at": int(entry.get("created_at") or _now_ms()),
+    }
+    items.append(rec)
+    items = items[-_GROUP_MEM_MAX:]
+    _write_json(p, {"version": 1, "items": items})
+    return items
+
+
+def current_group_memory_block(limit: int = 3, max_chars: int = 620) -> str:
+    """拼进当前角色 system prompt 的最近群聊印象（只读当前线程角色自己的文件）。"""
+    try:
+        items = group_memories(None, limit=limit)
+    except Exception:
+        return ""
+    if not items:
+        return ""
+    lines: list[str] = []
+    for it in items:
+        text = re.sub(r"\s+", " ", str(it.get("text") or "")).strip()
+        if not text:
+            continue
+        try:
+            day = time.strftime("%m-%d", time.localtime(int(it.get("created_at") or 0) / 1000))
+        except Exception:
+            day = ""
+        gname = str(it.get("group_name") or "群聊")
+        lines.append(f"- 「{gname}」{('（' + day + '）') if day else ''}：{text}")
+    if not lines:
+        return ""
+    body = "\n".join(lines)
+    if len(body) > max_chars:
+        body = body[-max_chars:]
+    return (
+        "\n\n【你记得的群聊片段】这是你自己在群里参与后留下的印象，只属于你：\n"
+        + body
+        + "\n（只有聊到相关人或事时自然提起，不要主动复述，也不要把别的角色没说过的话安到他们头上。）"
+    )
+
+
+@contextlib.contextmanager
+def use_context(cid: str):
+    """在当前线程临时进入某角色上下文（群聊发言 / 群聊记忆用）。
+
+    K537：不切全局 config.data_dir/db_path，不关别人的连接，也不持全局锁等模型；
+    本线程的 db.get_conn / settings_store / persona_core / llm.current_model 自动跟随 cid。
     """
-    global _TEMP_ID
     with _LOCK:
         reg = ensure()
         if not any(x.get("id") == cid for x in reg["items"]):
             raise CharacterError("找不到这个角色")
-        old_dir = Path(config.data_dir)
-        old_db = Path(config.db_path)
-        old_temp = _TEMP_ID
-        try:
-            _TEMP_ID = cid
-            p = paths_for(cid)
+        it = get_item(cid)
+    old = getattr(_CTX, "cid", None)
+    _CTX.cid = cid
+    try:
+        yield it
+    finally:
+        if old is None:
             try:
-                same = (old_db.resolve() == Path(p["db_path"]).resolve()
-                        and old_dir.resolve() == Path(p["data_dir"]).resolve())
+                delattr(_CTX, "cid")
             except Exception:
-                same = False
-            if not same:
-                _apply_paths(p["data_dir"], p["db_path"])
-            yield get_item(cid)
-        finally:
-            _TEMP_ID = old_temp
-            try:
-                same = (Path(config.db_path).resolve() == old_db.resolve()
-                        and Path(config.data_dir).resolve() == old_dir.resolve())
-            except Exception:
-                same = False
-            if not same:
-                _apply_paths(old_dir, old_db)
+                _CTX.cid = None
+        else:
+            _CTX.cid = old
+
+
+@contextlib.contextmanager
+def temporary_use(cid: str):
+    """兼容旧调用名；语义已改为线程本地上下文（见 use_context）。"""
+    with use_context(cid) as it:
+        yield it
 
 
 def reset_for_tests() -> None:
-    """测试隔离用：清空临时上下文标记（不删注册表/文件）。"""
-    global _TEMP_ID
-    _TEMP_ID = None
+    """测试隔离用：清空当前线程临时上下文（不删注册表/文件）。"""
+    try:
+        delattr(_CTX, "cid")
+    except Exception:
+        _CTX.cid = None

@@ -70,3 +70,13 @@ def auto_group_chat(gid: str, req: AutoIn) -> dict:
         return {"ok": True, **out}
     except ValueError as e:
         raise HTTPException(status_code=400, detail=str(e))
+
+
+@router.post("/{gid}/memorize")
+def memorize_group_chat(gid: str) -> dict:
+    """把还没记过的群聊分别记进每位角色自己的群聊印象（各自目录，互不共享）。"""
+    try:
+        out = group_chat.memorize(gid)
+        return {"ok": True, **out}
+    except ValueError as e:
+        raise HTTPException(status_code=400, detail=str(e))

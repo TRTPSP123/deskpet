@@ -22,6 +22,9 @@ class UpdateIn(BaseModel):
     petpack_id: str | None = None
     llm_active: str | None = None
     description: str | None = None
+    llm_api_key: str | None = None
+    llm_base_url: str | None = None
+    llm_conn_clear: bool = False
 
 
 def _err(e: Exception) -> HTTPException:
@@ -67,6 +70,8 @@ def update_character(cid: str, req: UpdateIn) -> dict:
         item = characters.update_character(
             cid, name=req.name, petpack_id=req.petpack_id,
             llm_active=req.llm_active, description=req.description,
+            llm_api_key=req.llm_api_key, llm_base_url=req.llm_base_url,
+            llm_conn_clear=bool(req.llm_conn_clear),
         )
         return {"ok": True, "character": item, "active": characters.active_item()}
     except Exception as e:  # noqa: BLE001

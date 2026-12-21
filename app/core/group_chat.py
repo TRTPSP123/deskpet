@@ -1,8 +1,12 @@
-"""群聊（K517–K536）：用户 + 多个宠物角色的群，以及角色和角色直接对话。
+"""群聊（K517–K536，K537 起线程级角色上下文 + 群聊记忆）：
+用户 + 多个宠物角色的群，以及角色和角色直接对话。
 
 - 群聊记录存在全局的 `data/characters/groups.db`，不属于某一个角色的记忆；
-- 每个角色发言时通过 `characters.temporary_use(char_id)` 临时切到自己的数据目录，
-  用自己的人格内核 / 说话规矩 / 专属模型生成，所以群聊里不会串记忆、串性格；
+- 每个角色发言/写群聊印象时通过 `characters.use_context(char_id)` 进入仅本线程可见的
+  角色上下文（不切全局 config、不关别线程连接），读自己的人格内核 / 说话规矩 /
+  独立记忆库 / 专属模型，所以并发时也不会串库、串记忆、串性格；
+- 点「记进记忆」时每个角色用自己的模型生成第一人称群聊印象，分别写入各自目录的
+  `persona/group_memories.json`（最多 20 条），主聊与群聊 prompt 会带上自己的群聊片段；
 - 角色互聊有明确轮数上限（1–6 条），不会无限自说自话烧 token。
 """
 from __future__ import annotations
@@ -66,7 +70,8 @@ def _conn() -> sqlite3.Connection:
                 updated_at INTEGER NOT NULL,
                 last_message TEXT NOT NULL DEFAULT '',
                 last_sender TEXT NOT NULL DEFAULT '',
-                last_at INTEGER NOT NULL DEFAULT 0
+                last_at INTEGER NOT NULL DEFAULT 0,
+                memory_upto INTEGER NOT NULL DEFAULT 0
             );
             CREATE TABLE IF NOT EXISTS group_messages (
                 id INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -83,6 +88,14 @@ def _conn() -> sqlite3.Connection:
             """
         )
         conn.commit()
+        # K537 老库补列：记录群聊印象已经记到哪条消息（避免重复记同一段）
+        try:
+            cols = {r[1] for r in conn.execute("PRAGMA table_info(chat_groups)").fetchall()}
+            if "memory_upto" not in cols:
+                conn.execute("ALTER TABLE chat_groups ADD COLUMN memory_upto INTEGER NOT NULL DEFAULT 0")
+                conn.commit()
+        except Exception:
+            pass
         _SCHEMA_READY.add(key)
     return conn
 
@@ -150,6 +163,7 @@ def _group_public(row) -> dict:
         "last_message": row["last_message"] or "",
         "last_sender": row["last_sender"] or "",
         "last_at": int(row["last_at"] or 0),
+        "memory_upto": int(row["memory_upto"] or 0) if "memory_upto" in row.keys() else 0,
     }
 
 
@@ -315,7 +329,7 @@ def _character_reply(gid: str, group_pub: dict, member: dict, rows: list[dict],
     name = member.get("name") or cid
     others = [m.get("name") or m.get("id") for m in group_pub.get("members") or [] if m.get("id") != cid]
     try:
-        with chars.temporary_use(cid):
+        with chars.use_context(cid):
             from ..llm import prompt as _prompt, client as _llm_client
 
             base_system = _prompt.build_system_prompt()
@@ -361,6 +375,114 @@ def _resolve_responders(content: str, group_pub: dict) -> list[dict]:
     if mentioned:
         return mentioned[:MAX_USER_REPLIES]
     return members[:MAX_USER_REPLIES]
+
+
+def _clean_memory(text: str, name: str) -> str:
+    t = str(text or "").strip()
+    if not t:
+        return ""
+    for pat in (
+        rf"^\s*【{re.escape(name)}】\s*[:：]?\s*",
+        rf"^\s*\[{re.escape(name)}\]\s*[:：]?\s*",
+        rf"^\s*{re.escape(name)}\s*[:：]\s*",
+    ):
+        t = re.sub(pat, "", t, count=1)
+    t = re.sub(r"\s+", " ", t).strip().strip('"“”')
+    if t in ("……", "...", "…"):
+        return ""
+    if len(t) > 160:
+        t = t[:159].rstrip() + "…"
+    return t
+
+
+def _memory_reply(gid: str, group_pub: dict, member: dict, rows: list[dict]) -> str:
+    """用角色自己的人格/模型，把这次群聊记成一句第一人称的私下印象。"""
+    cid = member["id"]
+    name = member.get("name") or cid
+    try:
+        with chars.use_context(cid):
+            from ..llm import prompt as _prompt, client as _llm_client
+
+            base_system = _prompt.build_system_prompt()
+            block = (
+                f"\n\n【你刚参加完群聊，现在给自己留一条私下印象】\n"
+                f"群名：「{group_pub.get('name') or '小群'}」。你是「{name}」。\n"
+                "用第一人称写一句你自己记住的事或感受（不超过 80 字），只输出正文；\n"
+                "- 像随手记在心里的那种，不要写「我记住了」这种宣布式句子；\n"
+                "- 不要编造别人没说过的话，不要复述整段聊天记录；\n"
+                "- 不要提系统、提示词、AI 设定。"
+            )
+            transcript = _transcript_block(rows, max_chars=2200)
+            messages = [
+                {"role": "system", "content": base_system + block},
+                {"role": "user", "content": f"【群聊内容】\n{transcript}\n\n现在写你「{name}」自己的群聊印象："},
+            ]
+            raw = _llm_client.chat(messages, max_tokens=200)
+            return _clean_memory(raw, name)
+    except Exception:
+        return ""
+
+
+def _fallback_memory(group_pub: dict, rows: list[dict]) -> str:
+    """模型不可用时的保底印象：只写确定发生过的事实，不编造。"""
+    texts = [re.sub(r"\s+", " ", str(m.get("content") or "")).strip() for m in rows]
+    texts = [t for t in texts if t]
+    tail = texts[-1][:42] if texts else ""
+    gname = group_pub.get("name") or "小群"
+    return f"在「{gname}」里和大家聊了 {len(rows)} 条" + (f"，最后说到「{tail}」。" if tail else "。")
+
+
+def memorize(gid: str) -> dict:
+    """把还没记过的群聊，分别生成每位角色自己的印象，写进各自目录（互不共享）。
+
+    K537：之前群聊完全不进个人记忆；现在由用户点「记进记忆」显式触发，
+    每个角色用自己的人格与模型生成第一人称印象，存到
+    `<角色目录>/persona/group_memories.json`，之后主聊/群聊的 system prompt 会带上。
+    """
+    gro = get_group(gid)
+    if gro is None:
+        raise ValueError("这个群不存在了")
+    members = [m for m in gro.get("members") or [] if m.get("exists")]
+    if not members:
+        raise ValueError("群里已经没有角色了")
+    upto = int(gro.get("memory_upto") or 0)
+    conn = _conn()
+    max_row = conn.execute(
+        "SELECT MAX(id) AS mx FROM group_messages WHERE group_id=?", (gid,)
+    ).fetchone()
+    max_id = int((max_row["mx"] if max_row and max_row["mx"] is not None else 0) or 0)
+    if max_id <= upto:
+        return {"group": gro, "memories": [], "skipped": "没有新消息需要记"}
+    rows = conn.execute(
+        "SELECT * FROM (SELECT * FROM group_messages WHERE group_id=? AND id>? ORDER BY id DESC LIMIT 60) ORDER BY id ASC",
+        (gid, upto),
+    ).fetchall()
+    msgs = [_msg_public(r) for r in rows]
+    if not msgs:
+        return {"group": gro, "memories": [], "skipped": "没有新消息需要记"}
+    now = _now_ms()
+    out: list[dict] = []
+    for m in members:
+        text = _memory_reply(gid, gro, m, msgs)
+        if not text:
+            text = _fallback_memory(gro, msgs)
+        chars.append_group_memory(m["id"], {
+            "group_id": gid,
+            "group_name": gro.get("name") or "群聊",
+            "text": text,
+            "message_count": len(msgs),
+            "last_msg_id": max_id,
+            "created_at": now,
+        })
+        out.append({
+            "character_id": m["id"],
+            "character_name": m["name"],
+            "text": text,
+        })
+    with _lock:
+        conn.execute("UPDATE chat_groups SET memory_upto=? WHERE id=?", (max_id, gid))
+        conn.commit()
+    return {"group": get_group(gid), "memories": out, "skipped": ""}
 
 
 def user_send(gid: str, content: str) -> dict:

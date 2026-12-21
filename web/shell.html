@@ -148,6 +148,19 @@
   .char-model-line { display: flex; align-items: center; gap: 6px; margin-top: 6px; font-size: 11.5px; color: var(--ink2); }
   .char-model-line select { max-width: 260px; border: 1px solid var(--line); border-radius: 8px; padding: 4px 6px; font-size: 11.5px; color: var(--ink); background: #fff; outline: none; }
   .char-model-line select:focus { border-color: var(--brand); }
+  .char-model-line .char-mini { border: 1px solid var(--line); background: #fff; border-radius: 8px; padding: 4px 8px; font-size: 11px; color: var(--ink2); cursor: pointer; white-space: nowrap; }
+  .char-model-line .char-mini:hover { border-color: var(--brand); color: var(--brand); }
+  .char-state { font-size: 11px; margin-top: 4px; color: #8d84a3; }
+  .char-state.warn { color: #a06012; background: #fff7e8; border-radius: 7px; padding: 4px 7px; line-height: 1.45; }
+  .char-conn { margin-top: 6px; border: 1px dashed var(--line); border-radius: 9px; padding: 6px 8px; background: #fcfbff; font-size: 11.5px; color: var(--ink2); }
+  .char-conn summary { cursor: pointer; outline: none; }
+  .char-conn[open] summary { margin-bottom: 6px; color: var(--ink); }
+  .char-conn input { width: 100%; box-sizing: border-box; border: 1px solid var(--line); border-radius: 8px; padding: 6px 8px; font: 11.5px inherit; color: var(--ink); background: #fff; outline: none; margin-bottom: 5px; }
+  .char-conn input:focus { border-color: var(--brand); }
+  .char-conn-acts { display: flex; gap: 6px; flex-wrap: wrap; }
+  .char-conn-acts button { border: 1px solid var(--line); background: #fff; border-radius: 7px; padding: 4px 8px; font-size: 11px; color: var(--ink2); cursor: pointer; }
+  .char-conn-acts button.primary { background: var(--brand); border-color: var(--brand); color: #fff; }
+  .char-conn-tip { margin-top: 4px; line-height: 1.45; color: #9a92ab; }
   .char-row-acts { display: flex; flex-direction: column; gap: 5px; flex: 0 0 auto; }
   .char-btn { border: 1px solid var(--line); background: #fff; border-radius: 8px; padding: 5px 9px; font-size: 11.5px; font-weight: 600; color: var(--ink2); cursor: pointer; white-space: nowrap; }
   .char-btn:hover { border-color: var(--brand); color: var(--brand); }
@@ -563,7 +576,7 @@
   <div id="charMask" class="char-mask" hidden>
     <div class="char-card" role="dialog" aria-modal="true" aria-label="宠物角色">
       <div class="char-head"><b>宠物角色</b><button id="charClose" type="button" aria-label="关闭">×</button></div>
-      <p class="char-note">每个角色各有一套独立的记忆、日记、聊天记录、人格和文件夹（默认角色沿用 data/，新角色在 data/characters/&lt;id&gt;/）。模型连接全软件共用一套；可以给某个角色单独指定不同模型，留空就跟随主设置。</p>
+      <p class="char-note">每个角色各有一套独立的记忆、日记、聊天记录、人格和文件夹（默认角色沿用 data/，新角色在 data/characters/&lt;id&gt;/）。模型连接默认全软件共用一套；可以给某个角色单独指定模型，也可以在「独立连接」里填它自己的 Key / 接口地址（留空就共用全局）。</p>
       <div id="charList" class="char-list"></div>
       <div class="char-new">
         <div class="char-sub">＋ 创建一个新角色</div>
@@ -5466,6 +5479,18 @@
         var acts = '';
         if (!c.active) acts += '<button class="char-btn primary" data-act="switch" data-id="' + esc(c.id) + '">切换</button>';
         if (!c.is_default) acts += '<button class="char-btn danger" data-act="delete" data-id="' + esc(c.id) + '">删除</button>';
+        var stateHtml = c.llm_effective_ready
+          ? '<div class="char-state">连接可用' + (c.llm_key_source === 'role' ? ' · 正在用这个角色的独立 Key' : ' · 共用全局 Key') + '</div>'
+          : '<div class="char-state warn">这套模型还没配可用的 Key，会走本地兜底。去主设置配全局 Key，或在下面「独立连接」里填这个角色自己的。</div>';
+        var connSummary = c.llm_has_custom_key || c.llm_custom_base_url
+          ? ('独立连接：已设置' + (c.llm_has_custom_key && c.llm_custom_key_hint ? ' Key ' + esc(c.llm_custom_key_hint) : '') + (c.llm_custom_base_url ? ' · 自定义地址' : ''))
+          : '独立连接（可选）：当前共用全局 Key / 接口地址';
+        var connHtml = '<details class="char-conn" data-conn="' + esc(c.id) + '"><summary>' + connSummary + '</summary>' +
+          '<input type="text" data-field="base" maxlength="300" placeholder="接口地址（留空用默认）" value="' + esc(c.llm_custom_base_url || '') + '" autocomplete="off">' +
+          '<input type="password" data-field="key" maxlength="400" placeholder="' + (c.llm_has_custom_key ? 'API Key 已保存，留空不改；要换直接粘新的' : 'API Key（留空继续共用全局）') + '" autocomplete="off">' +
+          '<div class="char-conn-acts"><button class="primary" data-act="saveconn" data-id="' + esc(c.id) + '">保存独立连接</button>' +
+          (c.llm_has_custom_key || c.llm_custom_base_url ? '<button data-act="clearconn" data-id="' + esc(c.id) + '">清除独立连接</button>' : '') +
+          '</div><div class="char-conn-tip">独立连接只对这个角色生效，Key 存在本机全局设置里、不会回显明文；只填 Key 时接口地址用该提供商默认。</div></details>';
         return '<div class="char-row' + (c.active ? ' on' : '') + '" data-row="' + esc(c.id) + '">' +
           '<div class="char-av" style="background:' + color + '">' + av + '</div>' +
           '<div class="char-info">' +
@@ -5474,6 +5499,7 @@
             '<div class="char-meta">数据目录：' + esc(c.folder_label || c.dir_label || 'data/') + ' · ' + esc(c.llm_effective_label || '') + '</div>' +
             '<div class="char-model-line"><span>模型</span><select data-act="model" data-id="' + esc(c.id) + '" title="只对这个角色生效；留空跟随主设置">' +
               modelOptions(c.llm_active || '') + '</select></div>' +
+            stateHtml + connHtml +
           '</div>' +
           '<div class="char-row-acts">' + acts + '</div>' +
         '</div>';
@@ -5486,6 +5512,25 @@
       });
       box.querySelectorAll('[data-act=model]').forEach(function (s) {
         s.onchange = function () { setCharModel(s.getAttribute('data-id'), s.value); };
+      });
+      box.querySelectorAll('[data-act=saveconn]').forEach(function (b) {
+        b.onclick = function () {
+          var cid = b.getAttribute('data-id');
+          var wrap = box.querySelector('[data-conn="' + cid + '"]');
+          if (!wrap) return;
+          var base = wrap.querySelector('[data-field=base]').value.trim();
+          var key = wrap.querySelector('[data-field=key]').value.trim();
+          var body = { llm_base_url: base };
+          if (key) body.llm_api_key = key;
+          setCharConn(cid, body, '独立连接已保存');
+        };
+      });
+      box.querySelectorAll('[data-act=clearconn]').forEach(function (b) {
+        b.onclick = function () {
+          var cid = b.getAttribute('data-id');
+          if (!confirm('清除这个角色的独立连接？之后它会重新共用全局 Key / 接口地址。')) return;
+          setCharConn(cid, { llm_conn_clear: true }, '已清除独立连接，恢复共用全局');
+        };
       });
     }
 
@@ -5509,11 +5554,22 @@
     function setCharModel(cid, key) {
       api('/api/characters/' + encodeURIComponent(cid), { method: 'PATCH', body: { llm_active: key || '' } })
         .then(function (d) {
-          CHARS = (d.items || CHARS);
+          if (d.character) CHARS = CHARS.map(function (x) { return x.id === d.character.id ? d.character : x; });
           tip(key ? '模型已单独指定给这个角色' : '这个角色恢复跟随主设置');
           renderList();
         }).catch(function (e) {
           tip(e.message || '设置模型失败', true);
+          reloadChars();
+        });
+    }
+    function setCharConn(cid, body, okMsg) {
+      api('/api/characters/' + encodeURIComponent(cid), { method: 'PATCH', body: body })
+        .then(function (d) {
+          if (d.character) CHARS = CHARS.map(function (x) { return x.id === d.character.id ? d.character : x; });
+          tip(okMsg || '独立连接已更新');
+          renderList();
+        }).catch(function (e) {
+          tip(e.message || '设置独立连接失败', true);
           reloadChars();
         });
     }

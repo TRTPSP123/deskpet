@@ -1,0 +1,69 @@
+{
+  "suite": "K537-K556_characters_v2_ui",
+  "at": "2026-12-21 15:14:06",
+  "passed": 12,
+  "total": 12,
+  "all_ok": true,
+  "results": [
+    {
+      "name": "U1_shell_char_entry_and_group_tab",
+      "ok": true,
+      "detail": "{\"name\": \"小桌\", \"group_tab\": true}"
+    },
+    {
+      "name": "U2_roles_modal_open",
+      "ok": true,
+      "detail": "{\"rows\": 1, \"models\": 34, \"packs\": 3}"
+    },
+    {
+      "name": "U3_create_role_switches_chip",
+      "ok": true,
+      "detail": "{\"chip\": \"阿橘\"}"
+    },
+    {
+      "name": "U4_role_list_two_with_active_aju",
+      "ok": true,
+      "detail": "{\"on\": \"阿橘 当前出场 一只话少的橘猫 数据目录：data/characters/c_c7d2eb8c · 豆包（基础·便宜） 模型 跟随主设置 连接可用 · 共用全局\", \"selects\": 2}"
+    },
+    {
+      "name": "U4b_role_custom_conn_ui_saved_masked",
+      "ok": true,
+      "detail": "{\"aju\": \"c_c7d2eb8c\", \"conn_ui\": true, \"saved_base\": \"https://aju.example/v1\", \"masked\": true}"
+    },
+    {
+      "name": "U5_group_create_via_ui",
+      "ok": true,
+      "detail": "{\"pick\": 2, \"checked\": 2, \"title\": \"测试小群\", \"chips\": 2}"
+    },
+    {
+      "name": "U6_group_send_replies_both",
+      "ok": true,
+      "detail": "{\"user\": 1, \"char\": 2, \"head\": \"我 我 大家好，今天想聊点啥 小 小桌 好呀，收到～ 阿 阿橘 好呀，收到～\"}"
+    },
+    {
+      "name": "U7_group_auto_chat_ui",
+      "ok": true,
+      "detail": "{\"char\": 4}"
+    },
+    {
+      "name": "U7b_group_memorize_ui_writes_each_role_file",
+      "ok": true,
+      "detail": "{\"mem_ok\": true, \"toast\": \"已分别记进 2 个角色的记忆\", \"aju_len\": 228, \"def_len\": 228}"
+    },
+    {
+      "name": "U8_group_standalone_page",
+      "ok": true,
+      "detail": "{\"title\": \"测试小群\", \"chars\": 4}"
+    },
+    {
+      "name": "U9_no_page_errors",
+      "ok": true,
+      "detail": "{\"errors\": []}"
+    },
+    {
+      "name": "U10_console_errors_logged",
+      "ok": true,
+      "detail": "{\"console_errors\": []}"
+    }
+  ]
+}

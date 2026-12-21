@@ -17,8 +17,10 @@ import json
 import os
 import re
 import shutil
+import sqlite3
 import sys
 import tempfile
+import threading
 import time
 from pathlib import Path
 from unittest import mock
@@ -256,6 +258,58 @@ def main() -> int:
         pass
     ck("B23_invalid_inputs_rejected", not bad, bad)
 
+    # ---------- 4b. K537 角色级独立连接（可选 Key/base_url）+ 可用状态 ----------
+    ch.switch_to(a_id)
+    ok_own = ch.update_character(
+        a_id, llm_active="qwen:qwen-plus",
+        llm_api_key="sk-aju-own-12345678", llm_base_url="https://custom.example/v1")
+    cm_own = llm_client.current_model()
+    ck("B53_role_custom_key_and_base_override_global",
+       cm_own["api_key"] == "sk-aju-own-12345678" and cm_own["base_url"] == "https://custom.example/v1"
+       and cm_own["key_source"] == "role" and cm_own["ready"] is True
+       and ok_own["llm_has_custom_key"] is True
+       and ok_own["llm_custom_key_hint"].endswith("5678")
+       and "sk-aju-own" not in json.dumps(ok_own, ensure_ascii=False),
+       {k: cm_own.get(k) for k in ("key", "api_key", "base_url", "key_source", "ready")})
+    role_db_keys = db.get_conn().execute(
+        "SELECT COUNT(*) AS c FROM settings WHERE key LIKE 'llm.%'").fetchone()["c"]
+    ck("B54_role_credentials_stay_in_root_not_role_db", role_db_keys == 0, role_db_keys)
+    ch.switch_to("default")
+    cm_d_q = llm_client.current_model(cid="default", override="qwen:qwen-plus")
+    ck("B55_default_role_still_uses_global_qwen_key",
+       cm_d_q["api_key"] == "sk-qwen-test" and "dashscope" in cm_d_q["base_url"]
+       and cm_d_q["key_source"] == "global",
+       {k: cm_d_q.get(k) for k in ("api_key", "base_url", "key_source")})
+    ch.switch_to(a_id)
+    bad_cred = []
+    try:
+        ch.update_character(a_id, llm_base_url="ftp://bad")
+        bad_cred.append("bad_base_accepted")
+    except ch.CharacterError:
+        pass
+    try:
+        ch.update_character(a_id, llm_api_key="sk-a\nsk-b")
+        bad_cred.append("multiline_key_accepted")
+    except ch.CharacterError:
+        pass
+    try:
+        ch.update_character(a_id, llm_active="unknownprov:model-x")
+        bad_cred.append("unknown_provider_accepted")
+    except ch.CharacterError:
+        pass
+    ck("B56_invalid_role_credentials_rejected", not bad_cred, bad_cred)
+    ch.update_character(a_id, llm_conn_clear=True)
+    cm_cleared = llm_client.current_model()
+    root_conn = db.get_root_conn()
+    leftover = root_conn.execute(
+        "SELECT COUNT(*) AS c FROM settings WHERE key IN ('llm.char_api_key.' || ?, 'llm.char_base_url.' || ?)",
+        (a_id, a_id)).fetchone()["c"]
+    ck("B57_clear_role_conn_falls_back_to_global",
+       cm_cleared["api_key"] == "sk-qwen-test" and "dashscope" in cm_cleared["base_url"]
+       and cm_cleared["key_source"] == "global" and leftover == 0,
+       {k: cm_cleared.get(k) for k in ("api_key", "base_url", "key_source")})
+    ch.update_character(a_id, llm_active="")
+
     # ---------- 5. API（轻 TestClient，不跑 lifespan） ----------
     try:
         # main.py 在 import 时按「当时 config.data_dir.parent/web」锁定静态目录（真实进程启动时是根目录），
@@ -278,6 +332,23 @@ def main() -> int:
            r2.status_code == 200 and j2.get("ok") is True
            and j2.get("character", {}).get("llm_active") == "qwen:qwen-plus",
            {"status": r2.status_code, "j": j2.get("character", {}).get("llm_active")})
+        r2b = tc.patch(f"/api/characters/{a_id}", json={
+            "llm_api_key": "sk-api-role-9999", "llm_base_url": "https://role.example/v1"})
+        j2b = r2b.json() if r2b.status_code == 200 else {}
+        ch2b = j2b.get("character", {})
+        ck("B25b_api_role_conn_saved_and_redacted",
+           r2b.status_code == 200 and ch2b.get("llm_has_custom_key") is True
+           and ch2b.get("llm_custom_key_hint", "").endswith("9999")
+           and ch2b.get("llm_custom_base_url") == "https://role.example/v1"
+           and ch2b.get("llm_key_source") == "role"
+           and "sk-api-role-9999" not in r2b.text,
+           {"status": r2b.status_code, "keys": sorted(ch2b.keys())})
+        r2c = tc.patch(f"/api/characters/{a_id}", json={"llm_conn_clear": True})
+        j2c = r2c.json() if r2c.status_code == 200 else {}
+        ck("B25c_api_role_conn_clear",
+           r2c.status_code == 200 and j2c.get("character", {}).get("llm_has_custom_key") is False
+           and j2c.get("character", {}).get("llm_custom_base_url") == "",
+           {"status": r2c.status_code, "has": j2c.get("character", {}).get("llm_has_custom_key")})
         r3 = tc.post(f"/api/characters/{a_id}/activate", json={})
         j3 = r3.json() if r3.status_code == 200 else {}
         ck("B26_api_activate", r3.status_code == 200 and j3.get("active", {}).get("id") == a_id,
@@ -347,10 +418,17 @@ def main() -> int:
         sys_text = messages[0]["content"] if messages else ""
         m = re.search(r"你是「([^」]+)」", sys_text)
         name = m.group(1) if m else "?"
-        calls.append({"name": name, "data_dir": str(Path(app_cfg.data_dir).resolve()),
-                      "db_path": str(Path(app_cfg.db_path).resolve()),
+        dbfile = ""
+        try:
+            dbfile = str(db.get_conn().execute("PRAGMA database_list").fetchone()[2])
+        except Exception:
+            pass
+        calls.append({"name": name, "data_dir": str(Path(dbfile).parent),
+                      "db_file": dbfile, "sys_text": sys_text,
                       "len": len(sys_text)})
         time.sleep(0.005)
+        if "私下印象" in sys_text:
+            return f"【{name}】这次群里聊天，我记住自己是{name}。"
         return f"【{name}】好呀，收到～"
 
     before_default_total = None
@@ -368,10 +446,11 @@ def main() -> int:
            {"senders": [m["sender_name"] for m in msgs1],
             "contents": [m["content"] for m in msgs1]})
         ck("B37_each_speaker_used_own_data_dir",
-           len(calls) == 2 and calls[0]["data_dir"] != calls[1]["data_dir"]
-           and calls[0]["data_dir"] == str(ch.base_dir().resolve())
-           and calls[1]["data_dir"] == str(a_dir.resolve()),
-           [{"name": c["name"], "dir": Path(c["data_dir"]).name} for c in calls])
+           len(calls) == 2
+           and Path(calls[0]["db_file"]).resolve() == (ch.base_dir() / "deskpet.db").resolve()
+           and Path(calls[1]["db_file"]).resolve() == (a_dir / "deskpet.db").resolve()
+           and calls[0]["data_dir"] != calls[1]["data_dir"],
+           [{"name": c["name"], "db": Path(c["db_file"]).parent.name} for c in calls])
 
         # @指定：只让阿橘回
         calls.clear()
@@ -420,6 +499,98 @@ def main() -> int:
        and (ch.base_dir() / "characters" / "groups.db").is_file(),
        {"n": len(full_g["messages"]), "last": full_g["last_message"]})
 
+    # ---------- 6b. K537 群聊记忆：各角色自己记一段印象，互相隔离、可被各自 prompt 召回 ----------
+    calls.clear()
+    with mock.patch("app.llm.client.chat", side_effect=fake_chat):
+        mem1 = gc.memorize(gid)
+    def_mem_path = ch.base_dir() / "persona" / "group_memories.json"
+    a_mem_path = a_dir / "persona" / "group_memories.json"
+    def_items = ch.group_memories("default")
+    a_items = ch.group_memories(a_id)
+    ck("B58_group_memorize_writes_each_role_own_file",
+       len(mem1.get("memories") or []) == 2 and def_mem_path.is_file() and a_mem_path.is_file()
+       and def_mem_path.resolve() != a_mem_path.resolve()
+       and len(def_items) == 1 and len(a_items) == 1
+       and "小桌" in def_items[0]["text"] and "阿橘" in a_items[0]["text"]
+       and "阿橘" not in def_items[0]["text"] and "小桌" not in a_items[0]["text"],
+       {"def": def_items, "a": a_items})
+    with mock.patch("app.llm.client.chat", side_effect=fake_chat):
+        mem2 = gc.memorize(gid)
+    ck("B59_group_memorize_skips_when_no_new_messages",
+       len(mem2.get("memories") or []) == 0 and bool(mem2.get("skipped")),
+       {"skipped": mem2.get("skipped")})
+    ch.switch_to("default")
+    p_def = llm_prompt.build_system_prompt()
+    ch.switch_to(a_id)
+    p_a = llm_prompt.build_system_prompt()
+    ch.switch_to("default")
+    ck("B60_group_memory_injected_into_each_role_prompt_only",
+       "群聊片段" in p_def and "这次群里聊天，我记住自己是小桌。" in p_def
+       and "这次群里聊天，我记住自己是阿橘。" not in p_def
+       and "群聊片段" in p_a and "这次群里聊天，我记住自己是阿橘。" in p_a
+       and "这次群里聊天，我记住自己是小桌。" not in p_a,
+       {"def_has": "群聊片段" in p_def, "a_has": "群聊片段" in p_a})
+    calls.clear()
+    with mock.patch("app.llm.client.chat", side_effect=fake_chat):
+        gc.user_send(gid, "@阿橘 你还记得刚才群里聊了什么吗")
+    ck("B61_group_reply_prompt_uses_speaker_own_group_memory",
+       len(calls) == 1 and "群聊片段" in calls[0]["sys_text"]
+       and "这次群里聊天，我记住自己是阿橘。" in calls[0]["sys_text"]
+       and "这次群里聊天，我记住自己是小桌。" not in calls[0]["sys_text"],
+       {"name": calls[0]["name"] if calls else ""})
+
+    # ---------- 6c. K537 线程级角色上下文：群聊等模型时主线程不被切库、不串库 ----------
+    entered = threading.Event()
+    release = threading.Event()
+    block_info: dict = {}
+
+    def blocking_chat(messages, **kw):
+        sys_text = messages[0]["content"] if messages else ""
+        m = re.search(r"你是「([^」]+)」", sys_text)
+        block_info["name"] = m.group(1) if m else "?"
+        try:
+            block_info["db_file"] = str(db.get_conn().execute("PRAGMA database_list").fetchone()[2])
+        except Exception:
+            pass
+        entered.set()
+        release.wait(8)
+        return f"【{block_info.get('name', '?')}】收到～"
+
+    ch.switch_to("default")
+    group_out: dict = {}
+
+    def _run_group_send():
+        with mock.patch("app.llm.client.chat", side_effect=blocking_chat):
+            try:
+                group_out["res"] = gc.user_send(gid, "@阿橘 并发线程隔离测试")
+            except Exception as e:  # noqa: BLE001
+                group_out["err"] = f"{type(e).__name__}: {e}"
+
+    t = threading.Thread(target=_run_group_send)
+    t.start()
+    got_entered = entered.wait(5)
+    main_ctx = ch.context_id()
+    main_db = str(db.get_conn().execute("PRAGMA database_list").fetchone()[2])
+    add_msg("sess_concurrent_main", 1, "user", "主线程同时在写默认角色")
+    release.set()
+    t.join(12)
+    a_conn = sqlite3.connect(str(a_dir / "deskpet.db"))
+    try:
+        a_leak = a_conn.execute(
+            "SELECT COUNT(*) FROM sessions WHERE id='sess_concurrent_main'").fetchone()[0]
+    finally:
+        a_conn.close()
+    ck("B62_thread_context_isolated_during_group_llm_wait",
+       got_entered and main_ctx == "default"
+       and Path(main_db).resolve() == (ch.base_dir() / "deskpet.db").resolve()
+       and Path(block_info.get("db_file", "")).resolve() == (a_dir / "deskpet.db").resolve()
+       and "err" not in group_out and group_out.get("res", {}).get("messages")
+       and "sess_concurrent_main" in [r["id"] for r in db.get_conn().execute(
+           "SELECT id FROM sessions").fetchall()]
+       and a_leak == 0 and ch.context_id() == "default",
+       {"entered": got_entered, "main_ctx": main_ctx, "group_db": Path(block_info.get("db_file", "")).name,
+        "main_db": Path(main_db).name, "a_leak": a_leak, "err": group_out.get("err")})
+
     # ---------- 7. 删除角色：摘群、回收站、回默认、默认不可删 ----------
     ch.switch_to(a_id)
     del_res = ch.delete_character(a_id)
@@ -450,7 +621,7 @@ def main() -> int:
     v = gc.get_group(gid)
     ch.switch_to("default")
     ck("B49_viewing_group_still_works_after_member_deleted",
-       v is not None and len(v["messages"]) == 16, len(v["messages"]) if v else -1)
+       v is not None and len(v["messages"]) == 20, len(v["messages"]) if v else -1)
 
     # ---------- 8. 重启恢复 active ----------
     b = ch.create_character("小蓝", activate=True, petpack_id="system")
@@ -489,9 +660,9 @@ def main() -> int:
     total = len(RESULTS)
     out_dir = ROOT / "eval" / "autonomy"
     out_dir.mkdir(parents=True, exist_ok=True)
-    out_path = out_dir / "k517_characters_groups_backend.json"
+    out_path = out_dir / "k537_characters_v2_backend.json"
     out_path.write_text(json.dumps({
-        "suite": "K517-K536_characters_groups",
+        "suite": "K537-K556_characters_v2",
         "at": time.strftime("%Y-%m-%d %H:%M:%S"),
         "passed": ok, "total": total, "all_ok": ok == total,
         "tmp_dir": str(TMP), "results": RESULTS,

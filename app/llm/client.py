@@ -235,26 +235,43 @@ MODELS = [
     {"key": "qwen:qwen-plus-character", "label": "通义千问（基础·角色）", "thinking": False},
 ]
 
-def current_model() -> dict:
-    """当前生效的模型：{key, label, thinking, base_url, api_key, model}。
+def current_model(cid: str | None = None, override: str | None = None) -> dict:
+    """当前生效的模型：{key, label, thinking, base_url, api_key, model, ready, key_source}。
 
-    多角色（K517）：模型连接（提供商 / Key / base_url）全软件共用一套，存根库；
-    每个角色可以单独指定 `llm_active` 覆盖默认模型，留空则跟随「主设置」。
+    多角色（K517）：
+    - 模型连接默认全软件共用一套（各提供商 Key/base_url 存根库）；
+    - 每个角色可单独指定 `llm_active` 覆盖默认模型，留空跟随「主设置」；
+    - K537：还支持角色级独立连接（`llm.char_api_key.<cid>` / `llm.char_base_url.<cid>`），
+      优先级：角色独立 Key/base > 全局该提供商 Key/base > 旧 ark 单模型兼容字段。
     共用同一个模型不会串记忆/人格——隔离靠的是每个角色独立的数据目录与上下文。
+    cid/override 显式传入时用它们解析（角色列表展示用）；否则读当前线程上下文角色。
     """
-    act = None
-    override = ""
+    role_cid = str(cid or "").strip()
+    ctx_cid = role_cid
     try:
         from ..core import characters as _characters
-        override = str(_characters.current_llm_override() or "").strip()
+        if not role_cid:
+            ctx_cid = _characters.context_id()
     except Exception:
-        override = ""
+        pass
+    ov_model = override
+    if ov_model is None:
+        try:
+            if role_cid:
+                raw = _characters._raw_item(role_cid) or {}
+                ov_model = str(raw.get("llm_active") or "").strip()
+            else:
+                ov_model = str(_characters.current_llm_override() or "").strip()
+        except Exception:
+            ov_model = ""
+    ov_model = str(ov_model or "").strip()
+    act = None
     try:
         from .. import settings_store
         act = settings_store.get("llm.active", None)
     except Exception:
         act = None
-    act = (override or act or config.llm_active or "").strip()
+    act = (ov_model or act or config.llm_active or "").strip()
     # 设置面板优先；没设或格式不对，用配置文件里的
     if ":" not in act:
         act = f"ark:{config.llm_model}" if config.llm_model else ""
@@ -272,11 +289,15 @@ def current_model() -> dict:
     # 首启引导填的 key 存 settings（`llm.api_key.<provider>`），不写回 config.yaml：
     # config.yaml 是模板，用户手写的注释不该被程序覆盖。优先级 settings > config。
     ov_key = ov_base = None
+    role_key = role_base = ""
     try:
         from .. import settings_store as _ss
 
         ov_key = _ss.get(f"llm.api_key.{prov}", None)
         ov_base = _ss.get(f"llm.base_url.{prov}", None)
+        if ctx_cid:
+            role_key = str(_ss.get(f"llm.char_api_key.{ctx_cid}", "") or "").strip()
+            role_base = str(_ss.get(f"llm.char_base_url.{ctx_cid}", "") or "").strip()
     except Exception as _exc:  # 留痕，不再静默
         _log_exc('client.py.L176', _exc)
     known_base = ""
@@ -289,14 +310,17 @@ def current_model() -> dict:
     # 顶层 config.llm_base_url / api_key 是旧的「单模型」兼容字段，只对 ark 成立；
     # 切到别家（角色专属模型）时不能把方舟地址/Key 错配给别家模型。
     legacy_prov = prov in ("", "ark")
-    base = str(ov_base or p.get("base_url") or known_base
+    base = str(role_base or ov_base or p.get("base_url") or known_base
                or (config.llm_base_url if legacy_prov else "") or "")
-    key = str(ov_key or p.get("api_key")
+    # 全局 Key 最后才兜底：角色填了自己的 Key 时，不能悄悄拿全局 Key 去请求。
+    key = str(role_key or ov_key or p.get("api_key")
               or (config.llm_api_key if legacy_prov else "") or "")
     meta = next((m for m in MODELS if m["key"] == act), None)
     # 只有火山方舟认 `thinking` 这个字段；其它家（DeepSeek / GLM / Kimi / 通义 / 硅基流动）
     # 收到不认识的字段会直接 400。所以这里不按模型名猜，按 provider 判。
     want_thinking = bool((meta or {}).get("thinking", "character" not in mid.lower()))
+    key_source = "role" if role_key else ("global" if key else "none")
+    ready = bool(base and key and str(mid or config.llm_model or "").strip())
     return {
         "key": act,
         "label": (meta or {}).get("label", mid),
@@ -304,6 +328,9 @@ def current_model() -> dict:
         "base_url": base,
         "api_key": key,
         "model": mid or config.llm_model,
+        "ready": ready,
+        "key_source": key_source,
+        "provider": prov,
     }
 
 

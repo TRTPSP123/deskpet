@@ -54,8 +54,18 @@ def main() -> int:
 
     from app.main import app as fastapi_app
     from app.llm import client as llm_client
-    # 服务端 same-process 替换 LLM 调用，群聊回复不访问外网
-    llm_client.chat = lambda messages, **kw: "好呀，收到～"
+    # 服务端 same-process 替换 LLM 调用，群聊回复 / 群聊记忆不访问外网
+    import re as _re
+
+    def fake_chat(messages, **kw):
+        sys_text = messages[0]["content"] if messages else ""
+        names = _re.findall(r"你是「([^」]+)」", sys_text)
+        name = names[-1] if names else "?"
+        if "私下印象" in sys_text:
+            return f"【{name}】作为{name}，我记得这次大家聊得很开心。"
+        return "好呀，收到～"
+
+    llm_client.chat = fake_chat
 
     import uvicorn
     sock = socket.socket(); sock.bind(("127.0.0.1", 0)); port = sock.getsockname()[1]; sock.close()
@@ -97,7 +107,7 @@ def main() -> int:
             page.wait_for_selector("#charList .char-row", timeout=8000)
             page.wait_for_timeout(300)
             rows0 = page.locator("#charList .char-row").count()
-            page.screenshot(path=str(SHOT / "k517_roles_modal.png"))
+            page.screenshot(path=str(SHOT / "k537_roles_modal.png"))
             ck("U2_roles_modal_open", rows0 == 1 and page.locator("#charModel option").count() >= 2,
                {"rows": rows0, "models": page.locator("#charModel option").count(),
                 "packs": page.locator("#charPack option").count()})
@@ -111,7 +121,7 @@ def main() -> int:
             page.wait_for_timeout(800)
             name1 = page.locator("#charBtnName").inner_text().strip()
             ck("U3_create_role_switches_chip", name1 == "阿橘", {"chip": name1})
-            page.screenshot(path=str(SHOT / "k517_shell_active_aju.png"))
+            page.screenshot(path=str(SHOT / "k537_shell_active_aju.png"))
 
             # U4 再开弹窗：两个角色、当前阿橘、支持每角色模型下拉
             page.click("#charBtn")
@@ -125,7 +135,33 @@ def main() -> int:
                "小桌" in body and "阿橘" in body and "当前出场" in on_text and "阿橘" in on_text
                and "data/characters/" in body and selects == 2,
                {"on": on_text.replace("\n", " ")[:80], "selects": selects})
-            page.screenshot(path=str(SHOT / "k517_roles_modal_two.png"))
+            page.screenshot(path=str(SHOT / "k537_roles_modal_two.png"))
+
+            # U4b K537 角色独立连接：展开阿橘的「独立连接」，保存 base_url + Key，摘要回显脱敏
+            aju_row = page.locator("#charList .char-row", has_text="阿橘")
+            aju_id = aju_row.get_attribute("data-row")
+            has_conn_ui = page.locator("#charList details.char-conn").count() == 2
+            aju_row.locator("details.char-conn summary").click()
+            aju_row.locator("input[data-field=base]").fill("https://aju.example/v1")
+            aju_row.locator("input[data-field=key]").fill("sk-ui-aju-12345678")
+            page.wait_for_timeout(150)
+            page.screenshot(path=str(SHOT / "k537_roles_conn_open.png"))
+            aju_row.locator("button[data-act=saveconn]").click()
+            page.wait_for_function(
+                "() => { const r=[...document.querySelectorAll('#charList .char-row')].find(x=>x.textContent.includes('阿橘')); return r && r.textContent.includes('独立连接：已设置') && r.textContent.includes('5678'); }",
+                timeout=8000)
+            page.wait_for_timeout(200)
+            saved_key = s.get("llm.char_api_key." + aju_id, "")
+            saved_base = s.get("llm.char_base_url." + aju_id, "")
+            body_after = page.locator("#charList").inner_text()
+            ck("U4b_role_custom_conn_ui_saved_masked",
+               has_conn_ui and saved_key == "sk-ui-aju-12345678"
+               and saved_base == "https://aju.example/v1"
+               and "独立连接：已设置" in body_after and "5678" in body_after
+               and "sk-ui-aju-12345678" not in page.content(),
+               {"aju": aju_id, "conn_ui": has_conn_ui, "saved_base": saved_base,
+                "masked": "5678" in body_after})
+            page.screenshot(path=str(SHOT / "k537_roles_conn.png"))
             page.click("#charClose")
             page.wait_for_timeout(200)
 
@@ -179,7 +215,28 @@ def main() -> int:
             page.wait_for_timeout(400)
             char_n2 = frame.locator(".msg.char").count()
             ck("U7_group_auto_chat_ui", char_n2 == 4, {"char": char_n2})
-            page.screenshot(path=str(SHOT / "k517_group_page.png"))
+            page.screenshot(path=str(SHOT / "k537_group_page.png"))
+
+            # U7b K537 群聊「记进记忆」：各自生成印象写入各自目录，UI 提示已分别记进 2 个角色
+            frame.locator("#btnMemorize").click()
+            data_root = TMP / "appdata" / "data"
+            aju_mem = data_root / "characters" / aju_id / "persona" / "group_memories.json"
+            def_mem = data_root / "persona" / "group_memories.json"
+            for _ in range(80):
+                if aju_mem.is_file() and def_mem.is_file():
+                    break
+                page.wait_for_timeout(100)
+            page.wait_for_timeout(350)
+            mem_ok = aju_mem.is_file() and def_mem.is_file()
+            mem_txt = aju_mem.read_text(encoding="utf-8") if aju_mem.is_file() else "{}"
+            def_txt = def_mem.read_text(encoding="utf-8") if def_mem.is_file() else "{}"
+            toast_now = frame.locator("#toast").inner_text() if frame.locator("#toast").count() else ""
+            ck("U7b_group_memorize_ui_writes_each_role_file",
+               mem_ok and "阿橘" in mem_txt and "小桌" in def_txt and "小桌" not in mem_txt
+               and "大家好，今天想聊点啥" not in mem_txt,
+               {"mem_ok": mem_ok, "toast": toast_now[:80],
+                "aju_len": len(mem_txt), "def_len": len(def_txt)})
+            page.screenshot(path=str(SHOT / "k537_group_memorized.png"))
 
             # U9 独立打开群聊页（宽视图）
             gp = ctx.new_page()
@@ -191,7 +248,7 @@ def main() -> int:
             gp.wait_for_timeout(500)
             gp_title = gp.locator("#gTitle").inner_text().strip()
             gp_chars = gp.locator(".msg.char").count()
-            gp.screenshot(path=str(SHOT / "k517_group_standalone.png"))
+            gp.screenshot(path=str(SHOT / "k537_group_standalone.png"))
             ck("U8_group_standalone_page", gp_title == "测试小群" and gp_chars >= 4,
                {"title": gp_title, "chars": gp_chars})
 
@@ -219,9 +276,9 @@ def main() -> int:
     total = len(RESULTS)
     out_dir = ROOT / "eval" / "autonomy"
     out_dir.mkdir(parents=True, exist_ok=True)
-    out_path = out_dir / "k517_ui_pw.json"
+    out_path = out_dir / "k537_ui_pw.json"
     out_path.write_text(json.dumps({
-        "suite": "K517_characters_groups_ui",
+        "suite": "K537-K556_characters_v2_ui",
         "at": time.strftime("%Y-%m-%d %H:%M:%S"),
         "passed": ok, "total": total, "all_ok": ok == total,
         "results": RESULTS,

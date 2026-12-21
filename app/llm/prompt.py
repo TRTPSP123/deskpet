@@ -144,4 +144,11 @@ def build_system_prompt() -> str:
     except Exception as _exc:  # 留痕，不再静默
         _log_exc('prompt.py.persona_core', _exc)
 
+    # K537 群聊印象：只属于当前角色自己的群聊记忆（每个角色目录独立存一份）
+    try:
+        from ..core import characters as _chars
+        text += _chars.current_group_memory_block()
+    except Exception as _exc:  # 留痕，不再静默
+        _log_exc('prompt.py.group_memory', _exc)
+
     return text
