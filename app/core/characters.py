@@ -51,7 +51,7 @@ _ADDRESS_STYLES = {
     "": "", "auto": "auto", "name": "name", "nickname": "nickname",
     "自动": "auto", "叫名字": "name", "叫昵称": "nickname",
 }
-_RESERVED_ALIASES = {"全体", "all", "用户", "user"}
+_RESERVED_ALIASES = {"全体", "全体成员", "all", "用户", "user"}
 _BASE_TRAITS = {
     "quiet": {"extraversion": 0.25, "agreeableness": 0.50, "sensitivity": 0.55, "curiosity": 0.40, "orderliness": 0.55},
     "talky": {"extraversion": 0.85, "agreeableness": 0.60, "sensitivity": 0.45, "curiosity": 0.80, "orderliness": 0.35},
@@ -185,6 +185,8 @@ def _check_name_conflicts(reg: dict, cid: str, name: str) -> None:
     cf = str(name or "").strip().casefold()
     if not cf:
         return
+    if cf in _RESERVED_ALIASES:
+        raise CharacterError(f"名字不能叫「{name}」（群聊里 @全体 / @all / @用户 有专门意思），换一个")
     for it in reg.get("items") or []:
         iid = str(it.get("id") or "")
         if iid == cid:
@@ -917,34 +919,48 @@ def create_character(name: str, petpack_id: str = "", llm_active: str = "",
         source_db = Path(cur_paths["db_path"])
         source_pack = _read_char_pack_id(cur_id)
 
-        _seed_new_character_db(cid, name, source_db)
-        if requested_pack in ("", "__inherit__"):
-            chosen_pack = source_pack
-        elif requested_pack in ("system", "__system__"):
-            chosen_pack = ""
-        else:
-            chosen_pack = requested_pack
-        _write_char_pack_id(cid, chosen_pack)
+        folder = _char_folder(cid)
+        try:
+            _seed_new_character_db(cid, name, source_db)
+            if requested_pack in ("", "__inherit__"):
+                chosen_pack = source_pack
+            elif requested_pack in ("system", "__system__"):
+                chosen_pack = ""
+            else:
+                chosen_pack = requested_pack
+            _write_char_pack_id(cid, chosen_pack)
 
-        item = {
-            "id": cid,
-            "name": name,
-            "created_at": _now_ms(),
-            "dir": f"characters/{cid}",
-            "description": desc,
-            "llm_active": llm_active,
-            "petpack_id": chosen_pack,
-            **id_fields,
-            "aliases": alias_list,
-            "personality": pers,
-        }
-        _write_json(_char_folder(cid) / "meta.json", {
-            "id": cid, "name": name, "description": desc,
-            "created_at": item["created_at"], "folder": "characters/" + cid,
-            **id_fields, "aliases": alias_list, "personality": pers,
-        })
-        reg["items"].append(item)
-        _save_registry(reg)
+            item = {
+                "id": cid,
+                "name": name,
+                "created_at": _now_ms(),
+                "dir": f"characters/{cid}",
+                "description": desc,
+                "llm_active": llm_active,
+                "petpack_id": chosen_pack,
+                **id_fields,
+                "aliases": alias_list,
+                "personality": pers,
+            }
+            _write_json(folder / "meta.json", {
+                "id": cid, "name": name, "description": desc,
+                "created_at": item["created_at"], "folder": "characters/" + cid,
+                **id_fields, "aliases": alias_list, "personality": pers,
+            })
+            reg["items"].append(item)
+            _save_registry(reg)
+        except Exception:
+            # 创建中途出错别留孤儿目录（不在注册表里、用户也删不掉）：整目录清掉再报错
+            try:
+                if folder.exists():
+                    shutil.rmtree(folder, ignore_errors=True)
+            except Exception:
+                pass
+            try:
+                reg["items"] = [x for x in reg.get("items") or [] if x.get("id") != cid]
+            except Exception:
+                pass
+            raise
         if activate:
             switch_to(cid)
         return get_item(cid)
@@ -1090,24 +1106,33 @@ def update_character(cid: str, *, name: str | None = None, petpack_id: str | Non
         return get_item(cid)
 
 
-def on_profile_name_changed(name: str) -> None:
-    """旧界面的「叫它什么」改的是当前角色的 bot_nickname，同步注册表。"""
+def on_profile_name_changed(name: str) -> str:
+    """旧界面的「叫它什么」改的是当前角色的 bot_nickname，同步注册表。
+
+    K604：以前这里直接 n[:80] 落注册表，绕过 12 字上限 / 重名 / 保留名检查，
+    会把群聊 @ 最长匹配和角色列表的约束弄坏。现在校验不过直接抛 CharacterError，
+    由 settings 接口返回 ok:false，不写半截。返回归整后的名字。
+    """
     n = str(name or "").strip()
     if not n:
-        return
-    try:
-        with _LOCK:
-            reg = ensure()
-            cid = str(reg.get("active") or DEFAULT_ID)
-            it = next((x for x in reg["items"] if x.get("id") == cid), None)
-            if it is None:
-                return
-            it["name"] = n[:80]
-            _save_registry(reg)
-            if cid != DEFAULT_ID:
-                _update_meta(cid, {"name": n[:80]})
-    except Exception:
-        pass
+        return ""
+    if len(n) > _MAX_NAME:
+        raise CharacterError(f"名字最多 {_MAX_NAME} 个字")
+    with _LOCK:
+        reg = ensure()
+        cid = str(reg.get("active") or DEFAULT_ID)
+        it = next((x for x in reg["items"] if x.get("id") == cid), None)
+        if it is None:
+            return ""
+        _check_name_conflicts(reg, cid, n)
+        if str(it.get("name") or "") == n:
+            return n
+        _update_char_db_name(cid, n)
+        if cid != DEFAULT_ID:
+            _update_meta(cid, {"name": n})
+        it["name"] = n
+        _save_registry(reg)
+        return n
 
 
 def delete_character(cid: str) -> dict:
@@ -1262,6 +1287,12 @@ def append_group_memory(cid: str, entry: dict) -> list[dict]:
         "last_msg_id": int(entry.get("last_msg_id") or 0),
         "created_at": int(entry.get("created_at") or _now_ms()),
     }
+    # K604：同一批群聊消息（group_id + last_msg_id 相同）重试时覆盖旧记录，不重复追加。
+    # memorize 中途失败后 memory_upto 未推进，重跑时之前成功的角色不会再叠一条。
+    if rec["group_id"] and rec["last_msg_id"] > 0:
+        items = [x for x in items
+                 if not (str(x.get("group_id") or "") == rec["group_id"]
+                         and int(x.get("last_msg_id") or 0) == rec["last_msg_id"])]
     items.append(rec)
     items = items[-_GROUP_MEM_MAX:]
     _write_json(p, {"version": 1, "items": items})

@@ -1408,6 +1408,12 @@ function linkify(text) {
       asstCfgBtn.classList.toggle("on", !!asst.enabled);
       asstCfgBtn.title = asst.enabled ? "AI 工作台设置（已开启）" : "AI 工作台设置（已关闭）";
     }
+    // K604：告诉外壳主窗口的顶栏「AI 开/关」按钮，设置里刚改了状态立刻同步
+    try {
+      if (window.parent && window.parent !== window) {
+        window.parent.postMessage({ type: "deskpet:asst-state", enabled: !!asst.enabled }, "*");
+      }
+    } catch (e) {}
     asstRenderPending();
     asstRenderArtifacts();
     asstRenderBubbles();

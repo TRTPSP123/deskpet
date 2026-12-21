@@ -1,0 +1,49 @@
+{
+  "suite": "K615_roles_group_polish_ui",
+  "at": "2026-12-21 20:28:30",
+  "passed": 8,
+  "total": 8,
+  "all_ok": true,
+  "results": [
+    {
+      "name": "U1_nav_ai_button_visible_and_off",
+      "ok": true,
+      "detail": "{\"text\": \"AI 关\", \"title\": \"AI 工作台总管：已关闭（点一下开启）\", \"pressed\": \"false\", \"cls\": \"nav-ai\", \"visible\": true, \"overflow\": 0}"
+    },
+    {
+      "name": "U2_nav_ai_off_unready_opens_assistant_settings",
+      "ok": true,
+      "detail": "{\"opened\": {\"hidden\": false, \"title\": \"AI 工作台设置\", \"mode\": \"settings-panel assistant-only\"}, \"still_enabled\": false}"
+    },
+    {
+      "name": "U3_nav_ai_click_enables_and_syncs",
+      "ok": true,
+      "detail": "{\"ui\": {\"text\": \"AI 开\", \"pressed\": \"true\", \"on\": true, \"title\": \"AI 工作台总管：已开启（点一下关闭）\"}, \"api_enabled\": true, \"shot\": true}"
+    },
+    {
+      "name": "U4_nav_ai_click_disables_and_syncs",
+      "ok": true,
+      "detail": "{\"ui\": {\"text\": \"AI 关\", \"pressed\": \"false\", \"on\": false}, \"api_enabled\": false}"
+    },
+    {
+      "name": "U5_create_role_only_sends_touched_personality_dims",
+      "ok": true,
+      "detail": "{\"personality\": {\"extraversion\": 0.7, \"likes\": [\"晒太阳\"]}, \"body_keys\": [\"activate\", \"address_style\", \"age\", \"age_stage\", \"aliases\", \"call_user\", \"description\", \"gender\", \"llm_active\", \"name\", \"nickname\", \"personality\", \"petpack_id\", \"pronoun\", \"self_call\"]}"
+    },
+    {
+      "name": "U6_group_select_stale_response_ignored",
+      "ok": true,
+      "detail": "{\"title\": \"群B\", \"activeSide\": \"群B\"}"
+    },
+    {
+      "name": "U7_group_delete_double_click_guarded",
+      "ok": true,
+      "detail": "{\"during\": {\"calls\": 1, \"afterFirst\": true}, \"after\": {\"names\": [\"群B\", \"群A\"], \"curTitle\": \"群删除\", \"topDisplay\": \"none\"}}"
+    },
+    {
+      "name": "U8_no_page_errors",
+      "ok": true,
+      "detail": "{\"errors\": []}"
+    }
+  ]
+}

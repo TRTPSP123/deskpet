@@ -329,25 +329,33 @@ def save_profile(req: ProfilePatch) -> dict:
     for a in (req.avatar or "", req.bot_avatar or ""):
         if len(a) > 512 * 1024:
             return {"ok": False, "error": "头像太大，换张小点的图"}
+    # K604：旧设置页改名也要走角色同款校验（12 字上限 / 重名 / 保留名），
+    # 校验不过直接拒绝，别等写进库才让注册表出现超长或重名角色。
+    norm_bot: Optional[str] = None
+    if req.bot_nickname is not None:
+        raw_bot = str(req.bot_nickname or "").strip()
+        if raw_bot:
+            from ..core import characters as _characters
+            try:
+                norm_bot = _characters.on_profile_name_changed(raw_bot)
+            except _characters.CharacterError as exc:
+                return {"ok": False, "error": str(exc)}
+        else:
+            norm_bot = ""
     conn = db.get_conn()
     with db._lock:
         for field, key in PROFILE_KEYS.items():
             val = getattr(req, field, None)
             if val is None:          # 没传这个字段 → 一个字都不动
                 continue
+            if field == "bot_nickname" and norm_bot is not None:
+                val = norm_bot
             conn.execute(
                 "INSERT INTO settings(key, value) VALUES(?,?) "
                 "ON CONFLICT(key) DO UPDATE SET value=excluded.value",
                 (key, val or ""),
             )
         conn.commit()
-    # K517：当前角色改名后同步角色注册表（主窗口角色按钮/列表显示新名字）
-    if req.bot_nickname is not None:
-        try:
-            from ..core import characters as _characters
-            _characters.on_profile_name_changed(req.bot_nickname)
-        except Exception:
-            pass
     return {"ok": True}
 
 

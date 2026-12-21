@@ -173,7 +173,7 @@
 <script>
 (function(){
   var $ = function(id){ return document.getElementById(id); };
-  var state = { chars: [], charsLoaded: false, groups: [], cur: null, busy: false, creating: false, replyTo: null };
+  var state = { chars: [], charsLoaded: false, groups: [], cur: null, busy: false, creating: false, deleting: false, selectSeq: 0, replyTo: null };
   var PALETTE = ['#7c5cff','#e26d9b','#2fa58a','#e08a2e','#4f86e8','#9a63d6','#3c9fb5','#d15b5b'];
 
   function snippet(s, n){
@@ -236,13 +236,19 @@
       }
     });
   }
+  function loadGroupsQuiet(){
+    // 发消息/自动聊/记记忆之后的顺手刷新：失败别变成未处理 rejection，主流程已经成功
+    return loadGroups().catch(function(){});
+  }
   function selectGroup(gid){
     if (!gid) return Promise.resolve();
+    var seq = ++state.selectSeq;
     state.replyTo = null;
     return api('/api/groups/' + encodeURIComponent(gid)).then(function(d){
+      if (seq !== state.selectSeq) return;  // 快速点 A→B 时，A 的慢响应别盖掉 B
       state.cur = d.group;
       renderSide(); renderMain();
-    }).catch(function(e){ toast(e.message || '打开群聊失败'); });
+    }).catch(function(e){ if (seq === state.selectSeq) toast(e.message || '打开群聊失败'); });
   }
 
   function renderSide(){
@@ -356,9 +362,10 @@
     if (state.busy) html += '<div class="typing">角色们正在想怎么接话…</div>';
     box.innerHTML = html || '<div class="sys">群里还很安静，先打个招呼吧。</div>';
     box.scrollTop = box.scrollHeight;
-    $('btnSend').disabled = state.busy;
-    $('btnAuto').disabled = state.busy || (g.members || []).filter(function(m){ return m.exists; }).length < 2;
-    $('btnMemorize').disabled = state.busy || !(g.messages || []).length || !(g.members || []).filter(function(m){ return m.exists; }).length;
+    $('btnSend').disabled = state.busy || state.deleting;
+    $('btnAuto').disabled = state.busy || state.deleting || (g.members || []).filter(function(m){ return m.exists; }).length < 2;
+    $('btnMemorize').disabled = state.busy || state.deleting || !(g.messages || []).length || !(g.members || []).filter(function(m){ return m.exists; }).length;
+    $('btnDelGroup').disabled = state.busy || state.deleting;
     $('sendHint').textContent = state.busy ? '在等回复…' : '';
     $('input').disabled = state.busy;
     updateReplyBar();
@@ -382,7 +389,7 @@
       state.busy = false;
       state.replyTo = null;
       if (d.group) state.cur = d.group;
-      loadGroups();
+      loadGroupsQuiet();
       renderMain();
     }).catch(function(e){
       state.busy = false;
@@ -401,7 +408,7 @@
     }).then(function(d){
       state.busy = false;
       if (d.group) state.cur = d.group;
-      loadGroups();
+      loadGroupsQuiet();
       renderMain();
     }).catch(function(e){
       state.busy = false;
@@ -423,7 +430,7 @@
       var n = (d.memories || []).length;
       toast(d.skipped ? d.skipped : ('已分别记进 ' + n + ' 个角色的记忆'));
       renderMain();
-      loadGroups();
+      loadGroupsQuiet();
     }).catch(function(e){
       state.busy = false;
       renderMain();
@@ -475,7 +482,7 @@
         $('btnCreate').disabled = false;
         $('mask').classList.remove('on');
         state.cur = d.group;
-        return loadGroups().then(function(){ renderMain(); });
+        return loadGroupsQuiet().then(function(){ renderMain(); });
       }).catch(function(e){
         state.creating = false;
         $('btnCreate').disabled = false;
@@ -483,14 +490,23 @@
       });
   }
   function delGroup(){
-    if (!state.cur || state.busy) return;
+    if (!state.cur || state.busy || state.deleting) return;
     if (!confirm('删掉群聊「' + state.cur.name + '」？群里的聊天记录会一起删掉。')) return;
-    api('/api/groups/' + encodeURIComponent(state.cur.id), { method: 'DELETE' }).then(function(){
+    var gid = state.cur.id;
+    state.deleting = true;
+    renderMain();  // 删除按钮/发送等立刻禁用，连点不会发第二次 DELETE
+    api('/api/groups/' + encodeURIComponent(gid), { method: 'DELETE' }).then(function(){
+      state.selectSeq++;  // 作废还没回来的旧「打开群聊」响应
       state.cur = null;
       state.busy = false;
+      state.deleting = false;
       renderMain();
-      return loadGroups();
-    }).catch(function(e){ toast(e.message || '删群失败'); });
+      return loadGroupsQuiet();
+    }).catch(function(e){
+      state.deleting = false;
+      renderMain();
+      toast(e.message || '删群失败');
+    });
   }
 
   $('btnNew').onclick = openCreate;

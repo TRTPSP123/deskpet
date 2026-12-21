@@ -904,10 +904,12 @@ function createOverlay() {
 
 function enterOverlay() {
   bypassEtiquetteIfHidden();
-  if (win && !win.isDestroyed()) win.hide();
-  if (miniWin && !miniWin.isDestroyed()) miniWin.hide();
-  const ow = createOverlay();
-  try { ow.showInactive(); } catch (e) { try { ow.show(); } catch (e2) {} }
+  if (overlayWin && !overlayWin.isDestroyed()) overlayWin.hide();
+  // K604：旧的 overlay.html 只有「回到主窗口 / 摸摸头 / 收进托盘」三项，用户点开发现
+  // 没有之前说的那些功能。透明桌宠入口统一改走 K334 的迷你桌宠窗：同样是透明、无边框、
+  // 置顶、不占任务栏、空白处点击穿透，但点桌宠弹出完整菜单（对话/听歌/喝水/天气/今天的小事/
+  // 小发现/歇一歇/回房间/收进托盘），对话侧栏也能正常打开。
+  return enterMini();
 }
 
 function leaveOverlayToRoom() {

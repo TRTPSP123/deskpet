@@ -119,6 +119,19 @@
     background: var(--brand); color: #fff; font-size: 11px; font-weight: 700;
   }
   #navbar .char-chip #charBtnName { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  /* K604 主窗口 AI 工作台开关：顶栏一眼看见开/关，点一下切换（未接入时引导去 AI 设置） */
+  #navbar .nav-ai {
+    display: inline-flex; align-items: center; gap: 5px; height: 30px;
+    padding: 0 9px; border: 1px solid var(--line); border-radius: 999px;
+    background: #fff; color: var(--ink2); font-size: 12.5px; font-weight: 700;
+    cursor: pointer; white-space: nowrap;
+  }
+  #navbar .nav-ai:hover { border-color: var(--brand); color: var(--brand); }
+  #navbar .nav-ai .ai-dot { width: 7px; height: 7px; border-radius: 50%; background: #b9b4c8; flex: 0 0 7px; }
+  #navbar .nav-ai.on { border-color: var(--brand); color: var(--brand); background: #f6f1ff; }
+  #navbar .nav-ai.on .ai-dot { background: var(--brand); box-shadow: 0 0 0 3px rgba(124,92,255,.14); }
+  #navbar .nav-ai.busy, #navbar .nav-ai:disabled { opacity: .62; cursor: wait; }
+  #navbar .nav-ai[hidden] { display: none !important; }
   /* 角色管理弹窗 */
   .char-mask {
     position: fixed; inset: 0; z-index: 70; background: rgba(30,20,60,.32);
@@ -568,6 +581,9 @@
       <button class="char-chip" id="charBtn" type="button" title="宠物角色：切换 / 创建 / 给角色单独指定模型" aria-label="宠物角色">
         <span class="cc-av" id="charBtnAv">桌</span><span id="charBtnName" data-petname>小桌</span>
       </button>
+      <button class="nav-ai" id="navAI" type="button" aria-pressed="false" title="AI 工作台：读取中…" aria-label="AI 工作台开关">
+        <span class="ai-dot" aria-hidden="true"></span><span id="navAIText">AI …</span>
+      </button>
       <button class="nav-ico" id="navPhone" title="手机访问（二维码）" aria-label="手机访问">
         <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><rect x="7" y="2.5" width="10" height="19" rx="2.4"></rect><line x1="10.6" y1="18.6" x2="13.4" y2="18.6"></line></svg>
       </button>
@@ -620,11 +636,11 @@
               <div class="full">
                 <div style="font-size:10.5px;color:#8d84a3;margin-bottom:2px">性格五维（0–1；不调就用内核推导）</div>
                 <div class="persona-dims">
-                  <label class="persona-dim"><span>外向度</span><input type="range" id="cpExtra" min="0" max="1" step="0.05" value="0.5"></label>
-                  <label class="persona-dim"><span>亲和度</span><input type="range" id="cpAgree" min="0" max="1" step="0.05" value="0.5"></label>
-                  <label class="persona-dim"><span>敏感度</span><input type="range" id="cpSens" min="0" max="1" step="0.05" value="0.5"></label>
-                  <label class="persona-dim"><span>好奇度</span><input type="range" id="cpCur" min="0" max="1" step="0.05" value="0.5"></label>
-                  <label class="persona-dim"><span>条理性</span><input type="range" id="cpOrder" min="0" max="1" step="0.05" value="0.5"></label>
+                  <label class="persona-dim"><span>外向度</span><input type="range" id="cpExtra" data-dim="extraversion" min="0" max="1" step="0.05" value="0.5"></label>
+                  <label class="persona-dim"><span>亲和度</span><input type="range" id="cpAgree" data-dim="agreeableness" min="0" max="1" step="0.05" value="0.5"></label>
+                  <label class="persona-dim"><span>敏感度</span><input type="range" id="cpSens" data-dim="sensitivity" min="0" max="1" step="0.05" value="0.5"></label>
+                  <label class="persona-dim"><span>好奇度</span><input type="range" id="cpCur" data-dim="curiosity" min="0" max="1" step="0.05" value="0.5"></label>
+                  <label class="persona-dim"><span>条理性</span><input type="range" id="cpOrder" data-dim="orderliness" min="0" max="1" step="0.05" value="0.5"></label>
                 </div>
               </div>
               <label>喜欢（逗号隔开）<input id="cpLikes" maxlength="80" placeholder="比如：晒太阳、小鱼干" autocomplete="off"></label>
@@ -682,7 +698,7 @@
           <div id="packTools">
             <button id="petpackBtn" type="button">导入形象</button>
             <button id="petpackReset" type="button" hidden>恢复系统形象</button>
-            <button id="petOverlayBtn" type="button" hidden>透明桌宠 · 只留形象</button>
+            <button id="petOverlayBtn" type="button" hidden title="透明置顶只留桌宠形象；点它左键有完整菜单（打开对话框、听歌、喝水提醒、天气、今天的小事、小发现、歇一歇等）">透明桌宠 · 只留形象</button>
           </div>
         </div>
       </div>
@@ -1295,6 +1311,8 @@
     mask.classList.remove('on');
     // 设置里改了性别/长相，关抽屉后立刻让头像和小家跟上
     if (typeof refreshFromSettings === 'function') refreshFromSettings();
+    // K604：抽屉里可能刚开了/关了 AI 工作台，关抽屉顺手刷新顶栏 AI 开关
+    if (typeof refreshWorkStatus === 'function') refreshWorkStatus();
   }
   document.getElementById('btnGear').onclick = openDrawer;
   document.getElementById('drawerClose').onclick = closeDrawer;
@@ -5172,6 +5190,105 @@
       f.addEventListener('load', onLoad);
     }
   }
+  // K604：主窗口顶栏「AI 开/关」按钮。用户之前要的 AI 工作台开关放进主窗口 navbar，
+  // 不再只藏在被壳隐藏的 index.html 顶栏里。开着点一下直接关；关着点一下先看接没接入，
+  // 已接入就直接开，没接入就打开 AI 工作台设置里的接入向导，不假装开启。
+  var AI_NAV = { enabled: false, loaded: false, busy: false, resetTimer: null };
+  function paintAiNav(enabled) {
+    var btn = document.getElementById('navAI');
+    var txt = document.getElementById('navAIText');
+    if (!btn || !txt) return;
+    AI_NAV.loaded = true;
+    AI_NAV.enabled = !!enabled;
+    btn.classList.toggle('on', AI_NAV.enabled);
+    btn.classList.remove('busy');
+    btn.disabled = false;
+    btn.setAttribute('aria-pressed', AI_NAV.enabled ? 'true' : 'false');
+    txt.textContent = AI_NAV.enabled ? 'AI 开' : 'AI 关';
+    btn.title = AI_NAV.enabled ? 'AI 工作台总管：已开启（点一下关闭）' : 'AI 工作台总管：已关闭（点一下开启）';
+  }
+  function paintAiNavBusy(text) {
+    var btn = document.getElementById('navAI');
+    var txt = document.getElementById('navAIText');
+    if (btn) { btn.classList.add('busy'); btn.disabled = true; }
+    if (txt) txt.textContent = text || 'AI …';
+  }
+  function flashAiNav(text, title, ms) {
+    var btn = document.getElementById('navAI');
+    var txt = document.getElementById('navAIText');
+    if (!btn || !txt) return;
+    if (AI_NAV.resetTimer) clearTimeout(AI_NAV.resetTimer);
+    txt.textContent = text || 'AI …';
+    if (title) btn.title = title;
+    AI_NAV.resetTimer = setTimeout(function () {
+      AI_NAV.resetTimer = null;
+      if (!AI_NAV.busy) paintAiNav(AI_NAV.enabled);
+    }, ms || 2200);
+  }
+  function postAiEnabled(enabled) {
+    return fetch('/api/settings', {
+      method: 'POST', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ patch: { 'assistant.enabled': !!enabled } })
+    }).then(function (r) {
+      return r.json().catch(function () { return {}; }).then(function (d) {
+        if (!r.ok) throw new Error((d && (d.detail || d.error)) || '设置失败');
+        return d;
+      });
+    });
+  }
+  function toggleAiFromShell() {
+    if (AI_NAV.busy || !AI_NAV.loaded) return;
+    if (AI_NAV.enabled) {
+      AI_NAV.busy = true;
+      paintAiNavBusy('AI …');
+      postAiEnabled(false).then(function () {
+        AI_NAV.busy = false;
+        paintAiNav(false);
+        refreshWorkStatus();
+      }).catch(function () {
+        AI_NAV.busy = false;
+        paintAiNav(true);
+        flashAiNav('AI !', '关闭 AI 工作台失败，请稍后再试', 2000);
+      });
+      return;
+    }
+    AI_NAV.busy = true;
+    paintAiNavBusy('AI …');
+    fetch('/api/assistant/setup', { cache: 'no-store' })
+      .then(function (r) { return r.json().catch(function () { return {}; }); })
+      .then(function (s) {
+        if (s && s.available && s.login_ok) {
+          return postAiEnabled(true).then(function () {
+            AI_NAV.busy = false;
+            paintAiNav(true);
+            refreshWorkStatus();
+          }).catch(function () {
+            AI_NAV.busy = false;
+            paintAiNav(false);
+            flashAiNav('AI !', '开启 AI 工作台失败，请稍后再试', 2000);
+          });
+        }
+        AI_NAV.busy = false;
+        paintAiNav(false);
+        openWorkbenchFromShell();
+        flashAiNav('去接入', 'AI 工作台还没接上，已在设置里打开接入向导；接好后这里会自动亮起来', 2600);
+      })
+      .catch(function () {
+        AI_NAV.busy = false;
+        paintAiNav(false);
+        openWorkbenchFromShell();
+        flashAiNav('去接入', '读取 AI 工作台状态失败，先打开设置看看', 2400);
+      });
+  }
+  (function wireNavAi() {
+    var btn = document.getElementById('navAI');
+    if (btn) btn.addEventListener('click', toggleAiFromShell);
+    window.addEventListener('message', function (e) {
+      var d = e && e.data;
+      if (!d || d.type !== 'deskpet:asst-state') return;
+      if (!AI_NAV.busy) paintAiNav(!!d.enabled);
+    });
+  })();
   function paintWorkPill(d) {
     var pill = document.getElementById('workPill');
     var ico = document.getElementById('workIco');
@@ -5180,6 +5297,7 @@
     var fb = document.getElementById('facebox');
     var state = (d && d.enabled) ? String(d.state || 'idle') : 'off';
     WORK_ST.loaded = true;
+    if (!AI_NAV.busy) paintAiNav(!!(d && d.enabled));
     var show = state && state !== 'idle' && state !== 'off';
     if (fb) fb.classList.toggle('work-working', state === 'working');
     if (!pill) return;
@@ -5603,16 +5721,17 @@
         '</div>';
       }).join('');
       box.querySelectorAll('[data-act=switch]').forEach(function (b) {
-        b.onclick = function () { activateChar(b.getAttribute('data-id')); };
+        b.onclick = function () { activateChar(b.getAttribute('data-id'), b); };
       });
       box.querySelectorAll('[data-act=delete]').forEach(function (b) {
-        b.onclick = function () { deleteChar(b.getAttribute('data-id')); };
+        b.onclick = function () { deleteChar(b.getAttribute('data-id'), b); };
       });
       box.querySelectorAll('[data-act=model]').forEach(function (s) {
-        s.onchange = function () { setCharModel(s.getAttribute('data-id'), s.value); };
+        s.onchange = function () { setCharModel(s.getAttribute('data-id'), s.value, s); };
       });
       box.querySelectorAll('[data-act=saveconn]').forEach(function (b) {
         b.onclick = function () {
+          if (b.disabled) return;
           var cid = b.getAttribute('data-id');
           var wrap = box.querySelector('[data-conn="' + cid + '"]');
           if (!wrap) return;
@@ -5620,18 +5739,22 @@
           var key = wrap.querySelector('[data-field=key]').value.trim();
           var body = { llm_base_url: base };
           if (key) body.llm_api_key = key;
-          setCharConn(cid, body, '独立连接已保存');
+          b.disabled = true;
+          setCharConn(cid, body, '独立连接已保存', b);
         };
       });
       box.querySelectorAll('[data-act=clearconn]').forEach(function (b) {
         b.onclick = function () {
+          if (b.disabled) return;
           var cid = b.getAttribute('data-id');
           if (!confirm('清除这个角色的独立连接？之后它会重新共用全局 Key / 接口地址。')) return;
-          setCharConn(cid, { llm_conn_clear: true }, '已清除独立连接，恢复共用全局');
+          b.disabled = true;
+          setCharConn(cid, { llm_conn_clear: true }, '已清除独立连接，恢复共用全局', b);
         };
       });
       box.querySelectorAll('[data-act=savepersona]').forEach(function (b) {
         b.onclick = function () {
+          if (b.disabled) return;
           var cid = b.getAttribute('data-id');
           var c = CHARS.filter(function (x) { return x.id === cid; })[0];
           var row = box.querySelector('.char-row[data-row="' + cid + '"]');
@@ -5658,19 +5781,22 @@
           var dislikesChanged = !!dkEl && String(dkEl.value || '').trim() !== String(dkEl.getAttribute('data-orig') || '').trim();
           if ((c.personality && 'likes' in c.personality) || likesChanged) pers.likes = nLikes;
           if ((c.personality && 'dislikes' in c.personality) || dislikesChanged) pers.dislikes = nDislikes;
+          b.disabled = true;
           setCharPersona(cid, {
             nickname: val('nickname'), age_stage: val('age_stage'), age: val('age'),
             gender: val('gender'), pronoun: val('pronoun'), self_call: val('self_call'),
             call_user: val('call_user'), address_style: val('address_style'),
             aliases: splitTags(val('aliases')), personality: pers
-          }, '身份与性格已保存');
+          }, '身份与性格已保存', b);
         };
       });
       box.querySelectorAll('[data-act=clearpersona]').forEach(function (b) {
         b.onclick = function () {
+          if (b.disabled) return;
           var cid = b.getAttribute('data-id');
           if (!confirm('把性格数值恢复成按人格内核 / 描述自动推导？身份卡里的称呼和年龄不会动。')) return;
-          setCharPersona(cid, { personality: {} }, '性格已恢复自动推导');
+          b.disabled = true;
+          setCharPersona(cid, { personality: {} }, '性格已恢复自动推导', b);
         };
       });
     }
@@ -5684,57 +5810,66 @@
         return CHARS;
       });
     }
-    function activateChar(cid) {
+    function activateChar(cid, btn) {
+      if (btn && btn.disabled) return;
+      if (btn) btn.disabled = true;
       tip('正在切换，请稍等…');
       api('/api/characters/' + encodeURIComponent(cid) + '/activate', { method: 'POST', body: {} })
         .then(function () {
           tip('切换好了，正在刷新界面…');
           setTimeout(function () { location.reload(); }, 180);
-        }).catch(function (e) { tip(e.message || '切换失败', true); });
+        }).catch(function (e) { if (btn) btn.disabled = false; tip(e.message || '切换失败', true); });
     }
-    function setCharModel(cid, key) {
+    function setCharModel(cid, key, sel) {
+      if (sel && sel.disabled) return;
+      if (sel) sel.disabled = true;
       api('/api/characters/' + encodeURIComponent(cid), { method: 'PATCH', body: { llm_active: key || '' } })
         .then(function (d) {
           if (d.character) CHARS = CHARS.map(function (x) { return x.id === d.character.id ? d.character : x; });
           tip(key ? '模型已单独指定给这个角色' : '这个角色恢复跟随主设置');
           renderList();
         }).catch(function (e) {
+          if (sel) sel.disabled = false;
           tip(e.message || '设置模型失败', true);
-          reloadChars();
+          reloadChars().catch(function () {});
         });
     }
-    function setCharConn(cid, body, okMsg) {
+    function setCharConn(cid, body, okMsg, btn) {
       api('/api/characters/' + encodeURIComponent(cid), { method: 'PATCH', body: body })
         .then(function (d) {
           if (d.character) CHARS = CHARS.map(function (x) { return x.id === d.character.id ? d.character : x; });
           tip(okMsg || '独立连接已更新');
           renderList();
         }).catch(function (e) {
+          if (btn) btn.disabled = false;
           tip(e.message || '设置独立连接失败', true);
-          reloadChars();
+          reloadChars().catch(function () {});
         });
     }
-    function setCharPersona(cid, body, okMsg) {
+    function setCharPersona(cid, body, okMsg, btn) {
       api('/api/characters/' + encodeURIComponent(cid), { method: 'PATCH', body: body })
         .then(function (d) {
           if (d.character) CHARS = CHARS.map(function (x) { return x.id === d.character.id ? d.character : x; });
           tip(okMsg || '身份与性格已保存');
           renderList();
         }).catch(function (e) {
+          if (btn) btn.disabled = false;
           tip(e.message || '保存身份与性格失败', true);
-          reloadChars();
+          reloadChars().catch(function () {});
         });
     }
-    function deleteChar(cid) {
+    function deleteChar(cid, btn) {
       var c = CHARS.filter(function (x) { return x.id === cid; })[0];
       if (!c) return;
+      if (btn && btn.disabled) return;
       if (!confirm('删掉角色「' + c.name + '」？它的记忆、日记、人格和聊天记录会一起移进回收站（data/characters/.trash）。')) return;
+      if (btn) btn.disabled = true;
       api('/api/characters/' + encodeURIComponent(cid), { method: 'DELETE' })
         .then(function () {
           if (c.active) { tip('已删除，正在切回默认角色…'); setTimeout(function () { location.reload(); }, 180); return; }
           tip('已删除角色「' + c.name + '」');
           return reloadChars();
-        }).catch(function (e) { tip(e.message || '删除失败', true); });
+        }).catch(function (e) { if (btn) btn.disabled = false; tip(e.message || '删除失败', true); });
     }
     function createChar() {
       if (creating) return;
@@ -5764,17 +5899,17 @@
       var more = $('charMore');
       var pLikes = splitTags(cval('cpLikes'));
       var pDislikes = splitTags(cval('cpDislikes'));
-      if ((more && more.getAttribute('data-touched') === '1') || pLikes.length || pDislikes.length) {
-        body.personality = {
-          extraversion: Number(cval('cpExtra') || 0.5),
-          agreeableness: Number(cval('cpAgree') || 0.5),
-          sensitivity: Number(cval('cpSens') || 0.5),
-          curiosity: Number(cval('cpCur') || 0.5),
-          orderliness: Number(cval('cpOrder') || 0.5),
-          likes: pLikes,
-          dislikes: pDislikes
-        };
+      // K604：只把这次真的拖过的维度写进自定义性格；其余维度继续按内核/描述自动推导，
+      // 不再因为填了「喜欢」就把五维全冻成 0.5。喜欢/不喜欢没填就留空不写，别清掉自动推导。
+      var pers = {};
+      if (more) {
+        more.querySelectorAll('input[type=range][data-dim]').forEach(function (el) {
+          if (el.getAttribute('data-dirty') === '1') pers[el.getAttribute('data-dim')] = Number(el.value);
+        });
       }
+      if (pLikes.length) pers.likes = pLikes;
+      if (pDislikes.length) pers.dislikes = pDislikes;
+      if (Object.keys(pers).length) body.personality = pers;
       api('/api/characters', { method: 'POST', body: body }).then(function () {
         creating = false;
         tip('创建好了，正在刷新界面…');
@@ -5804,16 +5939,13 @@
       var more = $('charMore');
       if (more) {
         more.removeAttribute('data-touched');
-        more.querySelectorAll('input[type=range]').forEach(function (el) { el.value = '0.5'; });
+        more.querySelectorAll('input[type=range]').forEach(function (el) {
+          el.value = '0.5';
+          el.removeAttribute('data-dirty');
+          el.oninput = function () { el.setAttribute('data-dirty', '1'); };  // 用 oninput 赋值，别每次打开弹窗都叠一个监听
+        });
         more.querySelectorAll('input[type=text], input:not([type])').forEach(function (el) { el.value = ''; });
         more.querySelectorAll('select').forEach(function (el) { el.selectedIndex = 0; });
-        more.querySelectorAll('input[type=range]').forEach(function (el) {
-          el.addEventListener('input', function () { more.setAttribute('data-touched', '1'); });
-        });
-        ['cpLikes', 'cpDislikes'].forEach(function (id) {
-          var el = $(id);
-          if (el) el.addEventListener('input', function () { more.setAttribute('data-touched', '1'); });
-        });
       }
       Promise.all([loadMeta(), reloadChars()]).then(function () {
         $('charPack').innerHTML = packOptions();

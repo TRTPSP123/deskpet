@@ -1,0 +1,124 @@
+{
+  "suite": "k615_roles_group_polish",
+  "time": "2026-12-21 20:28:19",
+  "passed": 23,
+  "total": 23,
+  "all_ok": true,
+  "results": [
+    {
+      "name": "A01_reserved_role_names_rejected",
+      "ok": true,
+      "detail": "{\"全体\": [true, \"CharacterError: 名字不能叫「全体」（群聊里 @全体 / @all / @用户 有专门意思），换一个\"], \"全体成员\": [true, \"CharacterError: 名字不能叫「全体成员」（群聊里 @全体 / @all / @用户 有专门意思），换一个\"], \"all\": [true, \"CharacterError: 名字不能叫「all」（群聊里 @全体 / @all / @用户 有专门意思），换一个\"], \"ALL\": [true, \"CharacterError: 名字不能叫「ALL」（群聊里 @全体 / @all / @用户 有专门意思），换一个\"], \"用户\": [true, \"CharacterError: 名字不能叫「用户」（群聊里 @全体 / @all / @用户 有专门意思），换一个\"], \"user\": [true, \"CharacterError: 名字不能叫「user」（群聊里 @全体 / @all / @用户 有专门意思），换一个\"], \"User\": [true, \"CharacterError: 名字不能叫「User」（群聊里 @全体 / @all / @用户 有专门意思），换一个\"]}"
+    },
+    {
+      "name": "A02_reserved_alias_all_members_rejected",
+      "ok": true,
+      "detail": "CharacterError: 别名不能叫「全体成员」（群聊里 @全体 / @all / @用户 有专门意思），换一个"
+    },
+    {
+      "name": "A03_profile_rename_reserved_rejected",
+      "ok": true,
+      "detail": "{\"status\": 200, \"body\": {\"ok\": false, \"error\": \"名字不能叫「全体」（群聊里 @全体 / @all / @用户 有专门意思），换一个\"}, \"active\": \"小桌\"}"
+    },
+    {
+      "name": "A04_profile_rename_too_long_rejected",
+      "ok": true,
+      "detail": "{\"body\": {\"ok\": false, \"error\": \"名字最多 12 个字\"}, \"active\": \"小桌\"}"
+    },
+    {
+      "name": "A05_profile_rename_conflict_rejected",
+      "ok": true,
+      "detail": "{\"body\": {\"ok\": false, \"error\": \"已经有一个叫「阿橘」的角色了，换个名字\"}, \"active\": \"小桌\"}"
+    },
+    {
+      "name": "A06_profile_rename_valid_synced",
+      "ok": true,
+      "detail": "{\"body\": {\"ok\": true}, \"active\": \"新小桌\", \"db_name\": \"新小桌\"}"
+    },
+    {
+      "name": "A07_profile_rename_restore",
+      "ok": true,
+      "detail": "{\"body\": {\"ok\": true}, \"active\": \"小桌\"}"
+    },
+    {
+      "name": "A08_create_failure_rolls_back_orphan_dir",
+      "ok": true,
+      "detail": "{\"msg\": \"OSError: disk full\", \"before\": [\"c_f43beba2\", \"registry.json\"], \"after\": [\"c_f43beba2\", \"registry.json\"]}"
+    },
+    {
+      "name": "B01_at_all_replies_everyone_8",
+      "ok": true,
+      "detail": "{\"n\": 8, \"senders\": [\"甲一\", \"乙二\", \"丙三\", \"丁四\", \"戊五\", \"己六\", \"庚七\", \"辛八\"]}"
+    },
+    {
+      "name": "B02_unmentioned_broadcast_still_caps_4",
+      "ok": true,
+      "detail": "{\"n\": 4, \"senders\": [\"甲一\", \"乙二\", \"丙三\", \"丁四\"]}"
+    },
+    {
+      "name": "B03_explicit_multi_mentions_all_reply_in_order",
+      "ok": true,
+      "detail": "{\"order\": [\"丙三\", \"甲一\", \"辛八\", \"丁四\", \"戊五\"]}"
+    },
+    {
+      "name": "B04_quote_own_message_targets_public_not_user",
+      "ok": true,
+      "detail": "{\"id\": 26, \"reply_to\": 21, \"targets\": [], \"target_names\": [], \"route\": \"user_quote\"}"
+    },
+    {
+      "name": "B05_quote_own_question_addressed_to_all",
+      "ok": true,
+      "detail": "{\"targets\": [], \"route\": \"user_quote\"}"
+    },
+    {
+      "name": "C01_no_stealing_question_addressed_to_other",
+      "ok": true,
+      "detail": "{\"sender_name\": \"乙二\", \"reply_to\": 32, \"route\": \"continue_thread\", \"thread_root\": 31}"
+    },
+    {
+      "name": "C02_placeholder_not_counted_as_answer",
+      "ok": true,
+      "detail": "{\"char\": \"……\", \"pending_ids\": [34]}"
+    },
+    {
+      "name": "C03_retry_after_placeholder_answers_pending",
+      "ok": true,
+      "detail": "{\"sender_name\": \"丙三\", \"reply_to\": 34, \"route\": \"answer_pending_question\"}"
+    },
+    {
+      "name": "D01_memorize_concurrent_runs_once_no_duplicates",
+      "ok": true,
+      "detail": "{\"errs\": [], \"out\": [[\"a\", 2, \"\"], [\"b\", 0, \"没有新消息需要记\"]], \"cnt\": {\"记一\": 1, \"记二\": 1}}"
+    },
+    {
+      "name": "D02_memorize_partial_failure_retry_no_duplicate",
+      "ok": true,
+      "detail": "{\"msg\": \"RuntimeError: disk full on second member\", \"upto_after_fail\": 39, \"upto_after_retry\": 42, \"retry_n\": 2, \"cnt\": {\"记一\": 1, \"记二\": 1}}"
+    },
+    {
+      "name": "E01_shell_has_nav_ai_toggle_wiring",
+      "ok": true,
+      "detail": "{\"missing\": [], \"has_button\": true}"
+    },
+    {
+      "name": "E02_app_js_notifies_parent_asst_state",
+      "ok": true,
+      "detail": "{\"notify\": true}"
+    },
+    {
+      "name": "E03_transparent_entry_routes_to_full_mini_pet",
+      "ok": true,
+      "detail": "{\"enter_body\": \"bypassEtiquetteIfHidden();\\n  if (overlayWin && !overlayWin.isDestroyed()) overlayWin.hide();\\n  // K604：旧的 overlay.html 只有「回到主窗口 / 摸摸头 / 收进托盘」三项，用户点开发现\\n  // 没有之前说的那些功能。透明桌宠入口统一改走 K334 的迷你桌宠窗：同样是透明、无边框、\\n  // 置顶、不占任务栏、空白处点击穿透，但点桌宠弹出完整菜单（对话/听歌/喝水/天气/今天的小事/\\n  // 小发\", \"mini_menu_missing\": []}"
+    },
+    {
+      "name": "E04_group_page_stability_guards_present",
+      "ok": true,
+      "detail": "{\"selectSeq\": true, \"deleting\": true}"
+    },
+    {
+      "name": "E05_shell_persona_partial_dims_in_create",
+      "ok": true,
+      "detail": "{\"has_dim\": true, \"has_dirty\": true}"
+    }
+  ]
+}

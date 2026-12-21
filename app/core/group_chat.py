@@ -23,10 +23,13 @@ from . import characters as chars
 
 _local = threading.local()
 _lock = threading.RLock()
+# K604：两次「记进记忆」同时点会并发生成/重复追加；串行化后第二次读到新水位直接跳过
+_memorize_lock = threading.Lock()
 _SCHEMA_READY: set[str] = set()
 MAX_MEMBERS = 8
 MAX_USER_REPLIES = 4
 MAX_TURNS = 6
+_PLACEHOLDER_REPLIES = {"……", "…", "...", "嗯，我听着呢。", "嗯，我听着呢"}
 
 
 def _now_ms() -> int:
@@ -414,12 +417,21 @@ def _question_addressed_to(m: dict, me: str, group_pub: dict) -> bool:
     return False
 
 
+def _is_placeholder_reply(m: dict) -> bool:
+    """模型失败/空回复时的占位句，不算真的接了话。"""
+    if m.get("sender_type") != "character":
+        return False
+    return str(m.get("content") or "").strip() in _PLACEHOLDER_REPLIES
+
+
 def _answered_by(rows: list[dict], q: dict, me: str) -> dict | None:
     q_tok = _sender_token(q)
     for m in rows:
         if m.get("id", 0) <= q.get("id", 0):
             continue
         if m.get("sender_type") != "character" or m.get("sender_id") != me:
+            continue
+        if _is_placeholder_reply(m):
             continue
         if int(m.get("reply_to") or 0) == int(q.get("id") or 0):
             return m
@@ -456,7 +468,7 @@ def _my_questions(rows: list[dict], member: dict) -> list[dict]:
         for m in rows:
             if m.get("id", 0) <= q.get("id", 0):
                 continue
-            if _sender_token(m) == me:
+            if _sender_token(m) == me or _is_placeholder_reply(m):
                 continue
             if int(m.get("reply_to") or 0) == int(q.get("id") or 0):
                 rep = m
@@ -606,6 +618,18 @@ def _user_reply_plan(user_msg: dict, route: str = "reply_user") -> dict:
     }
 
 
+def _targeted_to_other_member(m: dict, me: str) -> bool:
+    """这条话是点名给群里别的角色的（不是给我 / 不是公开 / 不是回用户）。"""
+    if m.get("sender_type") == "user" and not (m.get("targets") or []):
+        return False
+    targets = [str(t) for t in (m.get("targets") or []) if str(t)]
+    if not targets:
+        return False
+    if "all" in targets or "user" in targets or me in targets:
+        return False
+    return True
+
+
 def _plan_reply(group_pub: dict, member: dict, rows: list[dict]) -> dict:
     """角色自己接话时决定这轮回哪条、走哪条线。"""
     me = str(member.get("id") or "")
@@ -627,7 +651,11 @@ def _plan_reply(group_pub: dict, member: dict, rows: list[dict]) -> dict:
                 "这是点名/问到你头上的问题，先直接回它；如果同时有人插了别的话，也可以先应一句再回。"
             ),
         }
-    target = next((m for m in reversed(rows) if _sender_token(m) != me), None)
+    # K604：点名问别的角色的话别抢答，占位回复别接，顺着真正能接的那条线来
+    target = next((m for m in reversed(rows)
+                   if _sender_token(m) != me
+                   and not _is_placeholder_reply(m)
+                   and not _targeted_to_other_member(m, me)), None)
     if target is not None:
         tok = _sender_token(target)
         nm = _sender_label(target)
@@ -653,7 +681,8 @@ def _plan_reply(group_pub: dict, member: dict, rows: list[dict]) -> dict:
     return {
         "reply_to": 0, "reply_to_name": "", "targets": ["all"], "target_names": ["全体"],
         "thread_root": 0, "intent": "statement", "route": "start_topic",
-        "current_desc": "群里还没人说话，你起个头或随口打个招呼。",
+        "current_desc": ("群里最近没有点名到你、适合你插话的线，你自己起个新话头或随口说一句。"
+                         if rows else "群里还没人说话，你起个头或随口打个招呼。"),
     }
 
 
@@ -732,9 +761,13 @@ def _resolve_responders(content: str, group_pub: dict, parent: dict | None = Non
         if hit:
             return hit
     if "all" in ids:
-        return members[:MAX_USER_REPLIES]
+        return members  # K604：@全体 就是全群（最多 8 个），不再被广播上限 4 截断
     if ids:
-        return [m for m in members if m.get("id") in ids][:MAX_USER_REPLIES]
+        # 点名多个时按 @ 出现的顺序回，也不再截到 4 个
+        rank = {mid: i for i, mid in enumerate(ids)}
+        hit = [m for m in members if m.get("id") in rank]
+        hit.sort(key=lambda m: rank.get(str(m.get("id")), 999))
+        return hit
     return members[:MAX_USER_REPLIES]
 
 
@@ -796,6 +829,12 @@ def _fallback_memory(group_pub: dict, rows: list[dict]) -> str:
 
 
 def memorize(gid: str) -> dict:
+    """把还没记过的群聊，分别生成每位角色自己的印象（互不共享）。"""
+    with _memorize_lock:
+        return _memorize_locked(gid)
+
+
+def _memorize_locked(gid: str) -> dict:
     """把还没记过的群聊，分别生成每位角色自己的印象，写进各自目录（互不共享）。
 
     K537：之前群聊完全不进个人记忆；现在由用户点「记进记忆」显式触发，
@@ -873,8 +912,13 @@ def user_send(gid: str, content: str, reply_to: int = 0) -> dict:
     is_q = _looks_like_question(text)
     if parent is not None:
         p_tok, p_nm = _sender_token(parent), _sender_label(parent)
-        targets = m_ids if m_ids else [p_tok]
-        tnames = m_names if m_ids else [p_nm]
+        if m_ids:
+            targets, tnames = m_ids, m_names
+        elif p_tok == "user":
+            # K604：引用用户自己的消息且没另 @ 别人 = 公开接在这条下面，不是只给「用户」回
+            targets, tnames = [], []
+        else:
+            targets, tnames = [p_tok], [p_nm]
         root = int(parent.get("thread_root") or 0) or int(parent["id"])
         user_meta = {
             "reply_to": int(parent["id"]), "reply_to_name": p_nm,
