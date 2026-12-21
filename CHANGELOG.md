@@ -19,6 +19,8 @@
 - **体验完善｜补全「全局共享 + 角色可选覆盖」模型方案**：默认仍推荐全局一套连接共享 + 每角色可选模型覆盖；新增的角色独立 Key/base_url 为可选能力，两种接法都成立；同一模型切角色不串记忆/性格依赖独立目录 + 线程级上下文 + 每次请求只带当前角色 prompt/人格/记忆上下文；群聊印象显式触发、每角色各自一份、最多 20 条，不进共享表也不写别的角色目录。
 - **打包发布 / 讨论决策｜未打包**：按「攒几天批量发版」口径未升版本（`app/version.py` 仍 2.1.32）、未重打 `web.pak`/安装包、未上传 GitHub Release；打包时需把 `web/group.html`、新版 `web/shell.html` 纳入 `web.pak`；独立角色 Key 与全局 Key 一样本机根库明文存储（接口仅回显尾号，未做系统凭据加密，属已知边界）；群聊转录本身仍不进主会话消息/主记忆检索，群聊印象作为各角色独立轻量记忆文件存在。
 
+- **提交与回填**：K537–K556 代码/测试/文档/证据提交 `8a01e99d2e10ee69518b869b59f77f7be5071166`（main，已 push origin/main）；验收报告 `eval/autonomy/K537-K556-多角色与群聊v2-优化完善-20261221.md`（20,213 B / SHA256 `B913A22A96C679F0F288C66665A4720395D01C107E000C3426CE1492F5D257CD`，F 盘 `待完善\` 同哈希副本）。
+
 ### K517–K536（2026-12-21）多宠物角色与群聊：独立角色目录随时热切换，群聊里用户和角色、角色和角色直接对话（功能新增 / 体验完善 / Bug修复 / 文档 / 讨论决策）
 
 - **功能新增｜多宠物角色注册表与独立数据目录**：新增 `app/core/characters.py`（23,890 B / SHA256 `F7371A1345CBF4D65D14AA99DD52492369D02ADE113A91360B79E109E7DF1936`）：注册表 `data/characters/registry.json`（`active` + items）；默认角色 `default` 沿用原 `data/`（旧库完全兼容），新角色 `c_<8hex>` 在 `data/characters/<id>/` 下由 `db.init_db_file` 建独立 `deskpet.db`、`persona/core.json`（`_fresh` 抽一份固定人格内核）、`meta.json` 与独立 `petpack_active.json`（形象素材 `petpacks/` 仍全局共享，不复制大文件）；创建时继承源角色外观键并写自己的 `bot_nickname`，记忆/会话从空白开始；名字 1–12 字、最多 12 个角色、重名/非法模型拒绝；删除角色移入 `data/characters/.trash/<id>-<ts>`、从所有群聊摘掉、若为当前出场则切回默认；默认角色不可删。`switch_to()` = `wal_checkpoint(TRUNCATE)` → 关旧连接 → 改 `config.data_dir/config.db_path` → 重开连接并清 `persona_core`/postcard 缓存，热切换后顶栏名、形象包、会话、记忆、日记、说话规矩全换成该角色自己的；启动 `restore_active()` 按注册表恢复上次角色（库缺失回落默认）。
