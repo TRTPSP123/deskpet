@@ -20,6 +20,7 @@ import uuid
 from pathlib import Path
 
 from . import characters as chars
+from ..memory import privacy
 
 _local = threading.local()
 _lock = threading.RLock()
@@ -217,7 +218,8 @@ def get_group(gid: str, limit: int = 200) -> dict | None:
     if row is None:
         return None
     conn = _conn()
-    lim = max(1, min(int(limit or 200), 500))
+    lim = 200 if limit is None else int(limit)
+    lim = max(1, min(lim, 500))
     mrows = conn.execute(
         "SELECT * FROM (SELECT * FROM group_messages WHERE group_id=? ORDER BY id DESC LIMIT ?) ORDER BY id ASC",
         (gid, lim),
@@ -285,7 +287,9 @@ def create_group(name: str, member_ids: list[str]) -> dict:
     missing = [x for x in ids if x not in cmap]
     if missing:
         raise ValueError("有角色已经不存在了，刷新一下再建群")
-    nm = str(name or "").strip()[:30]
+    nm = str(name or "").strip()
+    if len(nm) > 30:
+        raise ValueError("群名最多 30 个字")
     if not nm:
         nm = "、".join(cmap[x]["name"] for x in ids[:2]) + "的小群"
         if len(ids) > 2:
@@ -869,14 +873,14 @@ def _memory_reply(gid: str, group_pub: dict, member: dict, rows: list[dict]) -> 
                 {"role": "user", "content": f"【群聊内容】\n{transcript}\n\n现在写你「{name}」自己的群聊印象："},
             ]
             raw = _llm_client.chat(messages, max_tokens=200)
-            return _clean_memory(raw, name)
+            return _clean_memory(privacy.redact(raw), name)
     except Exception:
         return ""
 
 
 def _fallback_memory(group_pub: dict, rows: list[dict]) -> str:
     """模型不可用时的保底印象：只写确定发生过的事实，不编造。"""
-    texts = [re.sub(r"\s+", " ", str(m.get("content") or "")).strip() for m in rows]
+    texts = [privacy.redact(re.sub(r"\s+", " ", str(m.get("content") or "")).strip()) for m in rows]
     texts = [t for t in texts if t]
     tail = texts[-1][:42] if texts else ""
     gname = group_pub.get("name") or "小群"
@@ -921,6 +925,8 @@ def _memorize_locked(gid: str) -> dict:
         text = _memory_reply(gid, gro, m, msgs)
         if not text:
             text = _fallback_memory(gro, msgs)
+        # K647：群聊印象也是长期记忆，落盘前统一脱敏并限长
+        text = privacy.redact_clip(text, 160)
         drafts.append((m, text))
     out: list[dict] = []
     with _lock:
@@ -958,7 +964,7 @@ def user_send(gid: str, content: str, reply_to: int = 0) -> dict:
     if not text:
         raise ValueError("说点什么再发吧")
     if len(text) > 2000:
-        text = text[:2000]
+        raise ValueError("消息太长了，最多 2000 字")
     gro = get_group(gid)
     if gro is None:
         raise ValueError("这个群不存在了")
@@ -1029,11 +1035,13 @@ def auto_chat(gid: str, turns: int = 2, starter_id: str = "", hint: str = "") ->
     members = [m for m in gro.get("members") or [] if m.get("exists")]
     if len(members) < 2:
         raise ValueError("群里至少要有 2 个角色，它们才能互相聊起来")
+    raw_turns = 2 if turns is None else turns
     try:
-        n = int(turns or 2)
+        n = int(raw_turns)
     except Exception:
         n = 2
     n = max(1, min(n, MAX_TURNS))
+    starter_id = str(starter_id or "").strip()
     idx = 0
     if starter_id and any(m["id"] == starter_id for m in members):
         idx = next(i for i, m in enumerate(members) if m["id"] == starter_id)

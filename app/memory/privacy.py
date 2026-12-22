@@ -97,6 +97,28 @@ def redact(text: str, *, enabled: bool | None = None) -> str:
     return out
 
 
+def redact_clip(text: str, limit: int, *, enabled: bool | None = None) -> str:
+    """先脱敏再截断，且不把 ``[REDACTED:xxx]`` 占位符从中间切坏。"""
+    s = redact(str(text or ""), enabled=enabled)
+    try:
+        lim = int(limit)
+    except Exception:
+        return s
+    if lim <= 0:
+        return ""
+    if len(s) <= lim:
+        return s
+    cut = s[:max(0, lim - 1)]
+    # K647：截断点可能正好落在占位符中间（包括只切到 "[REDACTED" / "[RED" / "["），
+    # 一旦发现结尾有未闭合的占位符前缀，就退回占位符开头再补省略号。
+    bracket = cut.rfind("[")
+    if bracket >= 0 and "]" not in cut[bracket:]:
+        tail = cut[bracket:]
+        if tail == "[" or tail.startswith("[REDACTED") or "[REDACTED:".startswith(tail):
+            cut = cut[:bracket]
+    return cut.rstrip() + "…"
+
+
 def contains(text: str) -> bool:
     """测试/诊断用：这段文本里有没有会被脱敏的内容。"""
     return redact(text) != (text or "")

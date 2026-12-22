@@ -199,7 +199,7 @@ def validate_affect(affect: dict, user_text: str, assistant_prev: str = "") -> d
 
 
 # ── 持久化状态 ────────────────────────────────────────────
-def _ensure_row(conn, key: str, now: int) -> dict:
+def _ensure_row(conn, key: str, now: int, *, commit: bool = True) -> dict:
     row = conn.execute("SELECT * FROM affect_state WHERE id=?", (key,)).fetchone()
     if row:
         return dict(row)
@@ -209,7 +209,8 @@ def _ensure_row(conn, key: str, now: int) -> dict:
         "VALUES(?,?,?,?,?,?,?,?,?,?,?,?)",
         (key, 0.1, 0.35, 0.5, "{}", "", 0.1, 0.35, 0.5, 0.5, "baseline", now),
     )
-    conn.commit()
+    if commit:
+        conn.commit()
     return dict(conn.execute("SELECT * FROM affect_state WHERE id=?", (key,)).fetchone())
 
 
@@ -339,19 +340,24 @@ def _write_fsm(conn, user_key: str, fsm: dict) -> None:
 
 def apply_affect(user_key: str, affect: dict, *, session_id: str = "", message_id: str = "",
                  event_memory_id: str = "", user_text: str = "", now: int | None = None,
-                 temperament: str | None = None, source: str = "llm") -> dict:
-    """把已校验的 affect 应用到持久状态，并滚动情绪提示词。"""
-    now = now or _now_ms()
+                 temperament: str | None = None, source: str = "llm",
+                 commit: bool = True) -> dict:
+    """把已校验的 affect 应用到持久状态，并滚动情绪提示词。
+
+    commit=False 供外层事务（如情绪反馈/经历闭环）统一提交或回滚，避免中途提前落库。
+    """
+    now = int(now) if now is not None else _now_ms()
     temp = temperament or current_temperament()
     conn = db.get_conn()
     if affect["confidence"] < 0.55:
         _log_event(conn, affect, user_key=user_key, session_id=session_id, message_id=message_id,
                    event_memory_id=event_memory_id, trigger_text=user_text, source=source, now=now)
-        conn.commit()
+        if commit:
+            conn.commit()
         return {"applied": False, "reason": "low_confidence", "crisis": False}
 
     with db._lock:
-        row = _ensure_row(conn, user_key, now)
+        row = _ensure_row(conn, user_key, now, commit=commit)
         vals = _decayed_values(row, now)
         eid = _log_event(conn, affect, user_key=user_key, session_id=session_id,
                          message_id=message_id, event_memory_id=event_memory_id,
@@ -373,7 +379,8 @@ def apply_affect(user_key: str, affect: dict, *, session_id: str = "", message_i
             )
             _write_fsm(conn, user_key, new_fsm)
             _log_transition(conn, user_key, session_id, fsm_tr, affect, eid, now)
-            conn.commit()
+            if commit:
+                conn.commit()
             return {"applied": True, "crisis": True, "event_id": eid, "guide": CRISIS_GUIDE,
                     "fsm": emotion_fsm.summary(new_fsm, now, temperament=temp), "fsm_transitions": fsm_tr,
                     "fsm_transition": fsm_tr[-1] if fsm_tr else None, "temperament": temp}
@@ -420,7 +427,7 @@ def apply_affect(user_key: str, affect: dict, *, session_id: str = "", message_i
             _ws.apply_delta(conn, {
                 "valence": round(new_vals["valence"] - vals["valence"], 4),
                 "arousal": round(new_vals["arousal"] - vals["arousal"], 4),
-            }, cause_event_id=eid, cause_type="affect_event", at_ms=now)
+            }, cause_event_id=eid, cause_type="affect_event", at_ms=now, commit=commit)
         except Exception as _exc:
             _log_exc('affect.world_delta', _exc)
 
@@ -451,7 +458,8 @@ def apply_affect(user_key: str, affect: dict, *, session_id: str = "", message_i
                         eid, now,
                     ),
                 )
-        conn.commit()
+        if commit:
+            conn.commit()
     return {"applied": True, "crisis": False, "event_id": eid, "guide": guide,
             "state": {k: round(v, 4) for k, v in new_vals.items()},
             "fsm": emotion_fsm.summary(new_fsm, now, temperament=temp), "fsm_transitions": fsm_tr,

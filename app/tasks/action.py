@@ -71,7 +71,8 @@ def enabled() -> bool:
 
 
 def _hour(ts: float | None = None) -> int:
-    return datetime.fromtimestamp(ts or time.time(), _TZ).hour
+    # K647：不能用 `ts or time.time()`，否则显式传入的 now_ts=0 / 0.0 会被吞成当前时间
+    return datetime.fromtimestamp(time.time() if ts is None else ts, _TZ).hour
 
 
 # 动作 → 表情（形象栏靠这个换脸）
@@ -112,8 +113,14 @@ def set_temp_emotion(name: str, seconds: int = TEMP_EMOTION_SECONDS) -> dict:
     if name and name not in ("happy", "calm", "tired", "think"):
         raise ValueError("表情只能是 happy / calm / tired / think")
     if name:
+        if isinstance(seconds, bool):
+            raise ValueError("seconds 必须是整数秒")
+        try:
+            secs = int(seconds)
+        except (TypeError, ValueError) as exc:
+            raise ValueError("seconds 必须是整数秒") from exc
         _TEMP_EMOTION["name"] = name
-        _TEMP_EMOTION["until"] = time.time() + max(30, min(3600, int(seconds)))
+        _TEMP_EMOTION["until"] = time.time() + max(30, min(3600, secs))
     else:
         _TEMP_EMOTION["name"] = ""
         _TEMP_EMOTION["until"] = 0.0
@@ -160,7 +167,7 @@ def decide(
     now_ts: float | None = None,
 ) -> Dict[str, Any]:
     """返回 `{id, name, why}`。纯函数，不查库、不碰模型。"""
-    now = now_ts or time.time()
+    now = float(now_ts) if now_ts is not None else time.time()
     hour = _hour(now)
 
     if not enabled():
@@ -176,8 +183,15 @@ def decide(
         idle_after = float(_s("avatar.idle_after_min") or 3)
     except Exception:  # noqa: BLE001
         pass
-    if last_chat_ts and (now - last_chat_ts) < idle_after * 60:
-        return {"id": "desk", "name": ACTIONS["desk"], "why": f"刚聊过，{idle_after:g} 分钟内不回待机", "state": "after_chat"}
+    idle_after = max(0.0, idle_after)
+    if last_chat_ts is not None:
+        try:
+            since_chat = now - float(last_chat_ts)
+        except (TypeError, ValueError):
+            since_chat = -1.0
+        # K647：未来时间戳（时钟回拨）不当作“刚聊过”，否则会长时间锁死在桌面姿态
+        if 0 <= since_chat < idle_after * 60:
+            return {"id": "desk", "name": ACTIONS["desk"], "why": f"刚聊过，{idle_after:g} 分钟内不回待机", "state": "after_chat"}
 
     # ③ 睡眠时段 → 睡觉（优先于写日记：23 点后就睡）
     if _is_sleep_hour(hour):

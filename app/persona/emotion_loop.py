@@ -10,6 +10,7 @@
 """
 from __future__ import annotations
 
+import hashlib
 import json
 import math
 import sqlite3
@@ -18,6 +19,7 @@ import uuid
 
 from .. import db
 from ..core.safe import log_exc as _log_exc
+from ..memory import privacy
 
 _TABLE_READY: set[str] = set()
 DEFAULT_KEY = "default"
@@ -144,7 +146,8 @@ def _dump_effect(effect: dict, limit: int) -> str:
 
 def _apply(emotion: str, intensity: float, valence: float, arousal: float,
            dominance: float, relationship: dict, text: str, *, session_id: str,
-           message_id: str, source: str, now: int | None = None) -> dict:
+           message_id: str, source: str, now: int | None = None,
+           commit: bool = True) -> dict:
     from . import affect as _affect
     raw = {
         "emotion": emotion,
@@ -163,7 +166,7 @@ def _apply(emotion: str, intensity: float, valence: float, arousal: float,
         return {"applied": False, "reason": "invalid_affect"}
     return _affect.apply_affect(
         DEFAULT_KEY, aff, session_id=session_id, message_id=message_id,
-        user_text=text, source=source, now=now,
+        user_text=text, source=source, now=now, commit=commit,
     )
 
 
@@ -197,7 +200,8 @@ def _linked_episodes(conn, message_id: str) -> list:
 
 
 def _adjust_linked_episodes(conn, message_id: str, *, sal_mul: float, sal_add: float,
-                            conf_mul: float, conf_add: float, now: int | None = None) -> list[dict]:
+                            conf_mul: float, conf_add: float, now: int | None = None,
+                            commit: bool = True) -> list[dict]:
     rows = _linked_episodes(conn, message_id)
     out = []
     access_ts = int(now if now is not None else _now_ms())
@@ -215,7 +219,7 @@ def _adjust_linked_episodes(conn, message_id: str, *, sal_mul: float, sal_add: f
                         "salience_after": round(new_s, 4),
                         "confidence_before": round(old_c, 4),
                         "confidence_after": round(new_c, 4)})
-        if rows:
+        if rows and commit:
             conn.commit()
     return out
 
@@ -226,7 +230,7 @@ def submit_feedback(kind: str, *, session_id: str = "", message_id: str = "",
     kind = str(kind or "").strip().lower()
     if kind not in FEEDBACK_KINDS:
         raise ValueError("kind 只能是 up / down / correct")
-    note = str(note or "").strip()[:120]
+    note = privacy.redact_clip(str(note or "").strip(), 120)
     message_id = str(message_id or "").strip()
     ts = int(now if now is not None else _now_ms())
     # K643：整段串行化（db._lock 是 RLock）——并发连点时只有一个请求能完成
@@ -278,9 +282,10 @@ def _submit_feedback_locked(kind: str, *, session_id: str, message_id: str,
                 (fid, session_id, message_id, kind, note, "{}", ts),
             )
             res = _apply(*apply_args, text, session_id=session_id, message_id=message_id,
-                         source="feedback", now=ts)
+                         source="feedback", now=ts, commit=False)
             mem = _adjust_linked_episodes(conn, message_id, sal_mul=mem_args[0], sal_add=mem_args[1],
-                                          conf_mul=mem_args[2], conf_add=mem_args[3], now=ts)
+                                          conf_mul=mem_args[2], conf_add=mem_args[3], now=ts,
+                                          commit=False)
             effect = {"affect": res, "memories": mem, "note": note}
             conn.execute(
                 "UPDATE emotion_feedback SET effect_json=? WHERE id=?",
@@ -313,8 +318,10 @@ def record_experience(kind: str, ref_id: str, summary: str, *,
                       now: int | None = None) -> dict:
     """具体经历小幅回写情绪；同 (kind, ref_id) 幂等。"""
     kind = str(kind or "event").strip()[:32]
-    ref_id = str(ref_id or "").strip()[:80]
-    summary = str(summary or "").strip()[:160]
+    raw_ref = str(ref_id or "").strip()
+    # K647：长 ref_id 不再按前 80 字截断（不同后缀会撞成重复），改用稳定哈希
+    ref_id = raw_ref if len(raw_ref) <= 80 else hashlib.sha256(raw_ref.encode("utf-8")).hexdigest()
+    summary = privacy.redact_clip(str(summary or "").strip(), 160)
     ts = int(now if now is not None else _now_ms())
     # K643：同 submit_feedback，整段串行化，防并发写同 (kind, ref_id) 时情绪叠两次。
     with db._lock:
@@ -354,7 +361,7 @@ def _record_experience_locked(kind: str, ref_id: str, summary: str, *,
             )
             res = _apply(emo, used, val, aro, dom, rel,
                          summary or "今天有件小事", session_id="", message_id="",
-                         source="experience", now=ts)
+                         source="experience", now=ts, commit=False)
             effect = {"affect": res}
             conn.execute(
                 "UPDATE emotion_experiences SET effect_json=? WHERE id=?",
@@ -411,7 +418,8 @@ def _current_emotion(now: int | None = None) -> dict:
 
 def history(limit: int = 20) -> dict:
     """最近反馈 + 经历，以及当前情绪状态（本地只读）。"""
-    limit = max(1, min(int(limit or 20), 100))
+    limit = 20 if limit is None else int(limit)
+    limit = max(1, min(limit, 100))
     conn = _conn()
     items: list[dict] = []
     try:
@@ -420,16 +428,20 @@ def history(limit: int = 20) -> dict:
             "FROM emotion_feedback ORDER BY created_at DESC LIMIT ?", (limit,)
         ).fetchall()
         for r in frows:
+            eff = _safe_json(r["effect_json"])
+            if isinstance(eff, dict) and isinstance(eff.get("note"), str):
+                eff["note"] = privacy.redact(eff["note"])
             items.append({"type": "feedback", "id": r["id"], "session_id": r["session_id"],
-                          "message_id": r["message_id"], "kind": r["kind"], "note": r["note"],
-                          "effect": _safe_json(r["effect_json"]), "created_at": r["created_at"]})
+                          "message_id": r["message_id"], "kind": r["kind"],
+                          "note": privacy.redact(r["note"] or ""),
+                          "effect": eff, "created_at": r["created_at"]})
         erows = conn.execute(
             "SELECT id, kind, ref_id, summary, emotion, intensity, created_at "
             "FROM emotion_experiences ORDER BY created_at DESC LIMIT ?", (limit,)
         ).fetchall()
         for r in erows:
             items.append({"type": "experience", "id": r["id"], "kind": r["kind"],
-                          "ref_id": r["ref_id"], "summary": r["summary"],
+                          "ref_id": r["ref_id"], "summary": privacy.redact(r["summary"] or ""),
                           "emotion": r["emotion"], "intensity": r["intensity"],
                           "created_at": r["created_at"]})
     except Exception as exc:

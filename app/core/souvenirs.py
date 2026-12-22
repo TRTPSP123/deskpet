@@ -10,6 +10,7 @@ from __future__ import annotations
 
 import hashlib
 import json
+import re
 import sqlite3
 import time
 import uuid
@@ -86,6 +87,16 @@ def _conn():
     return conn
 
 
+def _clean_text(raw, limit: int, fallback: str = "") -> str:
+    """折叠换行/多余空白并限长；空值回退到 fallback。"""
+    s = re.sub(r"\s+", " ", str(raw or "")).strip()
+    if not s:
+        return fallback
+    if len(s) > limit:
+        s = s[:max(0, limit - 1)].rstrip() + "…"
+    return s
+
+
 def _pick_template(place: str, detail: str, trip_id: str) -> tuple[str, str]:
     text = f"{place} {detail}"
     if any(k in text for k in ("湖", "海", "江", "河", "岸", "岛", "瀑", "泉", "溪")):
@@ -127,8 +138,8 @@ def _settle_trip_locked(trip: dict, *, now: int | None = None) -> dict:
         name, place, note, day = row["name"], row["place"], row["note"], row["day"]
         ts = int(row["created_at"] or 0)
     else:
-        place = str((trip or {}).get("title") or "外面").strip()
-        detail = str((trip or {}).get("detail") or "")
+        place = _clean_text((trip or {}).get("title"), 80, "外面")
+        detail = str((trip or {}).get("detail") or "")[:500]
         name, note = _pick_template(place, detail, trip_id)
         ts = int(now if now is not None else _now_ms())
         # K645：trip 没带 day 时按东八区日期兜底，避免纪念品永远进不了当天日记
@@ -199,7 +210,8 @@ def _settle_trip_locked(trip: dict, *, now: int | None = None) -> dict:
 
 
 def list_items(limit: int = 50) -> dict:
-    limit = max(1, min(int(limit or 50), 200))
+    limit = 50 if limit is None else int(limit)
+    limit = max(1, min(limit, 200))
     conn = _conn()
     rows = conn.execute(
         "SELECT * FROM souvenirs ORDER BY created_at DESC LIMIT ?", (limit,)
@@ -209,6 +221,7 @@ def list_items(limit: int = 50) -> dict:
 
 def material_for_diary(day: str) -> list[str]:
     """给日记素材：当天带回的小东西，一句话。"""
+    day = str(day or "").strip()
     if not day:
         return []
     try:

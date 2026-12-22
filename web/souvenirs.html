@@ -43,7 +43,13 @@
     if (n.indexOf('糖') >= 0) return '🍬';
     return '✨';
   }
-  fetch('/api/pet/souvenirs', { cache: 'no-store' }).then(function (r) { return r.json(); }).then(function (d) {
+  fetch('/api/pet/souvenirs', { cache: 'no-store' }).then(function (r) {
+    return r.json().catch(function () { return {}; }).then(function (d) {
+      if (!r.ok) throw new Error((d && (d.detail || d.error)) || ('请求失败 ' + r.status));
+      if (!d || d.ok === false) throw new Error((d && (d.detail || d.error)) || '小抽屉读取失败');
+      return d;
+    });
+  }).then(function (d) {
     var items = (d && d.items) || [];
     var box = document.getElementById('grid');
     if (!items.length) {

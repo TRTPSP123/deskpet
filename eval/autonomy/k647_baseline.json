@@ -1,0 +1,673 @@
+{
+  "suite": "K647-200",
+  "total": 133,
+  "passed": 60,
+  "failed": 73,
+  "results": [
+    {
+      "name": "S1_01_mixed_unknown_raises",
+      "ok": false,
+      "detail": "{\"err\": \"\", \"rec\": true}"
+    },
+    {
+      "name": "S1_03_mixed_no_summary_inserted",
+      "ok": false,
+      "detail": ""
+    },
+    {
+      "name": "S1_04_mixed_pending_unchanged",
+      "ok": false,
+      "detail": "{\"pending\": 84}"
+    },
+    {
+      "name": "S1_05_mixed_api_400",
+      "ok": true,
+      "detail": "{\"status\": 400, \"body\": \"{\\\"detail\\\":\\\"选中的消息不在待压缩范围内\\\"}\"}"
+    },
+    {
+      "name": "S1_06_mixed_api_no_summary",
+      "ok": false,
+      "detail": ""
+    },
+    {
+      "name": "S1_07_over80_raises",
+      "ok": false,
+      "detail": "{\"err\": \"\", \"rec\": true}"
+    },
+    {
+      "name": "S1_09_over80_no_summary",
+      "ok": false,
+      "detail": ""
+    },
+    {
+      "name": "S1_10_over80_api_400",
+      "ok": false,
+      "detail": "{\"status\": 400}"
+    },
+    {
+      "name": "S1_exception",
+      "ok": false,
+      "detail": "ValueError('选中的消息不在待压缩范围内')"
+    },
+    {
+      "name": "S2_01_legacy_summary_phone_redacted",
+      "ok": false,
+      "detail": "旧摘要电话13812345678 邮箱 leak@example.com"
+    },
+    {
+      "name": "S2_02_legacy_summary_email_redacted",
+      "ok": false,
+      "detail": "旧摘要电话13812345678 邮箱 leak@example.com"
+    },
+    {
+      "name": "S2_04_list_previews_no_partial_phone",
+      "ok": false,
+      "detail": ""
+    },
+    {
+      "name": "S2_05_preview_no_full_phone",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "S2_06_preview_no_partial_phone",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "S2_07_preview_no_partial_email",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "S2_08_summary_previews_each_capped_90",
+      "ok": true,
+      "detail": "[90, 90]"
+    },
+    {
+      "name": "S2_09_preview_redaction_tokens_not_cut",
+      "ok": true,
+      "detail": "[\"甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲1381234567\", \"乙乙乙乙乙乙乙乙乙乙乙乙乙乙乙乙乙乙乙乙乙乙乙乙乙乙乙乙乙乙乙乙乙乙乙乙乙乙乙乙乙乙乙乙乙乙乙乙乙乙乙乙乙乙乙乙乙乙乙乙乙乙乙乙乙乙乙乙乙乙乙乙乙乙乙乙乙乙乙乙乙乙乙乙乙leak@\"]"
+    },
+    {
+      "name": "S2_10_export_redacts_summary_phone",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "S2_11_export_redacts_quotes_email",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "S2_12_export_no_partial_phone",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "S3_exception",
+      "ok": false,
+      "detail": "KeyError('summary_not_found')"
+    },
+    {
+      "name": "S4_01_all_channel_falls_back_default",
+      "ok": true,
+      "detail": "default"
+    },
+    {
+      "name": "S4_02_skips_85_newer_channel_sessions",
+      "ok": false,
+      "detail": "default"
+    },
+    {
+      "name": "S4_03_uppercase_channel_skipped",
+      "ok": false,
+      "detail": "default"
+    },
+    {
+      "name": "S4_05_export_default_uses_normal_session",
+      "ok": false,
+      "detail": ""
+    },
+    {
+      "name": "S4_06_preview_default_uses_normal_session",
+      "ok": false,
+      "detail": "{\"sid\": \"default\"}"
+    },
+    {
+      "name": "S4_07_list_default_uses_normal_session",
+      "ok": false,
+      "detail": "{\"sid\": \"default\", \"count\": 0}"
+    },
+    {
+      "name": "S4_08_explicit_channel_still_respected",
+      "ok": true,
+      "detail": "qq-group-new"
+    },
+    {
+      "name": "S5_01_feedback_update_failure_raises",
+      "ok": false,
+      "detail": ""
+    },
+    {
+      "name": "S5_02_feedback_failure_no_placeholder",
+      "ok": false,
+      "detail": ""
+    },
+    {
+      "name": "S5_03_feedback_failure_no_affect_event",
+      "ok": false,
+      "detail": ""
+    },
+    {
+      "name": "S5_04_feedback_failure_no_affect_state",
+      "ok": false,
+      "detail": ""
+    },
+    {
+      "name": "S5_05_feedback_failure_episode_unchanged",
+      "ok": false,
+      "detail": "{\"salience\": 0.55, \"confidence\": 0.63}"
+    },
+    {
+      "name": "S5_06_feedback_retry_after_drop_trigger_ok",
+      "ok": false,
+      "detail": "{\"ok\": true, \"dup\": true}"
+    },
+    {
+      "name": "S5_07_feedback_retry_effect_json_valid",
+      "ok": false,
+      "detail": ""
+    },
+    {
+      "name": "S5_08_experience_update_failure_ok_false",
+      "ok": false,
+      "detail": "{\"ok\": true, \"duplicate\": true, \"id\": \"1c1971ac8b5349cf93b2426da8003ac4\", \"emotion\": {\"emotion\": \"calm\", \"label\": \"平静\", \"intensity\": 0.0, \"raw\": {\"id\": \"default\", \"valence\": 0.25, \"arousal\": 0.4, \"dominance\": 0.35, \"emotions_json\": \"{\\\"warm\\\": 0.35}\", \"emotion_guide\": \"- 刚才这句话里听出暖意有一点，因为你刚说「写日记失败测试」；接下来语气暖一点，接住这份亲近，但别过度渲染。\\n当前状态：整体偏暖意，按这个基调回应，但别把情绪说得比事实还重。\", \"baseline_valence\": 0.1, \"baseline_arousal\": 0.35, \"baseline_dominance\": 0.5, \"confidence\": 0.82, \"source\": \"llm\", \"cause_event_id\": \"41a8bf64391243f696dbe50eab59df69\", \"updated_at\": 1797951847809, \"last_llm_at\": 1797951847809, \"fsm_state\": \"calm\", \"fsm_intensity\": 0.0, \"fsm_since\": 0, \"fsm_prev\": \"\", \"fsm_candidate\": \"\", \"fsm_candidate_hits\": 0, \"fsm_candidate_intensity\": 0.0, \"fsm_last_event_at\": 1797951847809, \"fsm_crisis_until\": 0, \"fsm_transitions\": 0, \"fsm_target\": \"calm\", \"fsm_route\": \"[\\\"calm\\\"]\", \"fsm_route_pos\": 0.0, \"fsm_direction\": \"rising\", \"fsm_valence\": 0.05, \"fsm_arousal\": 0.3, \"fsm_acute_until\": 0, \"emotions\": {\"warm\": 0.35}, \"fsm\": {\"effective\": \"calm\", \"state\": \"calm\", \"target\": \"calm\", \"direction\": \"rising\", \"route\": [\"calm\"], \"route_pos\": 0.0, \"valence\": 0.05, \"arousal\": 0.3, \"label\": \"平静\", \"compat_label\": \"calm\", \"intensity\": 0.0, \"intensity_word\": \"角色底色\", \"since\": 0, \"prev\": \"\", \"crisis_until\": 0, \"transitions\": 0, \"acute\": false, \"acute_until\": 0, \"guidance\": \"平稳自然，按平常语气接话\", \"prompt\": \"【情绪状态机 · 当前基调】"
+    },
+    {
+      "name": "S5_09_experience_failure_no_placeholder",
+      "ok": false,
+      "detail": ""
+    },
+    {
+      "name": "S5_10_experience_failure_no_affect_event",
+      "ok": false,
+      "detail": ""
+    },
+    {
+      "name": "S5_11_experience_failure_no_affect_state",
+      "ok": false,
+      "detail": ""
+    },
+    {
+      "name": "S5_12_experience_retry_after_drop_trigger_ok",
+      "ok": false,
+      "detail": "{\"ok\": true, \"dup\": true}"
+    },
+    {
+      "name": "S5_13_experience_retry_rows_one",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "S5_14_experience_retry_effect_json_valid",
+      "ok": false,
+      "detail": ""
+    },
+    {
+      "name": "S5_15_experience_retry_event_one",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "S5_16_feedback_phone_redacted_in_db",
+      "ok": false,
+      "detail": "电话13812345678 很准"
+    },
+    {
+      "name": "S5_17_feedback_history_no_phone",
+      "ok": false,
+      "detail": ""
+    },
+    {
+      "name": "S5_18_feedback_email_redacted",
+      "ok": false,
+      "detail": "邮箱 leak@example.com 不对"
+    },
+    {
+      "name": "S5_19_feedback_note_capped_120",
+      "ok": true,
+      "detail": "120"
+    },
+    {
+      "name": "S5_20_experience_phone_redacted_db",
+      "ok": false,
+      "detail": "今天电话13812345678 很开心"
+    },
+    {
+      "name": "S5_21_experience_history_no_phone",
+      "ok": false,
+      "detail": ""
+    },
+    {
+      "name": "S5_22_experience_email_redacted",
+      "ok": false,
+      "detail": "联系人 leak@example.com 来信"
+    },
+    {
+      "name": "S5_23_experience_summary_capped_160",
+      "ok": true,
+      "detail": "160"
+    },
+    {
+      "name": "S5_24_long_refs_distinct_not_duplicate",
+      "ok": false,
+      "detail": "{\"a\": false, \"b\": true}"
+    },
+    {
+      "name": "S5_25_long_refs_rows_two",
+      "ok": false,
+      "detail": ""
+    },
+    {
+      "name": "S5_26_long_ref_stored_hash_len80",
+      "ok": false,
+      "detail": "RRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRR"
+    },
+    {
+      "name": "S5_27_long_ref_same_duplicate",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "S5_28_history_limit0_returns_one",
+      "ok": false,
+      "detail": "8"
+    },
+    {
+      "name": "S5_29_history_counts_still_full",
+      "ok": true,
+      "detail": "{\"feedback\": 3, \"experience\": 5, \"up\": 1, \"down\": 1, \"correct\": 1}"
+    },
+    {
+      "name": "S5_31_history_big_capped_100",
+      "ok": true,
+      "detail": "{\"items\": 8, \"counts\": {\"feedback\": 3, \"experience\": 5, \"up\": 1, \"down\": 1, \"correct\": 1}}"
+    },
+    {
+      "name": "S6_01_first_current_returned_true",
+      "ok": true,
+      "detail": "{\"kind\": \"desk\", \"label\": \"desk\", \"icon\": \"\", \"title\": \"\", \"detail\": \"从包公园回来了，带回来一个一根灰羽毛，坐下歇着。\", \"feeling\": \"就出去走了一圈，回来身上松快了点。\", \"source\": \"\", \"time\": 1797912000000, \"away_minutes\": 0, \"duration_min\": 0, \"returned\": true}"
+    },
+    {
+      "name": "S6_02_first_current_kind_desk",
+      "ok": true,
+      "detail": "desk"
+    },
+    {
+      "name": "S6_03_first_current_detail_has_back_note",
+      "ok": true,
+      "detail": "从包公园回来了，带回来一个一根灰羽毛，坐下歇着。"
+    },
+    {
+      "name": "S6_04_second_current_returned_false",
+      "ok": false,
+      "detail": "{\"returned\": true, \"detail\": \"从包公园回来了，带回来一个一根灰羽毛，坐下歇着。\"}"
+    },
+    {
+      "name": "S6_06_settle_idempotent_one_souvenir",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "S6_exception",
+      "ok": false,
+      "detail": "TypeError(\"_tick() got an unexpected keyword argument 'now'\")"
+    },
+    {
+      "name": "S7_01_long_place_capped_80",
+      "ok": false,
+      "detail": "599"
+    },
+    {
+      "name": "S7_02_place_newlines_collapsed",
+      "ok": false,
+      "detail": "西湖\n西湖\n西湖\n西湖\n西湖\n西湖\n西湖\n西湖\n西湖\n西湖\n西湖\n西湖\n西湖\n西湖\n西湖\n西湖\n西湖\n西湖\n西湖\n西湖\n西湖\n西湖\n西湖\n西湖\n西湖\n西湖\n西湖\n西湖\n西湖\n西湖\n西湖\n西湖\n西湖\n西湖\n西湖\n西湖\n西湖\n西湖\n西湖\n西湖\n西湖\n西湖\n西湖\n西湖\n西湖\n西湖\n西湖\n西湖\n西湖\n西湖\n西湖\n西湖\n西湖\n西湖\n西湖\n西湖\n西湖\n西湖\n西湖\n西湖\n西湖\n西湖\n西湖\n西湖\n西湖\n西湖\n西湖\n西湖\n西湖\n西湖\n西湖\n西湖\n西湖\n西湖\n西湖\n西湖\n西湖\n西湖\n西湖\n西湖\n西湖\n西湖\n西湖\n西湖\n西湖\n西湖\n西湖\n西湖\n西湖\n西湖\n西湖\n西湖\n西湖\n西湖\n西湖\n西湖\n西湖\n西湖\n西湖\n西湖\n西湖\n西湖\n西湖\n西湖\n西湖\n西湖\n西湖\n西湖\n西湖\n西湖\n西湖\n西湖\n西湖\n西湖\n西湖\n西湖\n西湖\n西湖\n西湖\n西湖\n西湖\n西湖\n西湖\n西湖\n西湖\n西湖\n西湖\n西湖\n西湖\n西湖\n西湖\n西湖\n西湖\n西湖\n西湖\n西湖\n西湖\n西湖\n西湖\n西湖\n西湖\n西湖\n西湖\n西湖\n西湖\n西湖\n西湖\n西湖\n西湖\n西湖\n西湖\n西湖\n西湖\n西湖\n西湖\n西湖\n西湖\n西湖\n西湖\n西湖\n西湖\n西湖\n西湖\n西湖\n西湖\n西湖\n西湖\n西湖\n西湖\n西湖\n西湖\n西湖\n西湖\n西湖\n西湖\n西湖\n西湖\n西湖\n西湖\n西湖\n西湖\n西湖\n西湖\n西湖\n西湖\n西湖\n西湖\n西湖\n西湖\n西湖\n西湖\n西湖\n西湖\n西湖\n西湖\n西湖\n西湖\n西湖\n西湖\n西湖"
+    },
+    {
+      "name": "S7_03_blank_title_falls_back_outside",
+      "ok": false,
+      "detail": ""
+    },
+    {
+      "name": "S7_04_duplicate_trip_flag",
+      "ok": true,
+      "detail": "{\"dup\": true, \"same\": true}"
+    },
+    {
+      "name": "S7_06_duplicate_count_stable",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "S7_07_place_whitespace_collapsed",
+      "ok": false,
+      "detail": "老街  \n 桥头"
+    },
+    {
+      "name": "S7_08_list_limit0_count_one",
+      "ok": false,
+      "detail": "3"
+    },
+    {
+      "name": "S7_09_list_negative_count_one",
+      "ok": true,
+      "detail": "1"
+    },
+    {
+      "name": "S7_10_list_none_returns_all_three",
+      "ok": true,
+      "detail": "3"
+    },
+    {
+      "name": "S7_11_api_limit0_count_one",
+      "ok": false,
+      "detail": "3"
+    },
+    {
+      "name": "S7_13_material_day_padded_finds_items",
+      "ok": false,
+      "detail": "0"
+    },
+    {
+      "name": "S7_14_material_blank_day_empty",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "S7_15_material_empty_note_default",
+      "ok": true,
+      "detail": "从老街回来，带了一个一枚松果——就摆在桌角。"
+    },
+    {
+      "name": "S8_exception",
+      "ok": false,
+      "detail": "TypeError(\"int() argument must be a string, a bytes-like object or a real number, not 'list'\")"
+    },
+    {
+      "name": "S9_01_create_group_ok",
+      "ok": true,
+      "detail": "{\"id\": \"g_90958f2f\", \"members\": 3}"
+    },
+    {
+      "name": "S9_03_name_31_raises",
+      "ok": false,
+      "detail": ""
+    },
+    {
+      "name": "S9_04_name_reject_no_group_inserted",
+      "ok": false,
+      "detail": "2"
+    },
+    {
+      "name": "S9_05_blank_name_auto_generated",
+      "ok": true,
+      "detail": "小桌、阿团的小群"
+    },
+    {
+      "name": "S9_06_name_trimmed",
+      "ok": true,
+      "detail": "群名"
+    },
+    {
+      "name": "S9_08_user_send_2001_raises",
+      "ok": false,
+      "detail": ""
+    },
+    {
+      "name": "S9_09_user_send_2001_not_inserted",
+      "ok": false,
+      "detail": "3"
+    },
+    {
+      "name": "S9_10_user_send_2000_ok_full_length",
+      "ok": true,
+      "detail": "{\"len\": 2000, \"added\": 3}"
+    },
+    {
+      "name": "S9_11_api_send_2001_400",
+      "ok": false,
+      "detail": "200"
+    },
+    {
+      "name": "S9_12_api_send_2001_not_inserted",
+      "ok": false,
+      "detail": "{\"before\": 6, \"after\": 9}"
+    },
+    {
+      "name": "S9_13_get_group_limit0_one",
+      "ok": false,
+      "detail": "9"
+    },
+    {
+      "name": "S9_14_get_group_none_returns_all",
+      "ok": false,
+      "detail": "{\"none\": 9, \"all\": 6}"
+    },
+    {
+      "name": "S9_15_get_group_big_returns_all",
+      "ok": false,
+      "detail": ""
+    },
+    {
+      "name": "S9_16_get_group_missing_none",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "S9_17_api_get_missing_404",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "S9_18_auto_turns0_one",
+      "ok": false,
+      "detail": "2"
+    },
+    {
+      "name": "S9_19_auto_turns_none_two",
+      "ok": true,
+      "detail": "2"
+    },
+    {
+      "name": "S9_20_auto_turns_99_capped_6",
+      "ok": true,
+      "detail": "6"
+    },
+    {
+      "name": "S9_21_auto_starter_trimmed",
+      "ok": false,
+      "detail": "[\"a\"]"
+    },
+    {
+      "name": "S9_22_auto_invalid_starter_no_crash",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "S9_23_sync_padded_action_ok",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "S9_24_sync_invalid_action_raises",
+      "ok": true,
+      "detail": "ValueError"
+    },
+    {
+      "name": "S9_25_sync_member_trimmed",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "S9_26_sync_empty_members_all",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "S9_27_memorize_fallback_no_phone",
+      "ok": false,
+      "detail": "[{\"character_id\": \"a\", \"character_name\": \"小桌\", \"text\": \"在「记忆群」里和大家聊了 1 条，最后说到「我电话13812345678 记一下」。\"}, {\"character_id\": \"b\", \"character_name\": \"阿团\", \"text\": \"在「记忆群」里和大家聊了 1 条，最后说到「我电话13812345678 记一下」。\""
+    },
+    {
+      "name": "S9_28_memorize_fallback_no_partial_phone",
+      "ok": false,
+      "detail": ""
+    },
+    {
+      "name": "S9_29_memorize_stored_no_phone",
+      "ok": false,
+      "detail": "在「记忆群」里和大家聊了 1 条，最后说到「我电话13812345678 记一下」。"
+    },
+    {
+      "name": "S9_30_memorize_reply_phone_redacted",
+      "ok": false,
+      "detail": "[{\"character_id\": \"a\", \"character_name\": \"小桌\", \"text\": \"我电话13812345678\"}, {\"character_id\": \"b\", \"character_name\": \"阿团\", \"text\": \"我电话13812345678\"}]"
+    },
+    {
+      "name": "S9_31_memorize_second_call_skips",
+      "ok": true,
+      "detail": "{\"skipped\": \"没有新消息需要记\", \"remaining\": 0}"
+    },
+    {
+      "name": "S9_32_api_memorize_missing_400",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "S9_33_memory_reply_direct_redacts_phone",
+      "ok": false,
+      "detail": "电话13812345678 记一下"
+    },
+    {
+      "name": "S9_34_fallback_direct_redacts_email",
+      "ok": false,
+      "detail": "在「群」里和大家聊了 1 条，最后说到「邮箱 leak@example.com 记得」。"
+    },
+    {
+      "name": "S9_35_api_create_name31_400",
+      "ok": false,
+      "detail": "200"
+    },
+    {
+      "name": "S9_36_api_auto_turns0_one",
+      "ok": false,
+      "detail": "{\"status\": 200, \"n\": 2}"
+    },
+    {
+      "name": "S10_01_souvenirs_checks_http_ok",
+      "ok": false,
+      "detail": ""
+    },
+    {
+      "name": "S10_02_souvenirs_checks_ok_false",
+      "ok": false,
+      "detail": ""
+    },
+    {
+      "name": "S10_03_souvenirs_keep_error_text",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "S10_04_souvenirs_json_parse_fallback",
+      "ok": false,
+      "detail": ""
+    },
+    {
+      "name": "S10_05_group_textarea_maxlength_2000",
+      "ok": false,
+      "detail": ""
+    },
+    {
+      "name": "S10_06_group_j_checks_http_ok",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "S10_08_memory_has_load_sequence",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "S10_09_group_uses_busy_map",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "S10_10_group_uses_drafts_map",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "S11_01_undo_api_missing_404",
+      "ok": true,
+      "detail": "404"
+    },
+    {
+      "name": "S11_02_undo_blank_raises_valueerror",
+      "ok": true,
+      "detail": "ValueError"
+    },
+    {
+      "name": "S11_03_reaction_api_bad_state_400",
+      "ok": true,
+      "detail": "400"
+    },
+    {
+      "name": "S11_04_reaction_api_bad_action_400",
+      "ok": true,
+      "detail": "400"
+    },
+    {
+      "name": "S11_05_reaction_api_set_wave",
+      "ok": true,
+      "detail": "200"
+    },
+    {
+      "name": "S11_06_reaction_api_get_wave",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "S11_07_reaction_api_clear_default",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "S11_08_emotion_loop_api_limit0_one",
+      "ok": true,
+      "detail": "{\"status\": 200, \"items\": 1}"
+    },
+    {
+      "name": "S11_09_export_api_media_type",
+      "ok": true,
+      "detail": "text/markdown; charset=utf-8"
+    },
+    {
+      "name": "S11_10_export_api_disposition",
+      "ok": true,
+      "detail": "attachment; filename=deskpet-memory.md"
+    },
+    {
+      "name": "S11_11_export_api_no_sources_when_false",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "S11_12_export_api_sources_redacted",
+      "ok": true,
+      "detail": ""
+    }
+  ]
+}

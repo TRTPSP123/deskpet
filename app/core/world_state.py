@@ -57,7 +57,7 @@ def _baseline() -> dict:
     return dict(BASELINE_G)
 
 
-def ensure_state(conn=None, now: int | None = None) -> dict:
+def ensure_state(conn=None, now: int | None = None, *, commit: bool = True) -> dict:
     if conn is None:
         conn = db.get_conn()
     now = int(now if now is not None else now_ms())
@@ -75,7 +75,8 @@ def ensure_state(conn=None, now: int | None = None) -> dict:
              b["mood_label"], b["mood_intensity"], json.dumps(b, ensure_ascii=False),
              0, now, "init", "init", "world-v0.2", "shadow", now),
         )
-        conn.commit()
+        if commit:
+            conn.commit()
     return dict(conn.execute("SELECT * FROM world_state WHERE id='default'").fetchone())
 
 
@@ -144,7 +145,7 @@ def _step(state: dict, steps: int) -> dict:
 
 
 def _write(conn, before: dict, after: dict, *, tick_at: int, cause_event_id: str,
-           cause_type: str, mode: str = "shadow") -> dict:
+           cause_type: str, mode: str = "shadow", commit: bool = True) -> dict:
     now = tick_at
     deltas = {}
     for k in ("energy", "valence", "arousal", "social", "rest", "curiosity",
@@ -174,7 +175,8 @@ def _write(conn, before: dict, after: dict, *, tick_at: int, cause_event_id: str
              json.dumps(before, ensure_ascii=False), json.dumps(after, ensure_ascii=False),
              json.dumps(deltas, ensure_ascii=False), mode, now),
         )
-        conn.commit()
+        if commit:
+            conn.commit()
     return dict(conn.execute("SELECT * FROM world_state WHERE id='default'").fetchone())
 
 
@@ -220,12 +222,13 @@ def tick(conn=None, at_ms: int | None = None, *, cause_event_id: str = "",
 
 
 def apply_delta(conn=None, delta: dict | None = None, *, cause_event_id: str = "",
-                cause_type: str = "affect_event", at_ms: int | None = None) -> dict:
+                cause_type: str = "affect_event", at_ms: int | None = None,
+                commit: bool = True) -> dict:
     """其他模块只写 delta：读当前状态→加增量→夹紧→留痕。必须带 cause_event_id。"""
     if conn is None:
         conn = db.get_conn()
     now = int(at_ms if at_ms is not None else now_ms())
-    state = ensure_state(conn, now)
+    state = ensure_state(conn, now, commit=commit)
     delta = delta or {}
     after = dict(state)
     for k, dv in delta.items():
@@ -235,7 +238,7 @@ def apply_delta(conn=None, delta: dict | None = None, *, cause_event_id: str = "
                                 str(state.get("mood_label") or "calm"))
     cid = cause_event_id or f"delta:{now}"
     written = _write(conn, state, after, tick_at=now, cause_event_id=cid,
-                     cause_type=cause_type, mode=str(state.get("mode") or "shadow"))
+                     cause_type=cause_type, mode=str(state.get("mode") or "shadow"), commit=commit)
     return {"state": written, "cause_event_id": cid, "delta": delta}
 
 

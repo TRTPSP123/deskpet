@@ -86,7 +86,7 @@ def _latest_session_id(conn) -> str:
     try:
         rows = conn.execute(
             "SELECT session_id, MAX(time) AS mt FROM messages WHERE status='normal' "
-            "GROUP BY session_id ORDER BY mt DESC LIMIT 80"
+            "GROUP BY session_id ORDER BY mt DESC"
         ).fetchall()
         for row in rows:
             sid = str(row["session_id"] or "").strip()
@@ -184,11 +184,9 @@ def _fallback_summary(rows) -> str:
     """无模型时的本地摘要：只摘原话片段，不编造。"""
     bits: list[str] = []
     for r in rows:
-        txt = re.sub(r"\s+", " ", privacy.redact(r["content"] or "")).strip()
+        txt = privacy.redact_clip(re.sub(r"\s+", " ", r["content"] or "").strip(), 46)
         if not txt:
             continue
-        if len(txt) > 46:
-            txt = txt[:45].rstrip() + "…"
         if r["role"] == "user":
             bits.append(f"- 你说过：{txt}")
         else:
@@ -302,13 +300,18 @@ def compress(session_id: str = "", *, message_ids: list[str] | None = None,
     conn = db.get_conn()
     sid = _resolve_session(session_id)
     _keep, todo, _last_seq = _pending_rows(conn, sid)
+    todo_ids = {str(r["id"]) for r in todo}
     if message_ids is not None:
         want = {str(x).strip() for x in message_ids if str(x).strip()}
         if not want:
             raise ValueError("没有选中要压缩的消息")
+        missing = want - todo_ids
+        if missing:
+            # K647：只要有一个勾选项已不在待压缩范围，就整批拒绝，不能悄悄少压几条
+            raise ValueError("选中的消息不在待压缩范围内，请刷新预览再试")
         rows = [r for r in todo if str(r["id"]) in want]
-        if not rows:
-            raise ValueError("选中的消息不在待压缩范围内")
+        if len(rows) > MANUAL_MAX:
+            raise ValueError(f"一次最多压缩 {MANUAL_MAX} 条，请分批选择")
     else:
         rows = todo[:MANUAL_MAX]
     if not rows:
@@ -344,14 +347,14 @@ def _public_summary(conn, row) -> dict:
                 if not r or (r["status"] or "normal") != "normal":
                     continue
                 previews.append({"id": r["id"], "role": r["role"],
-                                 "content": privacy.redact((r["content"] or "")[:90])})
+                                 "content": privacy.redact_clip(r["content"] or "", 90)})
         except Exception:
             pass
     status = row["status"] or "active"
     return {
         "id": row["id"], "session_id": row["session_id"],
         "from_seq": int(row["from_seq"] or 0), "to_seq": int(row["to_seq"] or 0),
-        "summary": row["summary"] or "", "source_count": len(ids),
+        "summary": privacy.redact(row["summary"] or ""), "source_count": len(ids),
         "status": status, "status_label": STATUS_LABELS.get(status, status),
         "reverted": status == "reverted",
         "zone": (row["zone"] if "zone" in row.keys() else "") or "hot",
@@ -363,18 +366,25 @@ def _public_summary(conn, row) -> dict:
 def list_compressions(session_id: str = "", limit: int = 50) -> dict:
     conn = db.get_conn()
     sid = _resolve_session(session_id)
-    limit = max(1, min(int(limit or 50), 200))
+    limit = 50 if limit is None else int(limit)
+    limit = max(1, min(limit, 200))
     rows = conn.execute(
         "SELECT id, session_id, from_seq, to_seq, summary, source_ids, created_at, status, zone "
         "FROM summaries WHERE session_id=? ORDER BY created_at DESC, to_seq DESC LIMIT ?",
         (sid, limit),
     ).fetchall()
     items = [_public_summary(conn, r) for r in rows]
+    # K647：计数查全量，不能被当前页 limit 截短
+    counts = {"active_count": 0, "reverted_count": 0, "needs_rebuild_count": 0, "deprecated_count": 0}
+    for cr in conn.execute(
+        "SELECT COALESCE(status, 'active') AS st, COUNT(*) AS c FROM summaries "
+        "WHERE session_id=? GROUP BY COALESCE(status, 'active')", (sid,)
+    ).fetchall():
+        key = f"{cr['st']}_count"
+        if key in counts:
+            counts[key] = int(cr["c"] or 0)
     return {"ok": True, "session_id": sid, "items": items, "count": len(items),
-            "active_count": sum(1 for x in items if x["status"] == "active"),
-            "reverted_count": sum(1 for x in items if x["status"] == "reverted"),
-            "needs_rebuild_count": sum(1 for x in items if x["status"] == "needs_rebuild"),
-            "deprecated_count": sum(1 for x in items if x["status"] == "deprecated")}
+            "total_count": sum(counts.values()), **counts}
 
 
 def undo_summary(summary_id: str) -> dict:
@@ -410,8 +420,11 @@ def undo_summary(summary_id: str) -> dict:
 
 def sources(summary_id: str) -> dict:
     conn = db.get_conn()
+    sid_ = str(summary_id or "").strip()
+    if not sid_:
+        raise KeyError("summary_not_found")
     row = conn.execute(
-        "SELECT id, session_id, source_ids, status FROM summaries WHERE id=?", (summary_id,)
+        "SELECT id, session_id, source_ids, status FROM summaries WHERE id=?", (sid_,)
     ).fetchone()
     if not row:
         raise KeyError("summary_not_found")
@@ -437,7 +450,7 @@ def sources(summary_id: str) -> dict:
                 out.append({"id": r["id"], "seq": int(r["seq"] or 0), "role": r["role"],
                             "content": privacy.redact(r["content"] or ""),
                             "time": int(r["time"] or 0), "status": "normal"})
-    return {"ok": True, "summary_id": summary_id, "status": row["status"] or "active",
+    return {"ok": True, "summary_id": sid_, "status": row["status"] or "active",
             "items": out, "count": len(out)}
 
 
@@ -532,9 +545,7 @@ def export_markdown(session_id: str = "", *, include_sources: bool = True) -> st
                     if not m or (m["status"] or "normal") != "normal":
                         continue
                     who = "你" if m["role"] == "user" else "小桌"
-                    text = privacy.redact(re.sub(r"\s+", " ", m["content"] or "")).strip()
-                    if len(text) > 160:
-                        text = text[:159] + "…"
+                    text = privacy.redact_clip(re.sub(r"\s+", " ", m["content"] or "").strip(), 160)
                     quotes.append(f"  - {who}：{text}")
                 if quotes:
                     out.append("  <details><summary>原话节选（前 8 条）</summary>")

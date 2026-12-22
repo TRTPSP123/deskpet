@@ -521,7 +521,7 @@ def make_inner_thought(session_id: str, user_text: str, reply_text: str) -> Opti
             return None
         if thought.endswith(("吗", "呢", "么", "?")):
             return None
-        return record(session_id, "chat", detail="在和你聊天", feeling=thought, source="inner")
+        return record("", "chat", detail="在和你聊天", feeling=thought, source="inner")
     except Exception as e:  # noqa: BLE001 - 嘀咕是装饰层，失败不影响对话
         log.warning("inner thought failed: %s", e)
         return None
@@ -563,7 +563,8 @@ def _recent_message_minutes(session_id: str, now_ms: Optional[int] = None) -> Op
         if not t:
             return None
         ref_ms = int(now_ms) if now_ms is not None else _now_ms()
-        return (ref_ms - int(t)) / 60000.0
+        # K647：时钟校准前的未来消息时间戳会产生负分钟，夹到 0 表示“刚刚还在聊”
+        return max(0.0, (ref_ms - int(t)) / 60000.0)
     except Exception:
         return None
 
@@ -582,7 +583,7 @@ def current(session_id: str, now: Optional[datetime] = None) -> Dict[str, Any]:
     K645：出行到期结算与"当前展示什么状态"解耦——聊天/睡觉期间到期也按时结算；
     今天还没有空闲记录时回看昨天最后一条出行，跨午夜不丢；结算时间用出行结束时刻。
     """
-    now = now or datetime.now(_TZ)
+    now = now if now is not None else datetime.now(_TZ)
     today_s = now.strftime("%Y-%m-%d")
     now_ms = int(now.timestamp() * 1000)
     gap = _recent_message_minutes(session_id, now_ms=now_ms)
@@ -590,6 +591,7 @@ def current(session_id: str, now: Optional[datetime] = None) -> Dict[str, Any]:
     duration = TRAVEL_MINUTES
     back_note = ""
     back_feeling = ""
+    returned_now = False
 
     idle_rows = [a for a in list_day(session_id, today_s) if a["kind"] in IDLE_KINDS]
     trip = None
@@ -620,6 +622,8 @@ def current(session_id: str, now: Optional[datetime] = None) -> Dict[str, Any]:
                 from ..core import souvenirs as _souvenirs
                 _sv = _souvenirs.settle_trip(trip, now=end_ms)
                 if _sv.get("ok") and _sv.get("name"):
+                    # K647：settle_trip 幂等，每次调用都返回 ok/name；只有第一次真正结算才算“刚回来”
+                    returned_now = not bool(_sv.get("duplicate"))
                     back_note = (f"从{trip.get('title') or '外面'}回来了，"
                                  f"带回来一个{_sv['name']}，坐下歇着。")
                     back_feeling = ("出去半天，回来反而更清醒了。"
@@ -684,7 +688,7 @@ def current(session_id: str, now: Optional[datetime] = None) -> Dict[str, Any]:
         "away_minutes": int(away) if kind == "travel" else 0,
         "duration_min": int(duration) if kind == "travel" else 0,
         # K646：刚带着纪念品回来，调用方别拿随机空闲行为把这条回报顶掉
-        "returned": bool(back_note),
+        "returned": returned_now,
     }
 
 
@@ -767,15 +771,21 @@ def _commit_self_memory(session_id: str, rec: Dict[str, Any]) -> None:
         return
     conn = db.get_conn()
     now = rec.get("time") or _now_ms()
-    # 同标题经历已记过就不重复立（标题里的 %/_ 按字面匹配，不能当 LIKE 通配符）
-    esc = title.replace("\\", "\\\\").replace("%", "\\%").replace("_", "\\_")
+    tag = SELF_TAG[kind]
+    # K647：只按“自己生成的开头模板”去重，不能拿标题在任意旧情节里做子串匹配
+    if kind == "tv":
+        prefix = f"我看了《{title}》"
+    elif int(rec.get("duration_min") or 0) > SHORT_TRIP_MINUTES:
+        prefix = f"我出门待了大半天，去了{title}"
+    else:
+        prefix = f"我出门转了一圈，去了{title}"
+    esc = prefix.replace("\\", "\\\\").replace("%", "\\%").replace("_", "\\_")
     dup = conn.execute(
         "SELECT 1 FROM episodes WHERE status='active' AND who='self_activity' "
-        "AND what LIKE ? ESCAPE '\\' LIMIT 1", (f"%{esc}%",),
+        "AND what LIKE ? ESCAPE '\\' LIMIT 1", (f"{esc}%",),
     ).fetchone()
     if dup:
         return
-    tag = SELF_TAG[kind]
     if kind == "tv":
         detail = rec.get("detail", "")
         intro = detail.split("。", 1)[1] if "。" in detail else detail
@@ -975,9 +985,19 @@ ACTIVITY_ROTATE_SECONDS = 15 * 60
 _stop = threading.Event()
 
 
+_sched_lock = threading.Lock()
+_sched_thread: Optional[threading.Thread] = None
+
+
 def start_scheduler() -> None:
-    t = threading.Thread(target=_sched_loop, daemon=True, name="activity-scheduler")
-    t.start()
+    """只启动一条活动调度线程；重复调用是幂等的。"""
+    global _sched_thread
+    with _sched_lock:
+        if _sched_thread is not None and _sched_thread.is_alive():
+            return
+        t = threading.Thread(target=_sched_loop, daemon=True, name="activity-scheduler")
+        _sched_thread = t
+        t.start()
 
 
 def _sched_loop() -> None:
@@ -988,8 +1008,8 @@ def _sched_loop() -> None:
             log.warning("activity scheduler tick failed: %s", e)
 
 
-def _tick() -> None:
-    now = datetime.now(_TZ)
+def _tick(now: Optional[datetime] = None) -> None:
+    now = now if now is not None else datetime.now(_TZ)
     # 睡觉时段不写空闲行为（状态栏由睡觉接管）
     if now.hour >= SLEEP_FROM or now.hour < SLEEP_TO:
         return
@@ -999,6 +1019,9 @@ def _tick() -> None:
     try:
         cur = current(sid, now)
         if cur["kind"] in ("chat", "sleep"):
+            return
+        # K647：刚带纪念品回来的这次 tick 不顶掉“回来了”提示
+        if cur.get("returned"):
             return
         # 出行没结束就别换：人还在外面，状态栏不该跳回“玩手机”
         if cur["kind"] == "travel":

@@ -420,10 +420,11 @@ def pet_emotion(req: dict | None = None) -> dict:
 
     body = req or {}
     name = str(body.get("name") or "")
-    secs = body.get("seconds") or _action.TEMP_EMOTION_SECONDS
+    raw_secs = body.get("seconds")
+    secs = _action.TEMP_EMOTION_SECONDS if raw_secs is None else raw_secs
     try:
-        st = _action.set_temp_emotion(name, int(secs))
-    except ValueError as e:
+        st = _action.set_temp_emotion(name, secs)
+    except (TypeError, ValueError) as e:
         from fastapi import HTTPException
         raise HTTPException(status_code=400, detail=str(e))
     return {"ok": True, **st}

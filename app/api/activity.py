@@ -46,7 +46,8 @@ def post_inner(req: InnerIn) -> dict:
         return {"ok": False, "error": "empty"}
     if len(thought) > 2000:
         return {"ok": False, "error": "thought 太长（上限 2000 字）"}
-    rec = activity.record(req.session_id, "chat", detail="在和你聊天",
+    # K647：桌宠只有一条生活流，嘀咕统一落到空会话；传了聊天 session_id 也不能写到别的流里
+    rec = activity.record("", "chat", detail="在和你聊天",
                           feeling=thought, source="inner")
     return {"ok": True, "record": rec}
 

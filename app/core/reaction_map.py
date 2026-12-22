@@ -125,14 +125,15 @@ def set_mapping(state: str, action_id: str) -> dict:
     else:
         data.pop(state, None)
     from ..settings_store import set as _set
-    _set(SETTING_KEY, json.dumps(data, ensure_ascii=False))
-    # 同步清掉 schema 对应的单项值，避免设置页选择框回显旧值
+    # K647：单项键才是权威；先写单项键，失败就整次放弃，避免 JSON 改了却实际不生效
     s = next((x for x in STATES if x["state"] == state), None)
     if s:
-        try:
-            _set(s["key"], action_id)
-        except Exception:
-            pass
+        _set(s["key"], action_id)
+    # 旧版 JSON 同步写入；单项键已权威，JSON 失败不会让映射回退旧值
+    try:
+        _set(SETTING_KEY, json.dumps(data, ensure_ascii=False))
+    except Exception:
+        pass
     return snapshot()
 
 
@@ -201,8 +202,8 @@ def record_trigger(state: str, action_id: str, *, now: int | None = None) -> dic
         ).fetchone()
         count = int(row["triggered"]) if row else 0
         last = int(row["last_at"]) if row else 0
-        # K645：首次命中（last=0）或系统时钟回拨（ts<last）也算新一次，不能长期不计数
-        counted = (last <= 0) or (ts < last) or (ts - last >= DEDUPE_SECONDS)
+        # K647：用“是否首次落库”判断，显式 now=0 也能正确计一次；时钟回拨/满 10 分钟仍计新一次
+        counted = (row is None) or (ts < last) or (ts - last >= DEDUPE_SECONDS)
         if counted:
             count += 1
             conn.execute(
