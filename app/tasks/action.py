@@ -31,6 +31,8 @@ ACTIONS: Dict[str, str] = {
     "travel": "出门半天",
     "sleep": "睡觉",
     "chat": "聊天中",
+    "jump": "蹦一下",
+    "wave": "打招呼",
 }
 
 DEFAULTS = {
@@ -88,6 +90,8 @@ ACTION_EMOTION = {
     "travel": "happy",
     "read": "think",
     "idle": "calm",
+    "jump": "happy",
+    "wave": "happy",
 }
 
 
@@ -160,11 +164,11 @@ def decide(
     hour = _hour(now)
 
     if not enabled():
-        return {"id": "idle", "name": ACTIONS["idle"], "why": "动作表已关"}
+        return {"id": "idle", "name": ACTIONS["idle"], "why": "动作表已关", "state": "idle_night"}
 
     # ① 正在说话 → 气泡（这条永远最高优先，否则会出现"嘴在动但没有气泡"）
     if speaking:
-        return {"id": "bubble", "name": ACTIONS["bubble"], "why": "正在说话"}
+        return {"id": "bubble", "name": ACTIONS["bubble"], "why": "正在说话", "state": "speaking"}
 
     # ② 刚聊完还没到待机时间 → 保持桌面姿态
     idle_after = 3.0
@@ -173,32 +177,32 @@ def decide(
     except Exception:  # noqa: BLE001
         pass
     if last_chat_ts and (now - last_chat_ts) < idle_after * 60:
-        return {"id": "desk", "name": ACTIONS["desk"], "why": f"刚聊过，{idle_after:g} 分钟内不回待机"}
+        return {"id": "desk", "name": ACTIONS["desk"], "why": f"刚聊过，{idle_after:g} 分钟内不回待机", "state": "after_chat"}
 
     # ③ 睡眠时段 → 睡觉（优先于写日记：23 点后就睡）
     if _is_sleep_hour(hour):
-        return {"id": "sleep", "name": ACTIONS["sleep"], "why": "到了睡觉时段"}
+        return {"id": "sleep", "name": ACTIONS["sleep"], "why": "到了睡觉时段", "state": "sleep"}
 
     # ④ 深夜窗 → 写日记
     if WRITE_HOURS[0] <= hour < WRITE_HOURS[1]:
-        return {"id": "write", "name": ACTIONS["write"], "why": "到了写日记的时段"}
+        return {"id": "write", "name": ACTIONS["write"], "why": "到了写日记的时段", "state": "write"}
 
     # ⑤ 话题标签 → 对应动作
     for t, act in TAG_ACTION:
         if tag and tag == t:
-            return {"id": act, "name": ACTIONS[act], "why": f"这轮的话题是「{t}」"}
+            return {"id": act, "name": ACTIONS[act], "why": f"这轮的话题是「{t}」", "state": "topic"}
 
     # ⑥ 下午空窗 → 无聊（不发消息，只是坐着发呆）
     if BORED_HOURS[0] <= hour < BORED_HOURS[1]:
-        return {"id": "bored", "name": ACTIONS["bored"], "why": "下午这个点，通常没什么事"}
+        return {"id": "bored", "name": ACTIONS["bored"], "why": "下午这个点，通常没什么事", "state": "bored"}
 
     # ⑦ 情绪低 → 趴桌
     if expr in ("low", "tired"):
-        return {"id": "desk", "name": ACTIONS["desk"], "why": f"这一轮情绪是 {expr}"}
+        return {"id": "desk", "name": ACTIONS["desk"], "why": f"这一轮情绪是 {expr}", "state": "low_mood"}
 
     # ⑧ 白天空闲轮换：浏览 / 手机 / 电视 / 游戏，偶尔出门走走；其余时段待机
     if TRAVEL_HOURS[0] <= hour < 22:
         rot = _rotating(now, hour)
-        return {"id": rot, "name": ACTIONS[rot], "why": "空闲，自己找点事做"}
+        return {"id": rot, "name": ACTIONS[rot], "why": "空闲，自己找点事做", "state": "free_day"}
 
-    return {"id": "idle", "name": ACTIONS["idle"], "why": "没有命中的轴 → 待机"}
+    return {"id": "idle", "name": ACTIONS["idle"], "why": "没有命中的轴 → 待机", "state": "idle_night"}

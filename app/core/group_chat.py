@@ -220,6 +220,36 @@ def get_group(gid: str, limit: int = 200) -> dict | None:
     return out
 
 
+def sync_action(gid: str, action: str, member_ids: list[str] | None = None) -> dict:
+    """K640：窗口内同屏 2–3 个角色同步做同一个动作（一起跳 / 打招呼）。
+
+    不跨到桌面、不改聊天记录；只返回同一时刻的事件，让群聊页舞台同步播放。
+    """
+    labels = {"jump": "一起蹦一下", "wave": "一起打个招呼"}
+    act = str(action or "").strip().lower()
+    if act not in labels:
+        raise ValueError("动作只能是 jump 或 wave")
+    gro = get_group(gid)
+    if gro is None:
+        raise ValueError("这个群不存在了")
+    members = [m for m in (gro.get("members") or []) if m.get("exists")]
+    if member_ids:
+        want = [str(x) for x in member_ids if str(x).strip()]
+        picked = [m for m in members if m["id"] in want]
+        if picked:
+            members = picked
+    members = members[:3]   # 同屏最多 3 个，避免小窗口挤成一团
+    if not members:
+        raise ValueError("群里还没有能出场的角色")
+    now = _now_ms()
+    return {
+        "group_id": gid, "group_name": gro.get("name") or "群聊",
+        "action": act, "label": labels[act], "at": now, "duration_ms": 900,
+        "sync": True, "members": members[:3],
+        "note": "只在群聊窗口的小舞台里同步播放，不跳出应用窗口。",
+    }
+
+
 def create_group(name: str, member_ids: list[str]) -> dict:
     ids: list[str] = []
     for x in member_ids or []:

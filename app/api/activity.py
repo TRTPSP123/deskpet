@@ -54,3 +54,13 @@ def post_inner(req: InnerIn) -> dict:
 def post_pick(session_id: str = "") -> dict:
     rec = activity.pick_idle("")  # 单一生活流
     return {"ok": True, "record": rec}
+
+
+@router.get("/api/pet/souvenirs")
+def get_souvenirs(limit: int = 50) -> dict:
+    """K640：旅行带回来的小纪念品列表（只读）。"""
+    from ..core import souvenirs
+    try:
+        return souvenirs.list_items(limit)
+    except Exception as exc:  # noqa: BLE001
+        return {"ok": False, "error": type(exc).__name__, "items": [], "count": 0}

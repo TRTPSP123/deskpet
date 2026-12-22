@@ -555,6 +555,13 @@ def build(session_id: str, day: Optional[str] = None) -> Dict[str, Any]:
                 _log_exc('diary.py.L403', _exc)
 
     paras = [p.strip() for p in text.split("\n") if p.strip()]
+    # K640：写完/读到当天日记时，给情绪回路一条小幅经历（幂等，不重复）
+    if d == today and (text or "").strip():
+        try:
+            from ..persona import emotion_loop as _loop
+            _loop.record_experience("diary", d, f"{d} 的日记记下了今天的事", emotion="calm", intensity=0.28)
+        except Exception as _loop_exc:  # noqa: BLE001
+            log.warning("diary emotion experience failed: %s", _loop_exc)
     return {
         "title": title,
         "date": d,

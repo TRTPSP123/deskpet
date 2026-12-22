@@ -189,6 +189,10 @@ body {
   max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
 }
 .msg-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 4px; }
+.fb-btn { border: 1px solid rgba(124,58,237,.16); background: rgba(124,58,237,.05); color: #6b5a9e; border-radius: 999px; padding: 2px 9px; font-size: 12px; line-height: 1.5; cursor: pointer; font-family: inherit; }
+.fb-btn:hover { border-color: rgba(124,58,237,.45); background: rgba(124,58,237,.12); }
+.fb-btn:disabled { opacity: .5; cursor: default; }
+.fb-done { font-size: 11.5px; color: #6b6580; }
 /* 2026-12-03 主人反馈：连续几条“想起你了”逐条往右缩。原因不是文字变长，
    而是 proactive 行被 align-self:center 居中：每条宽度不同，左边缘就跟着漂。
    改成和普通助手消息同一条左边线，虚线气泡保留，但不再“缩进”。 */

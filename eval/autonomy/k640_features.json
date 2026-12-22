@@ -1,0 +1,318 @@
+{
+  "suite": "K640",
+  "passed": 62,
+  "failed": 0,
+  "total": 62,
+  "results": [
+    {
+      "name": "R1_reaction_map_snapshot",
+      "ok": true,
+      "detail": "{\"status\": 200, \"n\": 10}"
+    },
+    {
+      "name": "R2_reaction_map_bad_state_400",
+      "ok": true,
+      "detail": "{\"detail\":\"unknown_state\"}"
+    },
+    {
+      "name": "R3_reaction_map_bad_action_400",
+      "ok": true,
+      "detail": "{\"detail\":\"unknown_action\"}"
+    },
+    {
+      "name": "R4_reaction_map_set",
+      "ok": true,
+      "detail": "{\"state\": \"sleep\", \"label\": \"睡觉时段\", \"key\": \"avatar.map.sleep\", \"action\": \"jump\", \"action_label\": \"蹦一下\", \"triggered\": 0, \"last_at\": 0, \"last_action\": \"\"}"
+    },
+    {
+      "name": "R5_reaction_override_applied",
+      "ok": true,
+      "detail": "{\"id\": \"jump\", \"name\": \"蹦一下\", \"state\": \"sleep\", \"why\": \"夜里（按你的映射改成「蹦一下」）\", \"default_id\": \"sleep\", \"overridden\": true}"
+    },
+    {
+      "name": "R6_trigger_dedupe_10min",
+      "ok": true,
+      "detail": "[{\"state\": \"sleep\", \"triggered\": 1, \"last_at\": 1000000}, {\"state\": \"sleep\", \"triggered\": 1, \"last_at\": 1000000}, {\"state\": \"sleep\", \"triggered\": 2, \"last_at\": 1000601}]"
+    },
+    {
+      "name": "R7_trigger_visible_in_snapshot",
+      "ok": true,
+      "detail": "{\"state\": \"sleep\", \"label\": \"睡觉时段\", \"key\": \"avatar.map.sleep\", \"action\": \"jump\", \"action_label\": \"蹦一下\", \"triggered\": 2, \"last_at\": 1000601, \"last_action\": \"jump\"}"
+    },
+    {
+      "name": "R8_settings_shows_trigger_count",
+      "ok": true,
+      "detail": "睡觉时段（触发 2 次）"
+    },
+    {
+      "name": "R9_pet_action_smoke",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "R10_pet_action_endpoint_has_state",
+      "ok": true,
+      "detail": "{\"id\": \"web\", \"state\": \"free_day\", \"default_id\": \"web\", \"overridden\": false}"
+    },
+    {
+      "name": "R11_reaction_map_reset_default",
+      "ok": true,
+      "detail": "{\"state\": \"sleep\", \"label\": \"睡觉时段\", \"key\": \"avatar.map.sleep\", \"action\": \"\", \"action_label\": \"\", \"triggered\": 2, \"last_at\": 1000601, \"last_action\": \"jump\"}"
+    },
+    {
+      "name": "R12_jump_wave_actions_exist",
+      "ok": true,
+      "detail": "{\"jump\": \"蹦一下\", \"wave\": \"打招呼\"}"
+    },
+    {
+      "name": "M1_preview_splits_pinned_and_todo",
+      "ok": true,
+      "detail": "{\"pending\": 6, \"keep\": [\"m03\"], \"todo\": [\"m01\", \"m02\", \"m04\", \"m05\", \"m06\", \"m07\"]}"
+    },
+    {
+      "name": "M2_compress_local_fallback",
+      "ok": true,
+      "detail": "{\"gen\": \"local\", \"n\": 6}"
+    },
+    {
+      "name": "M3_messages_never_deleted",
+      "ok": true,
+      "detail": "7"
+    },
+    {
+      "name": "M4_sources_returns_original_text",
+      "ok": true,
+      "detail": "6"
+    },
+    {
+      "name": "M5_list_contains_active",
+      "ok": true,
+      "detail": "{\"active\": 1}"
+    },
+    {
+      "name": "M6_after_compress_only_pinned_kept",
+      "ok": true,
+      "detail": "{\"pending\": 0, \"kept\": [\"m03\"]}"
+    },
+    {
+      "name": "M7_maybe_summarize_respects_pinned_only",
+      "ok": true,
+      "detail": "null"
+    },
+    {
+      "name": "M8_export_markdown_sections",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "M9_undo_idempotent_and_reverted",
+      "ok": true,
+      "detail": "{\"status\": \"reverted\", \"dup\": true}"
+    },
+    {
+      "name": "M10_undo_keeps_watermark_no_repressure",
+      "ok": true,
+      "detail": "{\"pending\": 0, \"kept\": [\"m03\"]}"
+    },
+    {
+      "name": "M11_export_marks_reverted",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "M12_compress_out_of_scope_rejected",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "M13_api_preview",
+      "ok": true,
+      "detail": "200"
+    },
+    {
+      "name": "M14_api_list",
+      "ok": true,
+      "detail": "200"
+    },
+    {
+      "name": "M15_api_sources",
+      "ok": true,
+      "detail": "200"
+    },
+    {
+      "name": "M16_api_export_md",
+      "ok": true,
+      "detail": "attachment; filename=deskpet-memory.md"
+    },
+    {
+      "name": "M17_api_sources_404",
+      "ok": true,
+      "detail": "404"
+    },
+    {
+      "name": "M18_api_undo_missing_404",
+      "ok": true,
+      "detail": "404"
+    },
+    {
+      "name": "M19_partial_selection_keeps_skipped_pending",
+      "ok": true,
+      "detail": "[\"p1\", \"p3\"]"
+    },
+    {
+      "name": "M20_api_apply_selected",
+      "ok": true,
+      "detail": "{\"status\": 200, \"ids\": [\"p1\"]}"
+    },
+    {
+      "name": "M21_api_undo_ok",
+      "ok": true,
+      "detail": "reverted"
+    },
+    {
+      "name": "E1_up_feedback_updates_emotion_and_episode",
+      "ok": true,
+      "detail": "{\"emotion\": {\"emotion\": \"calm\", \"label\": \"平静\", \"intensity\": 0.2, \"raw\": {\"id\": \"default\", \"valence\": 0.25, \"arousal\": 0.35, \"dominance\": 0.5, \"emotions_json\": \"{\\\"warm\\\": 0.45}\", \"emotion_guide\": \"- 刚才这句话里听出暖意比较明显，因为你刚说「你回得真不错」；接下来语气暖一点，接住这份亲近，但别过度渲染。\\n当前状态：整体偏暖意，按这个基调回应，但别把情绪说得比事实还重。\", \"baseline_valence\": 0.1, \"baseline_arousal\": 0.35, \"baseline_dominance\": 0.5, \"confidence\": 0.82, \"source\": \"llm\", \"cause_event_id\": \"2857ec9f43714fffada5beb61cb7cd02\", \"updated_at\": 1797937267659, \"last_llm_at\": 1797937267659, \"fsm_state\": \"calm\", \"fsm_intensity\": 0.2, \"fsm_since\": 0, \"fsm_prev\": \"\", \"fsm_candidate\": \"\", \"fsm_candidate_hits\": 0, \"fsm_candidate_intensity\": 0.0, \"fsm_last_event_at\": 1797937267659, \"fsm_crisis_until\": 0, \"fsm_transitions\": 0, \"fsm_target\": \"warm\", \"fsm_route\": \"[\\\"calm\\\", \\\"warm\\\"]\", \"fsm_route_pos\": 0.315, \"fsm_direction\": \"rising\", \"fsm_valence\": 0.1973, \"fsm_arousal\": 0.3061, \"fsm_acute_until\": 0, \"emotions\": {\"warm\": 0.45}, \"fsm\": {\"effective\": \"calm\", \"state\": \"calm\", \"target\": \"warm\", \"direction\": \"rising\", \"route\": [\"calm\", \"warm\"], \"route_pos\": 0.315, \"valence\": 0.197, \"arousal\": 0.306, \"label\": \"平静\", \"compat_label\": \"calm\", \"intensity\": 0.2, \"intensity_word\":"
+    },
+    {
+      "name": "E2_up_duplicate_idempotent",
+      "ok": true,
+      "detail": "true"
+    },
+    {
+      "name": "E3_down_lowers_weight",
+      "ok": true,
+      "detail": "{\"before\": [0.5, 0.5], \"after\": [0.41, 0.375]}"
+    },
+    {
+      "name": "E4_correct_ok",
+      "ok": true,
+      "detail": "correct"
+    },
+    {
+      "name": "E5_bad_kind_raises",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "E6_api_bad_kind_400",
+      "ok": true,
+      "detail": "400"
+    },
+    {
+      "name": "E7_api_feedback_ok_and_duplicate",
+      "ok": true,
+      "detail": "{\"ok\": true, \"duplicate\": false, \"kind\": \"up\"}"
+    },
+    {
+      "name": "E8_api_history_counts",
+      "ok": true,
+      "detail": "{\"feedback\": 4, \"experience\": 0, \"up\": 2, \"down\": 1, \"correct\": 1}"
+    },
+    {
+      "name": "E9_experience_idempotent",
+      "ok": true,
+      "detail": "{\"dup\": true}"
+    },
+    {
+      "name": "E10_experience_clamps_emotion_and_intensity",
+      "ok": true,
+      "detail": "a87c09041b0b46bd9a05ec3fca826e6c"
+    },
+    {
+      "name": "S1_souvenir_created_idempotent",
+      "ok": true,
+      "detail": "一枚小贝壳"
+    },
+    {
+      "name": "S2_souvenir_moment_written",
+      "ok": true,
+      "detail": "今天去了巢湖边，带回来一个小东西：一枚小贝壳。在岸边捡的，边上磨得挺圆。现在摆在桌角。"
+    },
+    {
+      "name": "S3_souvenir_diary_material",
+      "ok": true,
+      "detail": "[\"从巢湖边回来，带了一个一枚小贝壳——在岸边捡的，边上磨得挺圆。\"]"
+    },
+    {
+      "name": "S4_souvenir_other_day_empty",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "S5_api_souvenirs_list",
+      "ok": true,
+      "detail": "1"
+    },
+    {
+      "name": "S6_souvenir_emotion_experience",
+      "ok": true,
+      "detail": "1"
+    },
+    {
+      "name": "S7_export_includes_souvenir",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "S8_souvenir_template_groups",
+      "ok": true,
+      "detail": "[\"一枚小贝壳\", \"一片压平的叶子\", \"一张手绘明信片\", \"一小块溪石\"]"
+    },
+    {
+      "name": "G1_sync_jump_ok",
+      "ok": true,
+      "detail": "{\"status\": 200, \"members\": 3}"
+    },
+    {
+      "name": "G2_sync_wave_filtered",
+      "ok": true,
+      "detail": "[\"b\"]"
+    },
+    {
+      "name": "G3_sync_bad_action_400",
+      "ok": true,
+      "detail": "400"
+    },
+    {
+      "name": "G4_sync_missing_group_400_or_404",
+      "ok": true,
+      "detail": "400"
+    },
+    {
+      "name": "G5_sync_unknown_members_fallback",
+      "ok": true,
+      "detail": "3"
+    },
+    {
+      "name": "G6_sync_does_not_write_chat_log",
+      "ok": true,
+      "detail": "[0, 0]"
+    },
+    {
+      "name": "W1_memory_page_compression_ui",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "W2_index_souvenirs_entry",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "W3_chat_feedback_buttons",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "W4_group_stage_ui",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "W5_souvenirs_page_script",
+      "ok": true,
+      "detail": ""
+    }
+  ]
+}

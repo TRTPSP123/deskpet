@@ -606,6 +606,15 @@ def current(session_id: str, now: Optional[datetime] = None) -> Dict[str, Any]:
                 back_feeling = ("出去半天，回来反而更清醒了。"
                                 if duration > SHORT_TRIP_MINUTES
                                 else "就出去走了一圈，回来身上松快了点。")
+                # K640：旅行回来结算一个小纪念品（幂等；写朋友圈/日记素材/情绪回写）
+                try:
+                    from ..core import souvenirs as _souvenirs
+                    _sv = _souvenirs.settle_trip(trip)
+                    if _sv.get("ok") and _sv.get("name"):
+                        back_note = (f"从{trip.get('title') or '外面'}回来了，"
+                                     f"带回来一个{_sv['name']}，坐下歇着。")
+                except Exception as _sv_exc:  # noqa: BLE001
+                    log.warning("settle souvenir failed: %s", _sv_exc)
 
     base = KINDS.get(kind, {"label": kind, "icon": ""})
     latest = list_day(session_id)
@@ -907,6 +916,14 @@ def material_for_diary(day: Optional[str] = None) -> List[str]:
         else:
             line = f"{label}，{detail or '随便打发了一阵时间'}"
         out.append(f"{at} {line.strip('。')}。")
+    # K640：旅行带回来的小纪念品也是当天日记素材
+    try:
+        from ..core import souvenirs as _souvenirs
+        for line in _souvenirs.material_for_diary(day):
+            if line not in out:
+                out.append(line)
+    except Exception as _sv_exc:  # noqa: BLE001
+        log.warning("souvenir diary material failed: %s", _sv_exc)
     return out
 
 

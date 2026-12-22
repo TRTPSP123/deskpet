@@ -1,6 +1,13 @@
 """摘要生成：每 N 条消息 LLM 总结，保留 source_ids 指向原文。
 
 对应文档 7.5。高重要度记忆（pinned episode）不参与压缩。
+
+K640 增补「记忆压缩透明可恢复」：
+- 预览：列出已保留（置顶/高显著度）与将压缩的原话，不写库；
+- 手动压缩：用户确认后才生成摘要；LLM 不可用/失败时用本地抽取兜底；
+- 撤销：摘要状态置 reverted，不再参与召回，原始消息从未删除；
+- 原话回看：按摘要 source_ids 取回完整原文；
+- Markdown 导出：画像 / 情节 / 摘要 / 日记 / 纪念品一起导出。
 """
 from __future__ import annotations
 
@@ -8,11 +15,14 @@ import json
 import re
 import time
 import uuid
+from datetime import datetime, timedelta, timezone
 
 from .. import db
 from . import privacy
 
 SUMMARY_EVERY = 5  # 每 5 条消息触发一次摘要
+MANUAL_MAX = 80    # 单次手动压缩最多处理的原话条数
+_TZ = timezone(timedelta(hours=8))
 
 
 def _split_source_ids(raw: str) -> set[str]:
@@ -29,69 +39,446 @@ def _split_source_ids(raw: str) -> set[str]:
     return {x.strip().strip("\"'") for x in re.split(r"[,;\s]+", s) if x.strip()}
 
 
+def _ids_of(raw: str) -> list[str]:
+    s = (raw or "").strip()
+    if not s:
+        return []
+    if s.startswith("["):
+        try:
+            arr = json.loads(s)
+            if isinstance(arr, list):
+                return [str(x).strip() for x in arr if str(x).strip()]
+        except Exception:
+            pass
+    return [x.strip().strip("\"'") for x in re.split(r"[,;\s]+", s) if x.strip()]
+
+
 def _now_ms() -> int:
     return int(time.time() * 1000)
+
+
+def _latest_session_id(conn) -> str:
+    try:
+        row = conn.execute(
+            "SELECT session_id FROM messages WHERE status='normal' ORDER BY time DESC LIMIT 1"
+        ).fetchone()
+        if row and row["session_id"]:
+            return str(row["session_id"])
+    except Exception:
+        pass
+    return "default"
+
+
+def _resolve_session(session_id: str) -> str:
+    sid = str(session_id or "").strip()
+    return sid or _latest_session_id(db.get_conn())
+
+
+def _last_summarized_seq(conn, session_id: str) -> int:
+    """按全部摘要（含已撤销）算水位：撤销的那批原话不会马上被自动再压一遍。"""
+    row = conn.execute(
+        "SELECT MAX(to_seq) m FROM summaries WHERE session_id=?", (session_id,)
+    ).fetchone()
+    return int(row["m"] or 0) if row else 0
+
+
+def _pinned_ids(conn, session_id: str) -> set[str]:
+    out: set[str] = set()
+    try:
+        for r in conn.execute(
+            "SELECT source_ids FROM episodes WHERE session_id=? AND salience>=1.0", (session_id,)
+        ).fetchall():
+            out |= _split_source_ids(r["source_ids"] or "")
+    except Exception:
+        pass
+    return out
+
+
+def _pending_rows(conn, session_id: str):
+    last_seq = _last_summarized_seq(conn, session_id)
+    rows = conn.execute(
+        "SELECT id, seq, role, content, time FROM messages "
+        "WHERE session_id=? AND seq>? AND status='normal' ORDER BY seq ASC",
+        (session_id, last_seq),
+    ).fetchall()
+    # K640：手动按条勾选压缩可能跳过中间的某几条；只按 to_seq 水位会把跳过的原话永久漏掉。
+    # 因此改为「没出现在任何摘要 source_ids 里、且未被水位覆盖」的并集：source_ids 精确记账，
+    # 撤销摘要也不删 source_ids，所以既不会漏压也不会在撤销后自动重压。
+    try:
+        summarized: set[str] = set()
+        for s in conn.execute(
+            "SELECT source_ids FROM summaries WHERE session_id=? AND COALESCE(source_ids,'')!=''",
+            (session_id,),
+        ).fetchall():
+            summarized |= _split_source_ids(s["source_ids"] or "")
+        if summarized:
+            extra = conn.execute(
+                "SELECT id, seq, role, content, time FROM messages "
+                "WHERE session_id=? AND seq<=? AND status='normal' ORDER BY seq ASC",
+                (session_id, last_seq),
+            ).fetchall()
+            # 水位内没被任何摘要 source_ids 记账、也没被置顶/删掉的原话，都算漏压的待办。
+            # 置顶原话本来就不参与压缩，留在原处不算漏；已硬删的原话查不到，不会复活。
+            rows = sorted([r for r in rows] + [r for r in extra if str(r["id"]) not in summarized],
+                          key=lambda r: int(r["seq"] or 0))
+        # 摘要存在但原话已被硬删时，水位内已无 id 可查，上面 extra 为空即等价于按水位（不会复活已删消息）。
+    except Exception:
+        pass
+    pinned = _pinned_ids(conn, session_id)
+    keep = [r for r in rows if r["id"] in pinned]
+    todo = [r for r in rows if r["id"] not in pinned]
+    return keep, todo, last_seq
+
+
+def _msg_public(r, *, pinned: bool = False) -> dict:
+    return {
+        "id": r["id"], "seq": int(r["seq"] or 0), "role": r["role"],
+        "content": privacy.redact(r["content"] or ""), "time": int(r["time"] or 0),
+        "pinned": bool(pinned),
+    }
+
+
+def _fallback_summary(rows) -> str:
+    """无模型时的本地摘要：只摘原话片段，不编造。"""
+    bits: list[str] = []
+    for r in rows:
+        txt = re.sub(r"\s+", " ", privacy.redact(r["content"] or "")).strip()
+        if not txt:
+            continue
+        if len(txt) > 46:
+            txt = txt[:45].rstrip() + "…"
+        if r["role"] == "user":
+            bits.append(f"- 你说过：{txt}")
+        else:
+            bits.append(f"- 聊到：{txt}")
+        if len(bits) >= 8:
+            break
+    if not bits:
+        return "- 这一段没有可摘的正文。"
+    return "\n".join(bits)
+
+
+def _make_summary(rows, *, use_llm: bool = True) -> tuple[str, str]:
+    """返回 (summary, generator)。generator: llm / local。"""
+    transcript = "\n".join(
+        f"{r['role']}: {privacy.redact(r['content'] or '')}" for r in rows
+    )
+    if use_llm:
+        try:
+            from ..llm import client
+            prompt = [
+                {"role": "system",
+                 "content": "你是记忆摘要器。把对话浓缩成要点，只保留关键事实、明确约定、未完成事项、重要情绪。不编造、不扩写。"},
+                {"role": "user", "content": transcript + "\n\n请用中文输出 3~8 条简洁要点。"},
+            ]
+            got = str(client.chat(prompt) or "").strip()
+            if got:
+                return privacy.redact(got), "llm"
+        except Exception:
+            pass
+    return _fallback_summary(rows), "local"
+
+
+def _insert_summary(conn, session_id: str, rows, summary: str, *, now: int | None = None) -> dict:
+    from_seq = int(rows[0]["seq"] or 0)
+    to_seq = int(rows[-1]["seq"] or 0)
+    source_ids = [str(r["id"]) for r in rows]
+    sid = uuid.uuid4().hex
+    ts = int(now if now is not None else _now_ms())
+    with db._lock:
+        conn.execute(
+            "INSERT INTO summaries(id, session_id, from_seq, to_seq, summary, source_ids, created_at) "
+            "VALUES(?,?,?,?,?,?,?)",
+            (sid, session_id, from_seq, to_seq, summary, ",".join(source_ids), ts),
+        )
+        conn.commit()
+    return {"id": sid, "session_id": session_id, "from_seq": from_seq, "to_seq": to_seq,
+            "summary": summary, "source_ids": source_ids, "source_count": len(source_ids),
+            "status": "active", "created_at": ts}
 
 
 def maybe_summarize(session_id: str) -> dict | None:
     """若上次摘要后有 >=SUMMARY_EVERY 条新消息，则生成摘要并落库；否则返回 None。"""
     conn = db.get_conn()
-    last = conn.execute(
-        "SELECT MAX(to_seq) m FROM summaries WHERE session_id=? AND status='active'",
-        (session_id,),
-    ).fetchone()
-    last_seq = last["m"] or 0
-    rows = conn.execute(
-        "SELECT id, seq, role, content FROM messages "
-        "WHERE session_id=? AND seq>? AND status='normal' ORDER BY seq ASC",
-        (session_id, last_seq),
-    ).fetchall()
-
-    # 排除 pinned episode 覆盖的原文（高重要度不压缩）
-    pinned_ids: set[str] = set()
-    for r in conn.execute(
-        "SELECT source_ids FROM episodes WHERE session_id=? AND salience>=1.0", (session_id,)
-    ).fetchall():
-        pinned_ids |= _split_source_ids(r["source_ids"])
-    rows = [r for r in rows if r["id"] not in pinned_ids]
+    _keep, rows, _last_seq = _pending_rows(conn, session_id)
     if len(rows) < SUMMARY_EVERY:
         return None
+    rows = rows[:MANUAL_MAX]
+    summary, _gen = _make_summary(rows, use_llm=True)
+    rec = _insert_summary(conn, session_id, rows, summary)
+    return {"from_seq": rec["from_seq"], "to_seq": rec["to_seq"], "summary": summary,
+            "id": rec["id"], "source_count": rec["source_count"]}
 
-    from ..llm import client
 
-    lines = []
-    source_ids = []
-    for r in rows:
-        lines.append(f"{r['role']}: {privacy.redact(r['content'] or '')}")
-        source_ids.append(r["id"])
-    transcript = "\n".join(lines)
-    prompt = [
-        {
-            "role": "system",
-            "content": "你是记忆摘要器。把对话浓缩成要点，只保留关键事实、明确约定、未完成事项、重要情绪。不编造、不扩写。",
-        },
-        {
-            "role": "user",
-            "content": transcript + "\n\n请用中文输出 3~8 条简洁要点。",
-        },
-    ]
-    summary = privacy.redact(client.chat(prompt) or "")
+def preview(session_id: str = "") -> dict:
+    """压缩前预览：保留哪些原话、将压缩哪些原话、摘要草稿长什么样。"""
+    conn = db.get_conn()
+    sid = _resolve_session(session_id)
+    keep, todo, last_seq = _pending_rows(conn, sid)
+    batch = todo[:MANUAL_MAX]
+    draft = _fallback_summary(batch) if batch else ""
+    return {
+        "ok": True, "session_id": sid, "last_summarized_seq": last_seq,
+        "pending_count": len(todo), "batch_count": len(batch),
+        "can_compress": bool(batch),
+        "auto_threshold": SUMMARY_EVERY,
+        "will_compress": [_msg_public(r) for r in batch[:30]],
+        "kept": [_msg_public(r, pinned=True) for r in keep[:30]],
+        "kept_count": len(keep),
+        "remaining_count": max(0, len(todo) - len(batch)),
+        "draft_summary": draft,
+        "note": "压缩只生成摘要并保留原文，不删任何聊天记录；置顶/高显著度原话不参与压缩。",
+    }
 
-    from_seq = rows[0]["seq"]
-    to_seq = rows[-1]["seq"]
-    with db._lock:
-        conn.execute(
-            "INSERT INTO summaries(id, session_id, from_seq, to_seq, summary, source_ids, created_at) "
-            "VALUES(?,?,?,?,?,?,?)",
-            (
-                uuid.uuid4().hex,
-                session_id,
-                from_seq,
-                to_seq,
-                summary,
-                ",".join(source_ids),
-                _now_ms(),
-            ),
-        )
-        conn.commit()
-    return {"from_seq": from_seq, "to_seq": to_seq, "summary": summary}
+
+def compress(session_id: str = "", *, message_ids: list[str] | None = None,
+             use_llm: bool = True, now: int | None = None) -> dict:
+    """手动压缩指定（或当前待压缩）原话。原始消息保持不变，可随时撤销摘要。"""
+    conn = db.get_conn()
+    sid = _resolve_session(session_id)
+    _keep, todo, _last_seq = _pending_rows(conn, sid)
+    if message_ids:
+        want = {str(x) for x in message_ids if str(x).strip()}
+        rows = [r for r in todo if str(r["id"]) in want]
+        if not rows:
+            raise ValueError("选中的消息不在待压缩范围内")
+    else:
+        rows = todo[:MANUAL_MAX]
+    if not rows:
+        raise ValueError("现在没有可压缩的新消息")
+    rows = rows[:MANUAL_MAX]
+    summary, gen = _make_summary(rows, use_llm=use_llm)
+    rec = _insert_summary(conn, sid, rows, summary, now=now)
+    rec["generator"] = gen
+    rec["ok"] = True
+    return rec
+
+
+def _public_summary(conn, row) -> dict:
+    ids = _ids_of(row["source_ids"] or "")
+    previews = []
+    if ids:
+        try:
+            q = ",".join("?" for _ in ids[:3])
+            for r in conn.execute(
+                f"SELECT id, role, content FROM messages WHERE id IN ({q})", ids[:3]
+            ).fetchall():
+                previews.append({"id": r["id"], "role": r["role"],
+                                 "content": privacy.redact((r["content"] or "")[:90])})
+        except Exception:
+            pass
+    status = row["status"] or "active"
+    return {
+        "id": row["id"], "session_id": row["session_id"],
+        "from_seq": int(row["from_seq"] or 0), "to_seq": int(row["to_seq"] or 0),
+        "summary": row["summary"] or "", "source_count": len(ids),
+        "status": status, "reverted": status == "reverted",
+        "zone": (row["zone"] if "zone" in row.keys() else "") or "hot",
+        "created_at": int(row["created_at"] or 0), "source_previews": previews,
+        "source_ids": ids,
+    }
+
+
+def list_compressions(session_id: str = "", limit: int = 50) -> dict:
+    conn = db.get_conn()
+    sid = _resolve_session(session_id)
+    limit = max(1, min(int(limit or 50), 200))
+    rows = conn.execute(
+        "SELECT id, session_id, from_seq, to_seq, summary, source_ids, created_at, status, zone "
+        "FROM summaries WHERE session_id=? ORDER BY created_at DESC, to_seq DESC LIMIT ?",
+        (sid, limit),
+    ).fetchall()
+    items = [_public_summary(conn, r) for r in rows]
+    return {"ok": True, "session_id": sid, "items": items, "count": len(items),
+            "active_count": sum(1 for x in items if x["status"] == "active"),
+            "reverted_count": sum(1 for x in items if x["status"] == "reverted")}
+
+
+def undo_summary(summary_id: str) -> dict:
+    """撤销一条摘要：不再参与召回/提示词，但原文一条不删。"""
+    conn = db.get_conn()
+    sid_ = str(summary_id or "").strip()
+    if not sid_:
+        raise ValueError("missing_summary_id")
+    row = conn.execute(
+        "SELECT id, session_id, from_seq, to_seq, summary, source_ids, created_at, status, zone "
+        "FROM summaries WHERE id=?", (sid_,)
+    ).fetchone()
+    if not row:
+        raise KeyError("summary_not_found")
+    already = (row["status"] or "active") == "reverted"
+    if not already:
+        with db._lock:
+            conn.execute("UPDATE summaries SET status='reverted' WHERE id=?", (sid_,))
+            conn.commit()
+    out = _public_summary(conn, conn.execute(
+        "SELECT id, session_id, from_seq, to_seq, summary, source_ids, created_at, status, zone "
+        "FROM summaries WHERE id=?", (sid_,)
+    ).fetchone())
+    out.update({"ok": True, "duplicate": already,
+                "message": "这条摘要已撤销，不再参与回忆；原文还在，随时可以回看。"})
+    return out
+
+
+def sources(summary_id: str) -> dict:
+    conn = db.get_conn()
+    row = conn.execute(
+        "SELECT id, session_id, source_ids, status FROM summaries WHERE id=?", (summary_id,)
+    ).fetchone()
+    if not row:
+        raise KeyError("summary_not_found")
+    ids = _ids_of(row["source_ids"] or "")
+    out = []
+    if ids:
+        q = ",".join("?" for _ in ids[:300])
+        by_id = {str(r["id"]): r for r in conn.execute(
+            f"SELECT id, seq, role, content, time, status FROM messages WHERE id IN ({q})", ids[:300]
+        ).fetchall()}
+        for mid in ids[:300]:
+            r = by_id.get(mid)
+            if r:
+                out.append({"id": r["id"], "seq": int(r["seq"] or 0), "role": r["role"],
+                            "content": privacy.redact(r["content"] or ""),
+                            "time": int(r["time"] or 0), "status": r["status"]})
+            else:
+                out.append({"id": mid, "seq": 0, "role": "",
+                            "content": "（这条原话已删除，摘要里仅保留编号）", "time": 0,
+                            "status": "missing"})
+    return {"ok": True, "summary_id": summary_id, "status": row["status"] or "active",
+            "items": out, "count": len(out)}
+
+
+def export_markdown(session_id: str = "", *, include_sources: bool = True) -> str:
+    """把可带走的记忆导出成 Markdown；不删库、不改任何状态。"""
+    conn = db.get_conn()
+    sid = _resolve_session(session_id)
+    now = datetime.now(_TZ)
+    out: list[str] = []
+    out.append("# 小桌记忆导出")
+    out.append("")
+    out.append(f"- 会话：`{sid}`")
+    out.append(f"- 导出时间：{now.strftime('%Y-%m-%d %H:%M')}")
+    out.append("- 说明：压缩摘要与原始消息都在本机；本文件只读导出，不会修改记忆。")
+    out.append("")
+
+    out.append("## 一、关于你（画像）")
+    try:
+        rows = conn.execute(
+            "SELECT category, facet, value, confidence FROM user_profile "
+            "WHERE status='active' ORDER BY category, confidence DESC LIMIT 120"
+        ).fetchall()
+        if rows:
+            for r in rows:
+                val = privacy.redact(str(r["value"] or "")).strip()
+                if val:
+                    out.append(f"- **{r['category'] or '其他'} · {r['facet'] or '未分类'}**：{val}")
+        else:
+            out.append("- （还没有画像条目）")
+    except Exception as exc:
+        out.append(f"- （画像读取失败：{type(exc).__name__}）")
+    out.append("")
+
+    out.append("## 二、记得的事（高显著度情节）")
+    try:
+        rows = conn.execute(
+            "SELECT what, when_time, salience, confidence, tag FROM episodes "
+            "WHERE session_id=? AND status='active' ORDER BY salience DESC, when_time DESC LIMIT 120",
+            (sid,),
+        ).fetchall()
+        if rows:
+            for r in rows:
+                when = ""
+                if r["when_time"]:
+                    try:
+                        when = datetime.fromtimestamp(int(r["when_time"]) / 1000, _TZ).strftime("%Y-%m-%d")
+                    except Exception:
+                        when = ""
+                tag = f"「{r['tag']}」" if r["tag"] else ""
+                out.append(f"- {('- ' + when + ' ') if when else ''}{tag}{privacy.redact(r['what'] or '')}"
+                           f"（显著度 {float(r['salience'] or 0):.2f}）")
+        else:
+            out.append("- （还没有情节记忆）")
+    except Exception as exc:
+        out.append(f"- （情节读取失败：{type(exc).__name__}）")
+    out.append("")
+
+    out.append("## 三、压缩摘要（可回看原话）")
+    summaries = []
+    try:
+        summaries = conn.execute(
+            "SELECT id, from_seq, to_seq, summary, source_ids, created_at, status FROM summaries "
+            "WHERE session_id=? ORDER BY from_seq ASC, created_at ASC LIMIT 120", (sid,)
+        ).fetchall()
+    except Exception:
+        summaries = []
+    if not summaries:
+        out.append("- （还没有压缩摘要）")
+    for idx, r in enumerate(summaries, 1):
+        st = "已撤销（不参与回忆，原文仍在）" if (r["status"] or "active") == "reverted" else "生效中"
+        out.append(f"### {idx}. 原话 #{int(r['from_seq'] or 0)}–#{int(r['to_seq'] or 0)} · {st}")
+        out.append("")
+        for line in str(r["summary"] or "").strip().splitlines():
+            line = line.strip()
+            if line:
+                out.append(line if line.startswith(("-", "*", "•")) else "- " + line)
+        ids = _ids_of(r["source_ids"] or "")
+        out.append(f"\n原文条目：{len(ids)} 条；摘要编号：`{r['id']}`")
+        if include_sources and ids and st == "生效中":
+            try:
+                q = ",".join("?" for _ in ids[:8])
+                mrows = {str(m["id"]): m for m in conn.execute(
+                    f"SELECT id, role, content FROM messages WHERE id IN ({q})", ids[:8]
+                ).fetchall()}
+                quotes = []
+                for mid in ids[:8]:
+                    m = mrows.get(mid)
+                    if not m:
+                        continue
+                    who = "你" if m["role"] == "user" else "小桌"
+                    text = privacy.redact(re.sub(r"\s+", " ", m["content"] or "")).strip()
+                    if len(text) > 160:
+                        text = text[:159] + "…"
+                    quotes.append(f"  - {who}：{text}")
+                if quotes:
+                    out.append("  <details><summary>原话节选（前 8 条）</summary>")
+                    out.extend(quotes)
+                    out.append("  </details>")
+            except Exception:
+                pass
+        out.append("")
+
+    out.append("## 四、日记")
+    try:
+        drows = conn.execute(
+            "SELECT day, title, text FROM diaries WHERE session_id=? ORDER BY day DESC LIMIT 60",
+            (sid,),
+        ).fetchall()
+        if drows:
+            for r in drows:
+                out.append(f"### {r['day']} {('· ' + r['title']) if r['title'] else ''}")
+                out.append("")
+                out.append(str(r["text"] or "").strip())
+                out.append("")
+        else:
+            out.append("- （还没有日记）")
+    except Exception as exc:
+        out.append(f"- （日记读取失败：{type(exc).__name__}）")
+    out.append("")
+
+    out.append("## 五、带回来的小纪念品")
+    try:
+        srows = conn.execute(
+            "SELECT name, place, note, day, created_at FROM souvenirs ORDER BY created_at DESC LIMIT 60"
+        ).fetchall()
+        if srows:
+            for r in srows:
+                day = r["day"] or ""
+                out.append(f"- {day + ' ' if day else ''}**{r['name']}**（{r['place']}）：{r['note'] or ''}")
+        else:
+            out.append("- （还没有带回过东西）")
+    except Exception:
+        out.append("- （还没有带回过东西）")
+    out.append("")
+    out.append("---")
+    out.append("想撤销某条压缩摘要：在小桌「记忆星图 / 记忆管理 → 记忆压缩」里点「撤销这条摘要」；原文不会丢。")
+    return "\n".join(out) + "\n"

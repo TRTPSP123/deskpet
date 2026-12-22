@@ -321,7 +321,14 @@ def presence_action(expr: str = "", tag: str = "", speaking: bool = False):
         ).fetchone()
         if row and row[0]:
             last = float(row[0]) / 1000.0
-        return _action.decide(expr=expr, tag=tag, speaking=speaking, last_chat_ts=last)
+        info = _action.decide(expr=expr, tag=tag, speaking=speaking, last_chat_ts=last)
+        try:
+            from ..core import reaction_map as _rm
+            info = _rm.apply_to_decision(info)
+            _rm.record_trigger(str(info.get("state") or ""), str(info.get("id") or ""))
+        except Exception:
+            pass
+        return info
     except Exception as e:  # noqa: BLE001
         _log_exc("api/session.py.presence_action", e)
         return {"id": "idle", "name": "待机", "why": "查表失败，退回待机"}

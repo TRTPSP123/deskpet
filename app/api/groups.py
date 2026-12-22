@@ -25,6 +25,20 @@ class AutoIn(BaseModel):
     hint: str = Field("", max_length=200)
 
 
+class SyncActionIn(BaseModel):
+    action: str = "jump"
+    member_ids: list[str] = Field(default_factory=list)
+
+
+@router.post("/{gid}/sync-action")
+def group_sync_action(gid: str, req: SyncActionIn) -> dict:
+    """K640：窗内同屏同步动作（jump/wave），不跨桌面、不写聊天记录。"""
+    try:
+        return {"ok": True, **group_chat.sync_action(gid, req.action, req.member_ids)}
+    except ValueError as e:
+        raise HTTPException(status_code=400, detail=str(e))
+
+
 @router.get("")
 def list_groups() -> dict:
     return {"ok": True, "groups": group_chat.list_groups()}

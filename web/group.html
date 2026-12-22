@@ -46,6 +46,24 @@
   .btn.danger:hover{border-color:var(--warn);color:var(--warn)}
   .btn:disabled{opacity:.5;cursor:not-allowed}
   .msgs{flex:1;overflow:auto;padding:18px 22px 10px;display:flex;flex-direction:column;gap:12px}
+  /* K640：窗口内同屏小舞台（最多 3 个角色，右键或按钮同步动作） */
+  .stage{display:none;margin:10px 22px 0;padding:8px 12px;border:1px solid #e4dcf8;border-radius:14px;background:linear-gradient(120deg,#fbf9ff,#f4f0ff);align-items:center;gap:14px;flex:0 0 auto}
+  .stage.on{display:flex}
+  .stage-actors{display:flex;align-items:flex-end;gap:14px;min-height:74px}
+  .actor{width:64px;text-align:center;user-select:none;cursor:context-menu;position:relative}
+  .actor .face{width:46px;height:46px;margin:0 auto 4px;border-radius:50%;display:flex;align-items:center;justify-content:center;color:#fff;font-weight:800;font-size:16px;overflow:hidden;box-shadow:0 3px 9px rgba(80,55,160,.16);transform-origin:50% 90%}
+  .actor .face img{width:100%;height:100%;object-fit:cover;display:block}
+  .actor .nm{font-size:11px;color:var(--ink2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .actor.jump{animation:stageJump .44s cubic-bezier(.3,-.2,.3,1.25) 2}
+  .actor.wave .face{animation:stageWave .36s ease-in-out 2}
+  @keyframes stageJump{0%,100%{transform:translateY(0)}35%{transform:translateY(-14px)}65%{transform:translateY(0)}}
+  @keyframes stageWave{0%,100%{transform:rotate(0)}25%{transform:rotate(-14deg)}75%{transform:rotate(14deg)}}
+  .stage-tools{margin-left:auto;display:flex;align-items:center;gap:7px;flex-wrap:wrap;justify-content:flex-end}
+  .stage-hint{font-size:11px;color:#8d84a3;white-space:nowrap}
+  .stage-menu{position:fixed;z-index:40;display:none;background:#fff;border:1px solid #e0d8f4;border-radius:11px;box-shadow:0 10px 28px rgba(40,25,90,.18);padding:5px;min-width:128px}
+  .stage-menu.on{display:block}
+  .stage-menu button{display:block;width:100%;border:0;background:transparent;text-align:left;padding:7px 10px;border-radius:8px;font-size:12.5px;color:var(--ink);cursor:pointer}
+  .stage-menu button:hover{background:var(--soft);color:var(--brand)}
   .empty{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;color:var(--ink2);gap:8px;padding:24px}
   .empty .big{font-size:34px}
   .empty b{color:var(--ink);font-size:16px}
@@ -137,6 +155,14 @@
       <b>把几个角色拉进一个群</b>
       <p>在这里你可以和多个宠物角色一起聊天，也可以点「让它们聊两句」，让角色和角色自己接话。<br>每个角色仍然是独立的一套记忆和性格。</p>
     </div>
+    <div class="stage" id="stage">
+      <div class="stage-actors" id="stageActors"></div>
+      <div class="stage-tools">
+        <button class="btn" id="btnJump" title="让同屏的角色一起蹦一下">一起跳</button>
+        <button class="btn" id="btnWave" title="让同屏的角色一起打招呼">打招呼</button>
+        <span class="stage-hint">窗口内同屏 · 右键角色也能选</span>
+      </div>
+    </div>
     <div class="msgs" id="msgs" style="display:none"></div>
     <div class="composer" id="composer" style="display:none">
       <div class="hint">
@@ -168,12 +194,16 @@
     </div>
   </div>
 </div>
+<div class="stage-menu" id="stageMenu" role="menu">
+  <button type="button" data-act="jump">一起跳</button>
+  <button type="button" data-act="wave">打招呼</button>
+</div>
 <div class="toast" id="toast"></div>
 
 <script>
 (function(){
   var $ = function(id){ return document.getElementById(id); };
-  var state = { chars: [], charsLoaded: false, groups: [], cur: null, busy: false, busyGid: '', creating: false, deleting: false, selectSeq: 0, replyTo: null };
+  var state = { chars: [], charsLoaded: false, groups: [], cur: null, busy: false, busyGid: '', creating: false, deleting: false, selectSeq: 0, replyTo: null, stageCid: '' };
   var PALETTE = ['#7c5cff','#e26d9b','#2fa58a','#e08a2e','#4f86e8','#9a63d6','#3c9fb5','#d15b5b'];
 
   function snippet(s, n){
@@ -345,19 +375,69 @@
   }
   function clearReply(){ state.replyTo = null; updateReplyBar(); }
 
+  function renderStage(g){
+    var ms = (g.members || []).filter(function(m){ return m && m.exists; }).slice(0, 3);
+    $('stageActors').innerHTML = ms.map(function(m){
+      var face = m.avatar_url
+        ? '<img src="' + esc(m.avatar_url) + '" alt="">'
+        : esc(initial(m.name));
+      return '<div class="actor" data-cid="' + esc(m.id) + '" title="右键选同步动作">' +
+        '<div class="face" style="background:' + hashColor(m.id) + '">' + face + '</div>' +
+        '<div class="nm">' + esc(m.name) + '</div></div>';
+    }).join('');
+    $('stage').classList.toggle('on', !!ms.length);
+    $('stageActors').querySelectorAll('.actor').forEach(function(el){
+      el.addEventListener('contextmenu', function(e){
+        e.preventDefault();
+        state.stageCid = el.getAttribute('data-cid') || '';
+        var menu = $('stageMenu');
+        menu.classList.add('on');
+        var x = Math.min(e.clientX, Math.max(4, window.innerWidth - 144));
+        var y = Math.min(e.clientY, Math.max(4, window.innerHeight - 92));
+        menu.style.left = x + 'px';
+        menu.style.top = y + 'px';
+      });
+    });
+  }
+  function hideStageMenu(){ $('stageMenu').classList.remove('on'); state.stageCid = ''; }
+  function syncStageAction(action, ids){
+    if (!state.cur) return;
+    var gid = state.cur.id;
+    var mid = (ids && ids.length) ? ids : [];
+    api('/api/groups/' + encodeURIComponent(gid) + '/sync-action', {
+      method: 'POST', body: { action: action, member_ids: mid }
+    }).then(function(d){
+      if (sameGroup(gid)){
+        renderMain();
+        var targets = (d.members || []).map(function(m){ return String(m.id); });
+        $('stageActors').querySelectorAll('.actor').forEach(function(el){
+          if (targets.indexOf(String(el.getAttribute('data-cid'))) < 0) return;
+          el.classList.remove('jump', 'wave');
+          void el.offsetWidth;
+          el.classList.add(action);
+          setTimeout(function(){ el.classList.remove(action); }, 1000);
+        });
+      }
+      toast(d.label || '同步动作');
+    }).catch(function(e){ toast(e.message || '同步动作失败'); });
+  }
+
   function renderMain(){
     var g = state.cur;
     if (!g){
       $('top').style.display = 'none';
+      $('stage').classList.remove('on');
       $('msgs').style.display = 'none';
       $('composer').style.display = 'none';
       $('empty').style.display = 'flex';
+      hideStageMenu();
       return;
     }
     $('empty').style.display = 'none';
     $('top').style.display = 'flex';
     $('msgs').style.display = 'flex';
     $('composer').style.display = 'block';
+    renderStage(g);
     $('gTitle').textContent = g.name || '群聊';
     $('gMembers').innerHTML = (g.members || []).map(function(m){
       return '<span class="chip"><span class="mini-av" style="background:' + hashColor(m.id) + '">' +
@@ -546,6 +626,20 @@
   $('btnRefresh').onclick = function(){ loadChars(true).then(loadGroups).then(function(){ if (state.cur) return selectGroup(state.cur.id); }).catch(function(e){ toast(e.message || '刷新失败'); }); };
   $('btnAuto').onclick = autoChat;
   $('btnMemorize').onclick = memorize;
+  $('btnJump').onclick = function(){ syncStageAction('jump', []); };
+  $('btnWave').onclick = function(){ syncStageAction('wave', []); };
+  $('stageMenu').addEventListener('click', function(e){
+    var b = e.target && e.target.closest ? e.target.closest('button[data-act]') : null;
+    if (!b) return;
+    var cid = state.stageCid;
+    var act = b.getAttribute('data-act');
+    hideStageMenu();
+    syncStageAction(act, cid ? [cid] : []);
+  });
+  document.addEventListener('click', function(e){
+    if (!e.target.closest || !e.target.closest('#stageMenu')) hideStageMenu();
+  });
+  window.addEventListener('resize', hideStageMenu);
   $('msgs').addEventListener('click', function(e){
     var btn = e.target && e.target.closest ? e.target.closest('.replybtn') : null;
     if (!btn || !state.cur) return;

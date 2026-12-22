@@ -332,6 +332,12 @@ def pet_action() -> dict:
                 info = _action.decide(last_chat_ts=last)
         except Exception:  # noqa: BLE001 - 行为日志读不到就退回纯函数
             info = _action.decide(last_chat_ts=last)
+        try:
+            from ..core import reaction_map as _rm
+            info = _rm.apply_to_decision(info)
+            _rm.record_trigger(str(info.get("state") or ""), str(info.get("id") or ""))
+        except Exception:
+            pass
         aid = info.get("id", "")
         # 动作素材槽（插件文档 P1）：有图就给 URL，没图给空串——前端据此不画，不出现裂图
         try:
@@ -341,9 +347,64 @@ def pet_action() -> dict:
             asset = ""
         return {"id": aid, "name": info.get("name", ""), "why": info.get("why", ""),
                 "asset": asset, "emotion": _action.emotion_now(aid),
+                "state": info.get("state", ""), "default_id": info.get("default_id", aid),
+                "overridden": bool(info.get("overridden")),
                 "temp_emotion": _action.temp_emotion()}
     except Exception:  # noqa: BLE001 - 动作栏是装饰，不能影响主流程
         return {"id": "", "name": "", "why": ""}
+
+
+@router.get("/api/pet/reaction-map")
+def get_reaction_map() -> dict:
+    """K640：状态→动作映射表 + 每状态触发次数（给设置页/诊断用）。"""
+    from ..core import reaction_map
+    try:
+        return reaction_map.snapshot()
+    except Exception as exc:  # noqa: BLE001
+        return {"ok": False, "error": type(exc).__name__, "items": [], "actions": []}
+
+
+@router.post("/api/pet/reaction-map")
+def set_reaction_map(req: dict | None = None) -> dict:
+    """K640：改一个状态的映射。body: {state, action}；action 留空=恢复默认。"""
+    from fastapi import HTTPException
+    from ..core import reaction_map
+    body = req or {}
+    try:
+        return reaction_map.set_mapping(str(body.get("state") or ""), str(body.get("action") or ""))
+    except ValueError as exc:
+        raise HTTPException(status_code=400, detail=str(exc)) from exc
+    except Exception as exc:  # noqa: BLE001
+        return {"ok": False, "error": type(exc).__name__}
+
+
+@router.get("/api/pet/emotion/loop")
+def pet_emotion_loop(limit: int = 20) -> dict:
+    """K640：情绪闭环最近记录（反馈/经历）与当前情绪状态。"""
+    from ..persona import emotion_loop
+    try:
+        return emotion_loop.history(limit)
+    except Exception as exc:  # noqa: BLE001
+        return {"ok": False, "error": type(exc).__name__, "items": [], "counts": {}, "emotion": {}}
+
+
+@router.post("/api/pet/emotion/feedback")
+def pet_emotion_feedback(req: dict | None = None) -> dict:
+    """K640：用户反馈（up/down/correct）→ 修正情绪与关联记忆权重。"""
+    from fastapi import HTTPException
+    from ..persona import emotion_loop
+    body = req or {}
+    try:
+        return emotion_loop.submit_feedback(
+            str(body.get("kind") or ""),
+            session_id=str(body.get("session_id") or ""),
+            message_id=str(body.get("message_id") or ""),
+            note=str(body.get("note") or ""),
+        )
+    except ValueError as exc:
+        raise HTTPException(status_code=400, detail=str(exc)) from exc
+    except Exception as exc:  # noqa: BLE001
+        return {"ok": False, "error": type(exc).__name__}
 
 
 @router.post("/api/pet/emotion")

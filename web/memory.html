@@ -37,6 +37,32 @@
   .warn { color:#c0392b; }
   .claim-tag { display:inline-block; font-size:11px; color:var(--sub); border:1px solid var(--line); border-radius:999px; padding:1px 8px; margin-right:6px; }
   .claim-meta { color:var(--sub); font-size:12px; margin-top:2px; }
+  .comp-head { display:flex; gap:8px; flex-wrap:wrap; align-items:center; padding:10px 12px; border-bottom:1px solid var(--line); }
+  .comp-head button, .comp-link { border:1px solid var(--line); background:#fff; color:var(--ink); border-radius:999px; padding:5px 13px; font-size:12.5px; cursor:pointer; text-decoration:none; }
+  .comp-head button:hover, .comp-link:hover { border-color:var(--brand); color:var(--brand); }
+  .comp-head button.primary { background:var(--brand); border-color:var(--brand); color:#fff; }
+  .comp-head button:disabled { opacity:.45; cursor:not-allowed; }
+  .comp-note { color:var(--sub); font-size:12.5px; padding:9px 14px; line-height:1.65; }
+  .comp-split { display:grid; grid-template-columns:1fr 1fr; gap:10px; padding:0 12px 10px; }
+  @media (max-width:640px){ .comp-split { grid-template-columns:1fr; } }
+  .comp-col { border:1px solid var(--line); border-radius:11px; padding:8px 10px; background:#fbfaff; }
+  .comp-col b { font-size:12.5px; }
+  .comp-item { font-size:12px; color:var(--ink); margin:6px 0; line-height:1.55; display:flex; gap:6px; align-items:flex-start; }
+  .comp-item input { margin-top:4px; accent-color:var(--brand); }
+  .comp-item .role { color:var(--sub); flex:0 0 auto; }
+  .comp-card { padding:11px 14px; border-bottom:1px solid var(--line); }
+  .comp-card:last-child { border-bottom:0; }
+  .comp-card .head { display:flex; gap:8px; align-items:center; flex-wrap:wrap; font-size:12px; color:var(--sub); margin-bottom:4px; }
+  .comp-card .body { white-space:pre-wrap; font-size:13px; line-height:1.65; }
+  .comp-card .ops { display:flex; gap:8px; margin-top:6px; }
+  .comp-card .ops button { border:1px solid var(--line); background:#fff; border-radius:999px; padding:2px 10px; font-size:11.5px; cursor:pointer; color:var(--sub); }
+  .comp-card .ops button:hover { border-color:var(--brand); color:var(--brand); }
+  .comp-card.reverted { opacity:.62; }
+  .comp-badge { font-size:11px; border-radius:999px; padding:1px 8px; background:#eaf8ef; color:#1f8a4c; }
+  .comp-badge.off { background:#f5f1fa; color:#8a829c; }
+  .comp-src { margin-top:7px; background:#f8f6fd; border-radius:9px; padding:8px 10px; font-size:12px; line-height:1.6; }
+  .comp-src .m { margin:4px 0; }
+  .comp-src .who { color:var(--brand); font-weight:700; margin-right:4px; }
 </style>
 <script src="/font-runtime.js?v=20261202f4" data-font-page="other"></script>
 </head>
@@ -49,6 +75,17 @@
     <button data-go="galaxy">看记忆星图</button>
     <button data-go="timeline">看事件树</button>
     <button onclick="location.href='/health.html'">记忆体检</button>
+  </div>
+
+  <h2>记忆压缩 <span id="compCount">先预览再压 · 原话不删 · 可撤销 · 可导出 Markdown</span></h2>
+  <div class="grp" id="compressBox">
+    <div class="comp-head">
+      <button type="button" id="compPreviewBtn">预览待压缩</button>
+      <button type="button" class="primary" id="compApplyBtn" disabled>确认压缩</button>
+      <a class="comp-link" href="/api/memory/export.md" download="deskpet-memory.md">导出 Markdown</a>
+    </div>
+    <div class="comp-note" id="compPreview">正在看有没有待压缩的原话…</div>
+    <div id="compList"><div class="empty">还没有压缩摘要。</div></div>
   </div>
 
   <h2>它记得的你 <span id="pfCount"></span></h2>
@@ -235,6 +272,118 @@
       (bad.length ? bad.map(function (p) { return p[0] + ' ' + p[1]; }).join(' · ')
                   : '没有明显问题') + '</span></div>';
   }).catch(function () {});
+
+  /* K640：记忆压缩透明可撤销 + Markdown 导出 */
+  function postJson(u, body) {
+    return fetch(u, {
+      method: 'POST', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(body || {})
+    }).then(function (r) {
+      return r.json().catch(function () { return {}; }).then(function (d) {
+        if (!r.ok) throw new Error((d && d.detail) || '请求失败');
+        return d;
+      });
+    });
+  }
+  function roleName(r) { return r === 'user' ? '你' : (r === 'assistant' ? '小桌' : (r || '消息')); }
+  function previewHtml(p) {
+    var k = p.kept || [], w = p.will_compress || [];
+    var keptHtml = k.length ? k.map(function (m) {
+      return '<div class="comp-item"><span class="role">' + esc(roleName(m.role)) + '</span><span>' + esc(m.content || '') + '</span></div>';
+    }).join('') : '<div class="comp-item" style="color:#8a829c">这次没有被保留的原话</div>';
+    var todoHtml = w.length ? w.map(function (m) {
+      return '<label class="comp-item"><input type="checkbox" data-mid="' + esc(m.id) + '" checked>' +
+        '<span class="role">' + esc(roleName(m.role)) + '</span><span>' + esc(m.content || '') + '</span></label>';
+    }).join('') : '<div class="comp-item" style="color:#8a829c">没有新的原话需要压缩</div>';
+    var remain = p.remaining_count ? '（还有 ' + p.remaining_count + ' 条下一批再压）' : '';
+    return '<div style="margin-bottom:6px">待压缩 <b>' + (p.pending_count || 0) + '</b> 条' + esc(remain) +
+      ' · 会保留 <b>' + (p.kept_count || 0) + '</b> 条置顶/重要原话</div>' +
+      '<div class="comp-split"><div class="comp-col"><b>会保留的原话</b>' + keptHtml + '</div>' +
+      '<div class="comp-col"><b>会压成摘要的原话（可取消勾选）</b>' + todoHtml + '</div></div>' +
+      (p.draft_summary ? '<details style="padding:0 14px 10px"><summary style="font-size:12px;color:#6b6580;cursor:pointer">看看摘要草稿（实际压缩时生成）</summary><div class="comp-card" style="padding:8px 0;border:0"><div class="body">' + esc(p.draft_summary) + '</div></div></details>' : '');
+  }
+  var lastPreview = null;
+  function wirePreviewButtons() {
+    document.querySelectorAll('#compPreview input[data-mid]').forEach(function (cb) {
+      cb.onchange = function () {
+        var n = document.querySelectorAll('#compPreview input[data-mid]:checked').length;
+        document.getElementById('compApplyBtn').disabled = !n;
+      };
+    });
+  }
+  function loadCompression() {
+    var pv = j('/api/memory/compression/preview').then(function (p) {
+      lastPreview = p;
+      var box = document.getElementById('compPreview');
+      if (!p || p.ok === false) { box.innerHTML = '<div class="empty">读不到待压缩内容。</div>'; return; }
+      box.innerHTML = previewHtml(p);
+      wirePreviewButtons();
+      document.getElementById('compApplyBtn').disabled = !(p.can_compress && (p.will_compress || []).length);
+      document.getElementById('compCount').textContent = '待压缩 ' + (p.pending_count || 0) + ' 条 · 原话不删 · 可撤销 · 可导出 Markdown';
+    }).catch(function (e) {
+      document.getElementById('compPreview').innerHTML = '<div class="empty">预览失败：' + esc(e.message) + '</div>';
+    });
+    var ls = j('/api/memory/compression/list').then(function (d) {
+      var items = d.items || [];
+      var box = document.getElementById('compList');
+      if (!items.length) { box.innerHTML = '<div class="empty">还没有压缩摘要——先点上面「预览待压缩」看看。</div>'; return; }
+      box.innerHTML = items.map(function (it) {
+        var off = it.status === 'reverted';
+        return '<div class="comp-card' + (off ? ' reverted' : '') + '" data-sid="' + esc(it.id) + '">' +
+          '<div class="head"><span class="comp-badge' + (off ? ' off' : '') + '">' + (off ? '已撤销' : '生效中') + '</span>' +
+          '<span>原话 #' + esc(it.from_seq) + '–#' + esc(it.to_seq) + ' · ' + esc(it.source_count) + ' 条 · ' + esc(day(it.created_at)) + '</span></div>' +
+          '<div class="body">' + esc(it.summary || '') + '</div>' +
+          '<div class="ops">' +
+          '<button type="button" data-op="src" data-sid="' + esc(it.id) + '">原话回看</button>' +
+          (off ? '' : '<button type="button" data-op="undo" data-sid="' + esc(it.id) + '">撤销这条摘要</button>') +
+          '</div></div>';
+      }).join('');
+      box.querySelectorAll('button[data-op]').forEach(function (b) {
+        b.onclick = function () {
+          var sid = b.dataset.sid;
+          if (b.dataset.op === 'src') {
+            var card = b.closest('.comp-card');
+            var old = card.querySelector('.comp-src');
+            if (old) { old.remove(); b.textContent = '原话回看'; return; }
+            j('/api/memory/compression/' + encodeURIComponent(sid) + '/sources').then(function (r) {
+              var html = (r.items || []).map(function (m) {
+                return '<div class="m"><span class="who">' + esc(roleName(m.role)) + '</span>' + esc(m.content || '') + '</div>';
+              }).join('') || '<div class="m">没有原话记录</div>';
+              var div = document.createElement('div');
+              div.className = 'comp-src';
+              div.innerHTML = html;
+              card.appendChild(div);
+              b.textContent = '收起原话';
+            }).catch(function (e) { alert('读原话失败：' + e.message); });
+          } else if (b.dataset.op === 'undo') {
+            if (!confirm('撤销这条摘要？撤销后它不再参与回忆，但原话不会被删，随时可以回看。')) return;
+            postJson('/api/memory/compression/' + encodeURIComponent(sid) + '/undo', {}).then(function () {
+              loadCompression();
+            }).catch(function (e) { alert('撤销失败：' + e.message); });
+          }
+        };
+      });
+    }).catch(function (e) {
+      document.getElementById('compList').innerHTML = '<div class="empty">读不到压缩记录：' + esc(e.message) + '</div>';
+    });
+    return Promise.all([pv, ls]);
+  }
+  document.getElementById('compPreviewBtn').onclick = function () { loadCompression(); };
+  document.getElementById('compApplyBtn').onclick = function () {
+    var ids = [];
+    document.querySelectorAll('#compPreview input[data-mid]:checked').forEach(function (cb) { ids.push(cb.dataset.mid); });
+    if (!ids.length) return;
+    var btn = this;
+    btn.disabled = true; btn.textContent = '压缩中…';
+    postJson('/api/memory/compression/apply', { message_ids: ids, use_llm: true }).then(function () {
+      btn.textContent = '确认压缩';
+      return loadCompression();
+    }).catch(function (e) {
+      btn.textContent = '确认压缩'; btn.disabled = false;
+      alert('压缩失败：' + e.message);
+    });
+  };
+  loadCompression();
 })();
 </script>
   <script src="/heartbeat.js?v=20261125hb" defer></script>

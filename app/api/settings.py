@@ -43,6 +43,11 @@ class SettingsPatch(BaseModel):
 def get_settings() -> dict:
     # 公众版默认脱敏：secret 字段只返回“已配置/未配置”，不把 Key/Secret 原文交给浏览器。
     payload = settings_store.schema_payload(redact_secrets=True)
+    try:
+        from ..core import reaction_map as _rm
+        payload = _rm.decorate_settings_payload(payload)
+    except Exception:
+        pass
     # 附带运行时健康信息，设置页直接用，不用另开接口
     try:
         from ..tools import webinfo

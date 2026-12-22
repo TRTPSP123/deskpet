@@ -485,6 +485,29 @@ SCHEMA: list[dict] = [
     },
 ]
 
+# K640：状态→动作反应映射（设置页可见，留空=默认动作）
+_REACTION_OPTS = [
+    ("", "按默认动作"), ("idle", "待机"), ("read", "翻书"), ("tv", "看电视"),
+    ("desk", "趴桌"), ("write", "写日记"), ("bored", "无聊"), ("bubble", "说话中"),
+    ("web", "浏览网页"), ("phone", "玩手机"), ("game", "玩游戏"), ("travel", "出门半天"),
+    ("sleep", "睡觉"), ("chat", "聊天中"), ("jump", "蹦一下"), ("wave", "打招呼"),
+]
+SCHEMA.append({
+    "group": "状态与动作",
+    "icon": "🎭",
+    "items": [
+        {"key": "avatar.map." + st, "label": label, "type": "select", "default": "",
+         "options": list(_REACTION_OPTS),
+         "desc": "这个状态下想让它做什么动作。留空=按默认；后面括号里的触发次数每 10 分钟最多记 1 次。"}
+        for st, label in [
+            ("speaking", "正在说话"), ("after_chat", "刚聊完"), ("sleep", "睡觉时段"),
+            ("write", "深夜写日记"), ("topic", "聊到读书/影视/工作"), ("bored", "下午空窗"),
+            ("low_mood", "情绪低落"), ("free_day", "白天空闲"), ("idle_night", "夜间待机"),
+            ("travel", "出门在外"),
+        ]
+    ],
+})
+
 # 危险操作单独一组，前端用红字渲染，不和普通开关混在一起
 DANGER: list[dict] = [
     {"key": "action.clear_memory", "label": "清空全部记忆", "type": "action", "default": "",

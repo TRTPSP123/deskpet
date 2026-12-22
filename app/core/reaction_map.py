@@ -1,0 +1,242 @@
+"""K640：状态→动作反应映射（OpenPets Reaction Mapping 思路的本地轻量版）。
+
+- 状态来自动作表的判定轴：说话中 / 刚聊完 / 睡觉时段 / 写日记 / 话题标签 / 下午无聊 /
+  情绪低 / 白天自由活动 / 夜间待机 / 出门在外；
+- 用户可在设置里为每个状态指定一个动作；留空则按默认动作；
+- 每次 /api/pet/action 或 /api/presence/action 真正命中状态时累加触发次数（同一状态
+  10 分钟内只记一次，避免 30 秒轮询把次数刷虚）；
+- 映射值统一存 settings 表的 `avatar.reaction_map` JSON，不改动作表默认值。
+"""
+from __future__ import annotations
+
+import json
+import time
+from typing import Any
+
+from .. import db
+
+SETTING_KEY = "avatar.reaction_map"
+DEDUPE_SECONDS = 600
+
+# 状态 key、设置项、中文名；顺序就是设置页顺序
+STATES: list[dict[str, str]] = [
+    {"state": "speaking", "key": "avatar.map.speaking", "label": "正在说话"},
+    {"state": "after_chat", "key": "avatar.map.after_chat", "label": "刚聊完"},
+    {"state": "sleep", "key": "avatar.map.sleep", "label": "睡觉时段"},
+    {"state": "write", "key": "avatar.map.write", "label": "深夜写日记"},
+    {"state": "topic", "key": "avatar.map.topic", "label": "聊到读书/影视/工作"},
+    {"state": "bored", "key": "avatar.map.bored", "label": "下午空窗"},
+    {"state": "low_mood", "key": "avatar.map.low_mood", "label": "情绪低落"},
+    {"state": "free_day", "key": "avatar.map.free_day", "label": "白天空闲"},
+    {"state": "idle_night", "key": "avatar.map.idle_night", "label": "夜间待机"},
+    {"state": "travel", "key": "avatar.map.travel", "label": "出门在外"},
+]
+STATE_BY_KEY = {s["key"]: s["state"] for s in STATES}
+STATE_LABEL = {s["state"]: s["label"] for s in STATES}
+
+
+def _options() -> list[tuple[str, str]]:
+    from ..tasks import action as _action
+    return [("", "按默认动作")] + list(_action.ACTIONS.items())
+
+
+def schema_items() -> list[dict]:
+    """给 settings_store.SCHEMA 用的设置项。"""
+    opts = _options()
+    out = []
+    for s in STATES:
+        out.append({
+            "key": s["key"],
+            "label": s["label"],
+            "type": "select",
+            "default": "",
+            "options": opts,
+            "desc": "这个状态下想让它做什么动作。留空=按默认；改完下一次轮询生效。",
+        })
+    return out
+
+
+def _conn():
+    conn = db.get_conn()
+    conn.execute(
+        "CREATE TABLE IF NOT EXISTS action_state_stats ("
+        "state TEXT PRIMARY KEY,"
+        "triggered INTEGER NOT NULL DEFAULT 0,"
+        "last_at INTEGER NOT NULL DEFAULT 0,"
+        "last_action TEXT NOT NULL DEFAULT ''"
+        ")"
+    )
+    return conn
+
+
+def get_map() -> dict[str, str]:
+    """返回 {state: action_id}，只保留合法且非空的值。"""
+    from ..tasks import action as _action
+    from ..settings_store import get as _get
+    try:
+        raw = _get(SETTING_KEY, "")
+        data = json.loads(raw) if isinstance(raw, str) and raw.strip() else {}
+    except Exception:
+        data = {}
+    if not isinstance(data, dict):
+        return {}
+    out: dict[str, str] = {}
+    for st, act in data.items():
+        if st in STATE_LABEL and isinstance(act, str) and act in _action.ACTIONS:
+            out[st] = act
+    return out
+
+
+def set_mapping(state: str, action_id: str) -> dict:
+    """改一个状态的映射；action_id 为空或 'default' 表示恢复默认。"""
+    from ..tasks import action as _action
+    if state not in STATE_LABEL:
+        raise ValueError("unknown_state")
+    action_id = str(action_id or "").strip()
+    if action_id in ("", "default"):
+        action_id = ""
+    elif action_id not in _action.ACTIONS:
+        raise ValueError("unknown_action")
+    data = get_map()
+    if action_id:
+        data[state] = action_id
+    else:
+        data.pop(state, None)
+    from ..settings_store import set as _set
+    _set(SETTING_KEY, json.dumps(data, ensure_ascii=False))
+    # 同步清掉 schema 对应的单项值，避免设置页选择框回显旧值
+    s = next((x for x in STATES if x["state"] == state), None)
+    if s:
+        try:
+            _set(s["key"], action_id)
+        except Exception:
+            pass
+    return snapshot()
+
+
+def override_for(state: str) -> str:
+    if not state:
+        return ""
+    return get_map().get(state, "")
+
+
+def apply_to_decision(info: dict) -> dict:
+    """把动作表返回的默认判定套上用户映射；保留 state / default_id 便于前端核对。"""
+    out = dict(info or {})
+    state = str(out.get("state") or _state_from_id(out.get("id", "")))
+    out["state"] = state
+    out["default_id"] = out.get("id", "")
+    act = override_for(state)
+    if act:
+        from ..tasks import action as _action
+        out["id"] = act
+        out["name"] = _action.ACTIONS.get(act, act)
+        out["overridden"] = True
+        out["why"] = (out.get("why") or "") + f"（按你的映射改成「{_action.ACTIONS.get(act, act)}」）"
+    else:
+        out["overridden"] = False
+    return out
+
+
+def _state_from_id(aid: str) -> str:
+    """兼容手写 info（只给了 id）时推断状态。"""
+    if aid == "bubble":
+        return "speaking"
+    if aid == "desk":
+        return "after_chat"
+    if aid == "sleep":
+        return "sleep"
+    if aid == "write":
+        return "write"
+    if aid == "bored":
+        return "bored"
+    if aid == "travel":
+        return "travel"
+    if aid in ("read", "tv"):
+        return "topic"
+    if aid == "idle":
+        return "idle_night"
+    return "free_day"
+
+
+def record_trigger(state: str, action_id: str, *, now: int | None = None) -> dict:
+    """记录一次状态命中；同状态 10 分钟内只 +1。"""
+    ts = int(now if now is not None else time.time())
+    if state not in STATE_LABEL:
+        return {}
+    conn = _conn()
+    with db._lock:
+        row = conn.execute(
+            "SELECT triggered, last_at FROM action_state_stats WHERE state=?", (state,)
+        ).fetchone()
+        count = int(row["triggered"]) if row else 0
+        last = int(row["last_at"]) if row else 0
+        if ts - last >= DEDUPE_SECONDS:
+            count += 1
+            conn.execute(
+                "INSERT INTO action_state_stats(state, triggered, last_at, last_action) "
+                "VALUES(?,?,?,?) ON CONFLICT(state) DO UPDATE SET "
+                "triggered=excluded.triggered, last_at=excluded.last_at, last_action=excluded.last_action",
+                (state, count, ts, str(action_id or "")),
+            )
+        else:
+            conn.execute(
+                "UPDATE action_state_stats SET last_action=? WHERE state=?", (str(action_id or ""), state)
+            )
+        conn.commit()
+    return {"state": state, "triggered": count, "last_at": ts if ts - last >= DEDUPE_SECONDS else last}
+
+
+def stats() -> dict[str, dict]:
+    try:
+        conn = _conn()
+        rows = conn.execute(
+            "SELECT state, triggered, last_at, last_action FROM action_state_stats"
+        ).fetchall()
+        return {r["state"]: {"triggered": int(r["triggered"]), "last_at": int(r["last_at"]),
+                             "last_action": r["last_action"] or ""} for r in rows}
+    except Exception:
+        return {}
+
+
+def snapshot() -> dict:
+    from ..tasks import action as _action
+    from ..settings_store import get as _get
+    cur = get_map()
+    st = stats()
+    rows = []
+    for s in STATES:
+        info = st.get(s["state"]) or {}
+        rows.append({
+            "state": s["state"], "label": s["label"], "key": s["key"],
+            "action": cur.get(s["state"], ""),
+            "action_label": _action.ACTIONS.get(cur.get(s["state"], ""), "") if cur.get(s["state"]) else "",
+            "triggered": int(info.get("triggered") or 0),
+            "last_at": int(info.get("last_at") or 0),
+            "last_action": info.get("last_action") or "",
+        })
+    return {"ok": True, "items": rows, "actions": list(_action.ACTIONS.items()),
+            "note": "留空=按默认动作；同一状态 10 分钟内只记 1 次触发。"}
+
+
+def decorate_settings_payload(payload: dict) -> dict:
+    """在 /api/settings 的映射项 label 后追加「触发 N 次」，设置页零改动可读。"""
+    try:
+        st = stats()
+        for g in payload.get("groups") or []:
+            for it in g.get("items") or []:
+                state = STATE_BY_KEY.get(it.get("key") or "")
+                if not state:
+                    continue
+                n = int((st.get(state) or {}).get("triggered") or 0)
+                base = str(it.get("label") or "")
+                if "（触发 " not in base:
+                    it["label"] = f"{base}（触发 {n} 次）"
+                # 从 JSON 映射回填当前值，防止单独 settings 行与 JSON 不一致
+                cur = get_map().get(state, "")
+                values = payload.get("values")
+                if isinstance(values, dict) and cur:
+                    values[it["key"]] = cur
+    except Exception:
+        pass
+    return payload

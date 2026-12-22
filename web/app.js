@@ -438,6 +438,38 @@
       playBtn.textContent = "播放";
       playBtn.addEventListener("click", function () { toggleTTS(m.seq, m.content, m.source, m.emotion); });
       meta.appendChild(playBtn);
+      // K640：情绪闭环反馈——👍/👎/纠正会同时调整当前情绪与关联记忆权重（不硬删）
+      if (m.id) {
+        [["up", "👍", "回得好，记下这份感觉"], ["down", "👎", "回得不对，别记成事实"], ["correct", "纠正", "刚才记错了，改一下"]].forEach(function (it) {
+          var fb = document.createElement("button");
+          fb.type = "button";
+          fb.className = "fb-btn";
+          fb.textContent = it[1];
+          fb.title = it[2];
+          fb.addEventListener("click", function (ev) {
+            ev.stopPropagation();
+            if (fb.dataset.done) return;
+            meta.querySelectorAll(".fb-btn").forEach(function (x) { x.disabled = true; });
+            fetch("/api/pet/emotion/feedback", {
+              method: "POST", headers: { "Content-Type": "application/json" },
+              body: JSON.stringify({ kind: it[0], session_id: state.sessionId || "", message_id: m.id })
+            }).then(function (r) { return r.json(); }).then(function (d) {
+              if (d && d.ok) {
+                fb.dataset.done = "1";
+                var done = document.createElement("span");
+                done.className = "fb-done";
+                done.textContent = d.duplicate ? "已经记过啦" : (it[0] === "up" ? "记下了，今天也开心一点" : (it[0] === "down" ? "记下了，这条记忆会往后退一点" : "记下了，这条记忆会改轻一点"));
+                meta.appendChild(done);
+              } else {
+                meta.querySelectorAll(".fb-btn").forEach(function (x) { x.disabled = false; });
+              }
+            }).catch(function () {
+              meta.querySelectorAll(".fb-btn").forEach(function (x) { x.disabled = false; });
+            });
+          });
+          meta.appendChild(fb);
+        });
+      }
       // 2026-12-01 主人说：文字气泡只留一个「播放」，别再跟一个「语音」——两个按钮说的是同一件事，看着像 bug。
       // （语音消息走上面的语音气泡，本来就不进这块 meta）
       bd.appendChild(meta);
@@ -8076,6 +8108,7 @@ function linkify(text) {
     ['privDiaryBtn',  '/diary.html',  'deskpet-diary',  'width=900,height=940'],
     ['privGalaxyBtn', '/galaxy.html', 'deskpet-galaxy', 'width=1280,height=860'],
     ['privTimelineBtn', '/timeline.html', 'deskpet-timeline', 'width=980,height=900'],
+    ['privSouvenirsBtn', '/souvenirs.html', 'deskpet-souvenirs', 'width=860,height=880'],
     ['openReportBtn', '/report.html', 'deskpet-report', 'width=960,height=980'],
   ];
   pairs.forEach(function (p) {

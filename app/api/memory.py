@@ -1227,3 +1227,80 @@ def m1_night_cleanup(request: Request) -> dict:
     _local_only(request, "整理记忆")
     from ..memory import m1_claims as _c
     return {"ok": True, "stats": _c.merge_expire_open_loops(db.get_conn())}
+
+
+# ── K640：记忆压缩透明可撤销 + Markdown 导出 ────────────────────────────────
+
+class CompressionApplyIn(BaseModel):
+    session_id: str = ""
+    message_ids: list[str] | None = None
+    use_llm: bool = True
+
+
+@router.get("/api/memory/compression/preview")
+def compression_preview(session_id: str = "") -> dict:
+    """压缩前预览：保留清单 + 待压缩原话 + 摘要草稿，不写库。"""
+    from ..memory import summarize as _sum
+    try:
+        return _sum.preview(session_id)
+    except Exception as exc:  # noqa: BLE001
+        return {"ok": False, "error": type(exc).__name__, "can_compress": False,
+                "will_compress": [], "kept": [], "draft_summary": ""}
+
+
+@router.post("/api/memory/compression/apply")
+def compression_apply(req: CompressionApplyIn, request: Request) -> dict:
+    """确认压缩：生成摘要并保留 source_ids；原始消息一条不删。"""
+    _local_only(request, "压缩记忆")
+    from ..memory import summarize as _sum
+    try:
+        return _sum.compress(req.session_id, message_ids=req.message_ids, use_llm=req.use_llm)
+    except ValueError as exc:
+        raise HTTPException(status_code=400, detail=str(exc)) from exc
+    except Exception as exc:  # noqa: BLE001
+        return {"ok": False, "error": type(exc).__name__}
+
+
+@router.get("/api/memory/compression/list")
+def compression_list(session_id: str = "", limit: int = 50) -> dict:
+    from ..memory import summarize as _sum
+    try:
+        return _sum.list_compressions(session_id, limit=limit)
+    except Exception as exc:  # noqa: BLE001
+        return {"ok": False, "error": type(exc).__name__, "items": [], "count": 0}
+
+
+@router.post("/api/memory/compression/{summary_id}/undo")
+def compression_undo(summary_id: str, request: Request) -> dict:
+    """撤销一条压缩摘要：不再参与召回，原文仍在，可回看。"""
+    _local_only(request, "撤销记忆压缩")
+    from ..memory import summarize as _sum
+    try:
+        return _sum.undo_summary(summary_id)
+    except KeyError as exc:
+        raise HTTPException(status_code=404, detail="找不到这条摘要") from exc
+    except ValueError as exc:
+        raise HTTPException(status_code=400, detail=str(exc)) from exc
+
+
+@router.get("/api/memory/compression/{summary_id}/sources")
+def compression_sources(summary_id: str) -> dict:
+    """原话回看：按摘要 source_ids 取回原文（被删的条目会明确标出）。"""
+    from ..memory import summarize as _sum
+    try:
+        return _sum.sources(summary_id)
+    except KeyError as exc:
+        raise HTTPException(status_code=404, detail="找不到这条摘要") from exc
+
+
+@router.get("/api/memory/export.md")
+def memory_export_markdown(request: Request, session_id: str = "", include_sources: bool = True) -> Response:
+    """导出可带走的 Markdown 记忆（画像/情节/压缩摘要/日记/纪念品）。"""
+    _local_only(request, "导出 Markdown 记忆")
+    from ..memory import summarize as _sum
+    md = _sum.export_markdown(session_id, include_sources=include_sources)
+    return Response(
+        content=md,
+        media_type="text/markdown; charset=utf-8",
+        headers={"Content-Disposition": "attachment; filename=deskpet-memory.md"},
+    )
