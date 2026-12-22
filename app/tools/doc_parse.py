@@ -16,7 +16,9 @@ MAX_CHARS = 12000   # 文档比网页长，但也别把上下文撑爆
 
 
 def _clean(text: str) -> str:
-    t = html.unescape(text)
+    # 不对纯文本做 html.unescape：.txt/.md 里的 "A&amp;B" 就是原样字面量。
+    # XML 类文档在各自的 _from_* 里各解码一次，避免 pptx/xlsx 被解码两遍。
+    t = text
     t = re.sub(r"[ \t\xa0]+", " ", t)
     t = re.sub(r"\n\s*\n+", "\n", t)
     return t.strip()
@@ -25,12 +27,12 @@ def _clean(text: str) -> str:
 def _from_docx(data: bytes) -> str:
     with zipfile.ZipFile(io.BytesIO(data)) as z:
         xml = z.read("word/document.xml").decode("utf-8", "ignore")
-    # 逐段取文字，保留段落换行
+    # 逐段取文字，保留段落换行；XML 实体在这里统一解码一次
     parts = []
     for para in re.split(r"</w:p>", xml):
         ts = re.findall(r"<w:t[^>]*>(.*?)</w:t>", para, re.S)
         if ts:
-            parts.append("".join(ts))
+            parts.append(html.unescape("".join(ts)))
     return "\n".join(parts)
 
 

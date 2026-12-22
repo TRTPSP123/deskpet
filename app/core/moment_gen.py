@@ -130,7 +130,9 @@ def pick_material(mats: list[dict]) -> dict | None:
 # ---------------------------------------------------------------------------
 # 防编造闸门：正文里的专名/数字必须能在素材里找到
 # ---------------------------------------------------------------------------
-_NUM = re.compile(r"\d")
+# 数字闸门：正文里的每一个数字 token 都必须能在素材里找到（不能只要求素材里
+# 任意位置有一个数字，否则素材有「3点」时正文编造「999元」也能过闸）。
+_NUM_TOKEN = re.compile(r"\d+(?:\.\d+)?")
 
 
 def _gate(content: str, mat: dict) -> bool:
@@ -139,8 +141,8 @@ def _gate(content: str, mat: dict) -> bool:
     src = mat["text"] or ""
     if not (6 <= len(c) <= 90):
         return False
-    # 数字闸门：正文有数字但素材没有 → 拒（数字最容易编）
-    if _NUM.search(c) and not _NUM.search(src):
+    # 数字闸门：正文任一数字在素材里找不到 → 拒（数字最容易编）
+    if any(tok not in src for tok in _NUM_TOKEN.findall(c)):
         return False
     # 书名号/引号里的专名：正文出现但素材没有 → 拒（防止 LLM 编作品名）
     for name in re.findall(r"[《「]([^》」]{1,20})[》」]", c):

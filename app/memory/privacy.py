@@ -18,25 +18,31 @@ _PRIVATE_KEY = re.compile(
     re.IGNORECASE | re.DOTALL,
 )
 
-# key=value / 密码：只替换值，保留字段名，便于排查时知道是哪类信息
+# key=value / 密码：只替换值，保留字段名，便于排查时知道是哪类信息。
+# 边界用 ASCII lookaround 而不是 \b：\b 把中文也当 \w，紧挨中文的密钥会整段漏脱敏。
 _SECRET_KV = re.compile(
-    r"(?i)\b(api[_-]?key|access[_-]?token|secret[_-]?key|token|password|passwd|pwd)\b"
+    r"(?i)(?<![A-Za-z0-9_])(api[_-]?key|access[_-]?token|secret[_-]?key|token|password|passwd|pwd)(?![A-Za-z0-9_])"
     r"\s*[:=：]\s*['\"]?([A-Za-z0-9_\-./+=]{8,})"
 )
 _SECRET_CN = re.compile(r"(密码|口令)\s*(?:是|为|[:：=])\s*([^\s，。；;]{4,})")
 
 # 常见平台密钥前缀；宁可多挡，不要把普通英文单词当 key
 _KNOWN_KEY = re.compile(
-    r"\b(?:sk-[A-Za-z0-9_-]{12,}"
+    r"(?<![A-Za-z0-9_])(?:sk-[A-Za-z0-9_-]{12,}"
     r"|ark-[A-Za-z0-9_-]{12,}"
     r"|AKIA[0-9A-Z]{16}"
     r"|gh[pousr]_[A-Za-z0-9]{20,}"
-    r"|xox[baprs]-[A-Za-z0-9-]{10,})\b"
+    r"|xox[baprs]-[A-Za-z0-9-]{10,})(?![A-Za-z0-9_])"
 )
-_BEARER = re.compile(r"\b(Bearer\s+)([A-Za-z0-9._~+/=-]{12,})", re.IGNORECASE)
+_BEARER = re.compile(
+    r"(?<![A-Za-z0-9_])(Bearer\s+)([A-Za-z0-9._~+/=-]{12,})(?![A-Za-z0-9_])",
+    re.IGNORECASE,
+)
 
 _PHONE = re.compile(r"(?<!\d)(?:\+?86[\s-]?)?1[3-9]\d{9}(?!\d)")
-_EMAIL = re.compile(r"\b[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}\b")
+_EMAIL = re.compile(
+    r"(?<![A-Za-z0-9._%+-])[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}(?![A-Za-z0-9.-])"
+)
 _ID_CARD = re.compile(r"(?<!\d)\d{17}[\dXx](?!\d)")
 
 

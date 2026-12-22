@@ -14,22 +14,31 @@ def _now_ms() -> int:
     return int(time.time() * 1000)
 
 
+def _like(s: str) -> str:
+    raw = str(s or "").replace("\\", "\\\\").replace("%", "\\%").replace("_", "\\_")
+    return f"%{raw}%"
+
+
 def recall_by_clue(session_id: str, clue: str) -> dict:
     """线索召回：给关键词/实体线索，查原文与情节（hot+cold），命中即重新激活。"""
+    clue_s = str(clue or "").strip()
+    if not clue_s:
+        return {"messages": [], "episodes": [], "hit": False}
     conn = db.get_conn()
     now = _now_ms()
+    pat = _like(clue_s)
     msgs = conn.execute(
         "SELECT seq, role, content FROM messages "
-        "WHERE session_id=? AND status='normal' AND content LIKE ? ORDER BY seq DESC LIMIT 5",
-        (session_id, f"%{clue}%"),
+        "WHERE session_id=? AND status='normal' AND content LIKE ? ESCAPE '\\' ORDER BY seq DESC LIMIT 5",
+        (session_id, pat),
     ).fetchall()
     # 线索召回查 hot+cold，冷区记忆也能被线索捞回
     # rowid 才是可靠主键：episodes.id 建表时没设成 INTEGER PRIMARY KEY，插入后是 NULL
     eps = conn.execute(
         "SELECT rowid AS rid, what, salience, zone FROM episodes "
-        "WHERE session_id=? AND status='active' AND zone IN ('hot','cold') AND what LIKE ? "
+        "WHERE session_id=? AND status='active' AND zone IN ('hot','cold') AND what LIKE ? ESCAPE '\\' "
         "ORDER BY salience DESC LIMIT 3",
-        (session_id, f"%{clue}%"),
+        (session_id, pat),
     ).fetchall()
     # 命中后重新激活：提取强度回 1.0、zone 回 hot、记录访问时间
     if eps:
@@ -41,7 +50,6 @@ def recall_by_clue(session_id: str, clue: str) -> dict:
                     (now, r["rid"]),
                 )
             conn.commit()
-        conn.commit()
     return {
         "messages": [dict(r) for r in msgs],
         "episodes": [{"id": r["rid"], "what": r["what"], "salience": r["salience"],

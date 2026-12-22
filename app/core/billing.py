@@ -77,7 +77,9 @@ def _save(data: dict, day: str | None = None) -> None:
 def is_peak_hour(at: datetime.datetime | None = None) -> bool:
     """DeepSeek 高峰时段：UTC 01-04 / 06-10 的工作日（北京时间 09-12 / 14-18）。"""
     t = at or datetime.datetime.now()
-    u = t.astimezone(datetime.timezone.utc) if t.tzinfo else t
+    # naive datetime 按本机本地时区解释后再转 UTC；旧代码直接把本地钟面当 UTC，
+    # 在北京时间会把高峰/空闲整体错 8 小时（10:00 误判空闲、06:00 误判高峰）。
+    u = t.astimezone(datetime.timezone.utc) if t.tzinfo else t.astimezone().astimezone(datetime.timezone.utc)
     if u.weekday() >= 5:          # 周六日全天空闲
         return False
     h = u.hour + u.minute / 60.0

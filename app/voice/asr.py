@@ -9,12 +9,16 @@ flags: 0x00 普通, 0x02 最后一包。
 """
 from __future__ import annotations
 
+import asyncio
 import json
 import uuid
 
 import websockets
 
 from ..config import config
+
+# 单次识别总收包超时（秒）：服务端连上后不回包时不能无限挂住请求线程。
+RECV_TIMEOUT_S = 15.0
 
 
 def _build_frame(msg_type: int, flags: int, payload: bytes) -> bytes:
@@ -215,9 +219,17 @@ async def transcribe(audio_bytes: bytes, fmt: str = "wav", api_key: str = "") ->
         await ws.send(_build_frame(0x01, 0x00, json.dumps(params).encode("utf-8")))
         # 2. audio only（最后一包标记）
         await ws.send(_build_frame(0x02, 0x02, wav))
-        # 3. 收 full server response
+        # 3. 收 full server response（带总超时，服务端不回包就按识别失败返回）
+        loop = asyncio.get_running_loop()
+        deadline = loop.time() + max(0.001, float(RECV_TIMEOUT_S))
         while True:
-            data = await ws.recv()
+            remaining = deadline - loop.time()
+            if remaining <= 0:
+                return None
+            try:
+                data = await asyncio.wait_for(ws.recv(), timeout=remaining)
+            except asyncio.TimeoutError:
+                return None
             if isinstance(data, bytes):
                 text = _parse_response(data)
                 if text:

@@ -134,6 +134,11 @@ def _extract_keyword(query: str) -> str:
     return query.strip()
 
 
+def _like(s: str) -> str:
+    raw = str(s or "").replace("\\", "\\\\").replace("%", "\\%").replace("_", "\\_")
+    return f"%{raw}%"
+
+
 def preview_delete(session_id: str, query: str) -> dict:
     """解析删除范围，返回可删条目列表（默认不勾选）。"""
     time_range = _parse_time(query)
@@ -146,8 +151,8 @@ def preview_delete(session_id: str, query: str) -> dict:
         sql += " AND time BETWEEN ? AND ?"
         args += list(time_range)
     if keyword:
-        sql += " AND content LIKE ?"
-        args.append(f"%{keyword}%")
+        sql += " AND content LIKE ? ESCAPE '\\'"
+        args.append(_like(keyword))
     sql += " ORDER BY seq ASC LIMIT 100"
     rows = conn.execute(sql, args).fetchall()
 

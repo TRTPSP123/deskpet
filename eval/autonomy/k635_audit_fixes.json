@@ -1,0 +1,108 @@
+{
+  "suite": "k635_audit_fixes",
+  "passed": 20,
+  "total": 20,
+  "all_ok": true,
+  "results": [
+    {
+      "name": "R01_forgetting_like_wildcard_escaped",
+      "ok": true,
+      "detail": "{\"res\": {\"ok\": true, \"affected\": 1, \"residual_count\": 0, \"verified\": true}, \"remain\": {\"ep_b\": 1, \"sum_b\": 1, \"cand_b\": 1, \"ep_a\": 0}}"
+    },
+    {
+      "name": "R02_forgetting_multi_source_ids_lineage_deleted",
+      "ok": true,
+      "detail": "{\"res\": {\"ok\": true, \"verified\": true, \"residual_count\": 0, \"deleted\": {\"episode\": [\"ep_multi\"], \"summary\": [\"sum_m2\"], \"candidate\": [\"cand_m1\"], \"commitment\": [], \"profile\": [], \"affect_event\": []}}, \"remain\": {\"cand\": 0, \"sum\": 0, \"emo\": 0}}"
+    },
+    {
+      "name": "R03_m1_forget_like_wildcard_escaped",
+      "ok": true,
+      "detail": "{\"before\": 3, \"after\": 3, \"profiles\": 1, \"deleted\": []}"
+    },
+    {
+      "name": "R04_dream_empty_and_wildcard_clue_safe",
+      "ok": true,
+      "detail": "{\"empty\": {\"messages\": [], \"episodes\": [], \"hit\": false}, \"pct\": {\"messages\": [], \"episodes\": [], \"hit\": false}, \"zones\": {\"ep_cold1\": \"cold\", \"ep_cold2\": \"cold\"}}"
+    },
+    {
+      "name": "R05_delete_preview_like_wildcard_escaped",
+      "ok": true,
+      "detail": "{\"pct\": [2], \"underscore\": [3]}"
+    },
+    {
+      "name": "R06_privacy_redacts_ascii_secrets_next_to_chinese",
+      "ok": true,
+      "detail": "{\"out\": \"我的api_key=[REDACTED:secret]，用Bearer [REDACTED:bearer]，密钥[REDACTED:api_key]，邮箱[REDACTED:email]\"}"
+    },
+    {
+      "name": "R07_pending_retry_single_claim_under_concurrency",
+      "ok": true,
+      "detail": "{\"calls\": 1, \"outs\": [{\"done\": 1, \"stuck\": 0, \"again\": 0}, {\"done\": 0, \"stuck\": 0, \"again\": 0}]}"
+    },
+    {
+      "name": "R08_billing_naive_local_datetime_peak_hour",
+      "ok": true,
+      "detail": "{\"local_peak\": \"2026-12-22 10:00:00\", \"peak\": true, \"off\": false, \"price\": [2.16, 0.04, 8.64]}"
+    },
+    {
+      "name": "R09_quota_counts_only_normal_messages",
+      "ok": true,
+      "detail": "{\"quota\": [true, 100, false, 0]}"
+    },
+    {
+      "name": "R10_frequency_daily_count_only_normal",
+      "ok": true,
+      "detail": "{\"deleted_session\": true, \"normal_session\": false}"
+    },
+    {
+      "name": "R11_stage_stats_ignore_deleted_messages",
+      "ok": true,
+      "detail": "{\"eval\": {\"changed\": false, \"stage\": \"stranger\", \"stats\": {\"msgs\": 0, \"days\": 0, \"need\": [30, 3]}}, \"stage\": \"stranger\"}"
+    },
+    {
+      "name": "R12_diary_gaps_ignore_deleted_messages",
+      "ok": true,
+      "detail": "{\"gaps\": [{\"day\": \"2026-12-22\", \"messages\": 104}, {\"day\": \"2026-12-21\", \"messages\": 20}], \"expected_today_normal\": 104, \"today\": \"2026-12-22\"}"
+    },
+    {
+      "name": "R13_call_state_expired_reset_on_start_and_heartbeat",
+      "ok": true,
+      "detail": "{\"start\": {\"ok\": true, \"active\": true, \"started_at\": 1797916284655, \"elapsed_ms\": 0, \"session_id\": \"new-call\"}, \"heartbeat\": {\"ok\": true, \"active\": false, \"started_at\": 0, \"elapsed_ms\": 0, \"session_id\": \"\"}}"
+    },
+    {
+      "name": "R14_focus_session_done_logged_once_under_concurrency",
+      "ok": true,
+      "detail": "{\"logs\": 1, \"done_pending\": true, \"outs\": [{\"on\": false, \"minutes\": 25, \"until\": 1797916283655, \"left_sec\": 0, \"left_min\": 0, \"done_pending\": true}, {\"on\": false, \"minutes\": 25, \"until\": 1797916283655, \"left_sec\": 0, \"left_min\": 0, \"done_pending\": true}]}"
+    },
+    {
+      "name": "R15_voice_bubble_cleans_orphan_on_mark_failure",
+      "ok": true,
+      "detail": "{\"exc\": [\"\", 0], \"false\": [\"\", 0], \"added_a\": [], \"added_b\": []}"
+    },
+    {
+      "name": "R16_asr_recv_timeout_returns_none",
+      "ok": true,
+      "detail": "{\"res\": null, \"elapsed\": 0.14, \"closed\": true}"
+    },
+    {
+      "name": "R17_memwatch_restart_after_stop",
+      "ok": true,
+      "detail": "{\"alive\": true}"
+    },
+    {
+      "name": "R18_persona_rollback_rejects_invalid_history_structure",
+      "ok": true,
+      "detail": "{\"bad_ret\": null, \"after_ok\": true, \"after\": {\"base\": \"quiet\", \"base_text\": \"偏安静，话不多，喜欢听着\"}, \"valid_ret_ok\": true}"
+    },
+    {
+      "name": "R19_doc_parse_entity_decode_once_and_text_verbatim",
+      "ok": true,
+      "detail": "{\"txt\": \"A&amp;B\", \"docx\": \"A < B & C\", \"pptx\": \"A &lt; B\"}"
+    },
+    {
+      "name": "R20_moment_gate_checks_every_number",
+      "ok": true,
+      "detail": "{\"fabricated_999\": false, \"same_3\": true, \"no_digit\": true}"
+    }
+  ]
+}

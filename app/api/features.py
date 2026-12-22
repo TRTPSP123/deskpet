@@ -24,13 +24,21 @@ SESSION_KEY = "ui.focus_session"     # 专注陪伴（番茄钟）那一段，JS
 _CALL_LOCK = threading.Lock()
 _CALL = {"active": False, "started_at": 0, "last_seen": 0, "session_id": ""}
 _CALL_TIMEOUT_MS = 15000
+_FOCUS_LOCK = threading.RLock()
+
+
+def _expire_call_locked(now_ms: int) -> None:
+    """调用方已持有 _CALL_LOCK：超时的通话整段作废（含旧 started_at/session_id）。"""
+    if _CALL["active"] and now_ms - int(_CALL["last_seen"] or 0) > _CALL_TIMEOUT_MS:
+        _CALL["active"] = False
+        _CALL["started_at"] = 0
+        _CALL["session_id"] = ""
 
 
 def _call_snapshot(now_ms: int | None = None) -> dict:
     now = int(now_ms if now_ms is not None else time.time() * 1000)
     with _CALL_LOCK:
-        if _CALL["active"] and now - int(_CALL["last_seen"] or 0) > _CALL_TIMEOUT_MS:
-            _CALL["active"] = False
+        _expire_call_locked(now)
         active = bool(_CALL["active"])
         started = int(_CALL["started_at"] or 0) if active else 0
         return {
@@ -67,23 +75,25 @@ def _save_session(d: dict) -> bool:
 
 def focus_session_status() -> dict:
     """专注陪伴状态。到点时只置一次 done_pending，等界面 ack 后才关（防重复提醒/防丢提醒）。"""
-    now = int(time.time() * 1000)
-    s = _load_session()
-    if not s or s.get("closed"):
-        return {"on": False, "minutes": int(s.get("minutes") or 0) if s else 0,
-                "until": 0, "left_sec": 0, "left_min": 0, "done_pending": False}
-    until = int(s.get("until") or 0)
-    if now < until:
-        left = max(0, int(math.ceil((until - now) / 1000.0)))
-        return {"on": True, "minutes": int(s.get("minutes") or 0), "until": until,
-                "left_sec": left, "left_min": int(math.ceil(left / 60.0)), "done_pending": False}
-    # 到点：标一次 done_pending + 落一条本地记录
-    if not s.get("done_pending"):
-        s["done_pending"] = True
-        if _save_session(s):
-            _log_focus_done(s, now)
-    return {"on": False, "minutes": int(s.get("minutes") or 0), "until": until,
-            "left_sec": 0, "left_min": 0, "done_pending": True}
+    # 读-判断-写-写日志必须串行：并发轮询同一段到点专注时只能落一条 focus_log。
+    with _FOCUS_LOCK:
+        now = int(time.time() * 1000)
+        s = _load_session()
+        if not s or s.get("closed"):
+            return {"on": False, "minutes": int(s.get("minutes") or 0) if s else 0,
+                    "until": 0, "left_sec": 0, "left_min": 0, "done_pending": False}
+        until = int(s.get("until") or 0)
+        if now < until:
+            left = max(0, int(math.ceil((until - now) / 1000.0)))
+            return {"on": True, "minutes": int(s.get("minutes") or 0), "until": until,
+                    "left_sec": left, "left_min": int(math.ceil(left / 60.0)), "done_pending": False}
+        # 到点：标一次 done_pending + 落一条本地记录
+        if not s.get("done_pending"):
+            s["done_pending"] = True
+            if _save_session(s):
+                _log_focus_done(s, now)
+        return {"on": False, "minutes": int(s.get("minutes") or 0), "until": until,
+                "left_sec": 0, "left_min": 0, "done_pending": True}
 
 
 def _log_focus_done(s: dict, now_ms: int) -> None:
@@ -371,31 +381,33 @@ def get_focus_session() -> dict:
 def set_focus_session(req: FocusSessionIn) -> dict:
     minutes = max(0, min(180, int(req.minutes or 0)))
     now = int(time.time() * 1000)
-    if minutes <= 0:
-        s = _load_session()
-        if s:
-            s["closed"] = True
-            s["done_pending"] = False
-            if not _save_session(s):
-                return {"ok": False, "error": "保存专注设置失败", **focus_session_status()}
+    with _FOCUS_LOCK:
+        if minutes <= 0:
+            s = _load_session()
+            if s:
+                s["closed"] = True
+                s["done_pending"] = False
+                if not _save_session(s):
+                    return {"ok": False, "error": "保存专注设置失败", **focus_session_status()}
+            return {"ok": True, **focus_session_status()}
+        s = {"minutes": minutes, "started_at": now, "until": now + minutes * 60000,
+             "done_pending": False, "closed": False}
+        if not _save_session(s):
+            return {"ok": False, "error": "保存专注设置失败", **focus_session_status()}
         return {"ok": True, **focus_session_status()}
-    s = {"minutes": minutes, "started_at": now, "until": now + minutes * 60000,
-         "done_pending": False, "closed": False}
-    if not _save_session(s):
-        return {"ok": False, "error": "保存专注设置失败", **focus_session_status()}
-    return {"ok": True, **focus_session_status()}
 
 
 @router.post("/api/focus/session/ack")
 def ack_focus_session() -> dict:
     """界面已经提醒过"到点了起来走走"：关掉 done_pending，别再响第二遍。"""
-    s = _load_session()
-    if s:
-        s["done_pending"] = False
-        s["closed"] = True
-        if not _save_session(s):
-            return {"ok": False, "error": "保存专注设置失败"}
-    return {"ok": True}
+    with _FOCUS_LOCK:
+        s = _load_session()
+        if s:
+            s["done_pending"] = False
+            s["closed"] = True
+            if not _save_session(s):
+                return {"ok": False, "error": "保存专注设置失败"}
+        return {"ok": True}
 
 
 @router.get("/api/presence/state")
@@ -465,6 +477,10 @@ def set_call_state(req: CallStateIn) -> dict:
     action = (req.action or "").strip().lower()
     now = int(time.time() * 1000)
     with _CALL_LOCK:
+        # K635：先按超时清掉过期会话，再处理 start/heartbeat。
+        # 旧代码只在查询快照时清 active，start 会沿用旧 started_at（elapsed 跨小时），
+        # heartbeat 还会把早已过期的会话续活。
+        _expire_call_locked(now)
         if action == "start":
             if not _CALL["active"]:
                 _CALL["started_at"] = now

@@ -11,6 +11,8 @@
 from __future__ import annotations
 
 import json
+import os
+import uuid
 
 from ..memory import version as _version
 
@@ -18,13 +20,46 @@ TYPE = "persona"
 ID = "core"
 
 
+def _valid_persona(d) -> bool:
+    """回滚写入前校验历史值是不是一份像样的人格卡，防止坏 JSON 把 core.json 写废。"""
+    if not isinstance(d, dict) or not d:
+        return False
+    from . import persona_core as pc
+
+    base = str(d.get("base") or "")
+    base_text = str(d.get("base_text") or "")
+    valid_keys = {b["key"] for b in pc.BASES}
+    valid_texts = {b["text"] for b in pc.BASES}
+    if base and base not in valid_keys:
+        return False
+    if not base and base_text not in valid_texts:
+        return False
+    for k in ("fears", "likes", "cares"):
+        if k in d:
+            if not isinstance(d[k], list) or not all(isinstance(x, str) for x in d[k]):
+                return False
+    if d.get("reveal") is not None and not isinstance(d.get("reveal"), (int, float)):
+        return False
+    return True
+
+
 def _write(d: dict) -> None:
-    """写盘 + 让 ensure() 的缓存失效（下一读自然重载）。"""
+    """原子写盘 + 让 ensure() 的缓存失效（下一读自然重载）。"""
     from . import persona_core as pc
 
     p = pc.path()
     p.parent.mkdir(parents=True, exist_ok=True)
-    p.write_text(json.dumps(d, ensure_ascii=False, indent=2), encoding="utf-8")
+    payload = json.dumps(d, ensure_ascii=False, indent=2)
+    tmp = p.with_name(f".{p.name}.tmp-{os.getpid()}-{uuid.uuid4().hex[:8]}")
+    try:
+        tmp.write_text(payload, encoding="utf-8")
+        os.replace(tmp, p)
+    except Exception:
+        try:
+            tmp.unlink()
+        except OSError:
+            pass
+        raise
     pc.reset_for_test()
 
 
@@ -101,7 +136,7 @@ def rollback_to(version_id: str) -> dict | None:
         target = json.loads(r["old_value"] or "{}")
     except Exception:
         return None
-    if not target:
+    if not _valid_persona(target):
         return None
     cur = pc.ensure()
     _write(target)

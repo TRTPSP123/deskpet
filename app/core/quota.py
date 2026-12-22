@@ -25,7 +25,7 @@ def check_quota(session_id: str) -> bool:
     """是否还有今日额度。"""
     conn = db.get_conn()
     n = conn.execute(
-        "SELECT COUNT(*) c FROM messages WHERE session_id=? AND role='user' AND time>=?",
+        "SELECT COUNT(*) c FROM messages WHERE session_id=? AND role='user' AND status='normal' AND time>=?",
         (session_id, _today_start_ms()),
     ).fetchone()["c"]
     return n < DAILY_FREE_TURNS
@@ -34,7 +34,7 @@ def check_quota(session_id: str) -> bool:
 def quota_remaining(session_id: str) -> int:
     conn = db.get_conn()
     n = conn.execute(
-        "SELECT COUNT(*) c FROM messages WHERE session_id=? AND role='user' AND time>=?",
+        "SELECT COUNT(*) c FROM messages WHERE session_id=? AND role='user' AND status='normal' AND time>=?",
         (session_id, _today_start_ms()),
     ).fetchone()["c"]
     return max(0, DAILY_FREE_TURNS - n)

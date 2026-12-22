@@ -67,6 +67,12 @@ def _clamp(v: float, lo: float = 0.0, hi: float = 1.0) -> float:
     return max(lo, min(hi, float(v)))
 
 
+def _like(s: str) -> str:
+    """安全 LIKE 子串模式：转义 \\ % _，避免用户输入被当通配符批量匹配。"""
+    raw = str(s or "").replace("\\", "\\\\").replace("%", "\\%").replace("_", "\\_")
+    return f"%{raw}%"
+
+
 def _audit(conn, *, rule_type: str, reason: str, allow: int = 0, score: float = 0.0,
            session_id: str = "", shadow: int = 0, reasons: list | None = None) -> None:
     """结构化审计：只存标签/分数，不落用户隐私原文。"""
@@ -523,8 +529,8 @@ def _find_old_claim_by_value(conn, old: str) -> dict | None:
     if not old:
         return None
     row = conn.execute(
-        "SELECT * FROM memory_claims WHERE status='active' AND (content=? OR content LIKE ?) "
-        "ORDER BY updated_at DESC LIMIT 1", (old, f"%{old}%")).fetchone()
+        "SELECT * FROM memory_claims WHERE status='active' AND (content=? OR content LIKE ? ESCAPE '\\') "
+        "ORDER BY updated_at DESC LIMIT 1", (old, _like(old))).fetchone()
     return dict(row) if row else None
 
 
@@ -616,16 +622,18 @@ def ingest_user_claim(conn, session_id: str, message_id: str, text: str, now_ms:
         core = re.sub(r"(?:的事情|的事|这件事|这段记忆|的记忆|这件事|吧|了|呀|啊)+$", "", core).strip()
         topic = core or forget_topic
         rows = conn.execute(
-            "SELECT id FROM memory_claims WHERE status='active' AND (content LIKE ? OR topic_key=? OR ? LIKE '%'||topic_key||'%')",
-            (f"%{topic}%", topic, topic)).fetchall()
+            "SELECT id FROM memory_claims WHERE status='active' "
+            "AND (content LIKE ? ESCAPE '\\' OR topic_key=? OR (topic_key!='' AND instr(?, topic_key)>0))",
+            (_like(topic), topic, topic)).fetchall()
         for r in rows:
             delete_claim(conn, r["id"])
             result["deleted"].append(r["id"])
         if len(topic) >= 2:
             try:
                 prows = conn.execute(
-                    "SELECT id, value FROM user_profile WHERE status='active' AND (value=? OR value LIKE ? OR ? LIKE '%'||value||'%')",
-                    (topic, f"%{topic}%", topic)).fetchall()
+                    "SELECT id, value FROM user_profile WHERE status='active' "
+                    "AND (value=? OR value LIKE ? ESCAPE '\\' OR (value!='' AND instr(?, value)>0))",
+                    (topic, _like(topic), topic)).fetchall()
                 with db._lock:
                     for pr in prows:
                         conn.execute("UPDATE user_profile SET status='deleted', updated_at=? WHERE id=?",
@@ -698,7 +706,7 @@ def ingest_user_claim(conn, session_id: str, message_id: str, text: str, now_ms:
         if len(hv) >= 2:
             old_rows = conn.execute(
                 "SELECT id, content FROM memory_claims WHERE status='active' AND kind='preference' "
-                "AND content LIKE ?", (f"%{hv}%",)).fetchall()
+                "AND content LIKE ? ESCAPE '\\'", (_like(hv),)).fetchall()
             for r in old_rows:
                 if str(r["content"] or "").startswith("喜欢"):
                     delete_claim(conn, r["id"])

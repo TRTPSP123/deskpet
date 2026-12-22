@@ -55,15 +55,24 @@ def make(session_id: str, seq: int, text: str, emotion: str = "calm") -> tuple[s
     text = (text or "").strip()
     if not text or int(seq or 0) <= 0:
         return "", 0
+    path = ""
     try:
         audio = tts_mod.synthesize(text, emotion or "calm")
         if not audio:
             return "", 0
         name = uuid.uuid4().hex[:16] + ".mp3"
-        with open(os.path.join(clip_dir(), name), "wb") as f:
+        path = os.path.join(clip_dir(), name)
+        with open(path, "wb") as f:
             f.write(audio)
         ms = _mp3_ms(audio)
-        store.mark_voice(session_id, int(seq), name, ms)
+        if not store.mark_voice(session_id, int(seq), name, ms):
+            raise RuntimeError("mark_voice no matching message")
         return name, ms
-    except Exception:  # noqa: BLE001 - 合成失败不能影响这条回复本身
+    except Exception:  # noqa: BLE001 - 合成/挂载失败不能影响这条回复本身
+        # K635：写盘后挂载失败（抛错或 0 行命中）必须清掉刚写的 mp3，否则成为孤儿文件。
+        if path:
+            try:
+                os.remove(path)
+            except OSError:
+                pass
         return "", 0

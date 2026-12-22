@@ -11,9 +11,15 @@ def _now_ms() -> int:
     return int(time.time() * 1000)
 
 
+def _like(s: str) -> str:
+    """把用户/记忆文本转成安全的 LIKE 子串模式（转义 \\ % _）。"""
+    raw = str(s or "").replace("\\", "\\\\").replace("%", "\\%").replace("_", "\\_")
+    return f"%{raw}%"
+
+
 def _residual_count(conn, needle: str, deleted_episode_id: str, deleted_ids: dict[str, set[str]]) -> int:
     n = 0
-    like = f"%{needle}%"
+    like = _like(needle)
     checks = [
         ("episodes", "what", "id", deleted_ids.get("episode", set())),
         ("summaries", "summary", "id", deleted_ids.get("summary", set())),
@@ -24,18 +30,15 @@ def _residual_count(conn, needle: str, deleted_episode_id: str, deleted_ids: dic
         ("affect_events", "cause_span", "id", deleted_ids.get("affect_event", set())),
     ]
     for table, col, idcol, expected_deleted in checks:
-        rows = conn.execute(f"SELECT {idcol} FROM {table} WHERE {col} LIKE ?", (like,)).fetchall()
+        rows = conn.execute(
+            f"SELECT {idcol} FROM {table} WHERE {col} LIKE ? ESCAPE '\\'", (like,)
+        ).fetchall()
         for r in rows:
             if r[idcol] not in expected_deleted:
                 n += 1
-    # FTS 必须没有残留 episode_id；同时原文表不能残留
+    # FTS 必须没有残留 episode_id
     if conn.execute("SELECT 1 FROM episodes_fts WHERE episode_id=? LIMIT 1", (deleted_episode_id,)).fetchone():
         n += 1
-    if conn.execute("SELECT 1 FROM episodes WHERE what LIKE ? LIMIT 1", (like,)).fetchone():
-        # 如果还有一条不同 id 的完全相同文本，如实算残留
-        row = conn.execute("SELECT id FROM episodes WHERE what LIKE ? LIMIT 1", (like,)).fetchone()
-        if row and row["id"] not in deleted_ids.get("episode", set()):
-            n += 1
     return n
 
 
@@ -53,9 +56,12 @@ def forget_episode(conn, episode_id: str, *, reason: str = "user_delete",
 
     desc = ledger_mod.descendants(conn, "episode", episode_id)
     # 也把 source message 派生的候选/摘要纳入（同一句话的派生副本）
-    src_msg = str(ep.get("source_ids") or "").strip()
-    if src_msg:
-        desc += ledger_mod.descendants(conn, "message", src_msg)
+    # source_ids 可能是 JSON 数组 / 逗号拼接 / 单条 id，必须拆成裸 token 逐个查血缘。
+    from .deletion import _split_source_ids
+
+    src_tokens = _split_source_ids(str(ep.get("source_ids") or ""))
+    for tok in src_tokens:
+        desc += ledger_mod.descendants(conn, "message", tok)
 
     by_type: dict[str, set[str]] = {"episode": {episode_id}, "summary": set(), "candidate": set(),
                                     "commitment": set(), "profile": set(), "affect_event": set()}
@@ -74,8 +80,8 @@ def forget_episode(conn, episode_id: str, *, reason: str = "user_delete",
     for sid in list(by_type["summary"]):
         affected += conn.execute("DELETE FROM summaries WHERE id=?", (sid,)).rowcount or 0
     for r in conn.execute(
-        "SELECT id FROM summaries WHERE source_ids LIKE ? OR summary LIKE ?",
-        (f"%{episode_id}%", f"%{needle}%"),
+        "SELECT id FROM summaries WHERE source_ids LIKE ? ESCAPE '\\' OR summary LIKE ? ESCAPE '\\'",
+        (_like(episode_id), _like(needle)),
     ).fetchall():
         by_type["summary"].add(r["id"])
         affected += conn.execute("DELETE FROM summaries WHERE id=?", (r["id"],)).rowcount or 0
@@ -99,7 +105,9 @@ def forget_episode(conn, episode_id: str, *, reason: str = "user_delete",
         ("affect_events", "trigger_text", "affect_event"),
         ("affect_events", "cause_span", "affect_event"),
     ):
-        for r in conn.execute(f"SELECT id FROM {table} WHERE {col} LIKE ?", (f"%{needle}%",)).fetchall():
+        for r in conn.execute(
+            f"SELECT id FROM {table} WHERE {col} LIKE ? ESCAPE '\\'", (_like(needle),)
+        ).fetchall():
             bucket_set = by_type.setdefault(bucket, set())
             bucket_set.add(r["id"])
             affected += conn.execute(f"DELETE FROM {table} WHERE id=?", (r["id"],)).rowcount or 0
@@ -110,9 +118,9 @@ def forget_episode(conn, episode_id: str, *, reason: str = "user_delete",
         if r["parent_id"] in all_ids or r["child_id"] in all_ids:
             conn.execute("DELETE FROM memory_lineage WHERE id=?", (r["id"],))
 
-    # 旧情绪绑定：被删事件对应的情绪记录一并脱钩
-    if src_msg:
-        conn.execute("DELETE FROM emotion_memory WHERE source_msg_id=?", (src_msg,))
+    # 旧情绪绑定：被删事件对应的情绪记录一并脱钩（多 source msg 逐个清）
+    for tok in src_tokens:
+        conn.execute("DELETE FROM emotion_memory WHERE source_msg_id=?", (tok,))
 
     residual = _residual_count(conn, needle, episode_id, by_type)
     audit_id = uuid.uuid4().hex

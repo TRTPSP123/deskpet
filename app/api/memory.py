@@ -874,7 +874,7 @@ def diary_gaps(days: int = 14) -> dict:
     since = int((_dt.datetime.now() - _dt.timedelta(days=days)).timestamp() * 1000)
     rows = conn.execute(
         "SELECT date(time/1000,'unixepoch','localtime') d, COUNT(*) n FROM messages "
-        "WHERE role='user' AND time>=? GROUP BY d ORDER BY d DESC", (since,)
+        "WHERE role='user' AND status='normal' AND time>=? GROUP BY d ORDER BY d DESC", (since,)
     ).fetchall()
     have = {r[0] for r in conn.execute(
         "SELECT day FROM diaries WHERE day >= date('now','localtime', ?)", (f"-{days} day",)

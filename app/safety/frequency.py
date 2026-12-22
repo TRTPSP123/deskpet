@@ -63,7 +63,8 @@ def can_fire(session_id: str, rule_type: str, cooldown_hours: int = 24, daily_li
     # 今日主动总数
     today_start = int(datetime.datetime.combine(datetime.date.today(), datetime.time.min).timestamp() * 1000)
     n_today = conn.execute(
-        "SELECT COUNT(*) c FROM messages WHERE session_id=? AND role='proactive' AND time>=?",
+        "SELECT COUNT(*) c FROM messages WHERE session_id=? AND role='proactive' "
+        "AND status='normal' AND time>=?",
         (session_id, today_start),
     ).fetchone()["c"]
     if n_today >= daily_limit:

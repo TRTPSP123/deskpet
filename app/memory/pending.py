@@ -9,6 +9,7 @@
 from __future__ import annotations
 
 import json
+import threading
 import time
 import uuid
 
@@ -16,6 +17,7 @@ from .. import db
 
 MAX_TRIES = 3
 RETRY_GAP_MS = 24 * 3600 * 1000
+_RETRY_LOCK = threading.RLock()
 
 
 def _now_ms() -> int:
@@ -70,7 +72,13 @@ def retry(now: int | None = None, limit: int = 3, generator=None) -> dict:
     """夜里跑一次：对到期的那几条各试一次。
 
     `generator(session_id, day, parts)` 返回 dict（想出来了）或 None（还没想通）。
+    串行化「选到期行 → 调 generator → 落状态」整段，避免并发 retry 重复想同一条。
     """
+    with _RETRY_LOCK:
+        return _retry_locked(now=now, limit=limit, generator=generator)
+
+
+def _retry_locked(now: int | None = None, limit: int = 3, generator=None) -> dict:
     now = now or _now_ms()
     if generator is None:
         def generator(session_id, day, parts):  # noqa: ANN001

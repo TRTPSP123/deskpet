@@ -73,12 +73,12 @@ def _stats(session_id: str) -> tuple[int, int]:
     try:
         conn = db.get_conn()
         n = conn.execute(
-            "SELECT COUNT(*) c FROM messages WHERE session_id=? AND role='user'",
+            "SELECT COUNT(*) c FROM messages WHERE session_id=? AND role='user' AND status='normal'",
             (session_id,),
         ).fetchone()["c"]
         d = conn.execute(
             "SELECT COUNT(DISTINCT date(time/1000,'unixepoch','localtime')) c "
-            "FROM messages WHERE session_id=? AND role='user'",
+            "FROM messages WHERE session_id=? AND role='user' AND status='normal'",
             (session_id,),
         ).fetchone()["c"]
         return int(n or 0), int(d or 0)

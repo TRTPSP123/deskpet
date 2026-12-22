@@ -90,6 +90,7 @@ def start(path: Path, interval_s: int = 300) -> None:
     global _thread
     if _thread and _thread.is_alive():
         return
+    _stop.clear()
     _state["interval_s"] = int(interval_s)
 
     def _loop():
