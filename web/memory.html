@@ -296,10 +296,12 @@
         '<span class="role">' + esc(roleName(m.role)) + '</span><span>' + esc(m.content || '') + '</span></label>';
     }).join('') : '<div class="comp-item" style="color:#8a829c">没有新的原话需要压缩</div>';
     var remain = (p.more_count != null ? p.more_count : Math.max(0, (p.pending_count || 0) - w.length)) > 0
-      ? '（界面一次只列前 ' + w.length + ' 条，压缩后剩余 ' + (p.more_count != null ? p.more_count : Math.max(0, (p.pending_count || 0) - w.length)) + ' 条可下一批继续）'
+      ? '（界面一次只列前 ' + w.length + ' 条，压缩后还剩 ' + (p.more_count != null ? p.more_count : Math.max(0, (p.pending_count || 0) - w.length)) + ' 条未列出，可刷新后继续分批处理）'
       : '';
+    var kShown = p.kept_shown_count != null ? p.kept_shown_count : k.length;
+    var keptHint = (p.kept_count || 0) > kShown ? '（这里只列前 ' + kShown + ' 条）' : '';
     return '<div style="margin-bottom:6px">待压缩 <b>' + (p.pending_count || 0) + '</b> 条' + esc(remain) +
-      ' · 会保留 <b>' + (p.kept_count || 0) + '</b> 条置顶/重要原话</div>' +
+      ' · 会保留 <b>' + (p.kept_count || 0) + '</b> 条置顶/重要原话' + esc(keptHint) + '</div>' +
       '<div class="comp-split"><div class="comp-col"><b>会保留的原话</b>' + keptHtml + '</div>' +
       '<div class="comp-col"><b>会压成摘要的原话（可取消勾选）</b>' + todoHtml + '</div></div>' +
       (p.draft_summary ? '<details style="padding:0 14px 10px"><summary style="font-size:12px;color:#6b6580;cursor:pointer">看看摘要草稿（实际压缩时生成）</summary><div class="comp-card" style="padding:8px 0;border:0"><div class="body">' + esc(p.draft_summary) + '</div></div></details>' : '');
@@ -323,24 +325,26 @@
       document.getElementById('compApplyBtn').disabled = !(p.can_compress && (p.will_compress || []).length);
       var moreN = p.more_count != null ? p.more_count : Math.max(0, (p.pending_count || 0) - (p.will_compress || []).length);
       document.getElementById('compCount').textContent = '待压缩 ' + (p.pending_count || 0) + ' 条' +
-        (moreN > 0 ? '（当前列出前 ' + (p.will_compress || []).length + ' 条，其余 ' + moreN + ' 条下一批）' : '') +
+        (moreN > 0 ? '（当前列出前 ' + (p.will_compress || []).length + ' 条，其余 ' + moreN + ' 条未列出，可分批继续）' : '') +
         ' · 原话不删 · 可撤销 · 可导出 Markdown';
     }).catch(function (e) {
       document.getElementById('compPreview').innerHTML = '<div class="empty">预览失败：' + esc(e.message) + '</div>';
     });
     var ls = j('/api/memory/compression/list').then(function (d) {
+      if (d && d.ok === false) throw new Error(d.error || '读取失败');
       var items = d.items || [];
       var box = document.getElementById('compList');
       if (!items.length) { box.innerHTML = '<div class="empty">还没有压缩摘要——先点上面「预览待压缩」看看。</div>'; return; }
       box.innerHTML = items.map(function (it) {
-        var off = it.status === 'reverted';
+        var off = it.status !== 'active';
+        var label = it.status_label || (it.status === 'reverted' ? '已撤销' : (it.status === 'active' ? '生效中' : '已失效'));
         return '<div class="comp-card' + (off ? ' reverted' : '') + '" data-sid="' + esc(it.id) + '">' +
-          '<div class="head"><span class="comp-badge' + (off ? ' off' : '') + '">' + (off ? '已撤销' : '生效中') + '</span>' +
+          '<div class="head"><span class="comp-badge' + (off ? ' off' : '') + '">' + esc(label) + '</span>' +
           '<span>原话 #' + esc(it.from_seq) + '–#' + esc(it.to_seq) + ' · ' + esc(it.source_count) + ' 条 · ' + esc(day(it.created_at)) + '</span></div>' +
           '<div class="body">' + esc(it.summary || '') + '</div>' +
           '<div class="ops">' +
           '<button type="button" data-op="src" data-sid="' + esc(it.id) + '">原话回看</button>' +
-          (off ? '' : '<button type="button" data-op="undo" data-sid="' + esc(it.id) + '">撤销这条摘要</button>') +
+          (it.status === 'active' ? '<button type="button" data-op="undo" data-sid="' + esc(it.id) + '">撤销这条摘要</button>' : '') +
           '</div></div>';
       }).join('');
       box.querySelectorAll('button[data-op]').forEach(function (b) {
@@ -380,7 +384,8 @@
     if (!ids.length) return;
     var btn = this;
     btn.disabled = true; btn.textContent = '压缩中…';
-    postJson('/api/memory/compression/apply', { message_ids: ids, use_llm: true }).then(function () {
+    postJson('/api/memory/compression/apply', { message_ids: ids, use_llm: true }).then(function (d) {
+      if (d && d.ok === false) throw new Error(d.error || '压缩失败');
       btn.textContent = '确认压缩';
       return loadCompression();
     }).catch(function (e) {

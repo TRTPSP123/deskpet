@@ -472,6 +472,15 @@
     updateReplyBar();
   }
 
+  // K645：旧群请求回来时如果用户已切到别的群，只重绘以更新按钮/输入框状态，
+  // 并保留当前群的阅读位置，绝不把用户正在翻的历史拽到底。
+  function redrawKeepScroll(){
+    var box = $('msgs');
+    var top = box ? box.scrollTop : 0;
+    renderMain();
+    if (box) box.scrollTop = top;
+  }
+
   function send(){
     if (state.busy || !state.cur) return;
     var gid = state.cur.id;
@@ -498,16 +507,18 @@
         if (d.group) state.cur = d.group;
       }
       loadGroupsQuiet();
-      renderMain();
+      if (sameGroup(gid)) renderMain(); else redrawKeepScroll();
     }).catch(function(e){
       state.busy = false;
       state.busyGid = '';
       if (sameGroup(gid)){
         $('input').value = text;
         state.replyTo = replyTo;
+        renderMain();
+        toast(e.message || '发送失败');
+      } else {
+        redrawKeepScroll();
       }
-      renderMain();
-      toast(e.message || '发送失败');
     });
   }
 
@@ -524,12 +535,16 @@
       state.busyGid = '';
       if (sameGroup(gid) && d.group) state.cur = d.group;
       loadGroupsQuiet();
-      renderMain();
+      if (sameGroup(gid)) renderMain(); else redrawKeepScroll();
     }).catch(function(e){
       state.busy = false;
       state.busyGid = '';
-      renderMain();
-      toast(e.message || '它们暂时聊不起来');
+      if (sameGroup(gid)){
+        renderMain();
+        toast(e.message || '它们暂时聊不起来');
+      } else {
+        redrawKeepScroll();
+      }
     });
   }
 
@@ -550,13 +565,17 @@
       var n = (d.memories || []).length;
       var prefix = sameGroup(gid) ? '' : ('「' + gname + '」');
       toast(prefix + (d.skipped ? d.skipped : ('已分别记进 ' + n + ' 个角色的记忆')));
-      renderMain();
+      if (sameGroup(gid)) renderMain(); else redrawKeepScroll();
       loadGroupsQuiet();
     }).catch(function(e){
       state.busy = false;
       state.busyGid = '';
-      renderMain();
-      toast(e.message || '记进记忆失败');
+      if (sameGroup(gid)){
+        renderMain();
+        toast(e.message || '记进记忆失败');
+      } else {
+        redrawKeepScroll();
+      }
     });
   }
 

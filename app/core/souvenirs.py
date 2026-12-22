@@ -13,11 +13,20 @@ import json
 import sqlite3
 import time
 import uuid
+from datetime import datetime, timedelta, timezone
 
 from .. import db
 from ..core.safe import log_exc as _log_exc
 
 _TABLE_READY: set[str] = set()
+_TZ = timezone(timedelta(hours=8))
+
+
+def _day_from_ts(ts: int | None) -> str:
+    try:
+        return datetime.fromtimestamp(int(ts or 0) / 1000, _TZ).strftime("%Y-%m-%d")
+    except Exception:
+        return ""
 
 _TEMPLATES = {
     "water": [
@@ -115,8 +124,9 @@ def _settle_trip_locked(trip: dict, *, now: int | None = None) -> dict:
         place = str((trip or {}).get("title") or "外面").strip()
         detail = str((trip or {}).get("detail") or "")
         name, note = _pick_template(place, detail, trip_id)
-        day = str((trip or {}).get("day") or "")
         ts = int(now if now is not None else _now_ms())
+        # K645：trip 没带 day 时按东八区日期兜底，避免纪念品永远进不了当天日记
+        day = str((trip or {}).get("day") or "").strip() or _day_from_ts(ts)
         sid = uuid.uuid4().hex[:16]
         try:
             conn.execute(
@@ -134,6 +144,20 @@ def _settle_trip_locked(trip: dict, *, now: int | None = None) -> dict:
             name, place, note, day = row["name"], row["place"], row["note"], row["day"]
             ts = int(row["created_at"] or 0)
             duplicate = True
+
+    # K645：老纪念品行 day 为空时自愈回填，保证日记素材查得到
+    if not (day or "").strip():
+        fill = (str((trip or {}).get("day") or "").strip()
+                or _day_from_ts(ts) or _day_from_ts(now if now is not None else _now_ms()))
+        if fill:
+            day = fill
+            try:
+                conn.execute(
+                    "UPDATE souvenirs SET day=? WHERE id=? AND COALESCE(day,'')=''", (day, sid)
+                )
+                conn.commit()
+            except Exception as exc:  # noqa: BLE001
+                _log_exc("souvenirs.backfill_day", exc)
 
     moment_id = 0
     content = f"今天去了{place}，带回来一个小东西：{name}。{note}现在摆在桌角。"

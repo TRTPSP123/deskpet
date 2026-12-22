@@ -1,0 +1,108 @@
+{
+  "suite": "k645_rounds",
+  "passed": 0,
+  "failed": 20,
+  "total": 20,
+  "results": [
+    {
+      "name": "R01_deleted_source_not_leaked",
+      "ok": false,
+      "detail": "{\"src_status\": \"deleted\", \"src_content\": \"只有我知道的隐私句子\", \"preview_leak\": true, \"md_leak\": true}"
+    },
+    {
+      "name": "R02_non_active_status_labels",
+      "ok": false,
+      "detail": "{\"labels\": {\"sum-r02-ac\": null, \"sum-r02-rv\": null, \"sum-r02-dp\": null, \"sum-r02-nr\": null}, \"md_nr\": false, \"md_dp\": false, \"html\": false}"
+    },
+    {
+      "name": "R03_concurrent_compress_single_summary",
+      "ok": false,
+      "detail": "{\"ok\": 2, \"errs\": [], \"summaries\": 2}"
+    },
+    {
+      "name": "R04_compress_error_not_fake_success",
+      "ok": false,
+      "detail": "{\"status\": 200, \"body\": \"{\\\"ok\\\":false,\\\"error\\\":\\\"RuntimeError\\\"}\", \"html_okfalse\": false}"
+    },
+    {
+      "name": "R05_pagination_wording_truthful",
+      "ok": false,
+      "detail": "{\"pending\": 150, \"more\": 120, \"note\": \"压缩只生成摘要并保留原文，不删任何聊天记录；置顶/高显著度原话不参与压缩；界面一次列出前 30 条，压缩后剩余原话可下一批继续。\", \"html_old_wording\": true}"
+    },
+    {
+      "name": "R06_kept_list_cap_hint",
+      "ok": false,
+      "detail": "{\"kept_count\": 35, \"kept_len\": 30, \"kept_shown\": null, \"html_hint\": false}"
+    },
+    {
+      "name": "R07_inactive_episode_not_pinned",
+      "ok": false,
+      "detail": "{\"keep\": [\"pn1\", \"pn2\"], \"todo\": [], \"pending\": 0}"
+    },
+    {
+      "name": "R08_experience_intensity_clamped",
+      "ok": false,
+      "detail": "{\"high\": 9.0, \"bad_err\": \"ValueError(\\\"could not convert string to float: 'abc'\\\")\", \"bad\": null, \"nan\": null}"
+    },
+    {
+      "name": "R09_now_passed_to_affect_and_episodes",
+      "ok": false,
+      "detail": "{\"affect_updated_at\": 1797947537454, \"past\": 1797688337277, \"exp\": 1797688337277, \"ev\": 1797947537455, \"ep_last\": 1797947537458, \"fb_ts\": 1797688342277}"
+    },
+    {
+      "name": "R10_souvenir_day_fallback_and_backfill",
+      "ok": false,
+      "detail": "{\"day1\": \"\", \"mat\": [], \"day2\": \"\", \"row2\": \"\"}"
+    },
+    {
+      "name": "R11_settle_uses_trip_end_time",
+      "ok": false,
+      "detail": "{\"kind\": \"desk\", \"sv\": 1797947537477, \"mo\": 1797947537477, \"ex\": 1797947537477, \"end_ms\": 1797910200000}"
+    },
+    {
+      "name": "R12_cross_midnight_travel",
+      "ok": false,
+      "detail": "{\"cur1\": [\"web\", 0, \"\"], \"cur2\": [\"web\", \"\"], \"sv\": null, \"exp_end\": 1797879600000}"
+    },
+    {
+      "name": "R13_settle_during_chat_or_sleep",
+      "ok": false,
+      "detail": "{\"chat\": [\"chat\", 0], \"sleep\": [\"sleep\", 0]}"
+    },
+    {
+      "name": "R14_first_minute_detail_no_zero",
+      "ok": false,
+      "detail": "{\"kind\": \"travel\", \"detail\": \"出门在外，已经走了0分钟。吹风\"}"
+    },
+    {
+      "name": "R15_presence_action_uses_travel",
+      "ok": false,
+      "detail": "{\"id\": \"game\", \"state\": \"free_day\", \"default_id\": \"game\", \"overridden\": false}"
+    },
+    {
+      "name": "R16_exception",
+      "ok": false,
+      "detail": "ValueError('选中的角色已经不在这个群里了')"
+    },
+    {
+      "name": "R17_group_switch_keeps_scroll",
+      "ok": false,
+      "detail": "{\"def\": 0, \"calls\": 0, \"toast\": true}"
+    },
+    {
+      "name": "R18_record_trigger_first_and_rollback",
+      "ok": false,
+      "detail": "{\"r1\": {\"state\": \"low_mood\", \"triggered\": 0, \"last_at\": 0}, \"r2\": {\"state\": \"low_mood\", \"triggered\": 0, \"last_at\": 0}, \"r3\": {\"state\": \"low_mood\", \"triggered\": 1, \"last_at\": 1000}, \"r4\": {\"state\": \"low_mood\", \"triggered\": 1, \"last_at\": 1000}}"
+    },
+    {
+      "name": "R19_export_no_silent_truncation",
+      "ok": false,
+      "detail": "{\"episode_marker\": false, \"souvenir_marker\": false}"
+    },
+    {
+      "name": "R20_experience_db_error_not_fake_duplicate",
+      "ok": false,
+      "detail": "{\"out\": {\"ok\": true, \"duplicate\": true, \"emotion\": {\"emotion\": \"calm\", \"label\": \"平静\", \"intensity\": 0.0, \"raw\": {\"id\": \"default\", \"valence\": 0.25, \"arousal\": 0.4, \"dominance\": 0.35, \"emotions_json\": \"{\\\"warm\\\": 0.4}\", \"emotion_guide\": \"- 刚才这句话里听出暖意有一点，因为你刚说「坏盘测试」；接下来语气暖一点，接住这份亲近，但别过度渲染。\\n当前状态：整体偏暖意，按这个基调回应，但别把情绪说得比事实还重。\", \"baseline_valence\": 0.1, \"baseline_arousal\": 0.35, \"baseline_dominance\": 0.5, \"confidence\": 0.82, \"source\": \"llm\", \"cause_event_id\": \"4575a633730b44fbbc9d657035eb0fb5\", \"updated_at\": 1797947537534, \"last_llm_at\": 1797947537534, \"fsm_state\": \"calm\", \"fsm_intensity\": 0.0, \"fsm_since\": 0, \"fsm_prev\": \"\", \"fsm_candidate\": \"\", \"fsm_candidate_hits\": 0, \"fsm_candidate_intensity\": 0.0, \"fsm_last_event_at\": 1797947537534, \"fsm_crisis_until\": 0, \"fsm_transitions\": 0, \"fsm_target\": \"calm\", \"fsm_route\": \"[\\\"calm\\\"]\", \"fsm_route_pos\": 0.0, \"fsm_direction\": \"rising\", \"fsm_valence\": 0.05, \"fsm_arousal\": 0.3, \"fsm_acute_until\": 0, \"emotions\": {\"warm\": 0.4}, \"fsm\": {\"effective\": \"calm\", \"state\": \"calm\", \"target\": \"calm\", \"direction\": \"rising\", \"route\": [\"calm\"], \"route_pos\": 0.0, \"valence\": 0.05, \"arousal\": 0.3, \"label\": \"平静\", \"compat_label\": \"calm\", \"intensity\": 0.0, \"intensity_wo"
+    }
+  ]
+}

@@ -578,10 +578,11 @@ def current(session_id: str, now: Optional[datetime] = None) -> Dict[str, Any]:
 
     出行特殊：长线 4 小时、傍晚短线 90 分钟内一直算"在外面"，不会 15 分钟就被
     别的行为顶掉。时长跟着那条行为走，不再全按 4 小时算。
+
+    K645：出行到期结算与"当前展示什么状态"解耦——聊天/睡觉期间到期也按时结算；
+    今天还没有空闲记录时回看昨天最后一条出行，跨午夜不丢；结算时间用出行结束时刻。
     """
     now = now or datetime.now(_TZ)
-    # K644：传了 now 就整条链路都用这个时间（最近对话、出行已走分钟、当天行为、兜底时间），
-    # 不再出现「日期按 now 算、出行时长又偷看真实时钟」的两套时间。
     today_s = now.strftime("%Y-%m-%d")
     now_ms = int(now.timestamp() * 1000)
     gap = _recent_message_minutes(session_id, now_ms=now_ms)
@@ -590,44 +591,69 @@ def current(session_id: str, now: Optional[datetime] = None) -> Dict[str, Any]:
     back_note = ""
     back_feeling = ""
 
+    idle_rows = [a for a in list_day(session_id, today_s) if a["kind"] in IDLE_KINDS]
+    trip = None
+    if idle_rows:
+        if idle_rows[-1]["kind"] == "travel":
+            trip = idle_rows[-1]
+    else:
+        # K645：今天还没产生任何空闲记录（例如清晨刚醒 / 跨午夜出行中）→ 回看昨天最后一条空闲记录
+        yday_s = (now - timedelta(days=1)).strftime("%Y-%m-%d")
+        y_idle = [a for a in list_day(session_id, yday_s) if a["kind"] in IDLE_KINDS]
+        if y_idle and y_idle[-1]["kind"] == "travel":
+            trip = y_idle[-1]
+
+    trip_ongoing = False
+    trip_ended = False
+    end_ms = 0
+    if trip:
+        duration = int(trip.get("duration_min") or 0) or TRAVEL_MINUTES
+        start_ms = int(trip["time"] or 0)
+        away = (now_ms - start_ms) / 60000.0
+        end_ms = start_ms + duration * 60000
+        if 0 <= away < duration:
+            trip_ongoing = True
+        elif away >= duration:
+            trip_ended = True
+            # K645：不管当前显示聊天/睡觉/桌前，出行一到期就结算（幂等）；时间戳用出行结束时刻
+            try:
+                from ..core import souvenirs as _souvenirs
+                _sv = _souvenirs.settle_trip(trip, now=end_ms)
+                if _sv.get("ok") and _sv.get("name"):
+                    back_note = (f"从{trip.get('title') or '外面'}回来了，"
+                                 f"带回来一个{_sv['name']}，坐下歇着。")
+                    back_feeling = ("出去半天，回来反而更清醒了。"
+                                    if duration > SHORT_TRIP_MINUTES
+                                    else "就出去走了一圈，回来身上松快了点。")
+            except Exception as _sv_exc:  # noqa: BLE001
+                log.warning("settle souvenir failed: %s", _sv_exc)
+
     if gap is not None and gap <= CHAT_MINUTES:
         kind = "chat"
     elif _is_sleep_time(now):
         kind = "sleep"
+    elif trip_ongoing:
+        kind = "travel"
+    elif trip_ended:
+        kind = "desk"
     else:
-        rows = [a for a in list_day(session_id, today_s) if a["kind"] in IDLE_KINDS]
-        kind = rows[-1]["kind"] if rows else "web"
-        if rows and rows[-1]["kind"] == "travel":
-            trip = rows[-1]
-            duration = int(trip.get("duration_min") or 0) or TRAVEL_MINUTES
-            away = (now_ms - int(trip["time"] or 0)) / 60000.0
-            if 0 <= away < duration:
-                kind = "travel"      # 人还在外面，别急着换成"玩手机"
-            else:
-                # 出行结束，人回来了。别还挂着"出门"，换成桌前刚落座
-                away = 0.0
+        kind = idle_rows[-1]["kind"] if idle_rows else "web"
+        if trip is not None and away < 0:
+            # 记录时间在“未来”（时钟小幅误差）：不当作已经出门，退回普通空闲态
+            kind = idle_rows[-1]["kind"] if idle_rows else "web"
+            if kind == "travel":
                 kind = "desk"
-                back_note = (f"从{trip.get('title') or '外面'}回来了，坐下歇着。")
-                back_feeling = ("出去半天，回来反而更清醒了。"
-                                if duration > SHORT_TRIP_MINUTES
-                                else "就出去走了一圈，回来身上松快了点。")
-                # K640：旅行回来结算一个小纪念品（幂等；写朋友圈/日记素材/情绪回写）
-                try:
-                    from ..core import souvenirs as _souvenirs
-                    _sv = _souvenirs.settle_trip(trip)
-                    if _sv.get("ok") and _sv.get("name"):
-                        back_note = (f"从{trip.get('title') or '外面'}回来了，"
-                                     f"带回来一个{_sv['name']}，坐下歇着。")
-                except Exception as _sv_exc:  # noqa: BLE001
-                    log.warning("settle souvenir failed: %s", _sv_exc)
 
     base = KINDS.get(kind, {"label": kind, "icon": ""})
     latest = list_day(session_id, today_s)
-    cur = next((a for a in reversed(latest) if a["kind"] == kind), None)
+    if kind == "travel" and trip:
+        cur = trip
+    else:
+        cur = next((a for a in reversed(latest) if a["kind"] == kind), None)
     detail = (cur or {}).get("detail", "")
     feeling = (cur or {}).get("feeling", "")
     title = (cur or {}).get("title", "")
-    if back_note:
+    if back_note and kind == "desk":
         detail, feeling = back_note, back_feeling
         title = ""
         cur = None
@@ -635,14 +661,17 @@ def current(session_id: str, now: Optional[datetime] = None) -> Dict[str, Any]:
     if kind == "travel" and duration <= SHORT_TRIP_MINUTES:
         label = "出门走走"
     if kind == "travel" and away > 0:
-        hh, mm = int(away // 60), int(away % 60)
-        if hh and mm:
-            gone = f"{hh}个多小时"
-        elif hh:
-            gone = f"{hh}个小时"
+        if away < 1:
+            detail = f"刚出门。{detail}"
         else:
-            gone = f"{mm}分钟"
-        detail = f"出门在外，已经走了{gone}。{detail}"
+            hh, mm = int(away // 60), int(away % 60)
+            if hh and mm:
+                gone = f"{hh}个多小时"
+            elif hh:
+                gone = f"{hh}个小时"
+            else:
+                gone = f"{mm}分钟"
+            detail = f"出门在外，已经走了{gone}。{detail}"
     return {
         "kind": kind,
         "label": label,
@@ -652,7 +681,7 @@ def current(session_id: str, now: Optional[datetime] = None) -> Dict[str, Any]:
         "feeling": feeling,
         "source": (cur or {}).get("source", ""),
         "time": (cur or {}).get("time", now_ms),
-        "away_minutes": int(away),
+        "away_minutes": int(away) if kind == "travel" else 0,
         "duration_min": int(duration) if kind == "travel" else 0,
     }
 

@@ -193,7 +193,9 @@ def record_trigger(state: str, action_id: str, *, now: int | None = None) -> dic
         ).fetchone()
         count = int(row["triggered"]) if row else 0
         last = int(row["last_at"]) if row else 0
-        if ts - last >= DEDUPE_SECONDS:
+        # K645：首次命中（last=0）或系统时钟回拨（ts<last）也算新一次，不能长期不计数
+        counted = (last <= 0) or (ts < last) or (ts - last >= DEDUPE_SECONDS)
+        if counted:
             count += 1
             conn.execute(
                 "INSERT INTO action_state_stats(state, triggered, last_at, last_action) "
@@ -206,7 +208,7 @@ def record_trigger(state: str, action_id: str, *, now: int | None = None) -> dic
                 "UPDATE action_state_stats SET last_action=? WHERE state=?", (str(action_id or ""), state)
             )
         conn.commit()
-    return {"state": state, "triggered": count, "last_at": ts if ts - last >= DEDUPE_SECONDS else last}
+    return {"state": state, "triggered": count, "last_at": ts if counted else last}
 
 
 def stats() -> dict[str, dict]:

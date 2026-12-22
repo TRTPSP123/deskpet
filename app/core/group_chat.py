@@ -241,14 +241,16 @@ def sync_action(gid: str, action: str, member_ids: list[str] | None = None) -> d
         raise ValueError("这个群不存在了")
     members = [m for m in (gro.get("members") or []) if m.get("exists")]
     if member_ids:
-        want = [str(x) for x in member_ids if str(x).strip()]
-        if want:
-            picked = [m for m in members if m["id"] in want]
-            # K643：指定了角色但一个都不在场时，不能悄悄退化成「全群一起动」；
-            # 直接告诉前端这个角色已经不在群里了（比如菜单打开后被删/移除）。
-            if not picked:
-                raise ValueError("选中的角色已经不在这个群里了")
-            members = picked
+        # K645：逐项 trim；传了成员列表但规范化后为空，不能悄悄退化成全群一起动
+        want = [str(x).strip() for x in member_ids if str(x).strip()]
+        if not want:
+            raise ValueError("选中的角色已经不在这个群里了")
+        picked = [m for m in members if m["id"] in want]
+        # K643：指定了角色但一个都不在场时，不能悄悄退化成「全群一起动」；
+        # 直接告诉前端这个角色已经不在群里了（比如菜单打开后被删/移除）。
+        if not picked:
+            raise ValueError("选中的角色已经不在这个群里了")
+        members = picked
     # K641：同一成员只出场一次（老群 members JSON 可能含重复 id），最多 3 个
     _seen_ids: set[str] = set()
     _deduped = []

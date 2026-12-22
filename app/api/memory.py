@@ -1258,7 +1258,8 @@ def compression_apply(req: CompressionApplyIn, request: Request) -> dict:
     except ValueError as exc:
         raise HTTPException(status_code=400, detail=str(exc)) from exc
     except Exception as exc:  # noqa: BLE001
-        return {"ok": False, "error": type(exc).__name__}
+        # K645：真正的服务端异常必须返回 500，不能 200 + ok=false 让前端当成成功
+        raise HTTPException(status_code=500, detail=f"压缩失败：{type(exc).__name__}: {exc}") from exc
 
 
 @router.get("/api/memory/compression/list")

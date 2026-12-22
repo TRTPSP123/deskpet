@@ -304,7 +304,8 @@ def _guide_sentence(affect: dict) -> str:
 
 
 def _log_event(conn, affect: dict, *, user_key: str, session_id: str, message_id: str,
-               event_memory_id: str, trigger_text: str, source: str) -> str:
+               event_memory_id: str, trigger_text: str, source: str,
+               now: int | None = None) -> str:
     eid = uuid.uuid4().hex
     src_kind = ("model_inferred" if source == "llm"
                 else "rule_inferred" if source in ("rule", "local") else "user_stated")
@@ -322,7 +323,8 @@ def _log_event(conn, affect: dict, *, user_key: str, session_id: str, message_id
                        ensure_ascii=False),
             json.dumps(affect.get("relationship_delta") or {}, ensure_ascii=False),
             affect["confidence"], source, src_kind,
-            1 if affect.get("crisis") else 0, _now_ms(),
+            1 if affect.get("crisis") else 0,
+            int(now if now is not None else _now_ms()),
         ),
     )
     return eid
@@ -344,7 +346,7 @@ def apply_affect(user_key: str, affect: dict, *, session_id: str = "", message_i
     conn = db.get_conn()
     if affect["confidence"] < 0.55:
         _log_event(conn, affect, user_key=user_key, session_id=session_id, message_id=message_id,
-                   event_memory_id=event_memory_id, trigger_text=user_text, source=source)
+                   event_memory_id=event_memory_id, trigger_text=user_text, source=source, now=now)
         conn.commit()
         return {"applied": False, "reason": "low_confidence", "crisis": False}
 
@@ -353,7 +355,7 @@ def apply_affect(user_key: str, affect: dict, *, session_id: str = "", message_i
         vals = _decayed_values(row, now)
         eid = _log_event(conn, affect, user_key=user_key, session_id=session_id,
                          message_id=message_id, event_memory_id=event_memory_id,
-                         trigger_text=user_text, source=source)
+                         trigger_text=user_text, source=source, now=now)
         fsm = emotion_fsm.from_row(row)
 
         if affect.get("crisis"):

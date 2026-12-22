@@ -1,0 +1,108 @@
+{
+  "suite": "k645_rounds",
+  "passed": 20,
+  "failed": 0,
+  "total": 20,
+  "results": [
+    {
+      "name": "R01_deleted_source_not_leaked",
+      "ok": true,
+      "detail": "{\"src_status\": \"deleted\", \"src_content\": \"（这条原话已删除，摘要里仅保留编号）\", \"preview_leak\": false, \"md_quote_leak\": false}"
+    },
+    {
+      "name": "R02_non_active_status_labels",
+      "ok": true,
+      "detail": "{\"labels\": {\"sum-r02-ac\": \"生效中\", \"sum-r02-rv\": \"已撤销\", \"sum-r02-dp\": \"已失效\", \"sum-r02-nr\": \"待重建\"}, \"md_nr\": true, \"md_dp\": true, \"html\": true}"
+    },
+    {
+      "name": "R03_concurrent_compress_single_summary",
+      "ok": true,
+      "detail": "{\"ok\": 1, \"errs\": [\"ValueError:选中的消息已经被压缩过了，请刷新预览再试\"], \"summaries\": 1}"
+    },
+    {
+      "name": "R04_compress_error_not_fake_success",
+      "ok": true,
+      "detail": "{\"status\": 500, \"body\": \"{\\\"detail\\\":\\\"压缩失败：RuntimeError: 模拟磁盘故障\\\"}\", \"html_okfalse\": true}"
+    },
+    {
+      "name": "R05_pagination_wording_truthful",
+      "ok": true,
+      "detail": "{\"pending\": 150, \"more\": 120, \"note\": \"压缩只生成摘要并保留原文，不删任何聊天记录；置顶/高显著度原话不参与压缩；界面一次最多列出前 30 条（每批最多处理 80 条），压缩后剩余原话可刷新后继续分批处理。\", \"html_old_wording\": false}"
+    },
+    {
+      "name": "R06_kept_list_cap_hint",
+      "ok": true,
+      "detail": "{\"kept_count\": 35, \"kept_len\": 30, \"kept_shown\": 30, \"html_hint\": true}"
+    },
+    {
+      "name": "R07_inactive_episode_not_pinned",
+      "ok": true,
+      "detail": "{\"keep\": [\"pn1\"], \"todo\": [\"pn2\"], \"pending\": 1}"
+    },
+    {
+      "name": "R08_experience_intensity_clamped",
+      "ok": true,
+      "detail": "{\"high\": 0.8, \"bad_err\": \"\", \"bad\": 0.35, \"nan\": 0.35}"
+    },
+    {
+      "name": "R09_now_passed_to_affect_and_episodes",
+      "ok": true,
+      "detail": "{\"affect_updated_at\": 1797688650244, \"past\": 1797688650244, \"exp\": 1797688650244, \"ev\": 1797688650244, \"ep_last\": 1797688655244, \"fb_ts\": 1797688655244}"
+    },
+    {
+      "name": "R10_souvenir_day_fallback_and_backfill",
+      "ok": true,
+      "detail": "{\"day1\": \"2026-12-20\", \"mat\": [\"从逍遥津回来，带了一个一枚松果——树底下捡的，鳞片还张着。\"], \"day2\": \"2026-12-19\", \"row2\": \"2026-12-19\"}"
+    },
+    {
+      "name": "R11_settle_uses_trip_end_time",
+      "ok": true,
+      "detail": "{\"kind\": \"desk\", \"sv\": 1797910200000, \"mo\": 1797910200000, \"ex\": 1797910200000, \"end_ms\": 1797910200000}"
+    },
+    {
+      "name": "R12_cross_midnight_travel",
+      "ok": true,
+      "detail": "{\"cur1\": [\"travel\", 510, \"夜游湖边\"], \"cur2\": [\"desk\", \"从夜游湖边回来了，带回来一个一块磨圆的玻璃石，坐下歇着。\"], \"sv\": [\"2026-12-21\", 1797879600000], \"exp_end\": 1797879600000}"
+    },
+    {
+      "name": "R13_settle_during_chat_or_sleep",
+      "ok": true,
+      "detail": "{\"chat\": [\"chat\", 1], \"sleep\": [\"sleep\", 1]}"
+    },
+    {
+      "name": "R14_first_minute_detail_no_zero",
+      "ok": true,
+      "detail": "{\"kind\": \"travel\", \"detail\": \"刚出门。吹风\"}"
+    },
+    {
+      "name": "R15_presence_action_uses_travel",
+      "ok": true,
+      "detail": "{\"id\": \"wave\", \"state\": \"travel\", \"default_id\": \"travel\", \"overridden\": true}"
+    },
+    {
+      "name": "R16_sync_action_trims_and_rejects_blank",
+      "ok": true,
+      "detail": "{\"ids_trimmed\": [\"a\"], \"blank_rejected\": true}"
+    },
+    {
+      "name": "R17_group_switch_keeps_scroll",
+      "ok": true,
+      "detail": "{\"def\": 1, \"calls\": 7, \"toast\": true}"
+    },
+    {
+      "name": "R18_record_trigger_first_and_rollback",
+      "ok": true,
+      "detail": "{\"r1\": {\"state\": \"low_mood\", \"triggered\": 1, \"last_at\": 100}, \"r2\": {\"state\": \"low_mood\", \"triggered\": 1, \"last_at\": 100}, \"r3\": {\"state\": \"low_mood\", \"triggered\": 2, \"last_at\": 1000}, \"r4\": {\"state\": \"low_mood\", \"triggered\": 3, \"last_at\": 500}}"
+    },
+    {
+      "name": "R19_export_no_silent_truncation",
+      "ok": true,
+      "detail": "{\"episode_marker\": true, \"souvenir_marker\": true}"
+    },
+    {
+      "name": "R20_experience_db_error_not_fake_duplicate",
+      "ok": true,
+      "detail": "{\"out\": {\"ok\": false, \"duplicate\": false, \"error\": \"insert_failed\", \"emotion\": {\"emotion\": \"calm\", \"label\": \"平静\", \"intensity\": 0.0, \"raw\": {\"id\": \"default\", \"valence\": 0.25, \"arousal\": 0.4, \"dominance\": 0.35, \"emotions_json\": \"{\\\"warm\\\": 0.4}\", \"emotion_guide\": \"- 刚才这句话里听出暖意有一点，因为你刚说「坏盘测试」；接下来语气暖一点，接住这份亲近，但别过度渲染。\\n当前状态：整体偏暖意，按这个基调回应，但别把情绪说得比事实还重。\", \"baseline_valence\": 0.1, \"baseline_arousal\": 0.35, \"baseline_dominance\": 0.5, \"confidence\": 0.82, \"source\": \"llm\", \"cause_event_id\": \"d3978b41d19948dca8c55fd81b1841af\", \"updated_at\": 1797947850244, \"last_llm_at\": 1797947850244, \"fsm_state\": \"calm\", \"fsm_intensity\": 0.0, \"fsm_since\": 0, \"fsm_prev\": \"\", \"fsm_candidate\": \"\", \"fsm_candidate_hits\": 0, \"fsm_candidate_intensity\": 0.0, \"fsm_last_event_at\": 1797947850244, \"fsm_crisis_until\": 0, \"fsm_transitions\": 0, \"fsm_target\": \"calm\", \"fsm_route\": \"[\\\"calm\\\"]\", \"fsm_route_pos\": 0.0, \"fsm_direction\": \"rising\", \"fsm_valence\": 0.05, \"fsm_arousal\": 0.3, \"fsm_acute_until\": 0, \"emotions\": {\"warm\": 0.4}, \"fsm\": {\"effective\": \"calm\", \"state\": \"calm\", \"target\": \"calm\", \"direction\": \"rising\", \"route\": [\"calm\"], \"route_pos\": 0.0, \"valence\": 0.05, \"arousal\": 0.3, \"label\": \"平静\", \"compat_label\": \"calm\", \"in"
+    }
+  ]
+}

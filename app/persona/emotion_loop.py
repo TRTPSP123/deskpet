@@ -11,6 +11,7 @@
 from __future__ import annotations
 
 import json
+import math
 import sqlite3
 import time
 import uuid
@@ -77,9 +78,20 @@ def _conn():
     return conn
 
 
+def _safe_intensity(raw) -> float:
+    """K645：非法/NaN 强度回退 0.35，并夹紧到 0.2~0.8，保证落库值与真正生效值一致。"""
+    try:
+        val = float(raw)
+    except (TypeError, ValueError):
+        return 0.35
+    if not math.isfinite(val):
+        return 0.35
+    return max(0.2, min(0.8, val))
+
+
 def _apply(emotion: str, intensity: float, valence: float, arousal: float,
            dominance: float, relationship: dict, text: str, *, session_id: str,
-           message_id: str, source: str) -> dict:
+           message_id: str, source: str, now: int | None = None) -> dict:
     from . import affect as _affect
     raw = {
         "emotion": emotion,
@@ -98,7 +110,7 @@ def _apply(emotion: str, intensity: float, valence: float, arousal: float,
         return {"applied": False, "reason": "invalid_affect"}
     return _affect.apply_affect(
         DEFAULT_KEY, aff, session_id=session_id, message_id=message_id,
-        user_text=text, source=source,
+        user_text=text, source=source, now=now,
     )
 
 
@@ -132,10 +144,10 @@ def _linked_episodes(conn, message_id: str) -> list:
 
 
 def _adjust_linked_episodes(conn, message_id: str, *, sal_mul: float, sal_add: float,
-                            conf_mul: float, conf_add: float) -> list[dict]:
+                            conf_mul: float, conf_add: float, now: int | None = None) -> list[dict]:
     rows = _linked_episodes(conn, message_id)
     out = []
-    now = _now_ms()
+    access_ts = int(now if now is not None else _now_ms())
     with db._lock:
         for r in rows:
             old_s = float(r["salience"] or 0.0)
@@ -144,7 +156,7 @@ def _adjust_linked_episodes(conn, message_id: str, *, sal_mul: float, sal_add: f
             new_c = max(0.05, min(1.0, old_c * conf_mul + conf_add))
             conn.execute(
                 "UPDATE episodes SET salience=?, confidence=?, last_accessed_at=? WHERE id=?",
-                (round(new_s, 4), round(new_c, 4), now, r["id"]),
+                (round(new_s, 4), round(new_c, 4), access_ts, r["id"]),
             )
             out.append({"id": r["id"], "salience_before": round(old_s, 4),
                         "salience_after": round(new_s, 4),
@@ -185,29 +197,29 @@ def _submit_feedback_locked(kind: str, *, session_id: str, message_id: str,
         if row:
             return {"ok": True, "duplicate": True, "kind": kind, "message_id": message_id,
                     "effect": _safe_json(row["effect_json"]),
-                    "emotion": _current_emotion()}
+                    "emotion": _current_emotion(now=ts)}
 
     if kind == "up":
         text = note or "用户觉得刚才回得好"
         res = _apply("warm", 0.45, 0.55, 0.35, 0.50,
                      {"warmth": 0.04, "trust": 0.03, "tension": 0.0},
-                     text, session_id=session_id, message_id=message_id, source="feedback")
+                     text, session_id=session_id, message_id=message_id, source="feedback", now=ts)
         mem = _adjust_linked_episodes(conn, message_id, sal_mul=1.0, sal_add=0.05,
-                                      conf_mul=1.0, conf_add=0.03)
+                                      conf_mul=1.0, conf_add=0.03, now=ts)
     elif kind == "down":
         text = note or "用户觉得刚才回得不对"
         res = _apply("low", 0.38, -0.35, 0.30, 0.35,
                      {"warmth": 0.0, "trust": -0.02, "tension": 0.01},
-                     text, session_id=session_id, message_id=message_id, source="feedback")
+                     text, session_id=session_id, message_id=message_id, source="feedback", now=ts)
         mem = _adjust_linked_episodes(conn, message_id, sal_mul=0.82, sal_add=0.0,
-                                      conf_mul=0.75, conf_add=0.0)
+                                      conf_mul=0.75, conf_add=0.0, now=ts)
     else:
         text = note or "用户纠正说刚才记错了"
         res = _apply("calm", 0.32, 0.05, 0.20, 0.55,
                      {"warmth": 0.0, "trust": 0.0, "tension": -0.01},
-                     text, session_id=session_id, message_id=message_id, source="feedback")
+                     text, session_id=session_id, message_id=message_id, source="feedback", now=ts)
         mem = _adjust_linked_episodes(conn, message_id, sal_mul=0.72, sal_add=0.0,
-                                      conf_mul=0.62, conf_add=0.0)
+                                      conf_mul=0.62, conf_add=0.0, now=ts)
 
     effect = {"affect": res, "memories": mem, "note": note}
     fid = uuid.uuid4().hex
@@ -229,10 +241,10 @@ def _submit_feedback_locked(kind: str, *, session_id: str, message_id: str,
             ).fetchone()
             if row:
                 return {"ok": True, "duplicate": True, "kind": kind, "message_id": message_id,
-                        "effect": _safe_json(row["effect_json"]), "emotion": _current_emotion()}
+                        "effect": _safe_json(row["effect_json"]), "emotion": _current_emotion(now=ts)}
             raise
     return {"ok": True, "duplicate": False, "id": fid, "kind": kind,
-            "message_id": message_id, "effect": effect, "emotion": _current_emotion()}
+            "message_id": message_id, "effect": effect, "emotion": _current_emotion(now=ts)}
 
 
 def record_experience(kind: str, ref_id: str, summary: str, *,
@@ -257,7 +269,8 @@ def _record_experience_locked(kind: str, ref_id: str, summary: str, *,
             "SELECT * FROM emotion_experiences WHERE kind=? AND ref_id=? LIMIT 1", (kind, ref_id)
         ).fetchone()
         if row:
-            return {"ok": True, "duplicate": True, "id": row["id"], "emotion": _current_emotion()}
+            return {"ok": True, "duplicate": True, "id": row["id"],
+                    "emotion": _current_emotion(now=ts)}
     emo = emotion if emotion in ("joy", "warm", "calm", "low", "anxious", "irritated", "hurt", "excited") else "warm"
     dims = {
         "joy": (0.50, 0.55, 0.45, 0.55), "warm": (0.42, 0.40, 0.35, 0.55),
@@ -267,8 +280,11 @@ def _record_experience_locked(kind: str, ref_id: str, summary: str, *,
     }[emo]
     val, aro, dom = dims[0], dims[1], dims[2]
     rel = {"warmth": 0.02, "trust": 0.01, "tension": 0.0} if emo in ("joy", "warm", "excited") else {}
-    res = _apply(emo, max(0.2, min(0.8, float(intensity))), val, aro, dom, rel,
-                 summary or "今天有件小事", session_id="", message_id="", source="experience")
+    # K645：先夹紧/容错，真正生效的值与落库值用同一个 used
+    used = _safe_intensity(intensity)
+    res = _apply(emo, used, val, aro, dom, rel,
+                 summary or "今天有件小事", session_id="", message_id="",
+                 source="experience", now=ts)
     eid = uuid.uuid4().hex
     effect = {"affect": res}
     with db._lock:
@@ -276,14 +292,35 @@ def _record_experience_locked(kind: str, ref_id: str, summary: str, *,
             conn.execute(
                 "INSERT INTO emotion_experiences(id, kind, ref_id, summary, emotion, intensity, effect_json, created_at) "
                 "VALUES(?,?,?,?,?,?,?,?)",
-                (eid, kind, ref_id, summary, emo, float(intensity),
+                (eid, kind, ref_id, summary, emo, used,
                  json.dumps(effect, ensure_ascii=False)[:4000], ts),
             )
             conn.commit()
-        except Exception as exc:  # 唯一索引并发冲突：当作已记过
+        except sqlite3.IntegrityError as exc:
+            conn.rollback()
+            # 只有确实已有同 (kind, ref_id) 的行才叫 duplicate；其他约束错误如实返回失败
+            row = None
+            if ref_id:
+                row = conn.execute(
+                    "SELECT * FROM emotion_experiences WHERE kind=? AND ref_id=? LIMIT 1",
+                    (kind, ref_id),
+                ).fetchone()
+            if row:
+                return {"ok": True, "duplicate": True, "id": row["id"],
+                        "emotion": _current_emotion(now=ts)}
             _log_exc("emotion_loop.experience_insert", exc)
-            return {"ok": True, "duplicate": True, "emotion": _current_emotion()}
-    return {"ok": True, "duplicate": False, "id": eid, "effect": effect, "emotion": _current_emotion()}
+            return {"ok": False, "duplicate": False, "error": "insert_failed",
+                    "emotion": _current_emotion(now=ts)}
+        except Exception as exc:  # noqa: BLE001
+            try:
+                conn.rollback()
+            except Exception:
+                pass
+            _log_exc("emotion_loop.experience_insert", exc)
+            return {"ok": False, "duplicate": False, "error": "insert_failed",
+                    "emotion": _current_emotion(now=ts)}
+    return {"ok": True, "duplicate": False, "id": eid, "effect": effect,
+            "emotion": _current_emotion(now=ts)}
 
 
 def _safe_json(raw):
@@ -293,10 +330,10 @@ def _safe_json(raw):
         return {}
 
 
-def _current_emotion() -> dict:
+def _current_emotion(now: int | None = None) -> dict:
     try:
         from . import affect as _affect
-        st = _affect.get_state(DEFAULT_KEY) or {}
+        st = _affect.get_state(DEFAULT_KEY, now=now) or {}
         fsm = st.get("fsm") or {}
         # K640 修复：emotion_fsm.summary() 返回 effective/state，不是 current/emotion；
         # 原来取错键导致反馈接口和历史接口里的当前情绪一直是空串。

@@ -23,6 +23,12 @@ from . import privacy
 SUMMARY_EVERY = 5  # 每 5 条消息触发一次摘要
 MANUAL_MAX = 80    # 单次手动压缩最多处理的原话条数
 _TZ = timezone(timedelta(hours=8))
+STATUS_LABELS = {
+    "active": "生效中",
+    "reverted": "已撤销",
+    "needs_rebuild": "待重建",
+    "deprecated": "已失效",
+}
 
 
 def _clean_id(tok) -> str:
@@ -101,7 +107,8 @@ def _pinned_ids(conn, session_id: str) -> set[str]:
     out: set[str] = set()
     try:
         for r in conn.execute(
-            "SELECT source_ids FROM episodes WHERE session_id=? AND salience>=1.0", (session_id,)
+            "SELECT source_ids FROM episodes WHERE session_id=? AND salience>=1.0 AND status='active'",
+            (session_id,),
         ).fetchall():
             out |= _split_source_ids(r["source_ids"] or "")
     except Exception:
@@ -238,8 +245,16 @@ def maybe_summarize(session_id: str) -> dict | None:
     if len(rows) < SUMMARY_EVERY:
         return None
     rows = rows[:MANUAL_MAX]
+    chosen_ids = [str(r["id"]) for r in rows]
     summary, _gen = _make_summary(rows, use_llm=True)
-    rec = _insert_summary(conn, session_id, rows, summary)
+    # K645：生成摘要可能要调模型，期间别的线程/请求可能已把同一批原话压掉；
+    # 落库前在同一个锁区重新核对并插入，避免重复摘要覆盖同一批 source_ids。
+    with db._lock:
+        _keep2, todo_now, _last2 = _pending_rows(conn, session_id)
+        now_ids = {str(r["id"]) for r in todo_now}
+        if any(mid not in now_ids for mid in chosen_ids):
+            return None
+        rec = _insert_summary(conn, session_id, rows, summary)
     return {"from_seq": rec["from_seq"], "to_seq": rec["to_seq"], "summary": summary,
             "id": rec["id"], "source_count": rec["source_count"]}
 
@@ -251,6 +266,7 @@ def preview(session_id: str = "") -> dict:
     keep, todo, last_seq = _pending_rows(conn, sid)
     batch = todo[:MANUAL_MAX]
     visible = batch[:30]
+    kept_visible = keep[:30]
     draft = _fallback_summary(visible) if visible else ""
     return {
         "ok": True, "session_id": sid, "last_summarized_seq": last_seq,
@@ -260,11 +276,12 @@ def preview(session_id: str = "") -> dict:
         "can_compress": bool(batch),
         "auto_threshold": SUMMARY_EVERY,
         "will_compress": [_msg_public(r) for r in visible],
-        "kept": [_msg_public(r, pinned=True) for r in keep[:30]],
+        "kept": [_msg_public(r, pinned=True) for r in kept_visible],
         "kept_count": len(keep),
+        "kept_shown_count": len(kept_visible),
         "remaining_count": max(0, len(todo) - len(batch)),
         "draft_summary": draft,
-        "note": "压缩只生成摘要并保留原文，不删任何聊天记录；置顶/高显著度原话不参与压缩；界面一次列出前 30 条，压缩后剩余原话可下一批继续。",
+        "note": "压缩只生成摘要并保留原文，不删任何聊天记录；置顶/高显著度原话不参与压缩；界面一次最多列出前 30 条（每批最多处理 80 条），压缩后剩余原话可刷新后继续分批处理。",
     }
 
 
@@ -275,7 +292,7 @@ def compress(session_id: str = "", *, message_ids: list[str] | None = None,
     sid = _resolve_session(session_id)
     _keep, todo, _last_seq = _pending_rows(conn, sid)
     if message_ids:
-        want = {str(x) for x in message_ids if str(x).strip()}
+        want = {str(x).strip() for x in message_ids if str(x).strip()}
         rows = [r for r in todo if str(r["id"]) in want]
         if not rows:
             raise ValueError("选中的消息不在待压缩范围内")
@@ -284,8 +301,15 @@ def compress(session_id: str = "", *, message_ids: list[str] | None = None,
     if not rows:
         raise ValueError("现在没有可压缩的新消息")
     rows = rows[:MANUAL_MAX]
+    chosen_ids = [str(r["id"]) for r in rows]
     summary, gen = _make_summary(rows, use_llm=use_llm)
-    rec = _insert_summary(conn, sid, rows, summary, now=now)
+    # K645：模型/本地摘要生成完后，重新核对这批原话是否仍全部待压缩；校验与插摘要在同一锁区。
+    with db._lock:
+        _keep2, todo_now, _last2 = _pending_rows(conn, sid)
+        now_ids = {str(r["id"]) for r in todo_now}
+        if any(mid not in now_ids for mid in chosen_ids):
+            raise ValueError("选中的消息已经被压缩过了，请刷新预览再试")
+        rec = _insert_summary(conn, sid, rows, summary, now=now)
     rec["generator"] = gen
     rec["ok"] = True
     return rec
@@ -296,10 +320,16 @@ def _public_summary(conn, row) -> dict:
     previews = []
     if ids:
         try:
-            q = ",".join("?" for _ in ids[:3])
-            for r in conn.execute(
-                f"SELECT id, role, content FROM messages WHERE id IN ({q})", ids[:3]
-            ).fetchall():
+            head = ids[:3]
+            q = ",".join("?" for _ in head)
+            by_id = {str(r["id"]): r for r in conn.execute(
+                f"SELECT id, role, content, status FROM messages WHERE id IN ({q})", head
+            ).fetchall()}
+            # K645：按 source_ids 顺序取预览，且只预览 status='normal' 的原话，软删/缺失的不泄露
+            for mid in head:
+                r = by_id.get(mid)
+                if not r or (r["status"] or "normal") != "normal":
+                    continue
                 previews.append({"id": r["id"], "role": r["role"],
                                  "content": privacy.redact((r["content"] or "")[:90])})
         except Exception:
@@ -309,7 +339,8 @@ def _public_summary(conn, row) -> dict:
         "id": row["id"], "session_id": row["session_id"],
         "from_seq": int(row["from_seq"] or 0), "to_seq": int(row["to_seq"] or 0),
         "summary": row["summary"] or "", "source_count": len(ids),
-        "status": status, "reverted": status == "reverted",
+        "status": status, "status_label": STATUS_LABELS.get(status, status),
+        "reverted": status == "reverted",
         "zone": (row["zone"] if "zone" in row.keys() else "") or "hot",
         "created_at": int(row["created_at"] or 0), "source_previews": previews,
         "source_ids": ids,
@@ -328,7 +359,9 @@ def list_compressions(session_id: str = "", limit: int = 50) -> dict:
     items = [_public_summary(conn, r) for r in rows]
     return {"ok": True, "session_id": sid, "items": items, "count": len(items),
             "active_count": sum(1 for x in items if x["status"] == "active"),
-            "reverted_count": sum(1 for x in items if x["status"] == "reverted")}
+            "reverted_count": sum(1 for x in items if x["status"] == "reverted"),
+            "needs_rebuild_count": sum(1 for x in items if x["status"] == "needs_rebuild"),
+            "deprecated_count": sum(1 for x in items if x["status"] == "deprecated")}
 
 
 def undo_summary(summary_id: str) -> dict:
@@ -373,14 +406,19 @@ def sources(summary_id: str) -> dict:
         ).fetchall()}
         for mid in ids[:300]:
             r = by_id.get(mid)
-            if r:
-                out.append({"id": r["id"], "seq": int(r["seq"] or 0), "role": r["role"],
-                            "content": privacy.redact(r["content"] or ""),
-                            "time": int(r["time"] or 0), "status": r["status"]})
-            else:
+            if not r:
                 out.append({"id": mid, "seq": 0, "role": "",
                             "content": "（这条原话已删除，摘要里仅保留编号）", "time": 0,
                             "status": "missing"})
+            elif (r["status"] or "normal") != "normal":
+                # K645：软删原话仍留在库里，但回看只给占位，绝不把原文吐出来
+                out.append({"id": r["id"], "seq": int(r["seq"] or 0), "role": r["role"],
+                            "content": "（这条原话已删除，摘要里仅保留编号）",
+                            "time": int(r["time"] or 0), "status": r["status"] or "deleted"})
+            else:
+                out.append({"id": r["id"], "seq": int(r["seq"] or 0), "role": r["role"],
+                            "content": privacy.redact(r["content"] or ""),
+                            "time": int(r["time"] or 0), "status": "normal"})
     return {"ok": True, "summary_id": summary_id, "status": row["status"] or "active",
             "items": out, "count": len(out)}
 
@@ -402,7 +440,7 @@ def export_markdown(session_id: str = "", *, include_sources: bool = True) -> st
     try:
         rows = conn.execute(
             "SELECT category, facet, value, confidence FROM user_profile "
-            "WHERE status='active' ORDER BY category, confidence DESC LIMIT 120"
+            "WHERE status='active' ORDER BY category, confidence DESC"
         ).fetchall()
         if rows:
             for r in rows:
@@ -419,7 +457,7 @@ def export_markdown(session_id: str = "", *, include_sources: bool = True) -> st
     try:
         rows = conn.execute(
             "SELECT what, when_time, salience, confidence, tag FROM episodes "
-            "WHERE session_id=? AND status='active' ORDER BY salience DESC, when_time DESC LIMIT 120",
+            "WHERE session_id=? AND status='active' ORDER BY salience DESC, when_time DESC",
             (sid,),
         ).fetchall()
         if rows:
@@ -444,14 +482,18 @@ def export_markdown(session_id: str = "", *, include_sources: bool = True) -> st
     try:
         summaries = conn.execute(
             "SELECT id, from_seq, to_seq, summary, source_ids, created_at, status FROM summaries "
-            "WHERE session_id=? ORDER BY from_seq ASC, created_at ASC LIMIT 120", (sid,)
+            "WHERE session_id=? ORDER BY from_seq ASC, created_at ASC", (sid,)
         ).fetchall()
     except Exception:
         summaries = []
     if not summaries:
         out.append("- （还没有压缩摘要）")
     for idx, r in enumerate(summaries, 1):
-        st = "已撤销（不参与回忆，原文仍在）" if (r["status"] or "active") == "reverted" else "生效中"
+        raw_st = r["status"] or "active"
+        if raw_st == "reverted":
+            st = "已撤销（不参与回忆，原文仍在）"
+        else:
+            st = STATUS_LABELS.get(raw_st, raw_st)
         out.append(f"### {idx}. 原话 #{int(r['from_seq'] or 0)}–#{int(r['to_seq'] or 0)} · {st}")
         out.append("")
         for line in str(r["summary"] or "").strip().splitlines():
@@ -460,16 +502,16 @@ def export_markdown(session_id: str = "", *, include_sources: bool = True) -> st
                 out.append(line if line.startswith(("-", "*", "•")) else "- " + line)
         ids = _ids_of(r["source_ids"] or "")
         out.append(f"\n原文条目：{len(ids)} 条；摘要编号：`{r['id']}`")
-        if include_sources and ids and st == "生效中":
+        if include_sources and ids and raw_st not in ("reverted", "deprecated"):
             try:
                 q = ",".join("?" for _ in ids[:8])
                 mrows = {str(m["id"]): m for m in conn.execute(
-                    f"SELECT id, role, content FROM messages WHERE id IN ({q})", ids[:8]
+                    f"SELECT id, role, content, status FROM messages WHERE id IN ({q})", ids[:8]
                 ).fetchall()}
                 quotes = []
                 for mid in ids[:8]:
                     m = mrows.get(mid)
-                    if not m:
+                    if not m or (m["status"] or "normal") != "normal":
                         continue
                     who = "你" if m["role"] == "user" else "小桌"
                     text = privacy.redact(re.sub(r"\s+", " ", m["content"] or "")).strip()
@@ -487,7 +529,7 @@ def export_markdown(session_id: str = "", *, include_sources: bool = True) -> st
     out.append("## 四、日记")
     try:
         drows = conn.execute(
-            "SELECT day, title, text FROM diaries WHERE session_id=? ORDER BY day DESC LIMIT 60",
+            "SELECT day, title, text FROM diaries WHERE session_id=? ORDER BY day DESC",
             (sid,),
         ).fetchall()
         if drows:
@@ -505,7 +547,7 @@ def export_markdown(session_id: str = "", *, include_sources: bool = True) -> st
     out.append("## 五、带回来的小纪念品")
     try:
         srows = conn.execute(
-            "SELECT name, place, note, day, created_at FROM souvenirs ORDER BY created_at DESC LIMIT 60"
+            "SELECT name, place, note, day, created_at FROM souvenirs ORDER BY created_at DESC"
         ).fetchall()
         if srows:
             for r in srows:

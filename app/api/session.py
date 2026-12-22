@@ -321,7 +321,18 @@ def presence_action(expr: str = "", tag: str = "", speaking: bool = False):
         ).fetchone()
         if row and row[0]:
             last = float(row[0]) / 1000.0
-        info = _action.decide(expr=expr, tag=tag, speaking=speaking, last_chat_ts=last)
+        # K645：与 /api/pet/action 对齐——出行期间按 travel 状态走状态→动作映射
+        try:
+            from ..memory import activity as _act
+            _c = _act.current("")
+            if _c.get("kind") == "travel":
+                info = {"id": "travel",
+                        "name": _c.get("label") or _action.ACTIONS.get("travel", "出门半天"),
+                        "why": "出门在外，还没回来"}
+            else:
+                info = _action.decide(expr=expr, tag=tag, speaking=speaking, last_chat_ts=last)
+        except Exception:  # noqa: BLE001 - 行为日志读不到就退回纯函数
+            info = _action.decide(expr=expr, tag=tag, speaking=speaking, last_chat_ts=last)
         try:
             from ..core import reaction_map as _rm
             info = _rm.apply_to_decision(info)
