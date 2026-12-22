@@ -555,11 +555,15 @@ def build(session_id: str, day: Optional[str] = None) -> Dict[str, Any]:
                 _log_exc('diary.py.L403', _exc)
 
     paras = [p.strip() for p in text.split("\n") if p.strip()]
-    # K640：写完/读到当天日记时，给情绪回路一条小幅经历（幂等，不重复）
-    if d == today and (text or "").strip():
+    # K640：写完日记时给情绪回路一条小幅经历（幂等，不重复）。
+    # K641 修复：日记是打开哪一天就懒生成哪一天（见上方 today 时段/冻结规则），
+    # 原先只在 d == today 记经历，昨天新写完的日记几乎永远走不到；改为「新写出的
+    # 日记（src == 'new'）」都记，历史已冻结旧日记不回填，同一天幂等只记一次。
+    if (src == "new" or d == today) and (text or "").strip():
         try:
             from ..persona import emotion_loop as _loop
-            _loop.record_experience("diary", d, f"{d} 的日记记下了今天的事", emotion="calm", intensity=0.28)
+            _loop.record_experience("diary", d, f"{d} 的日记写好了，记下了这一天的事",
+                                    emotion="calm", intensity=0.28)
         except Exception as _loop_exc:  # noqa: BLE001
             log.warning("diary emotion experience failed: %s", _loop_exc)
     return {

@@ -238,7 +238,15 @@ def sync_action(gid: str, action: str, member_ids: list[str] | None = None) -> d
         picked = [m for m in members if m["id"] in want]
         if picked:
             members = picked
-    members = members[:3]   # 同屏最多 3 个，避免小窗口挤成一团
+    # K641：同一成员只出场一次（老群 members JSON 可能含重复 id），最多 3 个
+    _seen_ids: set[str] = set()
+    _deduped = []
+    for _m in members:
+        _mid = str(_m.get("id") or "")
+        if _mid and _mid not in _seen_ids:
+            _seen_ids.add(_mid)
+            _deduped.append(_m)
+    members = _deduped[:3]   # 同屏最多 3 个，避免小窗口挤成一团
     if not members:
         raise ValueError("群里还没有能出场的角色")
     now = _now_ms()

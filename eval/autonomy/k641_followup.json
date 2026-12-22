@@ -1,0 +1,63 @@
+{
+  "suite": "K641-followup",
+  "passed": 11,
+  "failed": 0,
+  "total": 11,
+  "results": [
+    {
+      "name": "R13_settings_post_overrides_map",
+      "ok": true,
+      "detail": "{\"status\": 200, \"action\": \"wave\", \"dec\": \"wave\", \"default\": \"walk\"}"
+    },
+    {
+      "name": "R14_settings_clear_restores_default",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "R15_json_fallback_and_explicit_clear",
+      "ok": true,
+      "detail": "{\"before\": \"jump\", \"after\": null, \"status\": 200}"
+    },
+    {
+      "name": "R16_invalid_setting_ignored",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "M22_legacy_summary_range_not_repressed",
+      "ok": true,
+      "detail": "{\"pending\": [\"l3\"], \"count\": 1}"
+    },
+    {
+      "name": "E11_new_diary_records_experience_once",
+      "ok": true,
+      "detail": "{\"src1\": \"new\", \"src2\": \"frozen\", \"cnt1\": 1, \"cnt2\": 1}"
+    },
+    {
+      "name": "A01_travel_return_settles_souvenir_chain",
+      "ok": true,
+      "detail": "{\"kind\": \"desk\", \"detail\": \"从巢湖边回来了，带回来一个一小截漂木，坐下歇着。\", \"souvenir\": \"一小截漂木\", \"sv\": [0, 1], \"mo\": [0, 1], \"ex\": [0, 1]}"
+    },
+    {
+      "name": "A02_travel_return_idempotent_on_repoll",
+      "ok": true,
+      "detail": "{\"detail2\": \"从巢湖边回来了，带回来一个一小截漂木，坐下歇着。\"}"
+    },
+    {
+      "name": "G07_sync_members_deduped",
+      "ok": true,
+      "detail": "[\"a\", \"b\"]"
+    },
+    {
+      "name": "W06_reaction_map_reads_schema_keys",
+      "ok": true,
+      "detail": "get_map overlays per-state keys"
+    },
+    {
+      "name": "W07_diary_hook_new_source",
+      "ok": true,
+      "detail": "diary new-source hook"
+    }
+  ]
+}

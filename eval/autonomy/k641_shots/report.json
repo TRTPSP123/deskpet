@@ -1,0 +1,37 @@
+{
+  "base": "http://127.0.0.1:64705",
+  "checks": {
+    "settings_select_wave": {
+      "action": "wave",
+      "selected": "wave"
+    },
+    "settings_select_clear": {
+      "action": "",
+      "selected": ""
+    },
+    "chat_feedback_click": {
+      "buttons": 3,
+      "done": "记下了，今天也开心一点",
+      "counts": {
+        "feedback": 1,
+        "experience": 0,
+        "up": 1,
+        "down": 0,
+        "correct": 0
+      }
+    }
+  },
+  "pages": {
+    "settings": {
+      "shot": "E:\\2026-11-16-19-34-31\\deskpet-server\\eval\\autonomy\\k641_shots\\k641_settings_map.png",
+      "errors": []
+    },
+    "chat": {
+      "shot": "E:\\2026-11-16-19-34-31\\deskpet-server\\eval\\autonomy\\k641_shots\\k641_chat_feedback.png",
+      "errors": []
+    }
+  },
+  "seed": {
+    "session": "sess-k641-chat"
+  }
+}

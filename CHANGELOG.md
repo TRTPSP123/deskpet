@@ -8,6 +8,16 @@
 
 ## 未发布
 
+### K641（2026-12-22）K640 五项功能第二轮继续完善：设置页映射真正生效/日记情绪经历可触发/旧摘要不回压/纪念品并发与群聊去重（体验完善 / Bug修复 / 文档 / 验证 / 讨论决策；未打包）
+
+- **功能新增｜无**：本轮不新增功能，只修 K640 五项功能里的接线与边界问题。
+- **体验完善｜设置页「状态与动作」下拉真正生效**：`app/core/reaction_map.py`（10,409 B / `5D3F847F569AC83CC869CC4C6C0F434E691F0883FF4DEF9C1EC441030C9C2C16`）`get_map()` 改为以设置页写入的单项键 `avatar.map.<state>` 为权威覆盖 `avatar.reaction_map` JSON：显式空值/`default` 会清掉旧映射、非法值不生效也不回落旧值，单项键从未写过才回退 JSON 兼容旧数据与 `/api/pet/reaction-map`；同步更新模块说明。
+- **Bug修复｜日记情绪经历可触发且幂等**：`app/memory/diary.py`（26,274 B / `24EA2C63B2E499FFE2EFE11152B1DBD6247BA61350A9EA4F52BFF94696D20F9A`）日记是懒生成、昨天新写时 `d != today`，K640 只认 `d == today` 几乎永不触发；改为新写出的日记（`src == "new"`）或当天日记都写 `diary` 经历，历史已冻结旧日记不回填，同日幂等只记一次。
+- **Bug修复｜旧摘要不重复压 + 纪念品/群聊边界**：`app/memory/summarize.py`（20,502 B / `D5B24CAEFBC76F9B6E904A11663973398C835DAB0F8F3BA1780FE560C0C7A918`）`_pending_rows` 对 `source_ids` 为空的旧摘要按 `from_seq..to_seq` 区间算已覆盖，不再把旧原话重压；新摘要仍按 `source_ids` 精确记账；`app/core/souvenirs.py`（7,504 B / `6FB376BBDC61BD1F60DA378498695132FB3876B83114BD41D7494F9A1503DB75`）`settle_trip` 捕获并发插入的 `sqlite3.IntegrityError` 回滚并返回已有纪念品；`app/core/group_chat.py`（42,279 B / `A51CA2437FFCE5136DDD3EF2982116958CB904766633B83D422D0B6CCF0552BC`）`sync_action` 按成员 id 去重后再取前 3。
+- **验证｜新增 11/11 + K640 62/62 + 旧回归 + 真机点击**：新增 `scripts/test_k641_followup.py`（12,284 B / `7A8418D9AD55A4022EB15DBDFC57BDFF156E26685B0CAC33C9A26129D6B5DC95`）**11/11 PASS**（`eval/autonomy/k641_followup.json` 1,861 B / `C1C423D824D357B49A86273733368897F949D8EC84BDEE41DEC4678B60976B0B`；含 R13–R16 设置项映射、M22 旧摘要区间、E11 昨天新日记经历、A01–A02 `activity.current()` 出行到期真实结算纪念品/朋友圈/经历且幂等、G07 去重）；K640 套件 **62/62 PASS**，K638 **20/20**、K637 **20/20**、K629 **11/11**（旧测试改写 3 个 tracked 证据已还原）；`py_compile` 5 个后端 + 2 个脚本通过；`scripts/shot_k641_pages.py`（7,664 B / `C34AABB9B00E054A8EC3DCB98CDA1DD24B634B0E1B6EF0C06F5F86EDC44C1765`）隔离库 + Edge headless 真实操作设置页下拉与主界面 👍 点击，`pageerror=[]`，截图 `eval/autonomy/k641_shots/k641_settings_map.png`（87,334 B / `D4D1B377E05788646BE538C59CDCA995C45A396697F3749231BB5EE7F731A0E4`）、`k641_chat_feedback.png`（50,037 B / `47B9EDE99C5C6BA2C313C6DC08EA2FE724533C2F8657F50D91824FF92919C29A`）、`report.json`（862 B / `D052B77998E4C9A3DDE501B5332A9541B584670EAA9D19E6CC079DFE7476253A`）。
+- **文档｜验收报告与总账**：`eval\autonomy\K641-K640五项功能二轮完善-20261222.md` 5,980 B / `AB3308E545548CA483E320DBC87335541010551FE4C1C2C7AA1D110896B53CB4`；F 盘变更总账追加 K641 分类表。
+- **讨论决策 / 打包发布｜未打包**：沿用「攒几天批量发版」口径未升版本（`app/version.py` 仍 2.1.34）、未重打 `web.pak`/安装包、未改前端文件与语音/动作资源；真实 LLM 仍未联网调用，截图使用隔离演示库种子数据、页面与交互为真实前端。
+
 ### K640（2026-12-22）调研日报五项功能落地：情绪闭环反馈/记忆压缩可撤销与 Markdown 导出/旅行纪念品入日记朋友圈/状态动作映射与触发次数/群聊窗口内同屏同步动作（功能新增 / 体验完善 / Bug修复 / 文档 / 讨论决策；未打包）
 
 - **功能新增｜情绪闭环**：新增 `app/persona/emotion_loop.py`（12,489 B / `08A54AC2C91BE47FF35DBAFE9ED8AD99051B832226AB354A1BD45549C614F2DC`），用户对助理消息点 👍/👎/纠正 幂等写 `emotion_feedback`、经 `affect.validate_affect/apply_affect` 更新当前情绪，并按 `source_ids` 调整关联情节显著度/置信度（up +0.05/+0.03；down ×0.82/×0.75；correct ×0.72/×0.62）；`record_experience` 按 `(kind, ref_id)` 幂等写 `emotion_experiences` 并小幅回写情绪。日记生成与纪念品结算已接线；新增 `GET /api/pet/emotion/loop`、`POST /api/pet/emotion/feedback`；`web/app.js` 助理消息 meta 增加三个反馈按钮、`web/app.css` 增加 `.fb-btn`/`.fb-done`。

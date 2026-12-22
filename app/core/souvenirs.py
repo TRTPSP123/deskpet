@@ -10,6 +10,7 @@ from __future__ import annotations
 
 import hashlib
 import json
+import sqlite3
 import time
 import uuid
 
@@ -107,12 +108,21 @@ def settle_trip(trip: dict, *, now: int | None = None) -> dict:
     ts = int(now if now is not None else _now_ms())
     sid = uuid.uuid4().hex[:16]
     with db._lock:
-        conn.execute(
-            "INSERT INTO souvenirs(id, trip_id, name, place, note, day, created_at) "
-            "VALUES(?,?,?,?,?,?,?)",
-            (sid, trip_id, name, place, note, day, ts),
-        )
-        conn.commit()
+        try:
+            conn.execute(
+                "INSERT INTO souvenirs(id, trip_id, name, place, note, day, created_at) "
+                "VALUES(?,?,?,?,?,?,?)",
+                (sid, trip_id, name, place, note, day, ts),
+            )
+            conn.commit()
+        except sqlite3.IntegrityError:
+            # K641：两个轮询并发结算同一个 trip_id 时，后到的直接返回已生成的那件，
+            # 不再抛异常导致 activity.current 这次回程备注丢掉纪念品。
+            conn.rollback()
+            row = conn.execute("SELECT * FROM souvenirs WHERE trip_id=?", (trip_id,)).fetchone()
+            if row:
+                return {**_row_public(row), "ok": True, "duplicate": True, "moment_id": 0}
+            return {"ok": False, "error": "settle_conflict"}
 
     moment_id = 0
     content = f"今天去了{place}，带回来一个小东西：{name}。{note}现在摆在桌角。"

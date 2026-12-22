@@ -106,22 +106,31 @@ def _pending_rows(conn, session_id: str):
     # 撤销摘要也不删 source_ids，所以既不会漏压也不会在撤销后自动重压。
     try:
         summarized: set[str] = set()
+        empty_ranges: list[tuple[int, int]] = []
         for s in conn.execute(
-            "SELECT source_ids FROM summaries WHERE session_id=? AND COALESCE(source_ids,'')!=''",
+            "SELECT source_ids, from_seq, to_seq FROM summaries WHERE session_id=?",
             (session_id,),
         ).fetchall():
-            summarized |= _split_source_ids(s["source_ids"] or "")
-        if summarized:
+            ids = _split_source_ids(s["source_ids"] or "")
+            if ids:
+                summarized |= ids
+            else:
+                # 旧摘要没记 source_ids：它覆盖的序号区间按已处理算，别把老记录再压一遍。
+                empty_ranges.append((int(s["from_seq"] or 0), int(s["to_seq"] or 0)))
+        if summarized or empty_ranges:
             extra = conn.execute(
                 "SELECT id, seq, role, content, time FROM messages "
                 "WHERE session_id=? AND seq<=? AND status='normal' ORDER BY seq ASC",
                 (session_id, last_seq),
             ).fetchall()
-            # 水位内没被任何摘要 source_ids 记账、也没被置顶/删掉的原话，都算漏压的待办。
-            # 置顶原话本来就不参与压缩，留在原处不算漏；已硬删的原话查不到，不会复活。
-            rows = sorted([r for r in rows] + [r for r in extra if str(r["id"]) not in summarized],
-                          key=lambda r: int(r["seq"] or 0))
-        # 摘要存在但原话已被硬删时，水位内已无 id 可查，上面 extra 为空即等价于按水位（不会复活已删消息）。
+            def _covered_by_old(r) -> bool:
+                seq = int(r["seq"] or 0)
+                return any(lo <= seq <= hi for lo, hi in empty_ranges)
+            # 水位内没被任何摘要 source_ids 记账、也不在无 source_ids 旧摘要区间里的原话，
+            # 都算待办；局部勾选跳过的原话不会丢，已硬删的原话查不到不会复活。
+            rows = sorted([r for r in rows] + [
+                r for r in extra if str(r["id"]) not in summarized and not _covered_by_old(r)
+            ], key=lambda r: int(r["seq"] or 0))
     except Exception:
         pass
     pinned = _pinned_ids(conn, session_id)

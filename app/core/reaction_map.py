@@ -5,7 +5,11 @@
 - 用户可在设置里为每个状态指定一个动作；留空则按默认动作；
 - 每次 /api/pet/action 或 /api/presence/action 真正命中状态时累加触发次数（同一状态
   10 分钟内只记一次，避免 30 秒轮询把次数刷虚）；
-- 映射值统一存 settings 表的 `avatar.reaction_map` JSON，不改动作表默认值。
+- 设置页改的是单项键 `avatar.map.<state>`（权威，显式空值=恢复默认）；旧版
+  `avatar.reaction_map` JSON 仍同步写入并在单项键未写过时作为兼容回退；
+- 每次 /api/pet/action 或 /api/presence/action 真正命中状态时累加触发次数（同一状态
+  10 分钟内只记一次，避免 30 秒轮询把次数刷虚）；
+- 映射不改动作表默认值。
 """
 from __future__ import annotations
 
@@ -70,7 +74,13 @@ def _conn():
 
 
 def get_map() -> dict[str, str]:
-    """返回 {state: action_id}，只保留合法且非空的值。"""
+    """返回 {state: action_id}，只保留合法且非空的值。
+
+    K641 修复：设置页下拉改的是 SCHEMA 里的单项键 `avatar.map.<state>`（走通用
+    POST /api/settings），不是 `avatar.reaction_map` JSON。此前这里只读 JSON，
+    导致在设置页选了动作后实际不生效。现在以单项键为准（显式空值=恢复默认），
+    单项键从未写过时才回退到 JSON，兼容旧数据和 /api/pet/reaction-map 写入。
+    """
     from ..tasks import action as _action
     from ..settings_store import get as _get
     try:
@@ -78,12 +88,26 @@ def get_map() -> dict[str, str]:
         data = json.loads(raw) if isinstance(raw, str) and raw.strip() else {}
     except Exception:
         data = {}
-    if not isinstance(data, dict):
-        return {}
     out: dict[str, str] = {}
-    for st, act in data.items():
-        if st in STATE_LABEL and isinstance(act, str) and act in _action.ACTIONS:
-            out[st] = act
+    if isinstance(data, dict):
+        for st, act in data.items():
+            if st in STATE_LABEL and isinstance(act, str) and act in _action.ACTIONS:
+                out[st] = act
+    for s in STATES:
+        try:
+            # 注意 get(key, None)：数据库里没这行返回 None；显式存成空串返回 ""。
+            val = _get(s["key"], None)
+        except Exception:
+            continue
+        if val is None:
+            continue
+        val = str(val).strip()
+        if val in _action.ACTIONS:
+            out[s["state"]] = val
+        elif val in ("", "default"):
+            out.pop(s["state"], None)      # 设置页选「按默认动作」时清掉 JSON 里的旧值
+        else:
+            out.pop(s["state"], None)      # 非法值不生效，也不回落到旧 JSON
     return out
 
 
