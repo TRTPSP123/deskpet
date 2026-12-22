@@ -4,6 +4,8 @@
 """
 from __future__ import annotations
 
+import json
+import re
 import time
 import uuid
 
@@ -11,6 +13,20 @@ from .. import db
 from . import privacy
 
 SUMMARY_EVERY = 5  # 每 5 条消息触发一次摘要
+
+
+def _split_source_ids(raw: str) -> set[str]:
+    s = (raw or "").strip()
+    if not s:
+        return set()
+    if s.startswith("["):
+        try:
+            arr = json.loads(s)
+            if isinstance(arr, list):
+                return {str(x).strip() for x in arr if str(x).strip()}
+        except Exception:  # noqa: BLE001
+            pass
+    return {x.strip().strip("\"'") for x in re.split(r"[,;\s]+", s) if x.strip()}
 
 
 def _now_ms() -> int:
@@ -30,16 +46,16 @@ def maybe_summarize(session_id: str) -> dict | None:
         "WHERE session_id=? AND seq>? AND status='normal' ORDER BY seq ASC",
         (session_id, last_seq),
     ).fetchall()
-    if len(rows) < SUMMARY_EVERY:
-        return None
 
     # 排除 pinned episode 覆盖的原文（高重要度不压缩）
-    pinned_sources = {
-        r["source_ids"]
-        for r in conn.execute(
-            "SELECT source_ids FROM episodes WHERE session_id=? AND salience>=1.0", (session_id,)
-        ).fetchall()
-    }
+    pinned_ids: set[str] = set()
+    for r in conn.execute(
+        "SELECT source_ids FROM episodes WHERE session_id=? AND salience>=1.0", (session_id,)
+    ).fetchall():
+        pinned_ids |= _split_source_ids(r["source_ids"])
+    rows = [r for r in rows if r["id"] not in pinned_ids]
+    if len(rows) < SUMMARY_EVERY:
+        return None
 
     from ..llm import client
 

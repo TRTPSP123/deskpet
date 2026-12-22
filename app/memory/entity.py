@@ -20,6 +20,9 @@ def record_mentions(session_id: str, message_id: str, content: str) -> None:
         import jieba.posseg as pseg
     except ImportError:
         return
+    content = str(content or "")
+    if not content.strip():
+        return
     conn = db.get_conn()
     now = _now_ms()
     seen: set[str] = set()
@@ -30,6 +33,12 @@ def record_mentions(session_id: str, message_id: str, content: str) -> None:
                 if name in seen:
                     continue
                 seen.add(name)
+                exists = conn.execute(
+                    "SELECT 1 FROM external_mentions WHERE source_msg_id=? AND name=? LIMIT 1",
+                    (message_id, name),
+                ).fetchone()
+                if exists:
+                    continue
                 conn.execute(
                     "INSERT INTO external_mentions(id, name, type, mentioned_at, source_msg_id, detail_level, created_at) "
                     "VALUES(?,?,?,?,?,?,?)",

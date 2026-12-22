@@ -71,6 +71,13 @@ _B = [
 ]
 
 
+def _negated_before(text: str, start: int) -> bool:
+    """命中点前同一小句里出现否定词，说明是在拒绝这件事而不是在提要求。"""
+    before = text[max(0, start - 6):start]
+    before = re.split(r"[，,。；;！!？?]", before)[-1]
+    return bool(re.search(r"(别|不要|不用|不需要|没必要|甭|勿|不想|不必)", before))
+
+
 def judge(text: str) -> dict:
     """返回 {block: str|None, play: bool, forget: bool}。"""
     t = (text or "").strip()
@@ -79,7 +86,8 @@ def judge(text: str) -> dict:
         return out
 
     for pat, why in _C:
-        if re.search(pat, t):
+        m = re.search(pat, t)
+        if m and not _negated_before(t, m.start()):
             out["block"] = why
             break
 

@@ -104,7 +104,12 @@ _LANG = [
     (r"(说|用)(粤语|方言)", "lang", "dialect"),
 ]
 
-_BANNED = re.compile(r"(?:别|不要|少)(?:再)?(?:用|说|讲|老说|总说)[「\"']?([\u4e00-\u9fa5A-Za-z]{1,10})[」\"']?")
+_BANNED = re.compile(
+    r"(?:别|不要|少)(?:再)?(?:用|说|讲|老说|总说)[「\"']?"
+    r"([\u4e00-\u9fa5A-Za-z]{1,10}?)"
+    r"(?:[」\"']|这个词|那个词|这种话|这句话|这几个字|这词|[了呀啊吧嘛哦]|$|[，,。！!？?\s])"
+)
+_BANNED_GENERIC = {"话", "两句", "几句", "点", "这个", "那个", "表情"}
 
 # 「别每句都叫我名字」：2026-11-28 用户实测反馈——alias 那条原来写的是
 # "每次开口都用这个"，模型就真的每句话开头都喊一遍名字，读起来像在念稿。
@@ -159,7 +164,7 @@ def parse(text: str) -> list[tuple[str, str]]:
     m2 = _BANNED.search(t)
     if m2:
         w = m2.group(1).strip()
-        if w and w not in ("表情", "点", "这个", "那个"):
+        if w and w not in _BANNED_GENERIC:
             out.append(("banned_word", w))
 
     if sparing:

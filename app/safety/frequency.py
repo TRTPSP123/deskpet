@@ -69,10 +69,13 @@ def can_fire(session_id: str, rule_type: str, cooldown_hours: int = 24, daily_li
     ).fetchone()["c"]
     if n_today >= daily_limit:
         return False
-    # 同类冷却
+    # 同类冷却；规则被显式停用（enabled=0）时不允许触发
     row = conn.execute(
-        "SELECT last_fired_at FROM proactive_rules WHERE type=? AND enabled=1", (rule_type,)
+        "SELECT enabled, last_fired_at FROM proactive_rules WHERE type=? "
+        "ORDER BY enabled DESC LIMIT 1", (rule_type,)
     ).fetchone()
+    if row and not int(row["enabled"] or 0):
+        return False
     if row and row["last_fired_at"]:
         if (_now_ms() - row["last_fired_at"]) < cooldown_hours * 3600 * 1000:
             return False

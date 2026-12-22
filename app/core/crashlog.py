@@ -21,6 +21,7 @@ from pathlib import Path
 
 _SEEN: dict[str, float] = {}
 _DEDUP_SEC = 60.0
+_WRITE_LOCK = threading.Lock()
 _installed = False
 
 
@@ -59,32 +60,38 @@ def _version() -> str:
 def _write(kind: str, exc_type, exc, tb, extra: str = "") -> Path | None:
     key = f"{kind}:{getattr(exc_type, '__name__', '?')}:{str(exc)[:80]}"
     now = time.time()
-    if now - _SEEN.get(key, 0) < _DEDUP_SEC:
-        return None
-    _SEEN[key] = now
+    with _WRITE_LOCK:
+        if now - _SEEN.get(key, 0) < _DEDUP_SEC:
+            return None
+        _SEEN[key] = now
 
-    stamp = time.strftime("%Y%m%d-%H%M%S")
-    path = _log_dir() / f"crash-{stamp}.txt"
-    try:
-        body = [
-            f"时间: {time.strftime('%Y-%m-%d %H:%M:%S')}",
-            f"版本: {_version()}",
-            f"类型: {kind}",
-            f"Python: {sys.version.split()[0]}  平台: {sys.platform}",
-            "",
-            "── 异常 ──",
-            "".join(traceback.format_exception(exc_type, exc, tb)),
-        ]
-        if extra:
-            body += ["", "── 上下文 ──", extra]
-        tail = _tail_app_log()
-        if tail:
-            body += ["", "── 最近日志（尾 40 行）──", tail]
-        path.write_text("\n".join(body), encoding="utf-8")
-        print(f"[crash] 已写本地崩溃文件: {path}")
-        return path
-    except Exception:
-        return None
+        stamp = time.strftime("%Y%m%d-%H%M%S")
+        log_dir = _log_dir()
+        path = log_dir / f"crash-{stamp}.txt"
+        seq = 1
+        while path.exists():
+            seq += 1
+            path = log_dir / f"crash-{stamp}-{seq}.txt"
+        try:
+            body = [
+                f"时间: {time.strftime('%Y-%m-%d %H:%M:%S')}",
+                f"版本: {_version()}",
+                f"类型: {kind}",
+                f"Python: {sys.version.split()[0]}  平台: {sys.platform}",
+                "",
+                "── 异常 ──",
+                "".join(traceback.format_exception(exc_type, exc, tb)),
+            ]
+            if extra:
+                body += ["", "── 上下文 ──", extra]
+            tail = _tail_app_log()
+            if tail:
+                body += ["", "── 最近日志（尾 40 行）──", tail]
+            path.write_text("\n".join(body), encoding="utf-8")
+            print(f"[crash] 已写本地崩溃文件: {path}")
+            return path
+        except Exception:
+            return None
 
 
 def _excepthook(exc_type, exc, tb):

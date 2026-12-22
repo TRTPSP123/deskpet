@@ -43,6 +43,8 @@ def today_trip(session_id: str = "") -> Optional[dict]:
 def _hour_of(r: dict) -> str:
     try:
         ts = int(r.get("ts") or r.get("time") or 0)
+        if ts <= 0:
+            return ""
         if ts > 1e12:
             ts = ts // 1000
         from datetime import datetime

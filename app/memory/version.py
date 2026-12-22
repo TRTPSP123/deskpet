@@ -105,7 +105,17 @@ def rollback_version(vid: str) -> dict:
         table = _table_for(mtype)
         if table is None:
             return {"ok": False, "reason": "unknown_type"}
-        conn.execute(f"UPDATE {table} SET status='active' WHERE id=?", (mid,))
+        if table == "episodes":
+            cur = conn.execute(
+                "UPDATE episodes SET status='active', valid_until=NULL, superseded_by=NULL WHERE id=?",
+                (mid,),
+            )
+        else:
+            cur = conn.execute(
+                f"UPDATE {table} SET status='active', updated_at=? WHERE id=?", (_now_ms(), mid)
+            )
+        if cur.rowcount == 0:
+            return {"ok": False, "reason": "memory_not_found"}
         conn.execute("UPDATE memory_versions SET status='rolled_back' WHERE id=?", (vid,))
         conn.commit()
     return {"ok": True, "memory_type": mtype, "memory_id": mid, "vid": vid}

@@ -77,11 +77,10 @@ def observe(session_id: str, text: str, now: int | None = None) -> dict | None:
     if tag:
         slot["tag"] = tag
 
-    # 同一句话重复喂（build_messages 可能一轮被调多次）不算新依据
+    # 同一句话重复喂（build_messages 可能一轮被调多次）不算新依据，也不刷新窗口过期时间
     if slot["evidences"] and slot["evidences"][-1][1] == body[:120]:
-        slot["evidences"][-1] = (t, body[:120])
-    else:
-        slot["evidences"].append((t, body[:120]))
+        return get(sid, t)
+    slot["evidences"].append((t, body[:120]))
     if len(slot["evidences"]) > MAX_EVIDENCE:
         slot["evidences"] = slot["evidences"][-MAX_EVIDENCE:]
 

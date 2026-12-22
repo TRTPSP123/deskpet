@@ -85,17 +85,12 @@ def pick_one(candidates, query: str = "", min_score: float = 1.0):
     """
     q = (query or "").strip()
     qb = _bigrams(q)
-    seen = set()
     best, best_key = None, None
     any_rel = False
     for it in candidates or []:
         text = str((it or {}).get("text") or "").strip()
         if not text or text == q:
             continue
-        key = text[:12]
-        if key in seen:
-            continue
-        seen.add(key)
         try:
             score = float(it.get("score") or 0)
         except Exception:
@@ -106,6 +101,7 @@ def pick_one(candidates, query: str = "", min_score: float = 1.0):
         if ov:
             any_rel = True
         # 排序：先"有没有关系"，再关系多少，最后才看显著度
+        # 同前缀重复项不提前占位丢弃：让它们按同一套 rank 竞争，保留最高分那条
         rank = (1 if ov else 0, ov, score)
         if best is None or rank > best_key:
             best, best_key = it, rank

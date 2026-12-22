@@ -20,13 +20,21 @@ def add_lexicon_term(term: str, meaning: str, source_ids: str = "") -> None:
     now = _now_ms()
     with db._lock:
         row = conn.execute(
-            "SELECT id, occurrences FROM user_lexicon WHERE term=? AND status='active'", (term,)
+            "SELECT id, occurrences, confidence, status, meaning, source_ids FROM user_lexicon "
+            "WHERE term=? AND status IN ('candidate','active') "
+            "ORDER BY CASE status WHEN 'active' THEN 0 ELSE 1 END, updated_at DESC LIMIT 1",
+            (term,),
         ).fetchone()
         if row:
-            occ = int(row["occurrences"]) + 1
+            occ = int(row["occurrences"] or 0) + 1
+            conf = round(min(1.0, float(row["confidence"] or 0.5) + 0.1), 3)
+            new_status = "active" if (row["status"] == "active" or conf >= 0.8) else "candidate"
+            new_meaning = (meaning or "").strip() or row["meaning"]
+            new_sources = (source_ids or "").strip() or (row["source_ids"] or "")
             conn.execute(
-                "UPDATE user_lexicon SET occurrences=?, confidence=MIN(1.0, confidence+0.1), updated_at=? WHERE id=?",
-                (occ, now, row["id"]),
+                "UPDATE user_lexicon SET occurrences=?, confidence=?, status=?, meaning=?, "
+                "source_ids=?, updated_at=? WHERE id=?",
+                (occ, conf, new_status, new_meaning, new_sources, now, row["id"]),
             )
         else:
             conn.execute(

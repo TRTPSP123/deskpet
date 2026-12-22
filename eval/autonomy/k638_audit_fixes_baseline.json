@@ -1,0 +1,108 @@
+{
+  "suite": "k638_audit_fixes",
+  "passed": 0,
+  "total": 20,
+  "all_ok": false,
+  "results": [
+    {
+      "name": "R01_intents_negated_frequency_not_blocked",
+      "ok": false,
+      "detail": "{\"neg_freq\": {\"block\": \"他在要求固定频率的主动，这是配额，不是一句话能改的\", \"play\": false, \"forget\": false, \"why\": \"\"}, \"pos_freq\": {\"block\": \"他在要求固定频率的主动，这是配额，不是一句话能改的\", \"play\": false, \"forget\": false, \"why\": \"\"}, \"neg_forward\": {\"block\": \"他想让你替他对外做事\", \"play\": false, \"forget\": false, \"why\": \"\"}, \"pos_forward\": {\"block\": \"他想让你替他对外做事\", \"play\": false, \"forget\": false, \"why\": \"\"}}"
+    },
+    {
+      "name": "R02_intent_pick_one_dedupe_after_score",
+      "ok": false,
+      "detail": "{\"picked\": null}"
+    },
+    {
+      "name": "R03_constraints_stop_phrase_not_banned_word",
+      "ok": false,
+      "detail": "{\"stop1\": [[\"banned_word\", \"话了\"]], \"stop2\": [[\"banned_word\", \"两句\"]], \"quoted\": [[\"banned_word\", \"首先\"]], \"phrase\": [[\"banned_word\", \"废话了\"]]}"
+    },
+    {
+      "name": "R04_crashlog_same_second_unique_files",
+      "ok": false,
+      "detail": "{\"p1\": \"D:\\\\Personal\\\\Temp\\\\dp-k638-test-hdny3ecf\\\\crashes_k638\\\\crash-20261222-120000.txt\", \"p2\": \"D:\\\\Personal\\\\Temp\\\\dp-k638-test-hdny3ecf\\\\crashes_k638\\\\crash-20261222-120000.txt\", \"files\": [\"crash-20261222-120000.txt\"]}"
+    },
+    {
+      "name": "R05_summarize_excludes_pinned_sources",
+      "ok": false,
+      "detail": "{\"res\": {\"from_seq\": 1, \"to_seq\": 6, \"summary\": \"K638摘要要点\"}, \"pinned_in_prompt\": true, \"source_ids\": [\"k638_m1\", \"k638_m2\", \"k638_m3\", \"k638_m4\", \"k638_m5\", \"k638_m6\"]}"
+    },
+    {
+      "name": "R06_lexicon_dedupe_updates_candidate",
+      "ok": false,
+      "detail": "{\"rows\": [{\"meaning\": \"很棒\", \"occurrences\": 1, \"confidence\": 0.5, \"status\": \"candidate\"}, {\"meaning\": \"非常棒\", \"occurrences\": 1, \"confidence\": 0.5, \"status\": \"candidate\"}, {\"meaning\": \"非常棒\", \"occurrences\": 1, \"confidence\": 0.5, \"status\": \"candidate\"}, {\"meaning\": \"非常棒\", \"occurrences\": 1, \"confidence\": 0.5, \"status\": \"candidate\"}]}"
+    },
+    {
+      "name": "R07_version_rollback_clears_supersede_fields",
+      "ok": false,
+      "detail": "{\"res\": {\"ok\": true, \"memory_type\": \"episode\", \"memory_id\": \"k638_ep_rollback\", \"vid\": \"k638_v_rollback\"}, \"row\": {\"status\": \"active\", \"valid_until\": 1797925032762, \"superseded_by\": \"ep_new\"}, \"missing\": {\"ok\": true, \"memory_type\": \"episode\", \"memory_id\": \"k638_ep_missing\", \"vid\": \"k638_v_missing\"}}"
+    },
+    {
+      "name": "R08_entity_mentions_idempotent_per_message",
+      "ok": false,
+      "detail": "{\"rows\": [{\"name\": \"北京大学\", \"type\": \"nt\"}, {\"name\": \"北京大学\", \"type\": \"nt\"}, {\"name\": \"张三\", \"type\": \"nr\"}, {\"name\": \"张三\", \"type\": \"nr\"}]}"
+    },
+    {
+      "name": "R09_decode_ws_surrogate_pair",
+      "ok": false,
+      "detail": "{\"emoji\": \"'\\\\ud83d\\\\ude00'\", \"utf8\": \"'__ERR__:UnicodeEncodeError'\", \"cn\": \"张三\"}"
+    },
+    {
+      "name": "R10_importing_apply_deterministic_id",
+      "ok": false,
+      "detail": "{\"id_a\": \"im000000000006f\", \"id_b\": \"im00000000000de\", \"runs\": [[1, 0], [1, 0], [0, 1]]}"
+    },
+    {
+      "name": "R11_commitment_requires_cue_not_bare_time",
+      "ok": false,
+      "detail": "{\"weather\": true, \"remind\": true, \"plan\": true, \"empty_promise\": false}"
+    },
+    {
+      "name": "R12_resolve_conflict_validates_choice_and_fields",
+      "ok": false,
+      "detail": "{\"bad_choice\": {\"ok\": true, \"status\": \"rejected\", \"old_id\": \"k638_old_profile\"}, \"missing\": {\"ok\": true, \"status\": \"approved\", \"old_id\": \"k638_old_profile\"}, \"states\": [\"rejected\", \"approved\", \"superseded\"], \"good\": {\"ok\": true, \"status\": \"approved\", \"old_id\": \"k638_old_profile\"}, \"old_after\": \"superseded\", \"active\": [\"北京\"]}"
+    },
+    {
+      "name": "R13_travel_missing_ts_no_fake_hour",
+      "ok": false,
+      "detail": "{\"missing\": \"8 点\", \"valid\": \"9 点\"}"
+    },
+    {
+      "name": "R14_slot_duplicate_feed_does_not_extend_window",
+      "ok": false,
+      "detail": "{\"second\": {\"tag\": \"工作\", \"count\": 2, \"announced\": false, \"expires_at\": 3601000, \"sample\": \"今天又加班好累\"}, \"dup\": {\"tag\": \"工作\", \"count\": 2, \"announced\": false, \"expires_at\": 5341000, \"sample\": \"今天又加班好累\"}, \"at29m\": {\"tag\": \"工作\", \"count\": 2, \"announced\": false, \"expires_at\": 5341000, \"sample\": \"今天又加班好累\"}, \"at31m\": {\"tag\": \"工作\", \"count\": 2, \"announced\": false, \"expires_at\": 5341000, \"sample\": \"今天又加班好累\"}}"
+    },
+    {
+      "name": "R15_frequency_disabled_rule_blocks",
+      "ok": false,
+      "detail": "{\"disabled\": true, \"cooling\": false, \"ready\": true}"
+    },
+    {
+      "name": "R16_followup_single_open_window_per_session",
+      "ok": false,
+      "detail": "{\"open\": 2, \"closed\": 0}"
+    },
+    {
+      "name": "R17_crisis_reply_unknown_level_empty",
+      "ok": false,
+      "detail": "{\"none\": \"'我在的，先别急，我就在这听着，不会走。你现在还好吗？愿意的话跟我说说发生了什么。'\", \"empty\": \"'我在的，先别急，我就在这听着，不会走。你现在还好吗？愿意的话跟我说说发生了什么。'\", \"high_ok\": true}"
+    },
+    {
+      "name": "R18_autocatalog_failure_not_ok_stamp",
+      "ok": false,
+      "detail": "{\"first\": {\"doubao_voices\": \"抓取失败：RuntimeError\", \"bailian_voices\": \"抓取失败：RuntimeError\", \"deepseek_price\": \"抓取失败：RuntimeError\"}, \"second\": {\"skipped\": true}, \"status\": {\"at\": \"2026-12-22 15:37:14\", \"ts\": 1797925034.3969405, \"ok\": true, \"detail\": \"{\\\"doubao_voices\\\": \\\"抓取失败：RuntimeError\\\", \\\"bailian_voices\\\": \\\"抓取失败：RuntimeError\\\", \\\"deepseek_price\\\": \\\"抓取失败：RuntimeError\\\"}\"}, \"calls\": 3}"
+    },
+    {
+      "name": "R19_proactive_guard_template_exact_match",
+      "ok": false,
+      "detail": "{\"concrete\": [\"空洞模板问候\"], \"exact_old\": [\"空洞模板问候\"], \"exact_morning\": [\"空洞模板问候\"]}"
+    },
+    {
+      "name": "R20_moment_gate_numeric_token_exact",
+      "ok": false,
+      "detail": "{\"fake_99_vs_199\": true, \"same_199\": true}"
+    }
+  ]
+}

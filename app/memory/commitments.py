@@ -6,10 +6,15 @@ import uuid
 
 from . import ledger as ledger_mod
 
-_COMMIT_PAT = re.compile(
-    r"(提醒我|叫我|记得|别忘了|别忘|答应|说好|保证|约好|到时候|明天|后天|大后天|"
-    r"下周|这周|本周|周末|月底|年底|月初|周[一二三四五六日天]|"
-    r"今晚|明早|今晚|上午|下午|晚上|\d{1,2}\s*[点号]|\d{1,2}月\d{1,2}[日号])"
+# 显式承诺/约定线索（用户请对方提醒、答应、说好、约好等），和"具体要做的事"合起来才算
+_COMMIT_CUE = re.compile(r"提醒我|叫我|记得|别忘了|别忘|答应|说好|保证|约好|到时候")
+_PLAN_TIME = (
+    r"(?:明天|后天|大后天|下周|这周|本周|周末|月底|年底|月初|周[一二三四五六日天]|"
+    r"今晚|明早|\d{1,2}\s*[点号])"
+)
+_PLAN_ACTION = re.compile(
+    r"(?:我|我们|咱们)[^，。？！]{0,8}" + _PLAN_TIME
+    + r"[^，。？！]{0,10}(?:要|得|去|来|给|交|做|完成|发|买|复查|面试)"
 )
 
 
@@ -24,7 +29,10 @@ def is_explicit_commitment(text: str, evidence_quote: str = "", user_text: str =
         return False
     if evidence_quote and user_text and evidence_quote not in user_text:
         return False
-    return bool(_COMMIT_PAT.search(t) or (evidence_quote and _COMMIT_PAT.search(evidence_quote)))
+    for s in (t, str(evidence_quote or "").strip()):
+        if s and (_COMMIT_CUE.search(s) or _PLAN_ACTION.search(s)):
+            return True
+    return False
 
 
 def create_commitment(conn, *, session_id: str, source_msg_id: str, text: str,

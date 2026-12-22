@@ -65,6 +65,8 @@ def list_candidates(conn, *, status: str | None = None, kind: str | None = None)
 
 def resolve_conflict(conn, candidate_id: str, choose: str) -> dict:
     """显式解决画像冲突：choose='new' 新值生效；'old' 保留旧值。"""
+    if choose not in ("new", "old"):
+        return {"ok": False, "reason": "bad_choice"}
     row = conn.execute("SELECT * FROM memory_candidates WHERE id=?", (candidate_id,)).fetchone()
     if not row:
         return {"ok": False, "reason": "not_found"}
@@ -74,28 +76,32 @@ def resolve_conflict(conn, candidate_id: str, choose: str) -> dict:
         payload = json.loads(row["payload"] or "{}")
     except Exception:
         payload = {}
+    if not isinstance(payload, dict):
+        payload = {}
     old_id = payload.get("conflict_with") or ""
     now = _now_ms()
     if choose == "new":
-        category = payload.get("category") or ""
-        facet = payload.get("facet") or ""
-        value = payload.get("value") or row["text"]
+        fields = profile_fields_from_payload(payload)
+        category = str(fields.get("category") or "").strip()
+        facet = str(fields.get("facet") or "").strip()
+        value = str(fields.get("value") or row["text"] or "").strip()
+        if not (category and facet and value):
+            return {"ok": False, "reason": "missing_fields"}
         if old_id:
             conn.execute(
                 "UPDATE user_profile SET status='superseded', updated_at=? WHERE id=?",
                 (now, old_id),
             )
-        if category and facet and value:
-            conn.execute(
-                "INSERT INTO user_profile(id, category, facet, value, detail_level, confidence, "
-                "source_text, source_seq, status, sensitivity, created_at, updated_at) "
-                "VALUES(?,?,?,?,?,?,?,?,?,?,?,?)",
-                (
-                    uuid.uuid4().hex, category, facet, value, 2,
-                    float(row["confidence"] or 0.8), row["evidence_quote"] or "", 0,
-                    "active", row["sensitivity"] or "normal", now, now,
-                ),
-            )
+        conn.execute(
+            "INSERT INTO user_profile(id, category, facet, value, detail_level, confidence, "
+            "source_text, source_seq, status, sensitivity, created_at, updated_at) "
+            "VALUES(?,?,?,?,?,?,?,?,?,?,?,?)",
+            (
+                uuid.uuid4().hex, category, facet, value, 2,
+                float(row["confidence"] or 0.8), row["evidence_quote"] or "", 0,
+                "active", row["sensitivity"] or "normal", now, now,
+            ),
+        )
         status = "approved"
     else:
         status = "rejected"
@@ -105,6 +111,7 @@ def resolve_conflict(conn, candidate_id: str, choose: str) -> dict:
     )
     ledger_mod.append_ledger(conn, "update", "candidate", candidate_id,
                              {"resolution": status, "choose": choose})
+    conn.commit()
     return {"ok": True, "status": status, "old_id": old_id}
 
 

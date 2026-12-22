@@ -130,7 +130,8 @@ def refresh(force: bool = False) -> dict:
             if not ts:
                 # 兼容旧数据：之前只有 catalog.updated_ts
                 ts = settings_store.get("catalog.updated_ts", 0) or 0
-            if time.time() - float(ts) < INTERVAL:
+            # 上次全失败（ok=False）不进入 7 天跳过，允许下次（重启/定时）重试
+            if last.get("ok") is not False and time.time() - float(ts) < INTERVAL:
                 return {"skipped": True}
         except Exception:
             pass
@@ -168,7 +169,10 @@ def refresh(force: bool = False) -> dict:
             result["deepseek_price"] = "没解析到，保留旧数据"
     except Exception as e:
         result["deepseek_price"] = "抓取失败：" + type(e).__name__
-    _stamp(True, json.dumps(result, ensure_ascii=False)[:160])
+    all_ok = all(
+        isinstance(v, (int, dict)) and not isinstance(v, bool) for v in result.values()
+    )
+    _stamp(all_ok, json.dumps(result, ensure_ascii=False)[:160])
     settings_store.set("catalog.updated_ts", str(time.time()))
     _log_info("autocatalog.refresh", **result)
     return result

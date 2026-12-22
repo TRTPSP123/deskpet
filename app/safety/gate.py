@@ -42,4 +42,7 @@ def crisis_warning(level: str) -> dict:
 
 
 def crisis_reply(level: str) -> str:
-    return CRISIS_REPLY.get(level, CRISIS_REPLY["high"])
+    # 未知级别不兜底成 high 危机话术（与 crisis_warning 同口径）
+    if level not in CRISIS_REPLY:
+        return ""
+    return CRISIS_REPLY[level]

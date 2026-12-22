@@ -13,6 +13,7 @@
 """
 from __future__ import annotations
 
+import hashlib
 import json
 import os
 import time
@@ -25,12 +26,25 @@ def decode_ws(name: str) -> str:
     """DSH 把非 ASCII 写成 `~XXXX`（UTF-16 码元），还原成人能读的名字。"""
     out, i = [], 0
     while i < len(name):
-        if name[i] == "~" and i + 4 < len(name) + 1:
+        if name[i] == "~" and i + 5 <= len(name):
             hexpart = name[i + 1:i + 5]
             if len(hexpart) == 4 and all(c in "0123456789abcdefABCDEF" for c in hexpart):
                 try:
-                    out.append(chr(int(hexpart, 16)))
+                    code = int(hexpart, 16)
                     i += 5
+                    # UTF-16 代理对（emoji/生僻字）：把连续两个 ~XXXX 合成一个码点
+                    if 0xD800 <= code <= 0xDBFF and name[i:i + 1] == "~":
+                        hexlow = name[i + 1:i + 5]
+                        if len(hexlow) == 4 and all(c in "0123456789abcdefABCDEF" for c in hexlow):
+                            low = int(hexlow, 16)
+                            if 0xDC00 <= low <= 0xDFFF:
+                                out.append(chr(0x10000 + ((code - 0xD800) << 10) + (low - 0xDC00)))
+                                i += 5
+                                continue
+                    if 0xD800 <= code <= 0xDFFF:
+                        out.append("\ufffd")
+                    else:
+                        out.append(chr(code))
                     continue
                 except Exception:  # noqa: BLE001
                     pass
@@ -243,7 +257,9 @@ def apply(cands, source: str = "import"):
             if dup:
                 skipped += 1
                 continue
-            ep_id = "im%013x" % (abs(hash((c["text"], c["when"]))) % (1 << 52))
+            ep_id = "im" + hashlib.sha1(
+                f"{c['text']}\x00{c['when']}".encode("utf-8")
+            ).hexdigest()[:13]
             conn.execute(
                 "INSERT INTO episodes(id, session_id, who, when_time, what, source_ids, salience,"
                 " tag, created_at, facets) VALUES(?,?,?,?,?,?,?,?,?,?)",

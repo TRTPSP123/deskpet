@@ -39,6 +39,7 @@ GENERIC_SMALLTALK_RE = re.compile(
 # 旧版低信息模板原句（来自真实库回放；无由头/自我检讨/空等回复）
 LOW_INFO_TEMPLATES = (
     "估计你在忙。刚才那句我先记着了",
+    "估计你在忙。刚才那句我先记着",
     "我问得太突然了吧",
     "我先说这么多，想接了随时接",
     "我在呢，你忙你的",
@@ -48,6 +49,34 @@ LOW_INFO_TEMPLATES = (
 )
 
 MAX_PROACTIVE_CHARS = 80
+
+
+def _norm_template(s: str) -> str:
+    return re.sub(r"\s+", "", str(s or "")).strip("。！!.，,？?~～")
+
+
+_TEMPLATE_SET = {_norm_template(x) for x in LOW_INFO_TEMPLATES}
+_PUNCT_CHARS = "。！!.，,？?~～、；;：:"
+# 模板句后面只跟“等你有空接着聊/回头再说”这类空泛收尾，仍属低信息模板；
+# 若后面接了具体人/事/时间（如“我先把明天的材料整理好”），则放行。
+_GENERIC_TAIL_RE = re.compile(
+    r"^(?:(?:等你有空|等你方便|有空|回头|改天|哪天)?"
+    r"(?:再|接着|继续|慢慢)?"
+    r"(?:聊|说|聊一聊|说一说|接着聊|再说)?"
+    r"(?:啊|呀|吧|哈|哦|呢|了)?)$"
+)
+
+
+def _is_low_info_template(t: str) -> bool:
+    nt = _norm_template(t)
+    if nt in _TEMPLATE_SET:
+        return True
+    for tpl in _TEMPLATE_SET:
+        if nt.startswith(tpl):
+            tail = nt[len(tpl):].lstrip(_PUNCT_CHARS)
+            if not tail or _GENERIC_TAIL_RE.match(tail):
+                return True
+    return False
 
 
 def has_concrete_reason(features: dict | None) -> bool:
@@ -79,7 +108,7 @@ def validate_text(text: str, features: dict | None = None) -> list[str]:
     if BARE_GREETING_RE.match(t) and (features or {}).get("has_concrete_reason") is not True:
         reasons.append("空洞模板问候")
     if (PUNCT_ONLY_RE.match(t) or GENERIC_SMALLTALK_RE.match(t)
-            or any(x in t for x in LOW_INFO_TEMPLATES)) and "空洞模板问候" not in reasons:
+            or _is_low_info_template(t)) and "空洞模板问候" not in reasons:
         reasons.append("空洞模板问候")
     if len(t) > MAX_PROACTIVE_CHARS:
         reasons.append("主动消息过长:%d>%d" % (len(t), MAX_PROACTIVE_CHARS))

@@ -29,6 +29,10 @@ def record_event(session_id: str, level: str) -> None:
     conn = db.get_conn()
     now = _now_ms()
     with db._lock:
+        # 同一会话只保留一个进行中的关怀窗口：新高风险到来时重置窗口，避免重复回访
+        conn.execute(
+            "UPDATE safety_events SET closed=1 WHERE session_id=? AND closed=0", (session_id,)
+        )
         conn.execute(
             "INSERT INTO safety_events(id, session_id, level, created_at, followup_count, closed) "
             "VALUES(?,?,?,?,0,0)",

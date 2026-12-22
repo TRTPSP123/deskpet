@@ -1,0 +1,108 @@
+{
+  "suite": "k638_audit_fixes",
+  "passed": 20,
+  "total": 20,
+  "all_ok": true,
+  "results": [
+    {
+      "name": "R01_intents_negated_frequency_not_blocked",
+      "ok": true,
+      "detail": "{\"neg_freq\": {\"block\": null, \"play\": false, \"forget\": false, \"why\": \"\"}, \"pos_freq\": {\"block\": \"他在要求固定频率的主动，这是配额，不是一句话能改的\", \"play\": false, \"forget\": false, \"why\": \"\"}, \"neg_forward\": {\"block\": null, \"play\": false, \"forget\": false, \"why\": \"\"}, \"pos_forward\": {\"block\": \"他想让你替他对外做事\", \"play\": false, \"forget\": false, \"why\": \"\"}}"
+    },
+    {
+      "name": "R02_intent_pick_one_dedupe_after_score",
+      "ok": true,
+      "detail": "{\"picked\": {\"text\": \"今天去公园散步了天气很好心情不错\", \"score\": 5}}"
+    },
+    {
+      "name": "R03_constraints_stop_phrase_not_banned_word",
+      "ok": true,
+      "detail": "{\"stop1\": [], \"stop2\": [], \"quoted\": [[\"banned_word\", \"首先\"]], \"phrase\": [[\"banned_word\", \"废话\"]]}"
+    },
+    {
+      "name": "R04_crashlog_same_second_unique_files",
+      "ok": true,
+      "detail": "{\"p1\": \"D:\\\\Personal\\\\Temp\\\\dp-k638-test-4aesbawp\\\\crashes_k638\\\\crash-20261222-120000.txt\", \"p2\": \"D:\\\\Personal\\\\Temp\\\\dp-k638-test-4aesbawp\\\\crashes_k638\\\\crash-20261222-120000-2.txt\", \"files\": [\"crash-20261222-120000-2.txt\", \"crash-20261222-120000.txt\"]}"
+    },
+    {
+      "name": "R05_summarize_excludes_pinned_sources",
+      "ok": true,
+      "detail": "{\"res\": {\"from_seq\": 1, \"to_seq\": 6, \"summary\": \"K638摘要要点\"}, \"pinned_in_prompt\": false, \"source_ids\": [\"k638_m1\", \"k638_m3\", \"k638_m4\", \"k638_m5\", \"k638_m6\"]}"
+    },
+    {
+      "name": "R06_lexicon_dedupe_updates_candidate",
+      "ok": true,
+      "detail": "{\"rows\": [{\"meaning\": \"非常棒\", \"occurrences\": 4, \"confidence\": 0.8, \"status\": \"active\"}]}"
+    },
+    {
+      "name": "R07_version_rollback_clears_supersede_fields",
+      "ok": true,
+      "detail": "{\"res\": {\"ok\": true, \"memory_type\": \"episode\", \"memory_id\": \"k638_ep_rollback\", \"vid\": \"k638_v_rollback\"}, \"row\": {\"status\": \"active\", \"valid_until\": null, \"superseded_by\": null}, \"missing\": {\"ok\": false, \"reason\": \"memory_not_found\"}}"
+    },
+    {
+      "name": "R08_entity_mentions_idempotent_per_message",
+      "ok": true,
+      "detail": "{\"rows\": [{\"name\": \"北京大学\", \"type\": \"nt\"}, {\"name\": \"张三\", \"type\": \"nr\"}]}"
+    },
+    {
+      "name": "R09_decode_ws_surrogate_pair",
+      "ok": true,
+      "detail": "{\"emoji\": \"'😀'\", \"utf8\": \"'😀'\", \"cn\": \"张三\"}"
+    },
+    {
+      "name": "R10_importing_apply_deterministic_id",
+      "ok": true,
+      "detail": "{\"id_a\": \"imb4cdf3bdd4163\", \"id_b\": \"imb4cdf3bdd4163\", \"runs\": [[1, 0], [1, 0], [0, 1]]}"
+    },
+    {
+      "name": "R11_commitment_requires_cue_not_bare_time",
+      "ok": true,
+      "detail": "{\"weather\": false, \"remind\": true, \"plan\": true, \"empty_promise\": false}"
+    },
+    {
+      "name": "R12_resolve_conflict_validates_choice_and_fields",
+      "ok": true,
+      "detail": "{\"bad_choice\": {\"ok\": false, \"reason\": \"bad_choice\"}, \"missing\": {\"ok\": false, \"reason\": \"missing_fields\"}, \"states\": [\"pending\", \"pending\", \"active\"], \"good\": {\"ok\": true, \"status\": \"approved\", \"old_id\": \"k638_old_profile\"}, \"old_after\": \"superseded\", \"active\": [\"北京\"]}"
+    },
+    {
+      "name": "R13_travel_missing_ts_no_fake_hour",
+      "ok": true,
+      "detail": "{\"missing\": \"\", \"valid\": \"9 点\"}"
+    },
+    {
+      "name": "R14_slot_duplicate_feed_does_not_extend_window",
+      "ok": true,
+      "detail": "{\"second\": {\"tag\": \"工作\", \"count\": 2, \"announced\": false, \"expires_at\": 3601000, \"sample\": \"今天又加班好累\"}, \"dup\": {\"tag\": \"工作\", \"count\": 2, \"announced\": false, \"expires_at\": 3601000, \"sample\": \"今天又加班好累\"}, \"at29m\": {\"tag\": \"工作\", \"count\": 2, \"announced\": false, \"expires_at\": 3601000, \"sample\": \"今天又加班好累\"}, \"at31m\": null}"
+    },
+    {
+      "name": "R15_frequency_disabled_rule_blocks",
+      "ok": true,
+      "detail": "{\"disabled\": false, \"cooling\": false, \"ready\": true}"
+    },
+    {
+      "name": "R16_followup_single_open_window_per_session",
+      "ok": true,
+      "detail": "{\"open\": 1, \"closed\": 1}"
+    },
+    {
+      "name": "R17_crisis_reply_unknown_level_empty",
+      "ok": true,
+      "detail": "{\"none\": \"''\", \"empty\": \"''\", \"high_ok\": true}"
+    },
+    {
+      "name": "R18_autocatalog_failure_not_ok_stamp",
+      "ok": true,
+      "detail": "{\"first\": {\"doubao_voices\": \"抓取失败：RuntimeError\", \"bailian_voices\": \"抓取失败：RuntimeError\", \"deepseek_price\": \"抓取失败：RuntimeError\"}, \"second\": {\"doubao_voices\": \"抓取失败：RuntimeError\", \"bailian_voices\": \"抓取失败：RuntimeError\", \"deepseek_price\": \"抓取失败：RuntimeError\"}, \"status\": {\"at\": \"2026-12-22 15:43:54\", \"ts\": 1797925434.5165036, \"ok\": false, \"detail\": \"{\\\"doubao_voices\\\": \\\"抓取失败：RuntimeError\\\", \\\"bailian_voices\\\": \\\"抓取失败：RuntimeError\\\", \\\"deepseek_price\\\": \\\"抓取失败：RuntimeError\\\"}\"}, \"calls\": 6}"
+    },
+    {
+      "name": "R19_proactive_guard_template_exact_match",
+      "ok": true,
+      "detail": "{\"concrete\": [], \"exact_old\": [\"空洞模板问候\"], \"exact_morning\": [\"空洞模板问候\"], \"generic_tail\": [\"空洞模板问候\"]}"
+    },
+    {
+      "name": "R20_moment_gate_numeric_token_exact",
+      "ok": true,
+      "detail": "{\"fake_99_vs_199\": false, \"same_199\": true}"
+    }
+  ]
+}
