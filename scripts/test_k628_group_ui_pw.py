@@ -178,7 +178,9 @@ def main() -> int:
             # 切回 A 应能看到刚才落库的消息
             page.click(".gitem[data-gid='" + ga + "']")
             page.wait_for_function("document.getElementById('gTitle').textContent === '群A'", timeout=8000)
-            page.wait_for_timeout(350)
+            # K646：忙碌状态按群隔离，A 群自己的回复还没回来前发送按钮应保持禁用，回来后再恢复
+            page.wait_for_function("!document.getElementById('btnSend').disabled", timeout=8000)
+            page.wait_for_timeout(200)
             ga_msgs = page.evaluate("() => document.getElementById('msgs').textContent")
             ck("U1b_back_to_A_shows_saved_message",
                "A群延迟消息" in ga_msgs and page.locator("#btnSend").is_enabled(),
@@ -200,9 +202,10 @@ def main() -> int:
               sendDisabled: document.getElementById('btnSend').disabled,
               toast: document.getElementById('toast').textContent
             })""")
+            # K646：A 群的失败只回填 A 群草稿，不往当前 B 群弹错误 toast
             ck("U2_failed_A_send_does_not_restore_draft_or_reply_into_B",
                st2["title"] == "群B" and st2["input"] == "" and st2["replyDisplay"] == "none"
-               and st2["sendDisabled"] is False and "模拟发送失败" in st2["toast"],
+               and st2["sendDisabled"] is False and "模拟发送失败" not in st2["toast"],
                st2)
 
             # ---------- U2b 同群失败：草稿和引用条仍应恢复 ----------

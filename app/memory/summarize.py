@@ -78,13 +78,24 @@ def _now_ms() -> int:
     return int(time.time() * 1000)
 
 
+_CHANNEL_SESSION_PREFIXES = ("qq-", "feishu-", "onebot-", "channel-")
+
+
 def _latest_session_id(conn) -> str:
+    """取最近活跃的主会话；通道（QQ/飞书/OneBot/同屏）会话不冒充记忆页默认会话。"""
     try:
-        row = conn.execute(
-            "SELECT session_id FROM messages WHERE status='normal' ORDER BY time DESC LIMIT 1"
-        ).fetchone()
-        if row and row["session_id"]:
-            return str(row["session_id"])
+        rows = conn.execute(
+            "SELECT session_id, MAX(time) AS mt FROM messages WHERE status='normal' "
+            "GROUP BY session_id ORDER BY mt DESC LIMIT 80"
+        ).fetchall()
+        for row in rows:
+            sid = str(row["session_id"] or "").strip()
+            if not sid:
+                continue
+            low = sid.lower()
+            if any(low.startswith(pref) for pref in _CHANNEL_SESSION_PREFIXES):
+                continue
+            return sid
     except Exception:
         pass
     return "default"
@@ -291,8 +302,10 @@ def compress(session_id: str = "", *, message_ids: list[str] | None = None,
     conn = db.get_conn()
     sid = _resolve_session(session_id)
     _keep, todo, _last_seq = _pending_rows(conn, sid)
-    if message_ids:
+    if message_ids is not None:
         want = {str(x).strip() for x in message_ids if str(x).strip()}
+        if not want:
+            raise ValueError("没有选中要压缩的消息")
         rows = [r for r in todo if str(r["id"]) in want]
         if not rows:
             raise ValueError("选中的消息不在待压缩范围内")
@@ -370,15 +383,20 @@ def undo_summary(summary_id: str) -> dict:
     sid_ = str(summary_id or "").strip()
     if not sid_:
         raise ValueError("missing_summary_id")
-    row = conn.execute(
-        "SELECT id, session_id, from_seq, to_seq, summary, source_ids, created_at, status, zone "
-        "FROM summaries WHERE id=?", (sid_,)
-    ).fetchone()
-    if not row:
-        raise KeyError("summary_not_found")
-    already = (row["status"] or "active") == "reverted"
-    if not already:
-        with db._lock:
+    already = False
+    with db._lock:
+        row = conn.execute(
+            "SELECT id, session_id, from_seq, to_seq, summary, source_ids, created_at, status, zone "
+            "FROM summaries WHERE id=?", (sid_,)
+        ).fetchone()
+        if not row:
+            raise KeyError("summary_not_found")
+        cur = row["status"] or "active"
+        if cur == "reverted":
+            already = True
+        elif cur != "active":
+            raise ValueError("只有生效中的摘要可以撤销")
+        else:
             conn.execute("UPDATE summaries SET status='reverted' WHERE id=?", (sid_,))
             conn.commit()
     out = _public_summary(conn, conn.execute(
@@ -497,7 +515,7 @@ def export_markdown(session_id: str = "", *, include_sources: bool = True) -> st
         out.append(f"### {idx}. 原话 #{int(r['from_seq'] or 0)}–#{int(r['to_seq'] or 0)} · {st}")
         out.append("")
         for line in str(r["summary"] or "").strip().splitlines():
-            line = line.strip()
+            line = privacy.redact(line).strip()
             if line:
                 out.append(line if line.startswith(("-", "*", "•")) else "- " + line)
         ids = _ids_of(r["source_ids"] or "")
@@ -534,9 +552,10 @@ def export_markdown(session_id: str = "", *, include_sources: bool = True) -> st
         ).fetchall()
         if drows:
             for r in drows:
-                out.append(f"### {r['day']} {('· ' + r['title']) if r['title'] else ''}")
+                d_title = privacy.redact(str(r["title"] or ""))
+                out.append(f"### {r['day']} {('· ' + d_title) if d_title else ''}")
                 out.append("")
-                out.append(str(r["text"] or "").strip())
+                out.append(privacy.redact(str(r["text"] or "")).strip())
                 out.append("")
         else:
             out.append("- （还没有日记）")
@@ -552,7 +571,10 @@ def export_markdown(session_id: str = "", *, include_sources: bool = True) -> st
         if srows:
             for r in srows:
                 day = r["day"] or ""
-                out.append(f"- {day + ' ' if day else ''}**{r['name']}**（{r['place']}）：{r['note'] or ''}")
+                sv_name = privacy.redact(str(r["name"] or ""))
+                sv_place = privacy.redact(str(r["place"] or ""))
+                sv_note = privacy.redact(str(r["note"] or ""))
+                out.append(f"- {day + ' ' if day else ''}**{sv_name}**（{sv_place}）：{sv_note}")
         else:
             out.append("- （还没有带回过东西）")
     except Exception:

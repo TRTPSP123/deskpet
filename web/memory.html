@@ -116,7 +116,14 @@
     };
   });
 
-  function j(u) { return fetch(u, { cache: 'no-store' }).then(function (r) { return r.json(); }); }
+  function j(u) {
+    return fetch(u, { cache: 'no-store' }).then(function (r) {
+      return r.json().catch(function () { return {}; }).then(function (d) {
+        if (!r.ok) throw new Error((d && (d.detail || d.error)) || ('请求失败 ' + r.status));
+        return d;
+      });
+    });
+  }
   function esc(s) {
     return String(s).replace(/[&<>"]/g, function (c) {
       return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c];
@@ -315,11 +322,20 @@
       };
     });
   }
+  function compPreviewFailed(msg) {
+    lastPreview = null;
+    document.getElementById('compPreview').innerHTML = '<div class="empty">' + esc(msg) + '</div>';
+    document.getElementById('compCount').textContent = '待压缩预览读取失败，可点「预览待压缩」重试';
+    document.getElementById('compApplyBtn').disabled = true;
+  }
+  var compLoadSeq = 0;
   function loadCompression() {
+    var seq = ++compLoadSeq;
     var pv = j('/api/memory/compression/preview').then(function (p) {
+      if (seq !== compLoadSeq) return;
       lastPreview = p;
       var box = document.getElementById('compPreview');
-      if (!p || p.ok === false) { box.innerHTML = '<div class="empty">读不到待压缩内容。</div>'; return; }
+      if (!p || p.ok === false) { compPreviewFailed('读不到待压缩内容。'); return; }
       box.innerHTML = previewHtml(p);
       wirePreviewButtons();
       document.getElementById('compApplyBtn').disabled = !(p.can_compress && (p.will_compress || []).length);
@@ -328,9 +344,11 @@
         (moreN > 0 ? '（当前列出前 ' + (p.will_compress || []).length + ' 条，其余 ' + moreN + ' 条未列出，可分批继续）' : '') +
         ' · 原话不删 · 可撤销 · 可导出 Markdown';
     }).catch(function (e) {
-      document.getElementById('compPreview').innerHTML = '<div class="empty">预览失败：' + esc(e.message) + '</div>';
+      if (seq !== compLoadSeq) return;
+      compPreviewFailed('预览失败：' + e.message);
     });
     var ls = j('/api/memory/compression/list').then(function (d) {
+      if (seq !== compLoadSeq) return;
       if (d && d.ok === false) throw new Error(d.error || '读取失败');
       var items = d.items || [];
       var box = document.getElementById('compList');
@@ -373,6 +391,7 @@
         };
       });
     }).catch(function (e) {
+      if (seq !== compLoadSeq) return;
       document.getElementById('compList').innerHTML = '<div class="empty">读不到压缩记录：' + esc(e.message) + '</div>';
     });
     return Promise.all([pv, ls]);

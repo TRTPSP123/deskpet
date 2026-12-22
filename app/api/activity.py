@@ -27,7 +27,8 @@ def get_activity(session_id: str = "") -> dict:
     session_id = ""
     # 今日还没有空闲行为、又不在聊天/睡觉：兜底挑一个，让状态栏和日记有实在内容
     cur = activity.current(session_id)
-    if cur["kind"] not in ("chat", "sleep"):
+    # K646：出行中/刚带纪念品回来不自动挑新行为，避免把“回来了”的提示顶掉
+    if cur["kind"] not in ("chat", "sleep", "travel") and not cur.get("returned"):
         today = activity.list_day(session_id)
         if not any(a["kind"] in activity.IDLE_KINDS for a in today):
             try:
@@ -52,6 +53,10 @@ def post_inner(req: InnerIn) -> dict:
 
 @router.post("/api/activity/pick")
 def post_pick(session_id: str = "") -> dict:
+    # K646：正在外面时不接受手动换行程，免得把进行中的出行记录遮掉
+    cur = activity.current("")
+    if cur.get("kind") == "travel":
+        return {"ok": False, "error": "正在外面，先不换行程", "current": cur, "record": None}
     rec = activity.pick_idle("")  # 单一生活流
     return {"ok": True, "record": rec}
 

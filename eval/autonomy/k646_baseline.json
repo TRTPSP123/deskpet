@@ -1,0 +1,108 @@
+{
+  "suite": "k646_rounds",
+  "passed": 0,
+  "failed": 20,
+  "total": 20,
+  "results": [
+    {
+      "name": "R01_empty_selection_does_not_compress_batch",
+      "ok": false,
+      "detail": "{\"err\": \"\", \"rec\": true, \"summaries\": 1}"
+    },
+    {
+      "name": "R02_only_active_summary_can_be_undone",
+      "ok": false,
+      "detail": "{\"errs\": {}, \"dp\": \"reverted\", \"nr\": \"reverted\", \"ac\": \"reverted\", \"dup2\": true, \"api_status\": 200}"
+    },
+    {
+      "name": "R03_default_session_skips_channel_sessions",
+      "ok": false,
+      "detail": "{\"pv_sid\": \"feishu-k646-group\", \"md_has_owner\": false, \"md_has_channel\": true}"
+    },
+    {
+      "name": "R04_export_redacts_diary_souvenir_and_summary",
+      "ok": false,
+      "detail": "{\"raw_hits\": [\"13800138000\", \"test.user@example.com\", \"sk-abcdefghijklmnop\", \"supersecrettoken123\", \"13900139000\", \"leak@example.com\"], \"redacted_hits\": 0}"
+    },
+    {
+      "name": "R05_memory_http_errors_and_failed_preview_reset",
+      "ok": false,
+      "detail": "{\"j_checks_ok\": false, \"fail_fn\": false, \"fail_calls\": false, \"reset_disabled\": false}"
+    },
+    {
+      "name": "R06_memory_compression_load_sequence",
+      "ok": false,
+      "detail": "{\"has_seq\": false, \"guards\": 0}"
+    },
+    {
+      "name": "R07_experience_insert_failure_leaves_affect_unchanged",
+      "ok": false,
+      "detail": "{\"out\": {\"ok\": false, \"duplicate\": false, \"error\": \"insert_failed\", \"emotion\": {\"emotion\": \"calm\", \"label\": \"平静\", \"intensity\": 0.2, \"raw\": {\"id\": \"default\", \"valence\": 0.25, \"arousal\": 0.4, \"dominance\": 0.35, \"emotions_json\": \"{\\\"warm\\\": 0.5}\", \"emotion_guide\": \"- 刚才这句话里听出暖意比较明显，因为你刚说「写库失败经历」；接下来语气暖一点，接住这份亲近，但别过度渲染。\\n当前状态：整体偏暖意，按这个基调回应，但别把情绪说得比事实还重。\", \"baseline_valence\": 0.1, \"baseline_arousal\": 0.35, \"baseline_dominance\": 0.5, \"confidence\": 0.82, \"source\": \"llm\", \"cause_event_id\": \"ad83ca44b7f841759ebc55ab7e48a6f3\", \"updated_at\": 1797948966142, \"last_llm_at\": 1797948966142, \"fsm_state\": \"calm\", \"fsm_intensity\": 0.2, \"fsm_since\": 0, \"fsm_prev\": \"\", \"fsm_candidate\": \"\", \"fsm_candidate_hits\": 0, \"fsm_candidate_intensity\": 0.0, \"fsm_last_event_at\": 1797948966142, \"fsm_crisis_until\": 0, \"fsm_transitions\": 0, \"fsm_target\": \"warm\", \"fsm_route\": \"[\\\"calm\\\", \\\"warm\\\"]\", \"fsm_route_pos\": 0.33, \"fsm_direction\": \"rising\", \"fsm_valence\": 0.2038, \"fsm_arousal\": 0.306, \"fsm_acute_until\": 0, \"emotions\": {\"warm\": 0.5}, \"fsm\": {\"effective\": \"calm\", \"state\": \"calm\", \"target\": \"warm\", \"direction\": \"rising\", \"route\": [\"calm\", \"warm\"], \"route_pos\": 0.33, \"valence\": 0.204, \"arousal\": 0.306, \"label\": \"平静\", \"compat_label\": \"calm\", \"intensity\": 0.2, \"intensity_word\": \"平稳\", \"since\": 0, \"prev\": \"\", \"crisis_until\": 0, \"transitions\": 0, \"acute\": false, \"acute_until\": 0, \"guidance\": \"平稳自然，按平常语气接话\", \"prompt\""
+    },
+    {
+      "name": "R08_feedback_insert_failure_leaves_affect_and_episode_unchanged",
+      "ok": false,
+      "detail": "{\"err\": \"OperationalError\", \"salience\": 0.55, \"confidence\": 0.63, \"affect_events\": 1, \"feedback\": 0}"
+    },
+    {
+      "name": "R09_effect_json_stays_valid_when_trimmed",
+      "ok": false,
+      "detail": "{\"e_len\": 4000, \"e_ok\": false, \"f_len\": 8000, \"f_ok\": false}"
+    },
+    {
+      "name": "R10_activity_endpoints_do_not_interrupt_travel_or_return_note",
+      "ok": false,
+      "detail": "{\"travel_pick_calls\": 2, \"back_pick_calls\": 1, \"pick_resp\": {\"ok\": true, \"record\": {}}}"
+    },
+    {
+      "name": "R11_short_trip_wording_not_half_day",
+      "ok": false,
+      "detail": "{\"short_ep\": \"我出门待了大半天，去了附近的公园。傍晚出门，没走远，就在附近的附近的公园转了转。沿湖走了一圈\", \"short_line\": \"22:16 出门待了大半天，去了附近的公园，沿湖走了一圈。\", \"long_ep\": \"我出门待了大半天，去了逍遥津。十点出门，去了逍遥津，打算在那边待大半天。划船\", \"long_line\": \"22:16 出门待了大半天，去了逍遥津，划船。\"}"
+    },
+    {
+      "name": "R12_zero_timestamp_not_1970_blocks_backfill",
+      "ok": false,
+      "detail": "{\"day0\": \"1970-01-01\", \"day_none\": \"1970-01-01\", \"out_day\": \"1970-01-01\", \"row_day\": \"1970-01-01\"}"
+    },
+    {
+      "name": "R13_speaking_takes_priority_over_travel_override",
+      "ok": false,
+      "detail": "{\"id\": \"travel\", \"state\": \"travel\", \"default_id\": \"travel\", \"overridden\": false}"
+    },
+    {
+      "name": "R14_apply_to_decision_is_idempotent",
+      "ok": false,
+      "detail": "{\"d1\": {\"id\": \"wave\", \"default_id\": \"travel\", \"why\": \"出门在外（按你的映射改成「打招呼」）\"}, \"d2\": {\"id\": \"wave\", \"default_id\": \"wave\", \"why\": \"出门在外（按你的映射改成「打招呼」）（按你的映射改成「打招呼」）\"}}"
+    },
+    {
+      "name": "R15_add_message_rejects_missing_group_without_orphan",
+      "ok": false,
+      "detail": "{\"err\": \"\", \"msg\": true, \"orphans\": 1}"
+    },
+    {
+      "name": "R16_memorize_does_not_write_after_group_deleted",
+      "ok": false,
+      "detail": "{\"err\": \"\", \"out\": true, \"before\": [0, 0], \"after\": [1, 1]}"
+    },
+    {
+      "name": "R17_group_page_per_group_busy",
+      "ok": false,
+      "detail": "{\"busyMap\": false, \"old_busy_ref\": true}"
+    },
+    {
+      "name": "R18_create_group_resets_reply_to",
+      "ok": false,
+      "detail": "{\"create_has_reply_reset\": false}"
+    },
+    {
+      "name": "R19_del_group_response_guards_current_group",
+      "ok": false,
+      "detail": "{\"same_group_guard\": false, \"deleting_gid\": false}"
+    },
+    {
+      "name": "R20_group_page_per_group_drafts",
+      "ok": false,
+      "detail": "{\"drafts\": false, \"set_draft\": false, \"input_listener\": false}"
+    }
+  ]
+}

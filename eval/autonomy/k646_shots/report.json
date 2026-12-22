@@ -1,0 +1,136 @@
+{
+  "base": "http://127.0.0.1:62874",
+  "checks": {
+    "memory_error": {
+      "before": {
+        "count": "待压缩 12 条 · 原话不删 · 可撤销 · 可导出 Markdown",
+        "disabled": false
+      },
+      "after": {
+        "preview": "预览失败：模拟压缩预览故障",
+        "count": "待压缩预览读取失败，可点「预览待压缩」重试",
+        "list": "读不到压缩记录：模拟压缩列表故障",
+        "disabled": true,
+        "oldChecked": 0
+      }
+    },
+    "memory_stale": {
+      "before_stale": {
+        "preview": "待压缩 77 条（界面一次只列前 12 条，压缩后还剩 65 条未列出，可刷新后继续分批处理） · 会保留 2 条置顶/重要原话\n会保留的原话\n你\n保留原话第 1 条\n你\n保留原话第 2 条\n会压成摘要的原话（可取消勾选）\n你\n新预览原话第 1 条\n小桌\n新预览原话第 2 条\n你\n新预览原话第 3 条\n小桌\n新预览原话第 4 条\n你\n新预览原话第 5 条\n小桌\n新预览原话第 6 条\n你\n新预览原话第 7 条\n小桌\n新预览原话第 8 条\n你\n新预览原话第 9 条\n小桌\n新预览原话第 10 条\n你\n新预览原话第 11 条\n小桌\n新预览原话第 12 条\n看看摘要草稿（实际压缩时生成）",
+        "count": "待压缩 77 条（当前列出前 12 条，其余 65 条未列出，可分批继续） · 原话不删 · 可撤销 · 可导出 Markdown",
+        "list": "生效中\n原话 #10–#20 · 11 条 · 1月1日\n新摘要内容\n原话回看\n撤销这条摘要",
+        "disabled": false
+      },
+      "after_stale": {
+        "preview": "待压缩 77 条（界面一次只列前 12 条，压缩后还剩 65 条未列出，可刷新后继续分批处理） · 会保留 2 条置顶/重要原话\n会保留的原话\n你\n保留原话第 1 条\n你\n保留原话第 2 条\n会压成摘要的原话（可取消勾选）\n你\n新预览原话第 1 条\n小桌\n新预览原话第 2 条\n你\n新预览原话第 3 条\n小桌\n新预览原话第 4 条\n你\n新预览原话第 5 条\n小桌\n新预览原话第 6 条\n你\n新预览原话第 7 条\n小桌\n新预览原话第 8 条\n你\n新预览原话第 9 条\n小桌\n新预览原话第 10 条\n你\n新预览原话第 11 条\n小桌\n新预览原话第 12 条\n看看摘要草稿（实际压缩时生成）",
+        "count": "待压缩 77 条（当前列出前 12 条，其余 65 条未列出，可分批继续） · 原话不删 · 可撤销 · 可导出 Markdown",
+        "list": "生效中\n原话 #10–#20 · 11 条 · 1月1日\n新摘要内容\n原话回看\n撤销这条摘要",
+        "disabled": false
+      }
+    },
+    "group_busy": {
+      "a_busy": {
+        "title": "K646 甲群",
+        "inputDisabled": true,
+        "sendDisabled": true,
+        "typing": "角色们正在想怎么接话…"
+      },
+      "b_idle": {
+        "title": "K646 乙群",
+        "inputDisabled": false,
+        "sendDisabled": false,
+        "autoDisabled": false,
+        "memorizeDisabled": false,
+        "typing": ""
+      },
+      "b_busy": {
+        "title": "K646 乙群",
+        "inputDisabled": true,
+        "sendDisabled": true,
+        "typing": "角色们正在想怎么接话…"
+      },
+      "after_a_done": {
+        "title": "K646 乙群",
+        "inputDisabled": true,
+        "sendDisabled": true,
+        "typing": "角色们正在想怎么接话…",
+        "toast": ""
+      },
+      "after_b_done": {
+        "title": "K646 乙群",
+        "inputDisabled": false,
+        "sendDisabled": false,
+        "typing": "",
+        "inputValue": ""
+      }
+    },
+    "group_draft": {
+      "b_empty_on_first_switch": "",
+      "a_restored": "A群草稿未发",
+      "b_during_fail": "B群草稿",
+      "b_after_fail": {
+        "title": "K646 乙群",
+        "inputValue": "B群草稿",
+        "toast": ""
+      },
+      "a_after_fail": "A群失败文字",
+      "b_draft_kept": "B群草稿"
+    },
+    "group_reply_reset": {
+      "reply_before": {
+        "display": "flex",
+        "text": "回复 #1 小桌：甲群 第 1 条：g_k646_ui_a 周末去巢湖边转了转，风挺大，回来带了个小东西。（只让 小桌 接话）"
+      },
+      "c_state": {
+        "title": "K646 丙群",
+        "replyDisplay": "none",
+        "replyText": "",
+        "inputValue": "",
+        "maskOn": false
+      },
+      "c_bodies": [
+        {
+          "gid": "g_k646_ui_c",
+          "body": {
+            "content": "新群第一句"
+          }
+        }
+      ]
+    },
+    "group_del_switch": {
+      "after_success": {
+        "title": "K646 乙群",
+        "scrollTop": 0,
+        "toast": "",
+        "topVisible": "flex",
+        "g1Gone": true
+      }
+    },
+    "group_del_fail": {
+      "after_fail": {
+        "title": "K646 丙群",
+        "scrollTop": 0,
+        "toast": "「K646 乙群」删群失败：旧群模拟删除失败"
+      }
+    }
+  },
+  "errors": [],
+  "screenshots": [
+    "k646_memory_error.png",
+    "k646_memory_stale.png",
+    "k646_group_multi_busy.png",
+    "k646_group_draft.png",
+    "k646_group_reply_reset.png",
+    "k646_group_del_switch.png"
+  ],
+  "verdict": {
+    "memory_error": true,
+    "memory_stale": true,
+    "group_busy": true,
+    "group_draft": true,
+    "group_reply_reset": true,
+    "group_del_switch": true,
+    "errors": [],
+    "ok": true
+  }
+}

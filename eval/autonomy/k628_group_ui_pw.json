@@ -1,6 +1,6 @@
 {
   "suite": "K628_group_ui_switch_guard",
-  "at": "2026-12-21 22:20:40",
+  "at": "2026-12-22 22:24:56",
   "passed": 6,
   "total": 6,
   "all_ok": true,
@@ -8,7 +8,7 @@
     {
       "name": "U1_switch_during_A_send_stays_on_B_and_clears_busy",
       "ok": true,
-      "detail": "{\"mid\": {\"title\": \"群B\", \"typing\": false, \"hint\": \"\", \"input\": \"\", \"sendDisabled\": true}, \"after\": {\"title\": \"群B\", \"typing\": false, \"hint\": \"\", \"input\": \"\", \"sendDisabled\": false, \"inputDisabled\": false}, \"ga_has_msg\": true}"
+      "detail": "{\"mid\": {\"title\": \"群B\", \"typing\": false, \"hint\": \"\", \"input\": \"\", \"sendDisabled\": false}, \"after\": {\"title\": \"群B\", \"typing\": false, \"hint\": \"\", \"input\": \"\", \"sendDisabled\": false, \"inputDisabled\": false}, \"ga_has_msg\": true}"
     },
     {
       "name": "U1b_back_to_A_shows_saved_message",
@@ -18,7 +18,7 @@
     {
       "name": "U2_failed_A_send_does_not_restore_draft_or_reply_into_B",
       "ok": true,
-      "detail": "{\"title\": \"群B\", \"input\": \"\", \"replyDisplay\": \"none\", \"sendDisabled\": false, \"toast\": \"模拟发送失败\"}"
+      "detail": "{\"title\": \"群B\", \"input\": \"\", \"replyDisplay\": \"none\", \"sendDisabled\": false, \"toast\": \"\"}"
     },
     {
       "name": "U2b_same_group_failure_restores_draft_and_reply",

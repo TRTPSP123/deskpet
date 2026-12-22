@@ -325,7 +325,7 @@ def presence_action(expr: str = "", tag: str = "", speaking: bool = False):
         try:
             from ..memory import activity as _act
             _c = _act.current("")
-            if _c.get("kind") == "travel":
+            if _c.get("kind") == "travel" and not speaking:
                 info = {"id": "travel",
                         "name": _c.get("label") or _action.ACTIONS.get("travel", "出门半天"),
                         "why": "出门在外，还没回来"}

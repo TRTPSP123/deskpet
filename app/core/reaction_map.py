@@ -143,20 +143,28 @@ def override_for(state: str) -> str:
 
 
 def apply_to_decision(info: dict) -> dict:
-    """把动作表返回的默认判定套上用户映射；保留 state / default_id 便于前端核对。"""
+    """把动作表返回的默认判定套上用户映射；保留 state / default_id 便于前端核对。
+
+    K646：重复调用保持幂等——不覆盖第一次记下的 default_id，也不重复追加映射说明。
+    """
     out = dict(info or {})
     state = str(out.get("state") or _state_from_id(out.get("id", "")))
     out["state"] = state
-    out["default_id"] = out.get("id", "")
+    out["default_id"] = str(out.get("default_id") or out.get("id") or "")
+    base_why = str(out.get("why") or "")
+    marker = "（按你的映射改成「"
+    if marker in base_why:
+        base_why = base_why.split(marker, 1)[0]
     act = override_for(state)
     if act:
         from ..tasks import action as _action
         out["id"] = act
         out["name"] = _action.ACTIONS.get(act, act)
         out["overridden"] = True
-        out["why"] = (out.get("why") or "") + f"（按你的映射改成「{_action.ACTIONS.get(act, act)}」）"
+        out["why"] = base_why + marker + f"{_action.ACTIONS.get(act, act)}」）"
     else:
         out["overridden"] = False
+        out["why"] = base_why
     return out
 
 

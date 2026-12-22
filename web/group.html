@@ -203,7 +203,7 @@
 <script>
 (function(){
   var $ = function(id){ return document.getElementById(id); };
-  var state = { chars: [], charsLoaded: false, groups: [], cur: null, busy: false, busyGid: '', creating: false, deleting: false, selectSeq: 0, replyTo: null, stageCid: '' };
+  var state = { chars: [], charsLoaded: false, groups: [], cur: null, busyMap: {}, creating: false, deletingGid: '', selectSeq: 0, replyTo: null, stageCid: '', drafts: {} };
   var PALETTE = ['#7c5cff','#e26d9b','#2fa58a','#e08a2e','#4f86e8','#9a63d6','#3c9fb5','#d15b5b'];
 
   function snippet(s, n){
@@ -266,23 +266,35 @@
           // 当前群已在别处被删掉，刷新后回到空态，别继续停在一个 404 的群里
           state.cur = null;
           state.replyTo = null;
+          $('input').value = '';
           renderMain();
         }
       }
     });
   }
   function sameGroup(gid){ return !!(state.cur && state.cur.id === gid); }
+  function saveDraft(gid, text){
+    if (!gid) return;
+    state.drafts[gid] = text || '';
+  }
+  function saveCurDraft(){
+    if (state.cur && $('input')) saveDraft(state.cur.id, $('input').value);
+  }
+  function busyOf(gid){ return !!(gid && state.busyMap[gid]); }
+  function deletingOf(gid){ return !!(gid && state.deletingGid === gid); }
   function loadGroupsQuiet(){
     // 发消息/自动聊/记记忆之后的顺手刷新：失败别变成未处理 rejection，主流程已经成功
     return loadGroups().catch(function(){});
   }
   function selectGroup(gid){
     if (!gid) return Promise.resolve();
+    saveCurDraft();
     var seq = ++state.selectSeq;
     state.replyTo = null;
     return api('/api/groups/' + encodeURIComponent(gid)).then(function(d){
       if (seq !== state.selectSeq) return;  // 快速点 A→B 时，A 的慢响应别盖掉 B
       state.cur = d.group;
+      $('input').value = state.drafts[gid] != null ? state.drafts[gid] : '';
       renderSide(); renderMain();
     }).catch(function(e){ if (seq === state.selectSeq) toast(e.message || '打开群聊失败'); });
   }
@@ -459,16 +471,17 @@
     }).join('');
     var box = $('msgs');
     var html = (g.messages || []).map(msgHtml).join('');
-    var busyHere = state.busy && state.busyGid === g.id;
+    var busyHere = busyOf(g.id);
+    var deletingHere = deletingOf(g.id);
     if (busyHere) html += '<div class="typing">角色们正在想怎么接话…</div>';
     box.innerHTML = html || '<div class="sys">群里还很安静，先打个招呼吧。</div>';
     box.scrollTop = box.scrollHeight;
-    $('btnSend').disabled = state.busy || state.deleting;
-    $('btnAuto').disabled = state.busy || state.deleting || dedupeMembers(g.members, true).length < 2;
-    $('btnMemorize').disabled = state.busy || state.deleting || !(g.messages || []).length || !dedupeMembers(g.members, true).length;
-    $('btnDelGroup').disabled = state.busy || state.deleting;
+    $('btnSend').disabled = busyHere || deletingHere;
+    $('btnAuto').disabled = busyHere || deletingHere || dedupeMembers(g.members, true).length < 2;
+    $('btnMemorize').disabled = busyHere || deletingHere || !(g.messages || []).length || !dedupeMembers(g.members, true).length;
+    $('btnDelGroup').disabled = busyHere || deletingHere;
     $('sendHint').textContent = busyHere ? '在等回复…' : '';
-    $('input').disabled = state.busy;
+    $('input').disabled = busyHere;
     updateReplyBar();
   }
 
@@ -482,13 +495,14 @@
   }
 
   function send(){
-    if (state.busy || !state.cur) return;
+    if (!state.cur) return;
     var gid = state.cur.id;
+    if (busyOf(gid)) return;
     var text = $('input').value.trim();
     if (!text){ $('input').focus(); return; }
     var replyTo = state.replyTo;
-    state.busy = true;
-    state.busyGid = gid;
+    state.busyMap[gid] = true;
+    saveDraft(gid, '');
     $('input').value = '';
     renderMain();
     var body = { content: text };
@@ -499,8 +513,7 @@
     api('/api/groups/' + encodeURIComponent(gid) + '/messages', {
       method: 'POST', body: body
     }).then(function(d){
-      state.busy = false;
-      state.busyGid = '';
+      delete state.busyMap[gid];
       // 等回复期间用户可能切去了别的群：响应只更新发起请求的那个群，别把当前视图拽回去
       if (sameGroup(gid)){
         state.replyTo = null;
@@ -509,8 +522,9 @@
       loadGroupsQuiet();
       if (sameGroup(gid)) renderMain(); else redrawKeepScroll();
     }).catch(function(e){
-      state.busy = false;
-      state.busyGid = '';
+      delete state.busyMap[gid];
+      // K646：失败文字写回原群草稿，哪怕用户已经切到别的群，切回来也还在
+      saveDraft(gid, text);
       if (sameGroup(gid)){
         $('input').value = text;
         state.replyTo = replyTo;
@@ -523,22 +537,20 @@
   }
 
   function autoChat(){
-    if (state.busy || !state.cur) return;
+    if (!state.cur) return;
     var gid = state.cur.id;
-    state.busy = true;
-    state.busyGid = gid;
+    if (busyOf(gid)) return;
+    state.busyMap[gid] = true;
     renderMain();
     api('/api/groups/' + encodeURIComponent(gid) + '/auto', {
       method: 'POST', body: { turns: 2 }
     }).then(function(d){
-      state.busy = false;
-      state.busyGid = '';
+      delete state.busyMap[gid];
       if (sameGroup(gid) && d.group) state.cur = d.group;
       loadGroupsQuiet();
       if (sameGroup(gid)) renderMain(); else redrawKeepScroll();
     }).catch(function(e){
-      state.busy = false;
-      state.busyGid = '';
+      delete state.busyMap[gid];
       if (sameGroup(gid)){
         renderMain();
         toast(e.message || '它们暂时聊不起来');
@@ -549,18 +561,17 @@
   }
 
   function memorize(){
-    if (state.busy || !state.cur) return;
+    if (!state.cur) return;
     var gid = state.cur.id;
+    if (busyOf(gid)) return;
     var gname = state.cur.name || '群聊';
-    state.busy = true;
-    state.busyGid = gid;
+    state.busyMap[gid] = true;
     renderMain();
     toast('正在把这段群聊分别记进各自的记忆…');
     api('/api/groups/' + encodeURIComponent(gid) + '/memorize', {
       method: 'POST', body: {}
     }).then(function(d){
-      state.busy = false;
-      state.busyGid = '';
+      delete state.busyMap[gid];
       if (sameGroup(gid) && d.group) state.cur = d.group;
       var n = (d.memories || []).length;
       var prefix = sameGroup(gid) ? '' : ('「' + gname + '」');
@@ -568,8 +579,7 @@
       if (sameGroup(gid)) renderMain(); else redrawKeepScroll();
       loadGroupsQuiet();
     }).catch(function(e){
-      state.busy = false;
-      state.busyGid = '';
+      delete state.busyMap[gid];
       if (sameGroup(gid)){
         renderMain();
         toast(e.message || '记进记忆失败');
@@ -615,6 +625,7 @@
     var ids = [];
     $('pick').querySelectorAll('input[type=checkbox]:checked').forEach(function(x){ ids.push(x.value); });
     if (ids.length < 2){ toast('至少选 2 个角色'); return; }
+    saveCurDraft();
     state.creating = true;
     $('btnCreate').disabled = true;
     api('/api/groups', { method: 'POST', body: { name: $('gName').value.trim(), member_ids: ids } })
@@ -622,7 +633,10 @@
         state.creating = false;
         $('btnCreate').disabled = false;
         $('mask').classList.remove('on');
+        state.selectSeq++;
         state.cur = d.group;
+        state.replyTo = null;
+        $('input').value = state.drafts[d.group.id] != null ? state.drafts[d.group.id] : '';
         return loadGroupsQuiet().then(function(){ renderMain(); });
       }).catch(function(e){
         state.creating = false;
@@ -631,23 +645,36 @@
       });
   }
   function delGroup(){
-    if (!state.cur || state.busy || state.deleting) return;
+    if (!state.cur || busyOf(state.cur.id) || state.deletingGid) return;
     if (!confirm('删掉群聊「' + state.cur.name + '」？群里的聊天记录会一起删掉。')) return;
     var gid = state.cur.id;
-    state.deleting = true;
+    var gname = state.cur.name || '群聊';
+    state.deletingGid = gid;
+    saveCurDraft();
     renderMain();  // 删除按钮/发送等立刻禁用，连点不会发第二次 DELETE
     api('/api/groups/' + encodeURIComponent(gid), { method: 'DELETE' }).then(function(){
-      state.selectSeq++;  // 作废还没回来的旧「打开群聊」响应
-      state.cur = null;
-      state.busy = false;
-      state.busyGid = '';
-      state.deleting = false;
-      renderMain();
-      return loadGroupsQuiet();
+      if (state.deletingGid === gid) state.deletingGid = '';
+      delete state.drafts[gid];
+      delete state.busyMap[gid];
+      if (sameGroup(gid)){
+        state.selectSeq++;  // 作废还没回来的旧「打开群聊」响应
+        state.cur = null;
+        state.replyTo = null;
+        $('input').value = '';
+        renderMain();
+        return loadGroupsQuiet();
+      }
+      // K646：删除的是旧群，当前群/滚动位置保持不变
+      loadGroupsQuiet();
     }).catch(function(e){
-      state.deleting = false;
-      renderMain();
-      toast(e.message || '删群失败');
+      if (state.deletingGid === gid) state.deletingGid = '';
+      if (sameGroup(gid)){
+        renderMain();
+        toast(e.message || '删群失败');
+      } else {
+        redrawKeepScroll();
+        toast('「' + gname + '」删群失败：' + (e.message || '请稍后再试'));
+      }
     });
   }
 
@@ -685,6 +712,9 @@
   $('btnCancelReply').onclick = clearReply;
   $('btnDelGroup').onclick = delGroup;
   $('btnSend').onclick = send;
+  $('input').addEventListener('input', function(){
+    if (state.cur) saveDraft(state.cur.id, $('input').value);
+  });
   $('input').addEventListener('keydown', function(e){
     if (e.key === 'Enter' && !e.shiftKey && !e.isComposing){
       e.preventDefault(); send();

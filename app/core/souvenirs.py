@@ -23,8 +23,14 @@ _TZ = timezone(timedelta(hours=8))
 
 
 def _day_from_ts(ts: int | None) -> str:
+    # K646：0/缺失时间戳不是 1970-01-01，返回空串让调用方继续回退到 now
     try:
-        return datetime.fromtimestamp(int(ts or 0) / 1000, _TZ).strftime("%Y-%m-%d")
+        if ts is None:
+            return ""
+        val = int(ts)
+        if val <= 0:
+            return ""
+        return datetime.fromtimestamp(val / 1000, _TZ).strftime("%Y-%m-%d")
     except Exception:
         return ""
 

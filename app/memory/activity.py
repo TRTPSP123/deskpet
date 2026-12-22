@@ -683,6 +683,8 @@ def current(session_id: str, now: Optional[datetime] = None) -> Dict[str, Any]:
         "time": (cur or {}).get("time", now_ms),
         "away_minutes": int(away) if kind == "travel" else 0,
         "duration_min": int(duration) if kind == "travel" else 0,
+        # K646：刚带着纪念品回来，调用方别拿随机空闲行为把这条回报顶掉
+        "returned": bool(back_note),
     }
 
 
@@ -779,8 +781,11 @@ def _commit_self_memory(session_id: str, rec: Dict[str, Any]) -> None:
         intro = detail.split("。", 1)[1] if "。" in detail else detail
         what = f"我看了《{title}》" + (f"。{intro}" if intro else "")
     else:
-        # 半天出行：写成"出门待了大半天"的一次经历，别只说"去XX转了一圈"
-        what = f"我出门待了大半天，去了{title}"
+        # K646：只有超过 90 分钟的远线才写“待了大半天”；短线写成附近转一圈
+        if int(rec.get("duration_min") or 0) > SHORT_TRIP_MINUTES:
+            what = f"我出门待了大半天，去了{title}"
+        else:
+            what = f"我出门转了一圈，去了{title}"
         if rec.get("detail"):
             what += "。" + rec["detail"]
     what = what.strip("。 ")
@@ -937,7 +942,10 @@ def material_for_diary(day: Optional[str] = None) -> List[str]:
             if a["feeling"]:
                 line += "。" + a["feeling"].strip("。 ")
         elif a["kind"] == "travel" and a["title"]:
-            line = f"出门待了大半天，去了{a['title']}"
+            if int(a.get("duration_min") or 0) > SHORT_TRIP_MINUTES:
+                line = f"出门待了大半天，去了{a['title']}"
+            else:
+                line = f"出门转了一圈，去了{a['title']}"
             # detail 形如「十点多出门，坐车去了X，打算待大半天。沿湖走了一圈。」——取那件具体的事
             detail = (a["detail"] or "").strip()
             doing = ""

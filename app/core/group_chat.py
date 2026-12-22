@@ -343,10 +343,14 @@ def _add_message(gid: str, sender_type: str, sender_id: str, sender_name: str,
             (gid, sender_type, sender_id or "", sender_name or "", content or "", now,
              json.dumps(meta or {}, ensure_ascii=False)),
         )
-        conn.execute(
+        upd = conn.execute(
             "UPDATE chat_groups SET updated_at=?, last_message=?, last_sender=?, last_at=? WHERE id=?",
             (now, (content or "")[:160], sender_name or "", now, gid),
         )
+        if upd.rowcount == 0:
+            # K646：群已删/不存在时不落孤儿消息
+            conn.rollback()
+            raise ValueError("这个群不存在了")
         conn.commit()
         row = conn.execute("SELECT * FROM group_messages WHERE id=?", (cur.lastrowid,)).fetchone()
     return _msg_public(row)
@@ -911,25 +915,32 @@ def _memorize_locked(gid: str) -> dict:
         return {"group": gro, "memories": [], "skipped": "没有新消息需要记", "remaining": 0}
     batch_end = int(msgs[-1]["id"])
     now = _now_ms()
-    out: list[dict] = []
+    # K646：先把所有角色的印象生成完，落盘前在锁内确认群还活着，避免删群后仍写角色记忆
+    drafts: list[tuple[dict, str]] = []
     for m in members:
         text = _memory_reply(gid, gro, m, msgs)
         if not text:
             text = _fallback_memory(gro, msgs)
-        chars.append_group_memory(m["id"], {
-            "group_id": gid,
-            "group_name": gro.get("name") or "群聊",
-            "text": text,
-            "message_count": len(msgs),
-            "last_msg_id": batch_end,
-            "created_at": now,
-        })
-        out.append({
-            "character_id": m["id"],
-            "character_name": m["name"],
-            "text": text,
-        })
+        drafts.append((m, text))
+    out: list[dict] = []
     with _lock:
+        alive = conn.execute("SELECT 1 FROM chat_groups WHERE id=?", (gid,)).fetchone()
+        if not alive:
+            raise ValueError("这个群不存在了")
+        for m, text in drafts:
+            chars.append_group_memory(m["id"], {
+                "group_id": gid,
+                "group_name": gro.get("name") or "群聊",
+                "text": text,
+                "message_count": len(msgs),
+                "last_msg_id": batch_end,
+                "created_at": now,
+            })
+            out.append({
+                "character_id": m["id"],
+                "character_name": m["name"],
+                "text": text,
+            })
         # 剩余数在落水位前再数一次：等模型期间新来的消息也要算进「还没记」
         remaining = int(conn.execute(
             "SELECT COUNT(*) FROM group_messages WHERE group_id=? AND id>?",

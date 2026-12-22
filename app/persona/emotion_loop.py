@@ -89,6 +89,59 @@ def _safe_intensity(raw) -> float:
     return max(0.2, min(0.8, val))
 
 
+def _dump_effect(effect: dict, limit: int) -> str:
+    """K646：超长 effect 不再按字符硬截断成非法 JSON；保留关键字段并标注 truncated。"""
+    try:
+        raw = json.dumps(effect if isinstance(effect, dict) else {}, ensure_ascii=False)
+    except Exception:
+        raw = "{}"
+    if len(raw) <= limit:
+        return raw
+    src = effect if isinstance(effect, dict) else {}
+    aff = src.get("affect")
+    if isinstance(aff, dict):
+        compact_aff = {
+            "applied": bool(aff.get("applied")),
+            "reason": str(aff.get("reason") or "")[:200],
+            "crisis": bool(aff.get("crisis")),
+            "event_id": str(aff.get("event_id") or "")[:120],
+        }
+    else:
+        compact_aff = aff if isinstance(aff, (str, int, float, bool, type(None))) else None
+    compact_mem = []
+    mem = src.get("memories")
+    if isinstance(mem, list):
+        for item in mem[:20]:
+            if isinstance(item, dict):
+                compact_mem.append({
+                    k: item.get(k) for k in (
+                        "id", "salience_before", "salience_after",
+                        "confidence_before", "confidence_after",
+                    ) if k in item
+                })
+            else:
+                compact_mem.append(str(item)[:80])
+    compact = {
+        "truncated": True,
+        "affect": compact_aff,
+        "memories": compact_mem,
+        "note": str(src.get("note") or "")[:200],
+    }
+    out = json.dumps(compact, ensure_ascii=False)
+    if len(out) <= limit:
+        return out
+    compact["memories"] = []
+    compact["note"] = compact["note"][:60]
+    out = json.dumps(compact, ensure_ascii=False)
+    if len(out) <= limit:
+        return out
+    compact = {
+        "truncated": True,
+        "affect": {"applied": bool(compact_aff.get("applied")) if isinstance(compact_aff, dict) else False},
+    }
+    return json.dumps(compact, ensure_ascii=False)
+
+
 def _apply(emotion: str, intensity: float, valence: float, arousal: float,
            dominance: float, relationship: dict, text: str, *, session_id: str,
            message_id: str, source: str, now: int | None = None) -> dict:
@@ -201,35 +254,37 @@ def _submit_feedback_locked(kind: str, *, session_id: str, message_id: str,
 
     if kind == "up":
         text = note or "用户觉得刚才回得好"
-        res = _apply("warm", 0.45, 0.55, 0.35, 0.50,
-                     {"warmth": 0.04, "trust": 0.03, "tension": 0.0},
-                     text, session_id=session_id, message_id=message_id, source="feedback", now=ts)
-        mem = _adjust_linked_episodes(conn, message_id, sal_mul=1.0, sal_add=0.05,
-                                      conf_mul=1.0, conf_add=0.03, now=ts)
+        apply_args = ("warm", 0.45, 0.55, 0.35, 0.50,
+                      {"warmth": 0.04, "trust": 0.03, "tension": 0.0})
+        mem_args = (1.0, 0.05, 1.0, 0.03)
     elif kind == "down":
         text = note or "用户觉得刚才回得不对"
-        res = _apply("low", 0.38, -0.35, 0.30, 0.35,
-                     {"warmth": 0.0, "trust": -0.02, "tension": 0.01},
-                     text, session_id=session_id, message_id=message_id, source="feedback", now=ts)
-        mem = _adjust_linked_episodes(conn, message_id, sal_mul=0.82, sal_add=0.0,
-                                      conf_mul=0.75, conf_add=0.0, now=ts)
+        apply_args = ("low", 0.38, -0.35, 0.30, 0.35,
+                      {"warmth": 0.0, "trust": -0.02, "tension": 0.01})
+        mem_args = (0.82, 0.0, 0.75, 0.0)
     else:
         text = note or "用户纠正说刚才记错了"
-        res = _apply("calm", 0.32, 0.05, 0.20, 0.55,
-                     {"warmth": 0.0, "trust": 0.0, "tension": -0.01},
-                     text, session_id=session_id, message_id=message_id, source="feedback", now=ts)
-        mem = _adjust_linked_episodes(conn, message_id, sal_mul=0.72, sal_add=0.0,
-                                      conf_mul=0.62, conf_add=0.0, now=ts)
+        apply_args = ("calm", 0.32, 0.05, 0.20, 0.55,
+                      {"warmth": 0.0, "trust": 0.0, "tension": -0.01})
+        mem_args = (0.72, 0.0, 0.62, 0.0)
 
-    effect = {"affect": res, "memories": mem, "note": note}
     fid = uuid.uuid4().hex
+    # K646：先把反馈占位行写进库，成功后才改情绪/情节；INSERT 失败不会留下副作用。
     with db._lock:
         try:
             conn.execute(
                 "INSERT INTO emotion_feedback(id, session_id, message_id, kind, note, effect_json, created_at) "
                 "VALUES(?,?,?,?,?,?,?)",
-                (fid, session_id, message_id, kind, note,
-                 json.dumps(effect, ensure_ascii=False)[:8000], ts),
+                (fid, session_id, message_id, kind, note, "{}", ts),
+            )
+            res = _apply(*apply_args, text, session_id=session_id, message_id=message_id,
+                         source="feedback", now=ts)
+            mem = _adjust_linked_episodes(conn, message_id, sal_mul=mem_args[0], sal_add=mem_args[1],
+                                          conf_mul=mem_args[2], conf_add=mem_args[3], now=ts)
+            effect = {"affect": res, "memories": mem, "note": note}
+            conn.execute(
+                "UPDATE emotion_feedback SET effect_json=? WHERE id=?",
+                (_dump_effect(effect, 8000), fid),
             )
             conn.commit()
         except sqlite3.IntegrityError:
@@ -242,6 +297,12 @@ def _submit_feedback_locked(kind: str, *, session_id: str, message_id: str,
             if row:
                 return {"ok": True, "duplicate": True, "kind": kind, "message_id": message_id,
                         "effect": _safe_json(row["effect_json"]), "emotion": _current_emotion(now=ts)}
+            raise
+        except Exception:
+            try:
+                conn.rollback()
+            except Exception:
+                pass
             raise
     return {"ok": True, "duplicate": False, "id": fid, "kind": kind,
             "message_id": message_id, "effect": effect, "emotion": _current_emotion(now=ts)}
@@ -282,18 +343,22 @@ def _record_experience_locked(kind: str, ref_id: str, summary: str, *,
     rel = {"warmth": 0.02, "trust": 0.01, "tension": 0.0} if emo in ("joy", "warm", "excited") else {}
     # K645：先夹紧/容错，真正生效的值与落库值用同一个 used
     used = _safe_intensity(intensity)
-    res = _apply(emo, used, val, aro, dom, rel,
-                 summary or "今天有件小事", session_id="", message_id="",
-                 source="experience", now=ts)
     eid = uuid.uuid4().hex
-    effect = {"affect": res}
     with db._lock:
         try:
+            # K646：先落经历占位行，成功后才应用情绪；INSERT 失败情绪不变。
             conn.execute(
                 "INSERT INTO emotion_experiences(id, kind, ref_id, summary, emotion, intensity, effect_json, created_at) "
                 "VALUES(?,?,?,?,?,?,?,?)",
-                (eid, kind, ref_id, summary, emo, used,
-                 json.dumps(effect, ensure_ascii=False)[:4000], ts),
+                (eid, kind, ref_id, summary, emo, used, "{}", ts),
+            )
+            res = _apply(emo, used, val, aro, dom, rel,
+                         summary or "今天有件小事", session_id="", message_id="",
+                         source="experience", now=ts)
+            effect = {"affect": res}
+            conn.execute(
+                "UPDATE emotion_experiences SET effect_json=? WHERE id=?",
+                (_dump_effect(effect, 4000), eid),
             )
             conn.commit()
         except sqlite3.IntegrityError as exc:

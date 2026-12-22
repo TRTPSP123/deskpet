@@ -1,0 +1,108 @@
+{
+  "suite": "k646_rounds",
+  "passed": 20,
+  "failed": 0,
+  "total": 20,
+  "results": [
+    {
+      "name": "R01_empty_selection_does_not_compress_batch",
+      "ok": true,
+      "detail": "{\"err\": \"没有选中要压缩的消息\", \"rec\": false, \"summaries\": 0}"
+    },
+    {
+      "name": "R02_only_active_summary_can_be_undone",
+      "ok": true,
+      "detail": "{\"errs\": {\"dp\": \"ValueError:只有生效中的摘要可以撤销\", \"nr\": \"ValueError:只有生效中的摘要可以撤销\"}, \"dp\": \"deprecated\", \"nr\": \"needs_rebuild\", \"ac\": \"reverted\", \"dup2\": true, \"api_status\": 400}"
+    },
+    {
+      "name": "R03_default_session_skips_channel_sessions",
+      "ok": true,
+      "detail": "{\"pv_sid\": \"s-k646-owner\", \"md_has_owner\": true, \"md_has_channel\": false}"
+    },
+    {
+      "name": "R04_export_redacts_diary_souvenir_and_summary",
+      "ok": true,
+      "detail": "{\"raw_hits\": [], \"redacted_hits\": 6}"
+    },
+    {
+      "name": "R05_memory_http_errors_and_failed_preview_reset",
+      "ok": true,
+      "detail": "{\"j_checks_ok\": true, \"fail_fn\": true, \"fail_calls\": true, \"reset_disabled\": true}"
+    },
+    {
+      "name": "R06_memory_compression_load_sequence",
+      "ok": true,
+      "detail": "{\"has_seq\": true, \"guards\": 4}"
+    },
+    {
+      "name": "R07_experience_insert_failure_leaves_affect_unchanged",
+      "ok": true,
+      "detail": "{\"out\": {\"ok\": false, \"duplicate\": false, \"error\": \"insert_failed\", \"emotion\": {\"emotion\": \"\", \"label\": \"\", \"intensity\": 0.0, \"raw\": {}}}, \"rows\": 0, \"affect_events\": 0}"
+    },
+    {
+      "name": "R08_feedback_insert_failure_leaves_affect_and_episode_unchanged",
+      "ok": true,
+      "detail": "{\"err\": \"OperationalError\", \"salience\": 0.5, \"confidence\": 0.6, \"affect_events\": 0, \"feedback\": 0}"
+    },
+    {
+      "name": "R09_effect_json_stays_valid_when_trimmed",
+      "ok": true,
+      "detail": "{\"e_len\": 130, \"e_ok\": true, \"f_len\": 130, \"f_ok\": true}"
+    },
+    {
+      "name": "R10_activity_endpoints_do_not_interrupt_travel_or_return_note",
+      "ok": true,
+      "detail": "{\"travel_pick_calls\": 0, \"back_pick_calls\": 0, \"pick_resp\": {\"ok\": false, \"error\": \"正在外面，先不换行程\", \"current\": {\"kind\": \"travel\", \"label\": \"出门半天\", \"title\": \"巢湖边\", \"detail\": \"刚出门。\", \"away_minutes\": 10, \"duration_min\": 240}, \"record\": null}}"
+    },
+    {
+      "name": "R11_short_trip_wording_not_half_day",
+      "ok": true,
+      "detail": "{\"short_ep\": \"我出门转了一圈，去了附近的公园。傍晚出门，没走远，就在附近的附近的公园转了转。沿湖走了一圈\", \"short_line\": \"22:19 出门转了一圈，去了附近的公园，沿湖走了一圈。\", \"long_ep\": \"我出门待了大半天，去了逍遥津。十点出门，去了逍遥津，打算在那边待大半天。划船\", \"long_line\": \"22:19 出门待了大半天，去了逍遥津，划船。\"}"
+    },
+    {
+      "name": "R12_zero_timestamp_not_1970_blocks_backfill",
+      "ok": true,
+      "detail": "{\"day0\": \"\", \"day_none\": \"\", \"out_day\": \"2026-12-21\", \"row_day\": \"2026-12-21\"}"
+    },
+    {
+      "name": "R13_speaking_takes_priority_over_travel_override",
+      "ok": true,
+      "detail": "{\"id\": \"bubble\", \"state\": \"speaking\", \"default_id\": \"bubble\", \"overridden\": false}"
+    },
+    {
+      "name": "R14_apply_to_decision_is_idempotent",
+      "ok": true,
+      "detail": "{\"d1\": {\"id\": \"wave\", \"default_id\": \"travel\", \"why\": \"出门在外（按你的映射改成「打招呼」）\"}, \"d2\": {\"id\": \"wave\", \"default_id\": \"travel\", \"why\": \"出门在外（按你的映射改成「打招呼」）\"}}"
+    },
+    {
+      "name": "R15_add_message_rejects_missing_group_without_orphan",
+      "ok": true,
+      "detail": "{\"err\": \"这个群不存在了\", \"msg\": false, \"orphans\": 0}"
+    },
+    {
+      "name": "R16_memorize_does_not_write_after_group_deleted",
+      "ok": true,
+      "detail": "{\"err\": \"这个群不存在了\", \"out\": false, \"before\": [0, 0], \"after\": [0, 0]}"
+    },
+    {
+      "name": "R17_group_page_per_group_busy",
+      "ok": true,
+      "detail": "{\"busyMap\": true, \"old_busy_ref\": false}"
+    },
+    {
+      "name": "R18_create_group_resets_reply_to",
+      "ok": true,
+      "detail": "{\"create_has_reply_reset\": true}"
+    },
+    {
+      "name": "R19_del_group_response_guards_current_group",
+      "ok": true,
+      "detail": "{\"same_group_guard\": true, \"deleting_gid\": true}"
+    },
+    {
+      "name": "R20_group_page_per_group_drafts",
+      "ok": true,
+      "detail": "{\"drafts\": true, \"set_draft\": true, \"input_listener\": true}"
+    }
+  ]
+}
