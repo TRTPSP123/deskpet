@@ -8,6 +8,17 @@
 
 ## 未发布
 
+### K644（2026-12-22）K640 五项功能第五轮继续完善：出行首分钟动作判定、群成员统一去重、舞台同步动作不拽滚动条、activity.current 时间口径统一（Bug修复 / 体验完善 / 文档 / 验证 / 讨论决策；未打包）
+
+- **功能新增｜无**：本轮继续修 K640 五项功能的边界与体验问题。
+- **Bug修复｜刚出门第 1 分钟动作漏判 travel**：`app/api/features.py`（37,861 B / `9B2DAA8879D5CDBDBFF8C2705E66F86F356368E25E0AB613A58FC71B4A84CFF5`）`pet_action()` 原判断 `kind=="travel" and away_minutes>0`，但 `away_minutes` 取整后出门前 60 秒是 0，会被当成普通空闲动作并跳过 travel 映射；改为 `kind=="travel"` 即按出行处理。
+- **Bug修复｜activity.current(now=) 时间口径统一**：`app/memory/activity.py`（41,381 B / `D254FADAEC88858DBBCEA0312865C64FB79165980AB1F2AC0AFC4858A5273FC7`）原先把 now 只用于睡觉时段，出行已走分钟/兜底时间用真实 `_now_ms()`、当天行为用真实 `_today()`、最近对话余温用真实当前时间；改为整条链路使用 `today_s=now.strftime(...)` 与 `now_ms=int(now.timestamp()*1000)`，`_recent_message_minutes` 增加可选 `now_ms` 参数（默认仍 `_now_ms()` 兼容旧调用）。
+- **Bug修复｜老群重复成员统一去重**：`app/core/group_chat.py`（42,987 B / `FF8509D29D38AFD0B74B6319D914BE5E1CFC7B39CC60C2A6F5F7B212B5CD4B5F`）`_members_of` 统一去重保序，`/api/groups`、`/api/groups/{gid}` 的 `member_ids/members` 不再重复；`sync_action` 去掉重复切片。`web/group.html`（34,725 B / `B7FE47892F99B2E8B60B590E468B7202E0408D0048E541A29A5F277461CC1F8A`）新增 `dedupeMembers()`，舞台、顶部成员 chip、自动聊/记记忆按钮人数统一按去重后成员算。
+- **体验完善｜舞台同步动作不再整页重绘跳到底**：`web/group.html` 的 `syncStageAction()` 成功后由 `renderMain()` 改为只 `renderStage(state.cur)` 并播动作类；toast 与报错都限定 `sameGroup(gid)`，切群后旧响应的 toast/错误不再弹到新群。Playwright 真机验证：80 条消息 `scrollHeight=5955/clientHeight=647`，滚到顶后点「一起跳」，2 个小人同时 `.jump`、toast「一起蹦一下」、`scrollTop` 仍为 0。
+- **验证｜K644 6/6 + 真机 PASS + 全量回归**：`scripts/test_k644_followup.py`（9,061 B / `275FE532FFF6B50646320FC72B7401909BFCD0AAF7635B557CE2266ABB917DAD`）**6/6 PASS**（T01–T04 出行首分钟/映射/历史 now 出行中与到期结算、G21 群成员 API 去重、W22 舞台不调 renderMain；证据 `eval/autonomy/k644_followup.json` 1,199 B / `4C577BE58A3E8FC8638AFF67D9D3C7CE3EAB7CB1B53623B1B80CE01D116C53DD`）；`scripts/shot_k644_group_stage.py`（7,496 B / `9F62D8AB13D0978163068CA2338A20F3C6F09D94C193F75ED0C306961AAD1916`）真机 **K644_SHOTS_OK**（截图 `eval/autonomy/k644_shots/k644_group_stage.png` 111,789 B / `9122BF2E56344672A1B88B694E1350657E55EDDF45575E3BAB3FE2ADB08C60DE`，report 574 B / `45349E7D86831B609612A93777719056505BBF698E26AE4224369BC38951BC91`，`pageerror=[]`）；回归 K643 **11/11**、K642 **10/10**、K641 **11/11**、K640 **62/62**、K638 **20/20**、K637 **20/20**、K629 **11/11**；旧回归改写的 tracked 证据及 k643_followup.json 已还原；`py_compile` 3 个后端模块退出码 0。
+- **文档｜验收报告与总账**：`eval/autonomy/K644-K640五项功能五轮完善-20261222.md` 6,701 B / `CB714953A5034EE327830C6CFD91C4E4FAFEC763FEAC8C1255253383E9354D58`；F 盘变更总账追加 K644 分类表。
+- **讨论决策 / 打包发布｜未打包**：本轮改了后端与 `web/group.html`，按「攒几天批量发版」口径未升版本（仍 2.1.34）、未重打 `web.pak`/安装包、未上传 GitHub Release；`web/group.html` 改动下次打包进包。
+
 ### K643（2026-12-22）K640 五项功能第四轮继续完善：情绪反馈/经历并发串行化、纪念品结算自愈、群聊同步动作指定成员缺失返回 400、说明去重（Bug修复 / 体验完善 / 文档 / 验证 / 讨论决策；未打包）
 
 - **功能新增｜无**：本轮不新增功能，继续修 K640 五项功能的并发与异常恢复边界。

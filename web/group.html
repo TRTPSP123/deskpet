@@ -375,8 +375,20 @@
   }
   function clearReply(){ state.replyTo = null; updateReplyBar(); }
 
+  function dedupeMembers(list, onlyExists){
+    var seen = {}, out = [];
+    (list || []).forEach(function(m){
+      if (!m || (onlyExists && !m.exists)) return;
+      var cid = String(m.id || '');
+      if (!cid || seen[cid]) return;
+      seen[cid] = 1;
+      out.push(m);
+    });
+    return out;
+  }
   function renderStage(g){
-    var ms = (g.members || []).filter(function(m){ return m && m.exists; }).slice(0, 3);
+    // K644：老群成员里可能有重复 id，先在舞台这一层去重再截前 3 个，避免出现重复小人。
+    var ms = dedupeMembers(g.members, true).slice(0, 3);
     $('stageActors').innerHTML = ms.map(function(m){
       var face = m.avatar_url
         ? '<img src="' + esc(m.avatar_url) + '" alt="">'
@@ -408,7 +420,9 @@
       method: 'POST', body: { action: action, member_ids: mid }
     }).then(function(d){
       if (sameGroup(gid)){
-        renderMain();
+        // K644：只重画舞台小人并播动作；原来调 renderMain() 会把整段聊天记录重绘并滚到底，
+        // 用户在翻历史时点一下「一起跳」就被拽回最下面。
+        renderStage(state.cur);
         var targets = (d.members || []).map(function(m){ return String(m.id); });
         $('stageActors').querySelectorAll('.actor').forEach(function(el){
           if (targets.indexOf(String(el.getAttribute('data-cid'))) < 0) return;
@@ -417,9 +431,9 @@
           el.classList.add(action);
           setTimeout(function(){ el.classList.remove(action); }, 1000);
         });
+        toast(d.label || '同步动作');
       }
-      toast(d.label || '同步动作');
-    }).catch(function(e){ toast(e.message || '同步动作失败'); });
+    }).catch(function(e){ if (sameGroup(gid)) toast(e.message || '同步动作失败'); });
   }
 
   function renderMain(){
@@ -439,7 +453,7 @@
     $('composer').style.display = 'block';
     renderStage(g);
     $('gTitle').textContent = g.name || '群聊';
-    $('gMembers').innerHTML = (g.members || []).map(function(m){
+    $('gMembers').innerHTML = dedupeMembers(g.members, false).map(function(m){
       return '<span class="chip"><span class="mini-av" style="background:' + hashColor(m.id) + '">' +
         esc(initial(m.name)) + '</span>' + esc(m.name) + '</span>';
     }).join('');
@@ -450,8 +464,8 @@
     box.innerHTML = html || '<div class="sys">群里还很安静，先打个招呼吧。</div>';
     box.scrollTop = box.scrollHeight;
     $('btnSend').disabled = state.busy || state.deleting;
-    $('btnAuto').disabled = state.busy || state.deleting || (g.members || []).filter(function(m){ return m.exists; }).length < 2;
-    $('btnMemorize').disabled = state.busy || state.deleting || !(g.messages || []).length || !(g.members || []).filter(function(m){ return m.exists; }).length;
+    $('btnAuto').disabled = state.busy || state.deleting || dedupeMembers(g.members, true).length < 2;
+    $('btnMemorize').disabled = state.busy || state.deleting || !(g.messages || []).length || !dedupeMembers(g.members, true).length;
     $('btnDelGroup').disabled = state.busy || state.deleting;
     $('sendHint').textContent = busyHere ? '在等回复…' : '';
     $('input').disabled = state.busy;

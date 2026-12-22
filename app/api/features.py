@@ -325,7 +325,9 @@ def pet_action() -> dict:
         try:
             from ..memory import activity as _act
             _c = _act.current("")
-            if _c.get("kind") == "travel" and int(_c.get("away_minutes") or 0) > 0:
+            # K644：刚出门那不到 1 分钟 away_minutes 取整后是 0，原来加 >0 会把「出门在外」
+            # 误判成普通空闲动作；只要 current() 判定 kind=travel 就按出行映射。
+            if _c.get("kind") == "travel":
                 info = {"id": "travel", "name": _c.get("label") or _action.ACTIONS.get("travel", "出门半天"),
                         "why": "出门在外，还没回来"}
             else:

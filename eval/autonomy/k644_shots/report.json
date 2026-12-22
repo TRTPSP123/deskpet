@@ -1,0 +1,31 @@
+{
+  "base": "http://127.0.0.1:58254",
+  "checks": {
+    "before": {
+      "actorCount": 2,
+      "actorIds": [
+        "a",
+        "b"
+      ],
+      "memberChips": 2,
+      "scrollTop": 0,
+      "scrollHeight": 5955,
+      "clientHeight": 647,
+      "text": "小\n小桌\n阿\n阿团"
+    },
+    "after": {
+      "scrollTop": 0,
+      "jumpCount": 2,
+      "actorCount": 2,
+      "toast": "一起蹦一下",
+      "anim_ok": true
+    }
+  },
+  "errors": [],
+  "sync_requests": [
+    {
+      "action": "jump",
+      "member_ids": []
+    }
+  ]
+}

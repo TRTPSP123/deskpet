@@ -543,7 +543,7 @@ def list_day(session_id: str, day: Optional[str] = None) -> List[Dict[str, Any]]
     return out
 
 
-def _recent_message_minutes(session_id: str) -> Optional[float]:
+def _recent_message_minutes(session_id: str, now_ms: Optional[int] = None) -> Optional[float]:
     """最近一条对话距现在多少分钟；没有对话返回 None。
 
     `session_id=""` 表示桌宠的单一生活流：这时看全库最近一条对话，不能只看空会话，
@@ -562,7 +562,8 @@ def _recent_message_minutes(session_id: str) -> Optional[float]:
         t = row["t"] if row else None
         if not t:
             return None
-        return (_now_ms() - int(t)) / 60000.0
+        ref_ms = int(now_ms) if now_ms is not None else _now_ms()
+        return (ref_ms - int(t)) / 60000.0
     except Exception:
         return None
 
@@ -579,7 +580,11 @@ def current(session_id: str, now: Optional[datetime] = None) -> Dict[str, Any]:
     别的行为顶掉。时长跟着那条行为走，不再全按 4 小时算。
     """
     now = now or datetime.now(_TZ)
-    gap = _recent_message_minutes(session_id)
+    # K644：传了 now 就整条链路都用这个时间（最近对话、出行已走分钟、当天行为、兜底时间），
+    # 不再出现「日期按 now 算、出行时长又偷看真实时钟」的两套时间。
+    today_s = now.strftime("%Y-%m-%d")
+    now_ms = int(now.timestamp() * 1000)
+    gap = _recent_message_minutes(session_id, now_ms=now_ms)
     away = 0.0
     duration = TRAVEL_MINUTES
     back_note = ""
@@ -590,12 +595,12 @@ def current(session_id: str, now: Optional[datetime] = None) -> Dict[str, Any]:
     elif _is_sleep_time(now):
         kind = "sleep"
     else:
-        rows = [a for a in list_day(session_id) if a["kind"] in IDLE_KINDS]
+        rows = [a for a in list_day(session_id, today_s) if a["kind"] in IDLE_KINDS]
         kind = rows[-1]["kind"] if rows else "web"
         if rows and rows[-1]["kind"] == "travel":
             trip = rows[-1]
             duration = int(trip.get("duration_min") or 0) or TRAVEL_MINUTES
-            away = (_now_ms() - int(trip["time"] or 0)) / 60000.0
+            away = (now_ms - int(trip["time"] or 0)) / 60000.0
             if 0 <= away < duration:
                 kind = "travel"      # 人还在外面，别急着换成"玩手机"
             else:
@@ -617,7 +622,7 @@ def current(session_id: str, now: Optional[datetime] = None) -> Dict[str, Any]:
                     log.warning("settle souvenir failed: %s", _sv_exc)
 
     base = KINDS.get(kind, {"label": kind, "icon": ""})
-    latest = list_day(session_id)
+    latest = list_day(session_id, today_s)
     cur = next((a for a in reversed(latest) if a["kind"] == kind), None)
     detail = (cur or {}).get("detail", "")
     feeling = (cur or {}).get("feeling", "")
@@ -646,7 +651,7 @@ def current(session_id: str, now: Optional[datetime] = None) -> Dict[str, Any]:
         "detail": detail,
         "feeling": feeling,
         "source": (cur or {}).get("source", ""),
-        "time": (cur or {}).get("time", _now_ms()),
+        "time": (cur or {}).get("time", now_ms),
         "away_minutes": int(away),
         "duration_min": int(duration) if kind == "travel" else 0,
     }

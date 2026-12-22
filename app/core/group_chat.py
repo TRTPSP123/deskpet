@@ -107,7 +107,14 @@ def _members_of(row) -> list[str]:
     try:
         arr = json.loads(row["members"] or "[]")
         if isinstance(arr, list):
-            return [str(x) for x in arr if x]
+            # K644：老群 members 里可能有重复 id（如 ["a","a","b"]），以前只在场舞台接口去重，
+            # 群成员列表、自动聊人数、前端舞台仍会重复；这里统一去重并保持原顺序。
+            out: list[str] = []
+            for x in arr:
+                s = str(x or "").strip()
+                if s and s not in out:
+                    out.append(s)
+            return out
     except Exception:
         pass
     return []
@@ -257,7 +264,7 @@ def sync_action(gid: str, action: str, member_ids: list[str] | None = None) -> d
     return {
         "group_id": gid, "group_name": gro.get("name") or "群聊",
         "action": act, "label": labels[act], "at": now, "duration_ms": 900,
-        "sync": True, "members": members[:3],
+        "sync": True, "members": members,
         "note": "只在群聊窗口的小舞台里同步播放，不跳出应用窗口。",
     }
 

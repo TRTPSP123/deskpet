@@ -1,0 +1,38 @@
+{
+  "suite": "k644_followup",
+  "at": "2026-12-22 21:18:42",
+  "passed": 6,
+  "total": 6,
+  "results": [
+    {
+      "name": "T01_travel_first_minute_action",
+      "ok": true,
+      "detail": "{\"id\": \"travel\", \"state\": \"travel\", \"default_id\": \"travel\", \"overridden\": false}"
+    },
+    {
+      "name": "T02_travel_first_minute_uses_mapping",
+      "ok": true,
+      "detail": "{\"id\": \"wave\", \"state\": \"travel\", \"overridden\": true, \"triggered\": 1, \"last_action\": \"wave\"}"
+    },
+    {
+      "name": "T03_current_uses_passed_now_travel",
+      "ok": true,
+      "detail": "{\"kind\": \"travel\", \"away\": 120, \"sv\": 0}"
+    },
+    {
+      "name": "T04_current_uses_passed_now_settle",
+      "ok": true,
+      "detail": "{\"kind\": \"desk\", \"day\": \"2026-12-20\", \"time\": 1797759000000}"
+    },
+    {
+      "name": "G21_group_members_deduped_api",
+      "ok": true,
+      "detail": "{\"mids\": [\"a\", \"b\"], \"mems\": [\"a\", \"b\"], \"list_ids\": [\"a\", \"b\"]}"
+    },
+    {
+      "name": "W22_stage_sync_no_renderMain",
+      "ok": true,
+      "detail": "{\"hasRenderStage\": true, \"hasRenderMain\": false}"
+    }
+  ]
+}
