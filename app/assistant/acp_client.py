@@ -149,13 +149,15 @@ class AcpClient:
         chosen = None
         for kind in want_kinds:
             for opt in options:
-                if opt.get("kind") == kind:
+                if not isinstance(opt, dict):
+                    continue
+                if opt.get("kind") == kind and opt.get("optionId"):
                     chosen = opt.get("optionId")
                     break
             if chosen:
                 break
-        if not chosen and not allowed and options:
-            chosen = options[0].get("optionId")
+        # 被拒绝的工具即使客户端只给了 allow 选项，也不能把 options[0] 当拒绝项选中；
+        # 找不到 reject_* 时保持 chosen 为空，按 ACP 协议返回 cancelled，绝不误放行。
         ev = {"title": title[:200], "kind": str(tool.get("kind") or ""), "allowed": bool(allowed),
               "option_id": chosen or ""}
         return allowed, chosen or "", ev
@@ -264,11 +266,13 @@ class AcpClient:
         # session/load 会回放历史 session/update（含旧的 agent_message_chunk），清掉只保留本轮的
         self._texts.clear()
         self._tools.clear()
+        self.permission_events.clear()
         return session_id
 
     def prompt(self, session_id: str, text: str) -> dict:
         self._texts.clear()
         self._tools.clear()
+        self.permission_events.clear()
         res = self._request("session/prompt", {
             "sessionId": session_id,
             "prompt": [{"type": "text", "text": text}],

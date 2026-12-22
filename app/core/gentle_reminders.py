@@ -213,8 +213,9 @@ def snooze(kind: str, minutes: int = SNOOZE_DEFAULT_MIN, now_ms: int | None = No
     mins = max(1, min(SNOOZE_MAX_MIN, mins))
     with LOCK:
         if _truthy(settings_store.get(f"reminder.{k}_on", False)):
-            settings_store.set(_key(k, "pending"), "1")
-            settings_store.set(_key(k, "snooze_until"), str(now + mins * 60000))
+            # 只在已经到点挂起（pending=1）时顺延；提醒还没到点时 snooze 不能提前造一条 pending
+            if _truthy(settings_store.get(_key(k, "pending"), False)):
+                settings_store.set(_key(k, "snooze_until"), str(now + mins * 60000))
         return _status_locked(now)
 
 

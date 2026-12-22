@@ -319,9 +319,10 @@ def build_report(period: str = "week", offset: int = 0, now=None) -> dict:
         ])
     paragraphs.append(closing)
 
-    privacy_note = "这份周报是在你的电脑上、用本地记录拼出来的：只统计了数量，没有摘录聊天原文，也没有联网。"
+    kind_label = {"week": "周报", "month": "月报", "year": "年报"}.get(period, "周报")
+    privacy_note = f"这份{kind_label}是在你的电脑上、用本地记录拼出来的：只统计了数量，没有摘录聊天原文，也没有联网。"
     written_on = f"{cur.year}年{cur.month}月{cur.day}日"
-    title = f"{label} · 周报"
+    title = f"{label} · {kind_label}"
 
     stats = []
     if c["chat_days"]:

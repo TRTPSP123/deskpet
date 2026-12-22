@@ -39,6 +39,16 @@ def _clamp(v: float, lo: float, hi: float) -> float:
     return max(lo, min(hi, float(v)))
 
 
+def _num(value, default: float) -> float:
+    """只对 None/空串/坏值取默认；真实 0.0 不能当缺省值替换掉。"""
+    if value is None or value == "":
+        return float(default)
+    try:
+        return float(value)
+    except (TypeError, ValueError):
+        return float(default)
+
+
 def _baseline() -> dict:
     try:
         from .m1 import _meta_get  # noqa: F401
@@ -129,7 +139,7 @@ def _step(state: dict, steps: int) -> dict:
         mood = _mood(s["valence"], s["arousal"], s["energy"], mood)
     s["mood_label"] = mood
     s["mood_intensity"] = round(max(0.05, min(1.0, 0.2 + abs(s["valence"]) * 0.6 +
-                                              abs(float(state.get("arousal") or 0.35) - 0.35) * 0.5)), 3)
+                                              abs(_num(state.get("arousal"), 0.35) - 0.35) * 0.5)), 3)
     return s
 
 
@@ -255,12 +265,12 @@ def expression_state(conn=None, at_ms: int | None = None) -> dict:
 
 def choose_behavior(state: dict) -> dict:
     """无 LLM 环境行为池：确定性映射，不依赖网络；动作锁最短 3 秒保持不变。"""
-    e = float(state.get("energy") or 0.78)
-    v = float(state.get("valence") or 0.05)
-    a = float(state.get("arousal") or 0.35)
-    social = float(state.get("social") or 0.45)
-    rest = float(state.get("rest") or 0.35)
-    cur = float(state.get("curiosity") or 0.55)
+    e = _num(state.get("energy"), 0.78)
+    v = _num(state.get("valence"), 0.05)
+    a = _num(state.get("arousal"), 0.35)
+    social = _num(state.get("social"), 0.45)
+    rest = _num(state.get("rest"), 0.35)
+    cur = _num(state.get("curiosity"), 0.55)
     if e < 0.25:
         return {"action": "rest", "expression": "困倦", "text": "我有点困，先眯一会儿…", "duration_ms": 3200}
     if rest >= 0.72:

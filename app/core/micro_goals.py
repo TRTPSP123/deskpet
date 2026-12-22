@@ -35,6 +35,15 @@ def day_key(now_ms: int | None = None) -> str:
     return datetime.fromtimestamp(ts, _TZ).strftime("%Y-%m-%d")
 
 
+def _num(value, default: float) -> float:
+    if value is None or value == "":
+        return float(default)
+    try:
+        return float(value)
+    except (TypeError, ValueError):
+        return float(default)
+
+
 def _ensure_table(conn) -> None:
     try:
         conn.execute(
@@ -139,8 +148,8 @@ def advance(conn, now: int | None = None, state: dict | None = None) -> dict:
         st = state or ws.ensure_state(conn, now)
     except Exception:
         st = state or {}
-    energy = float(st.get("energy") or 0.78)
-    rest = float(st.get("rest") or 0.35)
+    energy = _num(st.get("energy"), 0.78)
+    rest = _num(st.get("rest"), 0.35)
     done = 0
     if energy >= 0.22 and rest < 0.80:
         d = dayinfo["day"]
@@ -268,8 +277,8 @@ def nudge(conn, now_ms: int | None = None) -> dict:
         st = ws.ensure_state(conn, now)
     except Exception:
         st = {}
-    energy = float(st.get("energy") or 0.78)
-    rest = float(st.get("rest") or 0.35)
+    energy = _num(st.get("energy"), 0.78)
+    rest = _num(st.get("rest"), 0.35)
     if energy < 0.22 or rest >= 0.80:
         return {"nudged": False, "reason": "tired", "advanced": 0, "done": 0,
                 "cooldown_until": 0, "cooldown_left_sec": 0}

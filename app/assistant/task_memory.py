@@ -50,31 +50,38 @@ def sync_task_ledger() -> int:
         rows = []
     if not rows:
         return 0
+    conn = None
     try:
         conn = db.get_conn()
-        _ensure_table(conn)
-        now = int(time.time() * 1000)
-        n = 0
-        for r in rows:
-            tid = str(r.get("thread_id") or "").strip()
-            if not tid:
-                continue
-            title = " ".join(str(r.get("title") or "").split())[:80]
-            raw_st = str(r.get("status") or "")
-            label = _label_for(raw_st, str(r.get("status_label") or ""))
-            started = _day_of_ms(r.get("created_at")) if r.get("created_at") else _day_of_ms(now)
-            conn.execute(
-                "INSERT INTO assistant_task_ledger(thread_id,platform,title,status,status_label,started_day,updated_at,synced_at) "
-                "VALUES(?,?,?,?,?,?,?,?) ON CONFLICT(thread_id) DO UPDATE SET "
-                "platform=excluded.platform, title=excluded.title, status=excluded.status, "
-                "status_label=excluded.status_label, started_day=excluded.started_day, "
-                "updated_at=excluded.updated_at, synced_at=excluded.synced_at",
-                (tid, str(r.get("platform") or ""), title, raw_st, label, started,
-                 int(r.get("updated_at") or 0), now))
-            n += 1
-        conn.commit()
-        return n
+        with db._lock:
+            _ensure_table(conn)
+            now = int(time.time() * 1000)
+            n = 0
+            for r in rows:
+                tid = str(r.get("thread_id") or "").strip()
+                if not tid:
+                    continue
+                title = " ".join(str(r.get("title") or "").split())[:80]
+                raw_st = str(r.get("status") or "")
+                label = _label_for(raw_st, str(r.get("status_label") or ""))
+                started = _day_of_ms(r.get("created_at")) if r.get("created_at") else _day_of_ms(now)
+                conn.execute(
+                    "INSERT INTO assistant_task_ledger(thread_id,platform,title,status,status_label,started_day,updated_at,synced_at) "
+                    "VALUES(?,?,?,?,?,?,?,?) ON CONFLICT(thread_id) DO UPDATE SET "
+                    "platform=excluded.platform, title=excluded.title, status=excluded.status, "
+                    "status_label=excluded.status_label, started_day=excluded.started_day, "
+                    "updated_at=excluded.updated_at, synced_at=excluded.synced_at",
+                    (tid, str(r.get("platform") or ""), title, raw_st, label, started,
+                     int(r.get("updated_at") or 0), now))
+                n += 1
+            conn.commit()
+            return n
     except Exception:
+        if conn is not None:
+            try:
+                conn.rollback()
+            except Exception:
+                pass
         return 0
 
 

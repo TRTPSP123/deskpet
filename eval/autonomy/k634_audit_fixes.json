@@ -1,0 +1,108 @@
+{
+  "suite": "k634_audit_fixes",
+  "passed": 20,
+  "total": 20,
+  "all_ok": true,
+  "results": [
+    {
+      "name": "R01_acp_denied_no_allow_fallback",
+      "ok": true,
+      "detail": "{\"deny_allow_only\": [false, \"\", {\"title\": \"run some shell\", \"kind\": \"execute\", \"allowed\": false, \"option_id\": \"\"}], \"deny_reject\": [false, \"rej-1\"], \"allow_known\": [true, \"allow-1\"]}"
+    },
+    {
+      "name": "R02_acp_permission_events_scoped_to_prompt",
+      "ok": true,
+      "detail": "{\"prompt\": [{\"title\": \"fresh\", \"allowed\": true}], \"after_load\": []}"
+    },
+    {
+      "name": "R03_setup_nonce_single_use",
+      "ok": true,
+      "detail": "{\"first\": {\"verified\": true, \"enabled\": true, \"lead\": \"workbuddy\", \"lead_label\": \"小布 · WorkBuddy\", \"detail\": \"ok\", \"note\": \"\", \"hub_config\": \"F:\\\\AITools\\\\hub-data\\\\workbench-hub.mcp.json\", \"hub_db\": \"F:\\\\AITools\\\\hub-data\\\\hub.sqlite3\"}, \"second\": {\"verified\": false, \"error\": \"nonce_mismatch\", \"lead\": \"workbuddy\", \"detail\": \"接入指令已过期，请回到桌宠的 AI 工作台设置里重新点一次「复制接入指令」。\"}}"
+    },
+    {
+      "name": "R04_workbuddy_probe_rejects_logged_out_zero_exit",
+      "ok": true,
+      "detail": "{\"fails\": [{\"state\": \"failed\", \"ok\": false, \"detail\": \"尚未登录：请在弹出的 WorkBuddy 登录流程里扫码完成登录\", \"checked_at\": 1797913483.6959496}, {\"state\": \"failed\", \"ok\": false, \"detail\": \"尚未登录：请在弹出的 WorkBuddy 登录流程里扫码完成登录\", \"checked_at\": 1797913483.6963725}], \"limit_ok\": {\"state\": \"ok\", \"ok\": true, \"detail\": \"WorkBuddy 登录有效（当前触发频率限制，额度恢复后即可用）\", \"checked_at\": 1797913483.6966422}}"
+    },
+    {
+      "name": "R05_hub_mark_failed_closes_and_rolls_back",
+      "ok": true,
+      "detail": "{\"closed\": true, \"rolled\": true, \"committed\": false}"
+    },
+    {
+      "name": "R06_hub_events_limit_clamped",
+      "ok": true,
+      "detail": "{\"neg\": 1, \"zero\": 1, \"big\": 500, \"after\": 5}"
+    },
+    {
+      "name": "R07_assistant_stale_replay_id_clamped",
+      "ok": true,
+      "detail": "{\"cases\": [42, 10, 10, 0]}"
+    },
+    {
+      "name": "R08_lead_session_prefix_no_like_wildcard",
+      "ok": true,
+      "detail": "{\"axb\": \"remote-other\", \"a_b\": \"remote-target\", \"p123x\": \"remote-pct-other\", \"p%x\": \"remote-pct-target\"}"
+    },
+    {
+      "name": "R09_lead_set_session_rolls_back_on_failure",
+      "ok": true,
+      "detail": "{\"rolled\": true, \"committed\": false}"
+    },
+    {
+      "name": "R10_lead_parse_null_result_not_None_string",
+      "ok": true,
+      "detail": "{\"null\": {\"reply\": \"\", \"session_id\": \"s10\", \"is_error\": false, \"parse_failed\": false, \"stderr\": \"\"}, \"content_null\": {\"reply\": \"\", \"session_id\": \"s10b\", \"is_error\": false, \"parse_failed\": false, \"stderr\": \"\"}}"
+    },
+    {
+      "name": "R11_grace_reminders_no_lock_inversion_deadlock",
+      "ok": true,
+      "detail": "{\"deadlocked\": false, \"box\": {}, \"brief\": {\"brief\": {\"phase\": \"away\", \"active\": true, \"welcome\": false, \"until\": 1893542400000, \"until_text\": \"1月2日 周三\"}}}"
+    },
+    {
+      "name": "R12_snooze_requires_existing_pending",
+      "ok": true,
+      "detail": "{\"snap\": {\"kind\": \"water\", \"enabled\": true, \"minutes\": 60, \"pending\": false, \"due\": false, \"suppressed\": \"\", \"next_at\": 1893546000000, \"snooze_until\": 0, \"last_done_at\": 0}, \"early_status\": {\"kind\": \"water\", \"enabled\": true, \"minutes\": 60, \"pending\": false, \"due\": false, \"suppressed\": \"\", \"next_at\": 1893546000000, \"snooze_until\": 0, \"last_done_at\": 0}, \"normal_snooze\": [{\"kind\": \"water\", \"enabled\": true, \"minutes\": 60, \"pending\": true, \"due\": false, \"suppressed\": \"snoozed\", \"next_at\": 1893542400000, \"snooze_until\": 1893546600001, \"last_done_at\": 0}, {\"kind\": \"stand\", \"enabled\": false, \"minutes\": 60, \"pending\": false, \"due\": false, \"suppressed\": \"\", \"next_at\": 0, \"snooze_until\": 0, \"last_done_at\": 0}]}"
+    },
+    {
+      "name": "R13_world_state_zero_values_preserved",
+      "ok": true,
+      "detail": "{\"zero_state\": {\"action\": \"rest\", \"expression\": \"困倦\", \"text\": \"我有点困，先眯一会儿…\", \"duration_ms\": 3200}, \"missing_state\": {\"action\": \"breathe\", \"expression\": \"平静\", \"text\": \"\", \"duration_ms\": 3000}}"
+    },
+    {
+      "name": "R14_micro_goals_zero_energy_blocks_progress",
+      "ok": true,
+      "detail": "{\"before\": 2, \"progress\": 0, \"adv\": {\"day\": \"2030-01-03\", \"done\": 0}, \"energy\": 0.0, \"nudge\": {\"nudged\": false, \"reason\": \"tired\", \"advanced\": 0, \"done\": 0, \"cooldown_until\": 0, \"cooldown_left_sec\": 0}}"
+    },
+    {
+      "name": "R15_curiosity_walk_zero_energy_tired",
+      "ok": true,
+      "detail": "{\"result\": {\"walked\": false, \"reason\": \"tired\", \"discovery\": null, \"today_count\": 0, \"cap\": 3, \"cooldown_until\": 0, \"cooldown_left_sec\": 0}, \"mood\": {\"mood_label\": \"calm\", \"mood_text\": \"平静\", \"expression\": \"calm\", \"energy\": 0.0, \"rest\": 0.0, \"curiosity\": 0.0, \"competence\": 0.0, \"autonomy\": 0.0}}"
+    },
+    {
+      "name": "R16_presence_etiquette_quiet_label",
+      "ok": true,
+      "detail": "{\"state\": \"quiet\", \"label\": \"安静中（开会）\", \"greet\": false}"
+    },
+    {
+      "name": "R17_report_period_title_kind",
+      "ok": true,
+      "detail": "{\"month\": [\"2026年12月 · 月报\", \"这份月报是在你的电脑上、用本地记录拼出来的：只统计了数量，没有摘录聊天原文，也没有联网。\"], \"year\": [\"2026年 · 年报\", \"这份年报是在你的电脑上、用本地记录拼出来的：只统计了数量，没有摘录聊天原文，也没有联网。\"], \"week\": \"12月16日 — 12月22日 · 周报\"}"
+    },
+    {
+      "name": "R18_backup_same_second_snapshot_unique",
+      "ok": true,
+      "detail": "{\"a\": \"dupfixed_20261222_120000\", \"b\": \"dupfixed_20261222_120000_2\", \"markers\": [\"first\", \"second\"], \"regex_ok\": true, \"prune_all_keys\": [\"dupfixed\"]}"
+    },
+    {
+      "name": "R19_backup_prune_failed_rmtree_not_counted_deleted",
+      "ok": true,
+      "detail": "{\"prune\": {\"deleted\": 0, \"freed\": 0, \"kept\": 10, \"dry_run\": false, \"policy\": {\"keep_recent\": 10, \"keep_days\": 7, \"prune_min\": 30}, \"failed\": 25}, \"remain\": 35}"
+    },
+    {
+      "name": "R20_task_ledger_sync_locked_and_rollback",
+      "ok": true,
+      "detail": "{\"res\": 0, \"inserts\": 2, \"locked\": [true, true], \"rolled\": true, \"committed\": false}"
+    }
+  ]
+}

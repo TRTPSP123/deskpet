@@ -17,8 +17,16 @@ def snapshot_data(reason: str = "update") -> str:
     backup_root = config.data_dir.parent / "backup"
     backup_root.mkdir(parents=True, exist_ok=True)
     stamp = time.strftime("%Y%m%d_%H%M%S")
-    target = backup_root / f"{reason}_{stamp}"
-    target.mkdir(parents=True, exist_ok=True)
+    base = f"{reason}_{stamp}"
+    target = backup_root / base
+    n = 2
+    while True:
+        try:
+            target.mkdir(parents=False, exist_ok=False)
+            break
+        except FileExistsError:
+            target = backup_root / f"{base}_{n}"
+            n += 1
     if config.db_path.exists():
         # 用 SQLite 在线备份而不是直接 copy2：只拷贝主库文件会漏掉已提交但还在 WAL 里的数据。
         dst = target / "deskpet.db"
@@ -121,19 +129,25 @@ def prune(reason: str = "startup", dry_run: bool = False, root=None) -> dict:
             seen_days.add(day)
             keep.add(d.name)
 
-    deleted = freed = 0
+    deleted = freed = failed = 0
     for d in snaps:
         if d.name in keep:
             continue
         size = _dir_size(d)
         if not dry_run:
             shutil.rmtree(d, ignore_errors=True)
+            if d.exists():
+                failed += 1
+                continue
         deleted += 1
         freed += size
-    return {"deleted": deleted, "freed": freed, "kept": len(keep), "dry_run": dry_run, "policy": pol}
+    out = {"deleted": deleted, "freed": freed, "kept": len(keep), "dry_run": dry_run, "policy": pol}
+    if failed:
+        out["failed"] = failed
+    return out
 
 
-_SNAP_RE = re.compile(r"^(.+)_\d{8}_\d{6}$")
+_SNAP_RE = re.compile(r"^(.+)_\d{8}_\d{6}(?:_\d+)?$")
 
 
 def prune_all(dry_run: bool = False, root=None) -> dict:

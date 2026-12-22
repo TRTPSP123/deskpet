@@ -299,16 +299,31 @@ def _probe_login(which: str) -> dict:
         )
         out = (proc.stdout or "") + "\n" + (proc.stderr or "")
         summary = _summarize_output(out)
-        if proc.returncode == 0 and out.strip():
-            return {"state": "ok", "ok": True, "detail": "WorkBuddy CLI 登录有效", "checked_at": time.time()}
         if any(k in out for k in ("429", "频率限制", "使用量已超出", "rate limit", "Rate limit")):
             return {"state": "ok", "ok": True,
                     "detail": "WorkBuddy 登录有效（当前触发频率限制，额度恢复后即可用）",
                     "checked_at": time.time()}
-        if any(k in out for k in ("未登录", "请先登录", "login required", "Not logged in", "not logged in")):
+        login_failed = any(k in out for k in ("未登录", "请先登录", "login required", "Not logged in", "not logged in"))
+        if not login_failed:
+            for line in out.splitlines():
+                s = line.strip()
+                if not s.startswith("{"):
+                    continue
+                try:
+                    ev = json.loads(s)
+                except Exception:
+                    continue
+                if isinstance(ev, dict) and (
+                        ev.get("is_error") is True
+                        or str(ev.get("subtype") or "").lower() in ("error", "failure")):
+                    login_failed = True
+                    break
+        if login_failed:
             return {"state": "failed", "ok": False,
                     "detail": "尚未登录：请在弹出的 WorkBuddy 登录流程里扫码完成登录",
                     "checked_at": time.time()}
+        if proc.returncode == 0 and out.strip():
+            return {"state": "ok", "ok": True, "detail": "WorkBuddy CLI 登录有效", "checked_at": time.time()}
         return {"state": "failed", "ok": False,
                 "detail": summary or f"WorkBuddy CLI 返回码 {proc.returncode}", "checked_at": time.time()}
     except subprocess.TimeoutExpired:
@@ -475,6 +490,8 @@ def complete(which: str, nonce: str, note: str = "") -> dict:
         settings_store.set("assistant.enabled", "1")
         _set_internal(_ARMED_KEY, "")
         _set_internal(_ATTACHED_KEY, which)
+        # 成功接入后旧接入指令立即失效，防止同一条带 nonce 的命令被重复执行。
+        _set_internal(_NONCE_PREFIX + which, "")
     except Exception as exc:  # noqa: BLE001
         return {"verified": False, "error": "enable_failed", "lead": which,
                 "detail": f"{type(exc).__name__}: {exc}"}

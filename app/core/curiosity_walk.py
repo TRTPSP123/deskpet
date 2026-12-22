@@ -75,6 +75,15 @@ def _day_short(day: str) -> str:
         return str(day or "")
 
 
+def _num(value, default: float) -> float:
+    if value is None or value == "":
+        return float(default)
+    try:
+        return float(value)
+    except (TypeError, ValueError):
+        return float(default)
+
+
 def _ensure_table(conn) -> None:
     try:
         conn.execute(
@@ -153,11 +162,11 @@ def _mood_snapshot(conn, now: int) -> dict:
         "mood_label": label,
         "mood_text": _MOOD_TEXT.get(label, "平静"),
         "expression": _EXPR_KEY.get(label, "calm"),
-        "energy": round(max(0.0, min(1.0, float(st.get("energy") or 0.78))), 2),
-        "rest": round(max(0.0, min(1.0, float(st.get("rest") or 0.35))), 2),
-        "curiosity": round(max(0.0, min(1.0, float(st.get("curiosity") or 0.55))), 2),
-        "competence": round(max(0.0, min(1.0, float(st.get("competence") or 0.5))), 2),
-        "autonomy": round(max(0.0, min(1.0, float(st.get("autonomy") or 0.5))), 2),
+        "energy": round(max(0.0, min(1.0, _num(st.get("energy"), 0.78))), 2),
+        "rest": round(max(0.0, min(1.0, _num(st.get("rest"), 0.35))), 2),
+        "curiosity": round(max(0.0, min(1.0, _num(st.get("curiosity"), 0.55))), 2),
+        "competence": round(max(0.0, min(1.0, _num(st.get("competence"), 0.5))), 2),
+        "autonomy": round(max(0.0, min(1.0, _num(st.get("autonomy"), 0.5))), 2),
     }
 
 
@@ -248,8 +257,8 @@ def walk(conn=None, now_ms: int | None = None) -> dict:
         st = ws.ensure_state(conn, now)
     except Exception:
         st = {}
-    energy = float(st.get("energy") or 0.78)
-    rest = float(st.get("rest") or 0.35)
+    energy = _num(st.get("energy"), 0.78)
+    rest = _num(st.get("rest"), 0.35)
     if energy < 0.24 or rest >= 0.80:
         res = {"walked": False, "reason": "tired", "discovery": None,
                "today_count": len(day_rows(conn, day)), "cap": DAILY_CAP,

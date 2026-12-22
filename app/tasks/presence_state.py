@@ -126,10 +126,12 @@ def snapshot() -> dict:
     except Exception:
         fullscreen = False
     etiquette_quiet = False
+    etiquette_reason = ""
     try:
         # K437–K456：开会/写东西等场合按「场合礼仪」进入安静，不触发回来问候
         from ..core import context_etiquette
-        etiquette_quiet = bool(context_etiquette.quiet_reason())
+        etiquette_reason = str(context_etiquette.quiet_reason() or "")
+        etiquette_quiet = bool(etiquette_reason)
     except Exception:
         etiquette_quiet = False
     grace_away = False
@@ -201,7 +203,18 @@ def snapshot() -> dict:
 
     label = LABELS.get(state, "")
     if state == "quiet":
-        label = "安静中（别打扰）" if quit_manual else "安静中（全屏）"
+        if quit_manual:
+            label = "安静中（别打扰）"
+        elif fullscreen:
+            label = "安静中（全屏）"
+        elif etiquette_reason == "etiquette_meeting":
+            label = "安静中（开会）"
+        elif etiquette_reason == "etiquette_work":
+            label = "安静中（工作时）"
+        elif etiquette_reason.startswith("etiquette_"):
+            label = "安静中（场合礼仪）"
+        else:
+            label = "安静中"
     if state == "focus" and pomo:
         label = "陪你专注中 · 还剩 %d 分钟" % _minute_left(int(pomo.get("until") or 0))
     if state == "sleep":

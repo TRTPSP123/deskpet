@@ -198,6 +198,8 @@ def _run_worker(db_path: str, task_id: str) -> None:
 
 
 def _mark_worker_failed(db_path: str, task_id: str, error: str) -> None:
+    conn = None
+    ok = False
     try:
         conn = sqlite3.connect(db_path, timeout=15)
         conn.execute("PRAGMA busy_timeout=5000")
@@ -208,10 +210,22 @@ def _mark_worker_failed(db_path: str, task_id: str, error: str) -> None:
                      (task_id, "task.failed", error[:300], now))
         _sync_card_status(conn, task_id, "failed")
         conn.commit()
-        conn.close()
-        _refresh_boards()
+        ok = True
     except Exception as exc:  # noqa: BLE001
+        if conn is not None:
+            try:
+                conn.rollback()
+            except Exception:
+                pass
         _log_exc("assistant.hub_bridge.mark_failed", exc)
+    finally:
+        if conn is not None:
+            try:
+                conn.close()
+            except Exception:
+                pass
+    if ok:
+        _refresh_boards()
 
 
 def max_event_id() -> int:
@@ -234,6 +248,8 @@ def fetch_events_after(last_id: int, limit: int = 100) -> list[dict]:
     if not dbp.exists():
         return []
     try:
+        last_id = max(0, int(last_id))
+        limit = max(1, min(int(limit), 500))
         conn = sqlite3.connect(str(dbp), timeout=10)
         conn.row_factory = sqlite3.Row
         try:
@@ -244,7 +260,7 @@ def fetch_events_after(last_id: int, limit: int = 100) -> list[dict]:
                 "SELECT e.id, e.task_id, e.type, e.detail, e.at, t.platform, t.status AS task_status, "
                 "t.prompt, t.cwd, t.requires_approval, "
                 f"{model_sel}, {effort_sel} FROM events e LEFT JOIN tasks t ON t.id=e.task_id "
-                "WHERE e.id>? ORDER BY e.id ASC LIMIT ?", (int(last_id), int(limit))).fetchall()
+                "WHERE e.id>? ORDER BY e.id ASC LIMIT ?", (last_id, limit)).fetchall()
             out = []
             for r in rows:
                 out.append({

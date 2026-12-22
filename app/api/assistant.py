@@ -296,11 +296,19 @@ def _replay_start_id(request: Request) -> int | None:
     return val if val >= 0 else None
 
 
+def _resolve_start_id(replay_from: int | None, latest_event_id: int) -> int:
+    """重放起点兜底：旧 ID 大于当前库最大 ID（Hub 库重建/清空）时收敛到当前最大，避免永久等不到 >旧ID 的事件。"""
+    latest = max(0, int(latest_event_id or 0))
+    if replay_from is None:
+        return latest
+    return min(max(0, int(replay_from)), latest)
+
+
 @router.get("/api/assistant/events")
 async def assistant_events(request: Request):
     replay_from = _replay_start_id(request)
     default_start = await asyncio.to_thread(hub_bridge.max_event_id)
-    start_id = replay_from if replay_from is not None else default_start
+    start_id = _resolve_start_id(replay_from, default_start)
 
     async def _gen():
         nonlocal start_id, default_start

@@ -111,10 +111,15 @@ def _reset_reminders(now: int) -> None:
         pass
 
 
-def _settle(now: int) -> tuple[dict, bool]:
-    """结算到期/欢迎窗口；返回 (state, changed)。幂等。"""
+def _settle(now: int) -> tuple[dict, bool, bool]:
+    """结算到期/欢迎窗口；返回 (state, changed, need_reset_reminders)。幂等。
+
+    不在 LOCK 内调用 _reset_reminders：gentle_reminders.status 会持有提醒锁再读本模块，
+    若本模块持锁反向拿提醒锁会形成 ABBA 死锁，所以由调用方释放 LOCK 后再重置。
+    """
     data = _load()
     changed = False
+    need_reset = False
     if data["until"] > 0 and now >= data["until"]:
         data["returned_at"] = now
         data["returned_days"] = data["days"]
@@ -122,14 +127,14 @@ def _settle(now: int) -> tuple[dict, bool]:
         data["started_at"] = 0
         data["days"] = 0
         _save(data)
-        _reset_reminders(now)
+        need_reset = True
         changed = True
     if data["returned_at"] > 0 and now - data["returned_at"] > WELCOME_WINDOW_MS:
         data["returned_at"] = 0
         data["returned_days"] = 0
         _save(data)
         changed = True
-    return data, changed
+    return data, changed, need_reset
 
 
 def _phase(data: dict, now: int) -> str:
@@ -176,19 +181,24 @@ def snapshot(now_ms: int | None = None) -> dict:
     """当前小假期快照；到期自动结算（幂等、只写本地到期状态并重置提醒时间表）。"""
     now = int(now_ms if now_ms is not None else _now_ms())
     with LOCK:
-        data, _ = _settle(now)
-        return _snapshot_from(data, now)
+        data, _, need_reset = _settle(now)
+    if need_reset:
+        _reset_reminders(now)
+    return _snapshot_from(data, now)
 
 
 def brief(now_ms: int | None = None) -> dict:
     """给其他模块的简短状态（不含文案与选项）。"""
     now = int(now_ms if now_ms is not None else _now_ms())
     with LOCK:
-        data, _ = _settle(now)
+        data, _, need_reset = _settle(now)
         phase = _phase(data, now)
-        return {"phase": phase, "active": phase == "away", "welcome": phase == "returned",
-                "until": int(data["until"]) if phase == "away" else 0,
-                "until_text": _fmt_until(int(data["until"])) if phase == "away" else ""}
+        out = {"phase": phase, "active": phase == "away", "welcome": phase == "returned",
+               "until": int(data["until"]) if phase == "away" else 0,
+               "until_text": _fmt_until(int(data["until"])) if phase == "away" else ""}
+    if need_reset:
+        _reset_reminders(now)
+    return out
 
 
 def _validate_days(days) -> int:
@@ -215,15 +225,16 @@ def start(days, now_ms: int | None = None) -> dict:
         data["until"] = now + d * DAY_MS
         data["days"] = d
         _save(data)
-        _reset_reminders(now)
-        return _snapshot_from(data, now)
+    _reset_reminders(now)
+    return _snapshot_from(data, now)
 
 
 def end_early(now_ms: int | None = None) -> dict:
     """提前回来：与到期结算同一路径，不补旧提醒；不在假期里时幂等返回当前状态。"""
     now = int(now_ms if now_ms is not None else _now_ms())
+    need_reset = False
     with LOCK:
-        data, _ = _settle(now)
+        data, _, need_reset = _settle(now)
         phase = _phase(data, now)
         if phase == "away":
             data["returned_at"] = now
@@ -232,9 +243,11 @@ def end_early(now_ms: int | None = None) -> dict:
             data["started_at"] = 0
             data["days"] = 0
             _save(data)
-            _reset_reminders(now)
+            need_reset = True
             phase = "returned"
-        return _snapshot_from(data, now)
+    if need_reset:
+        _reset_reminders(now)
+    return _snapshot_from(data, now)
 
 
 def allows(channel: str = "proactive", now_ms: int | None = None) -> bool:

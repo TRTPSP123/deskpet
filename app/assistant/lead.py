@@ -499,15 +499,18 @@ def get_remote_session(deskpet_session_id: str, lead: str) -> str:
 def set_remote_session(deskpet_session_id: str, lead: str, remote_session_id: str) -> None:
     if not remote_session_id:
         return
+    conn = None
     try:
         conn = db.get_conn()
         _ensure_lead_table(conn)
         key = _lead_storage_key(deskpet_session_id)
-        # 只保留当天这条映射；昨天/更早的映射与升级前的裸 key 一并清掉
+        # 只保留当天这条映射；昨天/更早的映射与升级前的裸 key 一并清掉。
+        # 不用 LIKE 拼前缀：session_id 里的 _ / % 会被 LIKE 当通配符，误删别的会话映射。
+        prefix = f"{deskpet_session_id}::"
         conn.execute(
             "DELETE FROM assistant_lead_sessions WHERE lead=? AND (deskpet_session_id=? OR "
-            "(deskpet_session_id LIKE ? AND deskpet_session_id != ?))",
-            (lead, deskpet_session_id, f"{deskpet_session_id}::%", key))
+            "(substr(deskpet_session_id,1,?)=? AND deskpet_session_id != ?))",
+            (lead, deskpet_session_id, len(prefix), prefix, key))
         conn.execute(
             "INSERT INTO assistant_lead_sessions(deskpet_session_id,lead,remote_session_id,turns,updated_at) "
             "VALUES(?,?,?,1,?) ON CONFLICT(deskpet_session_id,lead) DO UPDATE SET "
@@ -516,7 +519,11 @@ def set_remote_session(deskpet_session_id: str, lead: str, remote_session_id: st
             (key, lead, remote_session_id, int(time.time() * 1000)))
         conn.commit()
     except Exception:
-        pass
+        if conn is not None:
+            try:
+                conn.rollback()
+            except Exception:
+                pass
 
 
 def _clear_remote_session(deskpet_session_id: str, lead: str) -> None:
@@ -635,9 +642,12 @@ def _parse_cli_result(stdout: str, stderr: str, returncode: int) -> dict:
         return {"reply": tail, "session_id": "", "is_error": returncode != 0,
                 "parse_failed": True, "stderr": (stderr or "")[-1000:]}
     res = obj.get("result", "")
+    if res is None:
+        res = ""
     if isinstance(res, dict):
         if "content" in res:
-            reply = str(res.get("content", ""))
+            val = res.get("content")
+            reply = "" if val is None else str(val)
         else:
             reply = json.dumps(res, ensure_ascii=False)
     else:
