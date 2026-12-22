@@ -164,6 +164,16 @@ def submit_feedback(kind: str, *, session_id: str = "", message_id: str = "",
     note = str(note or "").strip()[:120]
     message_id = str(message_id or "").strip()
     ts = int(now if now is not None else _now_ms())
+    # K643：整段串行化（db._lock 是 RLock）——并发连点时只有一个请求能完成
+    # 「检查→改情绪→改情节→落库」，后到的直接看到已有反馈返回 duplicate，
+    # 不会把情绪和情节权重偷偷叠两次。
+    with db._lock:
+        return _submit_feedback_locked(kind, session_id=session_id, message_id=message_id,
+                                       note=note, ts=ts)
+
+
+def _submit_feedback_locked(kind: str, *, session_id: str, message_id: str,
+                            note: str, ts: int) -> dict:
     conn = _conn()
 
     # 幂等：同一条消息同一种反馈只生效一次，防连点把情绪和权重叠歪
@@ -233,6 +243,14 @@ def record_experience(kind: str, ref_id: str, summary: str, *,
     ref_id = str(ref_id or "").strip()[:80]
     summary = str(summary or "").strip()[:160]
     ts = int(now if now is not None else _now_ms())
+    # K643：同 submit_feedback，整段串行化，防并发写同 (kind, ref_id) 时情绪叠两次。
+    with db._lock:
+        return _record_experience_locked(kind, ref_id, summary, emotion=emotion,
+                                         intensity=intensity, ts=ts)
+
+
+def _record_experience_locked(kind: str, ref_id: str, summary: str, *,
+                              emotion: str, intensity: float, ts: int) -> dict:
     conn = _conn()
     if ref_id:
         row = conn.execute(

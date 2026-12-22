@@ -7,8 +7,6 @@
   10 分钟内只记一次，避免 30 秒轮询把次数刷虚）；
 - 设置页改的是单项键 `avatar.map.<state>`（权威，显式空值=恢复默认）；旧版
   `avatar.reaction_map` JSON 仍同步写入并在单项键未写过时作为兼容回退；
-- 每次 /api/pet/action 或 /api/presence/action 真正命中状态时累加触发次数（同一状态
-  10 分钟内只记一次，避免 30 秒轮询把次数刷虚）；
 - 映射不改动作表默认值。
 """
 from __future__ import annotations

@@ -1,0 +1,63 @@
+{
+  "suite": "k643_followup",
+  "at": "2026-12-22 21:05:46",
+  "passed": 11,
+  "total": 11,
+  "results": [
+    {
+      "name": "F11_feedback_concurrent_single_row",
+      "ok": true,
+      "detail": "{\"outs\": [false, true], \"rows\": 1}"
+    },
+    {
+      "name": "F12_feedback_concurrent_apply_once",
+      "ok": true,
+      "detail": "{\"apply_calls\": 1}"
+    },
+    {
+      "name": "F13_feedback_concurrent_episode_once",
+      "ok": true,
+      "detail": "{\"salience\": 0.55, \"confidence\": 0.63}"
+    },
+    {
+      "name": "F14_experience_concurrent_single_effect",
+      "ok": true,
+      "detail": "{\"outs\": [false, true], \"apply_calls\": 1, \"rows\": 1}"
+    },
+    {
+      "name": "S11_souvenir_duplicate_backfills_chain",
+      "ok": true,
+      "detail": "{\"dup\": true, \"moment_id\": 1, \"moments\": 1, \"exp\": 1}"
+    },
+    {
+      "name": "S12_souvenir_repeat_no_duplicate_chain",
+      "ok": true,
+      "detail": "{\"moment_id\": [1, 1], \"moments\": 1, \"exp\": 1}"
+    },
+    {
+      "name": "S13_souvenir_normal_dup_returns_moment",
+      "ok": true,
+      "detail": "{\"moment_id\": [2, 2], \"dup\": [false, true]}"
+    },
+    {
+      "name": "G11_sync_unknown_member_400",
+      "ok": true,
+      "detail": "[400, \"选中的角色已经不在这个群里了\"]"
+    },
+    {
+      "name": "G12_sync_mixed_members_keeps_valid",
+      "ok": true,
+      "detail": "[\"b\"]"
+    },
+    {
+      "name": "G13_sync_all_members_ok_no_log",
+      "ok": true,
+      "detail": "{\"members\": 3, \"log\": [0, 0]}"
+    },
+    {
+      "name": "D11_reaction_map_docstring_deduped",
+      "ok": true,
+      "detail": "{\"count\": 1}"
+    }
+  ]
+}

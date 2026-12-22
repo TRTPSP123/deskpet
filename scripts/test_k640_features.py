@@ -259,7 +259,8 @@ def main() -> int:
             ck("G4_sync_missing_group_400_or_404", r.status_code in (400, 404), r.status_code)
             r = client.post(f"/api/groups/{gid}/sync-action", json={"action": "jump", "member_ids": ["zzz"]})
             d = r.json()
-            ck("G5_sync_unknown_members_fallback", r.status_code == 200 and len(d.get("members") or []) == 3, len(d.get("members") or []))
+            # K643：指定角色不在场时不再悄悄退化成全群一起动，返回 400。
+            ck("G5_sync_unknown_members_400", r.status_code == 400 and "不在" in str(d.get("detail") or ""), [r.status_code, d.get("detail")])
             cnt_before = gconn.execute("SELECT COUNT(*) c FROM group_messages WHERE group_id=?", (gid,)).fetchone()["c"]
             client.post(f"/api/groups/{gid}/sync-action", json={"action": "wave"})
             cnt_after = gconn.execute("SELECT COUNT(*) c FROM group_messages WHERE group_id=?", (gid,)).fetchone()["c"]

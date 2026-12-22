@@ -93,21 +93,31 @@ def _row_public(r) -> dict:
 
 
 def settle_trip(trip: dict, *, now: int | None = None) -> dict:
-    """旅行回来结算纪念品；同一 trip_id 幂等，重复调用返回已有记录。"""
+    """旅行回来结算纪念品；同一 trip_id 幂等。"""
+    # K643：整段串行化（db._lock 是 RLock），并发轮询不会重复发朋友圈/写经历；
+    # 若上次只写进纪念品就中断了，下一次调用会补齐缺的朋友圈与情绪经历。
+    with db._lock:
+        return _settle_trip_locked(trip, now=now)
+
+
+def _settle_trip_locked(trip: dict, *, now: int | None = None) -> dict:
     trip_id = str((trip or {}).get("id") or "").strip()
     if not trip_id:
         return {"ok": False, "error": "missing_trip_id"}
     conn = _conn()
     row = conn.execute("SELECT * FROM souvenirs WHERE trip_id=?", (trip_id,)).fetchone()
+    duplicate = row is not None
     if row:
-        return {**_row_public(row), "ok": True, "duplicate": True, "moment_id": 0}
-    place = str((trip or {}).get("title") or "外面").strip()
-    detail = str((trip or {}).get("detail") or "")
-    name, note = _pick_template(place, detail, trip_id)
-    day = str((trip or {}).get("day") or "")
-    ts = int(now if now is not None else _now_ms())
-    sid = uuid.uuid4().hex[:16]
-    with db._lock:
+        sid = row["id"]
+        name, place, note, day = row["name"], row["place"], row["note"], row["day"]
+        ts = int(row["created_at"] or 0)
+    else:
+        place = str((trip or {}).get("title") or "外面").strip()
+        detail = str((trip or {}).get("detail") or "")
+        name, note = _pick_template(place, detail, trip_id)
+        day = str((trip or {}).get("day") or "")
+        ts = int(now if now is not None else _now_ms())
+        sid = uuid.uuid4().hex[:16]
         try:
             conn.execute(
                 "INSERT INTO souvenirs(id, trip_id, name, place, note, day, created_at) "
@@ -116,13 +126,14 @@ def settle_trip(trip: dict, *, now: int | None = None) -> dict:
             )
             conn.commit()
         except sqlite3.IntegrityError:
-            # K641：两个轮询并发结算同一个 trip_id 时，后到的直接返回已生成的那件，
-            # 不再抛异常导致 activity.current 这次回程备注丢掉纪念品。
             conn.rollback()
             row = conn.execute("SELECT * FROM souvenirs WHERE trip_id=?", (trip_id,)).fetchone()
-            if row:
-                return {**_row_public(row), "ok": True, "duplicate": True, "moment_id": 0}
-            return {"ok": False, "error": "settle_conflict"}
+            if not row:
+                return {"ok": False, "error": "settle_conflict"}
+            sid = row["id"]
+            name, place, note, day = row["name"], row["place"], row["note"], row["day"]
+            ts = int(row["created_at"] or 0)
+            duplicate = True
 
     moment_id = 0
     content = f"今天去了{place}，带回来一个小东西：{name}。{note}现在摆在桌角。"
@@ -133,14 +144,13 @@ def settle_trip(trip: dict, *, now: int | None = None) -> dict:
             "SELECT id FROM moments WHERE source_type='souvenir' AND source_ref=? LIMIT 1", (ref,)
         ).fetchone()
         if not exists:
-            with db._lock:
-                cur = conn.execute(
-                    "INSERT INTO moments(content, sticker, mood, source_type, source_ref, time_slot, created_at) "
-                    "VALUES(?,?,?,?,?,?,?)",
-                    (content, None, "happy", "souvenir", ref, "", ts),
-                )
-                conn.commit()
-                moment_id = int(cur.lastrowid or 0)
+            cur = conn.execute(
+                "INSERT INTO moments(content, sticker, mood, source_type, source_ref, time_slot, created_at) "
+                "VALUES(?,?,?,?,?,?,?)",
+                (content, None, "happy", "souvenir", ref, "", ts),
+            )
+            conn.commit()
+            moment_id = int(cur.lastrowid or 0)
         else:
             moment_id = int(exists["id"] or 0)
     except Exception as exc:  # 朋友圈失败不影响纪念品落库
@@ -153,7 +163,7 @@ def settle_trip(trip: dict, *, now: int | None = None) -> dict:
     except Exception as exc:
         _log_exc("souvenirs.emotion_loop", exc)
 
-    return {"ok": True, "duplicate": False, "id": sid, "trip_id": trip_id,
+    return {"ok": True, "duplicate": duplicate, "id": sid, "trip_id": trip_id,
             "name": name, "place": place, "note": note, "day": day,
             "created_at": ts, "moment_id": moment_id, "moment_content": content}
 
