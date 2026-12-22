@@ -1,0 +1,58 @@
+{
+  "suite": "K642-followup",
+  "passed": 10,
+  "failed": 0,
+  "total": 10,
+  "results": [
+    {
+      "name": "F01_feedback_exact_episode_match",
+      "ok": true,
+      "detail": "{\"status\": 200, \"hit\": [0.55, 0.63], \"trap\": [0.5, 0.6], \"comma\": [0.55, 0.63]}"
+    },
+    {
+      "name": "F02_feedback_idempotent_and_unique",
+      "ok": true,
+      "detail": "{\"duplicate\": true, \"rows\": 1}"
+    },
+    {
+      "name": "F03_feedback_unique_index_blocks_duplicate_raw",
+      "ok": true,
+      "detail": "{\"blocked\": true}"
+    },
+    {
+      "name": "F04_feedback_invalid_kind_400",
+      "ok": true,
+      "detail": "{\"status\": 400}"
+    },
+    {
+      "name": "M23_legacy_msg_prefix_sources_and_no_repress",
+      "ok": true,
+      "detail": "{\"ids\": [\"old-1\", \"old-2\"], \"statuses\": [\"normal\", \"normal\"], \"pending\": [\"old-3\"]}"
+    },
+    {
+      "name": "M24_preview_35_shows_30_more_5",
+      "ok": true,
+      "detail": "{\"pending\": 35, \"shown\": 30, \"more\": 5, \"draft_has_1\": true}"
+    },
+    {
+      "name": "M25_after_first_batch_remaining_5_shown",
+      "ok": true,
+      "detail": "{\"compressed\": 30, \"pending2\": 5, \"more2\": 0}"
+    },
+    {
+      "name": "M26_llm_summary_no_key_uses_local_not_chat_fallback",
+      "ok": true,
+      "detail": "{\"gen\": \"local\", \"summary\": \"- 你说过：下周三要交材料\\n- 聊到：记下了\"}"
+    },
+    {
+      "name": "M27_llm_summary_real_used_and_fallback_guard",
+      "ok": true,
+      "detail": "{\"gen_llm\": \"llm\", \"gen_guard\": \"local\"}"
+    },
+    {
+      "name": "W08_memory_ui_shows_pagination_hint",
+      "ok": true,
+      "detail": "pagination text present"
+    }
+  ]
+}

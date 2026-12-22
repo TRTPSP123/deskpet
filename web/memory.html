@@ -295,7 +295,9 @@
       return '<label class="comp-item"><input type="checkbox" data-mid="' + esc(m.id) + '" checked>' +
         '<span class="role">' + esc(roleName(m.role)) + '</span><span>' + esc(m.content || '') + '</span></label>';
     }).join('') : '<div class="comp-item" style="color:#8a829c">没有新的原话需要压缩</div>';
-    var remain = p.remaining_count ? '（还有 ' + p.remaining_count + ' 条下一批再压）' : '';
+    var remain = (p.more_count != null ? p.more_count : Math.max(0, (p.pending_count || 0) - w.length)) > 0
+      ? '（界面一次只列前 ' + w.length + ' 条，压缩后剩余 ' + (p.more_count != null ? p.more_count : Math.max(0, (p.pending_count || 0) - w.length)) + ' 条可下一批继续）'
+      : '';
     return '<div style="margin-bottom:6px">待压缩 <b>' + (p.pending_count || 0) + '</b> 条' + esc(remain) +
       ' · 会保留 <b>' + (p.kept_count || 0) + '</b> 条置顶/重要原话</div>' +
       '<div class="comp-split"><div class="comp-col"><b>会保留的原话</b>' + keptHtml + '</div>' +
@@ -319,7 +321,10 @@
       box.innerHTML = previewHtml(p);
       wirePreviewButtons();
       document.getElementById('compApplyBtn').disabled = !(p.can_compress && (p.will_compress || []).length);
-      document.getElementById('compCount').textContent = '待压缩 ' + (p.pending_count || 0) + ' 条 · 原话不删 · 可撤销 · 可导出 Markdown';
+      var moreN = p.more_count != null ? p.more_count : Math.max(0, (p.pending_count || 0) - (p.will_compress || []).length);
+      document.getElementById('compCount').textContent = '待压缩 ' + (p.pending_count || 0) + ' 条' +
+        (moreN > 0 ? '（当前列出前 ' + (p.will_compress || []).length + ' 条，其余 ' + moreN + ' 条下一批）' : '') +
+        ' · 原话不删 · 可撤销 · 可导出 Markdown';
     }).catch(function (e) {
       document.getElementById('compPreview').innerHTML = '<div class="empty">预览失败：' + esc(e.message) + '</div>';
     });

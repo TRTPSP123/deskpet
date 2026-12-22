@@ -8,6 +8,16 @@
 
 ## 未发布
 
+### K642（2026-12-22）K640 五项功能第三轮继续完善：无 Key 摘要不再存聊天兜底句/情绪反馈精确关联情节/待压缩分页透明提示/旧编号 msg: 兼容（体验完善 / Bug修复 / 验证 / 文档 / 讨论决策；未打包）
+
+- **功能新增｜无**：本轮不新增功能，继续修 K640/K641 里的真实边界。
+- **Bug修复｜无 Key 摘要不再把聊天兜底句当摘要**：`app/memory/summarize.py`（21,820 B / `71A626EBB7E64EF437580B314E7DD231E76D76C702F2BAA8E886245CC0FDEE3D`）`_make_summary(use_llm=True)` 原直接采用 `client.chat()` 返回值；无 Key/失败/超预算时它返回「我在的，你刚说…（本地兜底）」也被当 LLM 摘要落库。新增 `_looks_like_chat_fallback()` 识别兜底模板，命中改走本地摘录并标 `generator=local`；保留 `client.chat` 入口兼容旧测试桩。
+- **Bug修复｜情绪反馈精确关联 + 唯一约束**：`app/persona/emotion_loop.py`（14,732 B / `FD51A74A6BD7272C36E968033C707CB2B83EF8572FC0024F4E5C350EF0793FD1`）`_linked_episodes` 原用 `source_ids LIKE '%id%'`，`m1` 会误伤只引用 `m10` 的情节；改为拆 token（兼容 JSON 数组/逗号/`msg:` 前缀）精确比对；建 `emotion_feedback(message_id, kind)` 部分唯一索引（先留同键最早一条），插入冲突回滚返回已有结果，防并发双击落两行。
+- **体验完善｜待压缩 >30 条透明提示 + 旧编号兼容**：`summarize.preview` 新增 `shown_count`/`more_count`，草稿按当前列出的前 30 条生成；`web/memory.html`（23,363 B / `EF9C4BADD67B67B881F2E971FF8A0601BF148E3907F5DD5850B4C3B216E47100`）明确显示「当前列出前 30 条，其余 5 条下一批」「压缩后剩余 5 条可下一批继续」；`_split_source_ids/_ids_of` 新增 `_clean_id` 剥 `msg:` 前缀/引号/方括号，旧摘要回看不再误报「已删除」。
+- **验证｜新增 10/10 + 全量回归 + 真机点按**：新增 `scripts/test_k642_followup.py`（10,660 B / `0DF2B852D9D3E182A50C038F3D20A5607283DF8015BDB89B0BB35C35CC843586`）**10/10 PASS**（`eval/autonomy/k642_followup.json` 1,759 B / `52A7C6DA474A3219AA8A5941A4842DFADF02D4D099DCF98F0DD3966AC1FD1E94`；F01–F04 / M23–M27 / W08）；K641 **11/11**、K640 **62/62**、K638 **20/20**（首轮 19/20 定位 K638 R05 mock `client.chat` 兼容问题，恢复后 20/20）、K637 **20/20**、K629 **11/11**（旧测试改写的 3 个 tracked 证据已还原）；`py_compile` 2 后端 + 2 脚本退出码 0；`scripts/shot_k642_pages.py`（5,079 B / `5F4CAD9FB41F6A7E4719F08785985AE80EEC689615A9E1DC673097D7A4F5436D`）隔离库 + Edge headless 种 35 条打开 `/memory.html`，压缩前提示 35/前 30/剩 5、勾选框 30，真点「确认压缩」后待压缩 5、勾选框 5、摘要卡片 1 且为本地摘录，`pageerror=[]`；截图 `eval/autonomy/k642_shots/k642_memory_before.png`（97,692 B / `6A8C483F7369EA7A50032427E9E39960BE16BDAB43444315E870BB373628AF93`）、`k642_memory_after.png`（80,106 B / `3BBC1BCD70EC753320AFC885C542E83101CCF0B0C2AFA7CEC74D3B1B5FA69D76`）、`report.json`（3,151 B / `AD07132788F4573EE03491534FBA6CFEDE630CAD891566E987A5E217D50C8F06`）。
+- **文档｜验收报告与总账**：`eval\autonomy\K642-K640五项功能三轮完善-20261222.md` 6,351 B / `F0B95E3F1E574DCADBEFED72287751E650BBBEFC69083BC7EF162AA2C94D1B4C`；F 盘变更总账追加 K642 分类表。
+- **讨论决策 / 打包发布｜未打包**：沿用「攒几天批量发版」口径未升版本（`app/version.py` 仍 2.1.34）、未重打 `web.pak`/安装包；真实联网 LLM 未调用（无 Key 走本地摘录）；截图使用隔离演示库种子数据、页面与交互为真实前端。
+
 ### K641（2026-12-22）K640 五项功能第二轮继续完善：设置页映射真正生效/日记情绪经历可触发/旧摘要不回压/纪念品并发与群聊去重（体验完善 / Bug修复 / 文档 / 验证 / 讨论决策；未打包）
 
 - **功能新增｜无**：本轮不新增功能，只修 K640 五项功能里的接线与边界问题。

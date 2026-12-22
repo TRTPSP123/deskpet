@@ -25,6 +25,14 @@ MANUAL_MAX = 80    # 单次手动压缩最多处理的原话条数
 _TZ = timezone(timedelta(hours=8))
 
 
+def _clean_id(tok) -> str:
+    """K642：source_ids 老数据可能带 msg: 前缀/引号/方括号，统一剥成裸 id。"""
+    t = str(tok if tok is not None else "").strip()
+    if t.lower().startswith("msg:"):
+        t = t[4:]
+    return t.strip().strip("\"'[] \t\r\n")
+
+
 def _split_source_ids(raw: str) -> set[str]:
     s = (raw or "").strip()
     if not s:
@@ -33,24 +41,31 @@ def _split_source_ids(raw: str) -> set[str]:
         try:
             arr = json.loads(s)
             if isinstance(arr, list):
-                return {str(x).strip() for x in arr if str(x).strip()}
+                return {_clean_id(x) for x in arr if _clean_id(x)}
         except Exception:  # noqa: BLE001
             pass
-    return {x.strip().strip("\"'") for x in re.split(r"[,;\s]+", s) if x.strip()}
+    return {_clean_id(x) for x in re.split(r"[,;\s]+", s) if _clean_id(x)}
 
 
 def _ids_of(raw: str) -> list[str]:
     s = (raw or "").strip()
     if not s:
         return []
+    vals: list[str] = []
     if s.startswith("["):
         try:
             arr = json.loads(s)
             if isinstance(arr, list):
-                return [str(x).strip() for x in arr if str(x).strip()]
+                vals = [_clean_id(x) for x in arr]
         except Exception:
-            pass
-    return [x.strip().strip("\"'") for x in re.split(r"[,;\s]+", s) if x.strip()]
+            vals = []
+    if not vals:
+        vals = [_clean_id(x) for x in re.split(r"[,;\s]+", s)]
+    out: list[str] = []
+    for v in vals:
+        if v and v not in out:
+            out.append(v)
+    return out
 
 
 def _now_ms() -> int:
@@ -167,6 +182,13 @@ def _fallback_summary(rows) -> str:
     return "\n".join(bits)
 
 
+def _looks_like_chat_fallback(text: str) -> bool:
+    """识别 client.chat() 的本地兜底聊天句，避免把「我在的，你刚说…」当摘要。"""
+    t = str(text or "")
+    marks = ("本地兜底", "还没接上大脑", "大模型调用失败", "调用预算到上限", "还没接大模型", "回显最后一句")
+    return any(m in t for m in marks)
+
+
 def _make_summary(rows, *, use_llm: bool = True) -> tuple[str, str]:
     """返回 (summary, generator)。generator: llm / local。"""
     transcript = "\n".join(
@@ -180,8 +202,11 @@ def _make_summary(rows, *, use_llm: bool = True) -> tuple[str, str]:
                  "content": "你是记忆摘要器。把对话浓缩成要点，只保留关键事实、明确约定、未完成事项、重要情绪。不编造、不扩写。"},
                 {"role": "user", "content": transcript + "\n\n请用中文输出 3~8 条简洁要点。"},
             ]
+            # K642 修复：client.chat 在没配 Key / 调用失败 / 预算超限时会返回聊天兜底句
+            # （「我在的，你刚说…」），此前非空就当摘要落库。保留 chat 入口（老调用与
+            # 测试桩兼容），但识别并拒绝兜底模板，交给本地摘录兜底。
             got = str(client.chat(prompt) or "").strip()
-            if got:
+            if got and not _looks_like_chat_fallback(got):
                 return privacy.redact(got), "llm"
         except Exception:
             pass
@@ -225,18 +250,21 @@ def preview(session_id: str = "") -> dict:
     sid = _resolve_session(session_id)
     keep, todo, last_seq = _pending_rows(conn, sid)
     batch = todo[:MANUAL_MAX]
-    draft = _fallback_summary(batch) if batch else ""
+    visible = batch[:30]
+    draft = _fallback_summary(visible) if visible else ""
     return {
         "ok": True, "session_id": sid, "last_summarized_seq": last_seq,
         "pending_count": len(todo), "batch_count": len(batch),
+        "shown_count": len(visible),
+        "more_count": max(0, len(todo) - len(visible)),
         "can_compress": bool(batch),
         "auto_threshold": SUMMARY_EVERY,
-        "will_compress": [_msg_public(r) for r in batch[:30]],
+        "will_compress": [_msg_public(r) for r in visible],
         "kept": [_msg_public(r, pinned=True) for r in keep[:30]],
         "kept_count": len(keep),
         "remaining_count": max(0, len(todo) - len(batch)),
         "draft_summary": draft,
-        "note": "压缩只生成摘要并保留原文，不删任何聊天记录；置顶/高显著度原话不参与压缩。",
+        "note": "压缩只生成摘要并保留原文，不删任何聊天记录；置顶/高显著度原话不参与压缩；界面一次列出前 30 条，压缩后剩余原话可下一批继续。",
     }
 
 

@@ -11,6 +11,7 @@
 from __future__ import annotations
 
 import json
+import sqlite3
 import time
 import uuid
 
@@ -57,6 +58,20 @@ def _conn():
             ON emotion_experiences(kind, ref_id) WHERE ref_id != '';
         """
     )
+    # K642：同一条消息同一种反馈在库里只允许一行（并发双击也不落两条）。
+    # 老库若有重复先留最早一条，再建部分唯一索引。
+    try:
+        conn.execute(
+            "DELETE FROM emotion_feedback WHERE message_id != '' AND rowid NOT IN ("
+            "SELECT MIN(rowid) FROM emotion_feedback WHERE message_id != '' "
+            "GROUP BY message_id, kind)"
+        )
+        conn.execute(
+            "CREATE UNIQUE INDEX IF NOT EXISTS uq_emotion_feedback_msg_kind "
+            "ON emotion_feedback(message_id, kind) WHERE message_id != ''"
+        )
+    except Exception as exc:  # noqa: BLE001
+        _log_exc("emotion_loop.unique_index", exc)
     conn.commit()
     _TABLE_READY.add(key)
     return conn
@@ -87,15 +102,31 @@ def _apply(emotion: str, intensity: float, valence: float, arousal: float,
     )
 
 
+def _episode_message_ids(raw: str) -> set[str]:
+    """K642：把 episodes.source_ids 拆成裸消息 id 集合（兼容 JSON 数组 / 逗号 / msg: 前缀）。"""
+    try:
+        from ..memory.deletion import _split_source_ids, _norm_message_token
+        return {_norm_message_token(t) for t in _split_source_ids(raw or "") if _norm_message_token(t)}
+    except Exception:
+        return {t.strip().strip("\"'[]") for t in str(raw or "").replace(";", ",").split(",") if t.strip()}
+
+
 def _linked_episodes(conn, message_id: str) -> list:
-    if not message_id:
+    """K642 修复：原用 source_ids LIKE '%id%'，消息 id 互为子串（m1 与 m10）时会改错情节；
+    改为拆出 token 后精确比对。"""
+    try:
+        from ..memory.deletion import _norm_message_token
+        target = _norm_message_token(message_id)
+    except Exception:
+        target = str(message_id or "").strip()
+    if not target:
         return []
     try:
-        return conn.execute(
+        rows = conn.execute(
             "SELECT id, salience, confidence, source_ids FROM episodes "
-            "WHERE status='active' AND source_ids LIKE ?",
-            (f"%{message_id}%",),
+            "WHERE status='active' AND COALESCE(source_ids,'') != ''"
         ).fetchall()
+        return [r for r in rows if target in _episode_message_ids(r["source_ids"] or "")]
     except Exception:
         return []
 
@@ -171,13 +202,25 @@ def submit_feedback(kind: str, *, session_id: str = "", message_id: str = "",
     effect = {"affect": res, "memories": mem, "note": note}
     fid = uuid.uuid4().hex
     with db._lock:
-        conn.execute(
-            "INSERT INTO emotion_feedback(id, session_id, message_id, kind, note, effect_json, created_at) "
-            "VALUES(?,?,?,?,?,?,?)",
-            (fid, session_id, message_id, kind, note,
-             json.dumps(effect, ensure_ascii=False)[:8000], ts),
-        )
-        conn.commit()
+        try:
+            conn.execute(
+                "INSERT INTO emotion_feedback(id, session_id, message_id, kind, note, effect_json, created_at) "
+                "VALUES(?,?,?,?,?,?,?)",
+                (fid, session_id, message_id, kind, note,
+                 json.dumps(effect, ensure_ascii=False)[:8000], ts),
+            )
+            conn.commit()
+        except sqlite3.IntegrityError:
+            # 并发连点：另一个请求已先落库，返回已有结果，不再抛 500 也不落重复行
+            conn.rollback()
+            row = conn.execute(
+                "SELECT * FROM emotion_feedback WHERE message_id=? AND kind=? LIMIT 1",
+                (message_id, kind),
+            ).fetchone()
+            if row:
+                return {"ok": True, "duplicate": True, "kind": kind, "message_id": message_id,
+                        "effect": _safe_json(row["effect_json"]), "emotion": _current_emotion()}
+            raise
     return {"ok": True, "duplicate": False, "id": fid, "kind": kind,
             "message_id": message_id, "effect": effect, "emotion": _current_emotion()}
 
