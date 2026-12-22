@@ -66,6 +66,14 @@ def _meta_set(conn, key: str, value) -> None:
         conn.commit()
 
 
+def _limit_of(rec: dict, key: str, default: int) -> int:
+    """读取上限：0 是合法上限（全部阻断），不能被 or 吞回默认值。"""
+    v = rec.get(key, default)
+    if v is None or v == "":
+        return int(default)
+    return int(v)
+
+
 def _day_key(now: float | None = None) -> str:
     return datetime.fromtimestamp(now if now is not None else time.time()).strftime("%Y-%m-%d")
 
@@ -82,8 +90,8 @@ def consume_llm_call(calls: int = 1, tokens: int = 0, *, now: float | None = Non
     rec = _meta_get(conn, key, None) or {"calls": 0, "tokens": 0,
                                          "limit_calls": DEFAULT_CALLS,
                                          "limit_tokens": DEFAULT_TOKENS}
-    limit_calls = int(rec.get("limit_calls") or DEFAULT_CALLS)
-    limit_tokens = int(rec.get("limit_tokens") or DEFAULT_TOKENS)
+    limit_calls = _limit_of(rec, "limit_calls", DEFAULT_CALLS)
+    limit_tokens = _limit_of(rec, "limit_tokens", DEFAULT_TOKENS)
     if int(rec.get("calls", 0)) + int(calls) > limit_calls:
         raise BudgetExceeded(f"daily_llm_calls_exceeded:{rec.get('calls')}/{limit_calls}")
     if int(rec.get("tokens", 0)) + int(tokens) > limit_tokens:
@@ -112,11 +120,11 @@ def set_budget_limit(calls: int | None = None, tokens: int | None = None,
     rec = _meta_get(conn, key, None) or {"calls": 0, "tokens": 0,
                                          "limit_calls": DEFAULT_CALLS, "limit_tokens": DEFAULT_TOKENS}
     if calls is not None:
-        if not allow_raise and int(calls) > int(rec.get("limit_calls") or DEFAULT_CALLS):
+        if not allow_raise and int(calls) > _limit_of(rec, "limit_calls", DEFAULT_CALLS):
             raise ValueError("budget_raise_blocked")
         rec["limit_calls"] = int(calls)
     if tokens is not None:
-        if not allow_raise and int(tokens) > int(rec.get("limit_tokens") or DEFAULT_TOKENS):
+        if not allow_raise and int(tokens) > _limit_of(rec, "limit_tokens", DEFAULT_TOKENS):
             raise ValueError("budget_raise_blocked")
         rec["limit_tokens"] = int(tokens)
     _meta_set(conn, key, rec)

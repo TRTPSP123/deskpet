@@ -38,7 +38,7 @@ def latest_owner_session() -> str:
     conn = db.get_conn()
     row = conn.execute(
         "SELECT s.id, MAX(m.time) AS last_at FROM sessions s "
-        "JOIN messages m ON m.session_id = s.id "
+        "JOIN messages m ON m.session_id = s.id AND m.status='normal' "
         "WHERE s.status='active' "
         "AND s.id NOT LIKE 'qq-%' AND s.id NOT LIKE 'feishu-%' "
         "AND s.id NOT LIKE 'onebot-%' AND s.id NOT LIKE 'channel-%' "

@@ -145,7 +145,8 @@ RETIRED_MODELS = {
     "kimi-latest": "kimi-k3.1-pro", "moonshot-v1-8k": "kimi-k3.1-pro", "moonshot-v1-32k": "kimi-k3.1-pro",
     "glm-4-flash": "glm-4.7", "glm-4-flash-250414": "glm-4.7", "glm-4.7-flash": "glm-4.7", "glm-4.7-flashx": "glm-4.7",
     "qwen-turbo": "qwen-flash", "qwen-plus-latest": "qwen-flash", "qwen-max-latest": "qwen-max",
-    "siliconflow:deepseek-ai/DeepSeek-V3": "deepseek-flash", "siliconflow:Qwen/Qwen2.5-72B-Instruct": "deepseek-flash",
+    "siliconflow:deepseek-ai/DeepSeek-V3": "deepseek:deepseek-flash",
+    "siliconflow:Qwen/Qwen2.5-72B-Instruct": "deepseek:deepseek-flash",
 }
 
 _BY_ID = {p["id"]: p for p in PROVIDERS}
@@ -255,12 +256,10 @@ def test_llm(inp: TestIn) -> dict:
         resp = httpx.post(
             p["base_url"].rstrip("/") + "/chat/completions",
             headers={"Authorization": f"Bearer {key}", "Content-Type": "application/json"},
-            json={
-                "model": model,
-                "messages": [{"role": "user", "content": "ping"}],
-                "max_tokens": 1,
-                "temperature": 0,
-            },
+            # 与 /models/check 同一套请求体口径：Kimi K 系列不传 temperature、max_tokens 给足
+            json=client.chat_payload({"model": model, "thinking": False},
+                                     [{"role": "user", "content": "ping"}],
+                                     max_tokens=1, temperature=0),
             timeout=15.0,
         )
     except httpx.TimeoutException:
@@ -367,12 +366,12 @@ def discover_models(inp: DiscoverIn) -> dict:
     import json
     settings_store.set(_discovered_key(p["id"]), json.dumps(ids, ensure_ascii=False))
     settings_store.set(f"llm.api_key.{p['id']}", key)
-    if inp.base_url.strip():
-        settings_store.set(f"llm.base_url.{p['id']}", base)
+    # 探测用的地址就是以后真正调用的地址：空 base_url 也必须写回默认地址，不能留下旧覆盖地址
+    settings_store.set(f"llm.base_url.{p['id']}", base)
     model_status.mark_up(p["id"])
     # 接通即体检：软件自己筛掉用不了的、测延迟与花费，用户不用逐个试
     try:
-        fitness.run_async(p["id"], key, base, list(p["models"]))
+        fitness.run_async(p["id"], key, base, list(ids))
     except Exception as _exc:
         _log_exc("onboarding.discover.fitness", _exc)
     return {"ok": True, "message": f"通了，找到 {len(ids)} 个可用模型", "models": ids}
@@ -389,6 +388,17 @@ def _prov_ctx(p: dict):
     base = str(settings_store.get(f"llm.base_url.{prov}", "") or "").strip()
     if not base:
         base = str(((getattr(config, "llm_providers", {}) or {}).get(prov) or {}).get("base_url") or "").strip()
+    # 与 _has_key / 真正调用对齐：顶层 env key 或角色级独立连接只在属于当前 provider 时兜底
+    if not key or not base:
+        try:
+            cur = client.current_model() or {}
+            if str(cur.get("key") or "").split(":", 1)[0] == prov:
+                if not key:
+                    key = str(cur.get("api_key") or "").strip()
+                if not base:
+                    base = str(cur.get("base_url") or "").strip()
+        except Exception as _exc:
+            _log_exc("onboarding._prov_ctx", _exc)
     return key, (base or p["base_url"]).rstrip("/")
 
 

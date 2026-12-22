@@ -83,7 +83,7 @@ def _quiet_reason(now_ms: int) -> str:
         pass
     try:
         auto = str(settings_store.get("ui.focus_auto", True)).strip().lower()
-        if auto not in ("0", "false", "off", "none", ""):
+        if auto not in ("0", "false", "off", "no", "none", ""):
             from ..safety.foreground import fullscreen_active
             if fullscreen_active():
                 return "fullscreen"

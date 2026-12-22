@@ -1,0 +1,108 @@
+{
+  "suite": "k637_audit_fixes",
+  "passed": 0,
+  "total": 20,
+  "all_ok": false,
+  "results": [
+    {
+      "name": "R01_emotion_negation",
+      "ok": false,
+      "detail": "{\"not_happy\": [\"happy\", 0.6000000000000001], \"not_tired\": [\"low\", 0.6000000000000001], \"not_angry\": [\"angry\", 0.6000000000000001], \"happy\": [\"happy\", 0.7000000000000001]}"
+    },
+    {
+      "name": "R02_self_relevance_non_overlap",
+      "ok": false,
+      "detail": "{\"mom\": 0.65, \"wife_and_me\": 0.65, \"our_home\": 0.8}"
+    },
+    {
+      "name": "R03_emotion_overlap_no_double_score",
+      "ok": false,
+      "detail": "{\"base\": 0.6000000000000001, \"hao\": 0.8, \"chaoji\": 0.8, \"hen\": 0.7000000000000001}"
+    },
+    {
+      "name": "R04_emotion_fsm_zero_arousal_preserved",
+      "ok": false,
+      "detail": "{\"from_row\": 0.3, \"col\": 0.3, \"summary\": 0.3}"
+    },
+    {
+      "name": "R05_pursuit_avoid_block_ttl",
+      "ok": false,
+      "detail": "{\"avoid\": \"过期话题、新鲜话题\"}"
+    },
+    {
+      "name": "R06_fitness_stale_ttl",
+      "ok": false,
+      "detail": "{\"expired_get\": null, \"expired_stale\": false, \"fresh_stale\": false}"
+    },
+    {
+      "name": "R07_fitness_candidate_cap",
+      "ok": false,
+      "detail": "{\"count\": 14, \"first\": [\"qwen4-max\", \"qwen3.8-max\", \"qwen3.8-flash\"], \"cap\": 12}"
+    },
+    {
+      "name": "R08_discover_passes_discovered_ids_to_fitness",
+      "ok": false,
+      "detail": "{\"res\": {\"ok\": true, \"message\": \"通了，找到 1 个可用模型\", \"models\": [\"qwen-custom-chat\"]}, \"fitness_fallback\": [\"qwen4-max\", \"qwen3.8-max\", \"qwen3.8-flash\", \"qwen3.7-max\", \"qwen3.7-plus\", \"qwen3.7-flash\", \"qwen3.6-plus\", \"qwen3.6-flash\", \"qwen3.5-plus\", \"qwen-plus\", \"qwen-max\", \"qwen-flash\", \"qwen-long\", \"qwen-plus-character\"]}"
+    },
+    {
+      "name": "R09_onboarding_test_kimi_payload",
+      "ok": false,
+      "detail": "{\"res\": {\"ok\": false, \"kind\": \"http\", \"message\": \"服务端回了 400：{\\\"error\\\":\\\"temperature is fixed to 1.0\\\"}\"}, \"payload\": {\"model\": \"kimi-k3\", \"messages\": [{\"role\": \"user\", \"content\": \"ping\"}], \"max_tokens\": 1, \"temperature\": 0}}"
+    },
+    {
+      "name": "R10_prov_ctx_fallback_current_model",
+      "ok": false,
+      "detail": "{\"key\": \"\", \"base\": \"https://api.deepseek.com/v1\"}"
+    },
+    {
+      "name": "R11_weather_force_refresh",
+      "ok": false,
+      "detail": "{\"normal_calls\": 0, \"force_calls\": 0}"
+    },
+    {
+      "name": "R12_weather_autonomous_region_city",
+      "ok": false,
+      "detail": "{\"neimenggu\": [], \"guangxi\": []}"
+    },
+    {
+      "name": "R13_weather_disk_cache_validation",
+      "ok": false,
+      "detail": "{\"bad_loaded\": {\"at\": 1798918299.3168385, \"city\": \"X\"}, \"bad_line\": [\"__ERR__\", \"KeyError: 'desc'\"], \"good_loaded\": true, \"good_line\": \"合肥现在晴，20℃，湿度50%，风速5km/h\"}"
+    },
+    {
+      "name": "R14_client_retired_model_normalization",
+      "ok": false,
+      "detail": "{\"deepseek_chat\": {\"key\": \"deepseek:deepseek-chat\", \"label\": \"deepseek-flash\", \"thinking\": false, \"base_url\": \"https://api.deepseek.com/v1\", \"api_key\": \"sk-deepseek-k637-123456\", \"model\": \"deepseek-flash\", \"ready\": true, \"key_source\": \"global\", \"provider\": \"deepseek\"}, \"siliconflow\": {\"key\": \"siliconflow:deepseek-ai/DeepSeek-V3\", \"label\": \"deepseek-flash\", \"thinking\": false, \"base_url\": \"\", \"api_key\": \"\", \"model\": \"deepseek-flash\", \"ready\": false, \"key_source\": \"none\", \"provider\": \"siliconflow\"}}"
+    },
+    {
+      "name": "R15_m1_zero_budget_limit",
+      "ok": false,
+      "detail": "{\"set\": {\"calls\": 0, \"tokens\": 0, \"limit_calls\": 0, \"limit_tokens\": 0}, \"blocked\": false, \"status\": 0}"
+    },
+    {
+      "name": "R16_mask_secrets_boundary",
+      "ok": false,
+      "detail": "{\"plain\": \"risk-***(13) and task-***(10) and ask-***(14)\", \"secret\": \"key sk-***(15) end\"}"
+    },
+    {
+      "name": "R17_focus_auto_no_parsing",
+      "ok": false,
+      "detail": "{\"no\": {\"fullscreen\": true, \"quiet\": \"fullscreen\"}, \"yes\": {\"fullscreen\": true, \"quiet\": \"fullscreen\"}}"
+    },
+    {
+      "name": "R18_main_session_ignores_deleted_only_session",
+      "ok": false,
+      "detail": "{\"latest\": \"s_k637_ms_b\", \"expect\": \"s_k637_ms_a\"}"
+    },
+    {
+      "name": "R19_persona_core_corrupt_recovery",
+      "ok": false,
+      "detail": "{\"bad_json\": [\"__ERR__\", \"JSONDecodeError: Expecting property name enclosed in double quotes: line 1 column 2 (char 1)\"], \"invalid_base\": {\"base\": \"nonsense\", \"base_text\": \"\", \"fears\": [\"原来的怕\"]}}"
+    },
+    {
+      "name": "R20_discover_persists_effective_base_url",
+      "ok": false,
+      "detail": "{\"res\": {\"ok\": true, \"message\": \"通了，找到 1 个可用模型\", \"models\": [\"kimi-k3\"]}, \"saved_base\": \"https://old.example/v1\", \"probed_url\": \"https://api.moonshot.cn/v1/models\"}"
+    }
+  ]
+}

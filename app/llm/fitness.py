@@ -62,12 +62,7 @@ def _save(prov: str, data: dict) -> None:
 
 
 def stale(prov: str) -> bool:
-    try:
-        raw = settings_store.get(_key_name(prov), "") or ""
-        v = json.loads(raw) if isinstance(raw, str) else raw
-        return not (isinstance(v, dict) and v.get("ts"))
-    except Exception:
-        return True
+    return get(prov) is None
 
 
 def busy(prov: str) -> bool:
@@ -169,7 +164,8 @@ def _candidates(prov: str, key: str, base: str, fallback: list) -> list:
            "vl", "vision", "realtime", "omni", "ocr", "rerank", "seedance", "seedream",
            "qwen-mt", "mt-lite", "mt-flash", "-mt-", "legal", "translation", "minimax",
            "math", "coder-vl")
-    known = [str(m) for m in (fallback or [])]
+    known = [str(m).strip() for m in (fallback or []) if str(m).strip()]
+    known = list(dict.fromkeys(known))[:MAX_CANDIDATES]
     extra: list = []
     try:
         r = httpx.get(base + "/models", headers={"Authorization": f"Bearer {key}"}, timeout=20)
@@ -185,11 +181,8 @@ def _candidates(prov: str, key: str, base: str, fallback: list) -> list:
                 extra.append(mid)
     except Exception:
         pass
-    ids = known + extra
-    ids = list(dict.fromkeys(ids))
-    # 内置的先留下，extra 只补到上限
-    if len(ids) > MAX_CANDIDATES:
-        ids = ids[:max(len(known), 1)] if len(known) >= MAX_CANDIDATES else ids[:MAX_CANDIDATES]
+    # 内置清单先占位，再按剩余名额补账号 /models 里的 extra；硬上限绝不突破
+    ids = list(dict.fromkeys(known + extra))[:MAX_CANDIDATES]
     return ids
 
 

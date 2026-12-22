@@ -120,7 +120,7 @@ def snapshot() -> dict:
     fullscreen = False
     try:
         auto = str(settings_store.get("ui.focus_auto", True)).strip().lower()
-        if auto not in ("0", "false", "off", "none", ""):
+        if auto not in ("0", "false", "off", "no", "none", ""):
             from ..safety.foreground import fullscreen_active
             fullscreen = bool(fullscreen_active())
     except Exception:

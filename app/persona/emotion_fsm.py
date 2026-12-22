@@ -286,8 +286,10 @@ def from_row(row: Any) -> dict:
     if st["route"] == [st["state"]] and st["route_pos"] <= 0.0:
         st["valence"], st["arousal"] = ANCHORS.get(st["state"], ANCHORS["calm"])
     else:
-        st["valence"] = _clamp(_get("fsm_valence", ANCHORS[st["state"]][0]) or 0.0, -1.0, 1.0)
-        st["arousal"] = _clamp(_get("fsm_arousal", ANCHORS[st["state"]][1]) or 0.3, 0.0, 1.0)
+        v_raw = _get("fsm_valence", ANCHORS[st["state"]][0])
+        a_raw = _get("fsm_arousal", ANCHORS[st["state"]][1])
+        st["valence"] = _clamp(0.0 if v_raw is None else float(v_raw), -1.0, 1.0)
+        st["arousal"] = _clamp(0.0 if a_raw is None else float(a_raw), 0.0, 1.0)
     return st
 
 
@@ -308,8 +310,9 @@ def to_columns(st: dict) -> dict:
         "fsm_route": json.dumps(st.get("route") or ["calm"], ensure_ascii=False),
         "fsm_route_pos": round(float(st.get("route_pos", 0.0) or 0.0), 4),
         "fsm_direction": str(st.get("direction", "steady") or "steady"),
-        "fsm_valence": round(float(st.get("valence", ANCHORS["calm"][0]) or 0.0), 4),
-        "fsm_arousal": round(float(st.get("arousal", ANCHORS["calm"][1]) or 0.3), 4),
+        "fsm_valence": round(0.0 if st.get("valence") is None else float(st.get("valence")), 4),
+        "fsm_arousal": round(float(ANCHORS["calm"][1]) if st.get("arousal") is None
+                             else float(st.get("arousal")), 4),
         "fsm_acute_until": int(st.get("acute_until", 0) or 0),
     }
 
@@ -764,8 +767,9 @@ def summary(state: dict, now: int = 0, temperament: Any = None) -> dict:
         "direction": direction,
         "route": st.get("route") or [st.get("state", base)],
         "route_pos": round(float(st.get("route_pos", 0.0) or 0.0), 3),
-        "valence": round(float(st.get("valence", ANCHORS[base][0]) or 0.0), 3),
-        "arousal": round(float(st.get("arousal", ANCHORS[base][1]) or 0.3), 3),
+        "valence": round(0.0 if st.get("valence") is None else float(st.get("valence")), 3),
+        "arousal": round(float(ANCHORS[base][1]) if st.get("arousal") is None
+                          else float(st.get("arousal")), 3),
         "label": label,
         "compat_label": COMPAT_LABEL.get(eff, "calm") if eff != "crisis" else "calm",
         "intensity": round(float(st.get("intensity", 0.0) or 0.0), 3),

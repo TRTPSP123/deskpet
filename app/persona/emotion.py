@@ -18,27 +18,76 @@ INTENSIFIERS = ["死", "太", "很", "超", "特别", "非常", "极", "爆", "�
 SELF_WORDS = ["我", "我的", "自己", "本人", "咱", "我们", "我们家", "我妈", "我爸", "我老婆", "我老公", "我男朋友", "我女朋友", "我家"]
 
 
+_NEG_WORDS = ("不", "没", "未", "别", "莫")
+
+
+def _phrase_spans(text: str, words: list[str] | tuple[str, ...]) -> list[tuple[int, int, str]]:
+    """返回不重叠的词命中区间：长词优先，已被长词覆盖的短词不再重复计分。"""
+    hits: list[tuple[int, int, str]] = []
+    for w in words:
+        if not w:
+            continue
+        start = 0
+        while True:
+            i = text.find(w, start)
+            if i < 0:
+                break
+            hits.append((i, i + len(w), w))
+            start = i + 1
+    hits.sort(key=lambda x: (-(x[1] - x[0]), x[0]))
+    picked: list[tuple[int, int, str]] = []
+    for hit in hits:
+        if any(not (hit[1] <= a or hit[0] >= b) for a, b, _ in picked):
+            continue
+        picked.append(hit)
+    return picked
+
+
+def _negated_before(text: str, start: int, window: int = 3) -> bool:
+    """命中词前一小段（不跨标点/空白）里是否有否定词。"""
+    seg = text[max(0, start - window):start]
+    for ch in "，,。.！!？?；;：:\n ":
+        if ch in seg:
+            seg = seg.rsplit(ch, 1)[-1]
+    return any(n in seg for n in _NEG_WORDS)
+
+
 def detect_emotion(text: str) -> tuple[str, float]:
     """返回 (label, intensity)。无情绪命中默认 ('calm', 0.0)。"""
+    t = text or ""
     scores: dict[str, float] = {k: 0.0 for k in EMOTION_KEYWORDS}
+    all_hits: list[tuple[int, int, str, str]] = []
     for label, words in EMOTION_KEYWORDS.items():
-        for w in words:
-            if w in text:
-                scores[label] += 1.0
+        for s, e, w in _phrase_spans(t, words):
+            all_hits.append((s, e, label, w))
+    # 跨类也按“长词优先、区间不重叠”去重（如「不开心」覆盖「开心」）
+    all_hits.sort(key=lambda x: (-(x[1] - x[0]), x[0]))
+    picked: list[tuple[int, int, str, str]] = []
+    for hit in all_hits:
+        if any(not (hit[1] <= a or hit[0] >= b) for a, b, _, _ in picked):
+            continue
+        picked.append(hit)
+    for s, _e, label, _w in picked:
+        if _negated_before(t, s):
+            # “不开心/不太开心”归到低落；“不累/没生气”这类否定负面词不记情绪
+            if label == "happy":
+                scores["low"] += 1.0
+            continue
+        scores[label] += 1.0
     best = max(scores, key=scores.get)
     best_score = scores[best]
     if best_score == 0:
         return ("calm", 0.0)
     intensity = min(1.0, 0.4 + 0.2 * best_score)
-    for intens in INTENSIFIERS:
-        if intens in text:
+    for _s, _e, intens in _phrase_spans(t, INTENSIFIERS):
+        if intens:
             intensity += 0.1
     return (best, min(1.0, intensity))
 
 
 def self_relevance(text: str) -> float:
     """自我相关性 0~1：第一人称陈述起步 0.5，多词递增；无自我词 0.1。"""
-    count = sum(1 for w in SELF_WORDS if w in text)
+    count = len(_phrase_spans(text or "", SELF_WORDS))
     if count == 0:
         return 0.1
     return min(1.0, 0.5 + 0.15 * (count - 1))

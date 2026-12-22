@@ -95,15 +95,16 @@ def _normalize(raw: dict) -> dict:
     """老文件缺字段就补默认，但**已有的一个都不动**（不重抽）。"""
     d = dict(raw or {})
     d.setdefault("version", VERSION)
-    if not d.get("base") and d.get("base_text"):
-        for b in BASES:
-            if b["text"] == d["base_text"]:
-                d["base"], d["reveal"] = b["key"], b["reveal"]
-                break
-    if not d.get("base"):
-        b = random.choice(BASES)
-        d["base"], d["base_text"], d["reveal"] = b["key"], b["text"], b["reveal"]
-    d.setdefault("base_text", next((b["text"] for b in BASES if b["key"] == d["base"]), ""))
+    base_map = {b["key"]: b for b in BASES}
+    if d.get("base") not in base_map:
+        matched = next((b for b in BASES if d.get("base_text") and b["text"] == d.get("base_text")), None)
+        if matched:
+            d["base"], d["base_text"], d["reveal"] = matched["key"], matched["text"], matched["reveal"]
+        else:
+            b = random.choice(BASES)
+            d["base"], d["base_text"], d["reveal"] = b["key"], b["text"], b["reveal"]
+    if not d.get("base_text"):
+        d["base_text"] = base_map[d["base"]]["text"]
     d.setdefault("reveal", 0.45)
     if not isinstance(d.get("fears"), list) or not d["fears"]:
         d["fears"] = random.sample(FEARS, _PICK_FEARS)
@@ -122,7 +123,24 @@ def ensure() -> dict:
         mtime = p.stat().st_mtime
         if _cache is not None and _cache[0] == p and _cache[1] == mtime:
             return _cache[2]
-        raw = json.loads(p.read_text(encoding="utf-8") or "{}")
+        try:
+            raw = json.loads(p.read_text(encoding="utf-8") or "{}")
+            if not isinstance(raw, dict):
+                raise ValueError("persona core must be a JSON object")
+        except Exception:
+            # 文件截断/非对象：保留损坏文件副本，重新生成一份合法内核，避免人格块永久消失
+            try:
+                bak = p.with_name(p.name + ".bak")
+                if bak.exists():
+                    bak.unlink()
+                p.replace(bak)
+            except Exception:
+                pass
+            data = _fresh()
+            p.parent.mkdir(parents=True, exist_ok=True)
+            p.write_text(json.dumps(data, ensure_ascii=False, indent=2), encoding="utf-8")
+            _cache, _cache_path = (p, p.stat().st_mtime, data), p
+            return data
         data = _normalize(raw)
         if data != raw:  # 补过字段才回写；否则保持原样
             p.write_text(json.dumps(data, ensure_ascii=False, indent=2), encoding="utf-8")

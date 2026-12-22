@@ -126,6 +126,19 @@ def name_candidates(city: str) -> list[str]:
         push(raw)
         push(_region_short[raw])
         return out
+    # 自治区/特别行政区 + 下属市：不能被下面“区/县”规则误拒
+    for full, _short in _region_short.items():
+        if raw.startswith(full) and len(raw) > len(full):
+            tail = raw[len(full):].strip()
+            if tail and any(tail.endswith(x) for x in ("市", "州", "盟", "地区")):
+                push(raw)
+                push(tail)
+                push(_strip_suffix(tail))
+                return out
+            if tail and any(tail.endswith(x) for x in DISTRICT_SUFFIXES):
+                push(raw)
+                push(tail)
+                return out
     if raw.endswith(("自治区", "特别行政区")):
         push(raw)
         push(_strip_suffix(raw))
@@ -233,11 +246,43 @@ def _fetch() -> dict | None:
     }
 
 
+def _cache_payload_ok(disk) -> bool:
+    """磁盘缓存结构校验：缺字段/未来时间戳/非法数值一律不采用。"""
+    if not isinstance(disk, dict):
+        return False
+    try:
+        at = float(disk.get("at"))
+        age = time.time() - at
+    except Exception:
+        return False
+    if not (0.0 <= age < 7200):
+        return False
+    city, desc = disk.get("city"), disk.get("desc")
+    if not isinstance(city, str) or not city.strip():
+        return False
+    if not isinstance(desc, str) or not desc.strip():
+        return False
+    for k, required in (("temp", True), ("feels", False), ("humidity", False), ("wind", False)):
+        v = disk.get(k)
+        if v is None:
+            if required:
+                return False
+            continue
+        if isinstance(v, bool) or not isinstance(v, (int, float)):
+            return False
+        try:
+            if v != v or abs(float(v)) == float("inf"):
+                return False
+        except Exception:
+            return False
+    return True
+
+
 def _load_disk_cache() -> None:
     try:
         disk = json.loads(_cache_path().read_text(encoding="utf-8"))
-        if time.time() - disk.get("at", 0) < 7200:
-            _cache["data"], _cache["at"] = disk, disk.get("at", 0)
+        if _cache_payload_ok(disk):
+            _cache["data"], _cache["at"] = disk, float(disk.get("at") or 0)
     except Exception:  # 无害：读不到/写不进就用默认，下次再试
         pass
 
@@ -283,13 +328,13 @@ def get_current(force: bool = False) -> dict | None:
     ttl = max(5, config.weather_cache_minutes) * 60
     now = time.time()
     if _cache["data"]:
-        if now - _cache["at"] >= ttl and now >= _cache["fail_until"]:
+        if force or (now - _cache["at"] >= ttl and now >= _cache["fail_until"]):
             _refresh_async()
         return _cache["data"]
 
-    if not _cache["data"] and _cache["at"] == 0.0:
+    if _cache["at"] == 0.0:
         _load_disk_cache()
-    if now >= _cache["fail_until"]:
+    if force or now >= _cache["fail_until"]:
         _refresh_async()
     return _cache["data"]
 

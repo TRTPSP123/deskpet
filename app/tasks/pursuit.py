@@ -167,8 +167,19 @@ def remember_topic(text: str) -> None:
 
 
 def avoid_block() -> str:
-    """给提示词用：最近问过的事，别再问一遍。"""
-    keys = [x.get("k", "") for x in _load_topics()[-8:] if x.get("k")]
+    """给提示词用：最近问过的事，别再问一遍（只取 TOPIC_TTL_H 内的新鲜话题）。"""
+    cut = _now_ms() - int(TOPIC_TTL_H * 3600 * 1000)
+    fresh: list[dict] = []
+    for x in _load_topics():
+        if not x.get("k"):
+            continue
+        try:
+            if int(x.get("t", 0) or 0) < cut:
+                continue
+        except Exception:
+            continue
+        fresh.append(x)
+    keys = [str(x.get("k", "")) for x in fresh[-8:]]
     if not keys:
         return ""
     return "、".join(keys)

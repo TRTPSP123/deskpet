@@ -51,7 +51,7 @@ def _ensure() -> None:
         _LOG.addHandler(logging.NullHandler())
 
 
-_SECRET_RE = re.compile(r"(sk-[A-Za-z0-9_\-]{6,}|ark-[A-Za-z0-9\-]{6,}|AKIA[0-9A-Z]{12,}|AIza[0-9A-Za-z_\-]{20,})")
+_SECRET_RE = re.compile(r"(?<![A-Za-z0-9_])(sk-[A-Za-z0-9_\-]{6,}|ark-[A-Za-z0-9\-]{6,}|AKIA[0-9A-Z]{12,}|AIza[0-9A-Za-z_\-]{20,})")
 
 # 除了裸 key，还有几种"藏在句子里"的写法（#78 回归补的）：
 #   Authorization: Bearer xxxxx        → Bearer 后面那串

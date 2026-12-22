@@ -194,7 +194,8 @@ RETIRED_MODELS = {
     "kimi-latest": "kimi-k3.1-pro", "moonshot-v1-8k": "kimi-k3.1-pro", "moonshot-v1-32k": "kimi-k3.1-pro",
     "glm-4-flash": "glm-4.7", "glm-4-flash-250414": "glm-4.7",
     "qwen-turbo": "qwen-flash", "qwen-plus-latest": "qwen-flash", "qwen-max-latest": "qwen-max",
-    "siliconflow:deepseek-ai/DeepSeek-V3": "deepseek-flash", "siliconflow:Qwen/Qwen2.5-72B-Instruct": "deepseek-flash",
+    "siliconflow:deepseek-ai/DeepSeek-V3": "deepseek:deepseek-flash",
+    "siliconflow:Qwen/Qwen2.5-72B-Instruct": "deepseek:deepseek-flash",
 }
 
 # 内置文字模型清单：按 2026-11-30 各家官方文档核对，只列能聊天的文字模型。
@@ -284,6 +285,8 @@ def current_model(cid: str | None = None, override: str | None = None) -> dict:
                 prov, _, mid = new_name.partition(":")
             else:
                 mid = new_name
+            # 旧名换新名后 key 也必须同步，否则返回/显示仍是停用名；跨 provider 的旧名也已切到新家
+            act = f"{prov}:{mid}" if prov and mid else act
             break
     p = (config.llm_providers or {}).get(prov) or {}
     # 首启引导填的 key 存 settings（`llm.api_key.<provider>`），不写回 config.yaml：
