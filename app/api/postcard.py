@@ -840,8 +840,16 @@ def _my_address() -> dict:
 
 
 def _file_in(name: str, base: str) -> bool:
+    """只认 base 目录下的单层文件名：绝对路径、../、子目录一律不认。"""
     try:
-        return bool(name) and os.path.isfile(os.path.join(base, str(name)))
+        n = str(name or "")
+        if not n or "/" in n or "\\" in n or n in (".", ".."):
+            return False
+        base_abs = os.path.abspath(base)
+        p = os.path.abspath(os.path.join(base_abs, n))
+        if os.path.commonpath([base_abs, p]) != base_abs:
+            return False
+        return os.path.isfile(p)
     except Exception:  # noqa: BLE001
         return False
 
@@ -2030,9 +2038,10 @@ def postcard_image(pid: str):
     row = db.get_conn().execute("SELECT image FROM postcards WHERE id=?", (pid,)).fetchone()
     if not row or not row["image"]:
         raise HTTPException(status_code=404, detail="no image")
-    path = os.path.join(_img_dir(), str(row["image"]))
-    if not os.path.exists(path):
+    name = os.path.basename(str(row["image"]))
+    if not _file_in(name, _img_dir()):
         raise HTTPException(status_code=404, detail="image file missing")
+    path = os.path.join(_img_dir(), name)
     return FileResponse(path, media_type=_media_type(path))
 
 
@@ -2042,9 +2051,10 @@ def postcard_stamp(pid: str):
     row = db.get_conn().execute("SELECT stamp_img FROM postcards WHERE id=?", (pid,)).fetchone()
     if not row or not row["stamp_img"]:
         raise HTTPException(status_code=404, detail="no stamp")
-    path = os.path.join(_img_dir(), str(row["stamp_img"]))
-    if not os.path.exists(path):
+    name = os.path.basename(str(row["stamp_img"]))
+    if not _file_in(name, _img_dir()):
         raise HTTPException(status_code=404, detail="stamp missing")
+    path = os.path.join(_img_dir(), name)
     return FileResponse(path, media_type=_media_type(path))
 
 
@@ -2054,9 +2064,10 @@ def postcard_mini(pid: str):
     row = db.get_conn().execute("SELECT mini FROM postcards WHERE id=?", (pid,)).fetchone()
     if not row or not row["mini"]:
         raise HTTPException(status_code=404, detail="no mini")
-    path = os.path.join(_img_dir(), str(row["mini"]))
-    if not os.path.exists(path):
+    name = os.path.basename(str(row["mini"]))
+    if not _file_in(name, _img_dir()):
         raise HTTPException(status_code=404, detail="mini missing")
+    path = os.path.join(_img_dir(), name)
     return FileResponse(path, media_type=_media_type(path))
 
 
@@ -2067,9 +2078,10 @@ def postcard_ref(pid: str):
     row = db.get_conn().execute("SELECT ref_image FROM postcards WHERE id=?", (pid,)).fetchone()
     if not row or not row["ref_image"]:
         raise HTTPException(status_code=404, detail="no ref")
-    path = os.path.join(_ref_dir(), str(row["ref_image"]))
-    if not os.path.exists(path):
+    name = os.path.basename(str(row["ref_image"]))
+    if not _file_in(name, _ref_dir()):
         raise HTTPException(status_code=404, detail="ref missing")
+    path = os.path.join(_ref_dir(), name)
     return FileResponse(path, media_type="image/jpeg")
 
 
@@ -2084,16 +2096,17 @@ def delete_postcard(pid: str) -> dict:
             if not f:
                 continue
             try:
-                p = os.path.join(_img_dir(), str(f))
-                if os.path.exists(p):
-                    os.remove(p)
+                name = os.path.basename(str(f))
+                if not _file_in(name, _img_dir()):
+                    continue
+                os.remove(os.path.join(_img_dir(), name))
             except Exception as _exc:  # noqa: BLE001
                 _log_exc("postcard.del_img", _exc)
         if row["ref_image"]:
             try:
-                p = os.path.join(_ref_dir(), str(row["ref_image"]))
-                if os.path.exists(p):
-                    os.remove(p)
+                name = os.path.basename(str(row["ref_image"]))
+                if _file_in(name, _ref_dir()):
+                    os.remove(os.path.join(_ref_dir(), name))
             except Exception as _exc:  # noqa: BLE001
                 _log_exc("postcard.del_ref", _exc)
     _sweep_quietly(force=True)
@@ -2172,14 +2185,20 @@ def send_for_travel(session_id: str, place: str, title: str = "",
     place = (place or "").strip()[:40]
     if not place or not _enabled():
         return ""
-    if not _interval_ok():                # 还没到下一张的间隔（1/3/7/14 天），不寄
-        return ""
-    if _daily_used() >= _daily_limit():   # 今天已经寄满 1/2/3 张，就不寄了（花的是真钱）
-        return ""
     day = time.strftime("%Y-%m-%d")
     day0 = int(time.mktime(time.strptime(day, "%Y-%m-%d")) * 1000)
     key = place + "|" + day
     with _auto_lock:
+        # 间隔/每日上限/去重必须在同一把锁里复查：两个不同地点同时进来时，
+        # 若只在锁外各查一次，都会看到「今天还没寄」，一起出图就绕过每日张数限制（花真钱）。
+        if not _interval_ok():
+            return ""
+        try:
+            inflight_today = sum(1 for k in _auto_inflight if k.endswith("|" + day))
+        except Exception:
+            inflight_today = len(_auto_inflight)
+        if _daily_used() + inflight_today >= _daily_limit():
+            return ""
         if key in _auto_inflight:
             return ""
         try:

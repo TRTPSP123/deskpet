@@ -2,6 +2,7 @@
 from __future__ import annotations
 from ..core.safe import log_exc as _log_exc  # 静默异常留痕
 
+import asyncio
 import io
 import json
 import os
@@ -275,10 +276,16 @@ def _validate_import_zip(zf: zipfile.ZipFile):
     if "manifest.json" not in names or "deskpet.db" not in names:
         raise HTTPException(status_code=400, detail="记忆包缺少 manifest.json 或 deskpet.db")
     try:
+        minfo = zf.getinfo("manifest.json")
+        if minfo.file_size > MAX_MANIFEST_BYTES:
+            raise HTTPException(status_code=400, detail="manifest.json 过大")
         info = zf.getinfo("deskpet.db")
         if info.file_size > MAX_IMPORT_DB_BYTES:
             raise HTTPException(status_code=400, detail="记忆包里的数据库太大，已拒绝导入")
-        raw_manifest = zf.read("manifest.json")
+        # 不直接 zf.read(manifest)：zip 头里的 file_size 可以伪造，按启动前上限流式读，
+        # 超一个字节就停，避免小压缩包解压出几百 MB 把内存打爆。
+        with zf.open("manifest.json") as mf:
+            raw_manifest = mf.read(MAX_MANIFEST_BYTES + 1)
     except HTTPException:
         raise
     except Exception:
@@ -335,35 +342,60 @@ def _validate_import_zip(zf: zipfile.ZipFile):
     return tmp_db
 
 
+def _validate_import_path(path) -> Path:
+    try:
+        zf = zipfile.ZipFile(path)
+    except zipfile.BadZipFile:
+        raise HTTPException(status_code=400, detail="不是有效的记忆包 zip")
+    with zf:
+        return _validate_import_zip(zf)
+
+
 @router.post("/api/memory/import")
 async def import_memory(request: Request, file: UploadFile = File(...)) -> dict:
     """导入记忆包：校验 manifest/数据库 → 快照当前数据 → 落待导入目录，重启后生效。"""
     _local_only(request, "导入记忆包")
-    data = await file.read(MAX_IMPORT_BYTES + 1)
-    if len(data) > MAX_IMPORT_BYTES:
-        raise HTTPException(status_code=413, detail="记忆包过大")
+    config.data_dir.mkdir(parents=True, exist_ok=True)
+    tmp_zip = config.data_dir / f".import-upload-{uuid.uuid4().hex}.zip"
+    tmp_db = None
     try:
-        zf = zipfile.ZipFile(io.BytesIO(data))
-    except zipfile.BadZipFile:
-        raise HTTPException(status_code=400, detail="不是有效的记忆包 zip")
+        # 分块落临时文件：以前 file.read(300MB+1) 一次性读进内存，大包会直接顶高内存。
+        total = 0
+        with open(tmp_zip, "wb") as out:
+            while True:
+                chunk = await file.read(1024 * 1024)
+                if not chunk:
+                    break
+                total += len(chunk)
+                if total > MAX_IMPORT_BYTES:
+                    raise HTTPException(status_code=413, detail="记忆包过大")
+                out.write(chunk)
 
-    tmp_db = _validate_import_zip(zf)
-    try:
-        # 快照当前数据到 backup（导入前防丢数据）；快照失败则中止，不动现有 pending
-        from ..core import backup
+        # 解压/查库是阻塞操作，放线程池里跑，别把整个服务的事件循环卡住。
+        tmp_db = await asyncio.to_thread(_validate_import_path, tmp_zip)
         try:
-            backup.snapshot_data("pre_import")
-        except Exception as exc:
-            raise HTTPException(
-                status_code=500, detail=f"导入前自动快照失败，已中止：{type(exc).__name__}") from exc
+            # 快照当前数据到 backup（导入前防丢数据）；快照失败则中止，不动现有 pending
+            from ..core import backup
+            try:
+                backup.snapshot_data("pre_import")
+            except Exception as exc:
+                raise HTTPException(
+                    status_code=500, detail=f"导入前自动快照失败，已中止：{type(exc).__name__}") from exc
 
-        # 校验通过后才原子替换待导入 db，避免坏包覆盖之前排队的好包
-        pending = config.data_dir / "import"
-        pending.mkdir(parents=True, exist_ok=True)
-        os.replace(tmp_db, pending / "deskpet.db")
+            # 校验通过后才原子替换待导入 db，避免坏包覆盖之前排队的好包
+            pending = config.data_dir / "import"
+            pending.mkdir(parents=True, exist_ok=True)
+            os.replace(tmp_db, pending / "deskpet.db")
+            tmp_db = None
+        finally:
+            if tmp_db is not None:
+                try:
+                    tmp_db.unlink(missing_ok=True)
+                except Exception:
+                    pass
     finally:
         try:
-            tmp_db.unlink(missing_ok=True)
+            tmp_zip.unlink(missing_ok=True)
         except Exception:
             pass
 
@@ -769,21 +801,31 @@ def diary_marks(day: str) -> dict:
 
 @router.post("/api/memory/diary/mark")
 def diary_mark_add(mk: MarkIn) -> dict:
+    import datetime as _dt
     import time as _t
     import uuid
 
-    if mk.end <= mk.start:
+    # day 是日记本的主键维度、start/end 会按字符偏移拿去切片；非法值一旦落库就会
+    # 让批注挂到不存在的日子，或把超长范围写进目录。这里按真实日期和合理区间拦。
+    try:
+        _dt.date.fromisoformat(str(mk.day or ""))
+    except ValueError:
+        return {"ok": False, "error": "day 必须是 YYYY-MM-DD 的真实日期"}
+    if mk.start < 0 or mk.end <= mk.start:
         return {"ok": False, "error": "range"}
+    if mk.end - mk.start > 20000:
+        return {"ok": False, "error": "range too large"}
     mid = uuid.uuid4().hex[:16]
     try:
         conn = db.get_conn()
-        conn.execute(
-            """INSERT INTO diary_marks(id, day, start_off, end_off, snippet, color, note, created_at)
-               VALUES(?,?,?,?,?,?,?,?)""",
-            (mid, mk.day, mk.start, mk.end, mk.snippet[:200], mk.color[:16], mk.note[:400],
-             int(_t.time() * 1000)),
-        )
-        conn.commit()
+        with db._lock:
+            conn.execute(
+                """INSERT INTO diary_marks(id, day, start_off, end_off, snippet, color, note, created_at)
+                   VALUES(?,?,?,?,?,?,?,?)""",
+                (mid, mk.day, mk.start, mk.end, mk.snippet[:200], mk.color[:16], mk.note[:400],
+                 int(_t.time() * 1000)),
+            )
+            conn.commit()
         return {"ok": True, "id": mid}
     except Exception as exc:
         return {"ok": False, "error": f"{type(exc).__name__}: {exc}"}
@@ -793,8 +835,9 @@ def diary_mark_add(mk: MarkIn) -> dict:
 def diary_mark_del(mid: str) -> dict:
     try:
         conn = db.get_conn()
-        conn.execute("DELETE FROM diary_marks WHERE id = ?", (mid,))
-        conn.commit()
+        with db._lock:
+            conn.execute("DELETE FROM diary_marks WHERE id = ?", (mid,))
+            conn.commit()
         return {"ok": True}
     except Exception as exc:
         return {"ok": False, "error": f"{type(exc).__name__}: {exc}"}

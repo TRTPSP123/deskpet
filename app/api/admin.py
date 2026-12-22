@@ -211,6 +211,16 @@ def _verify_snapshot(name: str) -> dict:
             "episodes": _count("episodes"),
             "profile": _count("user_profile"),
         }
+    except Exception as exc:  # noqa: BLE001 - 坏到打不开也返回可读结果，别让校验接口 500
+        return {
+            "ok": False,
+            "name": name,
+            "integrity": f"{type(exc).__name__}: {str(exc)[:120]}",
+            "mb": round(src.stat().st_size / 1048576, 2) if src.exists() else 0,
+            "messages": -1,
+            "episodes": -1,
+            "profile": -1,
+        }
     finally:
         if con is not None:
             try:
@@ -358,11 +368,21 @@ def admin_restore(request: Request, payload: dict | None = Body(default=None)) -
     snap = _snapshot_dir(name)
     if not (snap / "deskpet.db").is_file():
         raise HTTPException(status_code=400, detail="这份快照里没有 deskpet.db")
+    # 预约回滚会在下次启动直接覆盖主库；必须当场校验完整性，不能只拦路径和文件名。
+    ver = _verify_snapshot(name)
+    if not ver.get("ok") or int(ver.get("messages", -1)) < 0:
+        raise HTTPException(
+            status_code=400,
+            detail="这份快照校验没通过，不能拿来覆盖当前数据：" + str(ver.get("integrity") or "核心表缺失"),
+        )
     flag = config.data_dir / "restore.json"
-    flag.write_text(
+    flag.parent.mkdir(parents=True, exist_ok=True)
+    tmp_flag = flag.with_name(flag.name + ".tmp")
+    tmp_flag.write_text(
         _json.dumps({"snapshot": str(snap), "at": int(_time.time() * 1000)}, ensure_ascii=False),
         encoding="utf-8",
     )
+    os.replace(tmp_flag, flag)
 
     def _bye() -> None:
         _time.sleep(0.8)          # 先让这次 HTTP 响应发出去

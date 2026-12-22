@@ -150,14 +150,25 @@ def tts(req: TTSIn) -> dict:
         return {"ok": False, "error": hint}
     # 顺手把这段合成留在 voices/ 并挂到消息上：一次合成就够，播放和历史回放共用
     if req.session_id and int(req.seq or 0) > 0:
+        clip = uuid.uuid4().hex[:16] + ".mp3"
+        path = os.path.join(_clip_dir(), clip)
         try:
-            clip = uuid.uuid4().hex[:16] + ".mp3"
-            with open(os.path.join(_clip_dir(), clip), "wb") as f:
+            with open(path, "wb") as f:
                 f.write(audio)
             from ..memory import store as store_mod
-            store_mod.attach_audio(req.session_id, int(req.seq), clip, 0)
-        except Exception:  # noqa: BLE001
-            pass
+            attached = store_mod.attach_audio(req.session_id, int(req.seq), clip, 0)
+            if not attached:
+                try:
+                    os.remove(path)
+                except OSError:
+                    pass
+        except Exception as exc:  # noqa: BLE001
+            # 挂接失败不能把刚写的音频留在 voices/ 里成孤儿；base64 音频仍会正常返回。
+            try:
+                os.remove(path)
+            except OSError:
+                pass
+            _log_exc("voice.tts.attach", exc)
     return {"ok": True, "audio": base64.b64encode(audio).decode(), "format": "mp3"}
 
 
@@ -376,9 +387,17 @@ def voice_save(req: SaveIn) -> dict:
     if req.session_id and int(req.seq or 0) > 0:
         from ..memory import store as store_mod
         try:
-            store_mod.attach_audio(req.session_id, int(req.seq), clip, 0)
-        except Exception:  # noqa: BLE001
-            pass
+            attached = store_mod.attach_audio(req.session_id, int(req.seq), clip, 0)
+        except Exception as exc:  # noqa: BLE001
+            _log_exc("voice.save.attach", exc)
+            attached = False
+        if not attached:
+            # 这条消息不存在/挂不上：删掉刚落的音频，别报「成功」还留一个没人引用的孤儿文件。
+            try:
+                os.remove(path)
+            except OSError:
+                pass
+            return {"ok": False, "error": "没找到要挂接的消息，语音没有保存"}
     return {"ok": True, "clip": clip}
 
 

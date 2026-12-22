@@ -86,6 +86,25 @@ def _log_stats() -> dict:
     return out
 
 
+_TAIL_BYTES = 64 * 1024
+
+
+def _tail_text(path) -> str:
+    """只读日志末尾 64KB：历史趋势只需要最后几十行，不能为它整份读进内存。"""
+    size = path.stat().st_size
+    keep = min(size, _TAIL_BYTES)
+    with path.open("rb") as f:
+        if size > _TAIL_BYTES:
+            f.seek(size - _TAIL_BYTES)
+        raw = f.read(keep)
+    text = raw.decode("utf-8", errors="replace")
+    if size > _TAIL_BYTES:
+        nl = text.find("\n")
+        if nl != -1:
+            text = text[nl + 1:]
+    return text
+
+
 def _startup_stats() -> dict:
     """冷启动耗时（#83）：进程内记的最近一次 + startup.log 里的历史。"""
     try:
@@ -98,7 +117,7 @@ def _startup_stats() -> dict:
 
             log = DATA_HOME / "logs" / "startup.log"
             if log.exists():
-                hist = _st.parse_log(log.read_text(encoding="utf-8", errors="replace"), limit=10)
+                hist = _st.parse_log(_tail_text(log), limit=10)
         except Exception:  # noqa: BLE001
             hist = []
         return {"ms": cur["ms"], "at": cur["at"], "port": cur["port"], "history": hist}
@@ -118,7 +137,7 @@ def _mem_stats() -> dict:
 
             log = DATA_HOME / "logs" / "mem.log"
             if log.exists():
-                hist = _mw.parse_log(log.read_text(encoding="utf-8", errors="replace"), limit=20)
+                hist = _mw.parse_log(_tail_text(log), limit=20)
         except Exception:  # noqa: BLE001
             hist = []
         return {**cur, "history": hist}

@@ -1,0 +1,108 @@
+{
+  "suite": "K633 连续 20 轮审计修复（20 轮 / 20 个缺陷点）",
+  "passed": 20,
+  "total": 20,
+  "all_pass": true,
+  "results": [
+    {
+      "name": "R01_health_startup_log_tail_only",
+      "ok": true,
+      "detail": "{\"err\": \"\", \"hist0\": [{\"at\": \"2026-12-22 10:00:39\", \"build\": \"build1\", \"ms\": 2499}, {\"at\": \"2026-12-22 10:00:38\", \"build\": \"build1\", \"ms\": 2498}], \"hist_len\": 10, \"st\": {\"ms\": 0, \"at\": \"\", \"port\": 0, \"history\": [{\"at\": \"2026-12-22 10:00:39\", \"build\": \"build1\", \"ms\": 2499}, {\"at\": \"2026-12-22 10:00:38\", \"build\": \"build1\", \"ms\": 2498}, {\"at\": \"2026-12-22 10:00:37\", \"build\": \"build1\", \"ms\": 2497}, {\"at\": \"2026-12-22 10:00:36\", \"build\": \"build1\", \"ms\": 2496}, {\"at\": \"2026-12-22 10:00:35\", \"build\": \"build1\", \"ms\": 2495}, {\"at\": \"2026-12-22 10:00:34\", \"build\": \"build1\", \"ms\": 2494}, {\"at\": \"2026-12-22 10:00:33\", \"build\": \"build1\", \"ms\": 2493}, {\"at\": \"2026-12-22 10:00:32\", \"build\": \"build1\", \"ms\": 2492}, {\"at\": \"2026-12-22 10:00:31\", \"build\": \"build1\", \"ms\": 2491}, {\"at\": \"2026-12-22 10:00:30\", \"build\": \"build1\", \"ms\": 2490}]}}"
+    },
+    {
+      "name": "R02_health_mem_log_tail_only",
+      "ok": true,
+      "detail": "{\"err\": \"\", \"hist0\": [{\"at\": \"2026-12-22 10:00:39\", \"mb\": 1249.5}, {\"at\": \"2026-12-22 10:00:38\", \"mb\": 1249.0}], \"hist_len\": 20, \"st\": {\"mb\": 0.0, \"peak\": 0.0, \"samples\": 0, \"since\": \"\", \"interval_s\": 300, \"history\": [{\"at\": \"2026-12-22 10:00:39\", \"mb\": 1249.5}, {\"at\": \"2026-12-22 10:00:38\", \"mb\": 1249.0}, {\"at\": \"2026-12-22 10:00:37\", \"mb\": 1248.5}, {\"at\": \"2026-12-22 10:00:36\", \"mb\": 1248.0}, {\"at\": \"2026-12-22 10:00:35\", \"mb\": 1247.5}, {\"at\": \"2026-12-22 10:00:34\", \"mb\": 1247.0}, {\"at\": \"2026-12-22 10:00:33\", \"mb\": 1246.5}, {\"at\": \"2026-12-22 10:00:32\", \"mb\": 1246.0}, {\"at\": \"2026-12-22 10:00:31\", \"mb\": 1245.5}, {\"at\": \"2026-12-22 10:00:30\", \"mb\": 1245.0}, {\"at\": \"2026-12-22 10:00:29\", \"mb\": 1244.5}, {\"at\": \"2026-12-22 10:00:28\", \"mb\": 1244.0}, {\"at\": \"2026-12-22 10:00:27\", \"mb\": 1243.5}, {\"at\": \"2026-12-22 10:00:26\", \"mb\": 1243.0}, {\"at\": \"2026-12-22 10:00:25\", \"mb\": 1242.5}, {\"at\": \"2026-12-22 10:00:24\", \"mb\": 1242.0}, {\"at\": \"2026-12-22 10:00:23\", \"mb\": 1241.5}, {\"at\": \"2026-12-22 10:00:22\", \"mb\": 1241.0}, {\"at\": \"2026-12-22 10:00:21\", \"mb\": 1240.5}, {\"at\": \"2026-12-22 10:00:20\", \"mb\": 1240.0}]}}"
+    },
+    {
+      "name": "R03_clear_memory_rolls_back_on_partial_failure",
+      "ok": true,
+      "detail": "{\"res\": {\"ok\": false, \"backup\": \"dummy-backup\", \"error\": \"清空记忆失败，已回滚，数据没有动（失败表：messages、sessions）\"}, \"before\": 1, \"after\": 1}"
+    },
+    {
+      "name": "R05_admin_restore_verifies_snapshot_integrity",
+      "ok": true,
+      "detail": "{\"good_json\": {\"ok\": true, \"will_restart\": true, \"snapshot\": \"good-snap\"}, \"good_flag\": true, \"bad_exc_code\": 400, \"bad_exc_detail\": \"这份快照校验没通过，不能拿来覆盖当前数据：DatabaseError: file is not a database\", \"flag_after_bad\": false}"
+    },
+    {
+      "name": "R06_reindex_rollback_scoped_profile_delete",
+      "ok": true,
+      "detail": "{\"ep\": {\"ok\": true, \"restored\": 1}, \"merge\": {\"ok\": true, \"restored\": 0}, \"legacy\": {\"ok\": true, \"restored\": 0}, \"keep\": 1, \"new_gone\": true, \"old_back\": true, \"add_gone\": true, \"legA_gone\": true, \"legB_kept\": true}"
+    },
+    {
+      "name": "R07_reindex_rollback_atomic_and_idempotent",
+      "ok": true,
+      "detail": "{\"fail\": {\"ok\": false, \"error\": \"回滚失败，已撤销本次回滚：ValueError\"}, \"still_new\": true, \"old_not_restored\": true, \"status_mid\": \"done\", \"ok\": {\"ok\": true, \"restored\": 1}, \"again\": {\"ok\": false, \"error\": \"这次重建已经回滚过了，不用再回滚一次\"}, \"new_gone2\": true, \"old_back2\": true, \"keep\": true}"
+    },
+    {
+      "name": "R08_weather_invalid_city_keeps_previous",
+      "ok": true,
+      "detail": "{\"res\": {\"ok\": false, \"city\": \"查无此城市\", \"resolved\": null, \"error\": \"没找到这个城市，换个写法试试\"}, \"stored\": \"合肥\", \"cache\": {\"at\": 123.0, \"data\": {\"marker\": \"keep\"}, \"fail_until\": 0.0, \"fails\": 0, \"warned\": false}}"
+    },
+    {
+      "name": "R09_weather_explicit_empty_overrides_config_default",
+      "ok": true,
+      "detail": "{\"get_city\": \"\", \"db_value\": \"\"}"
+    },
+    {
+      "name": "R10_weather_autonomous_regions_candidates",
+      "ok": true,
+      "detail": "{\"内蒙古自治区\": {\"cands\": [\"内蒙古自治区\", \"内蒙古\"], \"ok\": true}, \"广西壮族自治区\": {\"cands\": [\"广西壮族自治区\", \"广西\"], \"ok\": true}, \"西藏自治区\": {\"cands\": [\"西藏自治区\", \"西藏\"], \"ok\": true}, \"宁夏回族自治区\": {\"cands\": [\"宁夏回族自治区\", \"宁夏\"], \"ok\": true}, \"新疆维吾尔自治区\": {\"cands\": [\"新疆维吾尔自治区\", \"新疆\"], \"ok\": true}, \"香港特别行政区\": {\"cands\": [\"香港特别行政区\", \"香港\"], \"ok\": true}, \"澳门特别行政区\": {\"cands\": [\"澳门特别行政区\", \"澳门\"], \"ok\": true}}"
+    },
+    {
+      "name": "R11_diary_marks_validate_day_and_range",
+      "ok": true,
+      "detail": "{\"bad_day\": {\"ok\": false, \"error\": \"day 必须是 YYYY-MM-DD 的真实日期\"}, \"neg\": {\"ok\": false, \"error\": \"range\"}, \"huge\": {\"ok\": false, \"error\": \"range too large\"}, \"ok\": {\"ok\": true, \"id\": \"c8673b9215014f0d\"}, \"del\": {\"ok\": true}, \"before\": 0, \"after\": 0}"
+    },
+    {
+      "name": "R12_episode_search_like_escapes_wildcards",
+      "ok": true,
+      "detail": "{\"pct_ids\": [\"ep_k633_pct\"], \"under_ids\": [\"ep_k633_under\"]}"
+    },
+    {
+      "name": "R13_postcard_send_concurrency_respects_daily_limit",
+      "ok": true,
+      "detail": "{\"first\": \"地点甲\", \"second\": \"\", \"calls\": 1, \"inflight\": []}"
+    },
+    {
+      "name": "R14_postcard_media_path_traversal_blocked",
+      "ok": true,
+      "detail": "{\"status\": 404, \"file_in\": false, \"sub\": false}"
+    },
+    {
+      "name": "R15_memory_import_streams_and_limits",
+      "ok": true,
+      "detail": "{\"valid_code\": 200, \"valid_json\": {\"ok\": true, \"msg\": \"记忆包已就绪，重启服务后生效\", \"backup\": \"pre_import 快照已存 backup/ 目录\"}, \"read_sizes\": [1048576], \"big_status\": 413, \"leftovers\": []}"
+    },
+    {
+      "name": "R16_memory_import_checks_manifest_size_before_read",
+      "ok": true,
+      "detail": "{\"code\": 400, \"read_called\": false, \"exc\": \"\"}"
+    },
+    {
+      "name": "R17_voice_attach_failure_no_orphan_clip",
+      "ok": true,
+      "detail": "{\"save\": {\"ok\": false, \"error\": \"没找到要挂接的消息，语音没有保存\"}, \"files_save\": [], \"tts_ok\": true, \"files_tts\": []}"
+    },
+    {
+      "name": "R18_assistant_upload_cancel_cleans_partial",
+      "ok": true,
+      "detail": "{\"caught\": \"CancelledError\", \"leftovers\": []}"
+    },
+    {
+      "name": "R19_moments_audio_validation_and_cleanup",
+      "ok": true,
+      "detail": "{\"bad\": {\"ok\": false, \"error\": \"音频路径不合法\"}, \"sec_bad\": {\"ok\": false, \"error\": \"音频时长不合法\"}, \"c1\": true, \"c2\": true, \"c3\": true, \"shared_kept\": true, \"shared_gone\": true, \"all_gone\": true}"
+    },
+    {
+      "name": "R20_debug_log_uses_data_home_caps_and_rotates",
+      "ok": true,
+      "detail": "{\"ok\": {\"ok\": true}, \"first\": {\"event\": \"face\", \"t\": \"11:04:32\"}, \"big\": {\"ok\": false, \"error\": \"日志内容太大\"}, \"lines_after_big\": 1, \"rot\": {\"ok\": true}, \"rot_old\": true, \"rot_len\": 37}"
+    },
+    {
+      "name": "R04_migrate_data_uses_sqlite_online_backup",
+      "ok": true,
+      "detail": "{\"res\": {\"ok\": true, \"path\": \"E:\\\\2026-11-16-19-34-31\\\\_k633_migrate_test\\\\DeskPetData\", \"copied\": 5, \"restart\": false, \"moved\": 2, \"postcard_files\": 0, \"note\": \"已经切到新位置，现在就能用；不用重启。明信片和邮票也一起搬了。\"}, \"dest_has_msg\": true, \"copy_names\": [], \"no_sidecar_copy\": true}"
+    }
+  ]
+}

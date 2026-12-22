@@ -294,7 +294,7 @@ def run(scopes=SCOPES, limit: int = 0, allow_model: bool = False, days: int = 0,
                  e["unfinished"], e["source_ids"], e["salience"], e["confidence"],
                  1, e["zone"], e["tag"], _now_ms(), _now_ms()),
             )
-            created.append(e["id"])
+            created.append("ep:" + str(e["id"]))
         c.commit()
         stats["episodes_created"] = len(eps)
 
@@ -307,7 +307,7 @@ def run(scopes=SCOPES, limit: int = 0, allow_model: bool = False, days: int = 0,
             pf = [p for p in pf if (p["category"], p["facet"]) not in have]
             stats["merged_only"] = True
         for p in pf:
-            c.execute(
+            cur = c.execute(
                 """INSERT INTO user_profile(
                        category, facet, value, detail_level, confidence,
                        source_text, source_seq, status, created_at, updated_at)
@@ -316,7 +316,8 @@ def run(scopes=SCOPES, limit: int = 0, allow_model: bool = False, days: int = 0,
                  p["confidence"], p["source_text"], p["source_seq"],
                  _now_ms(), _now_ms()),
             )
-            created.append(f"{p['category']}/{p['facet']}")
+            # 记 rowid 才能只删本次新建的画像行；不能回滚时把整张 active 表清空。
+            created.append(f"pf:{int(cur.lastrowid)}")
         c.commit()
         stats["profile_created"] = len(pf)
 
@@ -333,30 +334,95 @@ def run(scopes=SCOPES, limit: int = 0, allow_model: bool = False, days: int = 0,
 def rollback(run_id: str) -> dict:
     _ensure_tables()
     c = _conn()
-    row = c.execute("SELECT * FROM reindex_runs WHERE id=?", (run_id,)).fetchone()
-    if not row:
-        return {"ok": False, "error": "没有这次重建记录"}
-    row = dict(row)
-    created = json.loads(row.get("created_ids") or "[]")
+    with db._lock:
+        row = c.execute("SELECT * FROM reindex_runs WHERE id=?", (run_id,)).fetchone()
+        if not row:
+            return {"ok": False, "error": "没有这次重建记录"}
+        row = dict(row)
+        if str(row.get("status") or "") == "rolled_back":
+            return {"ok": False, "error": "这次重建已经回滚过了，不用再回滚一次"}
+        try:
+            created = json.loads(row.get("created_ids") or "[]")
+            if not isinstance(created, list):
+                created = []
+            stats = json.loads(row.get("stats") or "{}")
+            if not isinstance(stats, dict):
+                stats = {}
+        except Exception:
+            return {"ok": False, "error": "这次重建的创建记录损坏，无法安全回滚"}
+        scopes = {s.strip() for s in str(row.get("scopes") or "").split(",") if s.strip()}
+        merge = bool(stats.get("merged_only"))
 
-    # 先删这次建出来的
-    for cid in created:
-        c.execute("DELETE FROM episodes WHERE id=?", (cid,))
-    c.execute("DELETE FROM user_profile WHERE status='active'")
-    c.commit()
+        ep_ids: list[str] = []
+        pf_rowids: list[int] = []
+        legacy_ep: list[str] = []
+        legacy_pf: list[str] = []
+        for item in created:
+            s = str(item or "")
+            if not s:
+                continue
+            if s.startswith("ep:"):
+                ep_ids.append(s[3:])
+            elif s.startswith("pf:"):
+                try:
+                    pf_rowids.append(int(s[3:].split(":", 1)[0]))
+                except ValueError:
+                    pass
+            elif "/" in s:
+                legacy_pf.append(s)
+            else:
+                legacy_ep.append(s)
 
-    # 再把归档的放回去
-    back = 0
-    for r in c.execute("SELECT tbl,payload FROM reindex_archive WHERE run_id=?", (run_id,)).fetchall():
-        tbl, payload = r["tbl"], json.loads(r["payload"])
-        cols = ",".join(payload.keys())
-        qs = ",".join("?" * len(payload))
-        c.execute(f"INSERT OR REPLACE INTO {tbl}({cols}) VALUES({qs})", list(payload.values()))
-        back += 1
-    c.commit()
-    c.execute("UPDATE reindex_runs SET status='rolled_back' WHERE id=?", (run_id,))
-    c.commit()
-    return {"ok": True, "restored": back}
+        try:
+            # 先删本次建出来的：按 scope / 本次 rowid 和 key 精确删，不能把无关 active 画像一锅端。
+            if "episodes" in scopes:
+                for eid in list(dict.fromkeys(ep_ids + legacy_ep)):
+                    c.execute("DELETE FROM episodes WHERE id=?", (eid,))
+            if "profile" in scopes:
+                for rid in dict.fromkeys(pf_rowids):
+                    c.execute("DELETE FROM user_profile WHERE rowid=?", (rid,))
+                # 兼容旧版记录（created_ids 里存的是 category/facet 字符串）；
+                # merge 旧记录没有归档，按 key 猜删可能误伤，跳过，只删上面能确认的 rowid。
+                if not merge:
+                    for key in dict.fromkeys(legacy_pf):
+                        if "/" not in key:
+                            continue
+                        cat, facet = key.split("/", 1)
+                        c.execute(
+                            "DELETE FROM user_profile WHERE status='active' AND category=? AND facet=?",
+                            (cat, facet),
+                        )
+
+            # 再把归档的放回去；整轮回滚在同一事务里，中途失败就全部撤销。
+            back = 0
+            for r in c.execute(
+                "SELECT tbl,payload FROM reindex_archive WHERE run_id=? ORDER BY rowid", (run_id,)
+            ).fetchall():
+                tbl = str(r["tbl"] or "")
+                if tbl not in ("episodes", "user_profile"):
+                    raise ValueError(f"未知归档表：{tbl}")
+                payload = json.loads(r["payload"])
+                if not isinstance(payload, dict) or not payload:
+                    raise ValueError("归档内容为空")
+                cols = ",".join('"' + str(k).replace('"', '""') + '"' for k in payload.keys())
+                qs = ",".join("?" * len(payload))
+                c.execute(f"INSERT OR REPLACE INTO {tbl}({cols}) VALUES({qs})", list(payload.values()))
+                back += 1
+            cur = c.execute(
+                "UPDATE reindex_runs SET status='rolled_back' WHERE id=? AND status<>'rolled_back'",
+                (run_id,),
+            )
+            if int(cur.rowcount or 0) == 0:
+                c.rollback()
+                return {"ok": False, "error": "这次重建已经回滚过了，不用再回滚一次"}
+            c.commit()
+            return {"ok": True, "restored": back}
+        except Exception as exc:  # noqa: BLE001
+            try:
+                c.rollback()
+            except Exception:
+                pass
+            return {"ok": False, "error": f"回滚失败，已撤销本次回滚：{type(exc).__name__}"}
 
 
 def diff(days: int = 30, limit: int = 0) -> dict:

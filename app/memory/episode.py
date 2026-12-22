@@ -220,9 +220,12 @@ def search_episodes(q: str, limit: int = 20) -> list:
                 return [dict(r) for r in rows]
         except Exception:  # noqa: BLE001
             pass
-    like = "%{}%".format(q)
+    # LIKE 里的 % / _ / \ 是通配符：用户搜「100%」「a_b」时必须按字面匹配。
+    esc = q.replace("\\", "\\\\").replace("%", "\\%").replace("_", "\\_")
+    like = "%{}%".format(esc)
     rows = conn.execute(
-        "SELECT * FROM episodes WHERE status = 'active' AND (what LIKE ? OR tag LIKE ?) "
+        "SELECT * FROM episodes WHERE status = 'active' "
+        "AND (what LIKE ? ESCAPE '\\' OR tag LIKE ? ESCAPE '\\') "
         "ORDER BY salience DESC LIMIT ?",
         (like, like, int(limit)),
     ).fetchall()

@@ -3,7 +3,10 @@
 from __future__ import annotations
 
 import json
+import math
+import os
 import random
+import re
 import time
 
 from fastapi import APIRouter, File, UploadFile
@@ -21,6 +24,50 @@ router = APIRouter()
 
 # K631：朋友圈语音条上限（分块读取）
 MAX_MOMENT_AUDIO_BYTES = 8 * 1024 * 1024
+_AUDIO_PATH_RE = re.compile(
+    r"^/moments_audio/([A-Za-z0-9][A-Za-z0-9._-]{0,79}\.(?:webm|ogg|mp3|m4a|wav))$"
+)
+
+
+def _audio_name(path: str | None) -> str | None:
+    """只认本应用上传音频的受控路径，拒绝任意路径/URL/目录穿越。"""
+    s = str(path or "")
+    m = _AUDIO_PATH_RE.match(s)
+    if not m:
+        return None
+    name = m.group(1)
+    if name in (".", "..") or "/" in name or "\\" in name or ".." in name:
+        return None
+    return name
+
+
+def _cleanup_audio_files(session_conn, paths: list[str]) -> int:
+    """动态删除/清空后清掉不再被任何评论引用的语音条，避免 moments_audio 越攒越多。"""
+    folder = DATA_HOME / "moments_audio"
+    names: list[str] = []
+    with db._lock:
+        for p in dict.fromkeys(str(x) for x in paths if x):
+            name = _audio_name(p)
+            if not name:
+                continue
+            try:
+                still = session_conn.execute(
+                    "SELECT 1 FROM moment_comments WHERE audio_path=? LIMIT 1", (p,)
+                ).fetchone()
+            except Exception:
+                still = True
+            if not still:
+                names.append(name)
+    removed = 0
+    for name in names:
+        try:
+            f = folder / name
+            if f.is_file():
+                f.unlink()
+                removed += 1
+        except OSError as _exc:  # noqa: BLE001
+            _log_exc("moments.audio_cleanup", _exc)
+    return removed
 
 
 def _now() -> int:
@@ -125,6 +172,16 @@ def comment(mid: int, req: CommentIn) -> dict:
     row = conn.execute("SELECT content FROM moments WHERE id=?", (mid,)).fetchone()
     if not row:
         return {"ok": False, "error": "动态不存在"}
+    if req.audio_path:
+        if not _audio_name(req.audio_path):
+            return {"ok": False, "error": "音频路径不合法"}
+    if req.audio_sec is not None:
+        try:
+            sec = float(req.audio_sec)
+        except (TypeError, ValueError):
+            return {"ok": False, "error": "音频时长不合法"}
+        if not math.isfinite(sec) or sec < 0 or sec > 300:
+            return {"ok": False, "error": "音频时长不合法"}
     # 文本：用户能看到 content；模型理解用 asr_text（语音条）或 content
     shown = req.content or req.sticker or ""
     understood = req.asr_text or req.content or req.sticker or ""
@@ -172,10 +229,14 @@ def delete_all() -> dict:
     # 注意：必须放在 /{mid} 之前，否则 "all" 会被当成 int 解析失败
     conn = db.get_conn()
     with db._lock:
+        paths = [str(r["audio_path"]) for r in conn.execute(
+            "SELECT DISTINCT audio_path FROM moment_comments "
+            "WHERE audio_path IS NOT NULL AND audio_path<>''").fetchall()]
         conn.execute("DELETE FROM moment_comments")
         conn.execute("DELETE FROM moment_likes")
         conn.execute("DELETE FROM moments")
         conn.commit()
+    _cleanup_audio_files(conn, paths)
     return {"ok": True}
 
 
@@ -183,8 +244,12 @@ def delete_all() -> dict:
 def delete(mid: int) -> dict:
     conn = db.get_conn()
     with db._lock:
+        paths = [str(r["audio_path"]) for r in conn.execute(
+            "SELECT DISTINCT audio_path FROM moment_comments "
+            "WHERE moment_id=? AND audio_path IS NOT NULL AND audio_path<>''", (mid,)).fetchall()]
         conn.execute("DELETE FROM moment_comments WHERE moment_id=?", (mid,))
         conn.execute("DELETE FROM moment_likes WHERE moment_id=?", (mid,))
         conn.execute("DELETE FROM moments WHERE id=?", (mid,))
         conn.commit()
+    _cleanup_audio_files(conn, paths)
     return {"ok": True}

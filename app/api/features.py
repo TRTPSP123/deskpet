@@ -10,6 +10,7 @@ from fastapi import APIRouter
 from pydantic import BaseModel
 
 from .. import db
+from ..config import DATA_HOME
 from ..core.safe import log_exc as _log_exc
 
 router = APIRouter()
@@ -797,14 +798,33 @@ def pet_reminders_snooze(req: ReminderIn) -> dict:
 @router.post("/api/debug/log")
 def debug_log(req: dict | None = None) -> dict:
     """界面自证用：把前端实际执行的换脸动作写进 logs/ui-debug.log（只追加，不读）。"""
-    import json as _json, time as _time
-    from pathlib import Path as _P
+    import json as _json, os as _os, time as _time
+    max_entry = 4096
+    max_log = 1024 * 1024
     body = req or {}
     try:
-        d = _P.home() / 'AppData' / 'Roaming' / 'DeskPet' / 'logs'
+        # 时间戳由服务端最后覆盖，不能由请求体伪造；也限制单条体积，避免一次灌爆日志。
+        entry = {**body, "t": _time.strftime("%H:%M:%S")}
+        line = _json.dumps(entry, ensure_ascii=False)
+        raw_len = len(line.encode("utf-8")) + 1
+        if raw_len > max_entry:
+            return {"ok": False, "error": "日志内容太大"}
+        # 用配置的数据目录，不能写死 C 盘用户目录（APPDATA 被改到 D/F 盘时会写错地方）。
+        d = DATA_HOME / "logs"
         d.mkdir(parents=True, exist_ok=True)
-        with (d / 'ui-debug.log').open('a', encoding='utf-8') as f:
-            f.write(_json.dumps({'t': _time.strftime('%H:%M:%S'), **body}, ensure_ascii=False) + '\n')
-        return {'ok': True}
+        p = d / "ui-debug.log"
+        try:
+            if p.exists() and p.stat().st_size + raw_len > max_log:
+                old = d / "ui-debug.log.1"
+                try:
+                    old.unlink(missing_ok=True)
+                except OSError:
+                    pass
+                _os.replace(p, old)
+        except OSError:
+            pass
+        with p.open("a", encoding="utf-8") as f:
+            f.write(line + "\n")
+        return {"ok": True}
     except Exception as e:  # noqa: BLE001
-        return {'ok': False, 'error': str(e)}
+        return {"ok": False, "error": str(e)}

@@ -197,37 +197,37 @@ async def assistant_upload(file: UploadFile = File(...)) -> dict:
         raise HTTPException(status_code=500, detail=f"上传目录不可写：{type(exc).__name__}: {exc}") from exc
     dest = dest_dir / f"{uuid.uuid4().hex[:10]}_{name}"
     written = 0
+    done = False
     try:
-        with open(dest, "wb") as out:
-            while True:
-                chunk = await file.read(1024 * 1024)
-                if not chunk:
-                    break
-                written += len(chunk)
-                if written > UPLOAD_MAX_BYTES:
-                    raise HTTPException(status_code=413, detail="单个附件不能超过 100MB")
-                out.write(chunk)
-    except HTTPException:
         try:
-            dest.unlink(missing_ok=True)
-        except OSError:
-            pass
-        raise
-    except Exception as exc:  # noqa: BLE001
-        try:
-            dest.unlink(missing_ok=True)
-        except OSError:
-            pass
-        raise HTTPException(status_code=500, detail=f"保存附件失败：{type(exc).__name__}") from exc
+            with open(dest, "wb") as out:
+                while True:
+                    chunk = await file.read(1024 * 1024)
+                    if not chunk:
+                        break
+                    written += len(chunk)
+                    if written > UPLOAD_MAX_BYTES:
+                        raise HTTPException(status_code=413, detail="单个附件不能超过 100MB")
+                    out.write(chunk)
+        except HTTPException:
+            raise
+        except Exception as exc:  # noqa: BLE001
+            raise HTTPException(status_code=500, detail=f"保存附件失败：{type(exc).__name__}") from exc
+        if written <= 0:
+            raise HTTPException(status_code=400, detail="附件是空文件")
+        done = True
+        return {"ok": True, "file": {"name": name, "path": str(dest.resolve()), "size": written}}
     finally:
-        await file.close()
-    if written <= 0:
+        # 包括客户端中途断开导致的 CancelledError：只要没完整成功，半截文件必须删掉。
+        if not done:
+            try:
+                dest.unlink(missing_ok=True)
+            except OSError:
+                pass
         try:
-            dest.unlink(missing_ok=True)
-        except OSError:
+            await file.close()
+        except Exception:  # noqa: BLE001
             pass
-        raise HTTPException(status_code=400, detail="附件是空文件")
-    return {"ok": True, "file": {"name": name, "path": str(dest.resolve()), "size": written}}
 
 
 @router.get("/api/assistant/artifacts")

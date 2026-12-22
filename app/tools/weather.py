@@ -116,6 +116,21 @@ def name_candidates(city: str) -> list[str]:
         if x and x not in out:
             out.append(x)
 
+    # 自治区 / 特别行政区名字本身也以「区」结尾，不能被下面按「区县」规则拒掉。
+    _region_short = {
+        "内蒙古自治区": "内蒙古", "广西壮族自治区": "广西", "西藏自治区": "西藏",
+        "宁夏回族自治区": "宁夏", "新疆维吾尔自治区": "新疆",
+        "香港特别行政区": "香港", "澳门特别行政区": "澳门",
+    }
+    if raw in _region_short:
+        push(raw)
+        push(_region_short[raw])
+        return out
+    if raw.endswith(("自治区", "特别行政区")):
+        push(raw)
+        push(_strip_suffix(raw))
+        return out
+
     is_district = any(raw.endswith(suf) for suf in DISTRICT_SUFFIXES) or any(
         suf in raw[1:] for suf in DISTRICT_SUFFIXES
     )
@@ -170,12 +185,14 @@ def get_city() -> str:
     try:
         from .. import settings_store as _ss
 
-        val = str(_ss.get("weather_city", "") or "").strip()
-        if val:
-            return val
+        # 必须区分「从没设过」(None) 和「用户明确清空」("")；否则 config.yaml 里有城市时
+        # 用户永远关不掉天气。
+        val = _ss.get("weather_city", None)
+        if val is not None:
+            return str(val or "").strip()
     except Exception:  # 无害：读不到/写不进就用默认，下次再试
         pass
-    return config.weather_city
+    return str(config.weather_city or "").strip()
 
 
 def set_city_db(city: str) -> None:
@@ -295,17 +312,28 @@ def weather_line() -> str:
 def set_city(city: str) -> dict:
     """设城市（写进 settings 表）；能解析出经纬度才算成功。"""
     city = (city or "").strip()
-    _cache["data"], _cache["at"] = None, 0.0
+    if not city:
+        # 明确清空：落库空串，避免旧城市继续留在设置里；同时清掉内存缓存。
+        try:
+            set_city_db("")
+        except Exception:
+            config.weather_city = ""
+        _cache["data"], _cache["at"] = None, 0.0
+        _cache["fail_until"] = 0.0
+        _cache["fails"] = 0
+        _cache["warned"] = False
+        return {"ok": True, "city": "", "resolved": None}
+    # 先解析校验，再落库：填错城市不能把原来能用的城市覆盖掉，也不能清掉已有缓存。
+    loc = geocode(city)
+    if not loc:
+        return {"ok": False, "city": city, "resolved": None, "error": "没找到这个城市，换个写法试试"}
     try:
         set_city_db(city)
     except Exception:
         config.weather_city = city
-    if not city:
-        return {"ok": True, "city": "", "resolved": None}
-    loc = geocode(city)
-    if not loc:
-        return {"ok": False, "city": city, "resolved": None, "error": "没找到这个城市，换个写法试试"}
     _cache["data"], _cache["at"] = None, 0.0
     _cache["fail_until"] = 0.0
+    _cache["fails"] = 0
+    _cache["warned"] = False
     get_current()  # 触发一次后台刷新
     return {"ok": True, "city": city, "resolved": loc}

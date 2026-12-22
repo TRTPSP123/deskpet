@@ -203,46 +203,79 @@ def migrate_data(req: MigrateIn, request: Request) -> dict:
         # 表现就是「换了存储位置，信箱里的图全没了」。现在用户内容目录整包搬。
         keep_dirs = {"files", "persona", "postcards", "backgrounds", "voices",
                      "petpacks", "plugins", "fonts", "characters"}
+        skip_files = {"deskpet.db", "deskpet.db-wal", "deskpet.db-shm"}
         for f in src.iterdir():
+            if f.name in skip_files:
+                continue
             if f.is_file():
                 shutil.copy2(f, dest / f.name)
                 copied.append(f.name)
             elif f.is_dir() and f.name in keep_dirs:
                 shutil.copytree(f, dest / f.name, dirs_exist_ok=True)
                 copied.append(f.name + "/")
-        # 校验：主库搬过去了、大小对得上，才算成功
+
+        # 主库必须用 SQLite 在线 backup：直接 copy2 数据库和 WAL/SHM 会在写入中途
+        # 拷出不一致的副本（WAL 与主库不配套、或漏掉还在 WAL 里的最新消息）。
+        from .. import db as _db
+
         sdb, ddb = src / "deskpet.db", dest / "deskpet.db"
+        if sdb.exists():
+            # 暂存文件放在目标根目录下一层（与 dest 同卷），既保证 os.replace 原子，
+            # 也避免搬迁中途失败时在 data/ 里留下半个主库。
+            tmp_ddb = tdir / ".deskpet.db.migrating"
+            try:
+                with _db._lock:
+                    if tmp_ddb.exists():
+                        tmp_ddb.unlink()
+                    src_conn = sqlite3.connect(str(sdb), timeout=15)
+                    dst_conn = sqlite3.connect(str(tmp_ddb))
+                    try:
+                        src_conn.backup(dst_conn)
+                        dst_conn.commit()
+                    finally:
+                        dst_conn.close()
+                        src_conn.close()
+                os.replace(tmp_ddb, ddb)
+                # 清掉旧位置残留的 WAL/SHM，避免它们和新主库拼错
+                for suffix in ("-wal", "-shm"):
+                    try:
+                        (dest / ("deskpet.db" + suffix)).unlink(missing_ok=True)
+                    except OSError:
+                        pass
+                copied.append("deskpet.db")
+            except Exception as e:
+                try:
+                    tmp_ddb.unlink(missing_ok=True)
+                except OSError:
+                    pass
+                return {"ok": False, "error": f"数据库一致性复制失败：{str(e)[:60]}（原位置没动）"}
         if not ddb.exists() or (sdb.exists() and ddb.stat().st_size < sdb.stat().st_size):
             return {"ok": False, "error": "数据没搬全，已停手，原位置没动"}
 
-        # ── 热切换（2026-11-21）：别让用户重启 ───────────────────────
-        # 1) 先把 WAL 落盘，否则刚聊的几句还在 -wal 里，拷过去就丢
-        from .. import db as _db
-
-        try:
-            _db.get_conn().execute("PRAGMA wal_checkpoint(TRUNCATE)")
-        except Exception as _exc:  # 留痕，不再静默
-            _log_exc('settings.py.L138', _exc)
-        # 2) 落盘后再补拷一次（主库 + wal/shm）
-        for name in ("deskpet.db", "deskpet.db-wal", "deskpet.db-shm"):
-            f = src / name
-            if f.exists():
-                shutil.copy2(f, dest / name)
-        # 3) 校验新库能开、消息条数一致
+        # 3) 校验新库能开、完整、消息条数一致（不直接信任文件大小）
         import sqlite3 as _sq
-
+        src_conn = None
+        dst_conn = None
         try:
             new_db = dest / "deskpet.db"
-            c_new = _sq.connect(str(new_db))
-            n_new = c_new.execute("SELECT COUNT(*) FROM messages").fetchone()[0]
-            c_new.close()
-            c_old = _sq.connect(str(src / "deskpet.db"))
-            n_old = c_old.execute("SELECT COUNT(*) FROM messages").fetchone()[0]
-            c_old.close()
+            dst_conn = _sq.connect(str(new_db))
+            n_new = dst_conn.execute("SELECT COUNT(*) FROM messages").fetchone()[0]
+            src_conn = _sq.connect(str(sdb))
+            n_old = src_conn.execute("SELECT COUNT(*) FROM messages").fetchone()[0]
             if n_new < n_old:
                 return {"ok": False, "error": f"新位置少 {n_old - n_new} 条消息，已停手（原位置没动）"}
+            qc = dst_conn.execute("PRAGMA quick_check").fetchone()
+            if not qc or str(qc[0]).lower() != "ok":
+                return {"ok": False, "error": "新位置数据库完整性校验失败，已停手（原位置没动）"}
         except Exception as e:
             return {"ok": False, "error": f"新库校验失败：{str(e)[:60]}（原位置没动）"}
+        finally:
+            for _c in (dst_conn, src_conn):
+                if _c is not None:
+                    try:
+                        _c.close()
+                    except Exception:
+                        pass
 
         # 3.5) 所有复制与校验都过了，最后才改配置（K631：校验失败时配置保持原样）
         from ..config import RES_DIR
@@ -420,18 +453,33 @@ def clear_memory(request: Request) -> dict:
         _log_exc('settings.py.L274', _exc)
         return {"ok": False, "error": "清空前自动快照失败，已中止，数据没有动", "backup": ""}
     conn = db.get_conn()
+    failed: list[str] = []
     with db._lock:
-        for table in ("messages_fts", "messages", "episodes", "summaries",
-                      "entity_cards", "profile_cards", "safety_events"):
-            try:
-                conn.execute(f"DELETE FROM {table}")
-            except Exception as _exc:  # 留痕，不再静默
-                _log_exc('settings.py.L282', _exc)
+        # 整轮清空必须同生共死：任何一张表删失败都回滚，别留下半清空状态却回 ok=True。
         try:
-            conn.execute("DELETE FROM sessions")
-        except Exception as _exc:  # 留痕，不再静默
-            _log_exc('settings.py.L285', _exc)
-        conn.commit()
+            for table in ("messages_fts", "messages", "episodes", "summaries",
+                          "entity_cards", "profile_cards", "safety_events", "sessions"):
+                try:
+                    conn.execute(f"DELETE FROM {table}")
+                except Exception as _exc:  # 留痕并记下失败表
+                    if "no such table" in str(_exc).lower():
+                        continue
+                    _log_exc('settings.py.clear_memory', _exc)
+                    failed.append(table)
+            if failed:
+                conn.rollback()
+            else:
+                conn.commit()
+        except Exception as _exc:
+            _log_exc('settings.py.clear_memory.tx', _exc)
+            try:
+                conn.rollback()
+            except Exception:
+                pass
+            return {"ok": False, "error": "清空记忆失败，已回滚，数据没有动", "backup": backup_path}
+    if failed:
+        return {"ok": False, "backup": backup_path,
+                "error": "清空记忆失败，已回滚，数据没有动（失败表：" + "、".join(failed) + "）"}
     return {"ok": True, "backup": backup_path}
 
 
