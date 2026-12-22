@@ -51,15 +51,35 @@ _CAT_PATTERNS = [
 ]
 
 
+_NEG_BEFORE = re.compile(r"(?:还没|没有|没|未|并不|不打算|不准备|不想|不会|不要|不再|不是)")
+
+
+def _negated(text: str, pos: int) -> bool:
+    """命中位置前面紧邻的是否定/未发生语境（「我没离婚」「还没辞职」）。"""
+    prefix = text[max(0, pos - 6):pos]
+    prefix = re.split(r"[，。！？；,.!?;\s]", prefix)[-1]
+    prefix = prefix.replace("没想到", "").replace("没想", "")
+    return bool(_NEG_BEFORE.search(prefix))
+
+
 def detect(text: str) -> tuple[str, str] | None:
     """这句里有没有慢变量的变化？有就返回 (类别, 新值)。"""
     t = (text or "").strip()
     if not t or len(t) > 60:
         return None
+    # 疑问句/权衡句不是既成变化（「我该不该辞职」「要不要离婚」）。
+    if re.search(r"(该不该|要不要|是不是|会不会|能不能|想不想|是否)", t):
+        return None
+    if re.search(r"(吗|呢|[?？])\s*$", t):
+        return None
     for cat, pat in _CAT_PATTERNS:
-        if pat.search(t):
-            # 新值：把整句当依据，具体值留给原话
-            return cat, t[:40]
+        m = pat.search(t)
+        if not m:
+            continue
+        if _negated(t, m.start()):
+            continue
+        # 新值：把整句当依据，具体值留给原话
+        return cat, t[:40]
     return None
 
 

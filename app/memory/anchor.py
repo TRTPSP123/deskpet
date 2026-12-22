@@ -30,12 +30,20 @@ _PLACE = re.compile(r"(北京|上海|广州|深圳|杭州|南京|成都|武汉|�
                     r"长沙|郑州|青岛|厦门|福州|昆明|贵阳|南昌|太原|石家庄|哈尔滨|长春|沈阳|大连)")
 
 
+def _life_event_text(text: str) -> str:
+    """归一化「走了」：带步数/距离的是走路，不是去世，三处判定共用。"""
+    t = (text or "")
+    if "走了" in t and re.search(r"(步|公里|米)", t):
+        t = t.replace("走了", "走路了")
+    return t
+
+
 def has_anchor(text: str) -> bool:
     """有具体的人、事、时间、地点可回指，就算有锚。"""
     t = (text or "").strip()
     if not t:
         return False
-    if any(w in t for w in LIFE_EVENTS):
+    if any(w in _life_event_text(t) for w in LIFE_EVENTS):
         return True
     return bool(_PERSON.search(t) or _TIME.search(t) or _PLACE.search(t))
 
@@ -72,10 +80,7 @@ def is_daily_event(text: str) -> bool:
 
 def is_life_event(text: str) -> bool:
     """是不是人生节点级的事（要强制留、高权重）。"""
-    t = (text or "")
-    # 「走了八千步」「走了两公里」里的「走了」是走路，不是去世
-    if "走了" in t and re.search(r"(步|公里|米)", t):
-        t = t.replace("走了", "走路了")
+    t = _life_event_text(text)
     return any(w in t for w in LIFE_EVENTS)
 
 
@@ -119,7 +124,7 @@ def has_strong_anchor(text: str) -> bool:
     t = (text or "").strip()
     if not t:
         return False
-    if any(w in t for w in LIFE_EVENTS):
+    if any(w in _life_event_text(t) for w in LIFE_EVENTS):
         return True
     if _KEY_FACT.search(t):
         return True

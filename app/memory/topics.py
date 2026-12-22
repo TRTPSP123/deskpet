@@ -50,9 +50,25 @@ def _load() -> dict:
     raw = settings_store.get(KEY, "")
     try:
         d = json.loads(raw) if raw else {}
-        return d if isinstance(d, dict) else {}
     except Exception:
         return {}
+    if not isinstance(d, dict):
+        return {}
+    # 读路径同样按 TTL 过滤：不能让过期冷话题一直挂在 prompt 里直到下次写入。
+    now = _now()
+    out = {}
+    for k, v in d.items():
+        if not isinstance(v, dict):
+            continue
+        score = int(v.get("s") or 0)
+        ttl = COLD_TTL_MS if score < 0 else WARM_TTL_MS
+        try:
+            ts = int(v.get("ts") or 0)
+        except Exception:
+            ts = 0
+        if ts and now - ts < ttl:
+            out[k] = v
+    return out
 
 
 def _save(d: dict) -> None:
@@ -118,7 +134,7 @@ def _last_assistant_text(session_id: str) -> str:
         from .. import db
         row = db.get_conn().execute(
             "SELECT content FROM messages WHERE session_id=? AND role IN ('assistant','proactive') "
-            "ORDER BY seq DESC LIMIT 1", (session_id or "",)
+            "AND status='normal' ORDER BY seq DESC LIMIT 1", (session_id or "",)
         ).fetchone()
         return (row["content"] if row else "") or ""
     except Exception:

@@ -47,10 +47,10 @@ def _sources() -> list[dict]:
         conn = db.get_conn()
         rows = conn.execute(
             "SELECT s.id AS sid, MAX(m.time) AS last_at "
-            "FROM sessions s JOIN messages m ON m.session_id=s.id "
+            "FROM sessions s JOIN messages m ON m.session_id=s.id AND m.status='normal' "
             "WHERE s.status='active' AND m.time>=? "
             "AND EXISTS (SELECT 1 FROM messages u WHERE u.session_id=s.id "
-            "            AND u.role='user' AND u.time>=?) "
+            "            AND u.role='user' AND u.status='normal' AND u.time>=?) "
             "GROUP BY s.id ORDER BY last_at DESC LIMIT 6",
             (cutoff, cutoff),
         ).fetchall()

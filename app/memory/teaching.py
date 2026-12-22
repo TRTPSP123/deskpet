@@ -162,8 +162,9 @@ def _append_rule(rule: str) -> bool:
             _verdict = _gate.check("speaking_rules", cur, merged)
             if not _verdict.get("ok"):
                 return False
-        except Exception as _exc:  # 留痕，不再静默
+        except Exception as _exc:  # 留痕，不再静默；闸门异常按 fail-closed 拒绝写入
             _log_exc('teaching.py.L165', _exc)
+            return False
         conn.execute(
             "INSERT INTO settings(key, value) VALUES(?,?) "
             "ON CONFLICT(key) DO UPDATE SET value=excluded.value",

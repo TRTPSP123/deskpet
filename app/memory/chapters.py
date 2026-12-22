@@ -40,13 +40,12 @@ def detect(query: str) -> tuple[str, int, int] | None:
     q = (query or "").strip()
     if not q or not any(w in q for w in _ASK_WORDS):
         return None
-    days = 0
-    range_word = ""
-    for word, d in _RANGE_WORDS.items():
-        if word in q:
-            days = d
-            range_word = word
-            break
+    matches = [w for w in _RANGE_WORDS if w in q]
+    if not matches:
+        return None
+    # 最长词优先：「最近几天」不能被更短的「最近」抢走，否则剩余实义字会误判。
+    range_word = max(matches, key=len)
+    days = _RANGE_WORDS[range_word]
     if not days:
         return None
     # "我爸最近身体怎么样" 里的"最近"只是修饰身体，不是在问"这段时间过得怎么样"。
@@ -80,7 +79,7 @@ def detect(query: str) -> tuple[str, int, int] | None:
         return ("今年", _ms(_dt.date(y, 1, 1)), now)
     if "这半年" in q or "半年来" in q:
         return ("这半年", now - 180 * 86400_000, now)
-    return (next((w for w in _RANGE_WORDS if w in q), "最近"), now - days * 86400_000, now)
+    return (range_word or "最近", now - days * 86400_000, now)
 
 
 def _ms(d: _dt.date) -> int:

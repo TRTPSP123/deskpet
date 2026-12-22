@@ -235,32 +235,9 @@ def plan(scopes=SCOPES, limit: int = 0, days: int = 0) -> dict:
     return out
 
 
-def run(scopes=SCOPES, limit: int = 0, allow_model: bool = False, days: int = 0,
-        merge: bool = False) -> dict:
-    """从底本重建派生层。先快照、再归档、再删、再建。"""
-    _ensure_tables()
-    scopes = tuple(s for s in scopes if s in SCOPES)
-    if not scopes:
-        return {"ok": False, "error": "没有要重建的层（可选 episodes / profile）"}
-
-    msgs = _user_messages(limit, days)
-    if not msgs:
-        return {"ok": False, "error": "底本是空的，没什么可重建"}
-
-    tag = time.strftime("%Y%m%d-%H%M%S")
-    snap = _snapshot(tag)
-    run_id = f"rx{_now_ms():x}"
-    c = _conn()
-
-    c.execute(
-        "INSERT INTO reindex_runs(id,started_at,framework,scopes,snapshot,status) VALUES(?,?,?,?,?,?)",
-        (run_id, _now_ms(), FRAMEWORK_VER, ",".join(scopes), snap, "running"),
-    )
-    c.commit()
-
-    stats: dict[str, dict] = {}
-    created: list[str] = []
-
+def _rebuild_scopes(c, run_id: str, scopes, msgs, merge: bool,
+                    stats: dict, created: list) -> None:
+    """归档旧派生行并从底本重建；异常由 run() 统一回滚。"""
     # 归档旧的派生行（不是删了就算，留着可回滚）
     if "episodes" in scopes:
         rows = [dict(r) for r in c.execute("SELECT * FROM episodes WHERE status='active'").fetchall()]
@@ -320,6 +297,48 @@ def run(scopes=SCOPES, limit: int = 0, allow_model: bool = False, days: int = 0,
             created.append(f"pf:{int(cur.lastrowid)}")
         c.commit()
         stats["profile_created"] = len(pf)
+
+
+def run(scopes=SCOPES, limit: int = 0, allow_model: bool = False, days: int = 0,
+        merge: bool = False) -> dict:
+    """从底本重建派生层。先快照、再归档、再删、再建。"""
+    _ensure_tables()
+    scopes = tuple(s for s in scopes if s in SCOPES)
+    if not scopes:
+        return {"ok": False, "error": "没有要重建的层（可选 episodes / profile）"}
+
+    msgs = _user_messages(limit, days)
+    if not msgs:
+        return {"ok": False, "error": "底本是空的，没什么可重建"}
+
+    tag = time.strftime("%Y%m%d-%H%M%S")
+    snap = _snapshot(tag)
+    run_id = f"rx{_now_ms():x}"
+    c = _conn()
+
+    c.execute(
+        "INSERT INTO reindex_runs(id,started_at,framework,scopes,snapshot,status) VALUES(?,?,?,?,?,?)",
+        (run_id, _now_ms(), FRAMEWORK_VER, ",".join(scopes), snap, "running"),
+    )
+    c.commit()
+
+    stats: dict[str, dict] = {}
+    created: list[str] = []
+
+    try:
+        _rebuild_scopes(c, run_id, scopes, msgs, merge, stats, created)
+    except Exception as exc:  # noqa: BLE001 - 中途失败必须恢复旧派生层，不能留半成品
+        try:
+            c.rollback()
+        except Exception:
+            pass
+        try:
+            rb = rollback(run_id)
+        except Exception as rb_exc:  # noqa: BLE001
+            rb = {"ok": False, "error": f"{type(rb_exc).__name__}: {rb_exc}"}
+        return {"ok": False, "run_id": run_id, "snapshot": snap,
+                "error": f"{type(exc).__name__}: {exc}",
+                "rolled_back": bool(rb.get("ok")), "rollback": rb}
 
     c.execute(
         "UPDATE reindex_runs SET finished_at=?, stats=?, created_ids=?, status='done' WHERE id=?",

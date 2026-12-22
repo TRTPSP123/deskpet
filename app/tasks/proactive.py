@@ -530,11 +530,13 @@ def _due_contextual(sid: str, now: datetime.datetime, ignore_toggle: bool = Fals
     if len(what) < 6:
         return None
     key = what[:8]
-    # 最近 24 小时已经提过就别再问
+    # 最近 24 小时已经提过就别再问（软删消息不算提过；LIKE 通配符按字面匹配）
     since = int((now.timestamp() - 24 * 3600) * 1000)
+    esc = key.replace("\\", "\\\\").replace("%", "\\%").replace("_", "\\_")
     hit = conn.execute(
-        "SELECT 1 FROM messages WHERE session_id=? AND role='proactive' AND time>=? AND content LIKE ? LIMIT 1",
-        (sid, since, f"%{key}%"),
+        "SELECT 1 FROM messages WHERE session_id=? AND role='proactive' AND status='normal' "
+        "AND time>=? AND content LIKE ? ESCAPE '\\' LIMIT 1",
+        (sid, since, f"%{esc}%"),
     ).fetchone()
     if hit:
         return None
@@ -563,7 +565,8 @@ def _due_interval(sid: str, now: datetime.datetime) -> bool:
     # 每日上限仍由 can_fire 管（它同时负责静默时段）
     today = int(now.replace(hour=0, minute=0, second=0, microsecond=0).timestamp() * 1000)
     n = conn.execute(
-        "SELECT COUNT(*) c FROM messages WHERE session_id=? AND role='proactive' AND time>=?",
+        "SELECT COUNT(*) c FROM messages WHERE session_id=? AND role='proactive' "
+        "AND status='normal' AND time>=?",
         (sid, today),
     ).fetchone()["c"]
     return n < 3
@@ -1016,7 +1019,8 @@ def _today_proactive_total() -> int:
     today_start = int(datetime.datetime.combine(
         datetime.date.today(), datetime.time.min).timestamp() * 1000)
     row = db.get_conn().execute(
-        "SELECT COUNT(*) c FROM messages WHERE role='proactive' AND time>=?", (today_start,)
+        "SELECT COUNT(*) c FROM messages WHERE role='proactive' AND status='normal' AND time>=?",
+        (today_start,)
     ).fetchone()
     return int(row["c"] or 0)
 
@@ -1029,7 +1033,8 @@ _USER_AROUND_MS = 20 * 60 * 1000   # 20 分钟内说过话才算"人在"
 def _last_user_ms(session_id: str) -> int:
     try:
         row = db.get_conn().execute(
-            "SELECT time FROM messages WHERE session_id=? AND role='user' ORDER BY time DESC LIMIT 1",
+            "SELECT time FROM messages WHERE session_id=? AND role='user' AND status='normal' "
+            "ORDER BY time DESC LIMIT 1",
             (session_id,),
         ).fetchone()
         return int(row["time"]) if row else 0
@@ -1055,7 +1060,8 @@ def _user_around(session_id: str, now_ms: int) -> bool:
 def _hour_used(session_id: str, now_ms: int) -> int:
     try:
         row = db.get_conn().execute(
-            "SELECT COUNT(*) c FROM messages WHERE session_id=? AND role='proactive' AND time>?",
+            "SELECT COUNT(*) c FROM messages WHERE session_id=? AND role='proactive' "
+            "AND status='normal' AND time>?",
             (session_id, now_ms - 3600 * 1000),
         ).fetchone()
         return int(row["c"] or 0)
@@ -1100,7 +1106,8 @@ def _ignored_streak(session_id: str) -> int:
     """
     from .. import db
     rows = db.get_conn().execute(
-        "SELECT role FROM messages WHERE session_id=? ORDER BY time DESC LIMIT 20", (session_id,)
+        "SELECT role FROM messages WHERE session_id=? AND status='normal' ORDER BY time DESC LIMIT 20",
+        (session_id,)
     ).fetchall()
     n = 0
     for r in rows:
@@ -1125,7 +1132,8 @@ def _too_soon_or_repeat(session_id: str, text: str) -> str:
     from .. import db
     conn = db.get_conn()
     last = conn.execute(
-        "SELECT time FROM messages WHERE session_id=? AND role='proactive' ORDER BY time DESC LIMIT 1",
+        "SELECT time FROM messages WHERE session_id=? AND role='proactive' AND status='normal' "
+        "ORDER BY time DESC LIMIT 1",
         (session_id,),
     ).fetchone()
     now = int(time.time() * 1000)
@@ -1137,7 +1145,8 @@ def _too_soon_or_repeat(session_id: str, text: str) -> str:
     if big_gap and last and (now - int(last["time"])) < big_gap:
         return f"ignored:{streak}"
     dup = conn.execute(
-        "SELECT 1 FROM messages WHERE session_id=? AND role='proactive' AND content=? AND time>? LIMIT 1",
+        "SELECT 1 FROM messages WHERE session_id=? AND role='proactive' AND status='normal' "
+        "AND content=? AND time>? LIMIT 1",
         (session_id, text, now - _DEDUP_MS),
     ).fetchone()
     if dup:
@@ -1146,8 +1155,8 @@ def _too_soon_or_repeat(session_id: str, text: str) -> str:
     try:
         from . import pursuit as _pursuit
         recent = conn.execute(
-            "SELECT content FROM messages WHERE session_id=? AND role='proactive' AND time>? "
-            "ORDER BY time DESC LIMIT 10",
+            "SELECT content FROM messages WHERE session_id=? AND role='proactive' "
+            "AND status='normal' AND time>? ORDER BY time DESC LIMIT 10",
             (session_id, now - _DEDUP_MS),
         ).fetchall()
         for r in recent:

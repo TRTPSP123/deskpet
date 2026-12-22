@@ -344,6 +344,11 @@ def rebuild() -> dict:
             made += 1
             merged += len(kept_members)
         conn.commit()
+    try:
+        from .. import settings_store
+        settings_store.set("threads.fingerprint", fingerprint())
+    except Exception:
+        pass
     return {"threads": made, "episodes_folded": merged, "episodes_total": len(eps)}
 
 
@@ -432,7 +437,7 @@ _last_check = 0
 
 
 def ensure_fresh(max_age_ms: int = 24 * 3600 * 1000) -> None:
-    """线程表空了、或超过一天没重建，就顺手重建一次（几十毫秒，量级可控）。"""
+    """线程表空了、超过一天没重建，或情节层指纹变了，就顺手重建一次。"""
     global _last_check
     now = _now()
     if now - _last_check < 60_000:
@@ -444,9 +449,23 @@ def ensure_fresh(max_age_ms: int = 24 * 3600 * 1000) -> None:
         n = conn.execute("SELECT COUNT(*) FROM memory_threads WHERE status='active'").fetchone()[0]
         last = conn.execute("SELECT MAX(updated_at) FROM memory_threads").fetchone()[0] or 0
         eps = conn.execute("SELECT COUNT(*) FROM episodes WHERE status='active'").fetchone()[0]
-        if n == 0 or now - last > max_age_ms:
+        current_fp = fingerprint()
+        try:
+            from .. import settings_store
+            stored_fp = settings_store.get("threads.fingerprint", "") or ""
+        except Exception:
+            stored_fp = ""
+        stale_fp = bool(stored_fp) and stored_fp != current_fp
+        if stale_fp:
+            rebuild()
+        elif n == 0 or now - last > max_age_ms:
             if eps >= 4:
                 rebuild()
+        elif n > 0 and not stored_fp:
+            try:
+                settings_store.set("threads.fingerprint", current_fp)
+            except Exception:
+                pass
     except Exception:
         pass
 

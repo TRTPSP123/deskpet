@@ -391,13 +391,22 @@ def _llm_text(day: str, evs: List[Dict[str, Any]], turns: int, sample: List[str]
 
 
 def _samples(session_id: str, start: int, end: int) -> List[str]:
-    rows = _q(
-        """SELECT content FROM messages
-            WHERE role = 'user' AND status = 'normal' AND content != ''
-              AND time >= ? AND time < ?
-            ORDER BY time ASC LIMIT 200""",
-        (start, end),
-    )
+    if session_id:
+        rows = _q(
+            """SELECT content FROM messages
+                WHERE session_id = ? AND role = 'user' AND status = 'normal' AND content != ''
+                  AND time >= ? AND time < ?
+                ORDER BY time ASC LIMIT 200""",
+            (session_id, start, end),
+        )
+    else:
+        rows = _q(
+            """SELECT content FROM messages
+                WHERE role = 'user' AND status = 'normal' AND content != ''
+                  AND time >= ? AND time < ?
+                ORDER BY time ASC LIMIT 200""",
+            (start, end),
+        )
     picked = []
     for r in rows:
         c = (r["content"] or "").strip()
@@ -409,7 +418,7 @@ def _samples(session_id: str, start: int, end: int) -> List[str]:
     return [picked[i] for i in range(0, len(picked), step)][:4]
 
 
-def _th_list() -> List[Dict[str, Any]]:
+def _th_list(session_id: str = "", day: str = "") -> List[Dict[str, Any]]:
     gap_line = ""
     try:
         from . import user_profile as _up
@@ -422,7 +431,7 @@ def _th_list() -> List[Dict[str, Any]]:
     try:
         from . import thoughts as _th
 
-        return _th.of_day(_CUR_DAY[0])
+        return _th.of_day(day or _CUR_DAY[0], session_id=session_id)
     except Exception:
         return []
 
@@ -495,9 +504,9 @@ def build(session_id: str, day: Optional[str] = None) -> Dict[str, Any]:
     try:
         from . import thoughts as _th
         _th.ensure()
-        if not _th.of_day(d):
+        if not _th.of_day(d, session_id=session_id):
             _th.make_deep(session_id, d)
-        thought_lines = _th.as_material(d)
+        thought_lines = _th.as_material(d, session_id=session_id)
     except Exception as e:  # noqa: BLE001
         log.warning("thoughts material failed: %s", e)
 
@@ -558,5 +567,5 @@ def build(session_id: str, day: Optional[str] = None) -> Dict[str, Any]:
         "frozen": bool(frozen),
         "source": src,
         "chars": len("".join(str(text).split())),   # #55 字数不含空白/换行
-        "thoughts": _th_list(),
+        "thoughts": _th_list(session_id, d),
     }

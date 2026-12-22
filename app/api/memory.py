@@ -479,7 +479,8 @@ def gap_focus(req: GapFocusIn) -> dict:
 def get_message(msg_id: str) -> dict:
     """按 id 取一条原话（给事件卡片的"看原话"用，只读）。"""
     row = db.get_conn().execute(
-        "SELECT id, session_id, seq, role, content, time, status FROM messages WHERE id=?",
+        "SELECT id, session_id, seq, role, content, time, status FROM messages "
+        "WHERE id=? AND status='normal'",
         (msg_id,),
     ).fetchone()
     if not row:
@@ -508,11 +509,14 @@ def stats_tags() -> dict:
         tag = (r["tag"] or "").strip()
         if not tag:
             continue
-        item = buckets.setdefault(tag, {"tag": tag, "count": 0, "hot": 0, "cold": 0})
+        item = buckets.setdefault(tag, {"tag": tag, "count": 0, "hot": 0, "cold": 0, "frozen": 0})
         n = int(r["n"] or 0)
         item["count"] += n
-        if (r["zone"] or "hot") == "cold":
+        zone = (r["zone"] or "hot").strip()
+        if zone == "cold":
             item["cold"] += n
+        elif zone == "frozen":
+            item["frozen"] += n
         else:
             item["hot"] += n
     items = sorted(buckets.values(), key=lambda x: (-x["count"], x["tag"]))

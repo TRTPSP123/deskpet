@@ -57,6 +57,10 @@ def observe(session_id: str, text: str, now: int | None = None) -> dict | None:
     except Exception:
         tag = ""
 
+    # 无标签的闲聊不能当同向依据：宁可空着，也别把“嗯嗯”算成加班/情绪的证据。
+    if not tag:
+        return get(sid, t)
+
     slot = _slots.get(sid)
     if slot and _expired(slot, t):
         _drop(sid)

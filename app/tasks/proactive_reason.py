@@ -135,6 +135,10 @@ def _episode_rows(conn, session_id: str, now_ms: int, *, days: int = 14,
         return []
 
 
+def _like_escape(s: str) -> str:
+    return str(s or "").replace("\\", "\\\\").replace("%", "\\%").replace("_", "\\_")
+
+
 def _mentioned_recently(conn, session_id: str, what: str, now_ms: int, hours: int = 48) -> bool:
     key = str(what or "").strip()[:8]
     if not key:
@@ -142,8 +146,8 @@ def _mentioned_recently(conn, session_id: str, what: str, now_ms: int, hours: in
     try:
         row = conn.execute(
             "SELECT 1 FROM messages WHERE session_id=? AND role='proactive' "
-            "AND status='normal' AND time>=? AND content LIKE ? LIMIT 1",
-            (session_id, now_ms - hours * 3600 * 1000, f"%{key}%")).fetchone()
+            "AND status='normal' AND time>=? AND content LIKE ? ESCAPE '\\' LIMIT 1",
+            (session_id, now_ms - hours * 3600 * 1000, f"%{_like_escape(key)}%")).fetchone()
         return bool(row)
     except Exception:
         return False
@@ -187,8 +191,9 @@ def contextual_card(conn, session_id: str, now_ms: int) -> dict | None:
         key = what[:8]
         try:
             hit = conn.execute(
-                "SELECT 1 FROM messages WHERE session_id=? AND role='proactive' AND time>=? "
-                "AND content LIKE ? LIMIT 1", (session_id, now_ms - 24 * 3600 * 1000, f"%{key}%")).fetchone()
+                "SELECT 1 FROM messages WHERE session_id=? AND role='proactive' AND status='normal' "
+                "AND time>=? AND content LIKE ? ESCAPE '\\' LIMIT 1",
+                (session_id, now_ms - 24 * 3600 * 1000, f"%{_like_escape(key)}%")).fetchone()
         except Exception:
             hit = None
         if hit:

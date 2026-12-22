@@ -224,14 +224,14 @@ def build_injection(conn, *, session_id: str, query: str, message_id: str = "",
         sc = _score(it, it["_type"], query, now, emotion)
         it["_scores"] = sc
 
-    # 只把和查询有点关系或边界/Pin 的放进注入；完全无关的不占预算
+    # 边界/Pin 永远进入注入候选（预算/条数上限仍由下面统一截断）；
+    # 其余条目才要求与查询有词法交集，完全无关的不占预算。
     qc = _chars(query)
     relevant = []
     for it in allowed:
         if it["_type"] == "boundary" or int(it.get("pinned_by_user") or 0):
-            if not qc or it["_scores"]["lexical"] > 0 or len(qc) == 0:
-                relevant.append(it)
-        elif not qc or it["_scores"]["lexical"] > 0 or it["_type"] == "profile" and it["_scores"]["lexical"] > 0:
+            relevant.append(it)
+        elif not qc or it["_scores"]["lexical"] > 0:
             relevant.append(it)
 
     relevant.sort(key=lambda x: x["_scores"]["score"], reverse=True)

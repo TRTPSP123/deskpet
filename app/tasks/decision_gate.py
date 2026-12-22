@@ -168,7 +168,8 @@ def _presence_for(conn, session_id: str, now_ms: int, hour: int) -> str:
     if hour >= 23 or hour < 7:
         return "sleep"
     row = conn.execute(
-        "SELECT time FROM messages WHERE session_id=? AND role='user' AND time<=? ORDER BY time DESC LIMIT 1",
+        "SELECT time FROM messages WHERE session_id=? AND role='user' AND status='normal' "
+        "AND time<=? ORDER BY time DESC LIMIT 1",
         (session_id, now_ms),
     ).fetchone()
     if not row:
@@ -182,11 +183,13 @@ def _presence_for(conn, session_id: str, now_ms: int, hour: int) -> str:
 def _ignored_streak(conn, session_id: str, before_ms: int | None = None) -> int:
     if before_ms is None:
         rows = conn.execute(
-            "SELECT role FROM messages WHERE session_id=? ORDER BY time DESC LIMIT 20", (session_id,)
+            "SELECT role FROM messages WHERE session_id=? AND status='normal' ORDER BY time DESC LIMIT 20",
+            (session_id,)
         ).fetchall()
     else:
         rows = conn.execute(
-            "SELECT role FROM messages WHERE session_id=? AND time<? ORDER BY time DESC LIMIT 20",
+            "SELECT role FROM messages WHERE session_id=? AND status='normal' AND time<? "
+            "ORDER BY time DESC LIMIT 20",
             (session_id, int(before_ms)),
         ).fetchall()
     n = 0
@@ -204,7 +207,8 @@ def _today_count(conn, session_id: str, now_ms: int) -> int:
     now_dt = _dt.datetime.fromtimestamp(now_ms / 1000)
     start = _dt.datetime.combine(now_dt.date(), _dt.time.min).timestamp() * 1000
     row = conn.execute(
-        "SELECT COUNT(*) c FROM messages WHERE session_id=? AND role='proactive' AND time>=? AND time<=?",
+        "SELECT COUNT(*) c FROM messages WHERE session_id=? AND role='proactive' AND status='normal' "
+        "AND time>=? AND time<=?",
         (session_id, int(start), now_ms),
     ).fetchone()
     return int(row["c"] or 0)
@@ -222,12 +226,13 @@ def features_from_db(conn, session_id: str, rule_type: str = "thought", text: st
     hour = time.localtime(now / 1000).tm_hour
     presence = _presence_for(conn, session_id, now, hour)
     last_pro = conn.execute(
-        "SELECT time FROM messages WHERE session_id=? AND role='proactive' AND time<? ORDER BY time DESC LIMIT 1",
+        "SELECT time FROM messages WHERE session_id=? AND role='proactive' AND status='normal' "
+        "AND time<? ORDER BY time DESC LIMIT 1",
         (session_id, now),
     ).fetchone()
     last_user = conn.execute(
-        "SELECT id, time, content FROM messages WHERE session_id=? AND role='user' AND time<=? "
-        "ORDER BY time DESC LIMIT 1",
+        "SELECT id, time, content FROM messages WHERE session_id=? AND role='user' AND status='normal' "
+        "AND time<=? ORDER BY time DESC LIMIT 1",
         (session_id, now),
     ).fetchone()
     minutes_since_last = 9999.0

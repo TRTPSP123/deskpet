@@ -50,7 +50,7 @@ def current_session() -> dict:
     conn = db.get_conn()
     sid = main_session.current()
     row = conn.execute(
-        "SELECT MAX(time) AS last_at FROM messages WHERE session_id=?", (sid,)
+        "SELECT MAX(time) AS last_at FROM messages WHERE session_id=? AND status='normal'", (sid,)
     ).fetchone()
     return {"session_id": sid, "last_at": int(row["last_at"] or 0) if row else 0}
 
@@ -67,7 +67,7 @@ def latest_session() -> dict:
     if not sid:
         return {"session_id": ""}
     row = conn.execute(
-        "SELECT MAX(time) AS last_at FROM messages WHERE session_id=?", (sid,)
+        "SELECT MAX(time) AS last_at FROM messages WHERE session_id=? AND status='normal'", (sid,)
     ).fetchone()
     return {"session_id": sid, "last_at": int(row["last_at"] or 0) if row else 0}
 

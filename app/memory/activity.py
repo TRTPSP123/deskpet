@@ -722,10 +722,11 @@ def _commit_self_memory(session_id: str, rec: Dict[str, Any]) -> None:
         return
     conn = db.get_conn()
     now = rec.get("time") or _now_ms()
-    # 同标题经历已记过就不重复立
+    # 同标题经历已记过就不重复立（标题里的 %/_ 按字面匹配，不能当 LIKE 通配符）
+    esc = title.replace("\\", "\\\\").replace("%", "\\%").replace("_", "\\_")
     dup = conn.execute(
         "SELECT 1 FROM episodes WHERE status='active' AND who='self_activity' "
-        "AND what LIKE ? LIMIT 1", (f"%{title}%",),
+        "AND what LIKE ? ESCAPE '\\' LIMIT 1", (f"%{esc}%",),
     ).fetchone()
     if dup:
         return

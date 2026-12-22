@@ -1,0 +1,108 @@
+{
+  "suite": "k636_audit_fixes",
+  "passed": 0,
+  "total": 20,
+  "all_ok": false,
+  "results": [
+    {
+      "name": "R01_slot_untagged_message_not_evidence",
+      "ok": false,
+      "detail": "{\"a\": null, \"b\": {\"tag\": \"工作\", \"count\": 2, \"announced\": false, \"expires_at\": 1802000, \"sample\": \"今天加班好累\"}, \"c\": {\"tag\": \"工作\", \"count\": 3, \"announced\": false, \"expires_at\": 1803000, \"sample\": \"领导又让加班\"}}"
+    },
+    {
+      "name": "R02_topics_ttl_read_and_deleted_assistant",
+      "ok": false,
+      "detail": "{\"is_cold\": true, \"cold_list\": [\"电影\"], \"prev\": \"我们聊聊游戏吧\"}"
+    },
+    {
+      "name": "R03_anchor_walk_steps_not_life_event",
+      "ok": false,
+      "detail": "{\"anchor_steps\": true, \"strong_steps\": true, \"anchor_passed\": true, \"strong_passed\": true}"
+    },
+    {
+      "name": "R04_chapters_longest_range_word",
+      "ok": false,
+      "detail": "{\"a\": null, \"b\": null, \"c\": [\"最近\", 1795325153101, 1797917153101]}"
+    },
+    {
+      "name": "R05_diary_samples_filter_session",
+      "ok": false,
+      "detail": "{\"a\": [\"这是会话A自己的私密原话\", \"这是会话B不该泄露的原话\"], \"b\": [\"这是会话A自己的私密原话\", \"这是会话B不该泄露的原话\"]}"
+    },
+    {
+      "name": "R06_thoughts_session_isolation",
+      "ok": false,
+      "detail": "{\"of_b\": [\"__ERR__\", \"TypeError: of_day() got an unexpected keyword argument 'session_id'\"], \"mat_b\": [\"__ERR__\", \"TypeError: as_material() got an unexpected keyword argument 'session_id'\"], \"has_b\": [\"__ERR__\", \"TypeError: _has_deep() takes 1 positional argument but 2 were given\"], \"has_a\": [\"__ERR__\", \"TypeError: _has_deep() takes 1 positional argument but 2 were given\"], \"build_thoughts_b\": [{\"id\": \"th_k636_r06a\", \"session_id\": \"s_k636_r06a\", \"day\": \"2026-12-20\", \"tier\": \"deep\", \"subject_type\": \"event\", \"subject_ref\": \"ep6\", \"spine\": {\"起因\": \"A的起因\", \"过程\": \"A的过程\", \"落点\": \"A的落点\"}, \"landing\": \"conclusion\", \"extras\": [], \"feeling\": \"\", \"conclusion\": \"A的结论\", \"basis\": [\"ep6\"], \"created_at\": 1797917153098}]}"
+    },
+    {
+      "name": "R07_policy_boundary_pinned_always_injected",
+      "ok": false,
+      "detail": "{\"ids\": [\"ep_k636_plain\"], \"err\": null}"
+    },
+    {
+      "name": "R08_profile_diff_ignores_negation_and_question",
+      "ok": false,
+      "detail": "{\"detect\": [[\"工作\", \"我还没辞职\"], [\"婚姻\", \"我没离婚\"], [\"婚姻\", \"我不想离婚\"], [\"工作\", \"我该不该辞职\"]], \"pos\": [\"工作\", \"我辞职了\"], \"record\": [\"工作\", \"婚姻\", \"婚姻\", \"工作\"], \"rows\": 4}"
+    },
+    {
+      "name": "R09_user_profile_third_party_not_extracted",
+      "ok": false,
+      "detail": "{\"friend\": [[\"A1\", \"年龄段\", \"28\"]], \"he_age\": [[\"A1\", \"年龄段\", \"30\"]], \"he_city\": [[\"A2\", \"常驻地\", \"杭州\"]], \"me_age\": [[\"A1\", \"年龄段\", \"28\"]], \"me_city\": [[\"A2\", \"常驻地\", \"杭州\"]]}"
+    },
+    {
+      "name": "R10_proactive_deleted_messages_ignored",
+      "ok": false,
+      "detail": "{\"total\": [0, 6], \"last_user\": [1797914753261, 1797917093261], \"hour\": 6, \"streak\": 6, \"dup\": \"min_gap\", \"interval\": false, \"ctx\": null}"
+    },
+    {
+      "name": "R11_decision_gate_deleted_messages_ignored",
+      "ok": false,
+      "detail": "{\"presence\": \"active\", \"streak\": 1, \"today\": 2, \"f_presence\": \"active\", \"f_streak\": 1, \"f_today\": 2, \"f_minutes\": 2.0, \"f_receptive\": true}"
+    },
+    {
+      "name": "R12_proactive_reason_like_escape_and_status",
+      "ok": false,
+      "detail": "{\"mention\": true, \"del_ctx\": null, \"wild_ctx\": null}"
+    },
+    {
+      "name": "R13_stats_tags_frozen_bucket",
+      "ok": false,
+      "detail": "{\"item\": {\"tag\": \"K636冻结\", \"count\": 4, \"hot\": 3, \"cold\": 1}, \"err\": null}"
+    },
+    {
+      "name": "R14_get_message_hides_deleted",
+      "ok": false,
+      "detail": "{\"code\": 200, \"ok\": {\"id\": \"k636_s_k636_r14_2\", \"session\": \"s_k636_r14\", \"seq\": 2, \"role\": \"user\", \"content\": \"这句还留着\", \"time\": 1797917153098, \"status\": \"normal\"}}"
+    },
+    {
+      "name": "R15_activity_title_like_escaped",
+      "ok": false,
+      "detail": "{\"after_first\": 1, \"after_second\": 1}"
+    },
+    {
+      "name": "R16_reindex_failure_rolls_back_atomically",
+      "ok": false,
+      "detail": "{\"res\": {\"ok\": false, \"raised\": \"RuntimeError: boom\"}, \"old_status\": \"superseded\", \"run_status\": \"running\"}"
+    },
+    {
+      "name": "R17_teaching_gate_failure_fail_closed",
+      "ok": false,
+      "detail": "{\"ok\": true, \"rules\": \"以后说话简短一点\"}"
+    },
+    {
+      "name": "R18_chatlog_sources_ignore_deleted_messages",
+      "ok": false,
+      "detail": "{\"ids\": [\"s_k636_r18main\", \"s_k636_r14\", \"s_k636_r16\", \"s_k636_r10\", \"s_k636_r18other\", \"s_k636_r18good\", \"s_k636_r11\"], \"err\": null}"
+    },
+    {
+      "name": "R19_session_last_at_ignores_deleted",
+      "ok": false,
+      "detail": "{\"current\": {\"session_id\": \"s_k636_r19\", \"last_at\": 1797917152098}, \"latest\": {\"session_id\": \"s_k636_r19\", \"last_at\": 1797917152098}}"
+    },
+    {
+      "name": "R20_threads_refresh_on_fingerprint_change",
+      "ok": false,
+      "detail": "{\"before\": [\"ep_k636_t1\", \"ep_k636_t2\"], \"after\": []}"
+    }
+  ]
+}

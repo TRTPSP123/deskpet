@@ -120,15 +120,19 @@ def _related(session_id: str, event_id: str, tag: str, limit: int = 4) -> List[D
     return [dict(r) for r in rows]
 
 
-def _has_deep(day: str) -> bool:
-    row = _q("SELECT COUNT(*) c FROM thoughts WHERE day=? AND tier='deep'", (day,))
+def _has_deep(day: str, session_id: str = "") -> bool:
+    if session_id:
+        row = _q("SELECT COUNT(*) c FROM thoughts WHERE day=? AND session_id=? AND tier='deep'",
+                 (day, session_id))
+    else:
+        row = _q("SELECT COUNT(*) c FROM thoughts WHERE day=? AND tier='deep'", (day,))
     return bool(row and row[0]["c"])
 
 
 def make_deep(session_id: str, day: str, force: bool = False) -> List[Dict[str, Any]]:
     """给一天里值得想的事各生成一条深层想法。没有素材/模型就返回空——不硬编。"""
     ensure()
-    if not force and _has_deep(day):
+    if not force and _has_deep(day, session_id):
         return []
     try:
         from ..llm import client as llm_client
@@ -236,9 +240,13 @@ def _save(item: Dict[str, Any]) -> None:
     conn.commit()
 
 
-def of_day(day: str) -> List[Dict[str, Any]]:
+def of_day(day: str, session_id: str = "") -> List[Dict[str, Any]]:
     ensure()
-    rows = _q("SELECT * FROM thoughts WHERE day=? ORDER BY created_at ASC", (day,))
+    if session_id:
+        rows = _q("SELECT * FROM thoughts WHERE day=? AND session_id=? ORDER BY created_at ASC",
+                  (day, session_id))
+    else:
+        rows = _q("SELECT * FROM thoughts WHERE day=? ORDER BY created_at ASC", (day,))
     out = []
     for r in rows:
         d = dict(r)
@@ -251,10 +259,10 @@ def of_day(day: str) -> List[Dict[str, Any]]:
     return out
 
 
-def as_material(day: str) -> List[str]:
+def as_material(day: str, session_id: str = "") -> List[str]:
     """给日记用的素材行（化成一句话，不要把 JSON 原样丢进去）。"""
     lines = []
-    for t in of_day(day):
+    for t in of_day(day, session_id=session_id):
         sp = t.get("spine") or {}
         bits = [sp.get("起因", ""), sp.get("过程", ""), sp.get("落点", "")]
         text = "；".join([b for b in bits if b])
