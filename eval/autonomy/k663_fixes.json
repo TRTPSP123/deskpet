@@ -22,7 +22,7 @@
     {
       "name": "A2 读激活形象 → 退化包自愈，states 不再单一",
       "ok": true,
-      "detail": "\"{'animations/chroma_gf_point.webm', 'animations/chroma_gf_dance.webm', 'animations/chroma_angry.webm', 'animations/chroma_fan.webm'}\""
+      "detail": "\"{'animations/chroma_fan.webm', 'animations/chroma_gf_dance.webm', 'animations/chroma_gf_point.webm', 'animations/chroma_angry.webm'}\""
     },
     {
       "name": "A3 自愈结果：angry→angry、happy→dance、chat→point、idle→最长(fan)",
@@ -77,7 +77,7 @@
     {
       "name": "B6 按住拖拽仍然生效（拖行中 facebox.dragging=true）",
       "ok": true,
-      "detail": "{\"dragging\": true, \"tagAfter\": \"chroma_fan\"}"
+      "detail": "{\"dragging\": true, \"tagAfter\": \"平静地说\"}"
     },
     {
       "name": "B7 页面无 JS 报错",
@@ -139,7 +139,7 @@
       "b3": "chroma_gf_point.webm",
       "b4": "chroma_gf_dance.webm",
       "b5": "chroma_angry.webm",
-      "lifted": "chroma_fan"
+      "lifted": "平静地说"
     }
   }
 }

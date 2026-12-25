@@ -4419,7 +4419,7 @@ function linkify(text) {
   var callBtn = document.getElementById("callBtn");
   var CALL = { active: false, startedAt: 0, timer: 0, ctx: null, dest: null, audioSrc: null,
                mic: null, micSrc: null, rec: null, chunks: [], lastUrl: "", lastBlob: null, stopping: false,
-               prevSkin: null, stateTimer: 0 };
+               prevSkin: null, stateTimer: 0, sessionId: "", sessionReady: null, epoch: 0 };
 
   function callClock(ms) {
     var s = Math.max(0, Math.floor(ms / 1000));
@@ -4443,6 +4443,78 @@ function linkify(text) {
     if (callRecText) callRecText.textContent = text || (on ? "录音中" : "未录音");
     var rec = document.getElementById("callRec");
     if (rec) rec.style.opacity = on ? "1" : ".45";
+  }
+  /* 2026-12-25：电话只能语音来回。每轮先在一个临时会话里聊（保留电话上下文），
+     不写进主聊天记录；挂断后清掉临时会话，只由 /api/call/save 落一条「电话录音」。 */
+  function callEnsureSession() {
+    if (CALL.sessionId) return Promise.resolve(CALL.sessionId);
+    if (!CALL.sessionReady) {
+      CALL.sessionReady = fetch("/api/call/session", { method: "POST", headers: reqHeaders(), body: "{}" })
+        .then(function (r) { return r.json(); })
+        .then(function (d) {
+          if (d && d.ok && d.session_id) { CALL.sessionId = d.session_id; return d.session_id; }
+          CALL.sessionReady = null;
+          return "";
+        })
+        .catch(function () { CALL.sessionReady = null; return ""; });
+    }
+    return CALL.sessionReady;
+  }
+  function callCleanupSession() {
+    var sid = CALL.sessionId;
+    CALL.sessionId = ""; CALL.sessionReady = null;
+    if (!sid) return;
+    try {
+      fetch("/api/call/session/" + encodeURIComponent(sid), { method: "DELETE" }).catch(function () {});
+    } catch (e) {}
+  }
+  function callPlayReplyVoice(rep, done) {
+    var finished = false;
+    function end() {
+      if (finished) return;
+      finished = true;
+      if (playingSeq === "call") playingSeq = null;
+      try { voicePlayEnd(); } catch (e) {}
+      try { audioEl.onended = null; audioEl.onerror = null; } catch (e) {}
+      if (done) done();
+    }
+    if (!rep || !rep.audio) {
+      if (rep && rep.content) { try { speakBySystem(rep.content, end, rep.emotion || lastReplyEmotion); } catch (e) { end(); } }
+      else end();
+      return;
+    }
+    try {
+      voicePlayBegin();
+      voiceLightArm(rep.content, rep.emotion || lastReplyEmotion);
+      audioEl.onended = end;
+      audioEl.onerror = end;
+      audioEl.src = "/api/voice/clip/" + encodeURIComponent(rep.audio);
+      audioEl.currentTime = 0;
+      playingSeq = "call";   // 让免提 VAD 知道它在说话，别把自己的声音当成你在说
+      var pcl = (window.DeskPetPan ? window.DeskPetPan.play(audioEl) : audioEl.play());
+      if (pcl && pcl.catch) pcl.catch(end);
+    } catch (e) { end(); }
+  }
+  async function callSendVoiceTurn(text) {
+    var t = String(text || "").trim();
+    if (!t || !CALL.active) return;
+    var ep = CALL.epoch;
+    var sid = await callEnsureSession();
+    if (!sid || !CALL.active || ep !== CALL.epoch) { if (CALL.active) callSetStatus("电话线路还没接通，再说一句试试"); return; }
+    callSetStatus("它在想…");
+    try {
+      var d = await api("/api/call/turn", {
+        method: "POST", headers: reqHeaders(),
+        body: JSON.stringify({ session_id: sid, text: t }),
+      });
+      if (!CALL.active || ep !== CALL.epoch) return;
+      var rep = d && d.reply;
+      if (!rep || !rep.content) { callSetStatus("通话中 · 免提"); return; }
+      callSetStatus("它在说…");
+      callPlayReplyVoice(rep, function () { if (CALL.active) callSetStatus("通话中 · 免提"); });
+    } catch (e) {
+      if (CALL.active && ep === CALL.epoch) callSetStatus("通话中 · 刚才没接上");
+    }
   }
   /* 2026-12-05 主人要求：通话录音不再下载到桌面，直接作为一条语音消息存进聊天记录。
      电话本身就是"一段很长的语音"，所以气泡和普通语音消息长得一样，只是时长很长。 */
@@ -4488,6 +4560,8 @@ function linkify(text) {
     if (!CALL.active || CALL.stopping) return;
     CALL.stopping = true;
     CALL.active = false;
+    CALL.epoch += 1;
+    if (playingSeq === "call") { try { audioEl.pause(); } catch (e) {} }
     if (CALL.stateTimer) { clearInterval(CALL.stateTimer); CALL.stateTimer = 0; }
     callStatePost("end");
     CALL.endedMs = Date.now() - (CALL.startedAt || Date.now());
@@ -4511,6 +4585,7 @@ function linkify(text) {
         callUpload(CALL.lastBlob, CALL.endedMs);
       }
       CALL.stopping = false;
+      callCleanupSession();
       if (typeof closeRobot === "function") closeRobot();
       if (CALL.prevSkin) { var prev = CALL.prevSkin; CALL.prevSkin = null; if (typeof robotSetSkin === "function") robotSetSkin(prev, true); }
     }, 450);
@@ -4519,6 +4594,11 @@ function linkify(text) {
     if (CALL.active) return;
     CALL.active = true;
     CALL.stopping = false;
+    CALL.epoch += 1;
+    CALL.sessionId = ""; CALL.sessionReady = null;
+    CALL.saved = false;
+    if (CALL.lastUrl) { try { URL.revokeObjectURL(CALL.lastUrl); } catch (e) {} CALL.lastUrl = ""; }
+    callEnsureSession();
     CALL.startedAt = Date.now();
     CALL.chunks = [];
     CALL.lastBlob = null;
@@ -7721,6 +7801,8 @@ function linkify(text) {
     // 之后照常收音，哪怕播报没结束：宁可偶尔收进一点回声，也不能像之前那样卡在
     // m-talk 永远听不见用户说话（用户反馈"它不出声、我说话它也没反应"就是这么来的）。
     var speaking = !!(playingSeq || (audioEl && !audioEl.paused && !audioEl.ended));
+    // 通话时全程压住回声：它说话期间别把电话里的播报当成你在说（防止自己接自己）
+    if (typeof CALL !== "undefined" && CALL.active && audioEl && !audioEl.paused && !audioEl.ended) return true;
     if (speaking) {
       if (!hfSpeakSince) hfSpeakSince = Date.now();
       if (Date.now() - hfSpeakSince > 800) return false;   // 压制窗口过了就恢复收音
@@ -7789,9 +7871,16 @@ function linkify(text) {
       var res = await fetch("/api/voice/asr", { method: "POST", body: fd });
       var data = await res.json();
       if (data.ok && data.text && String(data.text).trim()) {
-        inputEl.value = String(data.text).trim();
-        autoResize();
-        send();                          // 直接发，不用手点发送
+        var heard = String(data.text).trim();
+        if (CALL.active) {
+          // 2026-12-25：通话中只走语音专线——不写主聊天记录、不显示文字气泡；
+          // 挂断后由整段电话录音统一落一条「电话录音」。
+          await callSendVoiceTurn(heard);
+        } else {
+          inputEl.value = heard;
+          autoResize();
+          send();                          // 直接发，不用手点发送
+        }
       }
     } catch (e) { /* 识别失败不打断常听 */ }
     hf.busy = false;

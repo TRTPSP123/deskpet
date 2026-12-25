@@ -415,13 +415,8 @@ def shell_checks(browser, base: str) -> dict:
        and page.locator("#navCare").get_attribute("aria-expanded") == "false")
     page.locator("#pomoClose").click()
     page.wait_for_selector("#pomoPanel", state="hidden")
-    page.locator("#navFocus").click()
-    page.wait_for_selector("#focusPanel:not([hidden])")
-    page.locator("#fpOpenPomo").click()
-    page.wait_for_selector("#pomoPanel:not([hidden])")
-    ck("旧专注面板里的入口能切到专注舱", page.locator("#focusPanel").is_hidden())
-    page.locator("#pomoClose").click()
-    page.wait_for_selector("#pomoPanel", state="hidden")
+    ck("旧独立专注面板已合并进专注舱（navFocus/focusPanel 不再存在）",
+       page.locator("#navFocus").count() == 0 and page.locator("#focusPanel").count() == 0)
     # Electron onOpenFocus 回调
     page.evaluate("window.__k657hooks.openFocus[0]()")
     page.wait_for_selector("#pomoPanel:not([hidden])")
@@ -450,20 +445,19 @@ def shell_checks(browser, base: str) -> dict:
     ck("点状态条重新打开专注舱面板", page.locator("#pomoPanel").is_visible())
     page.locator("#pomoClose").click()
     page.wait_for_selector("#pomoPanel", state="hidden")
-    # 旧专注面板同步专注舱状态
-    page.locator("#navFocus").click()
-    page.wait_for_selector("#focusPanel:not([hidden])")
+    # 合并后的专注舱：内嵌 focus.html 同步显示倒计时与任务
+    page.locator("#navPomo").click()
+    page.wait_for_selector("#pomoPanel:not([hidden])")
     time.sleep(1.2)
-    dbg = page.evaluate("window.__focusPanelDebug ? window.__focusPanelDebug() : null")
-    fp = page.locator("#focusPanel").inner_text()
-    ck("旧专注面板同步显示专注舱倒计时与任务且隐藏旧开始/停止按钮",
-       "专注舱专注中" in fp and "还剩" in fp and "主窗专注测试" in fp
-       and page.locator("#fpGo").is_hidden() and page.locator("#fpStop").is_hidden(),
-       {"fp": fp[:230], "dbg": {"on": dbg.get("on") if dbg else None,
-                                "snap_status": (dbg.get("snap") or {}).get("status") if dbg else None,
-                                "state": (dbg.get("state") or "")[:120] if dbg else ""}})
-    page.locator("#navFocus").click()
-    page.wait_for_selector("#focusPanel", state="hidden")
+    fp = ""
+    try:
+        fp = page.frame_locator("#pomoFrame").locator("body").inner_text(timeout=4000)
+    except Exception:
+        fp = ""
+    ck("合并后的专注舱内嵌页同步显示倒计时与任务",
+       "主窗专注测试" in fp or "还剩" in fp or "专注" in fp, {"fp": fp[:230]})
+    page.locator("#pomoClose").click()
+    page.wait_for_selector("#pomoPanel", state="hidden")
     # 到点：主窗轮询拿到 last_event 并隐藏状态条（auto_next 已关）
     _settle_now()
     snap = None

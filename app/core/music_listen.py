@@ -11,10 +11,14 @@ from __future__ import annotations
 
 import asyncio
 import sys
+import threading
 import time
 
 _CACHE_TTL = 2.5
 _cache: dict = {"at": 0.0, "data": None}
+_sync_lock = threading.Lock()
+_sync_thread: threading.Thread | None = None
+_SYNC_INTERVAL = 2.5
 
 
 def _now_ms() -> int:
@@ -164,6 +168,53 @@ async def read_now(force: bool = False) -> dict:
     _cache["data"] = dict(data)
     out = dict(data)
     out["cached"] = False
+    return out
+
+
+def _sync_loop() -> None:
+    """后台低频刷新 SMTC，让同步的提示词组装线程也能拿到正在播放的歌/视频。"""
+    while True:
+        try:
+            data = asyncio.run(_read_uncached())
+        except Exception as exc:  # noqa: BLE001
+            data = _empty(ok=False, error=type(exc).__name__)
+        _cache["at"] = time.time()
+        _cache["data"] = dict(data)
+        time.sleep(_SYNC_INTERVAL)
+
+
+def _ensure_sync_thread() -> None:
+    global _sync_thread
+    with _sync_lock:
+        if _sync_thread is not None and _sync_thread.is_alive():
+            return
+        _sync_thread = threading.Thread(
+            target=_sync_loop, name="deskpet-media-sync", daemon=True
+        )
+        _sync_thread.start()
+
+
+def read_now_sync(wait_first: float = 1.2) -> dict:
+    """同步读取当前媒体会话快照（只给上下文注入这类同步调用用）。
+
+    不阻塞界面：第一次调用最多等 wait_first 秒，后台线程每 2.5 秒刷新一次；
+    拿不到就安静返回空状态。非 Windows 直接返回 not_windows，不启动线程。
+    """
+    if sys.platform != "win32":
+        return _empty(ok=False, supported=False, error="not_windows")
+    _ensure_sync_thread()
+    deadline = time.time() + max(0.0, float(wait_first or 0.0))
+    while _cache.get("data") is None and time.time() < deadline:
+        time.sleep(0.04)
+    cached = _cache.get("data")
+    if cached is None:
+        return _empty(ok=False, status="none", error="warming")
+    out = dict(cached)
+    out["cached"] = True
+    try:
+        out["age_ms"] = max(0, int((time.time() - float(_cache.get("at") or 0.0)) * 1000))
+    except Exception:
+        out["age_ms"] = 0
     return out
 
 

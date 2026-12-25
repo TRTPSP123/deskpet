@@ -21,7 +21,7 @@
     {
       "name": "K661-4 点文字回复的播放直接放已存 clip，不重新合成 TTS",
       "ok": true,
-      "detail": "{\"clip\": [\"http://127.0.0.1:59446/api/voice/clip/fake_text.mp3\"], \"tts\": []}"
+      "detail": "{\"clip\": [\"http://127.0.0.1:63581/api/voice/clip/fake_text.mp3\"], \"tts\": []}"
     },
     {
       "name": "K661-5 主页面无 JS 报错",
@@ -31,12 +31,12 @@
     {
       "name": "K661-6 一个窗口拿租约后，另一窗 canAutoPlay 返回 false",
       "ok": true,
-      "detail": "{\"p1\": {\"id\": \"vb-my0bbf53-7wxe7s\", \"role\": \"mini\", \"owner\": {\"id\": \"vb-my0bbf53-7wxe7s\", \"role\": \"mini\", \"at\": 1798041218369, \"until\": 1798041233369}, \"mine\": true, \"holding\": true}, \"can2\": false}"
+      "detail": "{\"p1\": {\"id\": \"vb-my30adqe-reur4n\", \"role\": \"mini\", \"owner\": {\"id\": \"vb-my30adqe-reur4n\", \"role\": \"mini\", \"at\": 1798204092576, \"until\": 1798204107576}, \"mine\": true, \"holding\": true}, \"can2\": false}"
     },
     {
       "name": "K661-7 另一窗开始播，本窗收到 stop 回调",
       "ok": true,
-      "detail": "{\"st2\": 3, \"st1\": 3, \"p2\": {\"id\": \"vb-my0bbfa3-8m4whm\", \"role\": \"mini\", \"owner\": {\"id\": \"vb-my0bbfa3-8m4whm\", \"role\": \"mini\", \"at\": 1798041218679, \"until\": 1798041233679}, \"mine\": true, \"holding\": true}}"
+      "detail": "{\"st2\": 3, \"st1\": 3, \"p2\": {\"id\": \"vb-my30adte-qx1h6b\", \"role\": \"mini\", \"owner\": {\"id\": \"vb-my30adte-qx1h6b\", \"role\": \"mini\", \"at\": 1798204092891, \"until\": 1798204107891}, \"mine\": true, \"holding\": true}}"
     },
     {
       "name": "K661-8 独立对话窗隐藏时轮询到新回复不自动播",
@@ -46,7 +46,7 @@
     {
       "name": "K661-9 独立对话窗显示且无别的租约时，新回复自动播且只播一次",
       "ok": true,
-      "detail": "{\"plays\": [\"http://127.0.0.1:59446/api/voice/clip/shown_voice.mp3\"], \"clips\": [\"http://127.0.0.1:59446/api/voice/clip/shown_voice.mp3\"]}"
+      "detail": "{\"plays\": [\"http://127.0.0.1:63581/api/voice/clip/shown_voice.mp3\"], \"clips\": [\"http://127.0.0.1:63581/api/voice/clip/shown_voice.mp3\"]}"
     },
     {
       "name": "K661-10 独立对话窗无 JS 报错",
@@ -56,12 +56,12 @@
     {
       "name": "K661-11 game 常驻状态按循环播（video.loop=true），不再锁住点击",
       "ok": true,
-      "detail": "{\"act\": {\"playing\": \"game\", \"oneshot\": false, \"busy\": false, \"pending\": null, \"roam\": false, \"roamEnding\": false, \"roamStep\": 0, \"roamIndex\": -1, \"roamMoving\": false, \"roamSteps\": 0, \"animCount\": 95, \"firstAnim\": \"breathing\"}, \"loop\": true, \"paused\": false, \"src\": \"http://127.0.0.1:59446/petpacks/dafeiyu/animations/games/gaming_rage.webm\"}"
+      "detail": "{\"act\": {\"playing\": \"game\", \"oneshot\": false, \"busy\": false, \"pending\": null, \"roam\": false, \"roamEnding\": false, \"roamStep\": 0, \"roamIndex\": -1, \"roamMoving\": false, \"roamSteps\": 0, \"animCount\": 95, \"firstAnim\": \"breathing\"}, \"loop\": true, \"paused\": false, \"src\": \"http://127.0.0.1:63581/petpacks/dafeiyu/animations/games/gaming_rage.webm\"}"
     },
     {
       "name": "K661-12 game 播放中点身体立即触发互动动作（不被让位）",
       "ok": true,
-      "detail": "{\"ret\": true, \"state\": {\"act\": {\"playing\": \"__hit\", \"oneshot\": true, \"busy\": true, \"pending\": null, \"roam\": false, \"roamEnding\": false, \"roamStep\": 0, \"roamIndex\": -1, \"roamMoving\": false, \"roamSteps\": 0, \"animCount\": 95, \"firstAnim\": \"breathing\"}, \"src\": \"http://127.0.0.1:59446/petpacks/dafeiyu/animations/clicks/cheerful_wave.webm\", \"paused\": false}}"
+      "detail": "{\"ret\": true, \"state\": {\"act\": {\"playing\": \"__hit\", \"oneshot\": true, \"busy\": true, \"pending\": null, \"roam\": false, \"roamEnding\": false, \"roamStep\": 0, \"roamIndex\": -1, \"roamMoving\": false, \"roamSteps\": 0, \"animCount\": 95, \"firstAnim\": \"breathing\"}, \"src\": \"http://127.0.0.1:63581/petpacks/dafeiyu/animations/clicks/cheerful_wave.webm\", \"paused\": false}}"
     },
     {
       "name": "K661-13 互动动作播完自动解锁并回到原状态",

@@ -124,6 +124,43 @@ def _weather_block() -> str:
     return f"\n\n[天气] {line}（用户自己填的城市，直接用，不用再问是哪）"
 
 
+def _assistant_capability_block(query: str) -> str:
+    """AI 管家开关/工作台能力说明（K690 插曲）。
+
+    用户手机里问“你不是可以直接指挥大管家吗 / 这个 AI 开关你也打不开吗”时，
+    旧版总管关着、普通对话模型不知道桌宠有 Hub 派活能力，会答成“我没法指挥其他 AI”
+    甚至扯到 Photoshop 的 AI 开关。这里只在相关话题注入一小段真实口径。
+    """
+    q = query or ""
+    if not re.search(
+        r"(?:AI\s*(?:工作台\s*)?(?:大)?管家|AI\s*管家开关|AI\s*开关|管家开关|小管家|总管|大管家|"
+        r"work\s*buddy|workbuddy|小布|小豆|小浣熊|小浣|千问|qoder|小千|豆包)",
+        q, re.I,
+    ):
+        return ""
+    try:
+        from . import pc_control
+        on = bool(pc_control.assistant_enabled())
+    except Exception:
+        on = False
+    state = "开着" if on else "关着"
+    return (
+        "\n\n【你的 AI 管家开关与工作台能力（真实情况，别否认）】"
+        f"你身上有个 AI 管家开关，现在是「{state}」。这个开关你能直接开或关：用户说「打开 AI 管家」"
+        "「关闭 AI 管家」「打开 AI 管家，让它…」时，由本机指令路由直接执行。"
+        "AI 管家（总管）是桌宠自己的，开启后能经工作台 Hub 给 WorkBuddy（小布）、豆包（小豆）、"
+        "小浣熊（小浣）、千问（小千）派活、续派、查任务卡；它不是豆包 App 的界面，"
+        "也看不到用户手动在外部 AI 窗口里开的对话。"
+        "用户问「你能指挥大管家吗 / 这个 AI 开关打不开吗 / 豆包在做什么任务」时："
+        "① 不能回答「我没法指挥其他 AI」「它们是不同的 AI」——打开开关后确实能经 Hub 派活；"
+        "② 豆包等平台的任务只以【工作任务登记】和 Hub 任务卡为准，登记里没有就说「任务登记里没看到，"
+        "可能还没派过或管家没开」，不要科普豆包是什么产品；"
+        "③ 不要把「AI 开关」误解成 Photoshop 等软件的 AI 功能；"
+        "④ 用户只是在问能不能时，如实说能开/关、现在什么状态，并告诉他命令「打开 AI 管家」，"
+        "不要假装已经开了（开关指令会由路由真正执行）。"
+    )
+
+
 def _chat_timing_block(session_id: str) -> str:
     """把原来由主动定时器发起的问候/追问/新话题/久别/纪念日，
     折成正常回复里的**可选素材**。
@@ -632,11 +669,28 @@ def build_messages(session_id: str, degraded: bool = False, meta: dict | None = 
         except Exception as _exc:  # noqa: BLE001
             _log_exc('ctx.hot_topics', _exc)
             _hot_block = ""
-    if _repair_prompt or _hot_block:
+    # 当前媒体（本机 SMTC + 媒体类窗口标题）：不管桌宠有没有主动「在听」，
+    # 只要用户问到正在听/看的歌、剧、综艺，就要知道是什么；问到这一条时再查公开资料。
+    media_block, media_src, media_consumed = "", "", False
+    media_q = False
+    try:
+        from . import media_context as _media
+        media_block, media_src, media_consumed = _media.prompt_parts(
+            query, allow_lookup=not (degraded or _repair_prompt or _hot_block)
+        )
+        media_q = bool(media_block) and _media.wants_lookup(query)
+    except Exception as _exc:  # noqa: BLE001
+        _log_exc('ctx.media_context', _exc)
+    if media_block:
+        system += media_block
+    try:
+        system += _assistant_capability_block(query)
+    except Exception as _exc:  # noqa: BLE001
+        _log_exc('ctx.assistant_capability', _exc)
+    if _repair_prompt or _hot_block or media_consumed or media_q:
         web_block, web_src = "", ""
     else:
         web_block, web_src = _webinfo_block(query, _prev_user_message(session_id), is_voice=is_voice)
-    system += web_block
     if _hot_block:
         system += _hot_block
     # 空指代（"这个怎么样""那个呢"）：别拿记忆/搜索里的东西硬套，先问清楚指什么
@@ -686,6 +740,8 @@ def build_messages(session_id: str, degraded: bool = False, meta: dict | None = 
     if meta is not None:
         if web_src:
             meta["source"] = web_src
+        elif media_src:
+            meta["source"] = media_src
         elif _hot_block:
             meta["source"] = "hot_topics"
 

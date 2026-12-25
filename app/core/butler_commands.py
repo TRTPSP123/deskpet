@@ -25,7 +25,7 @@ def _res(reply: str, action: str, **extra) -> dict:
 
 def _strip_wake(t: str) -> str:
     s = (t or "").strip()
-    s = re.sub(r"^(?:小桌|桌宠|桌宝|宝贝|管家)[，,：:\s]+", "", s)
+    s = re.sub(r"^(?:小桌|桌宠|桌宝|宝贝|管家|小明)[，,：:\s]+", "", s)
     return s.strip()
 
 
@@ -56,30 +56,153 @@ def _extract_path(s: str) -> str:
 
 
 # ---------- AI 管家开关 ----------
-def _handle_assistant(t: str) -> dict | None:
-    # 关
-    if re.search(r"(?:关闭|关掉|关一下|关了|停用|退出|别开|不要开)\s*(?:AI\s*管家|ai管家|小管家|总管)", t, re.I) or \
-       re.search(r"(?:AI\s*管家|ai管家|小管家|总管)\s*(?:关掉|关闭|关了|停用|退出)", t, re.I):
-        pc_control.set_assistant_enabled(False)
-        return _res("AI 管家已关闭。需要的时候说「打开 AI 管家」就行。", "assistant_off")
-    # 状态
-    if re.search(r"(?:AI\s*管家|ai管家|小管家).*(?:开着|状态|开了没|开没开|开着吗|打开了吗)|^(?:AI\s*管家|ai管家)(?:状态)?[?？]?$", t, re.I):
+# 用户实际会叫「AI 管家 / AI 大管家 / 小管家 / 总管 / AI 开关 / 管家开关」，也会带
+# 「你的」「这个」「把…打开」等口语壳。这里统一成两类目标，避免“打开你的 AI 管家”
+# 这种自然说法漏掉；同时把“能不能打开”这类能力问句和真正的开关指令分开。
+_ASST_TARGET = (
+    r"(?:(?:你的|你那个|你的那个|这个|那个|自己的|桌宠的|桌宠自己的)\s*)?"
+    r"(?:AI\s*管家开关|AI\s*开关|管家开关|AI\s*(?:工作台\s*)?(?:大)?管家|小管家|总管|大管家)"
+)
+_ASST_NAME_RE = re.compile(
+    _ASST_TARGET, re.I
+)
+_ASST_STATUS_RE = re.compile(
+    r"(?:AI\s*管家开关|AI\s*开关|管家开关|AI\s*(?:工作台\s*)?(?:大)?管家|小管家|总管|大管家)"
+    r"(?:\s|现在|目前|还|到底|是|呢|了)*"
+    r"(?:开着|关着|状态|开了没|开没开|开没|关了没|关没关|打开了没|打开了没有|打开了吗|是开是关|开着还是关着|开着吗|关着吗)"
+    r"|^(?:AI\s*管家开关|AI\s*开关|管家开关|AI\s*(?:工作台\s*)?(?:大)?管家|小管家|总管|大管家)(?:状态|开关)?[?？]?$",
+    re.I,
+)
+_ASST_OPEN_VERB = r"(?:打开|开启|启动|开一下|叫醒|开)"
+_ASST_CLOSE_VERB = r"(?:关闭|关掉|关一下|关了|停用|退出)"
+_ASST_OPEN_RE1 = re.compile(
+    r"(?:帮我|请你|麻烦你|麻烦|给我)?\s*(?:把|将)?\s*" + _ASST_OPEN_VERB + r"\s*" + _ASST_TARGET + r"(.*)$",
+    re.I,
+)
+_ASST_OPEN_RE2 = re.compile(
+    r"(?:把|将)?\s*" + _ASST_TARGET + r"\s*(?:给我|帮我|给)?\s*(?:打开|开启|启动|开一下)(.*)$",
+    re.I,
+)
+_ASST_CLOSE_RE1 = re.compile(
+    r"(?:帮我|请你|麻烦你|麻烦|给我)?\s*(?:把|将)?\s*" + _ASST_CLOSE_VERB + r"\s*" + _ASST_TARGET + r"(.*)$",
+    re.I,
+)
+_ASST_CLOSE_RE2 = re.compile(
+    r"(?:把|将)?\s*" + _ASST_TARGET + r"\s*(?:给我|帮我|给)?\s*(?:关掉|关闭|关了|关一下|停用|退出)(.*)$",
+    re.I,
+)
+_ASST_EXT_AI_RE = re.compile(
+    r"(?:豆包|work\s*buddy|workbuddy|小布|小豆|小浣熊|小浣|千问|qoder|小千|即梦|deepseek|chatgpt|claude)",
+    re.I,
+)
+_ASST_VAGUE_TASK = {
+    "", "一下", "任务", "工作", "活", "开始", "开始做", "开始做任务", "开始任务",
+    "开始干活", "做任务", "干活", "处理", "执行",
+}
+
+
+def _assistant_capability_res() -> dict:
+    """能力/状态问句：不擅自拨动开关，只把真实能力和当前状态说清。"""
+    on = pc_control.assistant_enabled()
+    if on:
+        msg = ("能，这个 AI 开关就在我这儿，现在「开着」。要派活直接说任务；想关就说「关闭 AI 管家」，"
+               "或者「把 AI 管家关掉」。")
+    else:
+        msg = ("能，这个 AI 开关就在我这儿，现在「关着」。要开就说「打开 AI 管家」，"
+               "也可以直接带上任务说「打开 AI 管家，让它帮我…」。")
+    return _res(msg, "assistant_status")
+
+
+def _assistant_external_res() -> dict:
+    """解释「AI 管家」和豆包等外部 AI 窗口的关系，别把两者混成一句'我不是那个AI'。"""
+    on = pc_control.assistant_enabled()
+    state = "开着" if on else "关着"
+    return _res(
+        "能，但得说清楚：我说的「AI 管家」是我自己的总管开关，不是豆包 App 的界面。"
+        "现在开关「%s」；打开后总管能经工作台 Hub 给豆包、WorkBuddy、小浣熊、千问派活、查任务卡，"
+        "但你手动在豆包窗口里开的对话我看不到。要派活就说「打开 AI 管家，让它用豆包…」。" % state,
+        "assistant_status",
+    )
+
+
+def _assistant_tail_task(raw: str) -> str:
+    """把「打开 AI 管家，让它开始做任务吧」里跟在后头的口语尾巴清成真正的任务。"""
+    rest = (raw or "").strip(" ，,：:。.!！?？")
+    rest = re.sub(r"^(?:然后|去|来|帮我|帮忙|给我|让它|让他|让她|一下|直接|那个|这个)\s*", "", rest)
+    rest = re.sub(r"(?:好不好|好吗|行吗|可以吗|吗)\s*$", "", rest).strip(" ，,：:。.!！?？")
+    rest = re.sub(r"[吧呀啊哦嘛呗呢]+$", "", rest).strip(" ，,：:。.!！?？")
+    return "" if rest in _ASST_VAGUE_TASK else rest
+
+
+def _assistant_looks_like_question(t: str) -> bool:
+    return bool(re.search(
+        r"[吗嘛？?]|能不能|可不可以|会不会|打不开|开不了|关不了|怎么|如何|咋|是不是|有没有",
+        t, re.I,
+    ))
+
+
+def _assistant_handle(t: str) -> dict | None:
+    # 1) 明确问当前状态（开着吗 / 状态 / 开了没）：先答状态，别被“打开了吗”里的“打开”带动去重复开。
+    if _ASST_STATUS_RE.search(t):
         on = pc_control.assistant_enabled()
         return _res("AI 管家现在是「%s」。" % ("开着" if on else "关着"), "assistant_status")
-    # 开
-    m = re.search(r"(?:打开|开启|启动|开一下|叫醒|开)\s*(?:AI\s*管家|ai管家|小管家|总管)(.*)$", t, re.I)
-    if not m:
-        m2 = re.search(r"(?:把|将)?(?:AI\s*管家|ai管家|小管家|总管)\s*(?:打开|开启|启动|开一下)(.*)$", t, re.I)
-        m = m2
-    if m:
-        rest = (m.group(1) or "").strip(" ，,：:。.!！")
-        rest = re.sub(r"^(?:然后|去|来|帮我|给我|让它|让他|进行|做|处理|执行)\s*", "", rest).strip(" ，,：:。.!！")
+
+    # 2) “不要打开/别关”这类否定先留住状态，不要反过来触发开关。
+    if _ASST_NAME_RE.search(t):
+        if re.search(r"(?:不要|别|不用|先别|暂时别)\s*(?:打开|开启|启动|打开|开一下|开)\s*" + _ASST_TARGET, t, re.I):
+            on = pc_control.assistant_enabled()
+            return _res("好，不打开。AI 管家现在还是「%s」。" % ("开着" if on else "关着"), "assistant_status")
+        if re.search(r"(?:不要|别|不用|先别|暂时别)\s*(?:关闭|关掉|关一下)\s*" + _ASST_TARGET, t, re.I):
+            on = pc_control.assistant_enabled()
+            return _res("好，不关。AI 管家现在还是「%s」。" % ("开着" if on else "关着"), "assistant_status")
+
+    m_close = _ASST_CLOSE_RE1.search(t) or _ASST_CLOSE_RE2.search(t)
+    m_open = _ASST_OPEN_RE1.search(t) or _ASST_OPEN_RE2.search(t)
+    q_like = _assistant_looks_like_question(t)
+    polite_request = bool(re.search(r"(?:帮我|帮忙|给我|请你|麻烦你|麻烦)", t))
+
+    # “你能打开 AI 管家吗 / 这个 AI 开关你也打不开吗 / 能不能关 AI 管家”是能力问句，
+    # 没带“帮我/给我”等请求标记时不擅自拨开关（旧版会把“吗”当任务转给总管）。
+    blocked_as_question = q_like and not polite_request
+    if blocked_as_question:
+        m_close = m_open = None
+
+    # 3) 关
+    if m_close:
+        pc_control.set_assistant_enabled(False)
+        return _res("AI 管家已关闭。需要的时候说「打开 AI 管家」就行。", "assistant_off")
+
+    # 4) 开
+    if m_open:
+        rest = _assistant_tail_task(m_open.group(1) or "")
         pc_control.set_assistant_enabled(True)
-        if rest and rest not in ("吧", "一下", "呀", "啊"):
+        if rest:
             return _res("AI 管家已打开，这就接手：%s" % rest, "assistant_on", forward_text=rest,
                         reply_fallback="AI 管家已打开。")
         return _res("AI 管家已打开。要做点什么，直接说就行。", "assistant_on")
+
+    # 5) 解释外部 AI（豆包/WorkBuddy/小浣熊/千问）和本机 AI 管家的关系。
+    if _ASST_EXT_AI_RE.search(t) and re.search(r"(?:指挥|控制|调用|使唤|派活|派任务|管理|驱动)", t):
+        return _assistant_external_res()
+
+    # 6) 还没开管家时被问“豆包在做什么任务”：别科普豆包是什么产品，直接说看不到 + 怎么开。
+    if (_ASST_EXT_AI_RE.search(t) and not pc_control.assistant_enabled()
+            and re.search(r"(?:在|正在).{0,12}(?:干|做|进行|跑).{0,8}(?:什么|啥)|(?:什么|啥)(?:工作)?任务", t)):
+        return _res(
+            "豆包 App 里你手动开的任务我看不到；要是我们工作台派给豆包的，得先把 AI 管家打开才能查任务卡。"
+            "现在开关是「关着」，说「打开 AI 管家」我就开。",
+            "assistant_status",
+        )
+
+    # 7) 剩下的能力/怎么开类问句（含被拦下的 m_open/m_close），给状态 + 说法，不拨开关。
+    if blocked_as_question or (m_open or m_close):
+        if _ASST_NAME_RE.search(t) or re.search(r"AI\s*开关|管家开关", t, re.I):
+            return _assistant_capability_res()
     return None
+
+
+def _handle_assistant(t: str) -> dict | None:
+    return _assistant_handle(t)
 
 
 # ---------- 屏幕 / 截图 / 剪贴板 ----------

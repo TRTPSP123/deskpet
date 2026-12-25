@@ -12,6 +12,50 @@
 
 ---
 
+## v2.1.38 — 2026-12-25
+
+> **发版摘要**：听歌/追剧/看综艺时桌宠能认出当前播放内容并查资料接话；说话/随声灯光升级为围绕角色的明显波形光晕；首页「专注舱 / 陪你专注」合并成一个入口；电话全程语音来语音回、聊天记录只留一条「电话录音」，普通文字回复不再误画成语音；修复切换形象/点 📁 动作管理失效、待机重复同一段动画、点身体没反应。
+
+### K690（2026-12-25）当前媒体识别与资料注入、随声环绕波形灯光、专注入口合并（功能新增 / 体验完善 / Bug修复 / 验证）
+
+- **媒体识别**：新增 `app/core/media_context.py`，只读本机内存/窗口标题（不写库、不落盘、不上传）：音乐走 Windows SMTC（QQ音乐/网易云/酷狗/酷我/汽水/Spotify 等），视频/综艺走媒体客户端（腾讯视频/爱奇艺/优酷/芒果TV/B站/抖音等）及标题明确带视频平台名的浏览器窗口；清理平台名/浏览器后缀，过滤空标题与泛化标题；只读媒体应用与明确视频平台浏览器标题，其他窗口标题不读。
+- **接话与资料**：`app/core/music_listen.py` 的 `read_now_sync` 接入媒体上下文；`app/core/context.py` 用户问当前媒体时按标题联网查公开资料并作为「公开网页资料」注入，不当成桌宠自身记忆；同时注入 AI 管家能力块。
+- **AI 管家自然问法**：`app/core/butler_commands.py` 支持「打开你的 AI 管家 / AI 大管家 / 小管家 / 总管 / AI 开关 / 管家开关」等说法，区分「能不能打开」能力问句与真正开关指令，支持「打开 AI 管家，让它帮我……」直接带任务。
+- **随声灯光**：`web/shell.html` 新增 424×424 `#voiceWave` canvas（与 360×360 `#frames` 同心）+ halo/ring 强光晕；说话/随声时按音频频谱绘制环绕角色的波形/光环跳动。`web/focus.html` 副标题补「陪你专注」。
+- **专注入口合并**：`web/shell.html` 删除旧 `#navFocus` 与 `#focusPanel`，只留 `#navPomo` 内嵌 `/focus.html?embed=1`；在 `FOCUS_ST` 旁暴露 `window.__shellSyncFocusSnap(p)`，`syncFocus()`、专注舱 `applySnap(d)` 与 `focus-updated` 监听统一同步，修掉内层作用域不同步问题；同步更新 `scripts/test_k657_browser.py` 旧断言。
+- **验收**：`scripts/test_k690_media_light_focus.py` **74/74 PASS**（`eval/autonomy/k690_media_light_focus.json`）；`scripts/test_k690_browser.py` 真 Edge **22/22 PASS**（`eval/autonomy/k690_browser.json`）；截图 `eval/autonomy/k690_light_talk.png`、`k690_light_ambient.png`、`k690_focus_strip.png`；实测 voiceWave 424×424 / #frames 360×360 / centerDiff 0，说话帧亮像素约 32k–38k、环境声约 39k，halo/ring/edge opacity 约 0.4–1，相邻两帧 canvas 签名不同。
+
+### K691（2026-12-25）聊天记录只把真语音画成语音气泡 + 电话全程语音专线（Bug修复 / 体验完善 / 验证）
+
+- **根因**：`web/chatlog.html` 旧判断 `var isVoice = !!(m.audio && String(m.content || "").trim());` 把带 TTS 缓存 mp3 的助手文字回复也画成语音气泡。
+- **聊天记录口径**：`web/chatlog.html` 统一 `isVoiceMsg(m)`：只有 `m.audio` 存在且（`content_type === "voice"` 或用户 `input_mode === "voice" || "call"`）才算真语音；普通文字回复按文字气泡显示；删除确认同步改用 helper；`input_mode === "call"` 增加「电话录音」标签（`.calltag`）。`web/mini_chat.html` 区分「▶ 语音」/「▶ 播放」，并把 `content_type/input_mode` 传入 `addMsg`。
+- **电话语音专线**：`app/api/voice.py` 新增 `POST /api/call/session`（建 `call_` 前缀临时会话）、`POST /api/call/turn`（校验 call_ 会话，存用户语音，调 `reply_mod.generate_reply` 并 `app.voice.bubble.make` 合成 TTS，返回 `content/content_type/audio/audio_ms/emotion/emotion_intensity/bracket/source`，不触发主记忆管线；思考期间会话被清理则不再写回）、`DELETE /api/call/session/{session_id}`（清临时会话消息/会话行与关联语音文件）。
+- **前端通话链路**：`web/app.js` 给 `CALL` 增加 `sessionId/sessionReady/epoch`，新增 `callEnsureSession/callCleanupSession/callPlayReplyVoice/callSendVoiceTurn`；`hfSendChunk` 在通话时走 `callSendVoiceTurn(heard)`，不再把转写塞进输入框走文字 `send()`；`hfSpeaking()` 在通话回复音频播放时保持 true 防回声；`callStart()` 重置 `CALL.saved=false`（顺带修第二通电话不落录音的旧 bug）并递增 epoch；`callHangup()` 递增 epoch、暂停通话回复音频、450ms 后清理临时会话；主聊天只由 `/api/call/save` 落一条「电话录音」。
+- **验收**：新增 `scripts/test_k691_call_voice_only.py` **22/22 PASS**（`eval/autonomy/k691_call_voice_only.json`），覆盖 chatlog 静态口径、前端通话静态约束、临时会话隔离、临时会话两轮上下文、清理临时会话、主会话只落一条 call 录音。
+
+### K692（2026-12-25）桌宠角色窗口老问题：切换/动作管理失效、待机重复动画、点身体没反应（Bug修复 / 体验完善 / 验证）
+
+- **根因 1（切换/📁 失效）**：`web/shell.html` `switchPack(id)` 开始时把所有 `.pack-row` 设 `disabled=true`，成功分支只 `return loadPetPack()`，没有恢复按钮或重绘列表；disabled 按钮的子元素 `📁`（`.pack-mgr`）点击被浏览器抑制。
+- **修复 1**：成功后先恢复所有 `.pack-row` 可点，再 `loadPackList()` 重绘「正在用」；成功/失败提示保留且超时清理；catch 同样恢复可点。
+- **根因 2（重复同一段）**：「老婆」包 `pack_0f891642` states 全部指向 `chroma_yb_empress.webm`；前端退化重建把 idle 改成 `chroma_bride.webm`，旧关键词匹配不到 `bride/bride_turn/sparkler/magic/firework/cake/petals`，所有状态仍落同一段；且 idle 家族只有 1 段，不会轮播。
+- **修复 2**：前端 `PACK_STATE_KEYS` 扩充 bride/sparkler/cake/empress/turn/magic/festival/celebrate/calm 等；退化重建优先保留 manifest 原 idle（empress）；后端 `app/core/petpack.py` `_STATE_KEYWORDS` 同步扩展，`get_active()` 的 `_heal_degenerate` 读包时自动重算退化 states 并落盘（只动派生 states/state_labels，不动手动保存的 state_bindings）；新增 `packIdleRotateOne()`，待机只有单段时每 12 秒按顺序换播一段非 idle 动作、播完回待机（最近 6 秒有输入/动作播放/巡游/隐藏时让位）。
+- **根因 3（点身体没反应）**：「老婆」包 `state_bindings=null`、`packClickMode()` false，不启用热区；整卡 `wave()` → `wave` 状态又映射回同一待机动画。
+- **修复 3**：新增 `packAutoHitChoices()/packAutoHitFor(slot)`，仅在“启用形象 + 有动画 + 无任何手写绑定 + 非大肥鱼默认绑定”时，从动作池排除待机/换装染色动作，池 ≥2 段时自动接管头/身/脚/双击四槽并取不同动作；`packResolveBinding()` 无手写绑定时回落自动绑定；`packClickMode()` 对自动热区包为 true；用户保存过绑定的包与静态包保持原行为。
+- **修复后「老婆」包实测**：idle→empress；happy→bride；greet/wave→bride_turn；excited/festival→sparkler；magic→magic；eat→cake；calm→petals；celebrate→firework；自动热区 head=`chroma_bride.webm`、body=`chroma_bride_turn.webm`、tail=`chroma_yb_sparkler.webm`、dbl=`chroma_yb_magic.webm`；`#petHits` 开启，点身体 230ms 后进入 `__hit` 并播 body 动作。
+- **验收**：新增 `scripts/test_k692_window_pack.py`（真 Edge + 临时 uvicorn + 隔离 petpacks 副本）**29/29 PASS**（`eval/autonomy/k692_window_pack.json`、截图 `k692_window_pack.png`）；同一批 shell 改动后回归 `test_k662_browser.py` 20/20、`test_k657_browser.py` 47/47、`test_k663_fixes.py` 16/16、`test_k661_fixes.py` 15/15、K690 单测 74/74、K690 浏览器 22/22、K691 22/22，合计本批专项与回归 **245 项 PASS，0 FAIL**。
+
+### K693（2026-12-25）桌宠 2.1.38 批量发版：版本同步、回归、打包、安装与 GitHub Release（打包发布 / 验证 / 文档）
+
+- **版本与文档**：`app/version.py` 2.1.37→**2.1.38**；`packaging/installer.iss` `MyAppVersion` → 2.1.38；`README.md` 当前版本更新为 2.1.38 并新增「媒体感知、随声灯光与窗口修复（2.1.38）」条目；`web/manual.html` 与 `docs/小桌使用说明书.html` 同步更新标题/说明书版本/页脚并在版本表新增 2.1.38 行（两文件 SHA256 均为 `09C390C65C32BFAC91F4631983B3EA8A195FA0B634EAD2688F68087D3AB7D0D5`）。
+- **打包**：重打 `web.pak`（909 文件 / 32,373,346 B / SHA256 `B98EA408C2F6870A98DDC6F4CB22FBBF5841297447FD5177F4BE9748C1267FA9`）；PyInstaller 构建 `dist_r12252114`（`build=20261225-2116`）；`hub_mcp.spec` 构建 `DeskPetHub.exe`（9,494,741 B）放入 `_internal`；合并 `electronuntime` 与 `electronpp`，语言包只留 `zh-CN.pak`/`en-US.pak`，清掉 `debug.log`；Inno Setup 编译 `dist\installer\DeskPet-Setup-2.1.38.exe`（168,652,009 B / SHA256 `404E1EB4492B59B7641B79069BA946B04B70B7FD1C15BB257D31652E33585D79`），同步到 `F:\DeskPetPacks\DeskPet-Setup-2.1.38.exe`（哈希一致）；删除旧 2.1.37 安装包（F 盘与 dist\installer 各一份）、旧 `dist\DeskPet`/`dist\hub`/`build`、临时 `dist_r12252114`/`build_r12252114`/`dist_hub_r12252114`/`build_hub_r12252114` 与冒烟临时目录，只保留最新 2.1.38 安装包。
+- **隔离冒烟**：`APPDATA` 指向临时目录、`server.port=8699`、`DESKPET_NO_BROWSER=1` 启动打包态 `DeskPet.exe`，`GET /api/health` 返回 `version=2.1.38, build=20261225-2116, db=ok`；`/api/butler/status`、`/api/assistant/status`、`/api/petpack`、`/api/butler/daily/summary`、`/api/butler/papers` 全部 **200**；停止后 8699 端口已关闭；安装日志归档 `eval/autonomy/k693_install_2.1.38.log`。
+- **本机升级**：先 `POST /api/admin/quit` 并结束 `D:\DeskPet` 的 Electron 进程，再 `/VERYSILENT /SUPPRESSMSGBOXES /NORESTART` 安装（exit=0），启动 `D:\DeskPet\electron\electron.exe D:\DeskPet\electron\app`；`GET /api/health` 返回 `version=2.1.38, build=20261225-2116, upgraded_from=2.1.37, db=ok`。
+- **真数据复核**：本机 8600 `/api/petpack` 的当前「老婆」包已由后端自愈：`state_urls` distinct=8，idle=empress、happy=bride、greet=bride_turn、eat=cake、excited=sparkler、magic=magic、celebrate=firework、calm=petals；用 Edge 打开本机 `http://127.0.0.1:8600/shell.html`（安装态 web.pak）读 `window.__packK692.snapshot()`：clickMode=true、hasHit=true、auto=10、四槽为 bride/bride_turn/sparkler/magic，0 JS 报错。
+- **验收回归（合计 245 项 PASS，0 FAIL）**：K692 29/29、K662 browser 20/20、K657 browser 47/47、K663 16/16、K661 15/15、K690 单测 74/74、K690 browser 22/22、K691 22/22；证据 `eval/autonomy/k692_window_pack.json`、`k690_media_light_focus.json`、`k690_browser.json`、`k691_call_voice_only.json` 及本批报告 `eval/autonomy/K690-K692-媒体识别灯光专注与窗口修复-20261225.md`（F 盘副本 `桌宠2.1.38-K690-K692-验收报告-20261225.md`）。
+- **发布**：提交源码/文档/测试/验收证据并推送 `origin/main`，创建标签 `v2.1.38`；GitHub Release `v2.1.38` 上传 `DeskPet-Setup-2.1.38.exe`，回执与哈希以 F 盘变更总账 HOST-35 段与 Release 页面为准。
+
+---
+
 ## v2.1.37 — 2026-12-25
 
 > **发版摘要**：本版把 2026-12-20（2.1.32）之后攒下的一批改动统一发布到 GitHub：AI 工作台会话按任务钉住与项目短名、AI 管家/生活管家（音乐视频搜索播放、文件整理、日程计划复盘、主动记账、早报晚报、只读体检、通用提醒与日历、屏幕/截图/剪贴板助手）、生活化提醒文案、拟人化对话与可核记忆、统一头像背景与多角色隔离、养成/专注舱/语气灯/随声灯光、热点日更与连续边界审计。桌面端版本号从本机构建批次 2.1.36 顺延为 2.1.37，避免与 12-23 旧包混淆。

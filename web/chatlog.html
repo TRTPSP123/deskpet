@@ -58,6 +58,7 @@
   .vpill.playing{background:#efe7ff; border-color:#cfc0f3;}
   .vpill .sec{font-size:12px; color:#7b6aa8; font-variant-numeric:tabular-nums;}
   .vpill svg{flex:0 0 auto}
+.calltag{display:inline-block; margin:0 0 6px; padding:2px 8px; border-radius:999px; background:#eef4ff; color:#4f6ea8; font-size:11px;}
   .vtxt{margin-top:4px; font-size:13.5px; color:#5d564a; background:#fffaf0; border-left:2px solid #e8dcc2;
     padding:6px 10px; white-space:pre-wrap; display:none; max-width:min(680px,100%);}
   .vtxt.on{display:block;}
@@ -135,6 +136,12 @@
     var wk = "日一二三四五六"[d.getDay()];
     var base = (d.getMonth() + 1) + "月" + d.getDate() + "日";
     return (same ? "今天 · " : (y ? "昨天 · " : "")) + base + " 星期" + wk;
+  }
+  function isVoiceMsg(m) {
+    if (!m || !m.audio) return false;
+    if (m.content_type === "voice") return true;
+    if (m.role === "user" && (m.input_mode === "voice" || m.input_mode === "call")) return true;
+    return false;
   }
   function roleName(m) {
     if (m.role === "user") return m.origin === "peer" ? "别人" : "你";
@@ -233,8 +240,14 @@
       brk.textContent = brText;
       body.appendChild(brk);
     }
-    var isVoice = !!(m.audio && String(m.content || "").trim());
+    var isVoice = isVoiceMsg(m);
     if (isVoice) {
+      if (m.input_mode === "call") {
+        var ctag = document.createElement("div");
+        ctag.className = "calltag";
+        ctag.textContent = "电话录音";
+        body.appendChild(ctag);
+      }
       body.appendChild(voicePill(m));
       var tg = document.createElement("button");
       tg.className = "vtoggle";
@@ -301,7 +314,7 @@
       cf.className = "confirm";
       cf.innerHTML =
         '<div class="cf-t">删掉这一条？删了它就不记得了，找不回来。</div>' +
-        (m.audio ? '<div class="cf-s">这条的语音也会一起删掉，不只是列表里看不见。</div>' : '') +
+        (isVoiceMsg(m) ? '<div class="cf-s">这条的语音也会一起删掉，不只是列表里看不见。</div>' : '') +
         '<div class="cf-b"><button class="cxl" type="button">算了</button>' +
         '<button class="ok" type="button">删掉</button></div>';
       box.insertBefore(cf, row.nextSibling);

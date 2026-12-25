@@ -239,32 +239,46 @@
      index.html 的 VoiceLight 引擎逐帧写进 html 的 --vl-* 变量（语气急→灯圈收放快、
      更亮；语气缓→慢而柔）。窗口四边另有一条很淡的边光，不挡任何点击。 */
   #voiceHalo {
-    position: absolute; left: 50%; top: 12px;
-    width: var(--pet-frame-w); height: var(--pet-frame-h);
-    transform: translateX(-50%) scale(calc(.94 + var(--vl-pulse, 0) * .055));
-    border-radius: 22px; pointer-events: none; z-index: 0;
-    background: radial-gradient(ellipse at 50% 52%,
-      hsla(var(--vl-hue, 194), 96%, 64%, .34) 0%,
-      hsla(var(--vl-hue2, 230), 92%, 62%, .17) 46%, transparent 74%);
-    box-shadow: 0 0 calc(10px + var(--vl-b, 0) * 26px) hsla(var(--vl-hue, 194), 94%, 62%, .30);
+    position: absolute; left: 50%; top: -11px;
+    width: calc(var(--pet-frame-w) + 46px); height: calc(var(--pet-frame-h) + 46px);
+    transform: translateX(-50%) scale(calc(.96 + var(--vl-pulse, 0) * .09));
+    border-radius: 36px; pointer-events: none; z-index: 0;
+    background: radial-gradient(ellipse at 50% 50%,
+      hsla(var(--vl-hue, 194), 100%, 64%, .08) 0%,
+      hsla(var(--vl-hue, 194), 100%, 62%, .44) 56%,
+      hsla(var(--vl-hue2, 230), 100%, 64%, .26) 72%, transparent 88%);
+    box-shadow:
+      0 0 calc(16px + var(--vl-b, 0) * 46px) hsla(var(--vl-hue, 194), 100%, 62%, .62),
+      0 0 calc(34px + var(--vl-b, 0) * 62px) hsla(var(--vl-hue2, 230), 100%, 64%, .36);
     opacity: var(--vl-op, 0);
-    filter: blur(1.5px);
+    filter: blur(5px);
   }
   #voiceRing {
-    position: absolute; left: 50%; top: 12px;
-    width: var(--pet-frame-w); height: var(--pet-frame-h);
-    transform: translateX(-50%) scale(calc(.97 + var(--vl-pulse, 0) * .045));
-    border-radius: 16px; border: 1.5px solid hsla(var(--vl-hue, 194), 95%, 58%, .78);
+    position: absolute; left: 50%; top: 1px;
+    width: calc(var(--pet-frame-w) + 22px); height: calc(var(--pet-frame-h) + 22px);
+    transform: translateX(-50%) scale(calc(.97 + var(--vl-pulse, 0) * .055));
+    border-radius: 20px; border: 2.4px solid hsla(var(--vl-hue, 194), 100%, 66%, .98);
     box-shadow:
-      0 0 calc(6px + var(--vl-b, 0) * 22px) hsla(var(--vl-hue, 194), 95%, 60%, .42),
-      inset 0 0 calc(5px + var(--vl-b, 0) * 18px) hsla(var(--vl-hue2, 230), 92%, 62%, .22);
-    opacity: calc(var(--vl-op, 0) * .82);
+      0 0 calc(12px + var(--vl-b, 0) * 38px) hsla(var(--vl-hue, 194), 100%, 62%, .85),
+      0 0 calc(28px + var(--vl-b, 0) * 54px) hsla(var(--vl-hue2, 230), 100%, 64%, .52),
+      inset 0 0 calc(10px + var(--vl-b, 0) * 28px) hsla(var(--vl-hue2, 230), 100%, 66%, .42);
+    opacity: calc(var(--vl-op, 0) * .96);
     pointer-events: none; z-index: 4;
   }
+  /* K690 说话/随声灯光：围绕角色的音频波形（canvas 由 VoiceLight 状态逐帧驱动） */
+  #voiceWave {
+    position: absolute; left: 50%; top: -20px;
+    width: calc(var(--pet-frame-w) + 64px); height: calc(var(--pet-frame-h) + 64px);
+    transform: translateX(-50%); pointer-events: none; z-index: 4;
+    opacity: 0; transition: opacity .16s ease;
+    filter: drop-shadow(0 0 5px hsla(var(--vl-hue, 194), 100%, 64%, .92))
+            drop-shadow(0 0 16px hsla(var(--vl-hue2, 230), 100%, 64%, .62));
+  }
+  #facebox.voicing #voiceWave { opacity: 1; }
   #facebox img { position: relative; z-index: 1; }
   #frames { z-index: 2; }
   #petAccessory { z-index: 3; }
-  #facebox.roaming #voiceHalo, #facebox.roaming #voiceRing { display: none; }
+  #facebox.roaming #voiceHalo, #facebox.roaming #voiceRing, #facebox.roaming #voiceWave { display: none; }
   /* K668 头顶状态小标：灯光管语气，小标管「我在干嘛」（思考 / 查资料 / 写东西 / 用电脑）。
      只在工作台有任务在跑或等确认时出现；不挡点击；巡游时跟头像框一起隐藏，不改巡游口径。 */
   #headStatusBadge {
@@ -292,19 +306,21 @@
   #facebox.roaming #headStatusBadge { display: none !important; }
   #voiceEdge {
     position: fixed; inset: 0; z-index: 999; pointer-events: none;
-    opacity: calc(var(--vl-op, 0) * .70);
+    opacity: calc(var(--vl-op, 0) * .95);
   }
   #voiceEdge::before {
     content: ""; position: absolute; inset: 0;
     box-shadow:
-      inset 0 0 0 2px hsla(var(--vl-hue, 194), 92%, 60%, .62),
-      inset 0 0 26px 2px hsla(var(--vl-hue2, 230), 92%, 60%, .30);
+      inset 0 0 0 3px hsla(var(--vl-hue, 194), 96%, 62%, .86),
+      inset 0 0 48px 6px hsla(var(--vl-hue2, 230), 96%, 62%, .50),
+      inset 0 0 120px 2px hsla(var(--vl-hue, 194), 96%, 60%, .24);
   }
   #voiceEdge::after {
-    content: ""; position: absolute; left: 8%; right: 8%; bottom: 0; height: 3px; border-radius: 999px;
+    content: ""; position: absolute; left: 6%; right: 6%; bottom: 0; height: 5px; border-radius: 999px;
     background: linear-gradient(90deg, transparent,
-      hsla(var(--vl-hue, 194), 96%, 66%, .88) 28%, hsla(var(--vl-hue2, 230), 96%, 68%, .88) 72%, transparent);
-    filter: blur(1px); opacity: var(--vl-b, 0);
+      hsla(var(--vl-hue, 194), 100%, 66%, .95) 24%, hsla(var(--vl-hue2, 230), 100%, 68%, .95) 76%, transparent);
+    filter: blur(1.5px); opacity: var(--vl-b, 0);
+    box-shadow: 0 0 18px hsla(var(--vl-hue, 194), 100%, 64%, .8);
   }
   /* K659 随声灯光：正在听角标（不挡点击）+ 菜单里的开关/错误提示 */
   #voiceListenBadge {
@@ -752,11 +768,8 @@
       <button class="nav-ico" id="navCare" title="小桌养成（喂食、签到、成就、小物）" aria-label="小桌养成" aria-expanded="false">
         <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20s-7-4.4-7-9.4A4 4 0 0 1 12 8a4 4 0 0 1 7 2.6C19 15.6 12 20 12 20z"></path><circle cx="8.4" cy="12.4" r="1.1" fill="currentColor" stroke="none"></circle><circle cx="15.6" cy="12.4" r="1.1" fill="currentColor" stroke="none"></circle></svg>
       </button>
-      <button class="nav-ico" id="navPomo" title="专注舱（番茄钟、小纸条、专注统计）" aria-label="专注舱" aria-expanded="false">
+      <button class="nav-ico" id="navPomo" title="专注（番茄钟、陪你专注、小纸条、专注统计）" aria-label="专注舱" aria-expanded="false">
         <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><circle cx="12" cy="12" r="8"></circle><circle cx="12" cy="12" r="4.2"></circle><circle cx="12" cy="12" r="1.1" fill="currentColor" stroke="none"></circle></svg>
-      </button>
-      <button class="nav-ico" id="navFocus" title="陪你专注（25 / 45 / 60 分钟）" aria-label="专注陪伴">
-        <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="13" r="7.5"></circle><path d="M12 9.2V13l2.6 1.7"></path><path d="M9 3.2h6"></path></svg>
       </button>
       <button class="nav-ico" id="navTour" title="看功能示例（导览）" aria-label="导览" style="font-weight:700;font-size:15px">?</button>
       <span id="alivePill" class="pill off">在启动…</span>
@@ -827,6 +840,7 @@
       <div class="card" id="facebox">
         <div id="voiceHalo" aria-hidden="true"></div>
         <div id="voiceRing" aria-hidden="true"></div>
+        <canvas id="voiceWave" aria-hidden="true"></canvas>
         <div id="headStatusBadge" hidden role="status" aria-live="polite"><i aria-hidden="true"></i><span id="headStatusText"></span></div>
         <img id="face" alt="小桌">
         <div id="frames"></div>
@@ -981,21 +995,7 @@
 
 <!-- 2.1.23 专注陪伴 / 在场状态 / 导览 样式（都只作用在新元素上，不动旧样式） -->
 <style>
-  /* 专注陪伴面板 */
-  #navFocus.on { color: #7c5cff; }
-  #focusPanel { position: fixed; top: 76px; right: 16px; z-index: 110; width: 236px;
-    background: #fff; border: 1px solid #e6def8; border-radius: 14px;
-    box-shadow: 0 14px 34px rgba(45,33,70,.18); padding: 12px; }
-  #focusPanel[hidden] { display: none !important; }
-  #focusPanel .fp-head { font-size: 13px; font-weight: 700; color: #33284f; display: flex; justify-content: space-between; align-items: center; }
-  #focusPanel .fp-head button { border: 0; background: none; font-size: 16px; color: #9a8fb6; cursor: pointer; }
-  #focusPanel .fp-sub { font-size: 11.5px; color: #8b829c; line-height: 1.55; margin: 4px 0 9px; }
-  #focusPanel .fp-chips { display: flex; gap: 6px; margin-bottom: 9px; }
-  #focusPanel .fp-chip { flex: 1; border: 1px solid #e3def0; background: #fbfaff; color: #5b4cc4; border-radius: 9px; padding: 6px 0; font-size: 12px; cursor: pointer; font-family: inherit; }
-  #focusPanel .fp-chip.on { border-color: #7c5cff; background: #f1ecff; font-weight: 700; }
-  #focusPanel .fp-go { width: 100%; border: 0; border-radius: 10px; padding: 9px 0; font-size: 13px; font-weight: 700; background: #7c5cff; color: #fff; cursor: pointer; font-family: inherit; }
-  #focusPanel .fp-go.stop { background: #f3f0fa; color: #5b5470; }
-  #focusPanel .fp-state { margin-top: 8px; font-size: 12px; color: #5b4cc4; min-height: 16px; line-height: 1.5; }
+  /* 专注入口已合并成一个（#navPomo）：番茄钟、陪你专注、小纸条、统计都在专注舱里 */
   /* 今日小签（J8）：暖色小纸条，贴在右上角 */
   #navNote.on { color: #a86b16; background: #fbf1dc; }
   #notePanel { position: fixed; top: 76px; right: 16px; z-index: 115; width: 276px;
@@ -1048,7 +1048,14 @@
   #talkParticle { position: absolute; right: 14px; top: 48px; font-size: 18px; line-height: 1;
     filter: drop-shadow(0 2px 5px rgba(40, 24, 80, .16)); animation: talkPop .8s ease-in-out infinite alternate; }
   @keyframes talkPop { from { transform: translateY(2px) scale(.92); opacity: .72; } to { transform: translateY(-3px) scale(1.08); opacity: 1; } }
-  #facebox.talking { box-shadow: 0 0 0 2px rgba(124, 92, 255, .16), 0 8px 22px rgba(54, 36, 104, .08); }
+  #facebox.talking { box-shadow: 0 0 0 2px rgba(124, 92, 255, .28), 0 0 calc(26px + var(--vl-b, 0) * 30px) rgba(124, 92, 255, .30), 0 8px 22px rgba(54, 36, 104, .08); }
+  #facebox.voicing {
+    border-color: hsla(var(--vl-hue, 194), 96%, 64%, .62);
+    box-shadow:
+      0 0 calc(20px + var(--vl-b, 0) * 38px) hsla(var(--vl-hue, 194), 100%, 62%, .42),
+      0 0 calc(42px + var(--vl-b, 0) * 50px) hsla(var(--vl-hue2, 230), 100%, 64%, .24),
+      0 10px 30px rgba(54, 36, 104, .10);
+  }
   @media (prefers-reduced-motion: reduce) {
     #talkMouth i, #talkParticle { animation: none !important; }
   }
@@ -1168,21 +1175,7 @@
     background: #7c5cff; color: #fff; cursor: pointer; font-family: inherit; white-space: nowrap; }
 </style>
 
-<!-- 2.1.23 专注陪伴面板（点顶栏时钟图标打开） -->
-<div id="focusPanel" hidden>
-  <div class="fp-head"><span>陪你专注</span><button id="fpClose" type="button" aria-label="关闭">×</button></div>
-  <div class="fp-sub">选一段时间，它安静陪着你、不主动开口；到点用气泡和声音叫你起来走走。</div>
-  <div class="fp-chips">
-    <button type="button" class="fp-chip on" data-min="25">25 分钟</button>
-    <button type="button" class="fp-chip" data-min="45">45 分钟</button>
-    <button type="button" class="fp-chip" data-min="60">60 分钟</button>
-  </div>
-  <button type="button" id="fpGo" class="fp-go">开始专注 25 分钟</button>
-  <button type="button" id="fpStop" class="fp-go stop" style="display:none">先到这儿</button>
-  <button type="button" id="fpOpenPomo">打开专注舱：番茄钟循环 / 小纸条 / 专注统计 →</button>
-  <div id="fpState" class="fp-state">期间它不主动开口，到点叫你起来走动。</div>
-</div>
-
+<!-- 专注入口已合并到 #navPomo（专注舱），不再单独放「陪你专注」按钮/浮层 -->
 <div id="careMask" hidden></div>
   <aside id="carePanel" hidden role="dialog" aria-modal="true" aria-label="小桌养成">
     <div class="cp-head"><b>小桌养成</b><span>本地 · 不记仇</span><button id="careClose" type="button" title="关闭（Esc）" aria-label="关闭">×</button></div>
@@ -1349,6 +1342,137 @@
      cadence 引擎，规则与内层完全一致。 */
   var SHELL_VL_ENGINE = null;
   var SHELL_VL_LAST = null;
+  /* K690 说话/随声灯光：围绕角色框画一圈会跳的音频波形（canvas）+ 强光晕。
+     不新增任何状态源，只消费 VoiceLight 已经给出的 t/wave/level/beat/brightness/hue。 */
+  var VOICE_WAVE_ON = false;
+  function _vwClamp01(v) { v = Number(v); return isFinite(v) ? Math.max(0, Math.min(1, v)) : 0; }
+  function _vwRoundRect(ctx, x, y, w, h, r) {
+    r = Math.min(r, w * 0.5, h * 0.5);
+    ctx.beginPath();
+    ctx.moveTo(x + r, y);
+    ctx.arcTo(x + w, y, x + w, y + h, r);
+    ctx.arcTo(x + w, y + h, x, y + h, r);
+    ctx.arcTo(x, y + h, x, y, r);
+    ctx.arcTo(x, y, x + w, y, r);
+    ctx.closePath();
+  }
+  function paintVoiceWave(st) {
+    var cv = document.getElementById('voiceWave');
+    if (!cv || !cv.getContext) return;
+    var W = Math.round(cv.clientWidth || 0), H = Math.round(cv.clientHeight || 0);
+    if (!W || !H) return;
+    var dpr = Math.min(2, window.devicePixelRatio || 1);
+    var bw = Math.round(W * dpr), bh = Math.round(H * dpr);
+    if (cv.width !== bw || cv.height !== bh) { cv.width = bw; cv.height = bh; }
+    var ctx = cv.getContext('2d');
+    if (!ctx) return;
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    ctx.clearRect(0, 0, W, H);
+    if (!st || !st.active) { VOICE_WAVE_ON = false; return; }
+    VOICE_WAVE_ON = true;
+
+    var hue = isFinite(+st.hue) ? +st.hue : 196;
+    var hue2 = isFinite(+st.hue2) ? +st.hue2 : (hue + 34) % 360;
+    var sat = isFinite(+st.sat) ? Math.max(60, +st.sat) : 94;
+    var b = _vwClamp01(st.brightness);
+    var wave = _vwClamp01(st.wave);
+    var level = _vwClamp01(st.level);
+    var urg = _vwClamp01(st.urgency);
+    var beat = _vwClamp01(st.beat);
+    var bass = _vwClamp01(st.bass);
+    var mid = _vwClamp01(st.mid);
+    var t = isFinite(+st.t) ? +st.t : (performance.now() / 1000);
+    var ambient = st.mode === 'ambient';
+    var music = ambient && st.ambientKind === 'music';
+    var energy;
+    if (ambient) {
+      energy = _vwClamp01(0.34 + level * 0.42 + bass * 0.45 + mid * 0.18 + beat * 0.48 + (music ? 0.10 : 0.02));
+    } else {
+      energy = _vwClamp01(0.36 + level * 0.46 + wave * 0.32);
+    }
+    var maxLen = 14 + 22 * _vwClamp01(0.20 + energy * 0.85 + urg * 0.18);
+    var speed = (ambient ? 5.4 : 7.0) + urg * 7.5 + (music ? 2.4 : 0);
+    var pad = 32; // canvas 每边比角色框多留 32px
+    var x0 = pad, y0 = pad, x1 = W - pad, y1 = H - pad;
+    var rr = 20;
+
+    // 外层呼吸光晕
+    var pulse = 0.5 + 0.5 * Math.sin(t * (3.4 + urg * 3.2));
+    ctx.lineJoin = 'round';
+    _vwRoundRect(ctx, x0 - 8 - wave * 5, y0 - 8 - wave * 5, (x1 - x0) + 16 + wave * 10, (y1 - y0) + 16 + wave * 10, rr + 6);
+    ctx.strokeStyle = 'hsla(' + hue + ',' + sat + '%,64%,' + (0.08 + 0.16 * b + 0.07 * pulse).toFixed(3) + ')';
+    ctx.lineWidth = 11 + 8 * wave;
+    ctx.stroke();
+    // 扩散回声圈
+    _vwRoundRect(ctx, x0 - 3 - wave * 3, y0 - 3 - wave * 3, (x1 - x0) + 6 + wave * 6, (y1 - y0) + 6 + wave * 6, rr + 3);
+    ctx.strokeStyle = 'hsla(' + hue2 + ',' + sat + '%,70%,' + (0.18 + 0.32 * b).toFixed(3) + ')';
+    ctx.lineWidth = 1.4;
+    ctx.stroke();
+
+    // 主灯框
+    var grad = ctx.createLinearGradient(x0, y0, x1, y1);
+    grad.addColorStop(0, 'hsla(' + hue + ',100%,68%,.98)');
+    grad.addColorStop(0.5, 'hsla(' + ((hue + hue2) / 2) + ',100%,72%,.98)');
+    grad.addColorStop(1, 'hsla(' + hue2 + ',100%,70%,.98)');
+    _vwRoundRect(ctx, x0, y0, x1 - x0, y1 - y0, rr);
+    ctx.strokeStyle = grad;
+    ctx.lineWidth = 2.4;
+    ctx.stroke();
+
+    // 四边波形条：固定位置、按当前节奏跳动（cadence 用语音节奏，ambient 用真实音量/节拍）
+    var bars = [];
+    var nt = 16, nb = 16, nl = 14, nr = 14;
+    var xa = x0 + rr + 5, xb = x1 - rr - 5;
+    var ya = y0 + rr + 5, yb = y1 - rr - 5;
+    var i, n, u, wob, len, ph;
+    for (i = 0; i < nt; i++) {
+      n = nt; u = (i + 0.5) / n; wob = _vwWobble(t, speed, i * 0.83 + 0.4, ambient, beat, bass);
+      len = 2.5 + maxLen * wob; bars.push([xa + u * (xb - xa), y0 - 1, xa + u * (xb - xa), y0 - 1 - len]);
+    }
+    for (i = 0; i < nb; i++) {
+      n = nb; u = (i + 0.5) / n; wob = _vwWobble(t, speed * 1.04, i * 0.79 + 2.1, ambient, beat, bass);
+      len = 2.5 + maxLen * wob; bars.push([xa + u * (xb - xa), y1 + 1, xa + u * (xb - xa), y1 + 1 + len]);
+    }
+    for (i = 0; i < nl; i++) {
+      n = nl; u = (i + 0.5) / n; wob = _vwWobble(t, speed * 0.97, i * 0.87 + 4.2, ambient, beat, mid);
+      len = 2.5 + maxLen * wob; bars.push([x0 - 1, ya + u * (yb - ya), x0 - 1 - len, ya + u * (yb - ya)]);
+    }
+    for (i = 0; i < nr; i++) {
+      n = nr; u = (i + 0.5) / n; wob = _vwWobble(t, speed * 1.02, i * 0.81 + 6.0, ambient, beat, mid);
+      len = 2.5 + maxLen * wob; bars.push([x1 + 1, ya + u * (yb - ya), x1 + 1 + len, ya + u * (yb - ya)]);
+    }
+    ctx.lineCap = 'round';
+    // 先铺一层粗的半透明光条，再压亮芯，形成明显的霓虹波形
+    ctx.strokeStyle = grad;
+    ctx.globalAlpha = 0.18 + 0.18 * b;
+    ctx.lineWidth = 8.5;
+    ctx.beginPath();
+    for (i = 0; i < bars.length; i++) { ctx.moveTo(bars[i][0], bars[i][1]); ctx.lineTo(bars[i][2], bars[i][3]); }
+    ctx.stroke();
+    ctx.globalAlpha = 0.72 + 0.28 * b;
+    ctx.lineWidth = 3.4;
+    ctx.beginPath();
+    for (i = 0; i < bars.length; i++) { ctx.moveTo(bars[i][0], bars[i][1]); ctx.lineTo(bars[i][2], bars[i][3]); }
+    ctx.stroke();
+    ctx.globalAlpha = 1;
+
+    // 四角亮点
+    var cr = rr * 0.7071;
+    var corners = [[x0 + rr - cr, y0 + rr - cr], [x1 - rr + cr, y0 + rr - cr], [x1 - rr + cr, y1 - rr + cr], [x0 + rr - cr, y1 - rr + cr]];
+    for (i = 0; i < 4; i++) {
+      ctx.beginPath();
+      ctx.arc(corners[i][0], corners[i][1], 2.0 + wave * 2.2 + energy * 1.2, 0, Math.PI * 2);
+      ctx.fillStyle = 'hsla(' + hue2 + ',100%,78%,' + (0.55 + 0.42 * b).toFixed(3) + ')';
+      ctx.fill();
+    }
+  }
+  function _vwWobble(t, speed, phase, ambient, beat, low) {
+    var a = Math.abs(Math.sin(t * speed * 0.52 + phase));
+    var c = Math.abs(Math.sin(t * speed * 0.93 + phase * 1.61 + 1.3));
+    var w = 0.24 + 0.76 * (a * 0.62 + c * 0.38);
+    if (ambient) w *= 0.78 + 0.22 * beat + 0.10 * low;
+    return _vwClamp01(w);
+  }
   function applyShellVoiceLight(st) {
     if (!window.VoiceLight) return;
     var en = window.VoiceLight.enabled();
@@ -1358,11 +1482,13 @@
       window.VoiceLight.applyCss(document.documentElement, st);
       var fb = document.getElementById('facebox');
       if (fb) fb.classList.add('voicing');
+      paintVoiceWave(st);
     } else {
       SHELL_VL_LAST = { active: false, hue: st && st.hue, hue2: st && st.hue2, pulseHz: st && st.pulseHz };
       window.VoiceLight.applyCss(document.documentElement, { active: false });
       var fb2 = document.getElementById('facebox');
       if (fb2) fb2.classList.remove('voicing');
+      paintVoiceWave(null);
     }
   }
   function handleShellVoiceLight(st) {
@@ -1383,6 +1509,14 @@
     var root = document.documentElement;
     var fb = document.getElementById('facebox');
     var edge = document.getElementById('voiceEdge');
+    var waveCv = document.getElementById('voiceWave');
+    var waveLit = 0;
+    try {
+      if (waveCv && waveCv.width && waveCv.getContext) {
+        var wd = waveCv.getContext('2d').getImageData(0, 0, waveCv.width, waveCv.height).data;
+        for (var wi = 3; wi < wd.length; wi += 4) { if (wd[wi] > 16) waveLit++; }
+      }
+    } catch (e) {}
     return {
       available: !!window.VoiceLight,
       enabled: !!(window.VoiceLight && window.VoiceLight.enabled()),
@@ -1399,7 +1533,15 @@
       voicing: !!(fb && fb.classList.contains('voicing')),
       edgeOpacity: edge ? getComputedStyle(edge).opacity : null,
       haloOpacity: (function () { var h = document.getElementById('voiceHalo'); return h ? getComputedStyle(h).opacity : null; })(),
-      ringOpacity: (function () { var r = document.getElementById('voiceRing'); return r ? getComputedStyle(r).opacity : null; })()
+      ringOpacity: (function () { var r = document.getElementById('voiceRing'); return r ? getComputedStyle(r).opacity : null; })(),
+      waveCanvas: {
+        exists: !!waveCv,
+        on: VOICE_WAVE_ON,
+        opacity: waveCv ? getComputedStyle(waveCv).opacity : null,
+        width: waveCv ? waveCv.width : 0,
+        height: waveCv ? waveCv.height : 0,
+        litPixels: waveLit
+      }
     };
   };
   // 调试/验收：壳内本地 cadence 试灯（不依赖 TTS Key）
@@ -1408,6 +1550,20 @@
     return window.__shellVoiceLightDebug();
   };
   window.__shellVoiceLightStop = function () { shellVoiceStart('', 'calm', false); };
+  // 调试/验收：模拟一帧随声灯光状态（真实随声由内层 index.html 通过 postMessage 送进来）
+  window.__shellVoiceAmbientSim = function (opts) {
+    opts = opts || {};
+    var st = {
+      active: true, listening: true, mode: 'ambient', source: 'debug', ambientKind: 'music',
+      t: 0, urgency: 0.62, pulseHz: 2.2, brightness: 0.92, opacity: 0.96, wave: 0.82,
+      hue: 205, hue2: 248, sat: 92, scale: 1.02, level: 0.7, bass: 0.78, mid: 0.4,
+      treble: 0.2, beat: 0.62, bpm: 118, regularity: 0.8
+    };
+    for (var k in opts) if (Object.prototype.hasOwnProperty.call(opts, k)) st[k] = opts[k];
+    if (opts.t == null) st.t = performance.now() / 1000;
+    applyShellVoiceLight(st);
+    return window.__shellVoiceLightDebug();
+  };
   /* ---------- K659 随声灯光（外壳侧）：只显示开关/错误/「正在听」角标 ----------
      麦克风只由内层 index.html 持有；壳页勾选通过 postMessage 通知内层，
      内层把 {enabled, listening, kind, bpm, error, pref} 回传到这里。 */
@@ -1769,6 +1925,8 @@
   var PACK_BASE_STATE = 'idle';
   var PACK_ONESHOT_TAG = '';
   var PACK_PENDING_STATE = null;   // 正在播的动作没完，先把下一个状态排队，别一刀切掉
+  var PACK_IDLE_ROTATE_IDX = 0;   // K692：待机只有一段时，按顺序轮播包里其它动作
+  var PACK_IDLE_ROTATE_LAST = '';
   var PACK_HAS_MOTION = false;
   var PACK_BINDINGS = {};
   var PET_HIT_TIMER = null;
@@ -1845,9 +2003,44 @@
     var it = packAnimItemByFile(file);
     return (it && (it.name || it.file)) || String(file).split('/').pop() || '';
   }
+  // K692：没有手写绑定的形象，只要包里有 >=2 段不同动作，就自动拿几段动作接管
+  // 头/身/脚/双击热区。以前这种包走整卡 wave()，状态退化时点下去永远播同一段，
+  // 看起来就是「点身体没反应」。用户明确保存过绑定的包不受影响。
+  function packAutoHitChoices() {
+    if (!packActive() || !PACK_HAS_MOTION) return [];
+    if (Object.keys(PACK_BINDINGS || {}).length > 0) return [];
+    if (PACK_DEFAULT_BINDINGS[(PETPACK && PETPACK.id) || '']) return [];
+    var all = [], nonIdle = [], seen = {};
+    var idleUrl = (PACK_STATES && PACK_STATES.idle) || '';
+    var ids = Object.keys(PACK_ANIMS || {});
+    for (var i = 0; i < ids.length; i++) {
+      var id = ids[i];
+      var url = PACK_ANIMS[id] || '';
+      if (!url || seen[url]) continue;
+      var meta = (PACK_META || {})[id] || {};
+      var cat = String(meta.category || '').toLowerCase();
+      if (cat && /outfit|clothes|dress|try_on|color|换装|服装|换色|染色/.test(cat)) continue;
+      seen[url] = 1;
+      var item = { id: id, url: url, label: meta.name || id };
+      all.push(item);
+      if (url !== idleUrl) nonIdle.push(item);
+    }
+    return nonIdle.length ? nonIdle : all;
+  }
+  function packAutoHitFor(slot) {
+    var list = packAutoHitChoices();
+    if (list.length < 2) return null;
+    var order = { head: 0, body: 1, tail: 2, dbl: 3 };
+    if (!Object.prototype.hasOwnProperty.call(order, slot)) return null;
+    var it = list[order[slot] % list.length];
+    return { url: it.url, id: it.id, label: it.label, auto: true };
+  }
+  function packUsesAutoHits() {
+    return packAutoHitChoices().length >= 2;
+  }
   function packResolveBinding(slot) {
     var raw = packBindingRaw(slot);
-    if (!raw) return null;
+    if (!raw) return packUsesAutoHits() ? packAutoHitFor(slot) : null;
     if (raw.indexOf('state:') === 0) {
       var st = raw.slice(6);
       var su = PACK_STATES[st] || '';
@@ -1876,10 +2069,10 @@
     return false;
   }
   function packClickMode() {
-    // 大肥鱼默认就进点击模式；别的形象只有用户明确保存过绑定时才接管点击，
-    // 没绑过的包继续走原来的“点一下挥手”，不改变它们的行为。
+    // 大肥鱼默认就进点击模式；用户保存过绑定的形象按绑定走；
+    // 其余形象只要有多段动作，也用自动热区（K692），别再整卡点下去只重播同一段。
     if (!packActive() || !PACK_HAS_MOTION) return false;
-    return packIsDafeiyu() || Object.keys(PACK_BINDINGS || {}).length > 0;
+    return packIsDafeiyu() || Object.keys(PACK_BINDINGS || {}).length > 0 || packUsesAutoHits();
   }
   function updatePackHits() {
     var box = document.getElementById('petHits');
@@ -2323,10 +2516,18 @@
         if (!res.ok || !(res.d && res.d.ok)) throw new Error((res.d && res.d.detail) || '切换失败');
         return loadPetPack();
       }).then(function () {
+        // K692：切换成功后必须把形象行恢复可点并重绘「正在用」，
+        // 否则按钮一直 disabled，之后切角色 / 点后面的 📁 都会没反应。
+        [].forEach.call(document.querySelectorAll('#packList .pack-row'), function (r) { r.disabled = false; });
+        return loadPackList();
+      }).then(function () {
         PACK_SWITCHING = false;
         try { localStorage.setItem('deskpet.pack.changed', String(Date.now())); } catch (e) {}
         packTip(id === 'system' ? '已切回系统形象，已导入的形象还在库里。' : '已切换，形象库会一直保留。', 'ok');
-        setTimeout(function () { packTip(''); }, 1800);
+        setTimeout(function () {
+          var pt = document.getElementById('packTip');
+          if (pt && (pt.textContent === '已切换，形象库会一直保留。' || pt.textContent === '已切回系统形象，已导入的形象还在库里。')) packTip('');
+        }, 1800);
       }).catch(function (e) {
         PACK_SWITCHING = false;
         [].forEach.call(document.querySelectorAll('#packList .pack-row'), function (r) { r.disabled = false; });
@@ -2418,6 +2619,8 @@
         PACK_RETURN_STATE = 'idle';
         PACK_BASE_STATE = 'idle';
         PACK_ONESHOT_TAG = '';
+        PACK_IDLE_ROTATE_IDX = 0;
+        PACK_IDLE_ROTATE_LAST = '';
         var rawItems = ((PETPACK && PETPACK.animation_items) || []);
         var hasMoving = rawItems.some(function (a) { return a && a.url && !packStillAsset(a); });
         PACK_HAS_MOTION = hasMoving;
@@ -2463,21 +2666,25 @@
   // 这里把同一段动作的几个版本归成一个家族：进状态时随机换一条；
   // 如果 states 退化成同一个文件，就按家族名（idle/bounce/fear…）重建状态。
   var PACK_STATE_KEYS = [
-    ['idle',  ['idle', 'breath', 'stand', 'loop', '待机', '呼吸']],
-    ['happy', ['happy', 'joy', 'celebrat', 'bounce', 'jump', 'hop', 'laugh', 'dance', '舞', '开心', '笑', '跳', '蹦']],
+    ['idle',  ['idle', 'breath', 'stand', 'loop', 'empress', 'queen', '待机', '呼吸', '皇后']],
+    ['happy', ['happy', 'joy', 'celebrat', 'bounce', 'jump', 'hop', 'laugh', 'dance', 'bride', 'sparkler', 'cake', '舞', '开心', '笑', '跳', '蹦', '新娘']],
     ['sad',   ['sad', 'cry', 'fear', 'tear', 'low', '难过', '哭', '怕', '委屈']],
     ['angry', ['angry', 'rage', 'mad', '生气', '怒']],
     ['think', ['think', 'ponder', '思考', '想']],
     ['chat',  ['talk', 'chat', 'speak', 'point', '指', 'say', '说', '讲', '说话', '聊天']],
     ['sleep', ['sleep', 'nap', 'doze', '睡', '困']],
-    ['greet', ['wave', 'hello', 'hi', '招手', '打招呼']],
-    ['eat',   ['eat', 'food', '吃', '零食']],
+    ['greet', ['wave', 'hello', 'hi', 'turn', '招手', '打招呼', '转身']],
+    ['wave',  ['wave', 'hello', 'turn', '招手', '打招呼', '挥手']],
+    ['eat',   ['eat', 'food', 'cake', '吃', '零食', '蛋糕']],
     ['tired', ['yawn', 'tired', 'stretch', '哈欠', '累', '伸懒腰']],
-    ['excited', ['pop', 'excited', '兴奋', '弹跳']],
+    ['excited', ['pop', 'excited', 'sparkler', 'firework', '兴奋', '弹跳', '烟花', '礼花']],
     ['bored', ['roll', 'bored', '发呆', '打滚']],
     ['surprised', ['shake', 'surprised', '惊', '抖']],
     ['drag',  ['drag', 'grab', '拖', '抓']],
-    ['calm',  ['calm', 'fan', '扇', 'sway', '摇', 'peaceful', '安静']]
+    ['magic', ['magic', '魔法', '魔术']],
+    ['festival', ['festival', 'sparkler', 'firework', '烟花', '礼花', '节日']],
+    ['celebrate', ['celebrate', 'firework', '蛋糕', '庆祝', '烟花']],
+    ['calm',  ['calm', 'fan', 'sway', 'petal', '扇', '摇', 'peaceful', '安静', '花瓣']]
   ];
   function packFamilyOf(id) { return String(id || '').replace(/[_-]v\d+$/i, ''); }
   // 2026-12-07：静态图（封面/头像）不能混进动作轮播，否则会在图片和动作之间来回闪。
@@ -2490,6 +2697,7 @@
 
   function buildPackFamilies() {
     PACK_FAMILY = {}; PACK_URL_FAMILY = {}; PACK_LAST_VARIANT = {};
+    var origIdle = (PACK_STATES && PACK_STATES.idle) || '';
     var items = (PETPACK && PETPACK.animation_items) || [];
     for (var i = 0; i < items.length; i++) {
       var a = items[i];
@@ -2521,7 +2729,14 @@
           if (hit) { fixed[pair[0]] = PACK_FAMILY[fams[j]][0]; break; }
         }
       });
-      if (!fixed.idle) fixed.idle = PACK_FAMILY[fams[0]][0];
+      if (!fixed.idle) {
+        // 2026-12-25：manifest 明确给的待机（比如「老婆」包的 empress）优先保留，
+        // 不要因为状态退化就改播家族表里的第一段（原来会把 bride 当待机）。
+        var origIdleOk = !!origIdle && fams.some(function (f) {
+          return (PACK_FAMILY[f] || []).indexOf(origIdle) >= 0;
+        });
+        fixed.idle = origIdleOk ? origIdle : PACK_FAMILY[fams[0]][0];
+      }
       // 没认出来的状态一律回到待机，别再让"聊天/工作"都播成跳
       Object.keys(PACK_STATES).forEach(function (k) {
         if (!fixed[k]) fixed[k] = fixed.idle;
@@ -4441,6 +4656,45 @@
     playPackAction(id, poseLabel(id));
   }, 6000);
 
+  // K692：待机只有一段循环、但包里还有别的动作时，每 12 秒按顺序换一段小动作，
+  // 播完自动回待机。以前只有「同一家族有多个版本」才会轮播，单段待机的包
+  // （比如「老婆」11 段动作）会一直原地播同一段。
+  function packIdleRotateOne() {
+    var idleUrl = (PACK_STATES && PACK_STATES.idle) || '';
+    var ids = packPosePool();
+    var list = [], seen = {};
+    for (var i = 0; i < ids.length; i++) {
+      var id = ids[i], url = PACK_ANIMS[id] || '';
+      if (!url || url === idleUrl || seen[url]) continue;
+      seen[url] = 1;
+      list.push({ id: id, url: url });
+    }
+    if (!list.length) return false;
+    var idx = PACK_IDLE_ROTATE_IDX % list.length;
+    if (list.length > 1 && list[idx].url === PACK_IDLE_ROTATE_LAST) idx = (idx + 1) % list.length;
+    PACK_IDLE_ROTATE_IDX = idx + 1;
+    var pick = list[idx];
+    PACK_IDLE_ROTATE_LAST = pick.url;
+    return playPackAction(pick.id, poseLabel(pick.id));
+  }
+  // 测试/排障用：只读快照 + 手动触发一次待机轮播，不影响正常流程。
+  window.__packK692 = {
+    snapshot: function () {
+      return {
+        idle: (PACK_STATES && PACK_STATES.idle) || '',
+        states: PACK_STATES || {},
+        clickMode: packClickMode(),
+        hasHit: packHasAnyHit(),
+        auto: packAutoHitChoices(),
+        bindings: { head: packResolveBinding('head'), body: packResolveBinding('body'), tail: packResolveBinding('tail'), dbl: packResolveBinding('dbl') },
+        playing: PACK_PLAYING,
+        oneshot: !!PACK_ONESHOT
+      };
+    },
+    rotateOnce: function () { return packIdleRotateOne(); },
+    autoHit: function (slot) { return packAutoHitFor(slot); }
+  };
+
   /* 卡片里的"轮播"：待机这段本身也有好几个版本（idle_v0/_v1/_v2…）时，每 12 秒换一条，
      别让用户在卡片里看同一段循环几分钟。正在说话/巡游/用户刚操作时让位。 */
   setInterval(function () {
@@ -4451,8 +4705,11 @@
     if (packVideoBusy()) return;   // 动作还在播，待机轮播等它播完再换
     var base = PACK_STATES.idle || '';
     var fam = PACK_URL_FAMILY[base] || '';
-    if ((PACK_FAMILY[fam] || []).length < 2) return;
-    playPackState('idle', true);
+    if ((PACK_FAMILY[fam] || []).length >= 2) {
+      playPackState('idle', true);
+      return;
+    }
+    packIdleRotateOne();
   }, 12000);
 
   // 点一下立绘：抬手打个招呼。
@@ -4911,154 +5168,67 @@
       }).catch(function () {});
   }
 
-  // ── I-3 专注陪伴（番茄钟）：走 /api/focus/session，期间沿用别打扰闸门（主动消息不发） ──
-  var FOCUS_SEL = 25;
+  // ── 专注舱统一入口（原「陪你专注」已并入这里）──
+  // 番茄钟状态机走 /api/focus/timer；专注阶段进行中同样进入在场状态「专注中」、不主动开口。
   var FOCUS_ST = { on: false, minutes: 0, until: 0, left_sec: 0, done_pending: false };
-  var FOCUS_DONE_SHOWN = false;
   var POMO_SNAP = null, POMO_OFFSET = 0;
-  function focusPanelEl() { return document.getElementById('focusPanel'); }
-  function paintFocus() {
-    var st = document.getElementById('fpState'), go = document.getElementById('fpGo'), stop = document.getElementById('fpStop');
-    var chips = document.querySelectorAll('#focusPanel .fp-chip');
-    [].forEach.call(chips, function (c) { c.classList.toggle('on', Number(c.dataset.min) === FOCUS_SEL); });
-    if (FOCUS_ST.on) {
-      var left = Math.max(0, Math.ceil((FOCUS_ST.until - Date.now()) / 1000));
-      var m = Math.floor(left / 60), s = left % 60;
-      if (st) st.textContent = '陪你专注中 · 还剩 ' + m + ':' + ('0' + s).slice(-2);
-      if (go) go.style.display = 'none';
-      if (stop) { stop.style.display = ''; stop.textContent = '先到这儿（停下这次专注）'; }
-    } else if (POMO_SNAP && POMO_SNAP.status && POMO_SNAP.status !== 'idle') {
-      var pl = Number(POMO_SNAP.left_sec || 0);
-      if (POMO_SNAP.status === 'running') pl = Math.max(0, Math.ceil((Number(POMO_SNAP.ends_at || 0) - (Date.now() + POMO_OFFSET)) / 1000));
-      var pm = Math.floor(pl / 60), ps = pl % 60;
-      if (st) st.textContent = '专注舱' + (POMO_SNAP.phase_label || '') + (POMO_SNAP.status === 'paused' ? '已暂停' : '中') + ' · 还剩 ' + pm + ':' + ('0' + ps).slice(-2) + (POMO_SNAP.task ? ' · ' + POMO_SNAP.task : '');
-      if (go) go.style.display = 'none';
-      if (stop) stop.style.display = 'none';
-    } else {
-      if (st) st.textContent = FOCUS_ST.minutes ? '上一次：专注 ' + FOCUS_ST.minutes + ' 分钟' : '期间它不主动开口，到点叫你起来走动。';
-      if (go) { go.style.display = ''; go.textContent = '开始专注 ' + FOCUS_SEL + ' 分钟'; }
-      if (stop) stop.style.display = 'none';
-    }
-  }
-  function syncFocus() {
-    return fetch('/api/focus/session', { cache: 'no-store' }).then(function (r) { return r.json(); })
-      .then(function (d) {
-        FOCUS_ST = d || FOCUS_ST;
-        paintFocus();
-        if (FOCUS_ST.done_pending && !FOCUS_DONE_SHOWN) {
-          FOCUS_DONE_SHOWN = true;
-          showFocusDone();
-        }
-        if (!FOCUS_ST.done_pending) FOCUS_DONE_SHOWN = false;
-        return fetch('/api/focus/timer/snapshot', { cache: 'no-store' }).then(function (r) { return r.json(); })
-          .then(function (p) {
-            if (p && p.ok) { POMO_SNAP = p; POMO_OFFSET = Number(p.server_now || Date.now()) - Date.now(); }
-            else { POMO_SNAP = null; }
-            paintFocus();
-          }).catch(function () {});
-      }).catch(function () {});
-  }
-  function speakFocusDone() {
-    var text = '到点了，起来走走吧。';
-    var _talkOff = function () {
-      try { handleShellTalk({ on: false }); } catch (e) {}
-      try { shellVoiceStart(text, 'calm', false); } catch (e) {}
+  // 给外面的专注舱面板 IIFE 用：它是另一个作用域，不能直接写这里的 FOCUS_ST
+  window.__shellSyncFocusSnap = function (p) {
+    if (!p || !p.ok) return;
+    var _on = p.status === 'running' && p.phase === 'focus';
+    var _off = Number(p.server_now || Date.now()) - Date.now();
+    FOCUS_ST = {
+      on: _on,
+      minutes: Math.round(Number(p.planned_sec || 0) / 60),
+      until: _on ? (Date.now() + _off + Number(p.left_sec || 0) * 1000) : 0,
+      left_sec: Number(p.left_sec || 0),
+      done_pending: false
     };
-    try { handleShellTalk({ on: true, emotion: 'calm' }); } catch (e) {}
-    try { shellVoiceStart(text, 'calm', true); } catch (e) {}
-    fetch('/api/voice/tts', { method: 'POST', headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ text: text, emotion: 'calm' }) })
-      .then(function (r) { return r.json(); })
-      .then(function (d) {
-        if (d && d.ok && d.audio) {
-          try {
-            var a = new Audio('data:audio/' + (d.format || 'mp3') + ';base64,' + d.audio);
-            a.volume = 0.9;
-            a.onended = _talkOff; a.onerror = _talkOff;
-            if (window.DeskPetPan) window.DeskPetPan.apply(a);
-            var p = a.play();
-            if (p && p.catch) p.catch(_talkOff);
-            return;
-          } catch (e) { _talkOff(); }
+  };
+  function syncFocus() {
+    return fetch('/api/focus/timer/snapshot', { cache: 'no-store' }).then(function (r) { return r.json(); })
+      .then(function (p) {
+        if (p && p.ok) {
+          POMO_SNAP = p;
+          POMO_OFFSET = Number(p.server_now || Date.now()) - Date.now();
+          if (window.__shellSyncFocusSnap) window.__shellSyncFocusSnap(p);
+          else {
+            var on = p.status === 'running' && p.phase === 'focus';
+            FOCUS_ST = {
+              on: on,
+              minutes: Math.round(Number(p.planned_sec || 0) / 60),
+              until: on ? (Date.now() + POMO_OFFSET + Number(p.left_sec || 0) * 1000) : 0,
+              left_sec: Number(p.left_sec || 0),
+              done_pending: false
+            };
+          }
+        } else {
+          POMO_SNAP = null;
+          FOCUS_ST = { on: false, minutes: 0, until: 0, left_sec: 0, done_pending: false };
         }
-        if (window.speechSynthesis && window.SpeechSynthesisUtterance) {
-          try {
-            var u = new SpeechSynthesisUtterance(text); u.lang = 'zh-CN';
-            u.onend = _talkOff; u.onerror = _talkOff;
-            window.speechSynthesis.speak(u);
-            return;
-          } catch (e) {}
-        }
-        _talkOff();
-      }).catch(_talkOff);
-  }
-  function showFocusDone() {
-    var t = document.getElementById('focusToast');
-    if (t) t.hidden = false;
-    flashWhisper('专注完了。起来走走，喝口水。', 12000);
-    speakFocusDone();
+        return POMO_SNAP;
+      }).catch(function () {});
   }
   function startFocus(min) {
-    FOCUS_SEL = min;
-    return fetch('/api/focus/session', { method: 'POST', headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ minutes: min }) }).then(function (r) { return r.json(); }).then(function (d) {
-        FOCUS_ST = d || {}; FOCUS_DONE_SHOWN = false; paintFocus();
-        var p = focusPanelEl(); if (p) p.hidden = true;
-        if (btnFocus()) btnFocus().classList.remove('on');
-        action().then(applyAction).catch(function () {});
-        refreshPresence();
-        return d;
-      }).catch(function () {});
+    var m = Number(min) || 25;
+    return fetch('/api/focus/timer/start', { method: 'POST', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ phase: 'focus', minutes: m, task: '' }) })
+      .then(function (r) { return r.json(); })
+      .then(function (d) { return syncFocus().then(function () { return d; }); })
+      .then(function (d) { refreshPresence(); action().then(applyAction).catch(function () {}); return d; })
+      .catch(function () {});
   }
   function stopFocus() {
-    return fetch('/api/focus/session', { method: 'POST', headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ minutes: 0 }) }).then(function (r) { return r.json(); }).then(function (d) {
-        FOCUS_ST = d || {}; paintFocus(); refreshPresence(); action().then(applyAction).catch(function () {});
-        return d;
-      }).catch(function () {});
+    return fetch('/api/focus/timer/end', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: '{}' })
+      .then(function (r) { return r.json(); })
+      .then(function (d) { return syncFocus().then(function () { return d; }); })
+      .then(function (d) { refreshPresence(); action().then(applyAction).catch(function () {}); return d; })
+      .catch(function () {});
   }
-  function btnFocus() { return document.getElementById('navFocus'); }
-  (function () {
-    var btn = document.getElementById('navFocus');
-    var panel = document.getElementById('focusPanel');
-    if (btn && panel) {
-      btn.onclick = function () {
-        panel.hidden = !panel.hidden;
-        btn.classList.toggle('on', !panel.hidden);
-        if (!panel.hidden) { closeNotePanel(); syncFocus(); }
-      };
-    }
-    var close = document.getElementById('fpClose');
-    if (close) close.onclick = function () { if (panel) panel.hidden = true; if (btn) btn.classList.remove('on'); };
-    [].forEach.call(document.querySelectorAll('#focusPanel .fp-chip'), function (c) {
-      c.onclick = function () { FOCUS_SEL = Number(c.dataset.min) || 25; paintFocus(); };
-    });
-    var go = document.getElementById('fpGo');
-    if (go) go.onclick = function () { startFocus(FOCUS_SEL); };
-    var stop = document.getElementById('fpStop');
-    if (stop) stop.onclick = function () { stopFocus(); };
-    var openPomo = document.getElementById('fpOpenPomo');
-    if (openPomo) openPomo.onclick = function (e) {
-      if (e && e.stopPropagation) e.stopPropagation();
-      if (panel) panel.hidden = true;
-      if (btn) btn.classList.remove('on');
-      if (typeof window.__pomoOpen === 'function') window.__pomoOpen(true);
-    };
-    var ok = document.getElementById('ftOk');
-    if (ok) ok.onclick = function () {
-      var t = document.getElementById('focusToast'); if (t) t.hidden = true;
-      fetch('/api/focus/session/ack', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: '{}' }).catch(function () {});
-    };
-    document.addEventListener('click', function (e) {
-      if (!panel || panel.hidden) return;
-      if (e.target.closest && (e.target.closest('#focusPanel') || e.target.closest('#navFocus'))) return;
-      panel.hidden = true; if (btn) btn.classList.remove('on');
-    });
-    setInterval(function () { if (FOCUS_ST.on || (POMO_SNAP && POMO_SNAP.status && POMO_SNAP.status !== 'idle')) paintFocus(); }, 1000);
-    window.__focusPanelDebug = function () {
-      return { on: !!FOCUS_ST.on, snap: POMO_SNAP, state: (document.getElementById('fpState') || {}).textContent || '' };
-    };
-  })();
+  // 验收/调试：读取统一专注状态（FOCUS_ST 在内层作用域，不直接挂全局）
+  window.__shellFocusDebug = function () {
+    return { on: !!FOCUS_ST.on, minutes: FOCUS_ST.minutes, left_sec: FOCUS_ST.left_sec, until: FOCUS_ST.until };
+  };
 
 // ── I-4 窗内互动：拎起拖拽 + 看鼠标 2.5D 视差 + 摸头飘心 ──
   // 2.1.23 J1：物理手感——拖拽时弹簧跟手、松手慢放会压扁回弹、快速甩出会撞卡片边界反弹再滚回来。
@@ -5278,10 +5448,6 @@
   }
   function openNotePanel() {
     var p = document.getElementById('notePanel'); if (!p) return;
-    var fp = document.getElementById('focusPanel');
-    if (fp) fp.hidden = true;
-    var fb = document.getElementById('navFocus');
-    if (fb) fb.classList.remove('on');
     p.hidden = false;
     var b = document.getElementById('navNote');
     if (b) { b.classList.add('on'); b.setAttribute('aria-expanded', 'true'); }
@@ -6667,10 +6833,6 @@
       if (btn) { btn.classList.toggle('on', open); btn.setAttribute('aria-expanded', open ? 'true' : 'false'); }
       if (open) {
         if (typeof window.__pomoOpen === 'function') { try { window.__pomoOpen(false); } catch (e) {} }
-        var fp0 = document.getElementById('focusPanel');
-        if (fp0) fp0.hidden = true;
-        var nf0 = document.getElementById('navFocus');
-        if (nf0) nf0.classList.remove('on');
         if (frame) frame.src = '/care.html?embed=1&t=' + Date.now();
         refreshCare();
       } else if (frame) {
@@ -6750,6 +6912,9 @@
       if (!d || !d.ok) return;
       snap = d;
       off = Number(d.server_now || Date.now()) - Date.now();
+      // 面板只是入口之一：任何一次快照回来都把统一的 FOCUS_ST 对齐，避免只刷新状态条、
+      // shell 里判断「专注中」（屏蔽逗弄/巡游/主动开口）却还停在旧值。
+      try { if (window.__shellSyncFocusSnap) window.__shellSyncFocusSnap(d); } catch (err) {}
       var ev = d.last_event;
       if (seen === null) {
         seen = ev ? Number(ev.id || 0) : 0;
@@ -6760,7 +6925,7 @@
         seen = Number(ev.id || 0);
       }
       paintStrip();
-      if (btn) btn.title = isActive() ? ('专注舱（' + (snap.phase_label || '专注') + '进行中）') : '专注舱（番茄钟、小纸条、专注统计）';
+      if (btn) btn.title = isActive() ? ('专注舱（' + (snap.phase_label || '专注') + '进行中）') : '专注舱（番茄钟、陪你专注、小纸条、专注统计）';
     }
     function refreshSnap() {
       if (document.hidden) return Promise.resolve();
@@ -6774,10 +6939,6 @@
       if (btn) { btn.classList.toggle('on', open); btn.setAttribute('aria-expanded', open ? 'true' : 'false'); }
       if (open) {
         if (typeof window.__careOpen === 'function') { try { window.__careOpen(false); } catch (e) {} }
-        var fp = document.getElementById('focusPanel');
-        if (fp) fp.hidden = true;
-        var nf = document.getElementById('navFocus');
-        if (nf) nf.classList.remove('on');
         if (frame) frame.src = '/focus.html?embed=1&t=' + Date.now();
         refreshSnap();
       } else {
@@ -6795,7 +6956,11 @@
     window.addEventListener('message', function (e) {
       if (!frame || e.source !== frame.contentWindow || !e.data) return;
       if (e.data.type === 'focus-close') setPomoOpen(false);
-      if (e.data.type === 'focus-updated') refreshSnap();
+      if (e.data.type === 'focus-updated') {
+        refreshSnap();
+        // 面板里点开始/暂停/收尾也要同步进 shell 的 FOCUS_ST（否则在场态和屏蔽逗弄读到的还是旧状态）
+        try { if (snap && window.__shellSyncFocusSnap) window.__shellSyncFocusSnap(snap); } catch (err) {}
+      }
     });
     if (window.deskpetWin && typeof window.deskpetWin.onOpenFocus === 'function') {
       window.deskpetWin.onOpenFocus(function () { setPomoOpen(true); });

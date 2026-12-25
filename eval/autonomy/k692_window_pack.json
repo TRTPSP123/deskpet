@@ -1,0 +1,409 @@
+{
+  "suite": "k692_window_pack",
+  "passed": 29,
+  "failed": 0,
+  "total": 29,
+  "results": [
+    {
+      "name": "页面加载并拿到形象状态",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "退化重建保留 manifest 的 idle（empress）",
+      "ok": true,
+      "detail": "/petpacks/pack_0f891642/animations/chroma_yb_empress.webm"
+    },
+    {
+      "name": "greet 映射到 bride_turn",
+      "ok": true,
+      "detail": "/petpacks/pack_0f891642/animations/chroma_bride_turn.webm"
+    },
+    {
+      "name": "wave 映射到 bride_turn",
+      "ok": true,
+      "detail": "/petpacks/pack_0f891642/animations/chroma_bride_turn.webm"
+    },
+    {
+      "name": "happy 映射到 bride",
+      "ok": true,
+      "detail": "/petpacks/pack_0f891642/animations/chroma_bride.webm"
+    },
+    {
+      "name": "excited/festival 映射到 sparkler",
+      "ok": true,
+      "detail": "{\"excited\": \"/petpacks/pack_0f891642/animations/chroma_yb_sparkler.webm\", \"festival\": \"/petpacks/pack_0f891642/animations/chroma_yb_sparkler.webm\"}"
+    },
+    {
+      "name": "magic 映射到 magic",
+      "ok": true,
+      "detail": "/petpacks/pack_0f891642/animations/chroma_yb_magic.webm"
+    },
+    {
+      "name": "eat 映射到 cake",
+      "ok": true,
+      "detail": "/petpacks/pack_0f891642/animations/chroma_yb_cake.webm"
+    },
+    {
+      "name": "calm 映射到 petals",
+      "ok": true,
+      "detail": "/petpacks/pack_0f891642/animations/chroma_petals.webm"
+    },
+    {
+      "name": "celebrate 映射到 firework",
+      "ok": true,
+      "detail": "/petpacks/pack_0f891642/animations/chroma_yb_firework.webm"
+    },
+    {
+      "name": "状态不再全部指向同一文件（>=7 个不同动作）",
+      "ok": true,
+      "detail": "{\"distinct\": 8}"
+    },
+    {
+      "name": "无手写绑定的多动作包进入点击模式",
+      "ok": true,
+      "detail": "true"
+    },
+    {
+      "name": "自动热区候选排除 idle 且有 >=8 段",
+      "ok": true,
+      "detail": "{\"n\": 10}"
+    },
+    {
+      "name": "头/身/脚/双击自动绑定齐全且互不相同",
+      "ok": true,
+      "detail": "{\"head\": \"/petpacks/pack_0f891642/animations/chroma_bride.webm\", \"body\": \"/petpacks/pack_0f891642/animations/chroma_bride_turn.webm\", \"tail\": \"/petpacks/pack_0f891642/animations/chroma_yb_sparkler.webm\", \"dbl\": \"/petpacks/pack_0f891642/animations/chroma_yb_magic.webm\"}"
+    },
+    {
+      "name": "点身体的动作不是 idle 同一段",
+      "ok": true,
+      "detail": "{\"body\": \"/petpacks/pack_0f891642/animations/chroma_bride_turn.webm\", \"idle\": \"/petpacks/pack_0f891642/animations/chroma_yb_empress.webm\"}"
+    },
+    {
+      "name": "热区层已开启且头/身/脚热区可见",
+      "ok": true,
+      "detail": "{\"on\": true, \"shown\": [\"head\", \"body\", \"tail\"]}"
+    },
+    {
+      "name": "点身体后进入一次性互动并播放 body 对应动作",
+      "ok": true,
+      "detail": "{\"hit_samples\": 6, \"pre\": {\"playing\": \"sleep\", \"oneshot\": false, \"src\": \"http://127.0.0.1:64546/petpacks/pack_0f891642/animations/chroma_yb_empress.webm\", \"t\": 1213.8999998569489}, \"last\": [{\"t\": 1743, \"playing\": \"__hit\", \"oneshot\": true, \"src\": \"chroma_bride_turn.webm\", \"tag\": \"chroma_bride_turn\"}, {\"t\": 1794, \"playing\": \"__hit\", \"oneshot\": true, \"src\": \"chroma_bride_turn.webm\", \"tag\": \"chroma_bride_turn\"}, {\"t\": 1822, \"playing\": \"__hit\", \"oneshot\": true, \"src\": \"chroma_bride_turn.webm\", \"tag\": \"chroma_bride_turn\"}, {\"t\": 2102, \"playing\": \"__hit\", \"oneshot\": true, \"src\": \"chroma_bride_turn.webm\", \"tag\": \"chroma_bride_turn\"}]}"
+    },
+    {
+      "name": "点身体后头顶提示有变化",
+      "ok": true,
+      "detail": "chroma_bride_turn"
+    },
+    {
+      "name": "形象设置菜单打开并渲染形象列表",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "点当前形象 📁 能打开动作管理",
+      "ok": true,
+      "detail": "{\"ok\": true, \"title\": \"动作管理 · 老婆\"}"
+    },
+    {
+      "name": "动作管理能读出当前形象的动作列表",
+      "ok": true,
+      "detail": "11"
+    },
+    {
+      "name": "未切换前形象行可点",
+      "ok": true,
+      "detail": "[false, false, false, false]"
+    },
+    {
+      "name": "切换到自己（古风女）成功且「正在用」更新",
+      "ok": true,
+      "detail": "{\"current\": \"pack_07871749\", \"rows\": [{\"id\": \"system\", \"disabled\": false, \"on\": false}, {\"id\": \"pack_07871749\", \"disabled\": false, \"on\": true}, {\"id\": \"pack_0f891642\", \"disabled\": false, \"on\": false}, {\"id\": \"pack_5346296f\", \"disabled\": false, \"on\": false}]}"
+    },
+    {
+      "name": "切换成功后所有形象行恢复可点（不再 disabled）",
+      "ok": true,
+      "detail": "[{\"id\": \"system\", \"disabled\": false, \"on\": false}, {\"id\": \"pack_07871749\", \"disabled\": false, \"on\": true}, {\"id\": \"pack_0f891642\", \"disabled\": false, \"on\": false}, {\"id\": \"pack_5346296f\", \"disabled\": false, \"on\": false}]"
+    },
+    {
+      "name": "切换后点新形象的 📁 仍能打开动作管理",
+      "ok": true,
+      "detail": "{\"ok\": true, \"title\": \"动作管理 · 古风女\"}"
+    },
+    {
+      "name": "第二次切回老婆成功且行仍可点",
+      "ok": true,
+      "detail": "{\"current\": \"pack_0f891642\", \"rows\": [{\"id\": \"system\", \"disabled\": false, \"on\": false}, {\"id\": \"pack_07871749\", \"disabled\": false, \"on\": false}, {\"id\": \"pack_0f891642\", \"disabled\": false, \"on\": true}, {\"id\": \"pack_5346296f\", \"disabled\": false, \"on\": false}]}"
+    },
+    {
+      "name": "切回后 idle 仍是 empress 且自动热区仍生效",
+      "ok": true,
+      "detail": "{\"idle\": \"/petpacks/pack_0f891642/animations/chroma_yb_empress.webm\", \"clickMode\": true}"
+    },
+    {
+      "name": "待机轮播能换播 non-idle 动作",
+      "ok": true,
+      "detail": "{\"ret\": true, \"src\": \"http://127.0.0.1:64546/petpacks/pack_0f891642/animations/chroma_bride.webm\", \"playing\": \"idle\", \"tag\": \"chroma_bride\"}"
+    },
+    {
+      "name": "全流程无页面 JS 报错",
+      "ok": true,
+      "detail": "[]"
+    }
+  ],
+  "evidence": {
+    "pack": {
+      "snapshot_initial": {
+        "idle": "/petpacks/pack_0f891642/animations/chroma_yb_empress.webm",
+        "states": {
+          "idle": "/petpacks/pack_0f891642/animations/chroma_yb_empress.webm",
+          "happy": "/petpacks/pack_0f891642/animations/chroma_bride.webm",
+          "greet": "/petpacks/pack_0f891642/animations/chroma_bride_turn.webm",
+          "wave": "/petpacks/pack_0f891642/animations/chroma_bride_turn.webm",
+          "eat": "/petpacks/pack_0f891642/animations/chroma_yb_cake.webm",
+          "excited": "/petpacks/pack_0f891642/animations/chroma_yb_sparkler.webm",
+          "magic": "/petpacks/pack_0f891642/animations/chroma_yb_magic.webm",
+          "festival": "/petpacks/pack_0f891642/animations/chroma_yb_sparkler.webm",
+          "celebrate": "/petpacks/pack_0f891642/animations/chroma_yb_firework.webm",
+          "calm": "/petpacks/pack_0f891642/animations/chroma_petals.webm",
+          "listen": "/petpacks/pack_0f891642/animations/chroma_yb_empress.webm",
+          "chat": "/petpacks/pack_0f891642/animations/chroma_yb_empress.webm",
+          "bubble": "/petpacks/pack_0f891642/animations/chroma_yb_empress.webm",
+          "think": "/petpacks/pack_0f891642/animations/chroma_yb_empress.webm",
+          "work": "/petpacks/pack_0f891642/animations/chroma_yb_empress.webm",
+          "write": "/petpacks/pack_0f891642/animations/chroma_yb_empress.webm",
+          "desk": "/petpacks/pack_0f891642/animations/chroma_yb_empress.webm",
+          "read": "/petpacks/pack_0f891642/animations/chroma_yb_empress.webm",
+          "web": "/petpacks/pack_0f891642/animations/chroma_yb_empress.webm",
+          "phone": "/petpacks/pack_0f891642/animations/chroma_yb_empress.webm",
+          "tv": "/petpacks/pack_0f891642/animations/chroma_yb_empress.webm",
+          "game": "/petpacks/pack_0f891642/animations/chroma_yb_empress.webm",
+          "bored": "/petpacks/pack_0f891642/animations/chroma_yb_empress.webm",
+          "travel": "/petpacks/pack_0f891642/animations/chroma_yb_empress.webm",
+          "sleep": "/petpacks/pack_0f891642/animations/chroma_yb_empress.webm",
+          "tired": "/petpacks/pack_0f891642/animations/chroma_yb_empress.webm",
+          "low": "/petpacks/pack_0f891642/animations/chroma_yb_empress.webm",
+          "sad": "/petpacks/pack_0f891642/animations/chroma_yb_empress.webm",
+          "wake": "/petpacks/pack_0f891642/animations/chroma_yb_empress.webm",
+          "stretch": "/petpacks/pack_0f891642/animations/chroma_yb_empress.webm",
+          "laugh": "/petpacks/pack_0f891642/animations/chroma_yb_empress.webm",
+          "shy": "/petpacks/pack_0f891642/animations/chroma_yb_empress.webm",
+          "surprised": "/petpacks/pack_0f891642/animations/chroma_yb_empress.webm",
+          "angry": "/petpacks/pack_0f891642/animations/chroma_yb_empress.webm",
+          "drag": "/petpacks/pack_0f891642/animations/chroma_yb_empress.webm",
+          "drop": "/petpacks/pack_0f891642/animations/chroma_yb_empress.webm",
+          "food": "/petpacks/pack_0f891642/animations/chroma_yb_empress.webm",
+          "pet": "/petpacks/pack_0f891642/animations/chroma_yb_empress.webm",
+          "music": "/petpacks/pack_0f891642/animations/chroma_yb_empress.webm",
+          "poke": "/petpacks/pack_0f891642/animations/chroma_yb_empress.webm"
+        },
+        "clickMode": true,
+        "hasHit": true,
+        "auto": [
+          {
+            "id": "chroma_bride",
+            "url": "/petpacks/pack_0f891642/animations/chroma_bride.webm",
+            "label": "chroma_bride"
+          },
+          {
+            "id": "chroma_bride_turn",
+            "url": "/petpacks/pack_0f891642/animations/chroma_bride_turn.webm",
+            "label": "chroma_bride_turn"
+          },
+          {
+            "id": "chroma_yb_sparkler",
+            "url": "/petpacks/pack_0f891642/animations/chroma_yb_sparkler.webm",
+            "label": "chroma_yb_sparkler"
+          },
+          {
+            "id": "chroma_yb_magic",
+            "url": "/petpacks/pack_0f891642/animations/chroma_yb_magic.webm",
+            "label": "chroma_yb_magic"
+          },
+          {
+            "id": "chroma_yb_firework",
+            "url": "/petpacks/pack_0f891642/animations/chroma_yb_firework.webm",
+            "label": "chroma_yb_firework"
+          },
+          {
+            "id": "chroma_yb_cake",
+            "url": "/petpacks/pack_0f891642/animations/chroma_yb_cake.webm",
+            "label": "chroma_yb_cake"
+          },
+          {
+            "id": "chroma_sparkler",
+            "url": "/petpacks/pack_0f891642/animations/chroma_sparkler.webm",
+            "label": "chroma_sparkler"
+          },
+          {
+            "id": "chroma_petals",
+            "url": "/petpacks/pack_0f891642/animations/chroma_petals.webm",
+            "label": "chroma_petals"
+          },
+          {
+            "id": "chroma_bride_turn_2",
+            "url": "/petpacks/pack_0f891642/animations/chroma_bride_turn_2.webm",
+            "label": "chroma_bride_turn_2"
+          },
+          {
+            "id": "chroma_bride_2",
+            "url": "/petpacks/pack_0f891642/animations/chroma_bride_2.webm",
+            "label": "chroma_bride_2"
+          }
+        ],
+        "bindings": {
+          "head": {
+            "url": "/petpacks/pack_0f891642/animations/chroma_bride.webm",
+            "id": "chroma_bride",
+            "label": "chroma_bride",
+            "auto": true
+          },
+          "body": {
+            "url": "/petpacks/pack_0f891642/animations/chroma_bride_turn.webm",
+            "id": "chroma_bride_turn",
+            "label": "chroma_bride_turn",
+            "auto": true
+          },
+          "tail": {
+            "url": "/petpacks/pack_0f891642/animations/chroma_yb_sparkler.webm",
+            "id": "chroma_yb_sparkler",
+            "label": "chroma_yb_sparkler",
+            "auto": true
+          },
+          "dbl": {
+            "url": "/petpacks/pack_0f891642/animations/chroma_yb_magic.webm",
+            "id": "chroma_yb_magic",
+            "label": "chroma_yb_magic",
+            "auto": true
+          }
+        },
+        "playing": "sleep",
+        "oneshot": false
+      },
+      "hit_titles": [
+        "摸摸头：chroma_bride",
+        "戳一下：chroma_bride_turn",
+        "点点脚：chroma_yb_sparkler"
+      ],
+      "pre_body_click": {
+        "playing": "sleep",
+        "oneshot": false,
+        "src": "http://127.0.0.1:64546/petpacks/pack_0f891642/animations/chroma_yb_empress.webm",
+        "t": 1213.8999998569489
+      },
+      "body_click_trace": [
+        {
+          "t": 1638,
+          "playing": "sleep",
+          "oneshot": false,
+          "src": "chroma_yb_empress.webm",
+          "tag": "平静地说"
+        },
+        {
+          "t": 1679,
+          "playing": "__hit",
+          "oneshot": true,
+          "src": "chroma_bride_turn.webm",
+          "tag": "chroma_bride_turn"
+        },
+        {
+          "t": 1706,
+          "playing": "__hit",
+          "oneshot": true,
+          "src": "chroma_bride_turn.webm",
+          "tag": "chroma_bride_turn"
+        },
+        {
+          "t": 1743,
+          "playing": "__hit",
+          "oneshot": true,
+          "src": "chroma_bride_turn.webm",
+          "tag": "chroma_bride_turn"
+        },
+        {
+          "t": 1794,
+          "playing": "__hit",
+          "oneshot": true,
+          "src": "chroma_bride_turn.webm",
+          "tag": "chroma_bride_turn"
+        },
+        {
+          "t": 1822,
+          "playing": "__hit",
+          "oneshot": true,
+          "src": "chroma_bride_turn.webm",
+          "tag": "chroma_bride_turn"
+        },
+        {
+          "t": 2102,
+          "playing": "__hit",
+          "oneshot": true,
+          "src": "chroma_bride_turn.webm",
+          "tag": "chroma_bride_turn"
+        }
+      ],
+      "after_body_click": {
+        "hit_samples": 6,
+        "src": "http://127.0.0.1:64546/petpacks/pack_0f891642/animations/chroma_bride_turn.webm",
+        "tag": "chroma_bride_turn",
+        "trace": [
+          {
+            "t": 1638,
+            "playing": "sleep",
+            "oneshot": false,
+            "src": "chroma_yb_empress.webm",
+            "tag": "平静地说"
+          },
+          {
+            "t": 1679,
+            "playing": "__hit",
+            "oneshot": true,
+            "src": "chroma_bride_turn.webm",
+            "tag": "chroma_bride_turn"
+          },
+          {
+            "t": 1706,
+            "playing": "__hit",
+            "oneshot": true,
+            "src": "chroma_bride_turn.webm",
+            "tag": "chroma_bride_turn"
+          },
+          {
+            "t": 1743,
+            "playing": "__hit",
+            "oneshot": true,
+            "src": "chroma_bride_turn.webm",
+            "tag": "chroma_bride_turn"
+          },
+          {
+            "t": 1794,
+            "playing": "__hit",
+            "oneshot": true,
+            "src": "chroma_bride_turn.webm",
+            "tag": "chroma_bride_turn"
+          },
+          {
+            "t": 1822,
+            "playing": "__hit",
+            "oneshot": true,
+            "src": "chroma_bride_turn.webm",
+            "tag": "chroma_bride_turn"
+          },
+          {
+            "t": 2102,
+            "playing": "__hit",
+            "oneshot": true,
+            "src": "chroma_bride_turn.webm",
+            "tag": "chroma_bride_turn"
+          }
+        ]
+      },
+      "after_rotate": {
+        "ret": true,
+        "src": "http://127.0.0.1:64546/petpacks/pack_0f891642/animations/chroma_bride.webm",
+        "playing": "idle",
+        "tag": "chroma_bride"
+      },
+      "pageerrors": []
+    }
+  }
+}

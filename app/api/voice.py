@@ -496,3 +496,106 @@ async def call_save(
             "seq": msg.get("seq"), "message_id": msg.get("message_id"),
             "time": msg.get("time")}
 
+
+# ===== 2026-12-25 通话专线：全程语音来回，不把每轮写成聊天记录 =====
+class CallTurnIn(BaseModel):
+    session_id: str
+    text: str
+
+
+@router.post("/api/call/session")
+def call_session_create() -> dict:
+    """给一通电话开一个临时会话：电话里的轮次只存在这里，挂断后整段清掉。"""
+    from ..memory import store as store_mod
+
+    sid = "call_" + uuid.uuid4().hex[:20]
+    store_mod.create_session(sid, "default")
+    return {"ok": True, "session_id": sid}
+
+
+@router.post("/api/call/turn")
+def call_turn(req: CallTurnIn) -> dict:
+    """电话里的一句：语音进、语音出；只在临时会话里留上下文，不进主聊天记录。"""
+    from fastapi import HTTPException
+
+    sid = (req.session_id or "").strip()
+    text = (req.text or "").strip()
+    if not sid.startswith("call_"):
+        raise HTTPException(status_code=400, detail="不是通话会话")
+    from ..memory import store as store_mod
+
+    if not store_mod.session_exists(sid):
+        raise HTTPException(status_code=404, detail="通话会话不存在")
+    if not text:
+        return {"ok": False, "error": "空内容"}
+    from ..llm import reply as reply_mod
+
+    store_mod.save_message(sid, "user", text, input_mode="voice", content_type="voice")
+    result = reply_mod.generate_reply(sid, text, origin="self") or {}
+    reply = str(result.get("reply") or "").strip()
+    if not reply:
+        return {"ok": True, "reply": {
+            "content": "", "audio": "", "audio_ms": 0, "content_type": "text",
+            "emotion": str(result.get("emotion") or "calm"),
+            "emotion_intensity": float(result.get("emotion_intensity") or 0),
+            "bracket": str(result.get("bracket") or ""), "source": str(result.get("source") or ""),
+        }}
+    # 思考期间可能已经挂断并清理了临时会话：那就别再把回复写回去
+    if not store_mod.session_exists(sid):
+        return {"ok": True, "reply": {"content": "", "audio": "", "audio_ms": 0,
+                                      "content_type": "text", "emotion": "calm",
+                                      "emotion_intensity": 0.0, "bracket": "", "source": ""}}
+    asst = store_mod.save_message(
+        sid, "assistant", reply, source=str(result.get("source") or ""),
+        bracket=str(result.get("bracket") or ""),
+    )
+    clip, ms = "", 0
+    try:
+        from ..voice import bubble as _vbubble
+
+        clip, ms = _vbubble.make(sid, asst.get("seq") or 0, reply,
+                                 str(result.get("emotion") or "calm"))
+    except Exception as exc:  # noqa: BLE001
+        _log_exc("call.turn.tts", exc)
+    return {"ok": True, "reply": {
+        "content": reply,
+        "content_type": "voice" if clip else "text",
+        "audio": clip, "audio_ms": ms,
+        "emotion": str(result.get("emotion") or "calm"),
+        "emotion_intensity": float(result.get("emotion_intensity") or 0),
+        "bracket": str(result.get("bracket") or ""),
+        "source": str(result.get("source") or ""),
+    }}
+
+
+@router.delete("/api/call/session/{session_id}")
+def call_session_delete(session_id: str) -> dict:
+    """挂断后清理临时通话轮次：聊天记录里只留 /api/call/save 的一条电话录音。"""
+    from fastapi import HTTPException
+
+    sid = (session_id or "").strip()
+    if not sid.startswith("call_"):
+        raise HTTPException(status_code=400, detail="不是通话会话")
+    from .. import db
+
+    conn = db.get_conn()
+    clips: list[str] = []
+    try:
+        rows = conn.execute(
+            "SELECT audio FROM messages WHERE session_id=? AND audio IS NOT NULL AND audio<>''",
+            (sid,),
+        ).fetchall()
+        clips = [str(r["audio"]) for r in rows if r["audio"]]
+        conn.execute("DELETE FROM messages WHERE session_id=?", (sid,))
+        conn.execute("DELETE FROM sessions WHERE id=?", (sid,))
+        conn.commit()
+    except Exception as exc:  # noqa: BLE001
+        _log_exc("call.session.delete", exc)
+        return {"ok": False, "error": str(exc)[:80]}
+    for c in clips:
+        try:
+            os.remove(os.path.join(_clip_dir(), c))
+        except OSError:
+            pass
+    return {"ok": True}
+

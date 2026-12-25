@@ -357,8 +357,9 @@
     if (m.audio) {
       var pb = document.createElement("button");
       pb.className = "playbtn";
-      pb.textContent = "▶ 语音";
-      pb.title = "听这条语音";
+      var _trueVoice = !!(m.content_type === "voice" || (m.role === "user" && (m.input_mode === "voice" || m.input_mode === "call")));
+      pb.textContent = _trueVoice ? "▶ 语音" : "▶ 播放";
+      pb.title = _trueVoice ? "听这条语音" : "播放这条回复";
       pb.onclick = function () { togglePlay(m.audio, pb, m.content, m.emotion); };
       wrap.appendChild(pb);
     }
@@ -405,7 +406,7 @@
         bubblesEl.innerHTML = "";
         lastSeq = 0;
         (d.messages || []).forEach(function (m) {
-          addMsg({ role: m.role, content: m.content, seq: m.seq, bracket: m.bracket, audio: m.audio, emotion: m.emotion });
+          addMsg({ role: m.role, content: m.content, seq: m.seq, bracket: m.bracket, audio: m.audio, emotion: m.emotion, content_type: m.content_type, input_mode: m.input_mode });
         });
       });
   }
@@ -431,7 +432,7 @@
         var lastBot = null;
         (d.messages || []).forEach(function (m) {
           if (Number(m.seq) > lastSeq) {
-            var pb = addMsg({ role: m.role, content: m.content, seq: m.seq, bracket: m.bracket, audio: m.audio });
+            var pb = addMsg({ role: m.role, content: m.content, seq: m.seq, bracket: m.bracket, audio: m.audio, content_type: m.content_type, input_mode: m.input_mode });
             if (m.role !== "user") lastBot = { m: m, pb: pb };
           }
         });

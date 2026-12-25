@@ -76,18 +76,25 @@ STATE_LABELS = {
 # 2026-12-07：自动扫包时用来"按名字猜动作类型"的关键词。
 # 只是粗猜，猜不到的一律当待机，绝不再拿第一段素材顶所有状态。
 _STATE_KEYWORDS = [
-    ("idle", ("idle", "breath", "stand", "loop", "待机", "呼吸")),
-    ("happy", ("happy", "joy", "celebrat", "bounce", "jump", "hop", "laugh", "dance", "舞", "开心", "笑", "跳", "蹦")),
-    ("sad", ("sad", "cry", "fear", "tear", "难过", "哭", "怕", "委屈")),
+    # K692：补齐带剧情/主题名的包（例如「新娘/皇后/烟花/蛋糕/花瓣/魔法」），
+    # 避免用户导入的成套动画因为名字都不在旧词表里而全部退化到同一段。
+    ("idle", ("idle", "breath", "stand", "loop", "empress", "queen", "待机", "呼吸", "皇后")),
+    ("happy", ("happy", "joy", "celebrat", "bounce", "jump", "hop", "laugh", "dance", "bride", "sparkler", "cake", "舞", "开心", "笑", "跳", "蹦", "新娘")),
+    ("sad", ("sad", "cry", "fear", "tear", "low", "难过", "哭", "怕", "委屈")),
     ("angry", ("angry", "rage", "mad", "生气", "怒")),
     ("think", ("think", "ponder", "思考", "想")),
     ("chat", ("talk", "chat", "speak", "point", "指", "say", "说", "讲", "说话", "聊天")),
     ("sleep", ("sleep", "nap", "doze", "睡", "困")),
-    ("greet", ("wave", "hello", "hi", "招手", "打招呼")),
-    ("eat", ("eat", "food", "吃", "零食")),
+    ("greet", ("wave", "hello", "hi", "turn", "招手", "打招呼", "转身")),
+    ("wave", ("wave", "hello", "turn", "招手", "打招呼", "挥手")),
+    ("eat", ("eat", "food", "cake", "吃", "零食", "蛋糕")),
     ("drag", ("drag", "grab", "拖", "抓")),
+    ("excited", ("pop", "excited", "sparkler", "firework", "兴奋", "弹跳", "烟花", "礼花")),
+    ("magic", ("magic", "魔法", "魔术")),
+    ("festival", ("festival", "sparkler", "firework", "烟花", "礼花", "节日")),
+    ("celebrate", ("celebrate", "firework", "蛋糕", "庆祝", "烟花")),
     # K663：calm 放最后，避免 "fan/摇" 这类宽泛词抢在更明确的情绪词前面
-    ("calm", ("calm", "fan", "扇", "sway", "摇", "peaceful", "安静")),
+    ("calm", ("calm", "fan", "sway", "petal", "扇", "摇", "peaceful", "安静", "花瓣")),
 ]
 
 

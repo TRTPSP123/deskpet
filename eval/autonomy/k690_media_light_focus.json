@@ -1,0 +1,378 @@
+{
+  "feature": "K690 媒体上下文/资料注入 + 专注入口合并 + 波形灯光（单元/静态）",
+  "total": 74,
+  "passed": 74,
+  "failed": 0,
+  "results": [
+    {
+      "name": "平台识别 QQMusic",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "平台识别 爱奇艺 QyClient",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "平台识别 腾讯视频 QQLive",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "平台识别 chrome 为浏览器",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "QQ音乐窗口解析 歌名/歌手/平台",
+      "ok": true,
+      "detail": "{\"kind\": \"music\", \"platform\": \"QQ音乐\", \"title\": \"同道\", \"artist\": \"李佳薇\", \"status\": \"foreground\", \"source\": \"window\", \"foreground\": true, \"minimized\": false, \"app\": \"qqmusic\"}"
+    },
+    {
+      "name": "QQ音乐「桌面歌词」泛化标题被过滤",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "QQ音乐只写平台名被过滤",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "Chrome 腾讯视频标签解析出片名/集数",
+      "ok": true,
+      "detail": "{\"kind\": \"video\", \"platform\": \"腾讯视频\", \"title\": \"庆余年第二季 第01集\", \"artist\": \"\", \"status\": \"foreground\", \"source\": \"window\", \"foreground\": true, \"minimized\": false, \"app\": \"chrome\"}"
+    },
+    {
+      "name": "Edge 爱奇艺标签解析",
+      "ok": true,
+      "detail": "{\"kind\": \"video\", \"platform\": \"爱奇艺\", \"title\": \"庆余年\", \"artist\": \"\", \"status\": \"window\", \"source\": \"window\", \"foreground\": false, \"minimized\": false, \"app\": \"msedge\"}"
+    },
+    {
+      "name": "爱奇艺客户端无空格标题也解析出片名",
+      "ok": true,
+      "detail": "{\"kind\": \"video\", \"platform\": \"爱奇艺\", \"title\": \"唐朝诡事录-第01集\", \"artist\": \"\", \"status\": \"foreground\", \"source\": \"window\", \"foreground\": true, \"minimized\": false, \"app\": \"qyclient\"}"
+    },
+    {
+      "name": "腾讯视频客户端解析出剧名",
+      "ok": true,
+      "detail": "{\"kind\": \"video\", \"platform\": \"腾讯视频\", \"title\": \"《长相思》第12集\", \"artist\": \"\", \"status\": \"window\", \"source\": \"window\", \"foreground\": false, \"minimized\": false, \"app\": \"qqlive\"}"
+    },
+    {
+      "name": "普通 Chrome 窗口不读标题",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "普通 Edge 新标签页不读",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "非媒体应用（记事本）带平台词也不读",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "普通浏览器标题里的「腾讯视频」才放行",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "SMTC+窗口同曲去重只留 1 条",
+      "ok": true,
+      "detail": "[{\"kind\": \"music\", \"platform\": \"QQ音乐\", \"title\": \"同道\", \"artist\": \"李佳薇\", \"status\": \"playing\", \"source\": \"smtc\", \"foreground\": true, \"minimized\": false, \"app\": \"QQMusic.exe\", \"window_seen\": true}, {\"kind\": \"video\", \"platform\": \"爱奇艺\", \"title\": \"唐朝诡事录 · 第01集\", \"artist\": \"\", \"status\": \"foreground\", \"source\": \"window\", \"foreground\": true, \"minimized\": false, \"app\": \"QyClient.exe\"}]"
+    },
+    {
+      "name": "去重后保留 playing 状态与歌手/前台",
+      "ok": true,
+      "detail": "[{\"kind\": \"music\", \"platform\": \"QQ音乐\", \"title\": \"同道\", \"artist\": \"李佳薇\", \"status\": \"playing\", \"source\": \"smtc\", \"foreground\": true, \"minimized\": false, \"app\": \"QQMusic.exe\", \"window_seen\": true}]"
+    },
+    {
+      "name": "音乐 playing 排第一（音源优先）",
+      "ok": true,
+      "detail": "{\"kind\": \"music\", \"platform\": \"QQ音乐\", \"title\": \"同道\", \"artist\": \"李佳薇\", \"status\": \"playing\", \"source\": \"smtc\", \"foreground\": true, \"minimized\": false, \"app\": \"QQMusic.exe\", \"window_seen\": true}"
+    },
+    {
+      "name": "按问法选条目：听→音乐",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "按问法选条目：看→视频",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "暂停态仍注入且标「已暂停」",
+      "ok": true,
+      "detail": "\n\n[他现在电脑上正在放/看的媒体]（只读本机媒体会话和媒体类窗口标题，只用于这一轮对话，不保存）\n1. [音乐] QQ音乐：《同道》 — 李佳薇（已暂停；来源：系统媒体会话）\n用法：他问「我在听什么/在看什么/有没有在听/一起听/一起看」或顺着聊到内容时，先看上面这一条，不要说你不知道他在听/看什么，也不要反问他在听/看什么。第一条最可能是他此刻正在听的/"
+    },
+    {
+      "name": "提示块要求不得装不知道/不得反问",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "提示块说明有没有在听可如实回答但知道内容",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "无会话 SMTC 被忽略",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "关闭会话被忽略",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "opened 会话可识别并标已打开",
+      "ok": true,
+      "detail": "{\"kind\": \"music\", \"platform\": \"QQ音乐\", \"title\": \"同道\", \"artist\": \"李佳薇\", \"status\": \"opened\", \"source\": \"smtc\", \"foreground\": false, \"minimized\": false, \"app\": \"QQMusic.exe\"}"
+    },
+    {
+      "name": "无媒体 available=False 且快照块为空",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "wants_lookup 命中媒体问法",
+      "ok": true,
+      "detail": "[]"
+    },
+    {
+      "name": "wants_lookup 不误触发/书名号让位",
+      "ok": true,
+      "detail": "[]"
+    },
+    {
+      "name": "QQ 曲库命中最匹配的同名同歌手曲目",
+      "ok": true,
+      "detail": "[\"- QQ音乐曲库：《同道》，歌手 李佳薇，专辑《兰香如故 影视剧原声带》，时长 4:00，《兰香如故》电视剧插曲\"]"
+    },
+    {
+      "name": "有 QQ 曲库结果时不走慢速全网搜",
+      "ok": true,
+      "detail": "[\"【按他正在听的歌查到的公开资料】《同道》 — 李佳薇\\n- QQ音乐曲库：《同道》，歌手 李佳薇\", \"web:音乐\"]"
+    },
+    {
+      "name": "QQ 曲库无果时回退全网搜",
+      "ok": true,
+      "detail": "【按他正在听的歌查到的公开资料】《冷门歌》 — 某人\n- 同道(李佳薇演唱的歌曲) - 百度百科：歌曲简介"
+    },
+    {
+      "name": "视频资料优先豆瓣条目并清洗集数",
+      "ok": true,
+      "detail": "【按他正在看的剧/综艺查到的公开资料】《唐朝诡事录》（爱奇艺）\n- 《唐朝诡事录》（2022） 豆瓣评分 7.9：中国大陆 / 悬疑 古装"
+    },
+    {
+      "name": "豆瓣无条目时回退豆瓣讨论",
+      "ok": true,
+      "detail": "【按他正在看的剧/综艺查到的公开资料】《冷门短剧》（腾讯视频）\n- 豆瓣讨论：这部剧到底谁是凶手"
+    },
+    {
+      "name": "豆瓣都无果时回退网页搜索",
+      "ok": true,
+      "detail": "【按他正在看的剧/综艺查到的公开资料】《某剧》（腾讯视频）\n- 某剧 - 腾讯视频：主演某某，共 24 集"
+    },
+    {
+      "name": "资料查询带内存缓存（同一首只查一次）",
+      "ok": true,
+      "detail": "{\"n\": 1}"
+    },
+    {
+      "name": "缓存过期后重新查询",
+      "ok": true,
+      "detail": "[\"【新资料】\", \"web:音乐\"]"
+    },
+    {
+      "name": "无媒体 prompt_parts 返回空",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "普通聊天只注入媒体快照不查资料",
+      "ok": true,
+      "detail": "[\"\", false]"
+    },
+    {
+      "name": "问当前媒体时注入快照+资料并标记消费",
+      "ok": true,
+      "detail": "[\"web:音乐\", true]"
+    },
+    {
+      "name": "降级/热点轮不查资料但仍给快照",
+      "ok": true,
+      "detail": "[\"\", false]"
+    },
+    {
+      "name": "context 注入当前音乐快照",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "context 问听歌时注入歌曲资料",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "context meta.source=web:音乐 且只查一次音乐",
+      "ok": true,
+      "detail": "[\"web:音乐\", [\"同道\"]]"
+    },
+    {
+      "name": "context 问追剧时选视频条目查资料",
+      "ok": true,
+      "detail": "[[\"唐朝诡事录 · 第01集\"], \"web:豆瓣影视\"]"
+    },
+    {
+      "name": "context 普通聊天只带媒体快照不查资料不标来源",
+      "ok": true,
+      "detail": "null"
+    },
+    {
+      "name": "context 无媒体时不注入媒体块",
+      "ok": true,
+      "detail": "1"
+    },
+    {
+      "name": "context 降级轮带快照但不查资料",
+      "ok": true,
+      "detail": "null"
+    },
+    {
+      "name": "shell 删掉了独立「专注舱」按钮 navFocus",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "shell 删掉了旧 focusPanel 浮层",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "shell 只保留一个「专注」顶栏按钮 navPomo",
+      "ok": true,
+      "detail": "1"
+    },
+    {
+      "name": "navPomo 标题/无障碍说明覆盖专注舱与陪你专注",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "syncFocus 改读统一专注计时快照",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "startFocus/stopFocus 改走统一计时 API",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "shell 不再直连旧 /api/focus/session",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "focus.html 副标题含陪你专注",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "专注舱番茄钟进行中→在场 focus",
+      "ok": true,
+      "detail": "{\"state\": \"focus\", \"label\": \"专注中 · 还剩 20 分钟\"}"
+    },
+    {
+      "name": "休息阶段不冒充专注",
+      "ok": true,
+      "detail": "{\"state\": \"quiet\", \"label\": \"安静中（别打扰）\"}"
+    },
+    {
+      "name": "计时暂停不算专注",
+      "ok": true,
+      "detail": "{\"state\": \"quiet\"}"
+    },
+    {
+      "name": "旧 /api/focus/session 调用仍兼容 focus",
+      "ok": true,
+      "detail": "{\"state\": \"focus\", \"label\": \"专注中 · 还剩 25 分钟\"}"
+    },
+    {
+      "name": "波形灯光实现齐备（canvas/绘制/光晕/调试）",
+      "ok": true,
+      "detail": "[]"
+    },
+    {
+      "name": "旧灯光元素与调试接口全部保留",
+      "ok": true,
+      "detail": "[]"
+    },
+    {
+      "name": "画布位置在 #facebox 内且不挡点击",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "旧灯光样式不再只有细边框（有强光晕阴影）",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "管家问句：豆包任务不再科普豆包是什么",
+      "ok": true,
+      "detail": "豆包 App 里你手动开的任务我看不到；要是我们工作台派给豆包的，得先把 AI 管家打开才能查任务卡。现在开关是「关着」，说「打开 AI 管家」我就开。"
+    },
+    {
+      "name": "管家问句：解释 Hub 指挥与外部窗口边界",
+      "ok": true,
+      "detail": "能，但得说清楚：我说的「AI 管家」是我自己的总管开关，不是豆包 App 的界面。现在开关「关着」；打开后总管能经工作台 Hub 给豆包、WorkBuddy、小浣熊、千问派活、查任务卡，但你手动在豆包窗口里开的对话我看不到。要派活就说「打开 AI 管家，让它用豆包…」。"
+    },
+    {
+      "name": "管家问句：AI 开关打不开吗→能力+状态不拨开关",
+      "ok": true,
+      "detail": "能，这个 AI 开关就在我这儿，现在「关着」。要开就说「打开 AI 管家」，也可以直接带上任务说「打开 AI 管家，让它帮我…」。"
+    },
+    {
+      "name": "管家问句：你能打开吗不误开、不转发「吗」",
+      "ok": true,
+      "detail": "{\"reply\": \"能，这个 AI 开关就在我这儿，现在「关着」。要开就说「打开 AI 管家」，也可以直接带上任务说「打开 AI 管家，让它帮我…」。\", \"action\": \"assistant_status\", \"source\": \"deskpet_butler\"}"
+    },
+    {
+      "name": "管家指令：帮我打开 AI 管家吗→代开且不转发「吗」",
+      "ok": true,
+      "detail": "{\"reply\": \"AI 管家已打开。要做点什么，直接说就行。\", \"action\": \"assistant_on\", \"source\": \"deskpet_butler\"}"
+    },
+    {
+      "name": "管家指令：打开你的 AI 管家→剥掉「你的/帮我」",
+      "ok": true,
+      "detail": "{\"reply\": \"AI 管家已打开，这就接手：整理周报\", \"action\": \"assistant_on\", \"source\": \"deskpet_butler\", \"forward_text\": \"整理周报\", \"reply_fallback\": \"AI 管家已打开。\"}"
+    },
+    {
+      "name": "管家指令：开始做任务吧不当作具体任务转发",
+      "ok": true,
+      "detail": "{\"reply\": \"AI 管家已打开。要做点什么，直接说就行。\", \"action\": \"assistant_on\", \"source\": \"deskpet_butler\"}"
+    },
+    {
+      "name": "管家问句：不要打开不误开",
+      "ok": true,
+      "detail": "{\"reply\": \"好，不打开。AI 管家现在还是「开着」。\", \"action\": \"assistant_status\", \"source\": \"deskpet_butler\"}"
+    },
+    {
+      "name": "context 注入 AI 管家能力说明",
+      "ok": true,
+      "detail": "\n\n【你的 AI 管家开关与工作台能力（真实情况，别否认）】你身上有个 AI 管家开关，现在是「关着」。这个开关你能直接开或关：用户说「打开 AI 管家」「关闭 AI 管家」「打开 AI 管家，让它…」时，由本机指令路由直接执行。AI 管家"
+    },
+    {
+      "name": "普通聊天不注入 AI 管家说明",
+      "ok": true,
+      "detail": ""
+    }
+  ]
+}

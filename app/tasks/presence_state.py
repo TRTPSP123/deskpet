@@ -112,6 +112,26 @@ def snapshot() -> dict:
         pomo = _feat.focus_session_status()
     except Exception:
         pomo = None
+    # 专注入口已合并到专注舱：番茄钟「专注」阶段进行中，同样算在场状态 focus
+    # （原「陪你专注」能力保留在 /api/focus/session 兼容旧调用，界面不再单开入口）。
+    if not (pomo and pomo.get("on")):
+        try:
+            from . import focus_timer as _focus_timer
+            snap = _focus_timer.timer_snapshot()
+            if (snap and snap.get("ok") and snap.get("status") == "running"
+                    and snap.get("phase") == "focus" and int(snap.get("left_sec") or 0) > 0):
+                now_ms = int(snap.get("server_now") or int(time.time() * 1000))
+                left = int(snap.get("left_sec") or 0)
+                pomo = {
+                    "on": True,
+                    "minutes": max(1, int(round(int(snap.get("planned_sec") or left * 1000) / 60000.0))),
+                    "until": now_ms + left * 1000,
+                    "left_sec": left,
+                    "done_pending": False,
+                    "source": "focus_timer",
+                }
+        except Exception:
+            pass
     quit_manual = False
     try:
         quit_manual = _feat.manual_focus_on()
@@ -216,7 +236,7 @@ def snapshot() -> dict:
         else:
             label = "安静中"
     if state == "focus" and pomo:
-        label = "陪你专注中 · 还剩 %d 分钟" % _minute_left(int(pomo.get("until") or 0))
+        label = "专注中 · 还剩 %d 分钟" % _minute_left(int(pomo.get("until") or 0))
     if state == "sleep":
         label = "深夜了，它先睡"
     if state == "away_holiday":

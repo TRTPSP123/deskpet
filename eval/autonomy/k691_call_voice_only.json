@@ -1,0 +1,116 @@
+{
+  "passed": 22,
+  "total": 22,
+  "results": [
+    {
+      "name": "chatlog 不再用 audio+content 判语音（旧误判已删）",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "chatlog 有 isVoiceMsg：content_type=voice 或用户 voice/call 才算语音",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "chatlog 按 isVoiceMsg 画气泡、删语音确认也只对真语音",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "chatlog 电话录音有单独标签",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "mini_chat 文字回复不再标「语音」按钮",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "app.js 保留主聊天 isVoiceMessage 口径",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "app.js 通话轮次走 /api/call/turn",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "app.js 免提在通话中不落主聊天 send()",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "app.js 挂断清理临时会话",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "app.js 每次接通重置 saved（第二通也能上传）",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "app.js 通话时全程压住回声",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "shell 快照对齐 FOCUS_ST（专注中状态同步）",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "POST /api/call/session 建临时通话会话",
+      "ok": true,
+      "detail": "{\"ok\": true, \"session_id\": \"call_74c745feaf25447a9ecb\"}"
+    },
+    {
+      "name": "普通主会话不能冒充通话会话",
+      "ok": true,
+      "detail": "{\"detail\":\"不是通话会话\"}"
+    },
+    {
+      "name": "POST /api/call/turn 返回语音回复",
+      "ok": true,
+      "detail": "{\"ok\": true, \"reply\": {\"content\": \"嗯，我在听。\", \"content_type\": \"voice\", \"audio\": \"k691fake.mp3\", \"audio_ms\": 1500, \"emotion\": \"calm\", \"emotion_intensity\": 0.2, \"bracket\": \"\", \"source\": \"k691-test\"}}"
+    },
+    {
+      "name": "通话轮次不写主聊天记录",
+      "ok": true,
+      "detail": "{\"main\": 0}"
+    },
+    {
+      "name": "临时通话会话保留两轮上下文（用户语音 + 回复语音）",
+      "ok": true,
+      "detail": "{\"call\": 2}"
+    },
+    {
+      "name": "临时会话保留两轮上下文且用户这句按语音口径",
+      "ok": true,
+      "detail": "[{\"id\": \"a1344421403148a195dc6b7a2e1126f8\", \"seq\": 1, \"role\": \"user\", \"content\": \"今天晚上吃什么\", \"content_type\": \"voice\", \"input_mode\": \"voice\", \"time\": 1798204175436, \"source\": \"\", \"audio\": \"\", \"audio_ms\": 0, \"speaker\": \"\", \"bracket\": \"\", \"attachments\": []}, {\"id\": \"9b1dedcc4384430d8171ec91a2776e07\", \"seq\": 2, \"role\": \"assistant\", \"content\": \"嗯，我在听。\", \"content_type\": \"text\", \"input_mode\": \"text\", \"time\": 1798204176148, \"source\": \"k691-test\", \"audio\": \"\", \"audio_ms\": 0, \"speaker\": \"\", \"bracket\": \"\", \"attachments\": [], \"bubbles\": [\"嗯，我在听。\"]}]"
+    },
+    {
+      "name": "DELETE /api/call/session 清理临时会话",
+      "ok": true,
+      "detail": "{\"ok\": true}"
+    },
+    {
+      "name": "POST /api/call/save 落一条电话录音",
+      "ok": true,
+      "detail": "{\"ok\": true, \"clip\": \"886a667be18d4b77.wav\", \"ms\": 42000, \"text\": \"今天聊了晚饭吃面\", \"seq\": 1, \"message_id\": \"dd4f6e262cc841c6932eba7ae3f083c0\", \"time\": 1798204176190}"
+    },
+    {
+      "name": "挂断后主聊天记录只有一条电话录音",
+      "ok": true,
+      "detail": "[{\"id\": \"dd4f6e262cc841c6932eba7ae3f083c0\", \"seq\": 1, \"role\": \"user\", \"content\": \"今天聊了晚饭吃面\", \"content_type\": \"voice\", \"input_mode\": \"call\", \"time\": 1798204176190, \"source\": \"\", \"audio\": \"886a667be18d4b77.wav\", \"audio_ms\": 42000, \"speaker\": \"\", \"bracket\": \"\", \"attachments\": []}]"
+    },
+    {
+      "name": "主会话其它消息数仍为 0（通话每轮未污染）",
+      "ok": true,
+      "detail": "[\"call\"]"
+    }
+  ]
+}
