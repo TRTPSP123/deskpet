@@ -10,6 +10,7 @@
 """
 from __future__ import annotations
 
+import math
 import re
 
 INTENTS = ("default", "listen", "sort", "nudge", "vent")
@@ -44,9 +45,17 @@ _LINES = {
 }
 
 
+def _text(value) -> str:
+    if isinstance(value, str):
+        return value
+    if value is None:
+        return ""
+    return str(value)
+
+
 def detect(text: str) -> dict:
     """返回 {intent, hits}；多档命中时按 显式 > 情绪外溢 > 求方法 的优先级收敛。"""
-    body = (text or "").strip()
+    body = _text(text).strip()
     hits: dict[str, list[str]] = {}
     for name, pats in _COMPILED.items():
         got = [p.pattern for p in pats if p.search(body)]
@@ -64,7 +73,9 @@ def detect(text: str) -> dict:
 
 def line(intent: str) -> str:
     """给 system prompt 的那一句；default 返回空串（不说话方式的额外要求）。"""
-    return _LINES.get(intent or "", "")
+    if not isinstance(intent, str):
+        return ""
+    return _LINES.get(intent.strip().lower(), "")
 
 
 def block(text: str) -> str:
@@ -83,19 +94,42 @@ def pick_one(candidates, query: str = "", min_score: float = 1.0):
     - **先看跟这句话有没有关系**（2-gram 重合），有关系的优先于单纯"显著度高"的；
     - 只取一条：最高分且过 `min_score`；没有就返回 `None`（**宁可零条，不凑数**）。
     """
-    q = (query or "").strip()
+    q = _text(query).strip()
     qb = _bigrams(q)
+    if candidates is None or isinstance(candidates, (str, bytes, dict)):
+        return None
+    try:
+        iter(candidates)
+    except TypeError:
+        return None
+    if isinstance(min_score, bool):
+        min_s = 1.0
+    else:
+        try:
+            min_s = float(min_score)
+        except (TypeError, ValueError, OverflowError):
+            min_s = 1.0
+        if not math.isfinite(min_s):
+            min_s = 1.0
     best, best_key = None, None
     any_rel = False
-    for it in candidates or []:
-        text = str((it or {}).get("text") or "").strip()
+    for it in candidates:
+        if not isinstance(it, dict):
+            continue
+        text = _text(it.get("text")).strip()
         if not text or text == q:
             continue
-        try:
-            score = float(it.get("score") or 0)
-        except Exception:
+        raw_score = it.get("score")
+        if isinstance(raw_score, bool):
             score = 0.0
-        if score < min_score:
+        else:
+            try:
+                score = float(raw_score or 0)
+            except Exception:
+                score = 0.0
+            if not math.isfinite(score):
+                score = 0.0
+        if score < min_s:
             continue
         ov = len(qb & _bigrams(text))
         if ov:

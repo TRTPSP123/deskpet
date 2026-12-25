@@ -46,6 +46,7 @@
     <button id="ovHide" type="button">收进托盘</button>
   </div>
 
+<script src="/petid.js?v=20261224k669"></script>
 <script>
 (function () {
   "use strict";
@@ -166,6 +167,14 @@
       }
     }).catch(function () {});
   }
+  // K669：没启用角色动作包时，桌面挂件用统一头像（上传 bot_avatar / 系统按性别默认），不再固定写死男性默认图
+  document.addEventListener("petid", function () {
+    try {
+      if (Object.keys(STATES).length) return;
+      var u = (window.PET && window.PET.avatarUrl) ? window.PET.avatarUrl("calm") : "";
+      if (u && curSrc !== u) { faceEl.classList.remove("off"); faceEl.src = u; curSrc = u; }
+    } catch (e) {}
+  });
 
   function pollLatest() {
     if (pollBusy) return;

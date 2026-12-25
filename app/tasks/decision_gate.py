@@ -11,6 +11,7 @@
 from __future__ import annotations
 
 import json
+import math
 import time
 import uuid
 
@@ -22,26 +23,147 @@ DAY_BUDGET = 3
 IGNORED_LIMIT = 2
 _ACTIVE_TRIGGERS = ("contextual", "contextual_followup", "nudge", "thought", "out_switch", "followup")
 
+# K653（SIMPL 主动时机启示）：先给「此刻是什么场景」起个人能听懂的名字，再解释闸门放行/拒绝。
+# 原型不是额外门槛，只做确定性归类并写进审计，方便回看「为什么这时开口/没开口」。
+SCENE_PROTOTYPE_LABELS = {
+    "safety_return": "安全回访",
+    "boundary_quiet": "用户边界静默",
+    "fullscreen_focus": "全屏专注",
+    "work_focus": "专注工作",
+    "quiet_rest": "安静休息",
+    "away_paused": "人不在",
+    "late_night_calm": "深夜静默",
+    "due_followup": "到期/纪念跟进",
+    "active_chat": "正在聊",
+    "idle_reunion": "空闲搭话",
+    "gentle_default": "日常陪伴",
+}
+
+REASON_HUMAN = {
+    "场域拦截:quiet": "安静场域，不打扰",
+    "场域拦截:focus": "正在专注，不打扰",
+    "场域拦截:away": "人不在，先等等",
+    "场域拦截:sleep": "在休息，不打扰",
+    "场域拦截:fullscreen": "全屏中，不打扰",
+    "深夜": "深夜了，保持安静",
+    "用户说过别提": "用户明确说过别提",
+    "用户叫停/收尾": "用户叫停过，不主动开口",
+    "不在到期窗口": "还没到该提醒的时间窗",
+    "对方没在等回应": "对方现在没在等回应",
+    "同一话题近期提过": "同一话题近期已经提过",
+    "空洞模板问候": "只有空泛问候，没有具体由头",
+    "冷却中": "距上次主动开口不到 90 秒",
+    "今日预算用完": "今天主动开口次数已达上限",
+    "连续没被接住，降频": "连续两次没被接住，自动降频",
+}
+
+
+def _reason_human(reason: str) -> str:
+    r = str(reason or "")
+    if r in REASON_HUMAN:
+        return REASON_HUMAN[r]
+    if r.startswith("分数不足:"):
+        return "综合分数不足（" + r.split(":", 1)[1] + "）"
+    if r.startswith("愧疚依赖话术:"):
+        return "话术越界：" + r.split(":", 1)[1]
+    if r.startswith("主动消息过长:"):
+        return "主动消息太长（" + r.split(":", 1)[1] + "）"
+    return r
+
+
+def scene_prototype(s: dict) -> dict:
+    """把当前特征归到一个可命名的情境原型（只解释现状，不改变放行结果）。"""
+    s = s or {}
+    if not s:
+        return {"id": "gentle_default", "label": SCENE_PROTOTYPE_LABELS["gentle_default"],
+                "why": "缺少场景特征，按日常陪伴兜底"}
+    trigger = str(s.get("trigger") or s.get("rule_type") or "thought")
+    presence = str(s.get("presence") or "active")
+    hour = _int(s.get("hour"), 15)
+    safety = bool(s.get("safety")) or trigger in ("safety", "safety_followup")
+    late_night = bool(s.get("late_night")) or hour >= 23 or hour < 7
+
+    if safety:
+        pid, why = "safety_return", "安全/回访触发，优先确认对方状态"
+    elif s.get("user_stopped") or s.get("dont_mention"):
+        pid, why = "boundary_quiet", "用户说过别提或已叫停"
+    elif bool(s.get("fullscreen")):
+        pid, why = "fullscreen_focus", "当前处于全屏，避免盖住内容"
+    elif presence == "focus":
+        pid, why = "work_focus", "当前在专注工作"
+    elif presence == "quiet":
+        pid, why = "quiet_rest", "当前要求安静陪着"
+    elif presence == "away":
+        pid, why = "away_paused", "人暂时离开"
+    elif late_night or presence == "sleep":
+        pid, why = "late_night_calm", "深夜/休息时段"
+    elif trigger in ("due_event", "anniversary"):
+        pid, why = "due_followup", "到期提醒或纪念日由头"
+    elif bool(s.get("receptive")):
+        pid, why = "active_chat", "对方正在聊或刚给过可接的话头"
+    elif s.get("receptive") is not False and trigger in (
+            "contextual", "contextual_followup", "nudge", "out_switch", "followup",
+            "greeting", "new_topic", "selfstate", "thought"):
+        pid, why = "active_chat", "当前有可接的话题/状态由头"
+    elif presence == "idle" or trigger in ("reunion", "recall"):
+        pid, why = "idle_reunion", "对方空闲了一阵，适合轻轻搭一句"
+    else:
+        pid, why = "gentle_default", "没有特别场域信号，按日常陪伴处理"
+    return {"id": pid, "label": SCENE_PROTOTYPE_LABELS.get(pid, pid), "why": why}
+
 
 def _now_ms() -> int:
     return int(time.time() * 1000)
 
 
 def _num(v, default=0.0) -> float:
+    """K655：坏值/布尔/NaN/±Inf 一律走缺省值，避免分值变成 nan/inf。"""
+    if isinstance(v, bool):
+        return float(default)
     try:
-        return float(v)
+        x = float(v)
     except Exception:
         return float(default)
+    if not math.isfinite(x):
+        return float(default)
+    return x
 
 
 def _int(v, default=0) -> int:
+    if isinstance(v, bool):
+        return int(default)
     try:
-        return int(float(v))
+        x = float(v)
     except Exception:
         return int(default)
+    if not math.isfinite(x):
+        return int(default)
+    return int(x)
+
+
+def _flag(v) -> bool:
+    """把审计表里的 allow/shadow 兼容成布尔（SQLite 0/1、bool、'0'/'true' 等）。"""
+    if isinstance(v, bool):
+        return v
+    if isinstance(v, (int, float)):
+        return v != 0 and math.isfinite(float(v))
+    if isinstance(v, str):
+        return v.strip().lower() in ("1", "true", "yes", "on")
+    return False
+
+
+def _score_feature_ok(v) -> bool:
+    if isinstance(v, bool) or v is None:
+        return False
+    try:
+        return math.isfinite(float(v))
+    except Exception:
+        return False
 
 
 def score_of(s: dict) -> float:
+    if not isinstance(s, dict):
+        s = {}
     return round(
         100.0 * (0.4 * (_num(s.get("importance"), 5) / 10.0)
                  + 0.3 * max(0.0, min(1.0, _num(s.get("memory_recency"), 0.5)))
@@ -50,10 +172,30 @@ def score_of(s: dict) -> float:
     )
 
 
-def _result(speak: bool, score: float, reasons: list[str], action: str) -> dict:
-    return {"allow": bool(speak), "speak": bool(speak), "score": score,
-            "reasons": reasons, "reason": (reasons[0] if reasons else action),
-            "action": action}
+def score_parts(s: dict) -> dict:
+    """K654/K655：把 0–100 的分数拆成三项可解释贡献（重要度 40% / 近期度 30% / 把握 30%）。"""
+    if not isinstance(s, dict):
+        s = {}
+    imp = 0.4 * (_num(s.get("importance"), 5) / 10.0) * 100.0
+    rec = 0.3 * max(0.0, min(1.0, _num(s.get("memory_recency"), 0.5))) * 100.0
+    conf = 0.3 * max(0.0, min(1.0, _num(s.get("confidence"), 0.8))) * 100.0
+    return {
+        "importance": round(imp, 2),
+        "memory_recency": round(rec, 2),
+        "confidence": round(conf, 2),
+        "total": round(imp + rec + conf, 2),
+    }
+
+
+def _result(speak: bool, score: float, reasons: list[str], action: str,
+            s: dict | None = None) -> dict:
+    out = {"allow": bool(speak), "speak": bool(speak), "score": score,
+           "reasons": reasons, "reason": (reasons[0] if reasons else action),
+           "action": action}
+    if s is not None:
+        out["scene_prototype"] = scene_prototype(s)
+        out["score_parts"] = score_parts(s)
+    return out
 
 
 def evaluate(s: dict, *, threshold: float = THRESHOLD,
@@ -76,11 +218,11 @@ def evaluate(s: dict, *, threshold: float = THRESHOLD,
         # M2（2026-12-19）：叫停/拒绝 24h 内即时生效，安全回访也不能绕（用户边界优先于安全覆盖）
         if use_dont_mention and s.get("user_stopped"):
             reasons.append("用户叫停/收尾")
-            return _result(False, score, reasons, "safety_blocked")
+            return _result(False, score, reasons, "safety_blocked", s)
         if use_hard_scene and presence in ("quiet", "focus", "away", "sleep"):
             reasons.append("场域拦截:" + presence)
-            return _result(False, score, reasons, "safety_blocked")
-        return _result(True, score, reasons, "safety_override")
+            return _result(False, score, reasons, "safety_blocked", s)
+        return _result(True, score, reasons, "safety_override", s)
 
     if use_hard_scene:
         if presence in ("quiet", "focus", "away", "sleep"):
@@ -119,7 +261,7 @@ def evaluate(s: dict, *, threshold: float = THRESHOLD,
         reasons.append("连续没被接住，降频")
     if score < threshold:
         reasons.append("分数不足:%.1f<%.0f" % (score, threshold))
-    return _result(not reasons, score, reasons, "pass" if not reasons else "blocked")
+    return _result(not reasons, score, reasons, "pass" if not reasons else "blocked", s)
 
 
 def posture_card(s: dict, result: dict) -> str:
@@ -153,6 +295,11 @@ def record_decision(conn, *, session_id: str, rule_type: str, features: dict,
     f.setdefault("hour", time.localtime(now / 1000).tm_hour)
     res = evaluate(f, threshold=threshold)
     card = posture_card(f, res)
+    scene = res.get("scene_prototype") or scene_prototype(f)
+    # K653：把可命名场景写进审计特征，旧行没有这三个键时读取端会现算补齐。
+    f["scene_prototype"] = scene.get("id", "")
+    f["scene_prototype_label"] = scene.get("label", "")
+    f["scene_prototype_why"] = scene.get("why", "")
     conn.execute(
         "INSERT INTO proactive_decision_audit(id, session_id, rule_type, allow, reason, score, "
         "posture_card, shadow, features_json, reasons_json, created_at) VALUES(?,?,?,?,?,?,?,?,?,?,?)",
@@ -161,7 +308,7 @@ def record_decision(conn, *, session_id: str, rule_type: str, features: dict,
          json.dumps(f, ensure_ascii=False, sort_keys=True),
          json.dumps(res["reasons"], ensure_ascii=False), now),
     )
-    return {**res, "posture_card": card, "features": f}
+    return {**res, "scene_prototype": scene, "posture_card": card, "features": f}
 
 
 def _presence_for(conn, session_id: str, now_ms: int, hour: int) -> str:
@@ -317,3 +464,156 @@ def log_shadow_fire(conn, session_id: str, rule_type: str, text: str, now_ms: in
     except Exception:
         pass
     return res
+
+
+def _safe_json(raw, default):
+    if raw is None or raw == "":
+        return default
+    if isinstance(raw, (dict, list)):
+        return raw
+    try:
+        val = json.loads(str(raw))
+    except Exception:
+        return default
+    return val if isinstance(val, type(default)) else default
+
+
+def _row_val(row, key: str, default=None):
+    try:
+        return row[key]
+    except Exception:
+        pass
+    try:
+        return row.get(key, default)
+    except Exception:
+        return default
+
+
+def explain_audit_row(row) -> dict:
+    """把一条 proactive_decision_audit 行翻译成可回看的结构化记录 + 一句大白话解释。"""
+    feats_raw = _safe_json(_row_val(row, "features_json"), {})
+    feats = feats_raw if isinstance(feats_raw, dict) else {}
+    reasons_raw = _safe_json(_row_val(row, "reasons_json"), [])
+    if isinstance(reasons_raw, list):
+        reasons = [str(x) for x in reasons_raw if x is not None and not isinstance(x, (dict, list))]
+    else:
+        reasons = []
+    allow = _flag(_row_val(row, "allow", 0))
+    score = _num(_row_val(row, "score", 0.0), 0.0)
+    pid = str(feats.get("scene_prototype") or "")
+    label = str(feats.get("scene_prototype_label") or "")
+    why = str(feats.get("scene_prototype_why") or "")
+    if not pid or not label or pid not in SCENE_PROTOTYPE_LABELS:
+        sc = scene_prototype(feats)
+        pid, label, why = sc["id"], sc["label"], sc["why"]
+    elif not why:
+        why = scene_prototype(feats).get("why", "")
+    posture = str(_row_val(row, "posture_card", "") or "")
+    shadow = _flag(_row_val(row, "shadow", 0))
+    human_reasons = [_reason_human(x) for x in reasons]
+    reason_text = "；".join(human_reasons) if human_reasons else "所有闸门通过"
+    decision_text = "放行" if allow else "沉默"
+    tail = "（影子评估，未影响真实发送）" if shadow else ""
+    explanation = (
+        "场景：%s（%s）；结论：%s；原因：%s；分数 %.1f；姿态：%s%s"
+        % (label, why, decision_text, reason_text, score, posture or "无", tail)
+    )
+    parts = None
+    if feats and all(k in feats for k in ("importance", "memory_recency", "confidence")):
+        if all(_score_feature_ok(feats.get(k)) for k in ("importance", "memory_recency", "confidence")):
+            parts = score_parts(feats)
+    return {
+        "id": str(_row_val(row, "id", "") or ""),
+        "session_id": str(_row_val(row, "session_id", "") or ""),
+        "rule_type": str(_row_val(row, "rule_type", "") or ""),
+        "created_at": _int(_row_val(row, "created_at", 0), 0),
+        "allow": allow,
+        "reason": str(_row_val(row, "reason", "") or ""),
+        "reasons": reasons,
+        "human_reasons": human_reasons,
+        "score": round(score, 2),
+        "score_parts": parts,
+        "posture_card": posture,
+        "shadow": shadow,
+        "scene_prototype": pid,
+        "scene_label": label,
+        "scene_why": why,
+        "explanation": explanation,
+        "features": feats,
+    }
+
+
+def audit_summary(items: list[dict]) -> dict:
+    """汇总当前返回审计：放行/沉默/影子条数与场景分布（坏条目跳过、坏时间不计）。"""
+    rows = [x for x in (items or []) if isinstance(x, dict)]
+    allow = sum(1 for x in rows if _flag(x.get("allow")))
+    shadow = sum(1 for x in rows if _flag(x.get("shadow")))
+    by_scene: dict[str, dict] = {}
+    for x in rows:
+        pid = str(x.get("scene_prototype") or "gentle_default")
+        label = str(x.get("scene_label") or SCENE_PROTOTYPE_LABELS.get(pid) or pid)
+        ent = by_scene.setdefault(pid, {"id": pid, "label": label, "count": 0})
+        ent["count"] += 1
+    scenes = sorted(by_scene.values(), key=lambda e: (-e["count"], e["id"]))
+    times = [_int(x.get("created_at"), 0) for x in rows]
+    times = [t for t in times if t > 0]
+    return {
+        "total": len(rows),
+        "allow": allow,
+        "deny": len(rows) - allow,
+        "shadow": shadow,
+        "scenes": scenes,
+        "last_at": max(times) if times else 0,
+    }
+
+
+def _page_limit(limit) -> int:
+    if isinstance(limit, bool):
+        return 50
+    try:
+        n = int(limit)
+    except Exception:
+        n = 50
+    return max(1, min(200, n))
+
+
+def _page_offset(offset) -> int:
+    if isinstance(offset, bool):
+        return 0
+    try:
+        o = int(offset)
+    except Exception:
+        o = 0
+    return max(0, min(1000000, o))
+
+
+def list_recent_page(conn, *, limit: int = 50, offset: int = 0, session_id: str = "") -> dict:
+    """K655：分页读取主动开口审计（新→旧），返回 items/limit/offset/has_more；DB 错误向上抛给 API。"""
+    n = _page_limit(limit)
+    off = _page_offset(offset)
+    sid = str(session_id or "").strip()
+    sql = (
+        "SELECT id, session_id, rule_type, allow, reason, score, posture_card, shadow, "
+        "features_json, reasons_json, created_at FROM proactive_decision_audit "
+    )
+    if sid:
+        rows = conn.execute(
+            sql + "WHERE session_id=? ORDER BY created_at DESC, id DESC LIMIT ? OFFSET ?",
+            (sid, n + 1, off),
+        ).fetchall()
+    else:
+        rows = conn.execute(
+            sql + "ORDER BY created_at DESC, id DESC LIMIT ? OFFSET ?",
+            (n + 1, off),
+        ).fetchall()
+    has_more = len(rows) > n
+    rows = rows[:n]
+    return {"items": [explain_audit_row(r) for r in rows], "limit": n, "offset": off, "has_more": has_more}
+
+
+def list_recent(conn, *, limit: int = 50, offset: int = 0, session_id: str = "") -> list[dict]:
+    """读最近的主动开口决策审计（新→旧）；坏 JSON/缺字段不炸，limit 夹在 1..200，DB 异常返回空列表。"""
+    try:
+        return list_recent_page(conn, limit=limit, offset=offset, session_id=session_id)["items"]
+    except Exception:
+        return []

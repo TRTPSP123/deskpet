@@ -10,6 +10,7 @@
 from __future__ import annotations
 
 import json
+import math
 import time
 from datetime import datetime
 
@@ -26,21 +27,78 @@ def _now_ms() -> int:
     return int(time.time() * 1000)
 
 
+def _safe_int(value, default=None):
+    if isinstance(value, bool) or value is None or value == "":
+        return default
+    try:
+        f = float(value)
+        if not math.isfinite(f):
+            return default
+        return int(f)
+    except (TypeError, ValueError, OverflowError):
+        return default
+
+
+def _finite_float(value, default=None):
+    if isinstance(value, bool) or value is None or value == "":
+        return default
+    try:
+        f = float(value)
+    except (TypeError, ValueError, OverflowError):
+        return default
+    return f if math.isfinite(f) else default
+
+
+def _clamp01(value, default: float = 0.0) -> float:
+    f = _finite_float(value, default)
+    return max(0.0, min(1.0, float(f)))
+
+
+def _as_dict(value) -> dict:
+    return value if isinstance(value, dict) else {}
+
+
+def _safe_now(now_ms) -> int:
+    if now_ms is None or isinstance(now_ms, bool):
+        return _now_ms()
+    f = _finite_float(now_ms, None)
+    return int(f) if f is not None else _now_ms()
+
+
 def _time_bucket(hour: int) -> str:
-    if 5 <= hour < 11:
+    h = _safe_int(hour, None)
+    if h is None or not (0 <= h < 24):
+        return "late_night"
+    if 5 <= h < 11:
         return "morning"
-    if 11 <= hour < 17:
+    if 11 <= h < 17:
         return "afternoon"
-    if 17 <= hour < 23:
+    if 17 <= h < 23:
         return "evening"
     return "late_night"
 
 
 def _dim(value, confidence: float, evidence_ids: list[str], now: int, **extra) -> dict:
+    if isinstance(evidence_ids, str):
+        raw_ev = [evidence_ids]
+    elif evidence_ids is None:
+        raw_ev = []
+    else:
+        try:
+            raw_ev = list(evidence_ids)
+        except TypeError:
+            raw_ev = []
+    ev = []
+    for x in raw_ev:
+        if x is None:
+            continue
+        sx = str(x).strip()
+        if sx:
+            ev.append(sx)
     out = {
         "value": value,
-        "confidence": round(max(0.0, min(1.0, float(confidence))), 3),
-        "evidence_ids": [str(x) for x in (evidence_ids or []) if str(x)],
+        "confidence": round(_clamp01(confidence, 0.0), 3),
+        "evidence_ids": ev,
         "last_updated": now,
     }
     out.update(extra)
@@ -139,7 +197,7 @@ def _scene(presence: dict, last_user_ms: int | None, now: int) -> dict:
         scene = "quiet"
     elif st in ("away",):
         scene = "quiet"
-    elif last_user_ms and now - last_user_ms <= 10 * 60 * 1000:
+    elif _safe_int(last_user_ms, None) is not None and now - _safe_int(last_user_ms, 0) <= 10 * 60 * 1000:
         scene = "chat"
     else:
         scene = "work"
@@ -154,9 +212,11 @@ def _relationship_warmth(conn, session_id: str, now: int) -> dict:
             "SELECT id, warmth FROM relationship_ledger ORDER BY updated_at DESC LIMIT 1"
         ).fetchone()
         if row and row["warmth"] is not None:
-            val = max(0.0, min(1.0, float(row["warmth"])))
-            return _dim(round(val, 3), 0.8, ["relationship:" + str(row["id"])], now,
-                        source="relationship_ledger")
+            val = _finite_float(row["warmth"], None)
+            if val is not None:
+                val = max(0.0, min(1.0, val))
+                return _dim(round(val, 3), 0.8, ["relationship:" + str(row["id"])], now,
+                            source="relationship_ledger")
     except Exception:
         pass
     try:
@@ -254,10 +314,10 @@ def build_snapshot(conn=None, session_id: str = "", *, query: str = "", text: st
     if conn is None:
         from .. import db
         conn = db.get_conn()
-    now = int(now_ms or _now_ms())
+    now = _safe_now(now_ms)
     dt = datetime.fromtimestamp(now / 1000)
     hour = dt.hour
-    if presence is None:
+    if not isinstance(presence, dict):
         st = _presence_from_db(conn, session_id, now, hour)
         presence = {"state": st, "hour": hour}
     last_user = conn.execute(
@@ -265,9 +325,9 @@ def build_snapshot(conn=None, session_id: str = "", *, query: str = "", text: st
         "AND time<=? ORDER BY time DESC LIMIT 1",
         (session_id, now),
     ).fetchone()
-    last_user_ms = int(last_user["time"]) if last_user else None
+    last_user_ms = _safe_int(last_user["time"], None) if last_user else None
     effective_text = text or (str(last_user["content"] or "") if last_user else "")
-    since_sec = int(max(0, now - last_user_ms) / 1000) if last_user_ms else None
+    since_sec = int(max(0, now - last_user_ms) / 1000) if last_user_ms is not None else None
     time_dim = _dim(_time_bucket(hour), 1.0,
                     [str(last_user["id"])] if last_user else ["clock"], now,
                     since_last_user_msg_sec=since_sec, hour=hour)
@@ -289,15 +349,16 @@ def prompt_block(snapshot: dict) -> str:
     if not isinstance(snapshot, dict):
         return ""
     lines: list[str] = []
-    scene = ((snapshot.get("scene") or {}).get("value") or "")
+    scene_d = _as_dict(snapshot.get("scene"))
+    scene = scene_d.get("value") or ""
     scene_cn = {"late_night": "深夜", "quiet": "他在安静陪着你", "focus": "他在专注",
                 "chat": "正在聊", "work": "在工作/学习", "active": "平常在线"}.get(str(scene), "")
-    tone = (snapshot.get("recent_3_tone") or {})
-    tv = tone.get("value") or {}
-    label = str(tv.get("label") or "") if float(tone.get("confidence") or 0) >= 0.3 else ""
+    tone = _as_dict(snapshot.get("recent_3_tone"))
+    tv = _as_dict(tone.get("value"))
+    label = str(tv.get("label") or "") if _clamp01(tone.get("confidence"), 0.0) >= 0.3 else ""
     tone_cn = {"happy": "开心", "low": "低落", "angry": "生气", "anxious": "担心",
                "calm": "平静", "tired": "累"}.get(label, "")
-    base = ((snapshot.get("character_base") or {}).get("value") or {})
+    base = _as_dict(_as_dict(snapshot.get("character_base")).get("value"))
     base_cn = str(base.get("label") or "")
     bits = []
     if scene_cn:
@@ -308,12 +369,13 @@ def prompt_block(snapshot: dict) -> str:
         bits.append(f"你的角色底色偏「{base_cn}」，表现幅度按这个底色来，别突然变成另一个人")
     if bits:
         lines.append("【状态参考】" + "；".join(bits) + "。")
-    rw = (snapshot.get("relationship_warmth") or {})
-    if rw.get("value") is not None and float(rw.get("confidence") or 0) >= 0.4:
-        v = float(rw["value"])
+    rw = _as_dict(snapshot.get("relationship_warmth"))
+    rw_val = _finite_float(rw.get("value"), None)
+    if rw_val is not None and _clamp01(rw.get("confidence"), 0.0) >= 0.4:
+        v = max(0.0, min(1.0, rw_val))
         lines.append("【关系】" + ("你们已经很熟了，不用客套。" if v >= 0.7
                                    else "你们相处自然。" if v >= 0.45 else "还在慢慢熟起来，别太自来熟。"))
-    b = ((snapshot.get("boundaries") or {}).get("value") or {})
+    b = _as_dict(_as_dict(snapshot.get("boundaries")).get("value"))
     bl = []
     if b.get("dont_mention"):
         bl.append("有他之前说过别再提的话题，这轮绕着走、别追问")
@@ -412,6 +474,9 @@ def ensure_relationship_profile(conn=None, uid: str | None = None, pid: str | No
 def save_relationship_profile(conn, uid: str, pid: str, level: int, depth: int,
                               day: str) -> None:
     now = _now_ms()
+    lvl = max(0, min(5, _safe_int(level, 0)))
+    dep = max(0, _safe_int(depth, 0))
+    day_s = "" if day is None else str(day)
     with _dbmod._lock:
         conn.execute(
             "INSERT INTO relationship_profile(user_id, pet_id, familiarity_level, familiarity_depth, "
@@ -419,7 +484,7 @@ def save_relationship_profile(conn, uid: str, pid: str, level: int, depth: int,
             "ON CONFLICT(user_id, pet_id) DO UPDATE SET familiarity_level=excluded.familiarity_level, "
             "familiarity_depth=excluded.familiarity_depth, last_eval_day=excluded.last_eval_day, "
             "updated_at=excluded.updated_at",
-            (uid or "", pid or "", int(level), int(depth), day or "", now, "global_messages_v1"),
+            (uid or "", pid or "", lvl, dep, day_s, now, "global_messages_v1"),
         )
         conn.commit()
 

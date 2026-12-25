@@ -215,7 +215,12 @@ def _ensure_row(conn, key: str, now: int, *, commit: bool = True) -> dict:
 
 
 def _decayed_values(row: dict, now: int) -> dict:
-    updated = int(row.get("updated_at") or now)
+    # K648：updated_at=0 是合法起点，不能被 `or now` 当成缺失值（会误判成刚更新、完全不衰减）
+    raw_updated = row.get("updated_at")
+    try:
+        updated = int(raw_updated) if raw_updated is not None else int(now)
+    except (TypeError, ValueError):
+        updated = int(now)
     elapsed = max(0, now - updated)
     k = 0.5 ** (elapsed / HALF_LIFE_MS) if elapsed else 1.0
     return {
@@ -227,7 +232,8 @@ def _decayed_values(row: dict, now: int) -> dict:
 
 def get_state(key: str = DEFAULT_KEY, now: int | None = None, temperament: str | None = None) -> dict:
     """读取当前状态（读取时按经过时间向角色底色衰减）。"""
-    now = now or _now_ms()
+    # K648：now=0 / 0.0 是合法回放时间戳，不能用 `now or _now_ms()` 吞成当前时间
+    now = int(now) if now is not None else _now_ms()
     temp = temperament or current_temperament()
     conn = db.get_conn()
     row = conn.execute("SELECT * FROM affect_state WHERE id=?", (key,)).fetchone()

@@ -10,6 +10,7 @@
 """
 from __future__ import annotations
 
+import math
 import time
 from datetime import datetime, timedelta, timezone
 
@@ -28,6 +29,36 @@ _GOAL_STATUS_TEXT = {
 
 def _now_ms() -> int:
     return int(time.time() * 1000)
+
+
+def _safe_int(value, default: int = 0) -> int:
+    if value is None or value == "" or isinstance(value, bool):
+        return int(default)
+    try:
+        return int(value)
+    except (TypeError, ValueError, OverflowError):
+        try:
+            out = float(value)
+        except (TypeError, ValueError):
+            return int(default)
+        return int(out) if math.isfinite(out) else int(default)
+
+
+def _flag(value, default: bool = True) -> bool:
+    if isinstance(value, bool):
+        return value
+    if isinstance(value, (int, float)):
+        try:
+            f = float(value)
+            return math.isfinite(f) and f != 0 if math.isfinite(f) else default
+        except (TypeError, ValueError, OverflowError):
+            return default
+    s = str(value if value is not None else "").strip().lower()
+    if s in ("1", "true", "yes", "on"):
+        return True
+    if s in ("0", "false", "no", "off", "none", ""):
+        return False
+    return default
 
 
 def today_key(now_ms: int | None = None) -> str:
@@ -109,15 +140,17 @@ def _goals_for(conn, day: str) -> list[dict]:
     out = []
     for r in rows:
         row = dict(r)
-        status = str(row.get("status") or "open")
+        status = str(row.get("status") or "open").strip() or "open"
+        if status not in _GOAL_STATUS_TEXT:
+            status = "open"
         out.append({
             "id": row.get("id") or "",
             "title": row.get("title") or "",
             "action": row.get("action") or "breathe",
             "status": status,
-            "status_text": _GOAL_STATUS_TEXT.get(status, _GOAL_STATUS_TEXT["open"]),
-            "progress_ticks": int(row.get("progress_ticks") or 0),
-            "target_ticks": int(row.get("target_ticks") or 0),
+            "status_text": _GOAL_STATUS_TEXT[status],
+            "progress_ticks": max(0, _safe_int(row.get("progress_ticks"), 0)),
+            "target_ticks": max(0, _safe_int(row.get("target_ticks"), 0)),
         })
     return out
 
@@ -135,11 +168,11 @@ def _rituals_for(conn, day: str) -> list[dict]:
     for r in rows:
         row = dict(r)
         rid = str(row.get("ritual_id") or "")
-        ts = int(row.get("fired_at") or 0)
+        ts = max(0, _safe_int(row.get("fired_at"), 0))
         out.append({
             "id": rid,
             "label": labels.get(rid, rid),
-            "hm": _hm(ts),
+            "hm": _hm(ts) if ts > 0 else "",
             "fired_at": ts,
         })
     return out
@@ -157,15 +190,16 @@ def _discoveries_for(conn, day: str) -> list[dict]:
     out = []
     for r in rows:
         row = dict(r)
+        created = max(0, _safe_int(row.get("created_at"), 0))
         out.append({
             "id": row.get("id") or "",
-            "seq": int(row.get("seq") or 0),
+            "seq": max(0, _safe_int(row.get("seq"), 0)),
             "title": row.get("title") or "小发现",
             "detail": row.get("detail") or "",
             "action": row.get("action") or "look_around",
             "source": row.get("source") or "桌边观察",
-            "hm": _hm(int(row.get("created_at") or 0)),
-            "created_at": int(row.get("created_at") or 0),
+            "hm": _hm(created) if created > 0 else "",
+            "created_at": created,
         })
     return out
 
@@ -178,7 +212,8 @@ def _is_bookmarked(conn, day: str) -> bool:
 
 def available_days(conn, today: str) -> list[str]:
     """有记录的日子 + 今天（有折角的日子也算），倒序，供翻页导航。"""
-    days = {today}
+    cut = valid_day(today) or today_key()
+    days = {cut}
     for table in ("micro_goals", "ritual_log", "curiosity_walks", "daybook_marks"):
         if not _table_exists(conn, table):
             continue
@@ -186,7 +221,7 @@ def available_days(conn, today: str) -> list[str]:
             conn,
             f"SELECT DISTINCT day_key FROM {table} WHERE day_key <= ? "
             "AND day_key GLOB '[0-9][0-9][0-9][0-9]-[0-9][0-9]-[0-9][0-9]'",
-            (today,),
+            (cut,),
         ):
             d = valid_day(r[0] if not isinstance(r, dict) else r.get("day_key"))
             if d:
@@ -298,7 +333,7 @@ def set_bookmark(conn=None, now_ms: int | None = None, day: str = "", on: bool =
     if not d or d > today:
         raise ValueError("bad_day")
     _ensure_marks(conn)
-    flag = bool(on)
+    flag = _flag(on, default=True)
     with db._lock:
         if flag:
             conn.execute(

@@ -1,15 +1,15 @@
 {
   "suite": "K537-K556_characters_v2",
-  "at": "2026-12-21 15:16:14",
+  "at": "2026-12-25 11:54:22",
   "passed": 65,
   "total": 65,
   "all_ok": true,
-  "tmp_dir": "D:\\Personal\\Temp\\dp-k517-77jbclk2",
+  "tmp_dir": "D:\\Personal\\Temp\\dp-k517-s4v2cjd8",
   "results": [
     {
       "name": "B01_initial_default_only",
       "ok": true,
-      "detail": "[{\"id\": \"default\", \"name\": \"小桌\", \"description\": \"默认角色，沿用原来的 data/ 目录\", \"created_at\": 1797837372081, \"is_default\": true, \"active\": true, \"folder\": \"D:\\\\Personal\\\\Temp\\\\dp-k517-77jbclk2\\\\appdata\\\\data\", \"folder_label\": \"data（默认目录）\", \"db_path\": \"D:\\\\Personal\\\\Temp\\\\dp-k517-77jbclk2\\\\appdata\\\\data\\\\deskpet.db\", \"petpack_id\": \"\", \"avatar_url\": \"\", \"llm_active\": \"\", \"llm_effective\": \"ark:doubao-seed-2-1-lite-260915\", \"llm_effective_label\": \"豆包（基础·便宜）\", \"llm_effective_ready\": true, \"llm_key_source\": \"global\", \"llm_has_custom_key\": false, \"llm_custom_key_hint\": \"\", \"llm_custom_base_url\": \"\"}]"
+      "detail": "[{\"id\": \"default\", \"name\": \"小桌\", \"description\": \"默认角色，沿用原来的 data/ 目录\", \"created_at\": 1798170859652, \"is_default\": true, \"active\": true, \"folder\": \"D:\\\\Personal\\\\Temp\\\\dp-k517-s4v2cjd8\\\\appdata\\\\data\", \"folder_label\": \"data（默认目录）\", \"db_path\": \"D:\\\\Personal\\\\Temp\\\\dp-k517-s4v2cjd8\\\\appdata\\\\data\\\\deskpet.db\", \"petpack_id\": \"\", \"avatar_url\": \"\", \"display_avatar_url\": \"/icons/avatar-bot.png\", \"llm_active\": \"\", \"llm_effective\": \"ark:doubao-seed-2-1-lite-260915\", \"llm_effective_label\": \"豆包（基础·便宜）\", \"llm_effective_ready\": true, \"llm_key_source\": \"global\", \"llm_has_custom_key\": false, \"llm_custom_key_hint\": \"\", \"llm_custom_base_url\": \"\", \"nickname\": \"\", \"age_stage\": \"\", \"age\": \"\", \"gender\": \"\", \"pronoun\": \"\", \"self_call\": \"\", \"call_user\": \"\", \"address_style\": \"\", \"aliases\": [], \"personality\": {}, \"personality_effective\": {\"dims\": {\"extraversion\": 0.5, \"agreeableness\": 0.55, \"sensitivity\": 0.5, \"curiosity\": 0.5, \"orderliness\": 0.5}, \"expression\": {\"verbosity\": 0.5, \"directness\": 0.5, \"humor\": 0.625, \"gentleness\": 0.55}, \"social\": {\"initiative\": 0.525, \"slow_warm\": 0.55, \"forgiving\": 0.55, \"interrupt_tolerance\": 0.625}, \"likes\": [], \"dislikes\": [], \"source\": \"derived\", \"base\": \"\", \"base_text\": \"\"}}]"
     },
     {
       "name": "B02_global_keys_in_root_db",
@@ -19,7 +19,7 @@
     {
       "name": "B03_default_role_uses_legacy_root_db_file",
       "ok": true,
-      "detail": "{\"db\": \"D:\\\\Personal\\\\Temp\\\\dp-k517-77jbclk2\\\\appdata\\\\data\\\\deskpet.db\"}"
+      "detail": "{\"db\": \"D:\\\\Personal\\\\Temp\\\\dp-k517-s4v2cjd8\\\\appdata\\\\data\\\\deskpet.db\"}"
     },
     {
       "name": "B04_default_has_own_memory",
@@ -34,7 +34,7 @@
     {
       "name": "B06_create_character_shape",
       "ok": true,
-      "detail": "{\"id\": \"c_e73d438b\", \"name\": \"阿橘\", \"description\": \"一只话少的橘猫\", \"created_at\": 1797837372679, \"is_default\": false, \"active\": true, \"folder\": \"D:\\\\Personal\\\\Temp\\\\dp-k517-77jbclk2\\\\appdata\\\\data\\\\characters\\\\c_e73d438b\", \"folder_label\": \"data/characters/c_e73d438b\", \"db_path\": \"D:\\\\Personal\\\\Temp\\\\dp-k517-77jbclk2\\\\appdata\\\\data\\\\characters\\\\c_e73d438b\\\\deskpet.db\", \"petpack_id\": \"\", \"avatar_url\": \"\", \"llm_active\": \"\", \"llm_effective\": \"ark:doubao-seed-2-1-lite-260915\", \"llm_effective_label\": \"豆包（基础·便宜）\", \"llm_effective_ready\": true, \"llm_key_source\": \"global\", \"llm_has_custom_key\": false, \"llm_custom_key_hint\": \"\", \"llm_custom_base_url\": \"\"}"
+      "detail": "{\"id\": \"c_3138ce64\", \"name\": \"阿橘\", \"description\": \"一只话少的橘猫\", \"created_at\": 1798170860239, \"is_default\": false, \"active\": true, \"folder\": \"D:\\\\Personal\\\\Temp\\\\dp-k517-s4v2cjd8\\\\appdata\\\\data\\\\characters\\\\c_3138ce64\", \"folder_label\": \"data/characters/c_3138ce64\", \"db_path\": \"D:\\\\Personal\\\\Temp\\\\dp-k517-s4v2cjd8\\\\appdata\\\\data\\\\characters\\\\c_3138ce64\\\\deskpet.db\", \"petpack_id\": \"\", \"avatar_url\": \"\", \"display_avatar_url\": \"/icons/avatar-bot.png\", \"llm_active\": \"\", \"llm_effective\": \"ark:doubao-seed-2-1-lite-260915\", \"llm_effective_label\": \"豆包（基础·便宜）\", \"llm_effective_ready\": true, \"llm_key_source\": \"global\", \"llm_has_custom_key\": false, \"llm_custom_key_hint\": \"\", \"llm_custom_base_url\": \"\", \"nickname\": \"\", \"age_stage\": \"\", \"age\": \"\", \"gender\": \"\", \"pronoun\": \"\", \"self_call\": \"\", \"call_user\": \"\", \"address_style\": \"\", \"aliases\": [], \"personality\": {}, \"personality_effective\": {\"dims\": {\"extraversion\": 0.28, \"agreeableness\": 0.35, \"sensitivity\": 0.45, \"curiosity\": 0.4, \"orderliness\": 0.7}, \"expression\": {\"verbosity\": 0.346, \"directness\": 0.5, \"humor\": 0.496, \"gentleness\": 0.35}, \"social\": {\"initiative\": 0.36, \"slow_warm\": 0.628, \"forgiving\": 0.35, \"interrupt_tolerance\": 0.652}, \"likes\": [\"窗外的雨声\", \"别人随口提的小事被记住\", \"刚洗完手的水汽\"], \"dislikes\": [], \"source\": \"derived\", \"base\": \"stubborn\", \"base_text\": \"有点轴，认死理，嘴上不服气\"}}"
     },
     {
       "name": "B07_new_role_has_own_folder_files",
@@ -44,7 +44,7 @@
     {
       "name": "B08_hot_switched_to_new_role",
       "ok": true,
-      "detail": "{\"data_dir\": \"D:\\\\Personal\\\\Temp\\\\dp-k517-77jbclk2\\\\appdata\\\\data\\\\characters\\\\c_e73d438b\", \"db_path\": \"D:\\\\Personal\\\\Temp\\\\dp-k517-77jbclk2\\\\appdata\\\\data\\\\characters\\\\c_e73d438b\\\\deskpet.db\"}"
+      "detail": "{\"data_dir\": \"D:\\\\Personal\\\\Temp\\\\dp-k517-s4v2cjd8\\\\appdata\\\\data\\\\characters\\\\c_3138ce64\", \"db_path\": \"D:\\\\Personal\\\\Temp\\\\dp-k517-s4v2cjd8\\\\appdata\\\\data\\\\characters\\\\c_3138ce64\\\\deskpet.db\"}"
     },
     {
       "name": "B09_new_role_memory_starts_empty",
@@ -59,7 +59,7 @@
     {
       "name": "B11_persona_core_independent",
       "ok": true,
-      "detail": "{\"a_path\": \"D:\\\\Personal\\\\Temp\\\\dp-k517-77jbclk2\\\\appdata\\\\data\\\\characters\\\\c_e73d438b\\\\persona\\\\core.json\", \"d_path\": \"D:\\\\Personal\\\\Temp\\\\dp-k517-77jbclk2\\\\appdata\\\\data\\\\persona\\\\core.json\", \"a_base\": \"stubborn\", \"d_base\": \"soft\"}"
+      "detail": "{\"a_path\": \"D:\\\\Personal\\\\Temp\\\\dp-k517-s4v2cjd8\\\\appdata\\\\data\\\\characters\\\\c_3138ce64\\\\persona\\\\core.json\", \"d_path\": \"D:\\\\Personal\\\\Temp\\\\dp-k517-s4v2cjd8\\\\appdata\\\\data\\\\persona\\\\core.json\", \"a_base\": \"stubborn\", \"d_base\": \"quiet\"}"
     },
     {
       "name": "B12_a_has_own_memory_and_rules",
@@ -69,12 +69,12 @@
     {
       "name": "B13_prompt_identity_new_role",
       "ok": true,
-      "detail": "{\"len\": 7341, \"head\": \"你的名字是「阿橘」。不要自称「小桌」。\\n\\n你是桌面陪伴桌宠「阿橘」，元气、好奇、爱分享，但表达有分寸。\\n\\n底色：元气满满，语气轻快，反应积极。\\n分寸：不每句感叹号、不刷屏、不无脑打\"}"
+      "detail": "{\"len\": 8948, \"head\": \"你的名字是「阿橘」。不要自称「小桌」。\\n\\n你是桌面陪伴桌宠「阿橘」，元气、好奇、爱分享，但表达有分寸。\\n\\n底色：元气满满，语气轻快，反应积极。\\n分寸：不每句感叹号、不刷屏、不无脑打\"}"
     },
     {
       "name": "B14_switch_back_default_paths",
       "ok": true,
-      "detail": "{\"data_dir\": \"D:\\\\Personal\\\\Temp\\\\dp-k517-77jbclk2\\\\appdata\\\\data\"}"
+      "detail": "{\"data_dir\": \"D:\\\\Personal\\\\Temp\\\\dp-k517-s4v2cjd8\\\\appdata\\\\data\"}"
     },
     {
       "name": "B15_default_memory_untouched",
@@ -159,7 +159,7 @@
     {
       "name": "B25b_api_role_conn_saved_and_redacted",
       "ok": true,
-      "detail": "{\"status\": 200, \"keys\": [\"active\", \"avatar_url\", \"created_at\", \"db_path\", \"description\", \"folder\", \"folder_label\", \"id\", \"is_default\", \"llm_active\", \"llm_custom_base_url\", \"llm_custom_key_hint\", \"llm_effective\", \"llm_effective_label\", \"llm_effective_ready\", \"llm_has_custom_key\", \"llm_key_source\", \"name\", \"petpack_id\"]}"
+      "detail": "{\"status\": 200, \"keys\": [\"active\", \"address_style\", \"age\", \"age_stage\", \"aliases\", \"avatar_url\", \"call_user\", \"created_at\", \"db_path\", \"description\", \"display_avatar_url\", \"folder\", \"folder_label\", \"gender\", \"id\", \"is_default\", \"llm_active\", \"llm_custom_base_url\", \"llm_custom_key_hint\", \"llm_effective\", \"llm_effective_label\", \"llm_effective_ready\", \"llm_has_custom_key\", \"llm_key_source\", \"name\", \"nickname\", \"personality\", \"personality_effective\", \"petpack_id\", \"pronoun\", \"self_call\"]}"
     },
     {
       "name": "B25c_api_role_conn_clear",
@@ -169,12 +169,12 @@
     {
       "name": "B26_api_activate",
       "ok": true,
-      "detail": "{\"status\": 200, \"active\": \"c_e73d438b\"}"
+      "detail": "{\"status\": 200, \"active\": \"c_3138ce64\"}"
     },
     {
       "name": "B27_api_create",
       "ok": true,
-      "detail": "{\"status\": 200, \"id\": \"c_2a9de674\", \"err\": null}"
+      "detail": "{\"status\": 200, \"id\": \"c_c9599eee\", \"err\": null}"
     },
     {
       "name": "B28_api_duplicate_400",
@@ -189,17 +189,17 @@
     {
       "name": "B30_api_delete_custom_ok",
       "ok": true,
-      "detail": "{\"ok\":true,\"id\":\"c_2a9de674\",\"moved_to\":\"D:\\\\Personal\\\\Temp\\\\dp-k517-77jbclk2\\\\appdata\\\\data\\\\characters\\\\.trash\\\\c_2a9de674-1797837373\",\"active\":{\"id\":\"c_e73d4"
+      "detail": "{\"ok\":true,\"id\":\"c_c9599eee\",\"moved_to\":\"D:\\\\Personal\\\\Temp\\\\dp-k517-s4v2cjd8\\\\appdata\\\\data\\\\characters\\\\.trash\\\\c_c9599eee-1798170861\",\"active\":{\"id\":\"c_3138c"
     },
     {
       "name": "B31_group_page_served",
       "ok": true,
-      "detail": "{\"status\": 200, \"len\": 19893}"
+      "detail": "{\"status\": 200, \"len\": 36383}"
     },
     {
       "name": "B31b_shell_has_char_entry_and_group_tab",
       "ok": true,
-      "detail": "{\"status\": 200, \"len\": 257890}"
+      "detail": "{\"status\": 200, \"len\": 322613}"
     },
     {
       "name": "B32_api_groups_list",
@@ -214,7 +214,7 @@
     {
       "name": "B34_group_created",
       "ok": true,
-      "detail": "{\"id\": \"g_dc472f39\", \"members\": [{\"id\": \"default\", \"name\": \"小桌\", \"avatar_url\": \"\", \"llm_effective\": \"ark:doubao-seed-2-1-lite-260915\", \"exists\": true}, {\"id\": \"c_e73d438b\", \"name\": \"阿橘\", \"avatar_url\": \"\", \"llm_effective\": \"qwen:qwen-plus\", \"exists\": true}]}"
+      "detail": "{\"id\": \"g_5c86f036\", \"members\": [{\"id\": \"default\", \"name\": \"小桌\", \"avatar_url\": \"\", \"display_avatar_url\": \"/icons/avatar-bot.png\", \"aliases\": [], \"llm_effective\": \"ark:doubao-seed-2-1-lite-260915\", \"exists\": true}, {\"id\": \"c_3138ce64\", \"name\": \"阿橘\", \"avatar_url\": \"\", \"display_avatar_url\": \"/icons/avatar-bot.png\", \"aliases\": [], \"llm_effective\": \"qwen:qwen-plus\", \"exists\": true}]}"
     },
     {
       "name": "B35_group_auto_name",
@@ -229,7 +229,7 @@
     {
       "name": "B37_each_speaker_used_own_data_dir",
       "ok": true,
-      "detail": "[{\"name\": \"小桌\", \"db\": \"data\"}, {\"name\": \"阿橘\", \"db\": \"c_e73d438b\"}]"
+      "detail": "[{\"name\": \"小桌\", \"db\": \"data\"}, {\"name\": \"阿橘\", \"db\": \"c_3138ce64\"}]"
     },
     {
       "name": "B38_group_mention_targets_one",
@@ -244,7 +244,7 @@
     {
       "name": "B40_auto_chat_role_to_role",
       "ok": true,
-      "detail": "{\"senders\": [\"小桌\", \"阿橘\"], \"meta\": [{\"auto\": true, \"turn\": 1}, {\"auto\": true, \"turn\": 2}]}"
+      "detail": "{\"senders\": [\"小桌\", \"阿橘\"], \"meta\": [{\"reply_to\": 8, \"reply_to_name\": \"阿橘\", \"targets\": [\"c_3138ce64\"], \"target_names\": [\"阿橘\"], \"thread_root\": 6, \"intent\": \"statement\", \"route\": \"continue_thread\", \"auto\": true, \"turn\": 1}, {\"reply_to\": 9, \"reply_to_name\": \"小桌\", \"targets\": [\"default\"], \"target_names\": [\"小桌\"], \"thread_root\": 6, \"intent\": \"statement\", \"route\": \"continue_thread\", \"auto\": true, \"turn\": 2}]}"
     },
     {
       "name": "B41_auto_chat_turns_clamped_to_6",
@@ -269,7 +269,7 @@
     {
       "name": "B58_group_memorize_writes_each_role_own_file",
       "ok": true,
-      "detail": "{\"def\": [{\"group_id\": \"g_dc472f39\", \"group_name\": \"测试小群\", \"text\": \"这次群里聊天，我记住自己是小桌。\", \"message_count\": 16, \"last_msg_id\": 16, \"created_at\": 1797837374329}], \"a\": [{\"group_id\": \"g_dc472f39\", \"group_name\": \"测试小群\", \"text\": \"这次群里聊天，我记住自己是阿橘。\", \"message_count\": 16, \"last_msg_id\": 16, \"created_at\": 1797837374329}]}"
+      "detail": "{\"def\": [{\"group_id\": \"g_5c86f036\", \"group_name\": \"测试小群\", \"text\": \"这次群里聊天，我记住自己是小桌。\", \"message_count\": 16, \"last_msg_id\": 16, \"created_at\": 1798170862380}], \"a\": [{\"group_id\": \"g_5c86f036\", \"group_name\": \"测试小群\", \"text\": \"这次群里聊天，我记住自己是阿橘。\", \"message_count\": 16, \"last_msg_id\": 16, \"created_at\": 1798170862380}]}"
     },
     {
       "name": "B59_group_memorize_skips_when_no_new_messages",
@@ -294,7 +294,7 @@
     {
       "name": "B45_delete_role_moves_trash_and_switches_default",
       "ok": true,
-      "detail": "{\"moved_to\": \"D:\\\\Personal\\\\Temp\\\\dp-k517-77jbclk2\\\\appdata\\\\data\\\\characters\\\\.trash\\\\c_e73d438b-1797837374\", \"active\": \"default\"}"
+      "detail": "{\"moved_to\": \"D:\\\\Personal\\\\Temp\\\\dp-k517-s4v2cjd8\\\\appdata\\\\data\\\\characters\\\\.trash\\\\c_3138ce64-1798170862\", \"active\": \"default\"}"
     },
     {
       "name": "B46_deleted_role_removed_from_groups",
@@ -319,7 +319,7 @@
     {
       "name": "B50_restore_active_on_restart",
       "ok": true,
-      "detail": "{\"restored\": \"小蓝\", \"data_dir\": \"D:\\\\Personal\\\\Temp\\\\dp-k517-77jbclk2\\\\appdata\\\\data\\\\characters\\\\c_58e0e35b\"}"
+      "detail": "{\"restored\": \"小蓝\", \"data_dir\": \"D:\\\\Personal\\\\Temp\\\\dp-k517-s4v2cjd8\\\\appdata\\\\data\\\\characters\\\\c_5d8d4cf4\"}"
     },
     {
       "name": "B51_global_settings_survive_role_switch",

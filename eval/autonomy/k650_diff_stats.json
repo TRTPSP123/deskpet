@@ -1,0 +1,82 @@
+[
+  {
+    "file": "app/core/curiosity_walk.py",
+    "old_lines": 305,
+    "new_lines": 364,
+    "added": 88,
+    "removed": 29,
+    "old_sha256": "759d6297bebe369a213a855af7dee22d75c4c9a7e084e0f325d1c95c15756950",
+    "new_sha256": "eb38afe610ba80e2dde89dedd350831e152cd8e1777d7892fc6e9902c7932f3e",
+    "changed": true
+  },
+  {
+    "file": "app/core/travel.py",
+    "old_lines": 86,
+    "new_lines": 123,
+    "added": 47,
+    "removed": 10,
+    "old_sha256": "725ddd17912bbeb081f86d85e0e9ffe74d150c6804cbe53042cd3cb766686f52",
+    "new_sha256": "a6e3c338668d34059f00f5a3c6b8b8aee9c1619087f138104bb89d00a0eecba3",
+    "changed": true
+  },
+  {
+    "file": "app/core/due_date.py",
+    "old_lines": 76,
+    "new_lines": 78,
+    "added": 7,
+    "removed": 5,
+    "old_sha256": "18ad598302f6c1a6f4933e765a0312b4d5fbec79434737d55d9312f2e3444597",
+    "new_sha256": "4a2f9fdcf5c1f79fe58b433334042b3908bdf3d11389c4c1d9d94cb47c6c74b5",
+    "changed": true
+  },
+  {
+    "file": "app/core/calendar.py",
+    "old_lines": 138,
+    "new_lines": 152,
+    "added": 19,
+    "removed": 5,
+    "old_sha256": "e036dd6763eb269ad13bcef474cfa4f01d5cc2198fe9432ce3494e00f4ce50f2",
+    "new_sha256": "815c0442fa7ac6cf514241169aacdf624456fecba1e06345759fadb5c9288746",
+    "changed": true
+  },
+  {
+    "file": "app/core/familiarity.py",
+    "old_lines": 168,
+    "new_lines": 184,
+    "added": 24,
+    "removed": 8,
+    "old_sha256": "21de71fa288641421f87a3955b92f65c84319fdc697f2ec1a9500e9680d9d23b",
+    "new_sha256": "2afd8480f7e0603cebcdaa42aa53da78dab4967c5e745e96d2c0d79cfdd90603",
+    "changed": true
+  },
+  {
+    "file": "app/core/marks.py",
+    "old_lines": 66,
+    "new_lines": 87,
+    "added": 25,
+    "removed": 4,
+    "old_sha256": "28a10c892dff53977a7a6368c1ebe38589c48054935788ecacb30ae11bb986a5",
+    "new_sha256": "256d41ce6bcb8976705f2f65e658a37d2b5621ca51604de725f765de43cc1326",
+    "changed": true
+  },
+  {
+    "file": "app/core/interaction_notes.py",
+    "old_lines": 127,
+    "new_lines": 152,
+    "added": 30,
+    "removed": 5,
+    "old_sha256": "a1a893e01cb4b864441d214b93e4c8183fc03e8ea6a9148592e47e704b8c4ce3",
+    "new_sha256": "0f8cafe0d975a0d87bf72c8a920ea6da849a6687d18661d2ad19be5925882237",
+    "changed": true
+  },
+  {
+    "file": "app/core/user_state.py",
+    "old_lines": 438,
+    "new_lines": 503,
+    "added": 88,
+    "removed": 23,
+    "old_sha256": "3836953339cb6592739833444a57547cce74fc60ef604ca2621e4a22bde301b0",
+    "new_sha256": "7bfcc3ee4dbc90ad0f9d7d4cd3811f3c3a94d7f5e0aa5f0c6baf8be52bd4f0f9",
+    "changed": true
+  }
+]

@@ -1,0 +1,183 @@
+{
+  "suite": "k664_pacing",
+  "total": 35,
+  "passed": 35,
+  "failed": [],
+  "results": [
+    {
+      "name": "A1a 短回复(<20字)=500ms",
+      "ok": true,
+      "detail": "got=500"
+    },
+    {
+      "name": "A1b 20字=500ms",
+      "ok": true,
+      "detail": "got=500"
+    },
+    {
+      "name": "A1c 59字=1670ms（线性上端）",
+      "ok": true,
+      "detail": "got=1670"
+    },
+    {
+      "name": "A1d 60字仍为1670ms（连续）",
+      "ok": true,
+      "detail": "got=1670"
+    },
+    {
+      "name": "A1e 超长封顶2500ms",
+      "ok": true,
+      "detail": "got=2500"
+    },
+    {
+      "name": "A1f 曲线单调不减",
+      "ok": true,
+      "detail": "[500, 650, 1100, 1550, 1870, 2270]"
+    },
+    {
+      "name": "A2a 任务型请求=0",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "A2b 任务模式标记=0",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "A2c 连发未完=0",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "A2d 空回复=0",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "A2e 开关关闭=0",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "A3 相处>30天打五折，=30天仍全延迟",
+      "ok": true,
+      "detail": "young=1100 exact30=1100 old=550"
+    },
+    {
+      "name": "A4 目标500 已花400→等100；已花2000→0；已花0→500",
+      "ok": true,
+      "detail": "100,0,500"
+    },
+    {
+      "name": "A5 DESKPET_PACE=0 不睡且返回0",
+      "ok": true,
+      "detail": "got=0 dt=0.0ms"
+    },
+    {
+      "name": "A6 标点空白不计字数",
+      "ok": true,
+      "detail": "2"
+    },
+    {
+      "name": "A7 apply_pace 真睡：500ms 目标实测 ≥480ms",
+      "ok": true,
+      "detail": "got=500 dt=500.6ms"
+    },
+    {
+      "name": "B0 临时服务启动",
+      "ok": true,
+      "detail": "http://127.0.0.1:57649"
+    },
+    {
+      "name": "B1 设置 schema 含 chat.thinking_pace",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "B1b chat.thinking_pace 默认开",
+      "ok": true,
+      "detail": "True"
+    },
+    {
+      "name": "B2 普通消息 pace_ms>0",
+      "ok": true,
+      "detail": "pace_ms=928 content='我在的，你刚说「今天有点累，陪我说说话吧」，我记下啦。（现在还是本地兜底回复，我还没接上大脑——右上角设置里点「接上大脑'"
+    },
+    {
+      "name": "B3 HTTP 总耗时 ≥ pace_ms（真睡了）",
+      "ok": true,
+      "detail": "dt=1767.1ms pace=928"
+    },
+    {
+      "name": "B4 reply 结构完好(seq/content/emotion/pace_ms)",
+      "ok": true,
+      "detail": "{\"seq\": 2, \"emotion\": \"low\", \"pace_ms\": 928}"
+    },
+    {
+      "name": "B5 连发（<8s）pace_ms==0（不额外等）",
+      "ok": true,
+      "detail": "pace_ms=0 dt=1914.2"
+    },
+    {
+      "name": "B6 连发不补睡：dt 未叠加 500ms 以上等待",
+      "ok": true,
+      "detail": "dt=1914.2ms"
+    },
+    {
+      "name": "B7 关掉 thinking_pace 后 pace_ms==0",
+      "ok": true,
+      "detail": "pace_ms=0 dt=3481.5"
+    },
+    {
+      "name": "B8 重新打开后 pace_ms>0 且真等",
+      "ok": true,
+      "detail": "pace_ms=801 dt=1952.7"
+    },
+    {
+      "name": "C0 临时服务启动(WS)",
+      "ok": true,
+      "detail": "http://127.0.0.1:57832"
+    },
+    {
+      "name": "C1 WS 节奏不变量：pace_ms>0→总时长≈目标；pace_ms==0→模型已超时",
+      "ok": true,
+      "detail": "pace_ms=0 elapsed_db=3515 target=1950 trace=[('ack', 4), ('message', 3528)] dt=3527.8"
+    },
+    {
+      "name": "C2 WS 总耗时 ≥ pace_ms（线程里真睡了，不卡事件循环）",
+      "ok": true,
+      "detail": "dt=3527.8 pace=0"
+    },
+    {
+      "name": "C3 WS 结构完好（seq/content/emotion/pace_ms 仍在）",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "C4 WS 8s 内连发 pace_ms==0",
+      "ok": true,
+      "detail": "pace_ms=0 dt=1630.9 trace=[('ack', 2), ('message', 1631)]"
+    },
+    {
+      "name": "D0 进程内服务启动",
+      "ok": true,
+      "detail": "http://127.0.0.1:57950"
+    },
+    {
+      "name": "D1 快模型 WS 触发正等待（pace_ms>0）",
+      "ok": true,
+      "detail": "pace_ms=535 target=1280 elapsed_db=1282 dt=1300.7"
+    },
+    {
+      "name": "D2 WS 端到端≈目标延迟（误差≤150ms）",
+      "ok": true,
+      "detail": "elapsed_db=1282 target=1280 dt=1300.7"
+    },
+    {
+      "name": "D3 ws 消息带 pace_ms 且与落库差值一致",
+      "ok": true,
+      "detail": "dt=1300.7 pace=535"
+    }
+  ]
+}

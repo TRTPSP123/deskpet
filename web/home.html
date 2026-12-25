@@ -527,8 +527,30 @@
   }
 
   // ── 主循环 ─────────────────────────────────────────────
+  // K653 静息自动降帧：2.5 秒没有鼠标/键盘/触摸输入，且桌宠没在走路/做动作时，
+  // 停止请求下一帧（画面停在最后一眼），任何输入或脚本调用立刻恢复，不空转 CPU。
+  var IDLE_SLEEP_MS = 2500;
+  var lastInputAt = performance.now();
+  var sleeping = false;
+  var rafId = 0;
   var last = performance.now();
+  function wakeHome() {
+    lastInputAt = performance.now();
+    if (!rafId && !document.hidden) {
+      sleeping = false;
+      last = performance.now();
+      rafId = requestAnimationFrame(loop);
+    }
+  }
+  ['pointerdown', 'pointermove', 'keydown', 'wheel', 'touchstart'].forEach(function (ev) {
+    window.addEventListener(ev, function () { lastInputAt = performance.now(); if (sleeping) wakeHome(); }, { passive: true });
+  });
+  document.addEventListener('visibilitychange', function () {
+    if (!document.hidden) wakeHome();
+  });
   function loop(now) {
+    rafId = 0;
+    if (document.hidden) return;
     var dt = Math.min(0.05, (now - last) / 1000); last = now;
 
     if (pet.path.length) {
@@ -719,16 +741,25 @@
     list.forEach(function (x) { x.fn(); });
 
     drawAmbient();
-    requestAnimationFrame(loop);
+    if (performance.now() - lastInputAt >= IDLE_SLEEP_MS && !pet.path.length && pet.act === 'idle') {
+      sleeping = true;
+      return;
+    }
+    rafId = requestAnimationFrame(loop);
   }
 
   // 测试/自动化
   window.__home = {
-    goTo: function (i, j) { var c = cellPx(i, j); walkTo(c[0], c[1] + HY, null); },
-    goProp: function (id) { var p = props.filter(function (q) { return q.id === id; })[0]; if (p) goProp(p); },
-    wave: function () { pet.act = 'wave'; pet.t0 = performance.now(); pet.actUntil = performance.now() + 1600; },
+    goTo: function (i, j) { wakeHome(); var c = cellPx(i, j); walkTo(c[0], c[1] + HY, null); },
+    goProp: function (id) { wakeHome(); var p = props.filter(function (q) { return q.id === id; })[0]; if (p) goProp(p); },
+    wave: function () { wakeHome(); pet.act = 'wave'; pet.t0 = performance.now(); pet.actUntil = performance.now() + 1600; },
+    wake: wakeHome,
     get state() { return { x: pet.x, y: pet.y, act: pet.act, pose: pet.pose, facing: pet.facing,
-                           cam: { x: cam.x, y: cam.y, z: cam.z }, path: pet.path.length }; },
+                           cam: { x: cam.x, y: cam.y, z: cam.z }, path: pet.path.length,
+                           sleeping: sleeping, rafActive: !!rafId,
+                           idleMs: Math.round(performance.now() - lastInputAt) }; },
+    get power() { return { sleeping: sleeping, rafActive: !!rafId, idleMs: Math.round(performance.now() - lastInputAt),
+                           sleepAfterMs: IDLE_SLEEP_MS }; },
     get env() {
       var h = curHour();
       return { hour: h, palette: timePalette(h).name, lamp: lampOn(h), weather: ENV.weather };
@@ -743,7 +774,7 @@
   };
 
   resize();
-  requestAnimationFrame(loop);
+  rafId = requestAnimationFrame(loop);
 })();
 </script>
   <script src="/heartbeat.js?v=20261125hb" defer></script>

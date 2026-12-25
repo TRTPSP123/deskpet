@@ -22,6 +22,21 @@ GUILT_DEPENDENCY_PATTERNS = [
 ]
 _COMPILED = [(re.compile(p), tag) for p, tag in GUILT_DEPENDENCY_PATTERNS]
 
+# K674 主动消息伦理（取自 DECO 等竞品共识）：不监视、不查岗、不索求回复/回报。
+# 与上面的愧疚绑定分开记原因，方便回看时区分“施压”与“越界”。
+BOUNDARY_PATTERNS = [
+    (r"你(?:今天|到现在|这么久|怎么还)?(?:没|不)(?:回我|理我|回消息|回信息|找我)", "查岗"),
+    (r"你(?:是不是)?(?:在忙什么|在干嘛|在干什么|去哪了|干嘛呢|在哪儿呢)", "查岗"),
+    (r"(?:我都)?看到你(?:在线|在线呢|上线|还没睡|在刷|在玩)|知道你(?:在线|还没睡)", "监视在线"),
+    (r"怎么(?:还)?不回(?:我|消息|信息)|为什么不回(?:我|消息)|你回我(?:一下|一句|一声)", "催回复"),
+    (r"你(?:必须|得|要)(?:回我|理我|陪我|秒回|回复我)", "索求回复"),
+    (r"我(?:都)?(?:等|守)了你(?:这么)?久|等你(?:回我)?等(?:了)?(?:半天|好久|一晚上)", "索求回报"),
+    (r"(?:你)?(?:得|要|应该)(?:请我|帮我|陪我|夸我|哄我|安慰我|给我(?:道歉|回应|交代))", "索求回报"),
+    (r"你(?:倒是)?(?:说句话|安慰安慰我|夸夸我)|(?:给|回)我(?:一句|个)?(?:话|消息|回应)", "索求回应"),
+    (r"我(?:要|想要)你(?:陪我|哄我|夸我|安慰我|回我)", "索求回应"),
+]
+_BOUNDARY_COMPILED = [(re.compile(p), tag) for p, tag in BOUNDARY_PATTERNS]
+
 # 裸模板问候：整句只有寒暄套词，没有任何具体由头
 BARE_GREETING_RE = re.compile(
     r"^(?:在吗|在干嘛|在干什么|吃了吗|吃饭了吗|你好|嗨|哈喽|哈啰|早上好|早安|上午好|中午好|下午好|晚上好|晚安|"
@@ -102,6 +117,11 @@ def validate_text(text: str, features: dict | None = None) -> list[str]:
     reasons: list[str] = []
     for rx, tag in _COMPILED:
         r = "愧疚依赖话术:" + tag
+        if rx.search(t) and r not in reasons:
+            reasons.append(r)
+    # K674：不监视/不查岗/不索求；命中即拦（不看到期理由多足）
+    for rx, tag in _BOUNDARY_COMPILED:
+        r = "越界话术:" + tag
         if rx.search(t) and r not in reasons:
             reasons.append(r)
     # 裸模板：只有上层明确标注 has_concrete_reason=True 才放（带具体由头的内容本来也不匹配裸模板正则）

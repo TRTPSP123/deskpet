@@ -15,6 +15,7 @@
 """
 from __future__ import annotations
 
+import math
 import re
 import threading
 from collections import OrderedDict
@@ -27,23 +28,41 @@ _ONCE_CAP = 500
 _ONCE_LOCK = threading.Lock()  # K631：permit/reset 并发保护
 _once: "OrderedDict[str, int]" = OrderedDict()
 
-_RE_REPEAT = re.compile(r"(.)\1{2,}")
+_RE_REPEAT = re.compile(r"([^\W\d_])\1{2,}")
 _RE_CAPS = re.compile(r"[A-Z]{3,}")
 
 BANDS = ((0.0, "calm"), (0.35, "normal"), (0.65, "heated"))
 
 
+def _safe_float(value, default: float = 0.0) -> float:
+    if isinstance(value, bool) or value is None or value == "":
+        return float(default)
+    try:
+        f = float(value)
+    except (TypeError, ValueError, OverflowError):
+        return float(default)
+    if not math.isfinite(f):
+        return float(default)
+    return f
+
+
 def _band(score: float) -> str:
+    s = _safe_float(score, 0.0)
     name = "calm"
     for lo, nm in BANDS:
-        if score >= lo:
+        if s >= lo:
             name = nm
     return name
 
 
 def score(text: str) -> dict:
     """返回 {score, band, signals, notes}。空文本 → 0 分。"""
-    t = (text or "").strip()
+    if text is None:
+        t = ""
+    elif isinstance(text, str):
+        t = text.strip()
+    else:
+        t = str(text).strip()
     if not t:
         return {"score": 0.0, "band": "calm", "signals": [], "notes": []}
 
@@ -106,12 +125,21 @@ def over(value, threshold: float = THRESHOLD) -> bool:
     """当前分数是否过阈。score() 返回的是 dict，这里两种入参都收（免得调用方踩坑）。"""
     if isinstance(value, dict):
         value = value.get("score", 0.0)
-    return float(value or 0) >= threshold
+    if isinstance(value, bool):
+        return False
+    f = _safe_float(value, 0.0)
+    th = _safe_float(threshold, THRESHOLD)
+    return f >= th
 
 
 def permit(key: str) -> bool:
     """同一轮的"额外表现合法位"：第一次 True，之后 False（不累积）。"""
-    k = str(key or "")
+    if key is None:
+        k = ""
+    elif isinstance(key, str):
+        k = key.strip()
+    else:
+        k = str(key).strip()
     if not k:
         return False
     with _ONCE_LOCK:

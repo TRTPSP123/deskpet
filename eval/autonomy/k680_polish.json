@@ -1,0 +1,142 @@
+{
+  "ok": true,
+  "pass": 27,
+  "total": 27,
+  "results": [
+    {
+      "name": "A1 四种 tier 常量齐",
+      "ok": true,
+      "detail": "[\"quiet\", \"sparkle\", \"cheer\", \"needs_you\"]"
+    },
+    {
+      "name": "A2 8s 阈值：7999→sparkle，8000→cheer",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "A3 3min 阈值：180000→cheer，180001→confetti",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "A4 20s 阈值：20000→needs_you，20001→quiet",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "A5 运行/失败/取消默认 quiet；silent 覆盖一切",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "A6 坏值/负值不抛错",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "A7 项目名只留最后一段",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "B1 返回条数与探活过滤",
+      "ok": true,
+      "detail": "[\"exact3m\", \"exact8\", \"fail\", \"long\", \"run\", \"sec\", \"short\", \"wait20\", \"wait21\"]"
+    },
+    {
+      "name": "B2 完成耗时分级：short/exact8/exact3m/long",
+      "ok": true,
+      "detail": "{\"short\": [\"sparkle\", \"sparkle\", 6000], \"exact8\": [\"cheer\", \"cheer\", 8000], \"exact3m\": [\"cheer\", \"cheer\", 180000], \"long\": [\"cheer\", \"confetti\", 180001]}"
+    },
+    {
+      "name": "B3 待审批 20s 阈值：wait20=needs_you，wait21=quiet",
+      "ok": true,
+      "detail": "{\"wait20\": [\"needs_you\", \"wave\"], \"wait21\": [\"quiet\", \"\"]}"
+    },
+    {
+      "name": "B4 运行/失败都是 quiet",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "B5 旧 K323 字段全部保留兼容",
+      "ok": true,
+      "detail": "[\"celebrate\", \"created_at\", \"elapsed_ms\", \"error\", \"nickname\", \"platform\", \"platform_label\", \"privacy\", \"project_name\", \"status\", \"status_label\", \"task_id\", \"tier\", \"title\", \"updated_at\"]"
+    },
+    {
+      "name": "B6 不含 prompt 全文原话/密钥明文/完整路径",
+      "ok": true,
+      "detail": "[{\"task_id\": \"sec\", \"platform\": \"workbuddy\", \"nickname\": \"小布\", \"platform_label\": \"小布 · WorkBuddy\", \"title\": \"帮我修 bug api_key=[REDACTED:secret] 末…\", \"status\": \"waiting_approval\", \"status_label\": \"待审批\", \"created_at\": 1799999999000, \"updated_at\": 1800000000000, \""
+    },
+    {
+      "name": "B7 project_name 只留文件夹名",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "B8 silent=True 全部 quiet 且旧字段仍在",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "C0 临时服务就绪",
+      "ok": true,
+      "detail": "http://127.0.0.1:57620"
+    },
+    {
+      "name": "C1 status 返回 bubbles 带 tier/celebrate/privacy",
+      "ok": true,
+      "detail": "{\"sec\": \"needs_you\", \"short\": \"sparkle\", \"run\": \"quiet\", \"fail\": \"quiet\", \"exact8\": \"cheer\", \"exact3m\": \"cheer\"}"
+    },
+    {
+      "name": "C2 status?quiet=1 全部 quiet 且任务仍列出",
+      "ok": true,
+      "detail": "{\"sec\": \"quiet\", \"short\": \"quiet\", \"run\": \"quiet\", \"fail\": \"quiet\", \"exact8\": \"quiet\", \"exact3m\": \"quiet\"}"
+    },
+    {
+      "name": "C3 status 气泡不含 prompt 长尾/密钥明文/完整 cwd；整包不含密钥明文",
+      "ok": true,
+      "detail": "[\"改一下配置\", \"改一下配置2\", \"帮我修 bug api_key=[REDACTED:secret] 末尾标记TAILONLY\"]"
+    },
+    {
+      "name": "D0 常量 5 条且含三个关键词",
+      "ok": true,
+      "detail": "[\"角色卡能决定它叫什么、怎么称呼你、说话啥脾气，以及你给它立的规矩；它照着这些来，但不会一字不差地背台词。\", \"具体每句话是模型临场发挥出来的，会受你当下说的话、它记得的事和模型状态影响；同一个角色，两次回答可以不一样。\", \"别人把角色带进自己的对话后，你看不到私聊，角色也不会把别人的私聊带回来；角色卡不是监控器。\", \"模型的行为边界、内容安全和未成年人保护由平台和模型负责，不能把责任全推给写角色卡的作者。\", \"随时改设定：名字、称呼、性格、简介都可以调，也随时能删掉角色；改完下一轮对话就按新设定来。\"]"
+    },
+    {
+      "name": "D1 GET /api/characters 顶层带 5 条 author_notes",
+      "ok": true,
+      "detail": "[\"角色卡能决定它叫什么、怎么称呼你、说话啥脾气，以及你给它立的规矩；它照着这些来，但不会一字不差地背台词。\", \"具体每句话是模型临场发挥出来的，会受你当下说的话、它记得的事和模型状态影响；同一个角色，两次回答可以不一样。\", \"别人把角色带进自己的对话后，你看不到私聊，角色也不会把别人的私聊带回来；角色卡不是监控器。\", \"模型的行为边界、内容安全和未成年人保护由平台和模型负责，不能把责任全推给写角色卡的作者。\", \"随时改设定：名字、称呼、性格、简介都可以调，也随时能删掉角色；改完下一轮对话就按新设定来。\"]"
+    },
+    {
+      "name": "D2 列表接口角色项不带 author_notes（只读顶层，不污染角色数据）",
+      "ok": true,
+      "detail": "1"
+    },
+    {
+      "name": "D3 GET /api/characters/default 返回 character + 5 条 author_notes",
+      "ok": true,
+      "detail": "[\"author_notes\", \"character\", \"ok\"]"
+    },
+    {
+      "name": "D4 不存在的角色详情返回 404",
+      "ok": true,
+      "detail": "404"
+    },
+    {
+      "name": "D5 新建角色详情仍带 5 条 author_notes 且角色体不混入",
+      "ok": true,
+      "detail": "c_20339d41"
+    },
+    {
+      "name": "E1 空库两接口 4 个重叠计数一致（均 0）",
+      "ok": true,
+      "detail": "{\"bundle\": {\"episodes\": 0, \"profiles\": 0, \"claims\": 0, \"diaries\": 0, \"commitments\": 0, \"total\": 0}, \"card\": {\"episodes\": 0, \"profiles\": 0, \"claims\": 0, \"diaries\": 0, \"candidates_pending\": 0, \"locks_active\": 0}}"
+    },
+    {
+      "name": "E2 埋 1 条后 4 个重叠计数仍对齐，且 total=5 含承诺",
+      "ok": true,
+      "detail": "{\"bundle\": {\"episodes\": 1, \"profiles\": 1, \"claims\": 1, \"diaries\": 1, \"commitments\": 1, \"total\": 5}, \"card\": {\"episodes\": 1, \"profiles\": 1, \"claims\": 1, \"diaries\": 1, \"candidates_pending\": 0, \"locks_active\": 0}}"
+    }
+  ]
+}

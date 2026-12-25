@@ -1,6 +1,6 @@
 {
   "script": "test_k397_daybook.py",
-  "generated_at": "2026-12-21 07:18:29",
+  "generated_at": "2026-12-23 09:00:19",
   "passed": 20,
   "total": 20,
   "results": [
@@ -87,7 +87,7 @@
     {
       "name": "A17_no_messages_no_llm_no_network_imports",
       "ok": true,
-      "detail": "{\"imports\": [\"from __future__ import annotations\", \"import time\", \"from datetime import datetime, timedelta, timezone\", \"from .. import db\", \"from . import rituals as _rituals\", \"from . import micro_life\"]}"
+      "detail": "{\"imports\": [\"from __future__ import annotations\", \"import math\", \"import time\", \"from datetime import datetime, timedelta, timezone\", \"from .. import db\", \"from . import rituals as _rituals\", \"from . import micro_life\"]}"
     },
     {
       "name": "A18_limits_note_and_no_pressure_words",

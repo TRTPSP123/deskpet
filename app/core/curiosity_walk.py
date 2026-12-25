@@ -7,6 +7,7 @@
 """
 from __future__ import annotations
 
+import math
 import time
 from datetime import datetime, timedelta, timezone
 
@@ -55,33 +56,71 @@ def _now_ms() -> int:
     return int(time.time() * 1000)
 
 
+def _safe_now(now_ms) -> int:
+    """非法/布尔/NaN/Inf 时钟回退当前时间；保留合法 0。"""
+    if now_ms is not None and not isinstance(now_ms, bool):
+        try:
+            f = float(now_ms)
+            if math.isfinite(f):
+                return int(f)
+        except (TypeError, ValueError, OverflowError):
+            pass
+    return _now_ms()
+
+
+def _safe_int(value, default: int = 0) -> int:
+    if isinstance(value, bool) or value is None or value == "":
+        return int(default)
+    try:
+        f = float(value)
+        if not math.isfinite(f):
+            return int(default)
+        return int(f)
+    except (TypeError, ValueError, OverflowError):
+        return int(default)
+
+
+def _valid_day(day) -> str:
+    try:
+        raw = str(day or "").strip()
+        d = datetime.strptime(raw, "%Y-%m-%d")
+        return d.strftime("%Y-%m-%d") if d.strftime("%Y-%m-%d") == raw else ""
+    except Exception:
+        return ""
+
+
 def day_key(now_ms: int | None = None) -> str:
-    ts = (now_ms if now_ms is not None else _now_ms()) / 1000.0
-    return datetime.fromtimestamp(ts, _TZ).strftime("%Y-%m-%d")
+    now = _safe_now(now_ms)
+    return datetime.fromtimestamp(now / 1000.0, _TZ).strftime("%Y-%m-%d")
 
 
 def _hm(ts_ms: int) -> str:
     try:
-        return datetime.fromtimestamp(int(ts_ms) / 1000.0, _TZ).strftime("%H:%M")
+        ts = _safe_int(ts_ms, 0)
+        if ts <= 0:
+            return ""
+        return datetime.fromtimestamp(ts / 1000.0, _TZ).strftime("%H:%M")
     except Exception:
         return ""
 
 
 def _day_short(day: str) -> str:
     try:
-        d = datetime.strptime(str(day or ""), "%Y-%m-%d")
+        raw = str(day or "").strip()
+        d = datetime.strptime(raw, "%Y-%m-%d")
         return f"{d.month}月{d.day}日"
     except Exception:
-        return str(day or "")
+        return ""
 
 
 def _num(value, default: float) -> float:
-    if value is None or value == "":
+    if isinstance(value, bool) or value is None or value == "":
         return float(default)
     try:
-        return float(value)
-    except (TypeError, ValueError):
+        f = float(value)
+    except (TypeError, ValueError, OverflowError):
         return float(default)
+    return f if math.isfinite(f) else float(default)
 
 
 def _ensure_table(conn) -> None:
@@ -102,23 +141,27 @@ def _ensure_table(conn) -> None:
 
 def _row_payload(r) -> dict:
     row = dict(r)
+    day = str(row.get("day_key") or "")
+    created = _safe_int(row.get("created_at"), 0)
     return {
-        "id": row["id"],
-        "day": row["day_key"],
-        "day_short": _day_short(row["day_key"]),
-        "seq": int(row.get("seq") or 0),
-        "title": row["title"],
-        "detail": row["detail"],
+        "id": str(row.get("id") or ""),
+        "day": day,
+        "day_short": _day_short(day),
+        "seq": _safe_int(row.get("seq"), 0),
+        "title": row.get("title") or "",
+        "detail": row.get("detail") or "",
         "action": row.get("action") or "look_around",
         "source": row.get("source") or "桌边观察",
-        "created_at": int(row.get("created_at") or 0),
-        "hm": _hm(int(row.get("created_at") or 0)),
+        "created_at": created,
+        "hm": _hm(created) if created > 0 else "",
     }
 
 
 def day_rows(conn, day: str | None = None) -> list[dict]:
     _ensure_table(conn)
-    d = day or day_key()
+    d = _valid_day(day) if day is not None else ""
+    if not d:
+        d = day_key()
     rows = conn.execute(
         "SELECT * FROM curiosity_walks WHERE day_key=? ORDER BY seq ASC, created_at ASC",
         (d,)).fetchall()
@@ -128,25 +171,31 @@ def day_rows(conn, day: str | None = None) -> list[dict]:
 def recent_rows(conn, before_day: str | None = None, limit: int = 3) -> list[dict]:
     """回看小本：默认取今天之前的最近几条（不含今天）。"""
     _ensure_table(conn)
-    d = before_day or day_key()
+    d = _valid_day(before_day) if before_day is not None else ""
+    if not d:
+        d = day_key()
+    n = _safe_int(limit, 3) if limit is not None and not isinstance(limit, bool) else 3
+    n = max(1, min(n, 50))
     rows = conn.execute(
         "SELECT * FROM curiosity_walks WHERE day_key < ? "
         "ORDER BY created_at DESC, seq DESC LIMIT ?",
-        (d, max(0, int(limit)))).fetchall()
+        (d, n)).fetchall()
     return [_row_payload(r) for r in rows]
 
 
 def cooldown_state(now_ms: int | None = None) -> dict:
-    now = int(now_ms if now_ms is not None else _now_ms())
+    now = _safe_now(now_ms)
     try:
         from .. import settings_store
-        last = int(float(settings_store.get(WALK_KEY, "0") or 0))
+        last = _safe_int(settings_store.get(WALK_KEY, "0"), 0)
     except Exception:
         last = 0
-    until = last + WALK_COOLDOWN_MS if last else 0
+    until = last + WALK_COOLDOWN_MS if last > 0 else 0
     left = max(0, until - now) if until else 0
+    # 未来时间戳/坏时间只保留一个完整冷却窗，不无限期卡死
+    left = min(left, WALK_COOLDOWN_MS)
     return {
-        "cooldown_until": until if left > 0 else 0,
+        "cooldown_until": now + left if left > 0 else 0,
         "cooldown_left_sec": int((left + 999) // 1000) if left > 0 else 0,
     }
 
@@ -174,7 +223,7 @@ def snapshot(conn=None, now_ms: int | None = None) -> dict:
     """K378：只读快照（不插入、不推进 tick、不调模型）。"""
     if conn is None:
         conn = db.get_conn()
-    now = int(now_ms if now_ms is not None else _now_ms())
+    now = _safe_now(now_ms)
     day = day_key(now)
     try:
         items = day_rows(conn, day)
@@ -213,9 +262,13 @@ def snapshot(conn=None, now_ms: int | None = None) -> dict:
 def _pick_template(day: str, used_titles: set[str]) -> tuple[str, str, str, str]:
     n = len(DISCOVERIES)
     seed = sum(ord(c) for c in str(day or "")) % n
+    try:
+        used = set(used_titles or [])
+    except TypeError:
+        used = set()
     for i in range(n):
         t = DISCOVERIES[(seed + i) % n]
-        if t[0] not in used_titles:
+        if t[0] not in used:
             return t
     return DISCOVERIES[seed]
 
@@ -224,7 +277,8 @@ def _line_for(reason: str, res: dict) -> str:
     if reason == "ok":
         return "它转了一圈，带回来一个小发现。"
     if reason == "cooldown":
-        mins = max(1, int(res.get("cooldown_left_sec") or 0) // 60 + 1)
+        left_sec = max(0, _safe_int((res or {}).get("cooldown_left_sec"), 0))
+        mins = max(1, (left_sec + 59) // 60)
         return f"它刚转过一圈，过 {mins} 分钟再去转转吧。"
     if reason == "tired":
         return "它有点累了，先让它歇会儿。"
@@ -241,7 +295,7 @@ def walk(conn=None, now_ms: int | None = None) -> dict:
     """
     if conn is None:
         conn = db.get_conn()
-    now = int(now_ms if now_ms is not None else _now_ms())
+    now = _safe_now(now_ms)
     day = day_key(now)
     cd = cooldown_state(now)
     if cd["cooldown_left_sec"] > 0:
@@ -271,8 +325,13 @@ def walk(conn=None, now_ms: int | None = None) -> dict:
                "cooldown_until": 0, "cooldown_left_sec": 0}
         return {"ok": True, "result": res, "snapshot": snapshot(conn, now), "line": _line_for("full", res)}
     title, detail, action, source = _pick_template(day, {x["title"] for x in items})
-    seq = len(items) + 1
+    used_ids = {x.get("id") for x in items}
+    max_seq = max((_safe_int(x.get("seq"), 0) for x in items), default=0)
+    seq = max_seq + 1
     wid = f"walk_{day.replace('-', '')}_{seq:02d}"
+    while wid in used_ids:
+        seq += 1
+        wid = f"walk_{day.replace('-', '')}_{seq:02d}"
     with db._lock:
         conn.execute(
             "INSERT OR REPLACE INTO curiosity_walks(id, day_key, seq, title, detail, action, source, created_at) "
@@ -300,6 +359,6 @@ def walk(conn=None, now_ms: int | None = None) -> dict:
         pass
     until = now + WALK_COOLDOWN_MS
     res = {"walked": True, "reason": "ok", "discovery": discovery,
-           "today_count": seq, "cap": DAILY_CAP,
+           "today_count": len(items) + 1, "cap": DAILY_CAP,
            "cooldown_until": until, "cooldown_left_sec": int(WALK_COOLDOWN_MS / 1000)}
     return {"ok": True, "result": res, "snapshot": snapshot(conn, now), "line": _line_for("ok", res)}

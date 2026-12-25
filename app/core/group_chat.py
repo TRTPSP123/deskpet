@@ -136,6 +136,7 @@ def _member_public(member_ids: list[str]) -> list[dict]:
         if it:
             out.append({"id": mid, "name": it.get("name") or mid,
                         "avatar_url": it.get("avatar_url") or "",
+                        "display_avatar_url": it.get("display_avatar_url") or it.get("avatar_url") or "",
                         "aliases": list(it.get("aliases") or []),
                         "llm_effective": it.get("llm_effective") or "",
                         "exists": True})

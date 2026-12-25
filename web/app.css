@@ -193,6 +193,27 @@ body {
 .fb-btn:hover { border-color: rgba(124,58,237,.45); background: rgba(124,58,237,.12); }
 .fb-btn:disabled { opacity: .5; cursor: default; }
 .fb-done { font-size: 11.5px; color: #6b6580; }
+/* K674 记忆出处：“为什么提这个”按钮与展开面板 */
+.msg-why { margin-top: 4px; }
+.why-btn { border: 1px solid rgba(124,58,237,.18); background: rgba(124,58,237,.04); color: #6b5a9e; border-radius: 999px; padding: 2px 9px; font-size: 11.5px; line-height: 1.5; cursor: pointer; font-family: inherit; }
+.why-btn:hover { border-color: rgba(124,58,237,.45); background: rgba(124,58,237,.10); }
+.why-btn:disabled { opacity: .55; cursor: default; }
+.why-panel { margin-top: 6px; max-width: 430px; padding: 8px 10px; border: 1px solid rgba(124,58,237,.14); border-radius: 10px; background: rgba(124,58,237,.025); font-size: 12px; color: #4b4560; }
+.why-item { padding: 5px 0; }
+.why-item + .why-item { border-top: 1px dashed rgba(124,58,237,.12); }
+.why-head { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-bottom: 2px; }
+.why-src { border-radius: 999px; padding: 1px 7px; font-size: 11px; line-height: 1.5; background: #ece8f8; color: #5c4a9a; }
+.why-src.told { background: #e6f4ea; color: #2f6b43; }
+.why-src.guess { background: #fff3e0; color: #9a5b00; }
+.why-src.episode { background: #e8f0fe; color: #315ea8; }
+.why-src.profile { background: #f3e8fd; color: #6a3fa0; }
+.why-time, .why-perm { font-size: 11px; color: #8a849a; }
+.why-text { line-height: 1.55; color: #3d3850; word-break: break-word; }
+.why-origin { font-size: 11px; line-height: 1.45; color: #6f6885; background: rgba(124,58,237,.04); border-left: 2px solid rgba(124,58,237,.18); padding: 2px 6px; margin-top: 2px; border-radius: 3px; word-break: break-word; }
+.why-hint { margin-top: 2px; font-size: 11px; color: #8a849a; }
+.why-foot { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px; margin-top: 6px; padding-top: 5px; border-top: 1px solid rgba(124,58,237,.10); font-size: 11px; color: #8a849a; }
+.why-foot a { color: #6d4fd8; text-decoration: none; }
+.why-empty { color: #8a849a; }
 /* 2026-12-03 主人反馈：连续几条“想起你了”逐条往右缩。原因不是文字变长，
    而是 proactive 行被 align-self:center 居中：每条宽度不同，左边缘就跟着漂。
    改成和普通助手消息同一条左边线，虚线气泡保留，但不再“缩进”。 */
@@ -826,9 +847,75 @@ body {
 /* ===== 机器人形态：全黑屏 + 一双眼睛（2026-11-27 精简为纯眼睛）=====
    眼睛动画细腻度由 app.js 逐帧插值驱动（rAF），这里只做静态基础样式，
    不再用 CSS keyframes / m-* 类切换——那样是跳变的，不够流畅。 */
-.robot-mode { position: fixed; inset: 0; z-index: 9995; background: #05050a;
+.robot-mode {
+  --vl-hue: 194; --vl-hue2: 230; --vl-b: 0; --vl-op: 0; --vl-alpha: 0;
+  --vl-scale: 1; --vl-pulse: 0; --vl-hz: 1; position: fixed; inset: 0; z-index: 9995; background: #05050a;
   display: flex; flex-direction: column; align-items: center; justify-content: center; }
 .robot-mode[hidden] { display: none; }
+/* K658 说话语气氛围灯：机器人全屏形态的光环/灯圈/底部灯带。
+   所有动态量由 voice-light.js 逐帧写入 --vl-* 变量：音量→亮度，语速/起音→--vl-hz 与脉动快慢，
+   情绪→色相。沉默待机时用很慢的 CSS 呼吸，不占 rAF。 */
+.robot-light {
+  position: absolute; inset: 0; z-index: 0; pointer-events: none; overflow: hidden;
+}
+.robot-light.off { display: none; }
+.robot-light .rl-halo {
+  position: absolute; left: 50%; top: 50%;
+  width: min(112vw, 650px); aspect-ratio: 1; border-radius: 50%;
+  transform: translate(-50%, -56%) scale(calc(.86 + var(--vl-b) * .26));
+  background:
+    radial-gradient(circle at 50% 50%,
+      hsla(var(--vl-hue), 96%, 70%, .50) 0%,
+      hsla(var(--vl-hue2), 94%, 63%, .24) 33%,
+      hsla(var(--vl-hue2), 94%, 60%, .07) 51%, transparent 68%);
+  filter: blur(42px) saturate(1.12);
+  opacity: var(--vl-op);
+}
+.robot-light .rl-ring {
+  position: absolute; left: 50%; top: 50%;
+  width: min(86vw, 455px); aspect-ratio: 1; border-radius: 50%; box-sizing: border-box;
+  transform: translate(-50%, -56%) scale(calc(.96 + var(--vl-pulse) * .055));
+  border: 2px solid hsla(var(--vl-hue), 98%, 74%, .82);
+  box-shadow:
+    0 0 calc(14px + var(--vl-b) * 42px) hsla(var(--vl-hue), 98%, 65%, .58),
+    inset 0 0 calc(8px + var(--vl-b) * 30px) hsla(var(--vl-hue2), 95%, 65%, .32);
+  opacity: calc(.18 + var(--vl-op) * .82);
+}
+.robot-light .rl-ring2 {
+  width: min(96vw, 512px); border-width: 1px; filter: blur(.6px);
+  opacity: calc(.08 + var(--vl-op) * .35);
+}
+.robot-light .rl-beam {
+  position: absolute; left: 50%; bottom: 17%;
+  width: min(58vw, 300px); height: 2px; border-radius: 999px;
+  transform: translateX(-50%) scaleX(calc(.55 + var(--vl-pulse) * .45));
+  background: linear-gradient(90deg, transparent,
+    hsla(var(--vl-hue), 98%, 74%, .85) 25%, hsla(var(--vl-hue2), 98%, 74%, .9) 75%, transparent);
+  box-shadow: 0 0 calc(10px + var(--vl-b) * 34px) hsla(var(--vl-hue), 98%, 64%, .7);
+  opacity: calc(var(--vl-op) * .85);
+}
+.robot-light.active .rl-halo,
+.robot-light.active .rl-ring,
+.robot-light.active .rl-beam { transition: none; }
+.robot-light.idle { animation: rlIdle 5.4s ease-in-out infinite; }
+.robot-light.idle .rl-halo { transform: translate(-50%, -56%) scale(.88); opacity: .72; filter: blur(46px) saturate(1.04); }
+.robot-light.idle .rl-ring { opacity: .30; transform: translate(-50%, -56%) scale(.98); }
+.robot-light.idle .rl-beam { opacity: .14; transform: translateX(-50%) scaleX(.46); }
+@keyframes rlIdle { 0%, 100% { opacity: .40; } 50% { opacity: .70; } }
+body.reduce-motion .robot-light.idle { animation: none; opacity: .5; }
+/* K659 随声灯光：外圈用双层描边轻区分，颜色/亮度仍由 --vl-* 统一驱动 */
+.robot-light.ambient .rl-ring { border-style: double; border-width: 4px; }
+.robot-light.ambient .rl-ring2 { opacity: calc(.12 + var(--vl-op) * .42); }
+/* 正在听角标：贴顶部居中，只读、不挡任何按钮 */
+.robot-listen { position: absolute; top: calc(18px + env(safe-area-inset-top)); left: 50%;
+  transform: translateX(-50%); z-index: 4; pointer-events: none;
+  display: flex; align-items: center; gap: 6px; padding: 5px 13px; border-radius: 999px;
+  font-size: 11.5px; letter-spacing: .04em; color: rgba(255,255,255,.92);
+  background: rgba(255,255,255,.07); border: 1px solid hsla(var(--vl-hue, 194), 90%, 70%, .45);
+  -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px); }
+.robot-listen[hidden] { display: none !important; }
+.robot-listen::before { content: ""; width: 6px; height: 6px; border-radius: 50%;
+  background: hsl(var(--vl-hue, 194), 95%, 68%); box-shadow: 0 0 8px hsl(var(--vl-hue, 194), 95%, 68%); }
 /* 2026-12-06：手机上没法让系统转屏（浏览器没这个权限），所以让页面自己转——
    点「竖屏/横屏」把整个机器人界面转 90°，手机横着拿时画面正好正过来。
    宽高互换是关键：转完之后仍然铺满整块屏幕，按钮位置也跟着一起转，点得到。 */
@@ -849,7 +936,7 @@ body {
   color: rgba(255,255,255,.42); font-size: 13px; letter-spacing: .5px;
   opacity: 0; transition: opacity .3s ease; }
 .robot-hint.show { opacity: 1; }
-.robot-face { width: min(78vw, 360px); position: relative; min-height: 120px;
+.robot-face { width: min(78vw, 360px); position: relative; min-height: 120px; z-index: 1;
   display: flex; align-items: center; justify-content: center; }
 .robot-face > [hidden] { display: none !important; }
 .robot-eyes { width: 100%; height: auto; overflow: visible; }
@@ -882,6 +969,7 @@ video.robot-pack-face::-webkit-media-controls-start-playback-button {
 /* 2026-12-06 主人说：这排按钮平时别挂着，碰一下头像才出来。
    桌面＝鼠标移到脸上就显示；手机＝点一下脸显示 3 秒自己收回去（app.js robotFlashExit 管）。 */
 .robot-skins { display: flex; gap: 4px; margin-top: 26px; padding: 3px; border-radius: 999px;
+  position: relative; z-index: 1;
   border: 1px solid rgba(255,255,255,.09); background: rgba(255,255,255,.03);
   opacity: 0; pointer-events: none; transform: translateY(4px);
   transition: opacity .25s ease, transform .25s ease; }
@@ -932,7 +1020,7 @@ body.reduce-motion .robot-skins { transition: none; }
   box-shadow: 0 12px 30px rgba(250,81,81,.34); }
 .call-hang:hover { background: #fb6464; }
 .call-label { font-size: 12.5px; color: rgba(255,255,255,.72); letter-spacing: .04em; }
-body.call-active .robot-skins, body.call-active .robot-bracket, body.call-active .robot-hint { display: none !important; }
+body.call-active .robot-skins, body.call-active .robot-bracket, body.call-active .robot-hint, body.call-active .robot-listen { display: none !important; }
 body.call-active .robot-exit { display: none !important; }
 body.call-active .robot-avatar-face { width: min(46vw, 190px); height: min(46vw, 190px); max-height: none;
   border-radius: 50%; object-fit: cover; border: 1px solid rgba(255,255,255,.14);
@@ -944,6 +1032,7 @@ body.call-active .robot-avatar-face { width: min(46vw, 190px); height: min(46vw,
 .reye-brow { fill: none; stroke: #fff; stroke-width: 5; stroke-linecap: round; opacity: .9; }
 /* 动作栏：眼睛下面一行，字大且亮，带括号（bracket 自带括号）。空就不占位。 */
 .robot-bracket { margin-top: 30px; min-height: 34px; color: rgba(255,255,255,.9);
+  position: relative; z-index: 1;
   font-size: 20px; line-height: 1.5; letter-spacing: 1px; text-align: center;
   opacity: 0; transition: opacity .35s ease; }
 .robot-bracket.show { opacity: 1; }
@@ -1354,6 +1443,13 @@ body { max-width: none; width: 100%; margin: 0; height: 100dvh; }
   font-size: 14px; line-height: 1; padding: 0 1px;
 }
 .asub-x:hover { color: #5b3fa8; }
+/* K680：工作台气泡四档降噪（quiet/sparkle/cheer/needs_you） */
+.asst-bubble.tier-quiet { opacity: .78; }
+.asst-bubble.tier-sparkle .asub-dot { box-shadow: 0 0 0 3px rgba(139, 92, 246, .20); }
+.asst-bubble.tier-cheer .asub-dot { box-shadow: 0 0 0 3px rgba(34, 197, 94, .24); }
+.asst-bubble.tier-cheer.fx-confetti { border-color: #cdbcf7; background: #f7f2ff; }
+.asst-bubble.tier-needs_you { border-color: #f2c46d; background: #fffaf0; }
+.asst-bubble.tier-needs_you .asub-dot { animation: dotBlink 1.1s infinite; }
 
 /* ===== K322/K323 小桌状态与手帐抽屉 ===== */
 .pet-state-panel { position: fixed; inset: 0; z-index: 14; display: flex; justify-content: flex-end; }

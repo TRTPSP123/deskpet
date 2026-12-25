@@ -52,7 +52,7 @@
     {
       "name": "R10_pet_action_endpoint_has_state",
       "ok": true,
-      "detail": "{\"id\": \"web\", \"state\": \"free_day\", \"default_id\": \"web\", \"overridden\": false}"
+      "detail": "{\"id\": \"travel\", \"state\": \"free_day\", \"default_id\": \"travel\", \"overridden\": false}"
     },
     {
       "name": "R11_reaction_map_reset_default",
@@ -172,7 +172,7 @@
     {
       "name": "E1_up_feedback_updates_emotion_and_episode",
       "ok": true,
-      "detail": "{\"emotion\": {\"emotion\": \"calm\", \"label\": \"平静\", \"intensity\": 0.2, \"raw\": {\"id\": \"default\", \"valence\": 0.25, \"arousal\": 0.35, \"dominance\": 0.5, \"emotions_json\": \"{\\\"warm\\\": 0.45}\", \"emotion_guide\": \"- 刚才这句话里听出暖意比较明显，因为你刚说「你回得真不错」；接下来语气暖一点，接住这份亲近，但别过度渲染。\\n当前状态：整体偏暖意，按这个基调回应，但别把情绪说得比事实还重。\", \"baseline_valence\": 0.1, \"baseline_arousal\": 0.35, \"baseline_dominance\": 0.5, \"confidence\": 0.82, \"source\": \"llm\", \"cause_event_id\": \"2857ec9f43714fffada5beb61cb7cd02\", \"updated_at\": 1797937267659, \"last_llm_at\": 1797937267659, \"fsm_state\": \"calm\", \"fsm_intensity\": 0.2, \"fsm_since\": 0, \"fsm_prev\": \"\", \"fsm_candidate\": \"\", \"fsm_candidate_hits\": 0, \"fsm_candidate_intensity\": 0.0, \"fsm_last_event_at\": 1797937267659, \"fsm_crisis_until\": 0, \"fsm_transitions\": 0, \"fsm_target\": \"warm\", \"fsm_route\": \"[\\\"calm\\\", \\\"warm\\\"]\", \"fsm_route_pos\": 0.315, \"fsm_direction\": \"rising\", \"fsm_valence\": 0.1973, \"fsm_arousal\": 0.3061, \"fsm_acute_until\": 0, \"emotions\": {\"warm\": 0.45}, \"fsm\": {\"effective\": \"calm\", \"state\": \"calm\", \"target\": \"warm\", \"direction\": \"rising\", \"route\": [\"calm\", \"warm\"], \"route_pos\": 0.315, \"valence\": 0.197, \"arousal\": 0.306, \"label\": \"平静\", \"compat_label\": \"calm\", \"intensity\": 0.2, \"intensity_word\":"
+      "detail": "{\"emotion\": {\"emotion\": \"calm\", \"label\": \"平静\", \"intensity\": 0.2, \"raw\": {\"id\": \"default\", \"valence\": 0.25, \"arousal\": 0.35, \"dominance\": 0.5, \"emotions_json\": \"{\\\"warm\\\": 0.45}\", \"emotion_guide\": \"- 刚才这句话里听出暖意比较明显，因为你刚说「你回得真不错」；接下来语气暖一点，接住这份亲近，但别过度渲染。\\n当前状态：整体偏暖意，按这个基调回应，但别把情绪说得比事实还重。\", \"baseline_valence\": 0.1, \"baseline_arousal\": 0.35, \"baseline_dominance\": 0.5, \"confidence\": 0.82, \"source\": \"llm\", \"cause_event_id\": \"53e4c48864ef49a2b0a1ff60cb1d37a4\", \"updated_at\": 1797988853243, \"last_llm_at\": 1797988853243, \"fsm_state\": \"calm\", \"fsm_intensity\": 0.2, \"fsm_since\": 0, \"fsm_prev\": \"\", \"fsm_candidate\": \"\", \"fsm_candidate_hits\": 0, \"fsm_candidate_intensity\": 0.0, \"fsm_last_event_at\": 1797988853243, \"fsm_crisis_until\": 0, \"fsm_transitions\": 0, \"fsm_target\": \"warm\", \"fsm_route\": \"[\\\"calm\\\", \\\"warm\\\"]\", \"fsm_route_pos\": 0.315, \"fsm_direction\": \"rising\", \"fsm_valence\": 0.1973, \"fsm_arousal\": 0.3061, \"fsm_acute_until\": 0, \"emotions\": {\"warm\": 0.45}, \"fsm\": {\"effective\": \"calm\", \"state\": \"calm\", \"target\": \"warm\", \"direction\": \"rising\", \"route\": [\"calm\", \"warm\"], \"route_pos\": 0.315, \"valence\": 0.197, \"arousal\": 0.306, \"label\": \"平静\", \"compat_label\": \"calm\", \"intensity\": 0.2, \"intensity_word\":"
     },
     {
       "name": "E2_up_duplicate_idempotent",
@@ -217,7 +217,7 @@
     {
       "name": "E10_experience_clamps_emotion_and_intensity",
       "ok": true,
-      "detail": "a87c09041b0b46bd9a05ec3fca826e6c"
+      "detail": "5052edca0ca143f58a76f1d6f126a824"
     },
     {
       "name": "S1_souvenir_created_idempotent",
@@ -280,9 +280,9 @@
       "detail": "400"
     },
     {
-      "name": "G5_sync_unknown_members_fallback",
+      "name": "G5_sync_unknown_members_400",
       "ok": true,
-      "detail": "3"
+      "detail": "[400, \"选中的角色已经不在这个群里了\"]"
     },
     {
       "name": "G6_sync_does_not_write_chat_log",

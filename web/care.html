@@ -1,0 +1,440 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>小桌养成</title>
+<style>
+  :root { --bg:#f6f4fb; --card:#fff; --ink:#2e2545; --muted:#8b829c; --line:#e9e4f5; --purple:#7c5cff; --soft:#faf8ff; }
+  * { box-sizing: border-box; }
+  html, body { margin:0; padding:0; background:var(--bg); color:var(--ink); font-family: "PingFang SC","Microsoft YaHei",system-ui,sans-serif; font-size:13px; line-height:1.55; }
+  button { font-family: inherit; }
+  .wrap { max-width: 760px; margin: 0 auto; padding: 14px 14px 28px; }
+  header { display:flex; align-items:flex-start; justify-content:space-between; gap:10px; margin-bottom: 10px; }
+  .kicker { font-size: 10px; letter-spacing: .14em; color:#a79fc0; font-weight:700; }
+  h1 { font-size: 22px; margin: 1px 0 0; letter-spacing: .01em; }
+  .sub { color: var(--muted); font-size: 11.5px; margin-top: 2px; }
+  #closeBtn { border:1px solid var(--line); background:#fff; color:#7a7192; width:30px; height:30px; border-radius:10px; font-size:17px; cursor:pointer; flex:none; }
+  .card { background:var(--card); border:1px solid var(--line); border-radius:16px; padding: 13px 14px; margin-top: 10px; box-shadow: 0 6px 18px rgba(54,36,104,.04); }
+  .hero { display:flex; gap:14px; align-items:center; }
+  .pet-box { position:relative; width:112px; height:112px; flex:none; border-radius:18px; background: linear-gradient(145deg,#f3edff,#fff8f2); border:1px solid #ece4ff; display:flex; align-items:center; justify-content:center; overflow:hidden; }
+  .pet-box img { width:96px; height:96px; object-fit:contain; }
+  #petAccessory { position:absolute; right:4px; top:4px; width:38px; height:38px; filter: drop-shadow(0 2px 3px rgba(80,50,120,.12)); }
+  #petAccessory[hidden] { display:none; }
+  #petAccessory svg { width:100%; height:100%; display:block; }
+  .hero-info { min-width:0; flex:1; }
+  .lvline { display:flex; align-items:center; gap:6px; flex-wrap:wrap; }
+  #levelBadge { background:#7c5cff; color:#fff; font-weight:700; border-radius:999px; padding:2px 9px; font-size:12px; }
+  #titleBadge { background:#f1ecff; color:#5b4cc4; border-radius:999px; padding:2px 9px; font-size:11.5px; font-weight:600; }
+  #moodLabel { font-size:14px; font-weight:700; margin:6px 0 2px; }
+  .coinline { color:#6b6280; font-size:12px; }
+  .coinline b { color:#b87912; }
+  .expbar { height:7px; background:#f0ecfa; border-radius:99px; overflow:hidden; margin-top:7px; }
+  .expbar i { display:block; height:100%; width:0; background:linear-gradient(90deg,#9b84ff,#7c5cff); border-radius:99px; transition: width .3s ease; }
+  .muted { color:var(--muted); font-size:11.5px; }
+  .tip { margin-top:10px; padding:9px 12px; border-radius:12px; background:#fffaf0; border:1px solid #f4e4c4; color:#7a5b22; font-size:12px; }
+  h2 { font-size:14px; margin:0 0 8px; }
+  .hrow { display:flex; align-items:baseline; justify-content:space-between; gap:8px; flex-wrap:wrap; }
+  .msg { color:#5b4cc4; font-size:11.5px; min-height:16px; }
+  .msg.err { color:#c24949; }
+  .stats { display:grid; grid-template-columns: repeat(2, minmax(0,1fr)); gap:8px 14px; }
+  .stat { min-width:0; }
+  .stat-top { display:flex; justify-content:space-between; align-items:center; font-size:12px; margin-bottom:3px; }
+  .stat-top b { font-weight:600; }
+  .stat-top span:last-child { color:#6b6280; font-variant-numeric: tabular-nums; }
+  .bar { height:6px; background:#f1eef8; border-radius:99px; overflow:hidden; }
+  .bar i { display:block; height:100%; background:#8f7bff; border-radius:99px; transition: width .25s ease; }
+  .stat.low .bar i { background:#e59a5b; }
+  .actions { display:grid; grid-template-columns: repeat(3, minmax(0,1fr)); gap:7px; }
+  .act { border:1px solid #e4def3; background:var(--soft); border-radius:12px; padding:8px 6px; text-align:center; cursor:pointer; min-height:72px; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:2px; color:var(--ink); }
+  .act:hover:not(:disabled) { border-color:#bfaaff; background:#f4f0ff; }
+  .act:disabled { opacity:.5; cursor:default; }
+  .act .ai { font-size:19px; line-height:1.1; }
+  .act .al { font-size:12px; font-weight:600; }
+  .act .ar { font-size:10px; color:#8b829c; }
+  .act .ar.warn { color:#b06d2f; }
+  .checkin { display:flex; align-items:center; justify-content:space-between; gap:12px; }
+  #checkinBtn { border:0; border-radius:10px; background:#7c5cff; color:#fff; font-weight:700; font-size:12.5px; padding:8px 14px; cursor:pointer; white-space:nowrap; }
+  #checkinBtn:disabled { background:#ece8f7; color:#9a93ac; cursor:default; }
+  .ach-grid { display:grid; grid-template-columns: repeat(2, minmax(0,1fr)); gap:7px; }
+  .ach { border:1px solid #ede8f7; border-radius:12px; padding:8px 9px; display:flex; gap:8px; align-items:flex-start; background:#fcfbff; }
+  .ach.on { border-color:#d7c9ff; background:#f7f3ff; }
+  .ach-ico { font-size:18px; flex:none; line-height:1.2; }
+  .ach-main { min-width:0; flex:1; }
+  .ach-name { font-weight:700; font-size:12px; }
+  .ach-desc { color:var(--muted); font-size:10.5px; line-height:1.4; }
+  .ach-prog { height:4px; border-radius:99px; background:#eeeaf7; margin-top:4px; overflow:hidden; }
+  .ach-prog i { display:block; height:100%; background:#b7a4ff; border-radius:99px; }
+  .ach.on .ach-prog i { background:#7c5cff; }
+  .ach-meta { font-size:10px; color:#8b829c; margin-top:2px; }
+  .shop { display:grid; grid-template-columns: repeat(2, minmax(0,1fr)); gap:7px; }
+  .item { border:1px solid #ebe6f5; border-radius:12px; padding:8px; display:flex; gap:8px; align-items:center; background:#fff; }
+  .item.eq { border-color:#bfaaff; background:#f7f3ff; }
+  .item-pic { width:40px; height:40px; flex:none; }
+  .item-pic svg { width:100%; height:100%; display:block; }
+  .item-main { min-width:0; flex:1; }
+  .item-name { font-weight:700; font-size:12px; }
+  .item-desc { color:var(--muted); font-size:10px; line-height:1.35; }
+  .item-btn { border:1px solid #ded5f5; background:#faf8ff; color:#5b4cc4; border-radius:8px; padding:4px 7px; font-size:10.5px; cursor:pointer; white-space:nowrap; flex:none; }
+  .item-btn.buy { background:#7c5cff; border-color:#7c5cff; color:#fff; }
+  .item-btn:disabled { opacity:.55; cursor:default; }
+  .week-sentence { margin:0 0 8px; font-size:12.5px; line-height:1.7; color:#3d3358; }
+  .week-stats { display:flex; flex-wrap:wrap; gap:6px; }
+  .wchip { background:#f7f4ff; border:1px solid #ece5fb; color:#5b4c87; border-radius:999px; padding:3px 9px; font-size:11px; }
+  .recent { margin-top:10px; border-top:1px dashed #ece7f5; padding-top:8px; }
+  .rrow { display:flex; justify-content:space-between; gap:10px; padding:3px 0; font-size:11.5px; color:#5f5774; }
+  .rrow span:first-child { min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+  .rrow span:last-child { color:#a099b3; flex:none; }
+  .intro summary { cursor:pointer; font-weight:700; font-size:12.5px; }
+  .intro p { margin:7px 0 0; color:#6b6280; font-size:11.5px; line-height:1.7; }
+  #err { display:none; align-items:center; justify-content:space-between; gap:8px; margin-top:8px; padding:9px 11px; border-radius:12px; background:#fff0f0; border:1px solid #f2c8c8; color:#a83d3d; font-size:12px; }
+  #err.on { display:flex; }
+  #err button { border:1px solid #e6b6b6; background:#fff; color:#a83d3d; border-radius:8px; padding:3px 9px; cursor:pointer; }
+  #toast { position:fixed; left:50%; bottom:18px; transform:translateX(-50%); background:rgba(46,35,78,.92); color:#fff; padding:8px 14px; border-radius:999px; font-size:12px; max-width:88vw; text-align:center; z-index:20; opacity:0; pointer-events:none; transition:opacity .2s ease; }
+  #toast.on { opacity:1; }
+  @media (max-width: 460px) {
+    .wrap { padding: 10px 10px 24px; }
+    .hero { gap:10px; }
+    .pet-box { width:92px; height:92px; }
+    .pet-box img { width:80px; height:80px; }
+    .actions { grid-template-columns: repeat(2, minmax(0,1fr)); }
+    .ach-grid, .shop { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div>
+      <div class="kicker">DESKPET · CARE</div>
+      <h1>小桌养成</h1>
+      <div class="sub">本地小日子：喂一喂、摸一摸、陪一陪。不记仇，也不会饿坏。</div>
+    </div>
+    <button id="closeBtn" type="button" title="关闭" aria-label="关闭" hidden>×</button>
+  </header>
+
+  <div id="err" role="alert"><span id="errText">读取失败</span><button id="retryBtn" type="button">重试</button></div>
+
+  <main id="app" aria-live="polite">
+    <section class="card hero">
+      <div class="pet-box">
+        <img id="petImg" data-petavatar src="/icons/avatar-bot.png" alt="小桌">
+        <div id="petAccessory" hidden></div>
+      </div>
+      <div class="hero-info">
+        <div class="lvline"><span id="levelBadge">Lv.1</span><span id="titleBadge">刚见面</span></div>
+        <div id="moodLabel">正在看看它…</div>
+        <div class="coinline">🪙 <b id="coins">0</b> 金币 · 好感 <b id="affection">0</b></div>
+        <div class="expbar" role="progressbar" aria-label="成长经验" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><i id="expFill"></i></div>
+        <div class="muted" id="expText"></div>
+      </div>
+    </section>
+
+    <div class="tip" id="tip">它今天怎么样？</div>
+
+    <section class="card">
+      <h2>今天的状态</h2>
+      <div id="stats" class="stats"></div>
+      <div class="muted" style="margin-top:8px">数值每小时只变一点点，离线最多按 72 小时算；不会离家出走，不用有负担。</div>
+    </section>
+
+    <section class="card">
+      <div class="hrow"><h2>照顾它一下</h2><span id="actionMsg" class="msg" role="status"></span></div>
+      <div id="actions" class="actions"></div>
+    </section>
+
+    <section class="card checkin">
+      <div>
+        <b>每天来看看</b>
+        <div id="checkinInfo" class="muted">签到会送金币和经验，连签多一点。</div>
+      </div>
+      <button id="checkinBtn" type="button">签到</button>
+    </section>
+
+    <section class="card">
+      <div class="hrow"><h2>成就</h2><span id="achMeta" class="muted"></span></div>
+      <div id="achievements" class="ach-grid"></div>
+    </section>
+
+    <section class="card">
+      <div class="hrow"><h2>小物铺 &amp; 衣橱</h2><span class="muted">金币买下后，点一下就能别在它身上</span></div>
+      <div id="shop" class="shop"></div>
+    </section>
+
+    <section class="card">
+      <h2>这周的成长小记</h2>
+      <p id="weekSentence" class="week-sentence"></p>
+      <div id="weekStats" class="week-stats"></div>
+      <div id="recent" class="recent"></div>
+    </section>
+
+    <details class="card intro">
+      <summary>怎么养？</summary>
+      <p>喂食、摸头、擦脸、陪玩、哄睡都会加经验、攒金币，也有冷却和每日次数上限，不用一直点。状态低了它会提醒你，但不会扣好感、不会记仇。专注陪伴完整走完一次会自动发奖励；签到按连续天数给金币。所有数据都只存在你本机当前角色的数据库里，不联网、不上传。</p>
+    </details>
+  </main>
+</div>
+<div id="toast" role="status" aria-live="polite"></div>
+<script src="/petid.js?v=20261224k669"></script>
+<script src="/care-accessory.js"></script>
+<script>
+(function () {
+  "use strict";
+  var $ = function (id) { return document.getElementById(id); };
+  var api = window.CareKit.api;
+  var renderAccessory = window.CareKit.renderAccessory;
+  var last = null, busy = false, toastTimer = 0;
+  var embedded = !!(window.parent && window.parent !== window);
+
+  if (embedded) {
+    $("closeBtn").hidden = false;
+    $("closeBtn").onclick = function () { try { window.parent.postMessage({ type: "care-close" }, "*"); } catch (e) {} };
+    document.addEventListener("keydown", function (e) {
+      if (e.key === "Escape") { try { window.parent.postMessage({ type: "care-close" }, "*"); } catch (err) {} }
+    });
+  }
+
+  function el(tag, cls, text) {
+    var n = document.createElement(tag);
+    if (cls) n.className = cls;
+    if (text !== undefined && text !== null) n.textContent = String(text);
+    return n;
+  }
+  function toast(text) {
+    var t = $("toast");
+    t.textContent = String(text || "");
+    t.classList.add("on");
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(function () { t.classList.remove("on"); }, 3000);
+  }
+  function setMsg(text, isErr) {
+    var m = $("actionMsg");
+    m.textContent = String(text || "");
+    m.classList.toggle("err", !!isErr);
+  }
+  function notifyParent() {
+    try { if (embedded) window.parent.postMessage({ type: "care-updated" }, "*"); } catch (e) {}
+  }
+  function showErr(text) {
+    $("errText").textContent = text || "读取失败";
+    $("err").classList.add("on");
+  }
+  function hideErr() { $("err").classList.remove("on"); }
+
+  function load(silent) {
+    return api("/api/care/overview").then(function (d) {
+      if (!d || !d.ok) throw new Error((d && d.error) || "接口没有返回数据");
+      hideErr();
+      last = d;
+      render(d);
+    }).catch(function (e) {
+      if (last && silent) { toast("刚才没读到新状态，先看上次的"); return; }
+      showErr("没读到小桌的养成数据：" + (e && e.message ? e.message : "网络错误"));
+    });
+  }
+
+  function render(d) {
+    var lv = d.level_info || {};
+    $("levelBadge").textContent = "Lv." + Number(d.level || 1);
+    $("titleBadge").textContent = d.title || "刚见面";
+    $("moodLabel").textContent = d.mood_label || "";
+    $("coins").textContent = String(Number(d.coins || 0));
+    $("affection").textContent = String(Number(d.affection || 0));
+    var pct = Math.round(Math.max(0, Math.min(1, Number(lv.progress || 0))) * 100);
+    $("expFill").style.width = pct + "%";
+    var bar = $("expFill").parentNode;
+    bar.setAttribute("aria-valuenow", String(pct));
+    $("expText").textContent = lv.next_at ? ("经验 " + Number(d.exp || 0) + " / " + Number(lv.next_at) + "，还差 " + Number(lv.to_next) + " 升到 Lv." + (Number(d.level || 1) + 1)) : ("经验 " + Number(d.exp || 0) + "，已经满级啦");
+    $("tip").textContent = d.tip || "";
+    renderAccessory($("petAccessory"), d.equipped || "");
+
+    // 四项状态
+    var statsEl = $("stats");
+    statsEl.innerHTML = "";
+    (d.stats || []).forEach(function (s) {
+      var val = Math.max(0, Math.min(100, Number(s.value || 0)));
+      var box = el("div", "stat" + (val < 45 ? " low" : ""));
+      var top = el("div", "stat-top");
+      top.appendChild(el("b", "", (s.icon ? s.icon + " " : "") + (s.label || s.key)));
+      top.appendChild(el("span", "", Math.round(val) + "%"));
+      var bar = el("div", "bar"); bar.setAttribute("role", "progressbar");
+      bar.setAttribute("aria-label", s.label || s.key || "状态");
+      bar.setAttribute("aria-valuemin", "0"); bar.setAttribute("aria-valuemax", "100"); bar.setAttribute("aria-valuenow", String(Math.round(val)));
+      var fill = el("i"); fill.style.width = val + "%"; bar.appendChild(fill);
+      box.appendChild(top); box.appendChild(bar); statsEl.appendChild(box);
+    });
+
+    // 动作
+    var actsEl = $("actions");
+    actsEl.innerHTML = "";
+    (d.actions || []).forEach(function (a) {
+      var b = el("button", "act"); b.type = "button";
+      b.setAttribute("data-action", a.id || "");
+      b.disabled = !a.enabled || busy;
+      if (a.reason) b.title = a.reason;
+      b.appendChild(el("span", "ai", a.icon || "·"));
+      b.appendChild(el("span", "al", a.label || a.id));
+      var sub = a.cooldown_left > 0 ? (a.cooldown_left + " 秒后再来") : (a.left_today + " / " + a.daily_cap + " 次");
+      var ar = el("span", "ar" + (a.enabled ? "" : " warn"), sub);
+      b.appendChild(ar);
+      b.onclick = function () { doAction(a.id, a.label); };
+      actsEl.appendChild(b);
+    });
+
+    // 签到
+    var ck = d.checkin || {};
+    var btn = $("checkinBtn");
+    btn.disabled = !!ck.today_done || busy;
+    btn.textContent = ck.today_done ? "今天已签" : ("签到" + (ck.today_reward && ck.today_reward.coins ? " +" + ck.today_reward.coins + "🪙" : ""));
+    var info = ck.today_done
+      ? ("今天已经签过啦，连续 " + Number(ck.streak || 0) + " 天。")
+      : ("当前连续 " + Number(ck.streak || 0) + " 天；今天签到能拿金币和经验。");
+    $("checkinInfo").textContent = info;
+
+    // 成就
+    var achs = d.achievements || [];
+    var done = achs.filter(function (a) { return a.unlocked; }).length;
+    $("achMeta").textContent = "已解锁 " + done + " / " + achs.length;
+    var achEl = $("achievements");
+    achEl.innerHTML = "";
+    achs.forEach(function (a) {
+      var box = el("div", "ach" + (a.unlocked ? " on" : ""));
+      box.setAttribute("data-ach", a.id || "");
+      box.appendChild(el("span", "ach-ico", a.icon || "🏅"));
+      var main = el("div", "ach-main");
+      main.appendChild(el("div", "ach-name", a.name + (a.unlocked ? " ✓" : "")));
+      main.appendChild(el("div", "ach-desc", a.desc || ""));
+      var p = a.progress || { current: 0, target: 1 };
+      var pctA = Math.round(Math.max(0, Math.min(1, Number(p.current || 0) / Math.max(1, Number(p.target || 1)))) * 100);
+      var prog = el("div", "ach-prog"); var pi = el("i"); pi.style.width = pctA + "%"; prog.appendChild(pi); main.appendChild(prog);
+      main.appendChild(el("div", "ach-meta", a.unlocked ? ("已解锁 · 奖励 " + Number(a.coins || 0) + "🪙 " + Number(a.exp || 0) + "经验") : (Number(p.current || 0) + " / " + Number(p.target || 1) + " · 奖励 " + Number(a.coins || 0) + "🪙")));
+      box.appendChild(main); achEl.appendChild(box);
+    });
+
+    // 小物铺
+    var shopEl = $("shop");
+    shopEl.innerHTML = "";
+    (d.items || []).forEach(function (it) {
+      var box = el("div", "item" + (it.equipped ? " eq" : ""));
+      box.setAttribute("data-item", it.id || "");
+      var pic = el("div", "item-pic");
+      var tmp = document.createElement("div"); renderAccessory(tmp, it.id); pic.appendChild(tmp.firstChild);
+      tmp.remove();
+      box.appendChild(pic);
+      var main = el("div", "item-main");
+      main.appendChild(el("div", "item-name", it.name + (it.owned ? "" : " · " + Number(it.price) + "🪙")));
+      main.appendChild(el("div", "item-desc", it.desc || ""));
+      // 预览小徽章时不隐藏（用临时容器渲染后取 svg）
+      var btn = el("button", "item-btn" + (it.owned ? "" : " buy"), it.equipped ? "摘下" : (it.owned ? "换上" : "买下"));
+      btn.type = "button"; btn.disabled = busy || (!it.owned && Number(d.coins || 0) < Number(it.price || 0));
+      btn.onclick = function () {
+        if (busy) return;
+        if (!it.owned) buyItem(it);
+        else equipItem(it.equipped ? "" : it.id, it.name);
+      };
+      box.appendChild(main); box.appendChild(btn); shopEl.appendChild(box);
+    });
+
+    // 周记
+    var w = d.week || {};
+    $("weekSentence").textContent = w.sentence || "这周还没怎么碰它，没事，它一直在。";
+    var ws = $("weekStats"); ws.innerHTML = "";
+    [["喂食", (w.actions || {}).feed || 0], ["摸头", (w.actions || {}).pat || 0], ["擦脸", (w.actions || {}).bath || 0],
+     ["陪玩", (w.actions || {}).play || 0], ["哄睡", (w.actions || {}).sleep || 0], ["签到", (w.actions || {}).checkin || 0],
+     ["专注", Number(w.focus_minutes || 0) + " 分钟"], ["攒金币", Number(w.coins_earned || 0)]].forEach(function (x) {
+      ws.appendChild(el("span", "wchip", x[0] + " " + x[1]));
+    });
+    var rec = $("recent"); rec.innerHTML = "";
+    var rows = d.recent || [];
+    if (!rows.length) rec.appendChild(el("div", "muted", "还没有记录，先从摸摸头开始吧。"));
+    rows.forEach(function (r) {
+      var row = el("div", "rrow");
+      row.appendChild(el("span", "", r.note || r.label || "记录"));
+      row.appendChild(el("span", "", r.time || ""));
+      rec.appendChild(row);
+    });
+  }
+
+  function afterMutation(d, msg, isErr) {
+    setMsg(msg || "", isErr);
+    var notes = [];
+    if (msg) notes.push(msg);
+    if (d && d.unlocked && d.unlocked.length) {
+      d.unlocked.forEach(function (u) { notes.push("解锁成就「" + u.name + "」 +" + Number(u.coins || 0) + "🪙"); });
+    }
+    if (d && d.level_up) {
+      var lv = (d.state && d.state.level) || (last && last.level) || 1;
+      notes.push("小桌升级啦！现在 Lv." + Number(lv));
+    }
+    if (notes.length) toast(notes.join(" · "));
+    return load(true).then(notifyParent);
+  }
+
+  function doAction(action, label) {
+    if (busy) return;
+    busy = true; setMsg("正在" + label + "…", false);
+    // 只重绘按钮禁用态，避免闪烁
+    Array.prototype.forEach.call(document.querySelectorAll("#actions button"), function (b) { b.disabled = true; });
+    api("/api/care/action", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ action: action }) })
+      .then(function (d) {
+        busy = false;
+        if (!d || !d.ok) {
+          setMsg((d && d.error) || "没做成，再试一次。", true);
+          toast((d && d.error) || "没做成，再试一次。");
+          return load(true);
+        }
+        return afterMutation(d, d.message || "好啦", false);
+      })
+      .catch(function () { busy = false; setMsg("网络开小差了，再试一次。", true); return load(true); })
+      .then(function () { if (last) render(last); });
+  }
+
+  function doCheckin() {
+    if (busy) return;
+    busy = true; $("checkinBtn").disabled = true; setMsg("正在签到…", false);
+    api("/api/care/checkin", { method: "POST", headers: { "Content-Type": "application/json" }, body: "{}" })
+      .then(function (d) {
+        busy = false;
+        if (!d || !d.ok) { setMsg((d && d.error) || "签到没成功。", true); return load(true); }
+        return afterMutation(d, d.message || "签到成功", false);
+      })
+      .catch(function () { busy = false; setMsg("网络开小差了，再试一次。", true); return load(true); })
+      .then(function () { if (last) render(last); });
+  }
+
+  function buyItem(it) {
+    if (busy) return;
+    busy = true; setMsg("正在买「" + it.name + "」…", false);
+    api("/api/care/shop/buy", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ item_id: it.id }) })
+      .then(function (d) {
+        busy = false;
+        if (!d || !d.ok) { setMsg((d && d.error) || "没买成。", true); toast((d && d.error) || "没买成。"); return load(true); }
+        return afterMutation(d, d.message || "买好啦", false);
+      })
+      .catch(function () { busy = false; setMsg("网络开小差了，再试一次。", true); return load(true); })
+      .then(function () { if (last) render(last); });
+  }
+
+  function equipItem(itemId, name) {
+    if (busy) return;
+    busy = true; setMsg(itemId ? ("正在换上「" + name + "」…") : "正在摘下小物…", false);
+    api("/api/care/equip", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ item_id: itemId }) })
+      .then(function (d) {
+        busy = false;
+        if (!d || !d.ok) { setMsg((d && d.error) || "没换成。", true); return load(true); }
+        return afterMutation(d, d.message || "换好啦", false);
+      })
+      .catch(function () { busy = false; setMsg("网络开小差了，再试一次。", true); return load(true); })
+      .then(function () { if (last) render(last); });
+  }
+
+  $("checkinBtn").onclick = doCheckin;
+  $("retryBtn").onclick = function () { load(false); };
+  load(false);
+  // 每 45 秒静默刷新一次（时间衰减 / 专注奖励落库后自动更新）
+  setInterval(function () { if (!busy && !document.hidden) load(true); }, 45000);
+  window.__careState = function () { return last; };
+})();
+</script>
+</body>
+</html>

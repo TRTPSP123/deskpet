@@ -15,15 +15,37 @@ from __future__ import annotations
 
 import hashlib
 import json
+import math
 import os
 import time
 from pathlib import Path
 
 _DEV_HINTS = ("deskpet", "桌宠", "deepseek哈尼斯", "asar", "source-code")
+_MAX_TS_MS = 253402300799999
+
+
+def _norm_time(value) -> int:
+    """把秒/毫秒/数字字符串统一成合法毫秒整数；负值/坏值/非有限值归 0。"""
+    if value is None or isinstance(value, bool):
+        return 0
+    try:
+        s = str(value).strip()
+        if not s:
+            return 0
+        f = float(s)
+    except (TypeError, ValueError, OverflowError):
+        return 0
+    if not math.isfinite(f) or f <= 0:
+        return 0
+    t = int(f)
+    if t < 10_000_000_000:
+        t *= 1000
+    return t if t <= _MAX_TS_MS else 0
 
 
 def decode_ws(name: str) -> str:
     """DSH 把非 ASCII 写成 `~XXXX`（UTF-16 码元），还原成人能读的名字。"""
+    name = "" if name is None else str(name)
     out, i = [], 0
     while i < len(name):
         if name[i] == "~" and i + 5 <= len(name):
@@ -54,13 +76,15 @@ def decode_ws(name: str) -> str:
 
 
 def is_dev_workspace(path: str) -> bool:
-    ws = decode_ws(os.path.basename(os.path.dirname(os.path.dirname(path))))
+    if not path:
+        return False
+    ws = decode_ws(os.path.basename(os.path.dirname(os.path.dirname(str(path)))))
     low = ws.lower()
     return any(h in low for h in _DEV_HINTS)
 
 
 def looks_like_instruction(t: str) -> bool:
-    s = (t or "").strip()
+    s = str(t if t is not None else "").strip()
     if not s:
         return False
     if s.startswith("@") or s.startswith("/") or s.startswith("```"):
@@ -119,13 +143,7 @@ def _from_obj(o: dict):
     text = _text_parts(o.get("content") or o.get("text") or "")
     if not text:
         return out
-    t = o.get("time") or o.get("timestamp") or 0
-    try:
-        t = int(t)
-    except Exception:  # noqa: BLE001
-        t = 0
-    if t and t < 10_000_000_000:  # 秒 → 毫秒
-        t *= 1000
+    t = _norm_time(o.get("time") or o.get("timestamp") or 0)
     out.append({"role": role, "text": text.strip(), "time": t})
     return out
 
@@ -154,19 +172,20 @@ def _from_dsh(path: str, budget: int = 800_000_000):
                         o = json.loads(line.decode("utf-8", "replace"))
                     except Exception:  # noqa: BLE001
                         continue
+                    if not isinstance(o, dict):
+                        continue
                     typ = o.get("type") or ""
                     if typ not in ("user/message", "assistant/message"):
                         continue
                     data = o.get("data") or {}
+                    if not isinstance(data, dict):
+                        continue
                     role = "user" if typ.startswith("user") else "assistant"
                     content = data.get("content")
                     text = _text_parts(content) or str(data.get("text") or "")
                     if not text:
                         continue
-                    try:
-                        t = int(o.get("time") or 0)
-                    except Exception:  # noqa: BLE001
-                        t = 0
+                    t = _norm_time(o.get("time") or 0)
                     out.append({"role": role, "content": text.strip(), "text": text.strip(), "time": t})
     return out
 
@@ -202,14 +221,38 @@ def plan(items, since_ms: int = 0, limit: int = 500):
     from .reindex import _looks_like_my_life
     from .tags import tag_of
 
+    try:
+        since = max(0, int(since_ms or 0))
+    except (TypeError, ValueError, OverflowError):
+        since = 0
+    if isinstance(limit, bool):
+        limit_i = 500
+    else:
+        try:
+            limit_i = int(limit)
+        except (TypeError, ValueError, OverflowError):
+            limit_i = 500
+    if limit_i <= 0:
+        return []
+    if items is None:
+        return []
+    try:
+        source_items = list(items)
+    except TypeError:
+        return []
+
     cands, seen = [], set()
-    for it in items:
-        if it.get("role") != "user":
+    for it in source_items:
+        if not isinstance(it, dict) or it.get("role") != "user":
             continue
-        t = (it.get("text") or "").strip()
+        raw_text = it.get("text")
+        if not isinstance(raw_text, str):
+            continue
+        t = raw_text.strip()
         if len(t) < 4:
             continue
-        if since_ms and it.get("time") and it["time"] < since_ms:
+        tm = _norm_time(it.get("time"))
+        if since and tm and tm < since:
             continue
         if looks_like_instruction(t):
             continue
@@ -224,11 +267,11 @@ def plan(items, since_ms: int = 0, limit: int = 500):
             continue
         seen.add(key)
         cands.append({
-            "text": t[:60], "when": it.get("time") or int(time.time() * 1000),
+            "text": t[:60], "when": tm or int(time.time() * 1000),
             "tag": tag_of(t) or "", "kind": "preference" if pref else "anchor",
             "salience": 0.72 if pref else 0.8,
         })
-        if len(cands) >= limit:
+        if len(cands) >= limit_i:
             break
     return cands
 
@@ -249,22 +292,44 @@ def apply(cands, source: str = "import"):
     conn = db.get_conn()
     now = int(time.time() * 1000)
     created = skipped = 0
+    src = str(source or "import").strip() or "import"
+    try:
+        seq = list(cands or [])
+    except TypeError:
+        seq = []
     with db._lock:
-        for c in cands:
+        for c in seq:
+            if not isinstance(c, dict):
+                continue
+            raw_text = c.get("text")
+            if not isinstance(raw_text, str):
+                continue
+            text = raw_text.strip()
+            if not text:
+                continue
+            when = _norm_time(c.get("when")) or now
+            try:
+                sal = float(c.get("salience", 0.8))
+            except (TypeError, ValueError, OverflowError):
+                sal = 0.8
+            if not math.isfinite(sal):
+                sal = 0.8
+            sal = max(0.0, min(1.0, sal))
+            tag = str(c.get("tag") or "").strip()
             dup = conn.execute(
-                "SELECT 1 FROM episodes WHERE status='active' AND what=?", (c["text"],)
+                "SELECT 1 FROM episodes WHERE status='active' AND what=?", (text,)
             ).fetchone()
             if dup:
                 skipped += 1
                 continue
             ep_id = "im" + hashlib.sha1(
-                f"{c['text']}\x00{c['when']}".encode("utf-8")
+                f"{text}\x00{when}".encode("utf-8")
             ).hexdigest()[:13]
             conn.execute(
                 "INSERT INTO episodes(id, session_id, who, when_time, what, source_ids, salience,"
                 " tag, created_at, facets) VALUES(?,?,?,?,?,?,?,?,?,?)",
-                (ep_id, "", "user", c["when"], c["text"], source, c["salience"],
-                 c["tag"], now, ""),
+                (ep_id, "", "user", when, text, src, sal,
+                 tag, now, ""),
             )
             created += 1
         conn.commit()

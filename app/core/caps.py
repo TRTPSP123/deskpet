@@ -12,6 +12,7 @@
 """
 from __future__ import annotations
 
+import math
 import time
 import uuid
 
@@ -47,15 +48,44 @@ def _conn():
     return db.get_conn()
 
 
+def _key(key) -> str:
+    if isinstance(key, str):
+        return key
+    if key is None:
+        return ""
+    return str(key)
+
+
+def _norm_state(value) -> str:
+    if isinstance(value, str):
+        v = value.strip().lower()
+        if v in STATES:
+            return v
+    return "off"
+
+
+def _safe_uses(value) -> int:
+    if isinstance(value, bool) or value is None:
+        return 0
+    try:
+        f = float(value)
+        if not math.isfinite(f):
+            return 0
+        return max(0, int(f))
+    except (TypeError, ValueError, OverflowError):
+        return 0
+
+
 def _row(key: str):
     return _conn().execute("SELECT * FROM capabilities WHERE key=?", (key,)).fetchone()
 
 
 def state_of(key: str) -> str:
-    r = _row(key)
+    k = _key(key)
+    r = _row(k)
     if r:
-        return (r["state"] or "off")
-    return DEFAULT_STATE.get(key, "off")
+        return _norm_state(r["state"])
+    return DEFAULT_STATE.get(k, "off")
 
 
 def all_states() -> list[dict]:
@@ -64,73 +94,97 @@ def all_states() -> list[dict]:
         r = _row(k)
         out.append({
             "key": k, "name": name, "desc": desc,
-            "state": (r["state"] if r else DEFAULT_STATE.get(k, "off")),
-            "uses": int(r["uses"]) if r else 0,
+            "state": _norm_state(r["state"]) if r else DEFAULT_STATE.get(k, "off"),
+            "uses": _safe_uses(r["uses"]) if r else 0,
             "last_used_at": r["last_used_at"] if r else None,
         })
     return out
 
 
 def set_state(key: str, state: str, why: str = "user") -> str:
-    if key not in REGISTRY:
+    if not isinstance(key, str) or key not in REGISTRY:
         raise ValueError("没有这个能力")
-    if state not in STATES:
+    if not isinstance(state, str):
         raise ValueError("三态只有 off/once/on")
+    state_norm = state.strip().lower()
+    if state_norm not in STATES:
+        raise ValueError("三态只有 off/once/on")
+    if isinstance(why, str):
+        why_s = why.strip()
+    elif why is None:
+        why_s = ""
+    else:
+        why_s = str(why).strip()
+    if not why_s:
+        why_s = "user"
+    detail = f"{state_norm} by {why_s}"[:200]
     c = _conn()
     with db._lock:
         c.execute(
             "INSERT INTO capabilities(key, state, updated_at) VALUES(?,?,?) "
             "ON CONFLICT(key) DO UPDATE SET state=excluded.state, updated_at=excluded.updated_at",
-            (key, state, _now()),
+            (key, state_norm, _now()),
         )
         c.execute("INSERT INTO cap_audit(id, key, action, detail, created_at) VALUES(?,?,?,?,?)",
-                  (uuid.uuid4().hex, key, "grant", f"{state} by {why}", _now()))
+                  (uuid.uuid4().hex, key, "grant", detail, _now()))
         c.commit()
-    return state
+    return state_norm
 
 
 def allow(key: str) -> bool:
     """真要用之前问一句。`once` 在**用完之后**收回，不是用之前。"""
-    if key not in REGISTRY:
+    k = _key(key)
+    if k not in REGISTRY:
         return False
-    return state_of(key) in ("once", "on")
+    return state_of(k) in ("once", "on")
 
 
 def mark_used(key: str, detail: str = "") -> None:
     """记一次使用；如果是 `once`，用完就收回 off。"""
+    k = _key(key)
+    if k not in REGISTRY:
+        return
+    if isinstance(detail, str):
+        detail_s = detail
+    elif detail is None:
+        detail_s = ""
+    else:
+        detail_s = str(detail)
     c = _conn()
     now = _now()
     with db._lock:
-        cur = c.execute("SELECT state FROM capabilities WHERE key=?", (key,)).fetchone()
+        cur = c.execute("SELECT state FROM capabilities WHERE key=?", (k,)).fetchone()
         if cur is not None:
             c.execute("UPDATE capabilities SET uses=COALESCE(uses,0)+1, last_used_at=? WHERE key=?",
-                      (now, key))
-            cur_state = cur["state"] or "off"
+                      (now, k))
+            cur_state = _norm_state(cur["state"])
         else:
             # K630：默认开启的能力（web_search 等）从来没写过 capabilities 行，
             # 原 UPDATE 命中 0 行，导致用量统计永远 uses=0 / last_used_at=None。
-            cur_state = DEFAULT_STATE.get(key, "off")
-            if key in REGISTRY:
-                c.execute(
-                    "INSERT INTO capabilities(key, state, uses, last_used_at, updated_at) "
-                    "VALUES(?,?,?,?,?)",
-                    (key, cur_state, 1, now, now),
-                )
+            cur_state = _norm_state(DEFAULT_STATE.get(k, "off"))
+            c.execute(
+                "INSERT INTO capabilities(key, state, uses, last_used_at, updated_at) "
+                "VALUES(?,?,?,?,?)",
+                (k, cur_state, 1, now, now),
+            )
         c.execute("INSERT INTO cap_audit(id, key, action, detail, created_at) VALUES(?,?,?,?,?)",
-                  (uuid.uuid4().hex, key, "use", detail[:200], now))
+                  (uuid.uuid4().hex, k, "use", detail_s[:200], now))
         if cur_state == "once":
-            c.execute("UPDATE capabilities SET state='off', updated_at=? WHERE key=?", (now, key))
+            c.execute("UPDATE capabilities SET state='off', updated_at=? WHERE key=?", (now, k))
             c.execute("INSERT INTO cap_audit(id, key, action, detail, created_at) VALUES(?,?,?,?,?)",
-                      (uuid.uuid4().hex, key, "revoke", "once 用完自动收回", now))
+                      (uuid.uuid4().hex, k, "revoke", "once 用完自动收回", now))
         c.commit()
 
 
 def audit(limit: int = 50) -> list[dict]:
     # K631：负 limit 会返回整表，统一夹到 1..200。
-    try:
-        n = int(limit)
-    except (TypeError, ValueError):
+    if isinstance(limit, bool):
         n = 50
+    else:
+        try:
+            n = int(limit)
+        except (TypeError, ValueError, OverflowError):
+            n = 50
     n = max(1, min(n, 200))
     rows = _conn().execute(
         "SELECT key, action, detail, created_at FROM cap_audit ORDER BY created_at DESC LIMIT ?",

@@ -52,7 +52,7 @@
     {
       "name": "R11_diary_marks_validate_day_and_range",
       "ok": true,
-      "detail": "{\"bad_day\": {\"ok\": false, \"error\": \"day 必须是 YYYY-MM-DD 的真实日期\"}, \"neg\": {\"ok\": false, \"error\": \"range\"}, \"huge\": {\"ok\": false, \"error\": \"range too large\"}, \"ok\": {\"ok\": true, \"id\": \"c8673b9215014f0d\"}, \"del\": {\"ok\": true}, \"before\": 0, \"after\": 0}"
+      "detail": "{\"bad_day\": {\"ok\": false, \"error\": \"day 必须是 YYYY-MM-DD 的真实日期\"}, \"neg\": {\"ok\": false, \"error\": \"range\"}, \"huge\": {\"ok\": false, \"error\": \"range too large\"}, \"ok\": {\"ok\": true, \"id\": \"0d9ba11553584475\"}, \"del\": {\"ok\": true}, \"before\": 0, \"after\": 0}"
     },
     {
       "name": "R12_episode_search_like_escapes_wildcards",
@@ -97,7 +97,7 @@
     {
       "name": "R20_debug_log_uses_data_home_caps_and_rotates",
       "ok": true,
-      "detail": "{\"ok\": {\"ok\": true}, \"first\": {\"event\": \"face\", \"t\": \"11:04:32\"}, \"big\": {\"ok\": false, \"error\": \"日志内容太大\"}, \"lines_after_big\": 1, \"rot\": {\"ok\": true}, \"rot_old\": true, \"rot_len\": 37}"
+      "detail": "{\"ok\": {\"ok\": true}, \"first\": {\"event\": \"face\", \"t\": \"09:20:40\"}, \"big\": {\"ok\": false, \"error\": \"日志内容太大\"}, \"lines_after_big\": 1, \"rot\": {\"ok\": true}, \"rot_old\": true, \"rot_len\": 37}"
     },
     {
       "name": "R04_migrate_data_uses_sqlite_online_backup",

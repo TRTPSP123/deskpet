@@ -1,0 +1,143 @@
+{
+  "suite": "k656_electron",
+  "passed": 25,
+  "failed": 0,
+  "total": 25,
+  "results": [
+    {
+      "name": "Electron 启动并暴露 CDP 目标",
+      "ok": true,
+      "detail": "{\"returncode\": null, \"targets\": [\"http://127.0.0.1:55745/shell.html?t=1798039265735\"]}"
+    },
+    {
+      "name": "主窗 shell.html 页面出现",
+      "ok": true,
+      "detail": "[\"http://127.0.0.1:55745/shell.html?t=1798039265735\"]"
+    },
+    {
+      "name": "主窗加载后收到可见性 true",
+      "ok": true,
+      "detail": "true"
+    },
+    {
+      "name": "主窗收到主进程光标向量",
+      "ok": true,
+      "detail": "{\"x\": 0.85, \"y\": 1, \"near\": false, \"intensity\": 0.35, \"at\": 1798039267514}"
+    },
+    {
+      "name": "主窗养成状态写入",
+      "ok": true,
+      "detail": "{\"level\": 1, \"coins\": 20, \"equipped\": \"\"}"
+    },
+    {
+      "name": "最小化后显式可见性事件暂停视频",
+      "ok": true,
+      "detail": "{\"vis\": false, \"hid\": true, \"doc\": false}"
+    },
+    {
+      "name": "openRoom 恢复可见性并复位暂停",
+      "ok": true,
+      "detail": "{\"vis\": true, \"hid\": false}"
+    },
+    {
+      "name": "最小化时 openCare 恢复主窗并打开养成面板",
+      "ok": true,
+      "detail": "{\"vis\": true, \"open\": true}"
+    },
+    {
+      "name": "openCare 面板内嵌养成页加载",
+      "ok": true,
+      "detail": "5"
+    },
+    {
+      "name": "enterMini 后主窗收到隐藏事件",
+      "ok": true,
+      "detail": "false"
+    },
+    {
+      "name": "迷你窗页面创建",
+      "ok": true,
+      "detail": "[\"http://127.0.0.1:55745/mini.html?t=1798039272636\", \"http://127.0.0.1:55745/mini_chat.html?t=1798039272683\", \"http://127.0.0.1:55745/shell.html?t=1798039265735\"]"
+    },
+    {
+      "name": "迷你窗脚本加载完成",
+      "ok": true,
+      "detail": "{\"ready\": \"complete\", \"fn\": \"function\"}"
+    },
+    {
+      "name": "迷你窗加载后收到可见性 true",
+      "ok": true,
+      "detail": "true"
+    },
+    {
+      "name": "迷你窗收到主进程光标向量",
+      "ok": true,
+      "detail": "{\"x\": -1, \"y\": 0.3, \"near\": false, \"intensity\": 0.35, \"at\": 1798039273566}"
+    },
+    {
+      "name": "迷你窗光标感应挂上舞台类名",
+      "ok": true,
+      "detail": "true"
+    },
+    {
+      "name": "迷你窗养成卡片渲染 5 个动作",
+      "ok": true,
+      "detail": "5"
+    },
+    {
+      "name": "迷你窗摸头成功且金币上涨",
+      "ok": true,
+      "detail": "{\"before\": 20, \"after\": 31}"
+    },
+    {
+      "name": "迷你窗 miniOpenRoom 恢复主窗",
+      "ok": true,
+      "detail": "true"
+    },
+    {
+      "name": "迷你窗回房间后自身隐藏（无双桌宠）",
+      "ok": true,
+      "detail": "false"
+    },
+    {
+      "name": "再次 enterMini 切到迷你且主窗隐藏",
+      "ok": true,
+      "detail": "{\"mini\": true, \"shell\": false}"
+    },
+    {
+      "name": "迷你窗 openCare 打开主窗养成面板并收起迷你",
+      "ok": true,
+      "detail": "{\"shell\": {\"vis\": true, \"open\": true}, \"mini\": false}"
+    },
+    {
+      "name": "收进托盘隐藏时显式暂停",
+      "ok": true,
+      "detail": "{\"vis\": false, \"hid\": true}"
+    },
+    {
+      "name": "托盘恢复后可见性复位",
+      "ok": true,
+      "detail": "{\"vis\": true, \"hid\": false}"
+    },
+    {
+      "name": "主窗无脚本错误",
+      "ok": true,
+      "detail": "[]"
+    },
+    {
+      "name": "迷你窗脚本可正常求值",
+      "ok": true,
+      "detail": "[]"
+    }
+  ],
+  "evidence": {
+    "shell_errors": [],
+    "mini_errors": [],
+    "targets": [
+      "http://127.0.0.1:55745/shell.html?t=1798039265735",
+      "http://127.0.0.1:55745/mini.html?t=1798039272636",
+      "http://127.0.0.1:55745/mini_chat.html?t=1798039272683"
+    ],
+    "electron_log_tail": "\n\nDevTools listening on ws://127.0.0.1:55746/devtools/browser/ef2962ab-b14b-4d5a-b065-ec98c21f74ae\n[17024:1223/232108.481:ERROR:debug_utils.cc(14)] Hit debug scenario: 4\n[17024:1223/232112.577:ERROR:debug_utils.cc(14)] Hit debug scenario: 4\n[17024:1223/232114.595:ERROR:debug_utils.cc(14)] Hit debug scenario: 4\n[17024:1223/232114.700:ERROR:debug_utils.cc(14)] Hit debug scenario: 4\n"
+  }
+}

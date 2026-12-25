@@ -81,7 +81,7 @@
   .share-note b{color:#7c3aed;font-weight:600}
 </style>
   <script src="/font-runtime.js?v=20261202f4" data-font-page="chat"></script>
-  <script src="/background-runtime.js?v=20261202b3" data-bg-page="chat"></script>
+  <script src="/background-runtime.js?v=20261224k669" data-bg-page="chat"></script>
 </head>
 <body>
   <header class="topbar">
@@ -481,6 +481,7 @@
         <span class="field-label">数据</span>
         <div class="guardian-note" id="dataBox">读取中…</div>
         <div class="guardian-note"><a href="/health.html" target="_blank" style="color:#7c3aed">打开体检页 →</a>　
+          <a href="/proactive.html" target="_blank" style="color:#7c3aed">主动开口回看 →</a>　
           <a href="/api/memory/export.csv" download style="color:#7c3aed">导出记忆（CSV）</a>　
           <a href="#" id="sampleBackup" style="color:#7c3aed">抽查最近 3 份备份</a></div>
         <div class="guardian-note" id="sampleOut" style="display:none"></div>
@@ -807,6 +808,15 @@ fetch('/api/settings',{cache:'no-store'}).then(function(r){return r.json();}).th
        必须放在 app.js 之前——app.js 启动时就要 getElementById("robotMode") -->
   <div id="robotMode" class="robot-mode" hidden>
     <button class="robot-exit" id="robotExit" aria-label="退出机器人形态">✕</button>
+    <!-- K659 随声灯光：正在听角标（只读，不挡点击） -->
+    <div class="robot-listen" id="robotListen" hidden role="status" aria-live="polite">正在听</div>
+    <!-- K658 说话语气氛围灯：跟着说话快慢/轻重/情绪变频率、亮度和色温 -->
+    <div id="robotLight" class="robot-light idle" aria-hidden="true">
+      <div class="rl-halo"></div>
+      <div class="rl-ring rl-ring2"></div>
+      <div class="rl-ring"></div>
+      <div class="rl-beam"></div>
+    </div>
     <div class="robot-face" id="robotFace">
       <svg viewBox="0 0 300 130" class="robot-eyes" id="robotEyes">
         <!-- 纯眼睛版 v2（2026-11-28）：仍然只有眉毛 + 眼白 + 瞳孔 + 高光，没加任何新元素。
@@ -917,6 +927,8 @@ fetch('/api/settings',{cache:'no-store'}).then(function(r){return r.json();}).th
            注意这不是给手机发指令转屏（浏览器没这个权限），而是把整个机器人界面
            转 90°——手机横着拿时点它，画面正好正过来。 -->
       <button type="button" data-act="orient" id="robotOrientBtn" aria-pressed="false">竖屏</button>
+      <button type="button" data-act="light" id="robotLightBtn" aria-pressed="true" title="说话灯光：跟着语气变快慢、变亮暗">灯光</button>
+      <button type="button" data-act="mic" id="robotMicBtn" aria-pressed="false" title="随声灯光：听音乐/人声，只在本机内存分析，不录音、不上传">随声关</button>
     </div>
     <div class="robot-bracket" id="robotBracket"></div>
     <div class="robot-hint" id="robotHint">双击屏幕退出 · 点一下看按钮</div>
@@ -932,12 +944,14 @@ fetch('/api/settings',{cache:'no-store'}).then(function(r){return r.json();}).th
 
   <script src="/sym.js"></script>
   <script src="/sound_pan.js"></script>
-  <script src="/app.js?v=20261221h"></script>
+  <script src="/voice_bus.js?v=20261223c"></script>
+  <script src="/voice-light.js?v=20261223b"></script>
+  <script src="/app.js?v=20261223c"></script>
   <script src="/onboarding.js?v=20261121art"></script>
   <link rel="stylesheet" href="/mobile.css?v=20261204full1">
 
 
-  <script src="/petid.js?v=20261202look" defer></script>
+  <script src="/petid.js?v=20261224k669" defer></script>
   <script src="/sfx.js" defer></script>
   <script src="/heartbeat.js?v=20261125hb" defer></script>
 </body>

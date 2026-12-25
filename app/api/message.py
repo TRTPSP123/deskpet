@@ -74,6 +74,8 @@ def _normalize_attachments(raw: list) -> list[dict]:
 
 @router.post("/api/message")
 def send_message(req: MessageIn) -> dict:
+    import time as _pace_time
+    _pace_t0 = _pace_time.time()
     if not store.session_exists(req.session_id):
         raise HTTPException(status_code=404, detail="session not found")
 
@@ -220,14 +222,26 @@ def send_message(req: MessageIn) -> dict:
     except Exception as _exc:  # 留痕，不再静默
         _log_exc('msg.L136', _exc)
 
-    result = reply_mod.generate_reply(req.session_id, req.content, origin=(req.origin or "self"),
-                                      attachments=attachments)
+    # 3.2 自我参照召回（K666）：偶尔想起一周前对方说过的话，接得上才提、带频控
+    self_ref_info = None
+    self_ref_hint = ""
+    if (req.origin or "self") == "self":
+        try:
+            from ..persona import self_ref as _self_ref
+            self_ref_info = _self_ref.build_hint(req.session_id)
+            if self_ref_info:
+                self_ref_hint = self_ref_info.get("hint") or ""
+        except Exception as _exc:  # 留痕，不影响回复
+            _log_exc('msg.self_ref', _exc)
+
+    result = reply_mod.generate_reply(req.session_id, req.content, extra_hint=self_ref_hint,
+                                      origin=(req.origin or "self"), attachments=attachments)
     reply = result["reply"]
 
     # 具体名词回显兜底（2026-11-25，用户 m22710 批准）：
     # 用户句里有地名/时间/数字量词/引号内容，而回复一个都没提 → 带更强指令重生成一次。
     # 任何异常都退回原回复，不影响主链路。
-    if reply and not result.get("crisis") and result.get("source") != "assistant_lead":
+    if reply and not result.get("crisis") and result.get("source") not in ("assistant_lead", "deskpet_butler"):
         try:
             from ..llm import echo as _echo
             if _echo.should_retry(req.content, reply):
@@ -253,11 +267,64 @@ def send_message(req: MessageIn) -> dict:
         except Exception as _exc:  # 留痕，不再静默
             _log_exc('msg.L151', _exc)
 
+    # 3.6 出错修复阶梯（K665）：用户说「你刚才不是这么说的/你答应过我的/你根本没帮我查」→
+    # 按 24h 内同类次数给 承认→道歉+补偿→自嘲+改变 的前缀修补（确定性，不依赖模型）
+    repair_info = None
+    if reply and crisis not in ("high", "legal"):
+        try:
+            from ..persona import repair as _repair
+            reply, repair_info = _repair.apply(req.session_id, req.content, reply)
+        except Exception as _exc:  # 留痕，不影响回复
+            _log_exc('msg.repair', _exc)
+
+    # 3.9 拟人节奏（K664）：想一下再开口，不是秒回。
+    # 目标是从用户发出→它开口的总时长；模型自己已花掉的时间先扣掉，不够才补睡。
+    pace_ms = 0
+    if reply and crisis not in ("high", "legal") and source != "deskpet_butler":
+        try:
+            from ..persona import pacing as _pacing
+            pace_ms = _pacing.apply_pace(
+                req.content, reply,
+                elapsed_ms=(_pace_time.time() - _pace_t0) * 1000.0,
+                session_id=req.session_id,
+                task_mode=(source == "assistant_lead"),
+            )
+        except Exception as _exc:  # 留痕，不影响回复
+            _log_exc('msg.pacing', _exc)
+
     # 4. 回复落库：危机时 reply 为空，不落库、不留气泡，只给警示
     voice_clip = ""
     voice_ms = 0
+    _mem_why = None
     if reply:
         asst_msg = store.save_message(req.session_id, "assistant", reply, source=source, bracket=bracket or "")
+        # K674 记忆出处：把本轮真正注入的记忆钉到这条回复上（失败不影响回复）
+        _mem_why = None
+        try:
+            from .. import db as _db
+            from ..memory import provenance as _prov
+            _inj = result.get("memory_injected") or {}
+            _items = _prov.enrich(
+                _db.get_conn(), req.session_id, _inj.get("items") or [],
+                audit_id=str(_inj.get("audit_id") or result.get("memory_v3_audit_id") or ""),
+                default_ts=asst_msg.get("time"),
+            )
+            if _items:
+                _aid = str(_inj.get("audit_id") or result.get("memory_v3_audit_id") or "")
+                _prov.save(_db.get_conn(), asst_msg["message_id"], req.session_id, _items,
+                           audit_id=_aid, now_ms=asst_msg.get("time"))
+                _mem_why = {"count": len(_items), "items": _items, "audit_id": _aid,
+                            "note": "这是这一轮真的塞进提示词的记忆；点开可核对来源，去“它记得的你”能改能删。"}
+                from ..core import milestones as _ms
+                _ms.on_memory_used(req.session_id, len(_items), now_ms=asst_msg.get("time"))
+        except Exception as _exc:  # 留痕，不影响回复
+            _log_exc('msg.provenance', _exc)
+        # K674 关系里程碑：按真实消息与关系状态幂等记一笔
+        try:
+            from ..core import milestones as _ms
+            _ms.observe_round(req.session_id, req.content, reply, now_ms=asst_msg.get("time"))
+        except Exception as _exc:  # 留痕，不影响回复
+            _log_exc('msg.milestones', _exc)
         # 对方这条是语音，它就回语音（2026-12-01 主人定）；合成失败退回文字
         if (req.content_type or "text") == "voice":
             try:
@@ -289,6 +356,22 @@ def send_message(req: MessageIn) -> dict:
         import time as _time
         asst_msg = {"seq": -1, "message_id": "", "time": int(_time.time() * 1000)}
 
+    # K674 交付层：1~3 个气泡 + 每段停顿/动作/表情归属（语音消息不拆）
+    _emo_out = str(result.get("emotion") or _current_emotion(req.session_id))
+    _int_out = float(result.get("emotion_intensity") or _current_intensity(req.session_id))
+    _ct_out = "voice" if voice_clip else "text"
+    _bubbles = []
+    if reply:
+        try:
+            from ..core import delivery as _delivery
+            _plan = _delivery.plan(
+                reply, bracket=bracket or "", emotion=_emo_out,
+                audio=voice_clip, is_voice=(_ct_out == "voice"),
+            )
+            _bubbles = _plan.get("bubbles") or []
+        except Exception as _exc:  # 留痕，退回单气泡
+            _log_exc('msg.delivery', _exc)
+
     resp = {
         "ack": {
             "client_msg_id": req.client_msg_id,
@@ -299,15 +382,21 @@ def send_message(req: MessageIn) -> dict:
             "seq": asst_msg["seq"],
             "message_id": asst_msg["message_id"],
             "content": reply,
-            "content_type": "voice" if voice_clip else "text",
+            "content_type": _ct_out,
             "audio": voice_clip,
             "audio_ms": voice_ms,
             "time": asst_msg["time"],
             "source": source,
-            "emotion": str(result.get("emotion") or _current_emotion(req.session_id)),
-            "emotion_intensity": float(result.get("emotion_intensity") or _current_intensity(req.session_id)),
+            "emotion": _emo_out,
+            "emotion_intensity": _int_out,
             "performance": result.get("performance"),
             "bracket": bracket,
+            "pace_ms": pace_ms,
+            "repair": repair_info,
+            "bubbles": _bubbles,
+            "memory_why": _mem_why,
+            "self_ref": ({"text": self_ref_info.get("text"), "age_days": self_ref_info.get("age_days")}
+                         if self_ref_info else None),
         },
     }
     # 计费提醒：到 80%/95% 各提醒一次，走独立 system_warning，不进角色气泡
@@ -390,6 +479,36 @@ def _current_intensity(session_id: str) -> float:
         return 0.0
 
 
+def _attach_bubbles(msgs: list[dict]) -> list[dict]:
+    """K674：给历史里的助手消息补上交付气泡（短消息仍是 1 条；语音/用户消息不拆）。"""
+    try:
+        from ..core import delivery as _delivery
+        ids = [str(m.get("id") or "") for m in (msgs or [])
+               if isinstance(m, dict) and m.get("role") == "assistant" and m.get("id")]
+        has_why = set()
+        if ids:
+            from .. import db as _db
+            q = ",".join("?" for _ in ids[:200])
+            try:
+                rows = _db.get_conn().execute(
+                    "SELECT message_id FROM memory_provenance WHERE message_id IN (" + q + ")",
+                    tuple(ids[:200]),
+                ).fetchall()
+                has_why = {str(r["message_id"]) for r in rows}
+            except Exception:
+                has_why = set()
+        for m in msgs or []:
+            if not isinstance(m, dict) or m.get("role") != "assistant":
+                continue
+            ct = str(m.get("content_type") or "text")
+            m["bubbles"] = _delivery.text_for_history(m.get("content") or "") if ct != "voice" else [str(m.get("content") or "")]
+            if str(m.get("id") or "") in has_why:
+                m["has_memory_why"] = True
+    except Exception:
+        pass
+    return msgs
+
+
 @router.get("/api/session/{session_id}/messages")
 def get_messages(session_id: str, after_seq: int = 0, before_seq: int = 0,
                  limit: int = 100, recent: int = 0, q: str = "") -> dict:
@@ -398,14 +517,14 @@ def get_messages(session_id: str, after_seq: int = 0, before_seq: int = 0,
     # 底本里按关键词找（2026-12-01）：命中就只回命中段，前端自己按天分组
     if q.strip():
         msgs = store.search_messages(session_id, q, limit=200)
-        return {"messages": msgs, "latest_seq": seq_mod.latest_seq(session_id), "matched": len(msgs)}
+        return {"messages": _attach_bubbles(msgs), "latest_seq": seq_mod.latest_seq(session_id), "matched": len(msgs)}
     # before_seq：往上翻一页（先取 seq<before 的最后 N 条，再翻回升序）
     if before_seq > 0:
         msgs = store.get_messages_before(session_id, before_seq, limit)
-        return {"messages": msgs, "latest_seq": seq_mod.latest_seq(session_id)}
+        return {"messages": _attach_bubbles(msgs), "latest_seq": seq_mod.latest_seq(session_id)}
     # recent=1：首屏要"最近这一屏"，取最后 N 条（老逻辑是取最早 N 条，会显示很早以前的内容）
     if recent:
         msgs = store.get_recent_messages(session_id, limit)
     else:
         msgs = store.get_messages(session_id, after_seq, limit)
-    return {"messages": msgs, "latest_seq": seq_mod.latest_seq(session_id)}
+    return {"messages": _attach_bubbles(msgs), "latest_seq": seq_mod.latest_seq(session_id)}

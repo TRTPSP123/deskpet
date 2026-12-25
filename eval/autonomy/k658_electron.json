@@ -1,0 +1,74 @@
+{
+  "suite": "k658_electron",
+  "passed": 8,
+  "failed": 0,
+  "total": 8,
+  "results": [
+    {
+      "name": "Electron 启动并暴露 CDP 目标",
+      "ok": true,
+      "detail": "{\"returncode\": null, \"targets\": [\"http://127.0.0.1:55412/shell.html?t=1798039161156\"]}"
+    },
+    {
+      "name": "Electron 主窗 shell.html 出现",
+      "ok": true,
+      "detail": "[\"http://127.0.0.1:55412/shell.html?t=1798039161156\"]"
+    },
+    {
+      "name": "Electron 壳页与内层语音灯引擎就位，待机不亮灯",
+      "ok": true,
+      "detail": "{\"edge\": \"0\", \"halo\": \"0\"}"
+    },
+    {
+      "name": "Electron 真机：内层慢句点亮壳页氛围灯（频率≈0.6Hz、青蓝色、柔和不刺眼）",
+      "ok": true,
+      "detail": "{\"available\": true, \"enabled\": true, \"state\": {\"active\": true, \"mode\": \"cadence\", \"source\": \"system\", \"emotion\": \"calm\", \"urgency\": 0.02, \"pulseHz\": 0.603, \"brightness\": 0.2656, \"opacity\": 0.2815, \"wave\": 0.9917, \"hue\": 195, \"hue2\": 231, \"sat\": 84, \"scale\": 1.0058, \"level\": 0, \"onsetRate\": 0, \"audioAttached\": false, \"t\": 0.047, \"ambientKind\": \"\", \"bpm\": 0, \"beat\": 0, \"bass\": 0, \"treble\": 0, \"centroid\": 0}, \"css\": {\"hue\": \"195\", \"b\": \"0.266\", \"op\": \"0.281\", \"pulse\": \"0.992\", \"hz\": \"0.60\", \"scale\": \"1.006\"}, \"speakingClass\": true, \"voicing\": true, \"edgeOpacity\": \"0.1967\", \"haloOpacity\": \"0.281\", \"ringOpacity\": \"0.23042\"}"
+    },
+    {
+      "name": "Electron 真机：内层急促句点亮壳页氛围灯（频率>=2.8Hz、暖红色、边光/光环可见、截图落盘）",
+      "ok": true,
+      "detail": "{\"available\": true, \"enabled\": true, \"state\": {\"active\": true, \"mode\": \"cadence\", \"source\": \"system\", \"emotion\": \"angry\", \"urgency\": 1, \"pulseHz\": 3.2, \"brightness\": 0.5837, \"opacity\": 0.6188, \"wave\": 0, \"hue\": 9, \"hue2\": 45, \"sat\": 96, \"scale\": 1.02, \"level\": 0, \"onsetRate\": 0, \"audioAttached\": false, \"t\": 0.152, \"ambientKind\": \"\", \"bpm\": 0, \"beat\": 0, \"bass\": 0, \"treble\": 0, \"centroid\": 0}, \"css\": {\"hue\": \"9\", \"b\": \"0.584\", \"op\": \"0.619\", \"pulse\": \"0.000\", \"hz\": \"3.20\", \"scale\": \"1.020\"}, \"speakingClass\": true, \"voicing\": true, \"edgeOpacity\": \"0.4333\", \"haloOpacity\": \"0.619\", \"ringOpacity\": \"0.50758\"}"
+    },
+    {
+      "name": "Electron 真机：停止说话后氛围灯熄灭",
+      "ok": true,
+      "detail": "{\"edge\": \"0\", \"speaking\": false}"
+    },
+    {
+      "name": "Electron 真机：壳内本地提醒（专注到点）也走同一套灯并正常熄灭",
+      "ok": true,
+      "detail": "{\"edge\": \"0.4081\", \"off\": \"0\"}"
+    },
+    {
+      "name": "Electron 主窗无脚本错误",
+      "ok": true,
+      "detail": "[]"
+    }
+  ],
+  "evidence": {
+    "slow": {
+      "css": {
+        "hue": "195",
+        "b": "0.266",
+        "op": "0.281",
+        "pulse": "0.992",
+        "hz": "0.60",
+        "scale": "1.006"
+      },
+      "edge": "0.1967",
+      "halo": "0.281"
+    },
+    "fast": {
+      "css": {
+        "hue": "9",
+        "b": "0.584",
+        "op": "0.619",
+        "pulse": "0.000",
+        "hz": "3.20",
+        "scale": "1.020"
+      },
+      "edge": "0.4333",
+      "halo": "0.619"
+    }
+  }
+}

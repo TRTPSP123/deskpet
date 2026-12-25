@@ -1,0 +1,239 @@
+{
+  "suite": "k656_browser",
+  "passed": 42,
+  "failed": 0,
+  "total": 42,
+  "results": [
+    {
+      "name": "养成页首屏渲染",
+      "ok": true,
+      "detail": "{\"stats\": 4, \"ach\": 12, \"shop\": 8}"
+    },
+    {
+      "name": "养成页首屏空态文案与签到可用",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "小物预览都画出本地 SVG",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "摸头后金币/好感/成就即时更新",
+      "ok": true,
+      "detail": "小桌眯起眼睛蹭了蹭你的手。 · 解锁成就「第一次摸摸」 +10🪙"
+    },
+    {
+      "name": "摸头后按钮进入冷却",
+      "ok": true,
+      "detail": "🤚\n摸摸头\n8 秒后再来"
+    },
+    {
+      "name": "喂食后金币 43 且解锁开饭啦",
+      "ok": true,
+      "detail": "小桌吃得很香，尾巴都翘起来了。 · 解锁成就「开饭啦」 +10🪙"
+    },
+    {
+      "name": "签到后禁用并显示连续天数",
+      "ok": true,
+      "detail": "今天已经签过啦，连续 1 天。"
+    },
+    {
+      "name": "金币够 50 后小叶芽可买",
+      "ok": true,
+      "detail": "买下"
+    },
+    {
+      "name": "买下小叶芽扣 50 币且转为可换上",
+      "ok": true,
+      "detail": "1"
+    },
+    {
+      "name": "装备小叶芽后页内徽章显示",
+      "ok": true,
+      "detail": "item eq"
+    },
+    {
+      "name": "摘下小物后徽章隐藏",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "周记文案与统计更新",
+      "ok": true,
+      "detail": "这周你喂了 1 次、摸了摸 1 下、签到 1 天。它都记着呢，但不会跟你算账。"
+    },
+    {
+      "name": "近期记录已出现",
+      "ok": true,
+      "detail": "8"
+    },
+    {
+      "name": "养成页桌面端无脚本错误",
+      "ok": true,
+      "detail": "[]"
+    },
+    {
+      "name": "390px 养成页不横向溢出且单列",
+      "ok": true,
+      "detail": "{\"overflow\": 0, \"shop_cols\": 1}"
+    },
+    {
+      "name": "390px 养成页小物预览不缺失",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "养成页移动端无脚本错误",
+      "ok": true,
+      "detail": "[]"
+    },
+    {
+      "name": "总览失败显示错误横幅含后端原因",
+      "ok": true,
+      "detail": "没读到小桌的养成数据：db busy"
+    },
+    {
+      "name": "总览失败时不渲染假数据",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "点重试恢复且错误横幅消失",
+      "ok": true,
+      "detail": "{\"n\": 2}"
+    },
+    {
+      "name": "错误重试流程无脚本错误",
+      "ok": true,
+      "detail": "[]"
+    },
+    {
+      "name": "测试前置：装备小叶芽成功",
+      "ok": true,
+      "detail": "换上「小叶芽」啦。"
+    },
+    {
+      "name": "主窗侧栏养成状态条出现",
+      "ok": true,
+      "detail": "Lv.1 刚见面\n1 金币\n精神很好"
+    },
+    {
+      "name": "主窗 __petCare 状态写入",
+      "ok": true,
+      "detail": "{\"level\": 1, \"coins\": 1, \"equipped\": \"leaf\"}"
+    },
+    {
+      "name": "主窗养成状态条可点击",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "主窗点击导航打开内嵌养成页",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "内嵌养成页显示关闭按钮",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "内嵌页关闭消息能关掉面板并清空 iframe",
+      "ok": true,
+      "detail": "about:blank"
+    },
+    {
+      "name": "Electron openCare 回调能打开养成面板",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "光标感应写入并驱动主窗视差",
+      "ok": true,
+      "detail": "{\"sense\": {\"x\": 0.8, \"y\": -0.4, \"intensity\": 0.5}, \"face\": \"translate(2px, -0.6px) rotate(0.52deg)\"}"
+    },
+    {
+      "name": "隐藏可见性事件暂停视频并置 hidden",
+      "ok": true,
+      "detail": "{\"vis\": false, \"hidden\": true, \"paused\": 1}"
+    },
+    {
+      "name": "恢复可见性事件复位",
+      "ok": true,
+      "detail": "{\"vis\": true, \"hidden\": false, \"paused\": 0}"
+    },
+    {
+      "name": "主窗无脚本错误",
+      "ok": true,
+      "detail": "[]"
+    },
+    {
+      "name": "迷你窗加载后显示已装备徽章",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "迷你窗菜单包含小桌养成",
+      "ok": true,
+      "detail": "🐾\n小桌养成"
+    },
+    {
+      "name": "迷你窗养成卡片渲染状态与 5 动作",
+      "ok": true,
+      "detail": "Lv.1 刚见面\n🪙 1\n好感 2\n连签 1 天"
+    },
+    {
+      "name": "迷你窗摸头后金币/经验变化并显示提示",
+      "ok": true,
+      "detail": "{\"before\": 1, \"after\": 2, \"msg\": \"小桌眯起眼睛蹭了蹭你的手。\"}"
+    },
+    {
+      "name": "迷你窗光标感应写入角度变量",
+      "ok": true,
+      "detail": "{\"on\": true, \"lx\": \"0.40\", \"ly\": \"0.20\", \"sense\": {\"x\": 0.8, \"y\": 0.4, \"intensity\": 0.5}}"
+    },
+    {
+      "name": "迷你窗隐藏时收起卡片菜单气泡",
+      "ok": true,
+      "detail": "{\"vis\": false, \"card\": true, \"menu\": true, \"bubble\": true}"
+    },
+    {
+      "name": "迷你窗恢复可见性",
+      "ok": true,
+      "detail": "{\"vis\": true}"
+    },
+    {
+      "name": "迷你窗完整养成调用 openCare 并收起卡片",
+      "ok": true,
+      "detail": "[\"openCare\"]"
+    },
+    {
+      "name": "迷你窗无脚本错误",
+      "ok": true,
+      "detail": "[]"
+    }
+  ],
+  "evidence": {
+    "desktop": {
+      "desktop_errors": [],
+      "mobile_errors": []
+    },
+    "error": {
+      "requests": 2,
+      "errors": []
+    },
+    "shell": {
+      "errors": [],
+      "petcare": {
+        "level": 1,
+        "coins": 1,
+        "equipped": "leaf"
+      }
+    },
+    "mini": {
+      "errors": []
+    }
+  }
+}

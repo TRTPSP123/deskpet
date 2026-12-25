@@ -42,17 +42,17 @@
     {
       "name": "C01_export_memory_includes_wal_commits",
       "ok": true,
-      "detail": "{\"status\": 200, \"body\": {\"ok\": true, \"path\": \"D:\\\\Personal\\\\Temp\\\\dp-k629-test-1kks9vkl\\\\appdata\\\\data\\\\deskpet-backup-20261221-223800.db\"}, \"size\": 733184, \"integrity\": \"ok\", \"marker_found\": \"k629-wal-only-1797863880433\", \"expect_marker\": \"k629-wal-only-1797863880433\"}"
+      "detail": "{\"status\": 200, \"body\": {\"ok\": true, \"path\": \"D:\\\\Personal\\\\Temp\\\\dp-k629-test-mr4zpagd\\\\appdata\\\\data\\\\deskpet-backup-20261223-092037.db\"}, \"size\": 733184, \"integrity\": \"ok\", \"marker_found\": \"k629-wal-only-1797988837196\", \"expect_marker\": \"k629-wal-only-1797988837196\"}"
     },
     {
       "name": "C02_export_memory_no_tmp_leftover",
       "ok": true,
-      "detail": "{\"exported_path\": \"D:\\\\Personal\\\\Temp\\\\dp-k629-test-1kks9vkl\\\\appdata\\\\data\\\\deskpet-backup-20261221-223800.db\", \"tmp_leftovers\": []}"
+      "detail": "{\"exported_path\": \"D:\\\\Personal\\\\Temp\\\\dp-k629-test-mr4zpagd\\\\appdata\\\\data\\\\deskpet-backup-20261223-092037.db\", \"tmp_leftovers\": []}"
     },
     {
       "name": "D01_ensure_persists_cleanup_defaults_and_active",
       "ok": true,
-      "detail": "{\"disk_active\": \"default\", \"disk_ids\": [\"default\", \"c-lazy\"], \"lazy\": {\"id\": \"c-lazy\", \"name\": \"懒角色\", \"created_at\": 1797863880471, \"dir\": \"characters/c-lazy\", \"description\": \"\", \"llm_active\": \"\", \"petpack_id\": \"\", \"nickname\": \"\", \"age_stage\": \"\", \"age\": \"\", \"gender\": \"\", \"pronoun\": \"\", \"self_call\": \"\", \"call_user\": \"\", \"address_style\": \"\", \"aliases\": [], \"personality\": {}}}"
+      "detail": "{\"disk_active\": \"default\", \"disk_ids\": [\"default\", \"c-lazy\"], \"lazy\": {\"id\": \"c-lazy\", \"name\": \"懒角色\", \"created_at\": 1797988837227, \"dir\": \"characters/c-lazy\", \"description\": \"\", \"llm_active\": \"\", \"petpack_id\": \"\", \"nickname\": \"\", \"age_stage\": \"\", \"age\": \"\", \"gender\": \"\", \"pronoun\": \"\", \"self_call\": \"\", \"call_user\": \"\", \"address_style\": \"\", \"aliases\": [], \"personality\": {}}}"
     },
     {
       "name": "D02_ensure_idempotent_after_self_heal",

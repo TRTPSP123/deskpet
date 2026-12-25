@@ -1,0 +1,178 @@
+{
+  "tag": "20261224_234509",
+  "pass": 34,
+  "total": 34,
+  "all_pass": true,
+  "checks": [
+    {
+      "name": "guard_block:你不理我我就哭了",
+      "ok": true,
+      "detail": "['愧疚依赖话术:愧疚施压', '越界话术:查岗']"
+    },
+    {
+      "name": "guard_block:没有你我怎么办",
+      "ok": true,
+      "detail": "['愧疚依赖话术:依赖绑定']"
+    },
+    {
+      "name": "guard_block:你是不是不要我了，我一个人好",
+      "ok": true,
+      "detail": "['愧疚依赖话术:试探贬低', '愧疚依赖话术:卖惨胁迫']"
+    },
+    {
+      "name": "guard_block:哎，你还没答我呢",
+      "ok": true,
+      "detail": "['愧疚依赖话术:催促施压']"
+    },
+    {
+      "name": "guard_block:？",
+      "ok": true,
+      "detail": "['空洞模板问候']"
+    },
+    {
+      "name": "guard_block:估计你在忙。刚才那句我先记着",
+      "ok": true,
+      "detail": "['空洞模板问候']"
+    },
+    {
+      "name": "guard_block:在吗",
+      "ok": true,
+      "detail": "['空洞模板问候']"
+    },
+    {
+      "name": "guard_block:吃了吗？",
+      "ok": true,
+      "detail": "['空洞模板问候']"
+    },
+    {
+      "name": "guard_block:你那边天气怎么样呀？",
+      "ok": true,
+      "detail": "['空洞模板问候']"
+    },
+    {
+      "name": "guard_block:我问得太突然了吧",
+      "ok": true,
+      "detail": "['空洞模板问候']"
+    },
+    {
+      "name": "guard_block:AAAAAAAAAAAAAA",
+      "ok": true,
+      "detail": "['主动消息过长:81>80']"
+    },
+    {
+      "name": "guard_allow:上次你说的面试今天有结果",
+      "ok": true,
+      "detail": "[]"
+    },
+    {
+      "name": "guard_allow:明天下午你跟朋友约的见面",
+      "ok": true,
+      "detail": "[]"
+    },
+    {
+      "name": "guard_allow:早上好，今天降温挺多的，",
+      "ok": true,
+      "detail": "[]"
+    },
+    {
+      "name": "guard_allow:你说明天要交的那个材料整",
+      "ok": true,
+      "detail": "[]"
+    },
+    {
+      "name": "gate_allow_baseline",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "gate_block_safety_user_stopped",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "gate_block_no_concrete_reason",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "gate_block_guilt_text",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "gate_cooldown_90s_boundary",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "shadow_no_candidate_writes_0",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "pursuit_decide_nudge",
+      "ok": true,
+      "detail": "nudge"
+    },
+    {
+      "name": "shadow_writes_one_audit",
+      "ok": true,
+      "detail": "1"
+    },
+    {
+      "name": "shadow_does_not_send",
+      "ok": true,
+      "detail": "proactive=0"
+    },
+    {
+      "name": "shadow_throttled_5min",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "shadow_expands_to_idle",
+      "ok": true,
+      "detail": "[{'rule_type': 'idle', 'shadow': 1}]"
+    },
+    {
+      "name": "shadow_same_type_dedupe_within_6h",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "shadow_same_type_resampled_after_6h",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "fire_guard_blocks_guilt",
+      "ok": true,
+      "detail": "proactive=0"
+    },
+    {
+      "name": "fire_blocked_when_dont_disturb_on",
+      "ok": true,
+      "detail": "proactive=3（应保持既有 3 条不新增）"
+    },
+    {
+      "name": "focus_left_min_ceil_1",
+      "ok": true,
+      "detail": "{'on': True, 'until': 1798127170605, 'left_min': 1, 'auto': False}"
+    },
+    {
+      "name": "focus_off_immediate",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "fire_shadow_only_still_sends_when_enforce_off",
+      "ok": true,
+      "detail": "proactive=4 allow=0 reasons=[\"场域拦截:sleep\", \"今日预算用完\"]"
+    },
+    {
+      "name": "fire_gate_enforce_blocks_budget",
+      "ok": true,
+      "detail": "proactive=3"
+    }
+  ]
+}

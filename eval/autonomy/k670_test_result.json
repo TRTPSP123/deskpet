@@ -1,0 +1,193 @@
+{
+  "passed": 37,
+  "failed": 0,
+  "total": 37,
+  "checks": [
+    {
+      "name": "default identity.character.id == default",
+      "ok": true,
+      "detail": "{\"id\": \"default\", \"name\": \"小明\"}"
+    },
+    {
+      "name": "default identity user/pet == U1/B1",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "default identity bg = male default",
+      "ok": true,
+      "detail": "{\"background.chat\": \"default\", \"background.moments\": \"default\"}"
+    },
+    {
+      "name": "second character created",
+      "ok": true,
+      "detail": "c_4ad86aab"
+    },
+    {
+      "name": "switch c2 -> identity.character.id == c2",
+      "ok": true,
+      "detail": "c_4ad86aab"
+    },
+    {
+      "name": "new role does NOT inherit old user/bot uploads",
+      "ok": true,
+      "detail": "user=default pet=default"
+    },
+    {
+      "name": "new role does NOT inherit old uploaded background",
+      "ok": true,
+      "detail": "{\"background.chat\": \"default\", \"background.moments\": \"default\"}"
+    },
+    {
+      "name": "c2 identity user U2 / pet B2 / nickname 阿花",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "c2 identity gender female & custom bg effective chat+moments",
+      "ok": true,
+      "detail": "{\"g\": \"female\", \"src\": {\"background.chat\": \"upload\", \"background.moments\": \"shared_upload\"}}"
+    },
+    {
+      "name": "c2 DB stores its own user_avatar/bot_avatar/background.chat",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "default DB untouched by c2 writes",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "switch back default -> default keeps U1/B1/male default bg",
+      "ok": true,
+      "detail": "{\"id\": \"default\", \"src\": {\"background.chat\": \"default\", \"background.moments\": \"default\"}}"
+    },
+    {
+      "name": "switch c2 again -> c2 keeps U2/B2/female uploaded bg",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "c2 no upload female look2 -> system female look2 avatar + female default bg",
+      "ok": true,
+      "detail": "{\"user\": \"/icons/avatar-user.png\", \"pet\": \"/icons/avatar-bot-f-2.png\", \"bg\": \"/img/empty-chat-f.webp\"}"
+    },
+    {
+      "name": "c2 change gender to male -> default avatar/bg immediately male",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "c2 upload avatar/bg takes effect immediately",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "same image uploaded by c2 dedups to same asset id",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "replacing default bg does NOT delete asset still used by c2",
+      "ok": true,
+      "detail": "D:\\Personal\\Temp\\dp-k670t-tt2d_i1c\\work\\data\\backgrounds\\bg_1a927aac.png"
+    },
+    {
+      "name": "c2 still references shared asset after default switched away",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "deleting shared asset clears refs in both roles & removes file",
+      "ok": true,
+      "detail": "c2='' file=False"
+    },
+    {
+      "name": "final default setup: U1/B1 + own uploaded bg PNG1",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "role1 shell chip == B1 & PET char default & name 小明",
+      "ok": true,
+      "detail": "{\"chipImg\": \"data:image/jpeg;base64,/9j/4AAQSkZJRgABA\", \"face\": \"data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAQDAwMDAgQDAwMEBAQFBgoGBgUFBgwICQcKDgwPDg4MDQ0PERYTDxAVEQ0NExoTFRcYGRkZDxIbHRsYHRYYGRj/2wBDAQQEBAYFBgsGBgsYEA0QGBgYGBgYGBgYGBgYGBgYGBgYGBgY"
+    },
+    {
+      "name": "role1 chat bg == uploaded PNG1 (upload) & PET default",
+      "ok": true,
+      "detail": "upload /backgrounds/bg_f9482c31.png"
+    },
+    {
+      "name": "role1 chat bubbles user==U1 and pet==B1",
+      "ok": true,
+      "detail": "[[\"msg user\", \"data:image/jpeg;base64,/9j/4AA\"], [\"msg assistant\", \"data:image/jpeg;base64,/9j/4AA\"]]"
+    },
+    {
+      "name": "role1 moments bg PNG1 / title 小明 / ava B1",
+      "ok": true,
+      "detail": "bg=shared_upload title=小明的朋友圈 ava=2"
+    },
+    {
+      "name": "role1 mini has role-window pack/animation or B1 identity",
+      "ok": true,
+      "detail": "{\"imgSrc\": \"data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAQDAwMDAgQDAwMEBAQFBgoGBgUFBgwICQcKDgwPDg4MDQ0PERYTDxAVEQ0NExoTFRcYGRkZDxIbHRsYHRYYGRj/2wBDAQQEBAYFBgsGBgsYEA0QG"
+    },
+    {
+      "name": "switch UI -> role2 shell chip == B2 & PET char c2 & name 阿花",
+      "ok": true,
+      "detail": "{\"chip\": \"data:image/jpeg;base64,/9j/4AA\", \"char\": \"c_4ad86aab\", \"name\": \"阿花\"}"
+    },
+    {
+      "name": "switch UI -> role2 shell #face shows B2 (no pack -> uploaded avatar)",
+      "ok": true,
+      "detail": "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAQDA"
+    },
+    {
+      "name": "switch UI -> role2 chat bg == uploaded PNG2 (upload) & PET c2",
+      "ok": true,
+      "detail": "upload /backgrounds/bg_8437abc6.png"
+    },
+    {
+      "name": "switch UI -> role2 chat bubbles user==U2 and pet==B2",
+      "ok": true,
+      "detail": "[[\"msg user\", \"data:image/jpeg;base64,/9j/4AA\"], [\"msg assistant\", \"data:image/jpeg;base64,/9j/4AA\"]]"
+    },
+    {
+      "name": "switch UI -> standalone moments auto-switched: bg PNG2 / title 阿花 / ava B2 / PET c2",
+      "ok": true,
+      "detail": "bg=shared_upload /backgrounds/bg_8437abc6.png title=阿花的朋友圈 char=c_4ad86aab ava=1"
+    },
+    {
+      "name": "switch UI -> standalone mini auto-reloaded to B2 avatar",
+      "ok": true,
+      "detail": "{\"imgSrc\": \"data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAQDAwMDAgQDAwMEBAQFBgoGBgUFBgwICQcKDgwPDg4MDQ0PERYTDxAVEQ0NExoTFRcYGRkZDxIbHRsYHRYYGRj/2wBDAQQEBAYFBgsGBgsYEA0QGBgYGBgYGBgYGBgYGBgYG"
+    },
+    {
+      "name": "switch back default -> shell chip B1 & PET default & name 小明",
+      "ok": true,
+      "detail": "{\"chip\": \"data:image/jpeg;base64,/\", \"char\": \"default\", \"name\": \"小明\"}"
+    },
+    {
+      "name": "switch back default -> chat bg PNG1 again",
+      "ok": true,
+      "detail": "upload /backgrounds/bg_f9482c31.png"
+    },
+    {
+      "name": "switch back default -> standalone moments back to 小明/PNG1/B1",
+      "ok": true,
+      "detail": "title=小明的朋友圈 bg=/backgrounds/bg_f9482c31.png"
+    },
+    {
+      "name": "switch back default -> mini back to default role window (pack or B1)",
+      "ok": true,
+      "detail": "{\"imgSrc\": \"/icons/avatar-bot.png\", \"imgOff\": true, \"vidSrc\": \"http://127.0.0.1:63083/petpacks/pack_0f891642/animations/chroma_bride.webm\", \"vidOn\": true}"
+    },
+    {
+      "name": "no page JS errors across shell/moments/mini",
+      "ok": true,
+      "detail": ""
+    }
+  ],
+  "errors": []
+}

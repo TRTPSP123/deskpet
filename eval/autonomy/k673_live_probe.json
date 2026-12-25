@@ -1,0 +1,78 @@
+{
+  "generated_at": "2026-12-24 19:11:03",
+  "block_len": 1300,
+  "rows": [
+    {
+      "model": "doubao",
+      "active": "ark:doubao-seed-character-260628",
+      "scenario": "装没事",
+      "user": "其实我没事，真的。",
+      "reply": "行，不追问。可你这句“真的”，听着不像。",
+      "error": "",
+      "audit": {
+        "chars": 20,
+        "sentences": 2,
+        "canned": [],
+        "has_question": false,
+        "emoji": 0,
+        "over_chat_budget": false,
+        "ok": true
+      },
+      "secs": 1.68
+    },
+    {
+      "model": "doubao",
+      "active": "ark:doubao-seed-character-260628",
+      "scenario": "被老板骂",
+      "user": "今天又被老板骂了，感觉自己啥也干不好",
+      "reply": "当众说的？太不给面子了。他挑你哪件事了？别顺着“啥也干不好”往下想。",
+      "error": "",
+      "audit": {
+        "chars": 34,
+        "sentences": 4,
+        "canned": [],
+        "has_question": true,
+        "emoji": 0,
+        "over_chat_budget": false,
+        "ok": true
+      },
+      "secs": 1.11
+    },
+    {
+      "model": "deepseek",
+      "active": "deepseek:deepseek-flash",
+      "scenario": "装没事",
+      "user": "其实我没事，真的。",
+      "reply": "行，我信你。\n\n就是「其实」这俩字有点多余，真没事的人一般不说其实。你要不想聊，咱就不聊这个。",
+      "error": "",
+      "audit": {
+        "chars": 47,
+        "sentences": 3,
+        "canned": [],
+        "has_question": false,
+        "emoji": 0,
+        "over_chat_budget": false,
+        "ok": true
+      },
+      "secs": 1.29
+    },
+    {
+      "model": "deepseek",
+      "active": "deepseek:deepseek-flash",
+      "scenario": "被老板骂",
+      "user": "今天又被老板骂了，感觉自己啥也干不好",
+      "reply": "骂完之后那种感觉最难顶，一整天都缓不过来。\n\n他是挑哪件事说的？是活儿没做好，还是纯挑刺？",
+      "error": "",
+      "audit": {
+        "chars": 45,
+        "sentences": 3,
+        "canned": [],
+        "has_question": true,
+        "emoji": 0,
+        "over_chat_budget": false,
+        "ok": true
+      },
+      "secs": 1.18
+    }
+  ]
+}

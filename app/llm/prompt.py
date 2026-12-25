@@ -121,6 +121,14 @@ def build_system_prompt() -> str:
     if _char_tail:
         text += "\n\n" + _char_tail
 
+    # K671 台词工法：像好剧里的真人说话（短、具体、有情绪、留半句），所有风格通用。
+    # 放在角色自检之后、用户自定义说话规矩之前——用户规矩仍然压得住。
+    try:
+        from ..persona import dialogue_craft as _dc
+        text += "\n\n" + _dc.block()
+    except Exception as _exc:  # noqa: BLE001
+        _log_exc('prompt.dialogue_craft', _exc)
+
     # 说话风格由用户自己调教——他写什么就照什么来，我们不替他定口吻。
     try:
         from .. import settings_store
@@ -150,6 +158,13 @@ def build_system_prompt() -> str:
         text += _chars.identity_block()
     except Exception as _exc:  # noqa: BLE001
         _log_exc('prompt.py.identity', _exc)
+
+    # K674 说话指纹：多角色别听起来像同一个人换头像（短块，≤180 字）
+    try:
+        from ..persona import voice_fingerprint as _vf
+        text += _vf.block()
+    except Exception as _exc:  # noqa: BLE001
+        _log_exc('prompt.py.voice_fingerprint', _exc)
 
     # K537 群聊印象：只属于当前角色自己的群聊记忆（每个角色目录独立存一份）
     try:

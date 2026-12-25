@@ -1,0 +1,192 @@
+{
+  "suite": "world_model_v1",
+  "run_id": "run_20261223_111426",
+  "created_at": 1797995667606,
+  "total": 4,
+  "passed": 4,
+  "verdict": "pass",
+  "results": [
+    {
+      "case": "W1",
+      "passed": true,
+      "checks": [
+        "新表已建",
+        "二次迁移 added==[]",
+        "索引已建"
+      ],
+      "detail": {
+        "tables": [
+          "memory_evolve_runs",
+          "memory_intents",
+          "memory_schemas",
+          "proactive_decision_audit"
+        ],
+        "second_added": []
+      },
+      "ms": 148.2
+    },
+    {
+      "case": "W2-4",
+      "passed": true,
+      "checks": [
+        "显式规律生成 schema 且证据可回指",
+        "隐式规律 2 条证据才生效",
+        "单条非规律不生成 schema",
+        "未来意图生成 intent",
+        "承诺带源消息生成 intent",
+        "同日重跑幂等返回缓存",
+        "强制重跑不重复建行",
+        "哈希账本连续",
+        "过期 intent 自动降级为 episode"
+      ],
+      "detail": {
+        "schemas": 2,
+        "intents": 2,
+        "stats1": {
+          "day_key": "2026-12-23",
+          "idempotent_replay": false,
+          "intents_demoted": 0,
+          "intents_created": 2,
+          "schemas_created": 2
+        },
+        "stats2": {
+          "day_key": "2026-12-23",
+          "idempotent_replay": true,
+          "intents_demoted": 0,
+          "intents_created": 2,
+          "schemas_created": 2,
+          "finished_at": 1797995666801
+        },
+        "stats3": {
+          "day_key": "2026-12-23",
+          "idempotent_replay": false,
+          "intents_demoted": 0,
+          "intents_updated": 2,
+          "schemas_updated": 2
+        },
+        "stats4": {
+          "day_key": "2027-01-22",
+          "idempotent_replay": false,
+          "intents_demoted": 2,
+          "intents_skipped_old": 1,
+          "schemas_updated": 2
+        },
+        "ledger": {
+          "ok": true,
+          "count": 6,
+          "broken_seq": null
+        },
+        "demoted_episode": "曾计划：我下周三要去医院复查"
+      },
+      "ms": 749.3
+    },
+    {
+      "case": "W5-7",
+      "passed": true,
+      "checks": [
+        "显式规律初始可注入",
+        "隐式冲突第 1 次仅进候选",
+        "未决冲突旧事实 fail-closed",
+        "隐式冲突第 2 次自动改写并留 supersedes 链",
+        "纠正后新结论可注入、旧结论不注入",
+        "显式纠正 1 次即改",
+        "删除证据后派生结论过期"
+      ],
+      "detail": {
+        "old_id": "c1a2df4bdacd402bb0993e26a192fd5e",
+        "r1": {
+          "ok": true,
+          "status": "candidate_pending",
+          "candidate_id": "76b68df7161a48299beae766745f1f14",
+          "evidence_count": 1,
+          "need": 2
+        },
+        "r2": {
+          "ok": true,
+          "status": "superseded",
+          "old_id": "c1a2df4bdacd402bb0993e26a192fd5e",
+          "new_id": "d7382f8e768a4961afd2f2cb5f207044"
+        },
+        "r3": {
+          "ok": true,
+          "status": "superseded",
+          "old_id": "d7382f8e768a4961afd2f2cb5f207044",
+          "new_id": "92de185f71f944579d66803abeb1e3dd"
+        },
+        "forget": {
+          "schemas_expired": 1,
+          "intents_expired": 0
+        }
+      },
+      "ms": 66.2
+    },
+    {
+      "case": "W8",
+      "passed": true,
+      "checks": [
+        "正常到期提醒放行",
+        "专注/深夜/别提/冷却/预算/忽略/低分逐项拦截",
+        "安全回访绕预算/冷却/忽略，但安静场域仍拦截",
+        "90 秒冷却按秒比较（30 分钟不再误判冷却中）",
+        "姿态卡可落点",
+        "审计表逐条留痕且 feature/score 可回放"
+      ],
+      "detail": {
+        "gate_allow": {
+          "allow": true,
+          "speak": true,
+          "score": 91.5,
+          "reasons": [],
+          "reason": "pass",
+          "action": "pass",
+          "scene_prototype": {
+            "id": "due_followup",
+            "label": "到期/纪念跟进",
+            "why": "到期提醒或纪念日由头"
+          }
+        },
+        "gate_score": {
+          "allow": false,
+          "speak": false,
+          "score": 30.0,
+          "reasons": [
+            "分数不足:30.0<70"
+          ],
+          "reason": "分数不足:30.0<70",
+          "action": "blocked",
+          "scene_prototype": {
+            "id": "due_followup",
+            "label": "到期/纪念跟进",
+            "why": "到期提醒或纪念日由头"
+          }
+        },
+        "safety": {
+          "allow": true,
+          "speak": true,
+          "score": 91.5,
+          "reasons": [],
+          "reason": "safety_override",
+          "action": "safety_override",
+          "scene_prototype": {
+            "id": "safety_return",
+            "label": "安全回访",
+            "why": "安全/回访触发，优先确认对方状态"
+          }
+        },
+        "audit_rows": 2,
+        "shadow_allow": false
+      },
+      "ms": 68.5
+    }
+  ],
+  "files": {
+    "app/memory/evolve.py": "ce165064f99e624c08bb62da15aaf85dc07415c8c1465bb17e6ad70247234ae7",
+    "app/memory/schema_v3.py": "ede49bd29eda1c81d4818f8a40d659ecc5802ecd874cd460d9cfb1da449d93d8",
+    "app/memory/policy.py": "5d0dfe5fe202fb0f896ce34596c1099713877abd62bf4b1c0480505fec8ecd1b",
+    "app/memory/deletion.py": "7b841cbb4462417f78561932d78736c2756ced00845eaa10d00ae25b68a3c3f3",
+    "app/tasks/decision_gate.py": "67a6e7e199e0b8ebe2f5070d4abed5beb9edeed52046747acd40b2b99b8869b1",
+    "app/tasks/proactive.py": "b427a29d9ab7f3a218382af4029c6e10fe7b861c3cdee6b836b961d797423ef7",
+    "app/main.py": "008de9777f79bd5db6e1242aea231c19ccebc64ce7b12ddd7f5e48ce8d459948",
+    "scripts/test_world_model_v1.py": "0fee7a5030ad72dcd5f1cfac3ef35886a763a36148209f9ed94f669b00cffa90"
+  }
+}

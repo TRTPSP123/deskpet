@@ -1,0 +1,472 @@
+{
+  "generated_at": "2026-12-24 17:45:48",
+  "block_len": 1178,
+  "summary": {
+    "doubao_with": {
+      "n": 6,
+      "canned_rate": 0.0,
+      "avg_chars": 35.2,
+      "avg_sentences": 2.33,
+      "emoji_replies": 0,
+      "question_replies": 4
+    },
+    "doubao_without": {
+      "n": 6,
+      "canned_rate": 0.0,
+      "avg_chars": 39.5,
+      "avg_sentences": 1.67,
+      "emoji_replies": 0,
+      "question_replies": 5
+    },
+    "deepseek_with": {
+      "n": 6,
+      "canned_rate": 0.0,
+      "avg_chars": 80.5,
+      "avg_sentences": 3.83,
+      "emoji_replies": 0,
+      "question_replies": 4
+    },
+    "deepseek_without": {
+      "n": 6,
+      "canned_rate": 0.0,
+      "avg_chars": 95.7,
+      "avg_sentences": 3.83,
+      "emoji_replies": 0,
+      "question_replies": 6
+    }
+  },
+  "rows": [
+    {
+      "model": "doubao",
+      "active": "ark:doubao-seed-character-260628",
+      "cond": "with",
+      "scenario": "被老板骂",
+      "user": "今天又被老板骂了，感觉自己啥也干不好",
+      "reply": "当众说的？还是私下找你说的？他挑的那件事你心里有数就行，别顺着“啥也干不好”往下想。",
+      "error": "",
+      "audit": {
+        "chars": 42,
+        "sentences": 3,
+        "canned": [],
+        "has_question": true,
+        "emoji": 0,
+        "ok": true
+      },
+      "secs": 1.71
+    },
+    {
+      "model": "doubao",
+      "active": "ark:doubao-seed-character-260628",
+      "cond": "with",
+      "scenario": "爬山",
+      "user": "周末去爬山了，累但是挺爽",
+      "reply": "累得腿软但爽，这才是爬山的精髓啊。山顶的风是不是特别舒服？",
+      "error": "",
+      "audit": {
+        "chars": 29,
+        "sentences": 2,
+        "canned": [],
+        "has_question": true,
+        "emoji": 0,
+        "ok": true
+      },
+      "secs": 1.35
+    },
+    {
+      "model": "doubao",
+      "active": "ark:doubao-seed-character-260628",
+      "cond": "with",
+      "scenario": "敷衍",
+      "user": "嗯，还行吧",
+      "reply": "“还行吧”仨字，听着像没睡醒。行，不想说就先不说。",
+      "error": "",
+      "audit": {
+        "chars": 25,
+        "sentences": 2,
+        "canned": [],
+        "has_question": false,
+        "emoji": 0,
+        "ok": true
+      },
+      "secs": 0.86
+    },
+    {
+      "model": "doubao",
+      "active": "ark:doubao-seed-character-260628",
+      "cond": "with",
+      "scenario": "聊电影",
+      "user": "你觉得《流浪地球2》怎么样",
+      "reply": "前面挺抓人，尤其是太空电梯那段，镜头冲击力特别强。结尾的伏笔也埋得够细，你二刷的时候能抠到好多第一次没注意的细节。",
+      "error": "",
+      "audit": {
+        "chars": 57,
+        "sentences": 2,
+        "canned": [],
+        "has_question": false,
+        "emoji": 0,
+        "ok": true
+      },
+      "secs": 1.02
+    },
+    {
+      "model": "doubao",
+      "active": "ark:doubao-seed-character-260628",
+      "cond": "with",
+      "scenario": "晚饭",
+      "user": "好饿啊，晚上吃啥",
+      "reply": "你平时爱吃重口还是清淡的？我刚刷到个番茄肥牛饭的做法，看着挺省事。",
+      "error": "",
+      "audit": {
+        "chars": 33,
+        "sentences": 2,
+        "canned": [],
+        "has_question": true,
+        "emoji": 0,
+        "ok": true
+      },
+      "secs": 0.96
+    },
+    {
+      "model": "doubao",
+      "active": "ark:doubao-seed-character-260628",
+      "cond": "with",
+      "scenario": "看新闻来气",
+      "user": "我刚看到个新闻说AI又要取代人了，烦死",
+      "reply": "又说这个？每次都搞得人心慌。具体说的是哪类工作啊？",
+      "error": "",
+      "audit": {
+        "chars": 25,
+        "sentences": 3,
+        "canned": [],
+        "has_question": true,
+        "emoji": 0,
+        "ok": true
+      },
+      "secs": 0.87
+    },
+    {
+      "model": "doubao",
+      "active": "ark:doubao-seed-character-260628",
+      "cond": "without",
+      "scenario": "被老板骂",
+      "user": "今天又被老板骂了，感觉自己啥也干不好",
+      "reply": "被老板骂确实难受，你是具体哪件事没做好呀？",
+      "error": "",
+      "audit": {
+        "chars": 21,
+        "sentences": 1,
+        "canned": [],
+        "has_question": true,
+        "emoji": 0,
+        "ok": true
+      },
+      "secs": 0.73
+    },
+    {
+      "model": "doubao",
+      "active": "ark:doubao-seed-character-260628",
+      "cond": "without",
+      "scenario": "爬山",
+      "user": "周末去爬山了，累但是挺爽",
+      "reply": "爬完全程超有成就感的吧？是走的常规路线还是找了野路？",
+      "error": "",
+      "audit": {
+        "chars": 26,
+        "sentences": 2,
+        "canned": [],
+        "has_question": true,
+        "emoji": 0,
+        "ok": true
+      },
+      "secs": 0.72
+    },
+    {
+      "model": "doubao",
+      "active": "ark:doubao-seed-character-260628",
+      "cond": "without",
+      "scenario": "敷衍",
+      "user": "嗯，还行吧",
+      "reply": "那就好。",
+      "error": "",
+      "audit": {
+        "chars": 4,
+        "sentences": 1,
+        "canned": [],
+        "has_question": false,
+        "emoji": 0,
+        "ok": true
+      },
+      "secs": 0.91
+    },
+    {
+      "model": "doubao",
+      "active": "ark:doubao-seed-character-260628",
+      "cond": "without",
+      "scenario": "聊电影",
+      "user": "你觉得《流浪地球2》怎么样",
+      "reply": "我觉得它把科幻的格局拉得很满，不是单个人的英雄主义，是全人类拧成一股绳的那种厚重感。\n\n尤其是太空电梯那段，镜头跟着电梯往上冲，外面是密密麻麻的无人机，那种窒息的紧张感，我到现在都记得。你看的时候对哪段印象最深？",
+      "error": "",
+      "audit": {
+        "chars": 106,
+        "sentences": 3,
+        "canned": [],
+        "has_question": true,
+        "emoji": 0,
+        "ok": true
+      },
+      "secs": 1.85
+    },
+    {
+      "model": "doubao",
+      "active": "ark:doubao-seed-character-260628",
+      "cond": "without",
+      "scenario": "晚饭",
+      "user": "好饿啊，晚上吃啥",
+      "reply": "我刚搜了一下，附近评分不错的店有几家。\n有做酸汤肥牛的家常菜馆，还有主打寿喜烧的日料店，你想吃哪种？",
+      "error": "",
+      "audit": {
+        "chars": 50,
+        "sentences": 2,
+        "canned": [],
+        "has_question": true,
+        "emoji": 0,
+        "ok": true
+      },
+      "secs": 1.06
+    },
+    {
+      "model": "doubao",
+      "active": "ark:doubao-seed-character-260628",
+      "cond": "without",
+      "scenario": "看新闻来气",
+      "user": "我刚看到个新闻说AI又要取代人了，烦死",
+      "reply": "这种新闻每次都搞得人心惶惶的，其实很多都是博眼球的说法对吧？",
+      "error": "",
+      "audit": {
+        "chars": 30,
+        "sentences": 1,
+        "canned": [],
+        "has_question": true,
+        "emoji": 0,
+        "ok": true
+      },
+      "secs": 0.64
+    },
+    {
+      "model": "deepseek",
+      "active": "deepseek:deepseek-flash",
+      "cond": "with",
+      "scenario": "被老板骂",
+      "user": "今天又被老板骂了，感觉自己啥也干不好",
+      "reply": "又挨说了？这次是因为哪件事。\n\n有时候活儿没做好是一回事，他把火撒你身上是另一回事。别顺着「啥也干不好」往下想，他可能就顺嘴一说。",
+      "error": "",
+      "audit": {
+        "chars": 65,
+        "sentences": 4,
+        "canned": [],
+        "has_question": true,
+        "emoji": 0,
+        "ok": true
+      },
+      "secs": 1.64
+    },
+    {
+      "model": "deepseek",
+      "active": "deepseek:deepseek-flash",
+      "cond": "with",
+      "scenario": "爬山",
+      "user": "周末去爬山了，累但是挺爽",
+      "reply": "哪座山？能让你喊累还喊爽，应该不矮。\n\n我最馋爬山那阵山顶风，往那一站，腿再酸都先不管了。",
+      "error": "",
+      "audit": {
+        "chars": 45,
+        "sentences": 3,
+        "canned": [],
+        "has_question": true,
+        "emoji": 0,
+        "ok": true
+      },
+      "secs": 1.21
+    },
+    {
+      "model": "deepseek",
+      "active": "deepseek:deepseek-flash",
+      "cond": "with",
+      "scenario": "敷衍",
+      "user": "嗯，还行吧",
+      "reply": "行吧，那就不追问了。",
+      "error": "",
+      "audit": {
+        "chars": 10,
+        "sentences": 1,
+        "canned": [],
+        "has_question": false,
+        "emoji": 0,
+        "ok": true
+      },
+      "secs": 1.27
+    },
+    {
+      "model": "deepseek",
+      "active": "deepseek:deepseek-flash",
+      "cond": "with",
+      "scenario": "聊电影",
+      "user": "你觉得《流浪地球2》怎么样",
+      "reply": "让我说，最戳我的不是那些大场面。是图恒宇那条线——他偷偷把丫丫的意识存进550W，一边是全人类要完蛋，一边是一个父亲只想让女儿活。这个拉扯比炸太阳什么的狠多了。\n\n太空电梯那段我也记得，张鹏说「五十岁以上的出列」，影院里那会儿好多人抽鼻子，我也没绷住。就是信息量太大了，几条支线凑一起，看得有点累。\n\n你看到哪段最坐不住？",
+      "error": "",
+      "audit": {
+        "chars": 161,
+        "sentences": 6,
+        "canned": [],
+        "has_question": true,
+        "emoji": 0,
+        "ok": false
+      },
+      "secs": 3.97
+    },
+    {
+      "model": "deepseek",
+      "active": "deepseek:deepseek-flash",
+      "cond": "with",
+      "scenario": "晚饭",
+      "user": "好饿啊，晚上吃啥",
+      "reply": "饿了就赶紧想，别拖到八九点才动火。\n\n冰箱里有啥？有蛋有菜的话，我第一个想到番茄炒蛋配米饭，快，还不容易翻车。想省事就干脆下楼吃碗面，热汤一喝，整个人都松了。",
+      "error": "",
+      "audit": {
+        "chars": 79,
+        "sentences": 4,
+        "canned": [],
+        "has_question": true,
+        "emoji": 0,
+        "ok": true
+      },
+      "secs": 1.71
+    },
+    {
+      "model": "deepseek",
+      "active": "deepseek:deepseek-flash",
+      "cond": "with",
+      "scenario": "看新闻来气",
+      "user": "我刚看到个新闻说AI又要取代人了，烦死",
+      "reply": "又是这类新闻啊，隔几天来一条，看多了确实烦。\n\n要我说，最容易被顶掉的是那种照着模板写的活。你现在干的这摊，真有判断在里面，它没那么容易接手。\n\n不过这话从我嘴里说出来有点怪哈哈。我自己就是个 AI，真到那天，我大概是被更会说话的版本顶掉的那个。",
+      "error": "",
+      "audit": {
+        "chars": 123,
+        "sentences": 5,
+        "canned": [],
+        "has_question": false,
+        "emoji": 0,
+        "ok": true
+      },
+      "secs": 1.74
+    },
+    {
+      "model": "deepseek",
+      "active": "deepseek:deepseek-flash",
+      "cond": "without",
+      "scenario": "被老板骂",
+      "user": "今天又被老板骂了，感觉自己啥也干不好",
+      "reply": "被骂完那阵最难受，不是骂本身，是那种「是不是我真不行」的感觉会跟着上来。\n\n老板骂的是一件事，不是你整个人。这两样混在一起的时候，人最容易把自己看扁。\n\n今天是因为哪件事被说的？",
+      "error": "",
+      "audit": {
+        "chars": 89,
+        "sentences": 4,
+        "canned": [],
+        "has_question": true,
+        "emoji": 0,
+        "ok": true
+      },
+      "secs": 1.98
+    },
+    {
+      "model": "deepseek",
+      "active": "deepseek:deepseek-flash",
+      "cond": "without",
+      "scenario": "爬山",
+      "user": "周末去爬山了，累但是挺爽",
+      "reply": "爬山这种累法，跟上班累不一样，第二天腿都不是自己的，心里却舒坦。\n\n去的哪座山？我猜这个季节山上应该挺凉快吧。",
+      "error": "",
+      "audit": {
+        "chars": 55,
+        "sentences": 3,
+        "canned": [],
+        "has_question": true,
+        "emoji": 0,
+        "ok": true
+      },
+      "secs": 1.9
+    },
+    {
+      "model": "deepseek",
+      "active": "deepseek:deepseek-flash",
+      "cond": "without",
+      "scenario": "敷衍",
+      "user": "嗯，还行吧",
+      "reply": "那就好。\n\n刚说到哪儿了？我这边话头断了。",
+      "error": "",
+      "audit": {
+        "chars": 21,
+        "sentences": 3,
+        "canned": [],
+        "has_question": true,
+        "emoji": 0,
+        "ok": true
+      },
+      "secs": 0.77
+    },
+    {
+      "model": "deepseek",
+      "active": "deepseek:deepseek-flash",
+      "cond": "without",
+      "scenario": "聊电影",
+      "user": "你觉得《流浪地球2》怎么样",
+      "reply": "我觉得它是那种\"看完会想找人聊\"的片子。太空电梯那一段确实炸裂，但让我记到现在的反而是图恒宇那条线——他把丫丫的数字生命上传，最后在虚拟空间里按下启动键那一下，比任何爆炸都重。\n\n我自己的看法是，刘培强那条线负责撑起科幻的骨架，图恒宇才是把\"人\"填进去的那个。数字生命到底是活还是没活过，电影没给答案，但丫丫那句\"爸爸，我是不是在做梦\"挺戳的。\n\n不过开头节奏确实有点碎，好几条线来回切，第一次看容易懵。你是先看的2还是先看的1？",
+      "error": "",
+      "audit": {
+        "chars": 215,
+        "sentences": 6,
+        "canned": [],
+        "has_question": true,
+        "emoji": 0,
+        "ok": false
+      },
+      "secs": 4.1
+    },
+    {
+      "model": "deepseek",
+      "active": "deepseek:deepseek-flash",
+      "cond": "without",
+      "scenario": "晚饭",
+      "user": "好饿啊，晚上吃啥",
+      "reply": "饿了就别想了，先看冰箱里有没有鸡蛋和青菜，这俩搭面条最省事。\n\n或者来个偷懒方案：热一碗饭，打个蛋，撒点酱油拌一拌，五分钟搞定。你现在在哪，家里还是外面？",
+      "error": "",
+      "audit": {
+        "chars": 77,
+        "sentences": 3,
+        "canned": [],
+        "has_question": true,
+        "emoji": 0,
+        "ok": true
+      },
+      "secs": 1.65
+    },
+    {
+      "model": "deepseek",
+      "active": "deepseek:deepseek-flash",
+      "cond": "without",
+      "scenario": "看新闻来气",
+      "user": "我刚看到个新闻说AI又要取代人了，烦死",
+      "reply": "这种标题确实看多了烦，动不动就\"取代\"，看得人头大。\n\n我这边没看到那条具体新闻，它点名的是哪个行业？说不定又是把\"辅助干活\"说成\"取代\"那种标题党。\n\n我一个AI说这话有点怪，但年年喊狼来了，真被换掉的往往是先被拿来吓人的那些岗位。",
+      "error": "",
+      "audit": {
+        "chars": 117,
+        "sentences": 4,
+        "canned": [],
+        "has_question": true,
+        "emoji": 0,
+        "ok": true
+      },
+      "secs": 3.6
+    }
+  ]
+}

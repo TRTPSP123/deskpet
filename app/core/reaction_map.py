@@ -12,6 +12,7 @@
 from __future__ import annotations
 
 import json
+import math
 import time
 from typing import Any
 
@@ -109,12 +110,26 @@ def get_map() -> dict[str, str]:
     return out
 
 
+def _safe_int(value, default: int = 0) -> int:
+    if value is None or value == "" or isinstance(value, bool):
+        return int(default)
+    try:
+        return int(value)
+    except (TypeError, ValueError, OverflowError):
+        try:
+            out = float(value)
+        except (TypeError, ValueError):
+            return int(default)
+        return int(out) if math.isfinite(out) else int(default)
+
+
 def set_mapping(state: str, action_id: str) -> dict:
     """改一个状态的映射；action_id 为空或 'default' 表示恢复默认。"""
     from ..tasks import action as _action
+    state = state.strip() if isinstance(state, str) else ""
     if state not in STATE_LABEL:
         raise ValueError("unknown_state")
-    action_id = str(action_id or "").strip()
+    action_id = str(action_id if action_id is not None else "").strip()
     if action_id in ("", "default"):
         action_id = ""
     elif action_id not in _action.ACTIONS:
@@ -138,6 +153,7 @@ def set_mapping(state: str, action_id: str) -> dict:
 
 
 def override_for(state: str) -> str:
+    state = state.strip() if isinstance(state, str) else ""
     if not state:
         return ""
     return get_map().get(state, "")
@@ -148,8 +164,8 @@ def apply_to_decision(info: dict) -> dict:
 
     K646：重复调用保持幂等——不覆盖第一次记下的 default_id，也不重复追加映射说明。
     """
-    out = dict(info or {})
-    state = str(out.get("state") or _state_from_id(out.get("id", "")))
+    out = dict(info) if isinstance(info, dict) else {}
+    state = str(out.get("state") or "").strip() or _state_from_id(out.get("id", ""))
     out["state"] = state
     out["default_id"] = str(out.get("default_id") or out.get("id") or "")
     base_why = str(out.get("why") or "")
@@ -171,6 +187,7 @@ def apply_to_decision(info: dict) -> dict:
 
 def _state_from_id(aid: str) -> str:
     """兼容手写 info（只给了 id）时推断状态。"""
+    aid = str(aid or "").strip()
     if aid == "bubble":
         return "speaking"
     if aid == "desk":
@@ -192,16 +209,20 @@ def _state_from_id(aid: str) -> str:
 
 def record_trigger(state: str, action_id: str, *, now: int | None = None) -> dict:
     """记录一次状态命中；同状态 10 分钟内只 +1。"""
-    ts = int(now if now is not None else time.time())
+    state = state.strip() if isinstance(state, str) else ""
     if state not in STATE_LABEL:
         return {}
+    try:
+        ts = int(now if now is not None else time.time())
+    except (TypeError, ValueError, OverflowError):
+        ts = int(time.time())
     conn = _conn()
     with db._lock:
         row = conn.execute(
             "SELECT triggered, last_at FROM action_state_stats WHERE state=?", (state,)
         ).fetchone()
-        count = int(row["triggered"]) if row else 0
-        last = int(row["last_at"]) if row else 0
+        count = _safe_int(row["triggered"], 0) if row else 0
+        last = _safe_int(row["last_at"], 0) if row else 0
         # K647：用“是否首次落库”判断，显式 now=0 也能正确计一次；时钟回拨/满 10 分钟仍计新一次
         counted = (row is None) or (ts < last) or (ts - last >= DEDUPE_SECONDS)
         if counted:
@@ -226,8 +247,15 @@ def stats() -> dict[str, dict]:
         rows = conn.execute(
             "SELECT state, triggered, last_at, last_action FROM action_state_stats"
         ).fetchall()
-        return {r["state"]: {"triggered": int(r["triggered"]), "last_at": int(r["last_at"]),
-                             "last_action": r["last_action"] or ""} for r in rows}
+        out = {}
+        for r in rows:
+            st = str(r["state"] or "")
+            if not st:
+                continue
+            out[st] = {"triggered": _safe_int(r["triggered"], 0),
+                       "last_at": _safe_int(r["last_at"], 0),
+                       "last_action": str(r["last_action"] or "")}
+        return out
     except Exception:
         return {}
 

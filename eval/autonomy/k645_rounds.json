@@ -47,7 +47,7 @@
     {
       "name": "R09_now_passed_to_affect_and_episodes",
       "ok": true,
-      "detail": "{\"affect_updated_at\": 1797688650244, \"past\": 1797688650244, \"exp\": 1797688650244, \"ev\": 1797688650244, \"ep_last\": 1797688655244, \"fb_ts\": 1797688655244}"
+      "detail": "{\"affect_updated_at\": 1797729682095, \"past\": 1797729682095, \"exp\": 1797729682095, \"ev\": 1797729682095, \"ep_last\": 1797729687095, \"fb_ts\": 1797729687095}"
     },
     {
       "name": "R10_souvenir_day_fallback_and_backfill",
@@ -57,12 +57,12 @@
     {
       "name": "R11_settle_uses_trip_end_time",
       "ok": true,
-      "detail": "{\"kind\": \"desk\", \"sv\": 1797910200000, \"mo\": 1797910200000, \"ex\": 1797910200000, \"end_ms\": 1797910200000}"
+      "detail": "{\"kind\": \"desk\", \"sv\": 1797996600000, \"mo\": 1797996600000, \"ex\": 1797996600000, \"end_ms\": 1797996600000}"
     },
     {
       "name": "R12_cross_midnight_travel",
       "ok": true,
-      "detail": "{\"cur1\": [\"travel\", 510, \"夜游湖边\"], \"cur2\": [\"desk\", \"从夜游湖边回来了，带回来一个一块磨圆的玻璃石，坐下歇着。\"], \"sv\": [\"2026-12-21\", 1797879600000], \"exp_end\": 1797879600000}"
+      "detail": "{\"cur1\": [\"travel\", 510, \"夜游湖边\"], \"cur2\": [\"desk\", \"从夜游湖边回来了，带回来一个一块磨圆的玻璃石，坐下歇着。\"], \"sv\": [\"2026-12-22\", 1797966000000], \"exp_end\": 1797966000000}"
     },
     {
       "name": "R13_settle_during_chat_or_sleep",
@@ -87,7 +87,7 @@
     {
       "name": "R17_group_switch_keeps_scroll",
       "ok": true,
-      "detail": "{\"def\": 1, \"calls\": 7, \"toast\": true}"
+      "detail": "{\"def\": 1, \"calls\": 8, \"toast\": true}"
     },
     {
       "name": "R18_record_trigger_first_and_rollback",
@@ -102,7 +102,7 @@
     {
       "name": "R20_experience_db_error_not_fake_duplicate",
       "ok": true,
-      "detail": "{\"out\": {\"ok\": false, \"duplicate\": false, \"error\": \"insert_failed\", \"emotion\": {\"emotion\": \"calm\", \"label\": \"平静\", \"intensity\": 0.0, \"raw\": {\"id\": \"default\", \"valence\": 0.25, \"arousal\": 0.4, \"dominance\": 0.35, \"emotions_json\": \"{\\\"warm\\\": 0.4}\", \"emotion_guide\": \"- 刚才这句话里听出暖意有一点，因为你刚说「坏盘测试」；接下来语气暖一点，接住这份亲近，但别过度渲染。\\n当前状态：整体偏暖意，按这个基调回应，但别把情绪说得比事实还重。\", \"baseline_valence\": 0.1, \"baseline_arousal\": 0.35, \"baseline_dominance\": 0.5, \"confidence\": 0.82, \"source\": \"llm\", \"cause_event_id\": \"d3978b41d19948dca8c55fd81b1841af\", \"updated_at\": 1797947850244, \"last_llm_at\": 1797947850244, \"fsm_state\": \"calm\", \"fsm_intensity\": 0.0, \"fsm_since\": 0, \"fsm_prev\": \"\", \"fsm_candidate\": \"\", \"fsm_candidate_hits\": 0, \"fsm_candidate_intensity\": 0.0, \"fsm_last_event_at\": 1797947850244, \"fsm_crisis_until\": 0, \"fsm_transitions\": 0, \"fsm_target\": \"calm\", \"fsm_route\": \"[\\\"calm\\\"]\", \"fsm_route_pos\": 0.0, \"fsm_direction\": \"rising\", \"fsm_valence\": 0.05, \"fsm_arousal\": 0.3, \"fsm_acute_until\": 0, \"emotions\": {\"warm\": 0.4}, \"fsm\": {\"effective\": \"calm\", \"state\": \"calm\", \"target\": \"calm\", \"direction\": \"rising\", \"route\": [\"calm\"], \"route_pos\": 0.0, \"valence\": 0.05, \"arousal\": 0.3, \"label\": \"平静\", \"compat_label\": \"calm\", \"in"
+      "detail": "{\"out\": {\"ok\": false, \"duplicate\": false, \"error\": \"insert_failed\", \"emotion\": {\"emotion\": \"\", \"label\": \"\", \"intensity\": 0.0, \"raw\": {}}}, \"rows\": 0}"
     }
   ]
 }

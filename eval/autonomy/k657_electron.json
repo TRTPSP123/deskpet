@@ -1,0 +1,135 @@
+{
+  "suite": "k657_electron",
+  "passed": 23,
+  "failed": 0,
+  "total": 23,
+  "results": [
+    {
+      "name": "Electron 启动并暴露 CDP 目标",
+      "ok": true,
+      "detail": "{\"returncode\": null, \"targets\": [\"http://127.0.0.1:50650/shell.html?t=1798027875793\"]}"
+    },
+    {
+      "name": "主窗 shell.html 页面出现",
+      "ok": true,
+      "detail": "[\"http://127.0.0.1:50650/shell.html?t=1798027875793\"]"
+    },
+    {
+      "name": "主窗加载后收到可见性 true",
+      "ok": true,
+      "detail": "true"
+    },
+    {
+      "name": "preload 暴露 openFocus / onOpenFocus",
+      "ok": true,
+      "detail": "{\"of\": \"function\", \"on\": \"function\"}"
+    },
+    {
+      "name": "最小化时 openFocus 恢复主窗并打开专注舱面板",
+      "ok": true,
+      "detail": "{\"vis\": true, \"open\": true}"
+    },
+    {
+      "name": "Electron 内嵌 iframe 加载专注舱页面",
+      "ok": true,
+      "detail": "25:00"
+    },
+    {
+      "name": "内嵌专注舱页显示关闭按钮",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "关闭专注舱面板后清空 iframe",
+      "ok": true,
+      "detail": "{\"hidden\": true, \"src\": \"about:blank\"}"
+    },
+    {
+      "name": "enterMini 后主窗隐藏",
+      "ok": true,
+      "detail": "false"
+    },
+    {
+      "name": "迷你窗页面创建",
+      "ok": true,
+      "detail": "[\"http://127.0.0.1:50650/mini.html?t=1798027901639\", \"http://127.0.0.1:50650/mini_chat.html?t=1798027901659\", \"http://127.0.0.1:50650/shell.html?t=1798027875793\"]"
+    },
+    {
+      "name": "迷你窗加载完成且桥接可调用 openFocus",
+      "ok": true,
+      "detail": "{\"ready\": \"complete\", \"fn\": \"function\"}"
+    },
+    {
+      "name": "迷你窗菜单出现专注舱项",
+      "ok": true,
+      "detail": "⏱️专注舱"
+    },
+    {
+      "name": "迷你窗点专注舱：主窗恢复并打开面板、迷你收起",
+      "ok": true,
+      "detail": "{\"shell\": {\"vis\": true, \"open\": true}, \"mini\": false}"
+    },
+    {
+      "name": "测试前置：开始 1 分钟专注",
+      "ok": true,
+      "detail": "专注开始，1 分钟。"
+    },
+    {
+      "name": "主窗轮询到专注进行中",
+      "ok": true,
+      "detail": "running"
+    },
+    {
+      "name": "计时中最小化主窗（后台继续计时）",
+      "ok": true,
+      "detail": "false"
+    },
+    {
+      "name": "到点前不产生通知留痕",
+      "ok": true,
+      "detail": "[]"
+    },
+    {
+      "name": "最小化后到点仍结算并记事件",
+      "ok": true,
+      "detail": "{\"status\": \"idle\", \"msg\": \"这一轮专注完了，记了 1 分钟。 养成收到啦：+8 金币 +15 经验。 起来走两步、喝口水吧。\"}"
+    },
+    {
+      "name": "Electron 主进程后台到点触发系统通知并留痕",
+      "ok": true,
+      "detail": "[\"2026-12-23 20:11:50 [focus-notify] id=1 type=phase_done phase=focus auto=0\"]"
+    },
+    {
+      "name": "恢复主窗后状态条收起且拿到到点事件消息",
+      "ok": true,
+      "detail": "{\"vis\": {\"vis\": true, \"stripHidden\": true}, \"msg\": \"这一轮专注完了，记了 1 分钟。 养成收到啦：+8 金币 +15 经验。 起来走两步、喝口水吧。\"}"
+    },
+    {
+      "name": "测试前置：手动提前收尾成功",
+      "ok": true,
+      "detail": "这次不到 5 分钟，不记时长，也不扣任何东西。"
+    },
+    {
+      "name": "用户主动提前收尾不误弹系统通知（留痕不增加）",
+      "ok": true,
+      "detail": "{\"before\": 1, \"after\": 1, \"lines\": [\"2026-12-23 20:11:50 [focus-notify] id=1 type=phase_done phase=focus auto=0\"]}"
+    },
+    {
+      "name": "主窗无脚本错误",
+      "ok": true,
+      "detail": "[]"
+    }
+  ],
+  "evidence": {
+    "shell_errors": [],
+    "notify_lines": [
+      "2026-12-23 20:11:50 [focus-notify] id=1 type=phase_done phase=focus auto=0"
+    ],
+    "targets": [
+      "http://127.0.0.1:50650/shell.html?t=1798027875793",
+      "http://127.0.0.1:50650/mini.html?t=1798027901639",
+      "http://127.0.0.1:50650/mini_chat.html?t=1798027901659"
+    ],
+    "electron_log_tail": "\n\nDevTools listening on ws://127.0.0.1:50651/devtools/browser/a1be30ab-581d-40bf-9c29-1a125aab0d83\n[25708:1223/201140.425:ERROR:debug_utils.cc(14)] Hit debug scenario: 4\n[25708:1223/201141.569:ERROR:debug_utils.cc(14)] Hit debug scenario: 4\n[25708:1223/201143.257:ERROR:debug_utils.cc(14)] Hit debug scenario: 4\n[25708:1223/201143.369:ERROR:debug_utils.cc(14)] Hit debug scenario: 4\n"
+  }
+}

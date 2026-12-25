@@ -622,11 +622,23 @@ def build_messages(session_id: str, degraded: bool = False, meta: dict | None = 
         _repair_prompt = _m1r.prompt_block(db.get_conn(), session_id, query)
     except Exception as _exc:  # 留痕，不再静默
         _log_exc('ctx.m1_repair_pre', _exc)
-    if _repair_prompt:
+    # K652「今日桌边新鲜事」：只在用户明确问桌宠圈/行业热点且本地包新鲜时生成话题卡；
+    # 命中后不再触发网页搜索，修复轮/降级轮/普通闲聊都不走这里。
+    _hot_block = ""
+    if query and not _repair_prompt and not degraded:
+        try:
+            from . import hot_topics as _hot
+            _hot_block = _hot.prompt_block(query)
+        except Exception as _exc:  # noqa: BLE001
+            _log_exc('ctx.hot_topics', _exc)
+            _hot_block = ""
+    if _repair_prompt or _hot_block:
         web_block, web_src = "", ""
     else:
         web_block, web_src = _webinfo_block(query, _prev_user_message(session_id), is_voice=is_voice)
     system += web_block
+    if _hot_block:
+        system += _hot_block
     # 空指代（"这个怎么样""那个呢"）：别拿记忆/搜索里的东西硬套，先问清楚指什么
     if _ambiguous_ref(query):
         system += (
@@ -671,8 +683,11 @@ def build_messages(session_id: str, degraded: bool = False, meta: dict | None = 
             "也别委屈或追问。干脆把选择权还给他：一句『好，那不说了，你想聊再聊』，"
             "然后真的停。"
         )
-    if meta is not None and web_src:
-        meta["source"] = web_src
+    if meta is not None:
+        if web_src:
+            meta["source"] = web_src
+        elif _hot_block:
+            meta["source"] = "hot_topics"
 
     # 来源凭证（2026-11-18）：把"这一轮到底有没有联网查过"明明白白告诉它。
     # 没有这句，模型会拿"我刚刷到""我刚看到"当挡箭牌——编事实变成了编来源，更难查。
@@ -685,6 +700,13 @@ def build_messages(session_id: str, degraded: bool = False, meta: dict | None = 
             "**但别把搜来的东西硬塞进闲聊**：他在随口聊日常（吃饭、看剧、猫、天气）时，"
             "不要冒出「刚看到有人聊XX」「XX块能买几个」「我刚看到个提醒说…」这种广告式信息——"
             "接住他这句就好；只有他明确问那件事的知识时才用查到的内容。"
+        )
+    elif _hot_block:
+        system += (
+            "\n\n【本轮资料来源】这一轮你用的是桌面本地整理的「桌宠热点」外部话题卡"
+            "（hot_topics），不是实时联网搜索。只能按卡片里的来源和事实说，"
+            "数字、名字、结论照抄，不许补细节；不要播报「我搜了一下」这类过程，"
+            "也不要说成自己亲眼见过、亲手试过或认识当事人；没把握就直说没把握。"
         )
     else:
         system += (
@@ -740,8 +762,14 @@ def build_messages(session_id: str, degraded: bool = False, meta: dict | None = 
                 )
                 _mem_core = _inj.get("block") or ""
                 block = _mem_core + _recall_hint(query)
-                if meta is not None and _inj.get("audit_id"):
-                    meta["memory_v3_audit_id"] = _inj["audit_id"]
+                if meta is not None and (_inj.get("audit_id") or _inj.get("injected")):
+                    meta["memory_v3_audit_id"] = _inj.get("audit_id") or ""
+                    meta["memory_injected"] = {
+                        "audit_id": _inj.get("audit_id") or "",
+                        "items": _inj.get("injected") or [],
+                        "turn_id": _inj.get("turn_id"),
+                        "prompt_hash": _inj.get("prompt_hash") or "",
+                    }
             except Exception as _exc:  # noqa: BLE001
                 _log_exc("ctx.memory_v3_inject", _exc)
                 _mem_core = _build_memory_block(ctx, deep=is_deep_request(query), query=query)
@@ -897,6 +925,26 @@ def build_messages(session_id: str, degraded: bool = False, meta: dict | None = 
             "标了⚠️的是你已经用太多、这次**明确不许再用**的开头：\n"
             + "\n".join("- " + n for n in negs)
         )
+
+    # K674 反重复（落库版）：把最近 5 条真实回复摆出来，别复读、别换皮重说
+    try:
+        from ..persona import anti_repeat as _ar
+        system += _ar.block(session_id, 5)
+    except Exception as _exc:  # noqa: BLE001
+        _log_exc('ctx.anti_repeat', _exc)
+
+    # K675 日常对话也带上「自己今天的小状态/小事」：被问到在干嘛时别只剩“我只有你”
+    try:
+        from ..core import life_events as _life
+        _life_block = _life.prompt_block(session_id=session_id, limit=1)
+        if _life_block:
+            system += (
+                _life_block +
+                "\n对方问你在干嘛、平时做什么时，可以照实说这些自己的事；没问就别硬塞。"
+                "别把自己说成“没有平时”“就等着跟你聊天”。"
+            )
+    except Exception as _exc:  # noqa: BLE001
+        _log_exc('ctx.life_events', _exc)
 
     # 回答前事实自检（K232）：超长对话实测里模型爱补“提过好几次/猫毛色/朋友穿着”等
     # 记忆里没写的细节；放在系统提示最末尾，比夹在记忆块里更容易被最后遵循。

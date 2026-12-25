@@ -1,0 +1,474 @@
+<!doctype html>
+<html lang="zh">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>小桌 · 主动开口回看</title>
+<style>
+  :root{
+    --bg:#f6f4fb; --card:#fff; --line:#e7e3f0; --ink:#1f1b2e; --muted:#7d7890;
+    --brand:#6d4bd8; --ok:#15803d; --okbg:#eaf8ef; --deny:#9a5b0c; --denybg:#fff5e5;
+    --shadow:#5b53a8; --shadowbg:#eef0ff;
+  }
+  @media (prefers-color-scheme: dark){
+    :root{
+      --bg:#12101a; --card:#1b1826; --line:#2a2538; --ink:#e9e5f2; --muted:#a39db4;
+      --brand:#a98cff; --ok:#63d68b; --okbg:#173023; --deny:#f0b35c; --denybg:#332611;
+      --shadow:#aab4ff; --shadowbg:#1c2140;
+    }
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.7 system-ui,"Microsoft YaHei",sans-serif}
+  main{max-width:880px;margin:0 auto;padding:24px 18px 64px}
+  header{display:flex;align-items:flex-start;justify-content:space-between;gap:14px;margin-bottom:6px}
+  h1{font-size:20px;margin:0 0 4px;letter-spacing:.01em}
+  .sub{color:var(--muted);font-size:12.5px;max-width:640px}
+  .back{flex:0 0 auto;color:var(--brand);text-decoration:none;font-size:12.5px;padding:5px 10px;border:1px solid var(--line);border-radius:999px;background:var(--card)}
+  .back:hover{border-color:var(--brand)}
+  .note{margin:12px 0 0;padding:8px 11px;border-radius:10px;background:var(--shadowbg);color:var(--shadow);font-size:12px}
+  .banner{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:14px 0 0;padding:10px 12px;border:1px solid #e5b4a8;border-radius:10px;background:#fff1ed;color:#8f2d1c;font-size:12.5px}
+  @media (prefers-color-scheme: dark){.banner{background:#351915;border-color:#6b3127;color:#ffb4a3}}
+  .banner[hidden],.note[hidden]{display:none}
+  button{font:inherit;cursor:pointer;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:9px;padding:6px 12px;font-size:12.5px}
+  button:hover{border-color:var(--brand);color:var(--brand)}
+  button:disabled{opacity:.55;cursor:wait}
+  button:focus-visible{outline:2px solid var(--brand);outline-offset:2px}
+  .stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin:16px 0 12px}
+  .tile,.card{background:var(--card);border:1px solid var(--line);border-radius:12px}
+  .tile{padding:11px 13px;min-width:0}
+  .k{color:var(--muted);font-size:12px}
+  .v{font-size:21px;font-weight:750;line-height:1.35;letter-spacing:.01em}
+  .tile.allow .v{color:var(--ok)} .tile.deny .v{color:var(--deny)} .tile.shadow .v{color:var(--shadow)}
+  .card{padding:11px 13px}
+  /* K668 今天的主动开口额度：还剩几次 / token（只读展示，不改额度） */
+  .budget-card{margin:16px 0 0}
+  .bk-head{display:flex;align-items:center;justify-content:space-between;gap:8px}
+  .bk-tag{font-size:11px;line-height:1.5;padding:1px 8px;border-radius:999px;background:var(--denybg);color:var(--deny);border:1px solid var(--line)}
+  .bk-tag[hidden]{display:none}
+  .bk-main{display:flex;align-items:baseline;flex-wrap:wrap;gap:4px 10px;margin-top:2px}
+  .bk-main b{font-size:21px;font-weight:750;line-height:1.35;letter-spacing:.01em;color:var(--ok);font-variant-numeric:tabular-nums}
+  .bk-main.low b{color:var(--deny)}
+  .bk-main span{color:var(--muted);font-size:12px}
+  .bk-sub{margin-top:2px;color:var(--muted);font-size:12px;font-variant-numeric:tabular-nums}
+  .bk-note{margin-top:4px;color:var(--muted);font-size:11.5px}
+  .chips{display:flex;flex-wrap:wrap;gap:7px;margin-top:6px}
+  .chip{display:inline-flex;align-items:center;gap:5px;border:1px solid var(--line);border-radius:999px;padding:3px 9px;background:var(--bg);font-size:12px;color:var(--ink)}
+  .chip b{font-size:11.5px;color:var(--muted);font-weight:600}
+  .listhead{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:18px 0 8px}
+  .listhead .muted{color:var(--muted);font-size:12px;margin-left:6px}
+  .entry{background:var(--card);border:1px solid var(--line);border-left:4px solid var(--line);border-radius:12px;padding:12px 14px;margin-top:10px}
+  .entry.allow{border-left-color:var(--ok)} .entry.deny{border-left-color:var(--deny)}
+  .entry.shadow{box-shadow:inset 0 0 0 1px rgba(91,83,168,.10)}
+  .ehead{display:flex;align-items:center;flex-wrap:wrap;gap:6px}
+  .scene{font-weight:750;font-size:13.5px}
+  .badge{display:inline-flex;align-items:center;border-radius:999px;padding:1px 8px;font-size:11.5px;font-weight:700}
+  .badge.allow{color:var(--ok);background:var(--okbg)}
+  .badge.deny{color:var(--deny);background:var(--denybg)}
+  .badge.shadow{color:var(--shadow);background:var(--shadowbg);font-weight:600}
+  .spacer{flex:1 1 auto}
+  .score{font-weight:750;font-variant-numeric:tabular-nums}
+  .time{color:var(--muted);font-size:11.5px;font-variant-numeric:tabular-nums}
+  .why{margin:4px 0 0;font-size:12px;color:var(--muted)}
+  .explain{margin:8px 0 0;font-size:13.5px}
+  .parts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;margin-top:10px}
+  .part{border:1px solid var(--line);border-radius:9px;padding:6px 9px;background:var(--bg);min-width:0}
+  .part .pk{display:block;color:var(--muted);font-size:11px}
+  .part .pv{font-weight:700;font-variant-numeric:tabular-nums;font-size:13px}
+  .partnote{margin:6px 0 0;color:var(--muted);font-size:11.5px}
+  .meta{margin-top:8px;color:var(--muted);font-size:12px;display:flex;flex-wrap:wrap;gap:4px 12px}
+  details{margin-top:9px;border-top:1px dashed var(--line);padding-top:7px}
+  summary{cursor:pointer;color:var(--brand);font-size:12.5px;outline:none}
+  summary:focus-visible{outline:2px solid var(--brand);outline-offset:2px;border-radius:4px}
+  .detail-body{margin-top:7px}
+  .detail-body .lead{font-size:12px;color:var(--muted);margin:8px 0 3px}
+  ul.reasons{margin:0;padding-left:19px;font-size:12.5px}
+  ul.reasons li{margin:2px 0}
+  .featgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:4px 14px;font-size:12px}
+  .featgrid div{display:flex;justify-content:space-between;gap:8px;border-bottom:1px dotted var(--line);padding:2px 0}
+  .featgrid span:first-child{color:var(--muted)}
+  pre{margin:7px 0 0;padding:9px 10px;border:1px solid var(--line);border-radius:9px;background:var(--bg);color:var(--muted);font-size:11.5px;line-height:1.5;white-space:pre-wrap;word-break:break-word;max-height:260px;overflow:auto}
+  .empty{margin-top:12px;padding:26px 16px;text-align:center;background:var(--card);border:1px dashed var(--line);border-radius:12px;color:var(--muted);font-size:13px}
+  .empty b{display:block;color:var(--ink);font-size:14px;margin-bottom:4px}
+  .morewrap{display:flex;align-items:center;justify-content:center;gap:10px;margin:16px 0 0}
+  .morewrap[hidden]{display:none}
+  .loadhint{color:var(--muted);font-size:12px}
+  @media (max-width:560px){
+    main{padding:18px 12px 48px}
+    .stats{grid-template-columns:repeat(2,minmax(0,1fr))}
+    .parts{grid-template-columns:1fr}
+    .listhead{align-items:flex-start}
+  }
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <div>
+      <h1>小桌 · 主动开口回看</h1>
+      <div class="sub">每次准备主动开口前的判断都记在这里：当时是什么场景、为什么开口或没开口、分数怎么来的。只读，不会发送消息，也不会改动主动策略；影子评估不代表真的发出。</div>
+    </div>
+    <a class="back" href="/health.html">← 回体检页</a>
+  </header>
+  <div id="scopeNote" class="note" hidden>当前只读指定会话的审计记录（由链接参数限定）。</div>
+  <div id="err" class="banner" role="alert" hidden>
+    <span id="errText"></span>
+    <button id="retry" type="button">重试</button>
+  </div>
+
+  <section class="card budget-card" id="budgetBox" aria-label="今日主动开口额度">
+    <div class="bk-head">
+      <span class="k">今天的主动开口额度</span>
+      <span id="budgetOff" class="bk-tag" hidden>主动开口关着</span>
+    </div>
+    <div class="bk-main" id="budgetMain">
+      <b id="budgetLeft">—</b>
+      <span id="budgetCalls">正在读取今天的额度…</span>
+    </div>
+    <div class="bk-sub" id="budgetTokens"></div>
+    <div class="bk-note">每天有固定的次数和 token 上限，用完当天就不再主动开口；这里只是把当天还剩多少显示出来，不会改额度，也不会发消息。</div>
+  </section>
+
+  <section class="stats" aria-label="审计概览">
+    <div class="tile"><div class="k">当前显示</div><div class="v" id="stTotal">—</div></div>
+    <div class="tile allow"><div class="k">放行</div><div class="v" id="stAllow">—</div></div>
+    <div class="tile deny"><div class="k">沉默</div><div class="v" id="stDeny">—</div></div>
+    <div class="tile shadow"><div class="k">其中影子评估</div><div class="v" id="stShadow">—</div></div>
+  </section>
+
+  <section class="card" id="sceneBox" hidden>
+    <div class="k">场景分布（当前显示的记录）</div>
+    <div id="scenes" class="chips"></div>
+  </section>
+
+  <div class="listhead">
+    <div><b>最近判断</b><span id="listSub" class="muted"></span></div>
+    <button id="refresh" type="button">刷新</button>
+  </div>
+  <div id="list" aria-live="polite"></div>
+  <div id="loadMoreWrap" class="morewrap" hidden>
+    <button id="loadMore" type="button">加载更早的记录</button>
+    <span class="loadhint">每次加载一批，不会改变任何审计记录</span>
+  </div>
+</main>
+
+<script>
+(function () {
+  "use strict";
+  var $ = function (s) { return document.querySelector(s); };
+  var qp = new URLSearchParams(location.search);
+  var limitNum = parseInt(qp.get("limit") || "50", 10);
+  var limit = isFinite(limitNum) ? Math.max(1, Math.min(200, limitNum)) : 50;
+  var sid = (qp.get("session_id") || "").trim();
+  if (sid) $("#scopeNote").hidden = false;
+
+  function el(tag, cls, text) {
+    var n = document.createElement(tag);
+    if (cls) n.className = cls;
+    if (text !== undefined && text !== null) n.textContent = String(text);
+    return n;
+  }
+  function fmtTime(ms) {
+    var n = Number(ms) || 0;
+    if (!n) return "时间未知";
+    var d = new Date(n);
+    if (isNaN(d.getTime())) return "时间未知";
+    var p = function (x) { return String(x).padStart(2, "0"); };
+    return d.getFullYear() + "-" + p(d.getMonth() + 1) + "-" + p(d.getDate()) + " " +
+      p(d.getHours()) + ":" + p(d.getMinutes()) + ":" + p(d.getSeconds());
+  }
+  function fmtNum(v) {
+    var n = Number(v);
+    return isFinite(n) ? n.toFixed(1) : "—";
+  }
+  function featureRows(f) {
+    if (!f || typeof f !== "object") return [];
+    var defs = [
+      ["场景原型", "scene_prototype"], ["场域", "presence"], ["小时", "hour"],
+      ["触发", "trigger"], ["重要度", "importance"], ["记忆新鲜度", "memory_recency"],
+      ["把握", "confidence"], ["距上次主动（分钟）", "minutes_since_last"],
+      ["今日已主动", "today_count"], ["连续没被接住", "ignored_streak"],
+      ["全屏", "fullscreen"], ["在等回应", "receptive"],
+      ["用户叫停", "user_stopped"], ["用户说过别提", "dont_mention"],
+      ["有具体由头", "has_concrete_reason"]
+    ];
+    var out = [];
+    for (var i = 0; i < defs.length; i++) {
+      var k = defs[i][1];
+      if (f[k] === undefined || f[k] === null || f[k] === "") continue;
+      var val = f[k];
+      if (typeof val === "boolean") val = val ? "是" : "否";
+      out.push({ label: defs[i][0], value: String(val) });
+    }
+    return out;
+  }
+  function setSummary(sum) {
+    var s = sum && typeof sum === "object" ? sum : {};
+    $("#stTotal").textContent = s.total != null ? String(s.total) : "0";
+    $("#stAllow").textContent = s.allow != null ? String(s.allow) : "0";
+    $("#stDeny").textContent = s.deny != null ? String(s.deny) : "0";
+    $("#stShadow").textContent = s.shadow != null ? String(s.shadow) : "0";
+    var box = $("#scenes");
+    box.replaceChildren();
+    var scenes = Array.isArray(s.scenes) ? s.scenes : [];
+    $("#sceneBox").hidden = !scenes.length;
+    for (var i = 0; i < scenes.length; i++) {
+      var sc = scenes[i] || {};
+      var chip = el("span", "chip");
+      chip.appendChild(el("span", "", sc.label || sc.id || "未知场景"));
+      chip.appendChild(el("b", "", "×" + (Number(sc.count) || 0)));
+      box.appendChild(chip);
+    }
+  }
+  function emptyBox(title, desc) {
+    var box = el("div", "empty");
+    box.appendChild(el("b", "", title));
+    if (desc) box.appendChild(el("span", "", desc));
+    return box;
+  }
+  function buildEntry(it) {
+    var allow = !!it.allow;
+    var card = el("article", "entry " + (allow ? "allow" : "deny") + (it.shadow ? " shadow" : ""));
+    var head = el("div", "ehead");
+    head.appendChild(el("span", "scene", it.scene_label || it.scene_prototype || "日常陪伴"));
+    head.appendChild(el("span", "badge " + (allow ? "allow" : "deny"), allow ? "放行" : "沉默"));
+    if (it.shadow) head.appendChild(el("span", "badge shadow", "影子评估"));
+    head.appendChild(el("span", "spacer"));
+    head.appendChild(el("span", "score", fmtNum(it.score) + " 分"));
+    head.appendChild(el("span", "time", fmtTime(it.created_at)));
+    card.appendChild(head);
+
+    if (it.scene_why) card.appendChild(el("div", "why", "为什么算这个场景：" + it.scene_why));
+    card.appendChild(el("p", "explain", it.explanation || "暂无解释"));
+
+    var parts = it.score_parts && typeof it.score_parts === "object" ? it.score_parts : null;
+    if (parts) {
+      var pg = el("div", "parts");
+      var defs = [["重要度（40%）", "importance"], ["记忆新鲜度（30%）", "memory_recency"], ["把握（30%）", "confidence"]];
+      for (var i = 0; i < defs.length; i++) {
+        var cell = el("div", "part");
+        cell.appendChild(el("span", "pk", defs[i][0]));
+        cell.appendChild(el("span", "pv", "+" + fmtNum(parts[defs[i][1]])));
+        pg.appendChild(cell);
+      }
+      card.appendChild(pg);
+      if (parts.total != null && isFinite(Number(parts.total)) && Math.abs(Number(parts.total) - Number(it.score)) > 0.05) {
+        card.appendChild(el("div", "partnote", "按记录特征重算合计 " + fmtNum(parts.total) + " 分，与存档分数 " + fmtNum(it.score) + " 分略有差异"));
+      } else {
+        card.appendChild(el("div", "partnote", "三项贡献按当前评分权重从记录特征重算，合计 " + fmtNum(parts.total) + " 分"));
+      }
+    } else {
+      card.appendChild(el("div", "partnote", "这条记录缺少完整评分特征，无法拆解分值"));
+    }
+
+    var meta = el("div", "meta");
+    meta.appendChild(el("span", "", "触发：" + (it.rule_type || "未知")));
+    meta.appendChild(el("span", "", "姿态卡：" + (it.posture_card || "无")));
+    card.appendChild(meta);
+
+    var det = el("details");
+    det.appendChild(el("summary", "", "看细节（原因与特征）"));
+    var body = el("div", "detail-body");
+    body.appendChild(el("div", "lead", "闸门原因"));
+    var rs = Array.isArray(it.human_reasons) ? it.human_reasons : [];
+    var raw = Array.isArray(it.reasons) ? it.reasons : [];
+    if (!rs.length) {
+      body.appendChild(el("div", "", "所有闸门通过，没有拦截项。"));
+    } else {
+      var ul = el("ul", "reasons");
+      for (var r = 0; r < rs.length; r++) {
+        var txt = String(rs[r]);
+        if (raw[r] && String(raw[r]) !== txt) txt += "（原始： " + String(raw[r]) + "）";
+        ul.appendChild(el("li", "", txt));
+      }
+      body.appendChild(ul);
+    }
+    var rows = featureRows(it.features);
+    if (rows.length) {
+      body.appendChild(el("div", "lead", "记录特征"));
+      var grid = el("div", "featgrid");
+      for (var j = 0; j < rows.length; j++) {
+        var row = el("div");
+        row.appendChild(el("span", "", rows[j].label));
+        row.appendChild(el("span", "", rows[j].value));
+        grid.appendChild(row);
+      }
+      body.appendChild(grid);
+    }
+    body.appendChild(el("div", "lead", "原始特征（给工程师看）"));
+    var pre = el("pre");
+    try { pre.textContent = JSON.stringify(it.features || {}, null, 2); } catch (e) { pre.textContent = "{}"; }
+    body.appendChild(pre);
+    det.appendChild(body);
+    card.appendChild(det);
+    return card;
+  }
+  function summarize(items) {
+    var rows = Array.isArray(items) ? items : [];
+    var allow = 0, shadow = 0, map = Object.create(null), last = 0;
+    for (var i = 0; i < rows.length; i++) {
+      var it = rows[i];
+      if (!it || typeof it !== "object") continue;
+      if (it.allow) allow++;
+      if (it.shadow) shadow++;
+      var id = String(it.scene_prototype || "gentle_default");
+      var lab = String(it.scene_label || id);
+      if (!map[id]) map[id] = { id: id, label: lab, count: 0 };
+      map[id].count++;
+      var ts = Number(it.created_at) || 0;
+      if (ts > last) last = ts;
+    }
+    var scenes = Object.keys(map).map(function (k) { return map[k]; });
+    scenes.sort(function (a, b) { return (b.count - a.count) || (a.id < b.id ? -1 : (a.id > b.id ? 1 : 0)); });
+    return { total: rows.length, allow: allow, deny: rows.length - allow, shadow: shadow, scenes: scenes, last_at: last };
+  }
+  /* K668：今天的主动开口额度（只读渲染；读不到就如实显示「暂时读不到」，不编数）。 */
+  function setBudget(b) {
+    var main = $("#budgetMain"), left = $("#budgetLeft"), calls = $("#budgetCalls"),
+      tk = $("#budgetTokens"), off = $("#budgetOff");
+    if (!b || b.ok !== true) {
+      main.classList.remove("low");
+      left.textContent = "—";
+      calls.textContent = "暂时读不到今天的额度";
+      tk.textContent = "";
+      off.hidden = true;
+      return;
+    }
+    var rem = Math.max(0, Number(b.remaining_calls) || 0);
+    var lim = Math.max(0, Number(b.limit_calls) || 0);
+    var used = Math.max(0, Number(b.calls) || 0);
+    left.textContent = "还剩 " + rem + " 次";
+    calls.textContent = "今天已用 " + used + " / " + lim + " 次" + (b.day ? "（" + b.day + "）" : "");
+    main.classList.toggle("low", lim > 0 && rem <= Math.max(0, Math.floor(lim * 0.2)));
+    var remTk = Math.max(0, Number(b.remaining_tokens) || 0);
+    var limTk = Math.max(0, Number(b.limit_tokens) || 0);
+    var usedTk = Math.max(0, Number(b.tokens) || 0);
+    tk.textContent = "token 还剩 " + remTk + "（已用 " + usedTk + " / " + limTk + "）";
+    off.hidden = !!b.enabled;
+  }
+  var allItems = [], hasMore = false, loadedOffset = 0, busy = false, retryMore = false;
+  function updateListMeta() {
+    var sub = "当前显示 " + allItems.length + " 条（新 → 旧）";
+    if (allItems.length) sub += hasMore ? "，还有更早记录" : "，已到最早一条";
+    $("#listSub").textContent = sub;
+    $("#loadMoreWrap").hidden = !hasMore;
+  }
+  function renderAll() {
+    setSummary(summarize(allItems));
+    updateListMeta();
+    var list = $("#list");
+    list.replaceChildren();
+    if (!allItems.length) {
+      list.appendChild(emptyBox("还没有主动开口审计记录", "等小桌下一次准备开口，或影子采样跑到这一步，这里就会出现记录。"));
+      return;
+    }
+    var frag = document.createDocumentFragment();
+    for (var k = 0; k < allItems.length; k++) frag.appendChild(buildEntry(allItems[k] || {}));
+    list.appendChild(frag);
+  }
+  function appendUnique(items) {
+    var seen = Object.create(null);
+    for (var i = 0; i < allItems.length; i++) {
+      var id0 = String(allItems[i].id || "");
+      if (id0) seen[id0] = true;
+    }
+    for (var j = 0; j < items.length; j++) {
+      var it = items[j];
+      if (!it || typeof it !== "object") continue;
+      var id = String(it.id || "");
+      if (id && seen[id]) continue;
+      if (id) seen[id] = true;
+      allItems.push(it);
+    }
+  }
+  function applyPage(data, append) {
+    var items = Array.isArray(data.items) ? data.items : [];
+    if (!append) { allItems = []; loadedOffset = 0; }
+    appendUnique(items);
+    loadedOffset += items.length;
+    hasMore = data.has_more === true && items.length > 0;
+  }
+  function showError(msg, keepList) {
+    $("#errText").textContent = "读取失败：" + msg;
+    $("#err").hidden = false;
+    if (!keepList) setBudget(null);
+    if (keepList && allItems.length) return;
+    setSummary({ total: 0, allow: 0, deny: 0, shadow: 0, scenes: [] });
+    $("#listSub").textContent = "";
+    $("#list").replaceChildren(emptyBox("暂时读不到审计记录", "检查后台是否在跑，或点上面的「重试」。"));
+    $("#loadMoreWrap").hidden = true;
+  }
+  function setButtons() {
+    $("#refresh").disabled = busy;
+    $("#loadMore").disabled = busy;
+  }
+  async function fetchPage(offset) {
+    var u = new URL("/api/proactive/audit", location.origin);
+    u.searchParams.set("limit", String(limit));
+    if (offset > 0) u.searchParams.set("offset", String(offset));
+    if (sid) u.searchParams.set("session_id", sid);
+    var r = await fetch(u.toString(), { cache: "no-store" });
+    var data = null;
+    try { data = await r.json(); } catch (e) { data = null; }
+    if (data && typeof data === "object") setBudget(data.budget || null);
+    if (!r.ok || !data || data.ok !== true) {
+      throw new Error((data && data.error) || ("HTTP " + r.status));
+    }
+    return data;
+  }
+  async function load() {
+    if (busy) return;
+    busy = true;
+    retryMore = false;
+    setButtons();
+    $("#err").hidden = true;
+    $("#refresh").textContent = "刷新中…";
+    try {
+      var data = await fetchPage(0);
+      applyPage(data, false);
+      renderAll();
+    } catch (e) {
+      allItems = [];
+      hasMore = false;
+      loadedOffset = 0;
+      showError((e && e.message) ? e.message : String(e), false);
+    } finally {
+      busy = false;
+      setButtons();
+      $("#refresh").textContent = "刷新";
+    }
+  }
+  async function loadMore() {
+    if (busy || !hasMore) return;
+    busy = true;
+    retryMore = true;
+    setButtons();
+    $("#err").hidden = true;
+    $("#loadMore").textContent = "加载中…";
+    try {
+      var data = await fetchPage(loadedOffset);
+      applyPage(data, true);
+      renderAll();
+      retryMore = false;
+    } catch (e) {
+      retryMore = true;
+      showError((e && e.message) ? e.message : String(e), true);
+    } finally {
+      busy = false;
+      setButtons();
+      $("#loadMore").textContent = "加载更早的记录";
+    }
+  }
+  $("#refresh").addEventListener("click", load);
+  $("#loadMore").addEventListener("click", loadMore);
+  $("#retry").addEventListener("click", function () {
+    if (retryMore && hasMore) loadMore();
+    else load();
+  });
+  document.addEventListener("visibilitychange", function () {
+    if (!document.hidden) load();
+  });
+  load();
+})();
+</script>
+</body>
+</html>

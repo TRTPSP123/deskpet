@@ -1,0 +1,83 @@
+{
+ "at": "2026-12-25 11:54:12",
+ "passed": 15,
+ "total": 15,
+ "failed": [],
+ "results": [
+  {
+   "name": "A1 模块 app.memory.data_card 存在",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "A0 临时服务就绪",
+   "ok": true,
+   "detail": "http://127.0.0.1:62616"
+  },
+  {
+   "name": "A2 HTTP 200 且 ok=True",
+   "ok": true,
+   "detail": "{\"status\": 200}"
+  },
+  {
+   "name": "A3 结构含 7 个顶层字段",
+   "ok": true,
+   "detail": "[\"changes\", \"controls\", \"counts\", \"data_paths\", \"generated_at\", \"ok\", \"plain_lines\", \"proactive\"]"
+  },
+  {
+   "name": "A4 counts 6 项均为非负整数",
+   "ok": true,
+   "detail": "{\"episodes\": 0, \"profiles\": 0, \"claims\": 0, \"diaries\": 0, \"candidates_pending\": 0, \"locks_active\": 0}"
+  },
+  {
+   "name": "A5 changes 字段齐且账本链完好",
+   "ok": true,
+   "detail": "{\"ledger_events\": 0, \"ledger_chain_ok\": true, \"ledger_broken_seq\": null, \"profile_changes\": 0, \"deletions\": 0, \"compressions\": 0}"
+  },
+  {
+   "name": "A6 plain_lines ≥3 句且第一句带数字",
+   "ok": true,
+   "detail": "[\"我现在记着 0 条经历、0 条关于你的画像、0 条记下来的事、0 篇日记。\", \"这些都放在你这台电脑的本地数据库里，聊天时只会挑本轮用得上的少量片段发给模型，不会整库上传。\", \"记得的事改过 0 次、删过 0 次、压缩过 0 次；压缩过的随时能撤回，导出也随时可以。\", \"主动找你这件事现在是关着的，关着的时候不会自己弹消息。\"]"
+  },
+  {
+   "name": "A7 主动开口默认关着且大白话说明",
+   "ok": true,
+   "detail": "{\"enabled\": false, \"consent\": {\"proactive_enabled\": false, \"first_choice_offered\": false, \"selectable\": true, \"skippable\": true, \"default\": false, \"requires_modal\": false}, \"budget\": {\"day\": \"2026-12-25\", \"calls\": 0, \"limit_calls\": 300, \"tokens\": 0, \"limit_tokens\": 150000}}"
+  },
+  {
+   "name": "A8 卡片不含外链/凭证样字符串",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "A9 controls 6 个入口全部对应现有路由",
+   "ok": true,
+   "detail": "{\"n\": 6, \"missing\": [], \"openapi_paths\": 268}"
+  },
+  {
+   "name": "A10 新写 2 经历/1 画像/1 日记/1 拉黑 后计数准确",
+   "ok": true,
+   "detail": "{\"before\": {\"episodes\": 0, \"profiles\": 0, \"claims\": 0, \"diaries\": 0, \"candidates_pending\": 0, \"locks_active\": 0}, \"after\": {\"episodes\": 2, \"profiles\": 1, \"claims\": 0, \"diaries\": 1, \"candidates_pending\": 0, \"locks_active\": 1}}"
+  },
+  {
+   "name": "A11 账本事件 +2 且哈希链仍完好",
+   "ok": true,
+   "detail": "{\"ledger_events\": 2, \"ledger_chain_ok\": true, \"ledger_broken_seq\": null, \"profile_changes\": 0, \"deletions\": 0, \"compressions\": 0}"
+  },
+  {
+   "name": "A12 只读：连续两次调用 counts/changes 完全一致",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "A13 账本被改后仍 200 且 ledger_chain_ok=False",
+   "ok": true,
+   "detail": "{\"broken_seq\": 1}"
+  },
+  {
+   "name": "A14 空库/缺表不抛错且 counts 全 0",
+   "ok": true,
+   "detail": "{\"episodes\": 0, \"profiles\": 0, \"claims\": 0, \"diaries\": 0, \"candidates_pending\": 0, \"locks_active\": 0}"
+  }
+ ]
+}

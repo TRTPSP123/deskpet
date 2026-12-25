@@ -1,0 +1,1009 @@
+{
+  "suite": "K650",
+  "generated_at": 1797989830982,
+  "passed": 200,
+  "failed": 0,
+  "total": 200,
+  "results": [
+    {
+      "name": "S1_01_num_none",
+      "ok": true,
+      "detail": "0.7"
+    },
+    {
+      "name": "S1_02_num_empty",
+      "ok": true,
+      "detail": "0.7"
+    },
+    {
+      "name": "S1_03_num_str_nan",
+      "ok": true,
+      "detail": "0.7"
+    },
+    {
+      "name": "S1_04_num_str_inf",
+      "ok": true,
+      "detail": "0.7"
+    },
+    {
+      "name": "S1_05_num_float_nan",
+      "ok": true,
+      "detail": "0.7"
+    },
+    {
+      "name": "S1_06_num_valid",
+      "ok": true,
+      "detail": "2.5"
+    },
+    {
+      "name": "S1_07_mood_nonfinite_defaults",
+      "ok": true,
+      "detail": "{\"mood_label\": \"happy\", \"mood_text\": \"开心\", \"expression\": \"happy\", \"energy\": 0.78, \"rest\": 0.35, \"curiosity\": 0.0, \"competence\": 0.5, \"autonomy\": 1.0}"
+    },
+    {
+      "name": "S1_08_hm_zero_empty",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "S1_09_hm_neg_empty",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "S1_10_hm_bad_empty",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "S1_11_hm_valid",
+      "ok": true,
+      "detail": "09:00"
+    },
+    {
+      "name": "S1_12_row_payload_corrupt",
+      "ok": true,
+      "detail": "{\"id\": \"x\", \"day\": \"2026-12-23\", \"day_short\": \"12月23日\", \"seq\": 0, \"title\": \"t\", \"detail\": \"d\", \"action\": \"look_around\", \"source\": \"桌边观察\", \"created_at\": 0, \"hm\": \"\"}"
+    },
+    {
+      "name": "S1_13_day_short_valid",
+      "ok": true,
+      "detail": "12月23日"
+    },
+    {
+      "name": "S1_14_day_key_zero",
+      "ok": true,
+      "detail": "1970-01-01"
+    },
+    {
+      "name": "S1_15_day_key_bad_str",
+      "ok": true,
+      "detail": "2026-12-23"
+    },
+    {
+      "name": "S1_16_day_key_bool",
+      "ok": true,
+      "detail": "2026-12-23"
+    },
+    {
+      "name": "S1_17_day_key_nan",
+      "ok": true,
+      "detail": "2026-12-23"
+    },
+    {
+      "name": "S1_18_day_rows_blank_fallback",
+      "ok": true,
+      "detail": "[{\"id\": \"wblank\", \"day\": \"2026-12-23\", \"day_short\": \"12月23日\", \"seq\": 1, \"title\": \"空白日\", \"detail\": \"d\", \"action\": \"peek\", \"source\": \"桌边观察\", \"created_at\": 1797987600000, \"hm\": \"09:00\"}]"
+    },
+    {
+      "name": "S1_19_day_rows_invalid_fallback",
+      "ok": true,
+      "detail": "[{\"id\": \"wblank\", \"day\": \"2026-12-23\", \"day_short\": \"12月23日\", \"seq\": 1, \"title\": \"空白日\", \"detail\": \"d\", \"action\": \"peek\", \"source\": \"桌边观察\", \"created_at\": 1797987600000, \"hm\": \"09:00\"}]"
+    },
+    {
+      "name": "S1_20_recent_rows_bad_args",
+      "ok": true,
+      "detail": "[]"
+    },
+    {
+      "name": "S1_21_recent_rows_negative_limit",
+      "ok": true,
+      "detail": "[{\"id\": \"wold2\", \"day\": \"2026-12-20\", \"day_short\": \"12月20日\", \"seq\": 2, \"title\": \"旧2\", \"detail\": \"d\", \"action\": \"peek\", \"source\": \"桌边观察\", \"created_at\": 1797728520000, \"hm\": \"09:02\"}]"
+    },
+    {
+      "name": "S1_22_cooldown_bad_now",
+      "ok": true,
+      "detail": "{\"cooldown_until\": 0, \"cooldown_left_sec\": 0}"
+    },
+    {
+      "name": "S1_23_cooldown_future_clamped",
+      "ok": true,
+      "detail": "{\"cooldown_until\": 1797987900000, \"cooldown_left_sec\": 300}"
+    },
+    {
+      "name": "S1_24_line_cooldown_minutes",
+      "ok": true,
+      "detail": "它刚转过一圈，过 5 分钟再去转转吧。"
+    },
+    {
+      "name": "S1_25_walk_seq_gap_no_replace",
+      "ok": true,
+      "detail": "{\"titles\": [\"第一条\", \"原来第三条\", \"把声音调小\"], \"res\": {\"walked\": true, \"reason\": \"ok\", \"discovery\": {\"id\": \"walk_20261223_04\", \"day\": \"2026-12-23\", \"day_short\": \"12月23日\", \"seq\": 4, \"title\": \"把声音调小\", \"detail\": \"它把周围的动静在心里调小一格，发现自己的呼吸声就出来了。\", \"action\": \"sit\", \"source\": \"小念头\", \"created_at\": 1797991200000, \"hm\": \"10:00\"}, \"today_count\": 3, \"cap\": 3, \"cooldown_until\": 1797991500000, \"cooldown_left_sec\": 300}}"
+    },
+    {
+      "name": "S2_01_enabled_'1'",
+      "ok": true,
+      "detail": "true"
+    },
+    {
+      "name": "S2_02_enabled_'yes'",
+      "ok": true,
+      "detail": "true"
+    },
+    {
+      "name": "S2_03_enabled_'on'",
+      "ok": true,
+      "detail": "true"
+    },
+    {
+      "name": "S2_04_enabled_'true'",
+      "ok": true,
+      "detail": "true"
+    },
+    {
+      "name": "S2_05_enabled_' 1 '",
+      "ok": true,
+      "detail": "true"
+    },
+    {
+      "name": "S2_06_enabled_'0'",
+      "ok": true,
+      "detail": "true"
+    },
+    {
+      "name": "S2_07_enabled_'0.0'",
+      "ok": true,
+      "detail": "true"
+    },
+    {
+      "name": "S2_08_enabled_'off'",
+      "ok": true,
+      "detail": "true"
+    },
+    {
+      "name": "S2_09_enabled_'no'",
+      "ok": true,
+      "detail": "true"
+    },
+    {
+      "name": "S2_10_enabled_'false'",
+      "ok": true,
+      "detail": "true"
+    },
+    {
+      "name": "S2_11_enabled_0",
+      "ok": true,
+      "detail": "true"
+    },
+    {
+      "name": "S2_12_enabled_0.0",
+      "ok": true,
+      "detail": "true"
+    },
+    {
+      "name": "S2_13_enabled_1",
+      "ok": true,
+      "detail": "true"
+    },
+    {
+      "name": "S2_14_enabled_None",
+      "ok": true,
+      "detail": "true"
+    },
+    {
+      "name": "S2_15_enabled_'maybe'",
+      "ok": true,
+      "detail": "true"
+    },
+    {
+      "name": "S2_16_today_trip_empty",
+      "ok": true,
+      "detail": "true"
+    },
+    {
+      "name": "S2_17_today_trip_skips_nondict",
+      "ok": true,
+      "detail": "true"
+    },
+    {
+      "name": "S2_18_today_trip_spaced_kind",
+      "ok": true,
+      "detail": "true"
+    },
+    {
+      "name": "S2_19_today_trip_non_travel_none",
+      "ok": true,
+      "detail": "true"
+    },
+    {
+      "name": "S2_20_today_trip_last",
+      "ok": true,
+      "detail": "true"
+    },
+    {
+      "name": "S2_21_today_trip_bad_rows",
+      "ok": true,
+      "detail": "true"
+    },
+    {
+      "name": "S2_22_hour_bool_empty",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "S2_23_hour_float_string",
+      "ok": true,
+      "detail": "9 点"
+    },
+    {
+      "name": "S2_24_hour_microseconds",
+      "ok": true,
+      "detail": "9 点"
+    },
+    {
+      "name": "S2_25_trip_line_clamped",
+      "ok": true,
+      "detail": "476"
+    },
+    {
+      "name": "S3_01_empty",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "S3_02_ymd_cn",
+      "ok": true,
+      "detail": "true"
+    },
+    {
+      "name": "S3_03_ymd_dash",
+      "ok": true,
+      "detail": "true"
+    },
+    {
+      "name": "S3_04_ymd_slash",
+      "ok": true,
+      "detail": "true"
+    },
+    {
+      "name": "S3_05_ymd_dot",
+      "ok": true,
+      "detail": "true"
+    },
+    {
+      "name": "S3_06_md_ri",
+      "ok": true,
+      "detail": "true"
+    },
+    {
+      "name": "S3_07_md_hao",
+      "ok": true,
+      "detail": "true"
+    },
+    {
+      "name": "S3_08_md_cross_year",
+      "ok": true,
+      "detail": "true"
+    },
+    {
+      "name": "S3_09_full_past",
+      "ok": true,
+      "detail": "true"
+    },
+    {
+      "name": "S3_10_full_today",
+      "ok": true,
+      "detail": "true"
+    },
+    {
+      "name": "S3_11_full_invalid",
+      "ok": true,
+      "detail": "true"
+    },
+    {
+      "name": "S3_12_old_year",
+      "ok": true,
+      "detail": "true"
+    },
+    {
+      "name": "S3_13_too_far",
+      "ok": true,
+      "detail": "true"
+    },
+    {
+      "name": "S3_14_tomorrow",
+      "ok": true,
+      "detail": "true"
+    },
+    {
+      "name": "S3_15_houtian",
+      "ok": true,
+      "detail": "true"
+    },
+    {
+      "name": "S3_16_dahoutian",
+      "ok": true,
+      "detail": "true"
+    },
+    {
+      "name": "S3_17_phrase",
+      "ok": true,
+      "detail": "true"
+    },
+    {
+      "name": "S3_18_base_zero",
+      "ok": true,
+      "detail": "1970-01-02"
+    },
+    {
+      "name": "S3_19_base_bool_fallback_today",
+      "ok": true,
+      "detail": "2026-12-24"
+    },
+    {
+      "name": "S3_20_base_bad_fallback_today",
+      "ok": true,
+      "detail": "2026-12-24"
+    },
+    {
+      "name": "S3_21_base_numeric_string",
+      "ok": true,
+      "detail": "true"
+    },
+    {
+      "name": "S3_22_base_nan_fallback_today",
+      "ok": true,
+      "detail": "2026-12-24"
+    },
+    {
+      "name": "S3_23_leap_cross_year",
+      "ok": true,
+      "detail": "true"
+    },
+    {
+      "name": "S3_24_leap_invalid_year",
+      "ok": true,
+      "detail": "true"
+    },
+    {
+      "name": "S3_25_full_priority",
+      "ok": true,
+      "detail": "true"
+    },
+    {
+      "name": "S4_01_valid_leap_day",
+      "ok": true,
+      "detail": "true"
+    },
+    {
+      "name": "S4_02_invalid_feb30",
+      "ok": true,
+      "detail": "true"
+    },
+    {
+      "name": "S4_03_invalid_month0",
+      "ok": true,
+      "detail": "true"
+    },
+    {
+      "name": "S4_04_invalid_month13",
+      "ok": true,
+      "detail": "true"
+    },
+    {
+      "name": "S4_05_bool_rejected",
+      "ok": true,
+      "detail": "true"
+    },
+    {
+      "name": "S4_06_parse_dash",
+      "ok": true,
+      "detail": "true"
+    },
+    {
+      "name": "S4_07_parse_cn",
+      "ok": true,
+      "detail": "true"
+    },
+    {
+      "name": "S4_08_parse_compact",
+      "ok": true,
+      "detail": "true"
+    },
+    {
+      "name": "S4_09_parse_slash",
+      "ok": true,
+      "detail": "true"
+    },
+    {
+      "name": "S4_10_parse_dot",
+      "ok": true,
+      "detail": "true"
+    },
+    {
+      "name": "S4_11_parse_trim",
+      "ok": true,
+      "detail": "true"
+    },
+    {
+      "name": "S4_12_parse_bad_feb",
+      "ok": true,
+      "detail": "true"
+    },
+    {
+      "name": "S4_13_parse_bad_month",
+      "ok": true,
+      "detail": "true"
+    },
+    {
+      "name": "S4_14_parse_non_str",
+      "ok": true,
+      "detail": "true"
+    },
+    {
+      "name": "S4_15_parse_none",
+      "ok": true,
+      "detail": "true"
+    },
+    {
+      "name": "S4_16_parse_cn_full",
+      "ok": true,
+      "detail": "true"
+    },
+    {
+      "name": "S4_17_today_zero",
+      "ok": true,
+      "detail": "true"
+    },
+    {
+      "name": "S4_18_today_bool_fallback",
+      "ok": true,
+      "detail": "\"2026-12-23\""
+    },
+    {
+      "name": "S4_19_today_bad_str_fallback",
+      "ok": true,
+      "detail": "\"2026-12-23\""
+    },
+    {
+      "name": "S4_20_today_nan_fallback",
+      "ok": true,
+      "detail": "\"2026-12-23\""
+    },
+    {
+      "name": "S4_21_of_solar",
+      "ok": true,
+      "detail": "{\"kind\": \"festival\", \"name\": \"圣诞节\", \"key\": \"solar:12-25\"}"
+    },
+    {
+      "name": "S4_22_of_birthday",
+      "ok": true,
+      "detail": "{\"kind\": \"birthday\", \"name\": \"你的生日\", \"key\": \"birthday:03-15\"}"
+    },
+    {
+      "name": "S4_23_of_lunar",
+      "ok": true,
+      "detail": "{\"kind\": \"festival\", \"name\": \"春节\", \"key\": \"lunar:2026-02-17\"}"
+    },
+    {
+      "name": "S4_24_of_none",
+      "ok": true,
+      "detail": "null"
+    },
+    {
+      "name": "S4_25_block_birthday",
+      "ok": true,
+      "detail": "\n\n【今天】今天是他的生日。可以提一句（一句就够），**不许要祝福、不许要礼物、不许追问他打算怎么过**；他不接这个话头就算了。"
+    },
+    {
+      "name": "S5_01_target_0",
+      "ok": true,
+      "detail": "true"
+    },
+    {
+      "name": "S5_02_target_19",
+      "ok": true,
+      "detail": "true"
+    },
+    {
+      "name": "S5_03_target_20",
+      "ok": true,
+      "detail": "true"
+    },
+    {
+      "name": "S5_04_target_79",
+      "ok": true,
+      "detail": "true"
+    },
+    {
+      "name": "S5_05_target_80",
+      "ok": true,
+      "detail": "true"
+    },
+    {
+      "name": "S5_06_target_200",
+      "ok": true,
+      "detail": "true"
+    },
+    {
+      "name": "S5_07_target_400",
+      "ok": true,
+      "detail": "true"
+    },
+    {
+      "name": "S5_08_target_800",
+      "ok": true,
+      "detail": "true"
+    },
+    {
+      "name": "S5_09_target_9999",
+      "ok": true,
+      "detail": "true"
+    },
+    {
+      "name": "S5_10_target_oops",
+      "ok": true,
+      "detail": "true"
+    },
+    {
+      "name": "S5_11_target_none",
+      "ok": true,
+      "detail": "true"
+    },
+    {
+      "name": "S5_12_target_negative",
+      "ok": true,
+      "detail": "true"
+    },
+    {
+      "name": "S5_13_target_nan",
+      "ok": true,
+      "detail": "true"
+    },
+    {
+      "name": "S5_14_target_float",
+      "ok": true,
+      "detail": "true"
+    },
+    {
+      "name": "S5_15_current_empty",
+      "ok": true,
+      "detail": "[0, \"\"]"
+    },
+    {
+      "name": "S5_16_current_corrupt_level_safe",
+      "ok": true,
+      "detail": "[0, \"2026-12-22\"]"
+    },
+    {
+      "name": "S5_17_current_level_clamped",
+      "ok": true,
+      "detail": "5"
+    },
+    {
+      "name": "S5_18_line_clamped_level",
+      "ok": true,
+      "detail": "\n[熟络程度 · 第 6/6 档：可以不回也不解释] 这一档**沉默是被允许的**：可以只回一两个字、甚至不回也不解释；"
+    },
+    {
+      "name": "S5_19_history_zero_clamp",
+      "ok": true,
+      "detail": "1"
+    },
+    {
+      "name": "S5_20_history_negative_clamp",
+      "ok": true,
+      "detail": "1"
+    },
+    {
+      "name": "S5_21_history_bad_limit_default",
+      "ok": true,
+      "detail": "3"
+    },
+    {
+      "name": "S5_22_history_fields",
+      "ok": true,
+      "detail": "[{\"day\": \"2026-12-22\", \"from_level\": 0, \"to_level\": 1, \"depth\": 20, \"reason\": \"r\"}]"
+    },
+    {
+      "name": "S5_23_evaluate_one_step",
+      "ok": true,
+      "detail": "1"
+    },
+    {
+      "name": "S5_24_evaluate_same_day_idempotent",
+      "ok": true,
+      "detail": "{\"got\": 1, \"n1\": 1, \"n2\": 1}"
+    },
+    {
+      "name": "S5_25_depth_corrupt_safe",
+      "ok": true,
+      "detail": "0"
+    },
+    {
+      "name": "S6_01_set_once_first",
+      "ok": true,
+      "detail": "true"
+    },
+    {
+      "name": "S6_02_set_once_second_false",
+      "ok": true,
+      "detail": "true"
+    },
+    {
+      "name": "S6_03_get_value",
+      "ok": true,
+      "detail": "true"
+    },
+    {
+      "name": "S6_04_seen_true",
+      "ok": true,
+      "detail": "true"
+    },
+    {
+      "name": "S6_05_get_missing_none",
+      "ok": true,
+      "detail": "true"
+    },
+    {
+      "name": "S6_06_seen_missing_false",
+      "ok": true,
+      "detail": "true"
+    },
+    {
+      "name": "S6_07_set_once_default_val",
+      "ok": true,
+      "detail": "true"
+    },
+    {
+      "name": "S6_08_drop_then_unseen",
+      "ok": true,
+      "detail": "false"
+    },
+    {
+      "name": "S6_09_get_after_drop",
+      "ok": true,
+      "detail": "true"
+    },
+    {
+      "name": "S6_10_reinsert_after_drop",
+      "ok": true,
+      "detail": "true"
+    },
+    {
+      "name": "S6_11_drop_missing_noop",
+      "ok": true,
+      "detail": "true"
+    },
+    {
+      "name": "S6_12_none_key_rejected",
+      "ok": true,
+      "detail": "true"
+    },
+    {
+      "name": "S6_13_seen_none_false",
+      "ok": true,
+      "detail": "true"
+    },
+    {
+      "name": "S6_14_get_none_none",
+      "ok": true,
+      "detail": "true"
+    },
+    {
+      "name": "S6_15_blank_key_rejected",
+      "ok": true,
+      "detail": "true"
+    },
+    {
+      "name": "S6_16_get_blank_none",
+      "ok": true,
+      "detail": "true"
+    },
+    {
+      "name": "S6_17_key_trimmed",
+      "ok": true,
+      "detail": "true"
+    },
+    {
+      "name": "S6_18_none_val_default_empty",
+      "ok": true,
+      "detail": "true"
+    },
+    {
+      "name": "S6_19_int_val_string",
+      "ok": true,
+      "detail": "true"
+    },
+    {
+      "name": "S6_20_unicode_key",
+      "ok": true,
+      "detail": "true"
+    },
+    {
+      "name": "S6_21_long_val_kept",
+      "ok": true,
+      "detail": "5000"
+    },
+    {
+      "name": "S6_22_recreate_table",
+      "ok": true,
+      "detail": "true"
+    },
+    {
+      "name": "S6_23_after_reset_missing_false",
+      "ok": true,
+      "detail": "true"
+    },
+    {
+      "name": "S6_24_case_sensitive_key",
+      "ok": true,
+      "detail": "true"
+    },
+    {
+      "name": "S6_25_empty_key_rejected",
+      "ok": true,
+      "detail": "true"
+    },
+    {
+      "name": "S7_01_empty_snapshot",
+      "ok": true,
+      "detail": "true"
+    },
+    {
+      "name": "S7_02_corrupt_json",
+      "ok": true,
+      "detail": "true"
+    },
+    {
+      "name": "S7_03_nondict_json",
+      "ok": true,
+      "detail": "true"
+    },
+    {
+      "name": "S7_04_invalid_kind",
+      "ok": true,
+      "detail": "true"
+    },
+    {
+      "name": "S7_05_record_valid",
+      "ok": true,
+      "detail": "{\"r\": {\"ok\": true, \"total\": 1}, \"snap\": {\"counts\": {\"pet\": 1}, \"last\": 1799998400000}}"
+    },
+    {
+      "name": "S7_06_kind_norm",
+      "ok": true,
+      "detail": "{\"counts\": {\"pet\": 1}, \"last\": 1799998400000}"
+    },
+    {
+      "name": "S7_07_n_zero_clamp_one",
+      "ok": true,
+      "detail": "{\"counts\": {\"pet\": 1}, \"last\": 1799998400000}"
+    },
+    {
+      "name": "S7_08_n_negative_clamp_one",
+      "ok": true,
+      "detail": "{\"counts\": {\"pet\": 1}, \"last\": 1799998400000}"
+    },
+    {
+      "name": "S7_09_n_string_int",
+      "ok": true,
+      "detail": "{\"counts\": {\"pet\": 2}, \"last\": 1799998400000}"
+    },
+    {
+      "name": "S7_10_n_bad_default_one",
+      "ok": true,
+      "detail": "{\"counts\": {\"pet\": 1}, \"last\": 1799998400000}"
+    },
+    {
+      "name": "S7_11_n_clamp_five",
+      "ok": true,
+      "detail": "{\"counts\": {\"pet\": 5}, \"last\": 1799998400000}"
+    },
+    {
+      "name": "S7_12_take_block_text",
+      "ok": true,
+      "detail": "\n\n【刚才的互动】主人刚才在桌宠卡片上做了这些动作：摸头×3。这是真的发生的（不是聊天里说的）。如果这一轮话题自然，可以在开头顺口带一句（比如「刚才你摸了我好几"
+    },
+    {
+      "name": "S7_13_take_clears",
+      "ok": true,
+      "detail": "{\"counts\": {}, \"last\": 0}"
+    },
+    {
+      "name": "S7_14_take_empty",
+      "ok": true,
+      "detail": "true"
+    },
+    {
+      "name": "S7_15_multiple_kinds",
+      "ok": true,
+      "detail": "\n\n【刚才的互动】主人刚才在桌宠卡片上做了这些动作：摸头、戳了一下×2。这是真的发生的（不是聊天里说的）。如果这一轮话题自然，可以在开头顺口带一句（比如「刚才你摸了我好几下」），只说一次、别展开、别每轮都提；如果他在说正事或情绪很重，就先不"
+    },
+    {
+      "name": "S7_16_exact_age_kept",
+      "ok": true,
+      "detail": "{\"counts\": {\"pet\": 2}, \"last\": 1799996600000}"
+    },
+    {
+      "name": "S7_17_expired_cleared",
+      "ok": true,
+      "detail": "{\"counts\": {}, \"last\": 0}"
+    },
+    {
+      "name": "S7_18_counts_nondict",
+      "ok": true,
+      "detail": "true"
+    },
+    {
+      "name": "S7_19_bad_count_ignored",
+      "ok": true,
+      "detail": "{\"counts\": {\"poke\": 2}, \"last\": 1799998400000}"
+    },
+    {
+      "name": "S7_20_bool_count_ignored",
+      "ok": true,
+      "detail": "{\"counts\": {}, \"last\": 0}"
+    },
+    {
+      "name": "S7_21_negative_count_ignored",
+      "ok": true,
+      "detail": "{\"counts\": {}, \"last\": 0}"
+    },
+    {
+      "name": "S7_22_count_capped_30",
+      "ok": true,
+      "detail": "{\"counts\": {\"pet\": 30}, \"last\": 1799998400000}"
+    },
+    {
+      "name": "S7_23_zero_last_empty",
+      "ok": true,
+      "detail": "{\"counts\": {}, \"last\": 0}"
+    },
+    {
+      "name": "S7_24_future_last_empty",
+      "ok": true,
+      "detail": "{\"counts\": {}, \"last\": 0}"
+    },
+    {
+      "name": "S7_25_save_clean_file",
+      "ok": true,
+      "detail": "[\"pet_interactions.json\"]"
+    },
+    {
+      "name": "S8_01_dim_conf_nan",
+      "ok": true,
+      "detail": "true"
+    },
+    {
+      "name": "S8_02_dim_conf_bad",
+      "ok": true,
+      "detail": "true"
+    },
+    {
+      "name": "S8_03_dim_conf_negative",
+      "ok": true,
+      "detail": "true"
+    },
+    {
+      "name": "S8_04_dim_conf_high",
+      "ok": true,
+      "detail": "true"
+    },
+    {
+      "name": "S8_05_dim_conf_round",
+      "ok": true,
+      "detail": "true"
+    },
+    {
+      "name": "S8_06_dim_evidence_clean",
+      "ok": true,
+      "detail": "true"
+    },
+    {
+      "name": "S8_07_dim_evidence_string",
+      "ok": true,
+      "detail": "[\"abc\"]"
+    },
+    {
+      "name": "S8_08_dim_evidence_nonlist",
+      "ok": true,
+      "detail": "true"
+    },
+    {
+      "name": "S8_09_bucket_5",
+      "ok": true,
+      "detail": "true"
+    },
+    {
+      "name": "S8_10_bucket_10",
+      "ok": true,
+      "detail": "true"
+    },
+    {
+      "name": "S8_11_bucket_11",
+      "ok": true,
+      "detail": "true"
+    },
+    {
+      "name": "S8_12_bucket_16",
+      "ok": true,
+      "detail": "true"
+    },
+    {
+      "name": "S8_13_bucket_17",
+      "ok": true,
+      "detail": "true"
+    },
+    {
+      "name": "S8_14_bucket_22",
+      "ok": true,
+      "detail": "true"
+    },
+    {
+      "name": "S8_15_bucket_23",
+      "ok": true,
+      "detail": "true"
+    },
+    {
+      "name": "S8_16_bucket_4",
+      "ok": true,
+      "detail": "true"
+    },
+    {
+      "name": "S8_17_bucket_bad",
+      "ok": true,
+      "detail": "true"
+    },
+    {
+      "name": "S8_18_snapshot_now_zero",
+      "ok": true,
+      "detail": "{\"gen\": 0, \"bucket\": \"morning\"}"
+    },
+    {
+      "name": "S8_19_snapshot_bad_now",
+      "ok": true,
+      "detail": "1797989830977"
+    },
+    {
+      "name": "S8_20_snapshot_bool_now",
+      "ok": true,
+      "detail": "1797989830979"
+    },
+    {
+      "name": "S8_21_scene_zero_last_chat",
+      "ok": true,
+      "detail": "{\"value\": \"chat\", \"confidence\": 0.75, \"evidence_ids\": [\"presence:active\"], \"last_updated\": 600000, \"presence\": \"active\"}"
+    },
+    {
+      "name": "S8_22_warmth_nan_fallback",
+      "ok": true,
+      "detail": "{\"value\": 0.8, \"confidence\": 0.55, \"evidence_ids\": [\"relationship_profile:global\"], \"last_updated\": 1000, \"source\": \"relationship_profile\"}"
+    },
+    {
+      "name": "S8_23_since_last_zero",
+      "ok": true,
+      "detail": "0"
+    },
+    {
+      "name": "S8_24_prompt_block_corrupt_safe",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "S8_25_save_profile_clamped",
+      "ok": true,
+      "detail": "{\"user_id\": \"u\", \"pet_id\": \"p\", \"familiarity_level\": 5, \"familiarity_depth\": 0, \"last_eval_day\": \"\", \"updated_at\": 1797989830982, \"source\": \"global_messages_v1\"}"
+    }
+  ]
+}

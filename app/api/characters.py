@@ -60,7 +60,24 @@ def list_characters() -> dict:
         "active": characters.active_item(),
         "items": characters.list_items(),
         "note": "每个角色独立数据目录；模型连接全局共用，可给单个角色指定不同模型。",
+        # K680：关系作者须知（只读 5 条，照 CHI 2027 relationship authoring）
+        "author_notes": characters.author_notes(),
     }
+
+
+@router.get("/{cid}")
+def get_character(cid: str) -> dict:
+    """K680：角色详情只读附带 5 条「关系作者须知」。"""
+    try:
+        return {
+            "ok": True,
+            "character": characters.get_item(cid),
+            "author_notes": characters.author_notes(),
+        }
+    except characters.CharacterError as e:
+        raise HTTPException(status_code=404, detail=str(e)) from e
+    except Exception as e:  # noqa: BLE001
+        raise _err(e)
 
 
 @router.post("")

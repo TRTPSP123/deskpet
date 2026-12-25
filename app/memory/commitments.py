@@ -1,6 +1,7 @@
 """承诺 / 未闭环：显式建、显式结、只提醒一次；空口承诺不得说“我会提醒你”。"""
 from __future__ import annotations
 
+import math
 import re
 import uuid
 
@@ -27,9 +28,11 @@ def is_explicit_commitment(text: str, evidence_quote: str = "", user_text: str =
     t = str(text or "").strip()
     if not t:
         return False
-    if evidence_quote and user_text and evidence_quote not in user_text:
+    eq = str(evidence_quote or "").strip()
+    ut = str(user_text or "")
+    if eq and ut and eq not in ut:
         return False
-    for s in (t, str(evidence_quote or "").strip()):
+    for s in (t, eq):
         if s and (_COMMIT_CUE.search(s) or _PLAN_ACTION.search(s)):
             return True
     return False
@@ -44,6 +47,16 @@ def create_commitment(conn, *, session_id: str, source_msg_id: str, text: str,
         return {"ok": False, "reason": "empty"}
     if source_kind != "user_stated" or created_by != "user":
         return {"ok": False, "reason": "not_user_stated"}
+    if due_at is not None:
+        if isinstance(due_at, bool) or not isinstance(due_at, (int, float)):
+            return {"ok": False, "reason": "bad_due"}
+        try:
+            due_f = float(due_at)
+        except (TypeError, ValueError, OverflowError):
+            return {"ok": False, "reason": "bad_due"}
+        if not math.isfinite(due_f) or due_f < 0:
+            return {"ok": False, "reason": "bad_due"}
+        due_at = int(due_f)
     row = conn.execute(
         "SELECT id FROM commitments WHERE session_id=? AND text=? AND status='open' LIMIT 1",
         (session_id, text),
@@ -80,7 +93,7 @@ def can_reply_reminder(conn, session_id: str, *, scheduler_ok: bool) -> bool:
 
 def claim_due_reminders(conn, now: int | None = None) -> list[dict]:
     """到期的 open 承诺只提醒一次（写 reminded_at）。"""
-    now = now or _now_ms()
+    now = now if now is not None else _now_ms()
     rows = conn.execute(
         "SELECT * FROM commitments WHERE status='open' AND due_at IS NOT NULL "
         "AND due_at<=? AND reminded_at IS NULL ORDER BY due_at ASC",
@@ -90,6 +103,8 @@ def claim_due_reminders(conn, now: int | None = None) -> list[dict]:
     for r in out:
         conn.execute("UPDATE commitments SET reminded_at=?, updated_at=? WHERE id=?",
                      (now, now, r["id"]))
+        r["reminded_at"] = now
+        r["updated_at"] = now
         ledger_mod.append_ledger(conn, "update", "commitment", r["id"],
                                  {"reminded_at": now, "action": "remind_once"})
     return out

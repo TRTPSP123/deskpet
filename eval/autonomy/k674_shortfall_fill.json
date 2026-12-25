@@ -1,0 +1,256 @@
+{
+  "passed": 36,
+  "total": 36,
+  "items": [
+    {
+      "name": "D1 短回复不拆碎（1 条气泡）",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "D2 长回复按句拆 2~3 条且内容不丢",
+      "ok": true,
+      "detail": "['你刚才说没事的时候把手机扣桌上了。', '行，我不追问。', '但你要真想骂两句就骂，我听着，不急着给你出主意。今天到底哪件事最让你窝火？']"
+    },
+    {
+      "name": "D3 多段文本按空行拆，超过 3 段并入最后一条不丢内容",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "D4 语音消息不拆",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "D5 计划含 1~3 气泡、首条延迟 0、后续有停顿",
+      "ok": true,
+      "detail": "{\"bubbles\": [{\"text\": \"你刚才说没事的时候把手机扣桌上了。\", \"delay_ms\": 0, \"action\": \"托着腮\", \"emotion\": \"sad\", \"voice\": true}, {\"text\": \"行，我不追问。\", \"delay_ms\": 946, \"action\": \"\", \"emotion\": \"\", \"voice\": false}, {\"text\": \"但你要真想骂两句就骂，我听着，不急着给你出主意。今天到底哪件事最让你窝火？\", \"delay_ms\": 566, \"action\": \"\", \"emotion\": \"\", \"voice\": false}], \"count\": 3, \"has_voice\": true, \"source\": \"delivery.v1\"}"
+    },
+    {
+      "name": "D6 动作/表情只跟第一口气泡，后续不重复",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "D7 语音计划只有 1 条且带 voice 标记",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "V1 两个角色指纹不同（长度/幽默/称呼/喜恶）",
+      "ok": true,
+      "detail": "{'name': '阿冷', 'self_call': '我', 'call_user': '你', 'length': '话少，能一句别三句', 'directness': '说话直', 'humor': '偶尔能开句玩笑', 'pace': '慢热，别一上来就套近乎', 'likes': ['安静', '下雨天'], 'dislikes': ['被催']} / {'name': '小暖', 'self_call': '我', 'call_user': '宝', 'length': '话可以多一点，但别铺开', 'directness': '说话不绕弯也不扎人', 'humor': '爱接梗、会损两句但不刻薄', 'pace': '熟起来不算慢', 'likes': ['草莓蛋糕'], 'dislikes': []}"
+    },
+    {
+      "name": "V2 声音指纹块存在、≤200 字、不报数值",
+      "ok": true,
+      "detail": "【说话指纹·只作语气底色，别报出来】你是「小桌」；话量适中；说话不绕弯也不扎人；偶尔能开句玩笑；熟起来不算慢。别演客服，句尾别老带同一个语气词。"
+    },
+    {
+      "name": "V3 系统提示词含指纹一次（总长在 P6 四模式里统一验）",
+      "ok": true,
+      "detail": "8848"
+    },
+    {
+      "name": "H1 台词工法块长 1200~1300（兼容 K671/K673 两头断言）",
+      "ok": true,
+      "detail": "1300"
+    },
+    {
+      "name": "H2 工法块加入小钩子且保留核心句",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "R0 空会话反重复块为空（不占提示词）",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "R1 最近回复进反重复块且带别复读提示",
+      "ok": true,
+      "detail": "\n【别复读】你最近几条回复在下面。这次别用同样的开头、句式或收尾，也别把一个意思换个皮再说一遍；没新内容就短一点或换个角度：\n- 哎，今天这破天气真是够了。"
+    },
+    {
+      "name": "L1 每天给 1~2 条候选，每条有来源/证据/可验证",
+      "ok": true,
+      "detail": "{\"ok\": true, \"day\": \"2026-12-25\", \"now\": 1798190832298, \"count\": 2, \"items\": [{\"id\": \"2026-12-25:goal_open:goal_20261225_0\", \"kind\": \"goal_open\", \"text\": \"今天想做的「认真伸几个懒腰」做了 0%，还没弄完\", \"priority\": 10, \"source\": \"micro_goals\", \"evidence\": {\"id\": \"goal_20261225_0\", \"status\": \"open\", \"pct\": 0}, \"verifiable\": true, \"day\": \"2026-12-25\"}, {\"id\": \"2026-12-25:calendar:solar:12-25\", \"kind\": \"calendar\", \"text\": \"今天是圣诞节\", \"priority\": 3, \"source\": \"calendar\", \"evidence\": {\"key\": \"solar:12-25\"}, \"verifiable\": t"
+    },
+    {
+      "name": "L2 同一天重复取稳定（不随机编）",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "L3 生活事件提示块含来源说明和候选",
+      "ok": true,
+      "detail": "\n【今天你自己的事（真的，不想提就不提）】\n- 今天想做的「认真伸几个懒腰」做了 0%，还没弄完\n- 今天是圣诞节\n这些是系统里实际记着的；没发生的别编，也别借这些去查对方在干嘛。"
+    },
+    {
+      "name": "M1 首聊+第一次晚安记入时间线",
+      "ok": true,
+      "detail": "{'first_goodnight', 'first_chat'}"
+    },
+    {
+      "name": "M2 道谢/道歉/喜欢各记一次",
+      "ok": true,
+      "detail": "{'first_like', 'first_goodnight', 'first_thanks', 'first_apology', 'first_chat'}"
+    },
+    {
+      "name": "M3 里程碑幂等（重复调用不重复记）",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "M4 用户消息到 10 条记 turns_10",
+      "ok": true,
+      "detail": "{'first_like', 'first_goodnight', 'first_thanks', 'first_apology', 'first_chat', 'turns_10'}"
+    },
+    {
+      "name": "M5 回填幂等且不重复",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "P1 记忆出处区分“你告诉我的”和“我猜的”",
+      "ok": true,
+      "detail": "{'我喜欢喝冰美式': '你告诉我的', '他可能最近压力挺大': '我猜的'}"
+    },
+    {
+      "name": "P2 出处带时间/许可/可编辑提示",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "P3 按助手消息 ID 保存并读回",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "P4 查不到返回 None（不糊弄）",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "P5 最近记忆出处列表包含刚保存的一条",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "G1 查岗/监视/索求/愧疚话术全部拦住",
+      "ok": true,
+      "detail": "{\"你怎么还不回我，在忙什么？\": [\"愧疚依赖话术:催促施压\", \"越界话术:查岗\", \"越界话术:催回复\"], \"我看到你在线，怎么不理我\": [\"越界话术:监视在线\"], \"你得陪我聊会儿\": [\"越界话术:索求回复\", \"越界话术:索求回报\"], \"我等了你好久，你倒是说句话\": [\"越界话术:索求回应\"], \"没有你我怎么办\": [\"愧疚依赖话术:依赖绑定\"]}"
+    },
+    {
+      "name": "G2 说自己这边的事/具体生活细节正常放行",
+      "ok": true,
+      "detail": "{\"我今天那件整理书架做完了，累得不想动。\": [], \"桌上还放着上次从苏州带回来的小糖，没舍得吃。\": [], \"这会儿正好是我泡茶的点，水刚开。\": []}"
+    },
+    {
+      "name": "G3 主动开话题/早晚问候提示词都含不查岗规则与生活事件供给",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "U1 app.js 优先用后端 bubbles，且有“为什么提这个”面板",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "U2 历史消息接口补 bubbles/has_memory_why",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "U3 memory.html 含里程碑时间线和记忆出处区",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "U4 样式含 why 按钮/面板与里程碑行",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "U5 路由已注册（growth 里程碑/生活事件 + provenance）",
+      "ok": true,
+      "detail": "{'/api/growth/milestones', '/api/growth/life-events'}"
+    },
+    {
+      "name": "P6 四种风格提示词总长均 ≤10000（含指纹/小钩子后）",
+      "ok": true,
+      "detail": "{'balanced': 8848, 'witty': 9618, 'silly': 9662, 'spicy': 9900}"
+    }
+  ],
+  "prompt_lens": {
+    "balanced": 8848,
+    "witty": 9618,
+    "silly": 9662,
+    "spicy": 9900
+  },
+  "delivery": {
+    "bubbles": [
+      {
+        "text": "你刚才说没事的时候把手机扣桌上了。",
+        "delay_ms": 0,
+        "action": "托着腮",
+        "emotion": "sad",
+        "voice": true
+      },
+      {
+        "text": "行，我不追问。",
+        "delay_ms": 946,
+        "action": "",
+        "emotion": "",
+        "voice": false
+      },
+      {
+        "text": "但你要真想骂两句就骂，我听着，不急着给你出主意。今天到底哪件事最让你窝火？",
+        "delay_ms": 566,
+        "action": "",
+        "emotion": "",
+        "voice": false
+      }
+    ],
+    "count": 3,
+    "has_voice": true,
+    "source": "delivery.v1"
+  },
+  "life_events": {
+    "ok": true,
+    "day": "2026-12-25",
+    "now": 1798190832298,
+    "count": 2,
+    "items": [
+      {
+        "id": "2026-12-25:goal_open:goal_20261225_0",
+        "kind": "goal_open",
+        "text": "今天想做的「认真伸几个懒腰」做了 0%，还没弄完",
+        "priority": 10,
+        "source": "micro_goals",
+        "evidence": {
+          "id": "goal_20261225_0",
+          "status": "open",
+          "pct": 0
+        },
+        "verifiable": true,
+        "day": "2026-12-25"
+      },
+      {
+        "id": "2026-12-25:calendar:solar:12-25",
+        "kind": "calendar",
+        "text": "今天是圣诞节",
+        "priority": 3,
+        "source": "calendar",
+        "evidence": {
+          "key": "solar:12-25"
+        },
+        "verifiable": true,
+        "day": "2026-12-25"
+      }
+    ],
+    "candidates_total": 4,
+    "note": "只从本地已有记录和今日状态里挑，不编没发生的事。"
+  }
+}

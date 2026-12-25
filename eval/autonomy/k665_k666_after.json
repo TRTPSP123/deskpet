@@ -1,0 +1,80 @@
+{
+  "tag": "after",
+  "at": "2026-12-24 07:55:36",
+  "observations": [
+    {
+      "name": "M11.mod_repair",
+      "value": true,
+      "detail": ""
+    },
+    {
+      "name": "M11.mod_self_ref",
+      "value": true,
+      "detail": ""
+    },
+    {
+      "name": "server_ready",
+      "value": true,
+      "detail": "http://127.0.0.1:53183"
+    },
+    {
+      "name": "M10.schema_repair_ladder",
+      "value": true,
+      "detail": ""
+    },
+    {
+      "name": "M10.schema_self_ref",
+      "value": true,
+      "detail": ""
+    },
+    {
+      "name": "M4.normal_no_repair",
+      "value": true,
+      "detail": "{\"content\": \"我在的，你刚说「今天天气真不错呀，出去走走」，我记下啦。（现在还是本地兜底回复，我还没接上大脑——右上角设置里点「接上大脑」，粘一个自己的 key 就行。）\", \"repair\": null}"
+    },
+    {
+      "name": "M1.misunderstood_has_repair",
+      "value": true,
+      "detail": "{\"content\": \"等下，我刚才说岔了——我在的，你刚说「我在的，你刚说「你刚才不是这么说的吧，我记得不是…」，我记下啦。（现在还是本地兜底回复，我还没接上大脑——右上角设置里点「接上大脑」，粘一个自\", \"repair\": {\"kind\": \"misunderstood\", \"label\": \"理解失败\", \"level\": 1}}"
+    },
+    {
+      "name": "M2.broken_promise_has_repair",
+      "value": true,
+      "detail": "{\"content\": \"等等，这事我确实答应过——我在的，你刚说「我在的，你刚说「你答应过我要提醒我的，怎么没动静…」，我记下啦。（现在还是本地兜底回复，我还没接上大脑——右上角设置里点「接上大脑」，粘一\", \"repair\": {\"kind\": \"broken_promise\", \"label\": \"承诺违背\", \"level\": 1}}"
+    },
+    {
+      "name": "M3.failed_exec_has_repair",
+      "value": true,
+      "detail": "{\"content\": \"嗯？我再核对一下——我在的，你刚说「我在的，你刚说「你根本没帮我查天气，白说了」，我…」，我记下啦。（现在还是本地兜底回复，我还没接上大脑——右上角设置里点「接上大脑」，粘一个自己\", \"repair\": {\"kind\": \"failed_exec\", \"label\": \"执行失败\", \"level\": 1}}"
+    },
+    {
+      "name": "M5.ladder_levels",
+      "value": [
+        1,
+        2,
+        3
+      ],
+      "detail": "[\"等下，我刚才说岔了——我在的，你刚说「你刚才不是这么说的，第1次了」，我记下啦。（现在还是本地兜底回复，我还没接上大脑—\", \"对不起，是我没听准，我重说：我在的，你刚说「我在的，你刚说「你刚才不是这么说的，第2次了」，…」，我记下啦。（现在还是本\", \"我这脑子……又听岔了，行，我改：我在的，你刚说「我在的，你刚说「你刚才不是这么说的，第3次了」，…」，我记下啦。（现在还\"]"
+    },
+    {
+      "name": "M6.self_ref_injected",
+      "value": true,
+      "detail": "[\"我下周要去合肥出差三天，帮我记着带充电器\", null]"
+    },
+    {
+      "name": "M7.self_ref_count_5rounds",
+      "value": 1,
+      "detail": "[\"我下周要去合肥出差三天，帮我记着带充电器\", null, null, null, null]"
+    },
+    {
+      "name": "M8.self_ref_repeat",
+      "value": false,
+      "detail": "[\"我下周要去合肥出差三天，帮我记着带充电器\"]"
+    },
+    {
+      "name": "M9.new_session_self_ref",
+      "value": false,
+      "detail": "null"
+    }
+  ]
+}

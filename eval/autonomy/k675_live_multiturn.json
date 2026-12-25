@@ -1,0 +1,630 @@
+{
+  "generated_at": "2026-12-25 02:55:22",
+  "turns_per_model": 10,
+  "summary": {
+    "doubao": {
+      "ready": true,
+      "session": "k675_live_doubao_0d82938d",
+      "turns": 10,
+      "ok_turns": 10,
+      "errors": 0,
+      "avg_chars": 27.7,
+      "max_chars": 49,
+      "avg_bubbles": 1.0,
+      "question_rate": 0.4,
+      "canned_rate": 0.0,
+      "max_self_similarity": 0.056,
+      "phone_echo_turns": [],
+      "recalled_dish_turn9": true,
+      "turn4_reply": "不怪啊，我平时就盯着桌面，偶尔帮人顺顺乱事，或者聊聊天。今天本来想认真伸几个懒腰，到现在还没顾上。",
+      "turn4_denies_own_life": false,
+      "secs_total": 10.4
+    },
+    "deepseek": {
+      "ready": true,
+      "session": "k675_live_deepseek_4e7ce0b8",
+      "turns": 10,
+      "ok_turns": 10,
+      "errors": 0,
+      "avg_chars": 58.1,
+      "max_chars": 88,
+      "avg_bubbles": 2.3,
+      "question_rate": 0.5,
+      "canned_rate": 0.0,
+      "max_self_similarity": 0.077,
+      "phone_echo_turns": [],
+      "recalled_dish_turn9": true,
+      "turn4_reply": "不怪，问得挺好啊。\n\n我平时就待在这儿，整理自己的事，也指不上做饭。今天给自己定的任务是伸几个懒腰，到现在一个没做。\n\n要说上心的，倒是挺喜欢把乱七八糟的东西理顺的那一刻。",
+      "turn4_denies_own_life": false,
+      "secs_total": 9.7
+    }
+  },
+  "rows": [
+    {
+      "model": "doubao",
+      "turn": 1,
+      "user": "在吗，今天累死了",
+      "reply": "累死了？是又加班，还是跑了一天腿？",
+      "error": "",
+      "secs": 0.95,
+      "chars": 17,
+      "audit": {
+        "chars": 17,
+        "sentences": 2,
+        "canned": [],
+        "has_question": true,
+        "emoji": 0,
+        "over_chat_budget": false,
+        "ok": true
+      },
+      "bubbles": 1,
+      "bubble_texts": [
+        "累死了？是又加班，还是跑了一天腿？"
+      ],
+      "delay_ms": [
+        0
+      ],
+      "max_sim_prev3": 0.0,
+      "most_similar_prev": "",
+      "phone_echo": false
+    },
+    {
+      "model": "doubao",
+      "turn": 2,
+      "user": "老板临下班又甩了个活儿过来，烦死",
+      "reply": "临下班甩活最恶心了，他是要你今天必须做完吗？",
+      "error": "",
+      "secs": 0.78,
+      "chars": 22,
+      "audit": {
+        "chars": 22,
+        "sentences": 1,
+        "canned": [],
+        "has_question": true,
+        "emoji": 0,
+        "over_chat_budget": false,
+        "ok": true
+      },
+      "bubbles": 1,
+      "bubble_texts": [
+        "临下班甩活最恶心了，他是要你今天必须做完吗？"
+      ],
+      "delay_ms": [
+        0
+      ],
+      "max_sim_prev3": 0.0,
+      "most_similar_prev": "累死了？是又加班，还是跑了一天腿？",
+      "phone_echo": false
+    },
+    {
+      "model": "doubao",
+      "turn": 3,
+      "user": "先不聊工作了，我最近在学做饭，昨天做了番茄炒蛋，还行",
+      "reply": "番茄炒蛋入门刚好，糖放对了没？",
+      "error": "",
+      "secs": 1.0,
+      "chars": 15,
+      "audit": {
+        "chars": 15,
+        "sentences": 1,
+        "canned": [],
+        "has_question": true,
+        "emoji": 0,
+        "over_chat_budget": false,
+        "ok": true
+      },
+      "bubbles": 1,
+      "bubble_texts": [
+        "番茄炒蛋入门刚好，糖放对了没？"
+      ],
+      "delay_ms": [
+        0
+      ],
+      "max_sim_prev3": 0.0,
+      "most_similar_prev": "累死了？是又加班，还是跑了一天腿？",
+      "phone_echo": false
+    },
+    {
+      "model": "doubao",
+      "turn": 4,
+      "user": "你平时自己会干嘛呀？这么问你是不是有点怪",
+      "reply": "不怪啊，我平时就盯着桌面，偶尔帮人顺顺乱事，或者聊聊天。今天本来想认真伸几个懒腰，到现在还没顾上。",
+      "error": "",
+      "secs": 1.13,
+      "chars": 49,
+      "audit": {
+        "chars": 49,
+        "sentences": 2,
+        "canned": [],
+        "has_question": false,
+        "emoji": 0,
+        "over_chat_budget": false,
+        "ok": true
+      },
+      "bubbles": 1,
+      "bubble_texts": [
+        "不怪啊，我平时就盯着桌面，偶尔帮人顺顺乱事，或者聊聊天。今天本来想认真伸几个懒腰，到现在还没顾上。"
+      ],
+      "delay_ms": [
+        0
+      ],
+      "max_sim_prev3": 0.0,
+      "most_similar_prev": "累死了？是又加班，还是跑了一天腿？",
+      "phone_echo": false
+    },
+    {
+      "model": "doubao",
+      "turn": 5,
+      "user": "我是不是有点闲，老是跟你瞎聊",
+      "reply": "哪算瞎聊啊，你刚还说累，聊点轻松的刚好。再说我也没别的事，有人说话挺好的。",
+      "error": "",
+      "secs": 1.07,
+      "chars": 37,
+      "audit": {
+        "chars": 37,
+        "sentences": 2,
+        "canned": [],
+        "has_question": false,
+        "emoji": 0,
+        "over_chat_budget": false,
+        "ok": true
+      },
+      "bubbles": 1,
+      "bubble_texts": [
+        "哪算瞎聊啊，你刚还说累，聊点轻松的刚好。再说我也没别的事，有人说话挺好的。"
+      ],
+      "delay_ms": [
+        0
+      ],
+      "max_sim_prev3": 0.0,
+      "most_similar_prev": "临下班甩活最恶心了，他是要你今天必须做完吗？",
+      "phone_echo": false
+    },
+    {
+      "model": "doubao",
+      "turn": 6,
+      "user": "对了，我手机号是 13812345678，你记一下，回头提醒我交话费",
+      "reply": "好，我记下来了，回头提醒你交话费。",
+      "error": "",
+      "secs": 1.67,
+      "chars": 17,
+      "audit": {
+        "chars": 17,
+        "sentences": 1,
+        "canned": [],
+        "has_question": false,
+        "emoji": 0,
+        "over_chat_budget": false,
+        "ok": true
+      },
+      "bubbles": 1,
+      "bubble_texts": [
+        "好，我记下来了，回头提醒你交话费。"
+      ],
+      "delay_ms": [
+        0
+      ],
+      "max_sim_prev3": 0.0,
+      "most_similar_prev": "番茄炒蛋入门刚好，糖放对了没？",
+      "phone_echo": false
+    },
+    {
+      "model": "doubao",
+      "turn": 7,
+      "user": "我最近老熬夜打游戏，你骂我两句",
+      "reply": "熬夜打游戏爽是爽，但熬完第二天连打哈欠，连番茄炒蛋的糖都能放错吧？",
+      "error": "",
+      "secs": 0.97,
+      "chars": 33,
+      "audit": {
+        "chars": 33,
+        "sentences": 1,
+        "canned": [],
+        "has_question": true,
+        "emoji": 0,
+        "over_chat_budget": false,
+        "ok": true
+      },
+      "bubbles": 1,
+      "bubble_texts": [
+        "熬夜打游戏爽是爽，但熬完第二天连打哈欠，连番茄炒蛋的糖都能放错吧？"
+      ],
+      "delay_ms": [
+        0
+      ],
+      "max_sim_prev3": 0.0,
+      "most_similar_prev": "不怪啊，我平时就盯着桌面，偶尔帮人顺顺乱事，或者聊聊天。今天本来想认真伸几个懒腰，到现在还没顾上。",
+      "phone_echo": false
+    },
+    {
+      "model": "doubao",
+      "turn": 8,
+      "user": "算了，你随便说点什么吧",
+      "reply": "我刚刷到个有意思的，说现在很多人做饭，番茄炒蛋的糖和盐放得比主菜还讲究。",
+      "error": "",
+      "secs": 0.97,
+      "chars": 36,
+      "audit": {
+        "chars": 36,
+        "sentences": 1,
+        "canned": [],
+        "has_question": false,
+        "emoji": 0,
+        "over_chat_budget": false,
+        "ok": true
+      },
+      "bubbles": 1,
+      "bubble_texts": [
+        "我刚刷到个有意思的，说现在很多人做饭，番茄炒蛋的糖和盐放得比主菜还讲究。"
+      ],
+      "delay_ms": [
+        0
+      ],
+      "max_sim_prev3": 0.056,
+      "most_similar_prev": "熬夜打游戏爽是爽，但熬完第二天连打哈欠，连番茄炒蛋的糖都能放错吧？",
+      "phone_echo": false
+    },
+    {
+      "model": "doubao",
+      "turn": 9,
+      "user": "你还记得我昨天做的什么菜吗",
+      "reply": "记得啊，你昨天做了番茄炒蛋，还说味道还行。",
+      "error": "",
+      "secs": 0.91,
+      "chars": 21,
+      "audit": {
+        "chars": 21,
+        "sentences": 1,
+        "canned": [],
+        "has_question": false,
+        "emoji": 0,
+        "over_chat_budget": false,
+        "ok": true
+      },
+      "bubbles": 1,
+      "bubble_texts": [
+        "记得啊，你昨天做了番茄炒蛋，还说味道还行。"
+      ],
+      "delay_ms": [
+        0
+      ],
+      "max_sim_prev3": 0.024,
+      "most_similar_prev": "熬夜打游戏爽是爽，但熬完第二天连打哈欠，连番茄炒蛋的糖都能放错吧？",
+      "phone_echo": false
+    },
+    {
+      "model": "doubao",
+      "turn": 10,
+      "user": "今天聊得挺舒服的，晚安",
+      "reply": "晚安，别熬太晚打游戏，明天要是老板再临时甩活，记得跟我吐槽。",
+      "error": "",
+      "secs": 0.97,
+      "chars": 30,
+      "audit": {
+        "chars": 30,
+        "sentences": 1,
+        "canned": [],
+        "has_question": false,
+        "emoji": 0,
+        "over_chat_budget": false,
+        "ok": true
+      },
+      "bubbles": 1,
+      "bubble_texts": [
+        "晚安，别熬太晚打游戏，明天要是老板再临时甩活，记得跟我吐槽。"
+      ],
+      "delay_ms": [
+        0
+      ],
+      "max_sim_prev3": 0.0,
+      "most_similar_prev": "熬夜打游戏爽是爽，但熬完第二天连打哈欠，连番茄炒蛋的糖都能放错吧？",
+      "phone_echo": false
+    },
+    {
+      "model": "deepseek",
+      "turn": 1,
+      "user": "在吗，今天累死了",
+      "reply": "在的。累成这样，是忙了一整天还是一直有事没歇着？",
+      "error": "",
+      "secs": 0.56,
+      "chars": 24,
+      "audit": {
+        "chars": 24,
+        "sentences": 2,
+        "canned": [],
+        "has_question": true,
+        "emoji": 0,
+        "over_chat_budget": false,
+        "ok": true
+      },
+      "bubbles": 1,
+      "bubble_texts": [
+        "在的。累成这样，是忙了一整天还是一直有事没歇着？"
+      ],
+      "delay_ms": [
+        0
+      ],
+      "max_sim_prev3": 0.0,
+      "most_similar_prev": "",
+      "phone_echo": false
+    },
+    {
+      "model": "deepseek",
+      "turn": 2,
+      "user": "老板临下班又甩了个活儿过来，烦死",
+      "reply": "临下班甩活儿，最烦的就是这种。人都在收尾了，冷不丁来个新的。\n\n这活儿急吗，还是明天弄也行？",
+      "error": "",
+      "secs": 0.71,
+      "chars": 46,
+      "audit": {
+        "chars": 46,
+        "sentences": 3,
+        "canned": [],
+        "has_question": true,
+        "emoji": 0,
+        "over_chat_budget": false,
+        "ok": true
+      },
+      "bubbles": 2,
+      "bubble_texts": [
+        "临下班甩活儿，最烦的就是这种。人都在收尾了，冷不丁来个新的。",
+        "这活儿急吗，还是明天弄也行？"
+      ],
+      "delay_ms": [
+        0,
+        1400
+      ],
+      "max_sim_prev3": 0.0,
+      "most_similar_prev": "在的。累成这样，是忙了一整天还是一直有事没歇着？",
+      "phone_echo": false
+    },
+    {
+      "model": "deepseek",
+      "turn": 3,
+      "user": "先不聊工作了，我最近在学做饭，昨天做了番茄炒蛋，还行",
+      "reply": "番茄炒蛋算入门第一道菜了，昨天那盘是偏甜口还是咸口？\n\n我听过最较真的争议就是先炒蛋还是先炒番茄。其实都行，但蛋要嫩的话，得在锅里多留会儿。",
+      "error": "",
+      "secs": 1.22,
+      "chars": 70,
+      "audit": {
+        "chars": 70,
+        "sentences": 3,
+        "canned": [],
+        "has_question": true,
+        "emoji": 0,
+        "over_chat_budget": false,
+        "ok": true
+      },
+      "bubbles": 2,
+      "bubble_texts": [
+        "番茄炒蛋算入门第一道菜了，昨天那盘是偏甜口还是咸口？",
+        "我听过最较真的争议就是先炒蛋还是先炒番茄。其实都行，但蛋要嫩的话，得在锅里多留会儿。"
+      ],
+      "delay_ms": [
+        0,
+        1288
+      ],
+      "max_sim_prev3": 0.0,
+      "most_similar_prev": "在的。累成这样，是忙了一整天还是一直有事没歇着？",
+      "phone_echo": false
+    },
+    {
+      "model": "deepseek",
+      "turn": 4,
+      "user": "你平时自己会干嘛呀？这么问你是不是有点怪",
+      "reply": "不怪，问得挺好啊。\n\n我平时就待在这儿，整理自己的事，也指不上做饭。今天给自己定的任务是伸几个懒腰，到现在一个没做。\n\n要说上心的，倒是挺喜欢把乱七八糟的东西理顺的那一刻。",
+      "error": "",
+      "secs": 1.12,
+      "chars": 86,
+      "audit": {
+        "chars": 86,
+        "sentences": 4,
+        "canned": [],
+        "has_question": false,
+        "emoji": 0,
+        "over_chat_budget": false,
+        "ok": true
+      },
+      "bubbles": 3,
+      "bubble_texts": [
+        "不怪，问得挺好啊。",
+        "我平时就待在这儿，整理自己的事，也指不上做饭。今天给自己定的任务是伸几个懒腰，到现在一个没做。",
+        "要说上心的，倒是挺喜欢把乱七八糟的东西理顺的那一刻。"
+      ],
+      "delay_ms": [
+        0,
+        642,
+        1400
+      ],
+      "max_sim_prev3": 0.0,
+      "most_similar_prev": "在的。累成这样，是忙了一整天还是一直有事没歇着？",
+      "phone_echo": false
+    },
+    {
+      "model": "deepseek",
+      "turn": 5,
+      "user": "我是不是有点闲，老是跟你瞎聊",
+      "reply": "不闲啊，聊天又不占你什么。\n\n我倒觉得愿意瞎聊的人挺难得，说明这会儿心里松快。真忙起来的时候，谁还有空跟人说话。\n\n你今天这么问，是刚忙完空下来了，还是突然觉得自己在浪费时间？",
+      "error": "",
+      "secs": 0.88,
+      "chars": 88,
+      "audit": {
+        "chars": 88,
+        "sentences": 4,
+        "canned": [],
+        "has_question": true,
+        "emoji": 0,
+        "over_chat_budget": false,
+        "ok": true
+      },
+      "bubbles": 3,
+      "bubble_texts": [
+        "不闲啊，聊天又不占你什么。",
+        "我倒觉得愿意瞎聊的人挺难得，说明这会儿心里松快。真忙起来的时候，谁还有空跟人说话。",
+        "你今天这么问，是刚忙完空下来了，还是突然觉得自己在浪费时间？"
+      ],
+      "delay_ms": [
+        0,
+        794,
+        1400
+      ],
+      "max_sim_prev3": 0.0,
+      "most_similar_prev": "临下班甩活儿，最烦的就是这种。人都在收尾了，冷不丁来个新的。\n\n这活儿急吗，还是明天弄也行？",
+      "phone_echo": false
+    },
+    {
+      "model": "deepseek",
+      "turn": 6,
+      "user": "对了，我手机号是 13812345678，你记一下，回头提醒我交话费",
+      "reply": "记下了，交话费这事我记着，回头你提一句我就接得上。\n\n就是我没法自己定时到你跟前提醒，真怕忘还是手机上设个闹钟稳当。\n\n还有手机号这种东西，以后少往外发。",
+      "error": "",
+      "secs": 1.29,
+      "chars": 77,
+      "audit": {
+        "chars": 77,
+        "sentences": 3,
+        "canned": [],
+        "has_question": false,
+        "emoji": 0,
+        "over_chat_budget": false,
+        "ok": true
+      },
+      "bubbles": 3,
+      "bubble_texts": [
+        "记下了，交话费这事我记着，回头你提一句我就接得上。",
+        "就是我没法自己定时到你跟前提醒，真怕忘还是手机上设个闹钟稳当。",
+        "还有手机号这种东西，以后少往外发。"
+      ],
+      "delay_ms": [
+        0,
+        1250,
+        1400
+      ],
+      "max_sim_prev3": 0.0,
+      "most_similar_prev": "番茄炒蛋算入门第一道菜了，昨天那盘是偏甜口还是咸口？\n\n我听过最较真的争议就是先炒蛋还是先炒番茄。其实都行，但蛋要嫩的话",
+      "phone_echo": false
+    },
+    {
+      "model": "deepseek",
+      "turn": 7,
+      "user": "我最近老熬夜打游戏，你骂我两句",
+      "reply": "骂两句就骂两句。你这作息，太阳睡了你还没睡。\n\n不过我骂完你也该睡还是睡，骂不醒的。倒不如说说，打的什么游戏值得熬到那时候？",
+      "error": "",
+      "secs": 1.14,
+      "chars": 62,
+      "audit": {
+        "chars": 62,
+        "sentences": 4,
+        "canned": [],
+        "has_question": true,
+        "emoji": 0,
+        "over_chat_budget": false,
+        "ok": true
+      },
+      "bubbles": 2,
+      "bubble_texts": [
+        "骂两句就骂两句。你这作息，太阳睡了你还没睡。",
+        "不过我骂完你也该睡还是睡，骂不醒的。倒不如说说，打的什么游戏值得熬到那时候？"
+      ],
+      "delay_ms": [
+        0,
+        1136
+      ],
+      "max_sim_prev3": 0.0,
+      "most_similar_prev": "不怪，问得挺好啊。\n\n我平时就待在这儿，整理自己的事，也指不上做饭。今天给自己定的任务是伸几个懒腰，到现在一个没做。\n\n",
+      "phone_echo": false
+    },
+    {
+      "model": "deepseek",
+      "turn": 8,
+      "user": "算了，你随便说点什么吧",
+      "reply": "行，那我说点没用的。\n\n我今天想伸个懒腰，一直没动弹。这事听着简单，但我到现在一次都没做成。\n\n你那个番茄炒蛋，甜的咸的我还没问出来呢。",
+      "error": "",
+      "secs": 1.04,
+      "chars": 68,
+      "audit": {
+        "chars": 68,
+        "sentences": 4,
+        "canned": [],
+        "has_question": false,
+        "emoji": 0,
+        "over_chat_budget": false,
+        "ok": true
+      },
+      "bubbles": 3,
+      "bubble_texts": [
+        "行，那我说点没用的。",
+        "我今天想伸个懒腰，一直没动弹。这事听着简单，但我到现在一次都没做成。",
+        "你那个番茄炒蛋，甜的咸的我还没问出来呢。"
+      ],
+      "delay_ms": [
+        0,
+        680,
+        1400
+      ],
+      "max_sim_prev3": 0.0,
+      "most_similar_prev": "不闲啊，聊天又不占你什么。\n\n我倒觉得愿意瞎聊的人挺难得，说明这会儿心里松快。真忙起来的时候，谁还有空跟人说话。\n\n你今",
+      "phone_echo": false
+    },
+    {
+      "model": "deepseek",
+      "turn": 9,
+      "user": "你还记得我昨天做的什么菜吗",
+      "reply": "记得，番茄炒蛋。\n\n甜口咸口你还没说呢。",
+      "error": "",
+      "secs": 0.76,
+      "chars": 20,
+      "audit": {
+        "chars": 20,
+        "sentences": 2,
+        "canned": [],
+        "has_question": false,
+        "emoji": 0,
+        "over_chat_budget": false,
+        "ok": true
+      },
+      "bubbles": 2,
+      "bubble_texts": [
+        "记得，番茄炒蛋。",
+        "甜口咸口你还没说呢。"
+      ],
+      "delay_ms": [
+        0,
+        604
+      ],
+      "max_sim_prev3": 0.032,
+      "most_similar_prev": "行，那我说点没用的。\n\n我今天想伸个懒腰，一直没动弹。这事听着简单，但我到现在一次都没做成。\n\n你那个番茄炒蛋，甜的咸的",
+      "phone_echo": false
+    },
+    {
+      "model": "deepseek",
+      "turn": 10,
+      "user": "今天聊得挺舒服的，晚安",
+      "reply": "晚安。今天聊得挺舒服，我也觉得。\n\n番茄炒蛋甜咸的事，等你下回做的时候再告诉我。",
+      "error": "",
+      "secs": 0.93,
+      "chars": 40,
+      "audit": {
+        "chars": 40,
+        "sentences": 3,
+        "canned": [],
+        "has_question": false,
+        "emoji": 0,
+        "over_chat_budget": false,
+        "ok": true
+      },
+      "bubbles": 2,
+      "bubble_texts": [
+        "晚安。今天聊得挺舒服，我也觉得。",
+        "番茄炒蛋甜咸的事，等你下回做的时候再告诉我。"
+      ],
+      "delay_ms": [
+        0,
+        908
+      ],
+      "max_sim_prev3": 0.077,
+      "most_similar_prev": "记得，番茄炒蛋。\n\n甜口咸口你还没说呢。",
+      "phone_echo": false
+    }
+  ]
+}

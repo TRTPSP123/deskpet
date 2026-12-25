@@ -53,6 +53,6 @@ def recall_by_clue(session_id: str, clue: str) -> dict:
     return {
         "messages": [dict(r) for r in msgs],
         "episodes": [{"id": r["rid"], "what": r["what"], "salience": r["salience"],
-                      "zone": r["zone"]} for r in eps],
+                      "zone": "hot"} for r in eps],
         "hit": bool(msgs or eps),
     }

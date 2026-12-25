@@ -1,0 +1,198 @@
+{
+  "feature": "K652 hot_topics pack + API + context injection",
+  "total": 38,
+  "passed": 38,
+  "failed": 0,
+  "results": [
+    {
+      "name": "真实内容包可用且新鲜",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "今日 4 条话题卡",
+      "ok": true,
+      "detail": "[\"ai-pal-window-world\", \"siqqis-pet-ide-state\", \"remember-me-but-not-like-that\", \"simpl-when-to-assist\"]"
+    },
+    {
+      "name": "每条都有事实/来源/https 链接",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "来源覆盖 AIPal/Siqqis/RememberMe/SIMPL",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "归档可读且与当前一致",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "当天当前包可读且条数 1–5",
+      "ok": true,
+      "detail": "{\"date\": \"2026-12-25\", \"n\": 4}"
+    },
+    {
+      "name": "超过 7 天标 fresh=False/stale",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "未来日期不冒充新鲜",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "第 7 天仍新鲜",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "非法日期安全报错",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "无归档日期安全降级",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "热点问法全部命中",
+      "ok": true,
+      "detail": "[]"
+    },
+    {
+      "name": "日常/回忆/超长不误触发",
+      "ok": true,
+      "detail": "[]"
+    },
+    {
+      "name": "prompt_block 带外部消息声明",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "prompt_block 最多 3 条",
+      "ok": true,
+      "detail": "3"
+    },
+    {
+      "name": "prompt_block 带标题/来源/链接",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "prompt_block 带防亲历/防写记忆约束",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "prompt_block 不相关为空",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "prompt_block 过期为空",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "prompt_block 最多 3 条硬上限",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "缺失包安全降级",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "损坏 JSON 安全降级",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "schema 版本不符判 invalid",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "只保留合法条目",
+      "ok": true,
+      "detail": "1"
+    },
+    {
+      "name": "合法条目清洗标签/控制符",
+      "ok": true,
+      "detail": "标题 测试"
+    },
+    {
+      "name": "事实最多 5 条",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "非法 repo_url 被丢弃",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "全非法时降级 invalid",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "无合法条目安全降级",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "API 默认返回当前包",
+      "ok": true,
+      "detail": "{\"api\": 4, \"today\": 4}"
+    },
+    {
+      "name": "API 非法日期 ok=False",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "context 注入桌边新鲜事",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "context 标记 meta.source=hot_topics",
+      "ok": true,
+      "detail": "hot_topics"
+    },
+    {
+      "name": "context 本轮来源说明为本地话题卡",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "普通聊天不注入/不标来源",
+      "ok": true,
+      "detail": "null"
+    },
+    {
+      "name": "降级轮不注入/不标来源",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "新鲜热点卡命中时不触发网页搜索",
+      "ok": true,
+      "detail": "0"
+    },
+    {
+      "name": "热点模块纯只读无写入函数",
+      "ok": true,
+      "detail": "[]"
+    }
+  ]
+}

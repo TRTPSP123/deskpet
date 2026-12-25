@@ -256,6 +256,15 @@ SCHEMA: list[dict] = [
              "desc": "回得高兴就笑一点、低落就沉一点。表情图没到时会自动用主图，不会破图。"},
             {"key": "chat.typing_indicator", "label": "等待时显示跳动的点", "type": "switch", "default": True,
              "desc": "它思考的时候显示三个点。关掉就只有空白等待。"},
+            {"key": "chat.thinking_pace", "label": "回复前先「想一下」（拟人节奏）", "type": "switch", "default": True,
+             "desc": "真人回话不会秒回：短的回答停半秒左右，长一点的一两秒，最长不超过 2.5 秒；模型本来就想得久的话不再额外等。"
+                     "你连着发两条、或者在让它办事（查东西、开闹钟这类）时不等。处熟了（聊过 30 天以上）等待打对折。关掉就恢复秒回。"},
+            {"key": "chat.repair_ladder", "label": "认错要有台阶（出错修复）", "type": "switch", "default": True,
+             "desc": "你说「你刚才不是这么说的」「你答应过我的」「你根本没帮我查」这类话时，它会在回话前先认下来：第一次是承认、重说；"
+                     "24 小时内同一类再来一次就道歉+当场补上；第三次会自嘲一句并说怎么改。关掉就还像以前一样当没听见。"},
+            {"key": "chat.self_ref", "label": "偶尔自己想起旧事（自我参照）", "type": "switch", "default": True,
+             "desc": "它偶尔会想起你一周以前说过的话（比如「你上次说要去合肥出差」），而不是只接眼前这句。"
+                     "有节制：任意 5 轮里最多提 2 次，同一条旧事 24 小时内不会重复提。关掉就完全不提旧事。"},
              {"key": "ui.reduce_motion", "label": "少动一点（减少动画）", "type": "switch", "default": False,
               "desc": "开了以后气泡弹出、符号跳动、切换页面这些动画都会停掉，只保留必要的状态变化。晕动、或者觉得屏幕太晃的时候用。"},
             {"key": "ui.rituals", "label": "每日小仪式", "type": "switch", "default": True,
@@ -355,6 +364,18 @@ SCHEMA: list[dict] = [
             {"key": "reminder.stand_minutes", "label": "起身间隔", "type": "slider", "default": "60",
              "min": 30, "max": 180, "step": 15, "unit": "分钟",
              "desc": "两次起身提醒之间隔多久。久坐多的话可以调到 45 或 30 分钟。"},
+        ],
+    },
+    {
+        "group": "桌宠生活管家",
+        "icon": "🗂️",
+        "items": [
+            {"key": "butler.paper.auto", "label": "每天自动出早报和晚报", "type": "switch", "default": True,
+             "desc": "打开后，到点由 AI 管家自动生成当天早报（外部资讯 + 今日计划 + 账目）和晚报（当天实际完成/进行中/未完成/突发 + 计划对照 + 账目），并写进主会话。关掉后仍可在对话里说「看早报」「看晚报」手动生成。"},
+            {"key": "butler.paper.morning_time", "label": "早报时间", "type": "text", "default": "08:00",
+             "desc": "24 小时制 HH:MM。只在 05:00–12:00 之间触发；没开电脑错过当时时段不会补发，可手动说「生成早报」。"},
+            {"key": "butler.paper.evening_time", "label": "晚报时间", "type": "text", "default": "21:00",
+             "desc": "24 小时制 HH:MM。只在 18:00–24:00 之间触发；晚报内容来自你当天主动报的计划和实际进展。"},
         ],
     },
     {
@@ -563,7 +584,11 @@ _COERCE = {
 # 统一存根库并由所有角色共用。按前缀/白名单分流，新加设置项不用改这里。
 _CHAR_SETTING_PREFIXES = ("persona.", "pet.")
 _CHAR_SETTING_KEYS = {
+    # K670：每个角色是一套独立界面——自己的头像（用户/桌宠）、自己的聊天/朋友圈背景。
+    # 切换角色后整站（聊天、朋友圈、设置、养成、迷你窗…）跟着换到该角色自己的那一套。
+    "user_nickname", "user_avatar",
     "bot_nickname", "bot_avatar",
+    "background.chat", "background.moments",
     "chat.avatar_face", "chat.face", "chat.main_session", "chat.gap_sec",
     "app.gender_chosen", "app.style_chosen",
     "voice.autoplay", "voice.source_hint", "voice.speed", "voice.sound_effect", "voice.speaker_id",

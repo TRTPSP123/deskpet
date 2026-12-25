@@ -40,13 +40,14 @@ def _clamp(v: float, lo: float, hi: float) -> float:
 
 
 def _num(value, default: float) -> float:
-    """只对 None/空串/坏值取默认；真实 0.0 不能当缺省值替换掉。"""
+    """只对 None/空串/坏值取默认；真实 0.0 不能当缺省值替换掉，NaN/Inf 也按坏值处理。"""
     if value is None or value == "":
         return float(default)
     try:
-        return float(value)
+        out = float(value)
     except (TypeError, ValueError):
         return float(default)
+    return out if math.isfinite(out) else float(default)
 
 
 def _baseline() -> dict:
@@ -190,7 +191,12 @@ def tick(conn=None, at_ms: int | None = None, *, cause_event_id: str = "",
         conn = db.get_conn()
     now = int(at_ms if at_ms is not None else now_ms())
     state = ensure_state(conn, now)
-    last = int(state.get("last_tick_at") or now)
+    # K648：last_tick_at=0 是合法起点（回放/测试），不能被 `or now` 当成缺失值跳过补算
+    last_raw = state.get("last_tick_at")
+    try:
+        last = int(last_raw) if last_raw is not None else now
+    except (TypeError, ValueError):
+        last = now
     elapsed = max(0, now - last)
     if not force and elapsed < TICK_SECONDS * 1000:
         return {"state": state, "stepped": 0, "reset_to_baseline": False, "cause_event_id": ""}
@@ -292,9 +298,14 @@ def choose_behavior(state: dict) -> dict:
 def action_lock_ok(last_action_at_ms: int | None, now: int | None = None) -> bool:
     """动作锁：同一动作至少播满 duration（默认 3000ms），未满不切下一个。"""
     now_i = int(now if now is not None else now_ms())
-    if not last_action_at_ms:
+    # K648：0 是合法时间戳（回放起点），只有 None/空串才算“从未动作过”
+    if last_action_at_ms is None or last_action_at_ms == "":
         return True
-    return (now_i - int(last_action_at_ms)) >= ACTION_LOCK_MS
+    try:
+        last_i = int(last_action_at_ms)
+    except (TypeError, ValueError):
+        return True
+    return (now_i - last_i) >= ACTION_LOCK_MS
 
 
 def prompt_line(conn=None) -> str:

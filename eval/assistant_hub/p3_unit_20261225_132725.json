@@ -1,0 +1,108 @@
+{
+  "tag": "20261225_132725",
+  "at": "2026-12-25T13:27:26",
+  "mode": "unit",
+  "env_note": "unit only; temp DeskPet DB + temp Hub config; no CLI call",
+  "total": 19,
+  "passed": 19,
+  "failed": 0,
+  "verdict": "PASS",
+  "results": [
+    {
+      "name": "U1_mcp_servers_convert",
+      "ok": true,
+      "detail": "[{'name': 'workbench_hub', 'command': 'E:\\\\2026-11-16-19-34-31\\\\.venv-build\\\\Scripts\\\\python.exe', 'args': ['E:\\\\2026-11-16-19-34-31\\\\deskpet-server\\\\scripts\\\\workbench_hub_mcp.py'], 'env': [{'name': 'WORKBENCH_HUB_DB', 'value': 'D:\\\\Personal\\\\Temp\\\\dp-assistant-p3-vy3vkuuz\\\\hub.sqlite3'}, {'name': 'WORKBENCH_HUB_WORKSPACE', 'value': 'D:\\\\Personal\\\\Temp\\\\dp-assistant-p3-vy3vkuuz\\\\hub-workspaces'}, {'name': 'WORKBENCH_HUB_MODE', 'value': 'real'}, {'name': 'PYTHONUTF8', 'value': '1'}, {'name': 'SystemRoot', 'value': 'C:\\\\WINDOWS'}, {'name': 'windir', 'value': 'C:\\\\WINDOWS'}, {'name': 'SystemDrive', 'value': 'C:'}, {'name': 'ComSpec', 'value': 'C:\\\\WINDOWS\\\\system32\\\\cmd.exe'}, {'name': 'PATH', 'value': 'F:\\\\AITools\\\\cli;C:\\\\Users\\\\Zz\\\\.workbuddy\\\\binaries\\\\node\\\\versions\\\\22.23.4-6;C:\\\\Users\\\\Zz\\\\AppData\\\\Local\\\\Doubao\\\\User Data\\\\Default\\\\connector_runtime\\\\shims;C:\\\\Users\\\\Zz\\\\AppData\\\\Local\\\\Doubao\\\\User Data\\\\Default\\\\connector_runtime\\\\tool_prefix\\\\bin;C:\\\\Users\\\\Zz\\\\AppData\\\\Local\\\\Doubao\\\\User Data\\\\Default\\\\connector_runtime\\\\tool_prefix;C:\\\\Users\\\\Zz\\\\AppData\\\\Local\\\\Doubao\\\\User Data\\\\Default\\\\connector_runtime\\\\artifacts;C:\\\\Users\\\\Zz\\\\AppData\\\\Local\\\\Doubao\\\\User Data\\\\De"
+    },
+    {
+      "name": "U1b_acp_env_injects_windows_system_defaults",
+      "ok": true,
+      "detail": "{'env_keys': ['appdata', 'commonprogramfiles', 'commonprogramfiles(x86)', 'comspec', 'homedrive', 'homepath', 'localappdata', 'number_of_processors', 'os', 'path', 'pathext', 'processor_architecture', 'programdata', 'programfiles', 'programfiles(x86)', 'programw6432', 'pythonutf8', 'systemdrive', 'systemroot', 'temp', 'tmp', 'userdomain', 'username', 'userprofile', 'windir', 'workbench_hub_db', 'workbench_hub_mode', 'workbench_hub_workspace'], 'explicit_db_kept': 'D:\\\\Personal\\\\Temp\\\\dp-assistant-p3-vy3vkuuz\\\\hub.sqlite3'}"
+    },
+    {
+      "name": "U2a_doubao_available_check_ok",
+      "ok": true,
+      "detail": "{'lead': 'doubao', 'hub_config': 'D:\\\\Personal\\\\Temp\\\\dp-assistant-p3-vy3vkuuz\\\\workbench-hub.mcp.json', 'hub_db': 'D:\\\\Personal\\\\Temp\\\\dp-assistant-p3-vy3vkuuz\\\\hub.sqlite3', 'hub_script': 'E:\\\\2026-11-16-19-34-31\\\\deskpet-server\\\\scripts\\\\workbench_hub_mcp.py', 'workspace': 'D:\\\\Personal\\\\Temp\\\\dp-assistant-p3-vy3vkuuz\\\\lead-workspace', 'missing': [], 'doubao_exe': 'C:\\\\Users\\\\Zz\\\\AppData\\\\Local\\\\doubao_cli\\\\app\\\\current\\\\doubao.exe', 'ok': True}"
+    },
+    {
+      "name": "U2b_doubao_missing_exe_reported",
+      "ok": true,
+      "detail": "{'lead': 'doubao', 'hub_config': 'D:\\\\Personal\\\\Temp\\\\dp-assistant-p3-vy3vkuuz\\\\workbench-hub.mcp.json', 'hub_db': 'D:\\\\Personal\\\\Temp\\\\dp-assistant-p3-vy3vkuuz\\\\hub.sqlite3', 'hub_script': 'E:\\\\2026-11-16-19-34-31\\\\deskpet-server\\\\scripts\\\\workbench_hub_mcp.py', 'workspace': 'D:\\\\Personal\\\\Temp\\\\dp-assistant-p3-vy3vkuuz\\\\lead-workspace', 'missing': ['豆包 CLI 运行时不存在: D:\\\\Personal\\\\Temp\\\\dp-assistant-p3-vy3vkuuz\\\\missing-doubao.exe'], 'doubao_exe': 'D:\\\\Personal\\\\Temp\\\\dp-assistant-p3-vy3vkuuz\\\\missing-doubao.exe', 'ok': False}"
+    },
+    {
+      "name": "U2c_workbuddy_check_still_ok",
+      "ok": true,
+      "detail": "{'lead': 'workbuddy', 'hub_config': 'D:\\\\Personal\\\\Temp\\\\dp-assistant-p3-vy3vkuuz\\\\workbench-hub.mcp.json', 'hub_db': 'D:\\\\Personal\\\\Temp\\\\dp-assistant-p3-vy3vkuuz\\\\hub.sqlite3', 'hub_script': 'E:\\\\2026-11-16-19-34-31\\\\deskpet-server\\\\scripts\\\\workbench_hub_mcp.py', 'workspace': 'D:\\\\Personal\\\\Temp\\\\dp-assistant-p3-vy3vkuuz\\\\lead-workspace', 'missing': [], 'node': 'C:\\\\Users\\\\Zz\\\\.workbuddy\\\\binaries\\\\node\\\\versions\\\\22.23.4-6\\\\node.exe', 'entry': 'F:\\\\AITools\\\\cli\\\\node_modules\\\\@tencent-ai\\\\codebuddy-code\\\\bin\\\\codebuddy', 'ok': True}"
+    },
+    {
+      "name": "U3a_hub_tool_auto_allowed",
+      "ok": true,
+      "detail": "{'title': 'workbench_hub / dispatch_task', 'kind': 'other', 'allowed': True, 'option_id': 'allow_once'}"
+    },
+    {
+      "name": "U3b_non_hub_tool_rejected",
+      "ok": true,
+      "detail": "{'title': 'Bash', 'kind': 'execute', 'allowed': False, 'option_id': 'reject_once'}"
+    },
+    {
+      "name": "U3c_non_hub_allow_always_not_chosen",
+      "ok": true,
+      "detail": "(False, 'reject_always')"
+    },
+    {
+      "name": "U3d_empty_options_treated_denied_gracefully",
+      "ok": true,
+      "detail": "False"
+    },
+    {
+      "name": "U4a_load_session_clears_replayed_text",
+      "ok": true,
+      "detail": "texts=[] tools=[]"
+    },
+    {
+      "name": "U4b_prompt_collects_only_current_turn",
+      "ok": true,
+      "detail": "{'reply': '本轮OK', 'stop_reason': 'end_turn', 'tools': ['workbench_hub / list_workbenches'], 'permission_events': [], 'stderr': ''}"
+    },
+    {
+      "name": "U5a_resume_uses_load_no_new",
+      "ok": true,
+      "detail": "[('start',), ('initialize',), ('load_session', 'old-sid', 1), ('prompt', 'old-sid', '你好世界'), ('close',)]"
+    },
+    {
+      "name": "U5b_load_fail_falls_back_new",
+      "ok": true,
+      "detail": "[('start',), ('initialize',), ('load_session', 'old-sid', 1), ('new_session', 1), ('prompt', 'new-sid', '你好世界'), ('close',)]"
+    },
+    {
+      "name": "U5c_timeout_flagged_and_closed",
+      "ok": true,
+      "detail": "{'reply': '', 'session_id': 'new-sid', 'is_error': True, 'parse_failed': False, 'timed_out': True, 'resumed': False, 'permission_events': [], 'tools': [], 'lead_model': '', 'lead_effort': '', 'agent_info': {'name': 'doubao', 'version': 'fake'}, 'error': 'ACP session/prompt 超时（150s）', 'stderr': 'fake-stderr'}"
+    },
+    {
+      "name": "U5d_error_reports_and_closed",
+      "ok": true,
+      "detail": "{'reply': '豆包 ACP 出错：AcpError: boom', 'session_id': 'new-sid', 'is_error': True, 'parse_failed': False, 'timed_out': False, 'resumed': False, 'permission_events': [], 'tools': [], 'lead_model': '', 'lead_effort': '', 'agent_info': {'name': 'doubao', 'version': 'fake'}, 'error': 'AcpError: boom', 'stderr': 'fake-stderr'}"
+    },
+    {
+      "name": "U6a_remote_sessions_isolated_per_lead",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "U6b_doubao_resume_error_reopens_new_session",
+      "ok": true,
+      "detail": "calls=[('db-remote-1', '（提醒：需要工作台干活必须调用 '), ('', '你是「小桌」背后的 AI 工作台')] stored=db-remote-2"
+    },
+    {
+      "name": "U7a_settings_schema_doubao_acp",
+      "ok": true,
+      "detail": "schema has 豆包（ACP）"
+    },
+    {
+      "name": "U7b_frontend_subtitle_supports_doubao",
+      "ok": true,
+      "detail": ""
+    }
+  ],
+  "real": {}
+}

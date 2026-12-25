@@ -26,7 +26,7 @@ _TZ = timezone(timedelta(hours=8))
 def _day_from_ts(ts: int | None) -> str:
     # K646：0/缺失时间戳不是 1970-01-01，返回空串让调用方继续回退到 now
     try:
-        if ts is None:
+        if ts is None or isinstance(ts, bool):
             return ""
         val = int(ts)
         if val <= 0:
@@ -89,6 +89,8 @@ def _conn():
 
 def _clean_text(raw, limit: int, fallback: str = "") -> str:
     """折叠换行/多余空白并限长；空值回退到 fallback。"""
+    if limit <= 0:
+        return fallback
     s = re.sub(r"\s+", " ", str(raw or "")).strip()
     if not s:
         return fallback
@@ -127,7 +129,8 @@ def settle_trip(trip: dict, *, now: int | None = None) -> dict:
 
 
 def _settle_trip_locked(trip: dict, *, now: int | None = None) -> dict:
-    trip_id = str((trip or {}).get("id") or "").strip()
+    trip = trip if isinstance(trip, dict) else {}
+    trip_id = str(trip.get("id") or "").strip()
     if not trip_id:
         return {"ok": False, "error": "missing_trip_id"}
     conn = _conn()
@@ -138,12 +141,12 @@ def _settle_trip_locked(trip: dict, *, now: int | None = None) -> dict:
         name, place, note, day = row["name"], row["place"], row["note"], row["day"]
         ts = int(row["created_at"] or 0)
     else:
-        place = _clean_text((trip or {}).get("title"), 80, "外面")
-        detail = str((trip or {}).get("detail") or "")[:500]
+        place = _clean_text(trip.get("title"), 80, "外面")
+        detail = str(trip.get("detail") or "")[:500]
         name, note = _pick_template(place, detail, trip_id)
         ts = int(now if now is not None else _now_ms())
         # K645：trip 没带 day 时按东八区日期兜底，避免纪念品永远进不了当天日记
-        day = str((trip or {}).get("day") or "").strip() or _day_from_ts(ts)
+        day = str(trip.get("day") or "").strip() or _day_from_ts(ts)
         sid = uuid.uuid4().hex[:16]
         try:
             conn.execute(
@@ -164,7 +167,7 @@ def _settle_trip_locked(trip: dict, *, now: int | None = None) -> dict:
 
     # K645：老纪念品行 day 为空时自愈回填，保证日记素材查得到
     if not (day or "").strip():
-        fill = (str((trip or {}).get("day") or "").strip()
+        fill = (str(trip.get("day") or "").strip()
                 or _day_from_ts(ts) or _day_from_ts(now if now is not None else _now_ms()))
         if fill:
             day = fill
@@ -210,7 +213,13 @@ def _settle_trip_locked(trip: dict, *, now: int | None = None) -> dict:
 
 
 def list_items(limit: int = 50) -> dict:
-    limit = 50 if limit is None else int(limit)
+    if limit is None or isinstance(limit, bool):
+        limit = 50
+    else:
+        try:
+            limit = int(limit)
+        except (TypeError, ValueError, OverflowError):
+            limit = 50
     limit = max(1, min(limit, 200))
     conn = _conn()
     rows = conn.execute(
@@ -232,8 +241,11 @@ def material_for_diary(day: str) -> list[str]:
         ).fetchall()
         out = []
         for r in rows:
-            note = str(r["note"] or "就摆在桌角").strip().rstrip("。；;，, ")
-            out.append(f"从{r['place'] or '外面'}回来，带了一个{r['name']}——{note}。")
+            note = str(r["note"] or "").strip().rstrip("。；;，, ")
+            note = note or "就摆在桌角"
+            place = str(r["place"] or "").strip() or "外面"
+            name = str(r["name"] or "").strip() or "小东西"
+            out.append(f"从{place}回来，带了一个{name}——{note}。")
         return out
     except Exception:
         return []

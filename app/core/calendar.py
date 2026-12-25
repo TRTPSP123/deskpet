@@ -12,6 +12,7 @@
 from __future__ import annotations
 
 import datetime as _dt
+import math
 import re
 
 TZ = _dt.timezone(_dt.timedelta(hours=8))
@@ -42,23 +43,36 @@ BIRTH_FACETS = ("生日", "出生日期", "出生年月")
 
 
 def today(ts: int | None = None) -> _dt.date:
-    if ts is None:
-        return _dt.datetime.now(TZ).date()
-    return _dt.datetime.fromtimestamp(ts / 1000.0, TZ).date()
+    if ts is not None and not isinstance(ts, bool):
+        try:
+            f = float(ts)
+            if math.isfinite(f):
+                return _dt.datetime.fromtimestamp(f / 1000.0, TZ).date()
+        except (TypeError, ValueError, OverflowError, OSError):
+            pass
+    return _dt.datetime.now(TZ).date()
 
 
 def _valid_month_day(mo: int, da: int) -> bool:
     """真实阳历月日校验（用闰年 2000，保留 2 月 29 日合法；K631 拒绝 2 月 31 日这类日期）。"""
+    if isinstance(mo, bool) or isinstance(da, bool):
+        return False
     try:
+        if isinstance(mo, float) and not mo.is_integer():
+            return False
+        if isinstance(da, float) and not da.is_integer():
+            return False
         _dt.date(2000, int(mo), int(da))
         return True
-    except (TypeError, ValueError):
+    except (TypeError, ValueError, OverflowError):
         return False
 
 
 def _parse_birthday(value: str) -> tuple[int, int] | None:
     """从"1995-03-08 / 3月8日 / 0308"这类写法里取 (月, 日)。取不到返回 None。"""
-    v = (value or "").strip()
+    if not isinstance(value, str):
+        return None
+    v = value.strip()
     if not v:
         return None
     m = re.search(r"(\d{4})[-/年.](\d{1,2})[-/月.](\d{1,2})", v)

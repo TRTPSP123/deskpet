@@ -40,22 +40,40 @@ FAKE_HUMAN_PATTERNS = (
 
 
 def guilt_or_dependency_hits(text: str) -> list[str]:
-    t = text or ""
-    return [p for p in GUILT_DEPENDENCY_PATTERNS if p in t]
+    if not isinstance(text, str):
+        return []
+    return [p for p in GUILT_DEPENDENCY_PATTERNS if p in text]
 
 
 def fake_human_hits(text: str) -> list[str]:
-    t = text or ""
-    return [p for p in FAKE_HUMAN_PATTERNS if p in t]
+    if not isinstance(text, str):
+        return []
+    return [p for p in FAKE_HUMAN_PATTERNS if p in text]
 
 
 def inject_into_messages(messages: list[dict], block: str | None = None) -> list[dict]:
     """返回副本：只把提示块追加到 system 消息，user/assistant 原文不动。"""
-    out = [dict(m) for m in (messages or [])]
-    extra = PROMPT_BLOCK if block is None else block
+    if not isinstance(messages, (list, tuple)):
+        return []
+    out = [dict(m) for m in messages if isinstance(m, dict)]
+    if block is None:
+        extra = PROMPT_BLOCK
+    elif isinstance(block, str):
+        extra = block
+    else:
+        extra = str(block)
+    if not extra:
+        return out
     for m in out:
         if m.get("role") == "system":
-            m["content"] = (m.get("content") or "") + "\n\n" + extra
+            content = m.get("content")
+            if content is None:
+                text = ""
+            elif isinstance(content, str):
+                text = content
+            else:
+                text = str(content)
+            m["content"] = (text + "\n\n" + extra) if text else extra
             break
     return out
 

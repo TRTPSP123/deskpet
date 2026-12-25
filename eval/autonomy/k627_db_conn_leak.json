@@ -37,7 +37,7 @@
     {
       "name": "C02_other_thread_reopens_new_root_path",
       "ok": true,
-      "detail": "actual=D:\\Personal\\Temp\\dp-k627-bocv49fk\\appdata\\data\\moved\\deskpet.db"
+      "detail": "actual=D:\\Personal\\Temp\\dp-k627-jd6n50e9\\appdata\\data\\moved\\deskpet.db"
     },
     {
       "name": "D01_churn_40_workers_no_open_conn_leak",

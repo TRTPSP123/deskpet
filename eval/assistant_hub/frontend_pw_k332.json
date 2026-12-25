@@ -1,0 +1,78 @@
+{
+  "tag": "k332",
+  "at": "2026-12-20T22:16:30",
+  "mode": "playwright(msedge headless) + real uvicorn + mock Hub",
+  "total": 11,
+  "passed": 11,
+  "failed": 0,
+  "verdict": "PASS",
+  "tasks": {
+    "high_approved": "task_8fdc902592a1",
+    "low": "task_e31d448303c9",
+    "rejected": "task_0436ff5097f0",
+    "reload_approved": "task_d8638c7215ad"
+  },
+  "results": [
+    {
+      "name": "P1_bar_visible_and_lead_online",
+      "ok": true,
+      "detail": "title='AI 工作台总管' sub='小布 · WorkBuddy 总管在线 · 可派活给下级工作台'"
+    },
+    {
+      "name": "P2_approval_card_rendered",
+      "ok": true,
+      "detail": "需要你确认 · 小千 · Qoder CN · task_8fdc902592a1 | 删除桌面旧缓存文件（前端点击验收） | 允许执行 | 拒绝"
+    },
+    {
+      "name": "P3_allow_deny_buttons_present",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "P4_live_sse_progress_low_task_done",
+      "ok": true,
+      "detail": "[22:16] Qoder CN 任务已创建：task_b8cbb04104fa（小千） | [22:16] Qoder CN 正在执行：task_b8cbb04104fa（小千） | [22:16] Qoder CN 任务完成：task_b8cbb04104fa（小千）"
+    },
+    {
+      "name": "P5_click_allow_card_removed",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "P6_click_allow_runs_to_done",
+      "ok": true,
+      "detail": "status=done prog=[22:16] 已允许执行：Qoder CN · task_8fdc902592a1（小千） | [22:16] Qoder CN 已获批准，开始执行：task_8fdc902592a1（小千） | [22:16] Qoder CN 正在执行：task_8fdc902592a1（小千） | [22:16] Qoder CN 任务完成：task_8fdc902592a1（小千）"
+    },
+    {
+      "name": "P7_live_sse_new_approval_card",
+      "ok": true,
+      "detail": "需要你确认 · 小千 · Qoder CN · task_0436ff5097f0 | 付款测试：给供应商转账（前端点击拒绝） | 允许执行 | 拒绝"
+    },
+    {
+      "name": "P8_click_deny_cancels_task",
+      "ok": true,
+      "detail": "status=cancelled prog=[22:16] Qoder CN 任务已创建：task_0436ff5097f0（小千） | [22:16] ⚠ Qoder CN 任务需要你在上方确认：付款测试：给供应商转账（前端点击拒绝）（小千） | [22:16] 已拒绝：Qoder CN · task_0436ff5097f0（小千） | [22:16] Qoder CN 已拒绝执行：task_0436ff5097f0（小千）"
+    },
+    {
+      "name": "P9_reload_restores_pending_approval",
+      "ok": true,
+      "detail": "需要你确认 · 小布 · WorkBuddy · task_d8638c7215ad | 发布测试：刷新恢复待审批卡 | 允许执行 | 拒绝"
+    },
+    {
+      "name": "P10_after_reload_approve_still_works",
+      "ok": true,
+      "detail": "status=done"
+    },
+    {
+      "name": "P11_no_page_js_errors",
+      "ok": true,
+      "detail": "[]"
+    }
+  ],
+  "info": {
+    "url": "http://127.0.0.1:55089/",
+    "port": 55089,
+    "page_errors": [],
+    "screenshot": "E:\\2026-11-16-19-34-31\\deskpet-server\\eval\\assistant_hub\\frontend_pw_approval_k332.png"
+  }
+}

@@ -144,11 +144,12 @@ def assistant_setup_complete(req: SetupCompleteIn) -> dict:
 
 
 @router.get("/api/assistant/status")
-def assistant_status(session_id: str = "") -> dict:
+def assistant_status(session_id: str = "", quiet: bool = False) -> dict:
     st = lead.status(session_id)
     st["pending_approvals"] = hub_bridge.list_pending_approvals()
     # K323：最近任务状态气泡（只读 tasks：状态 + 工作台昵称 + 耗时，不编造成本）
-    st["bubbles"] = hub_bridge.recent_task_bubbles(6)
+    # K680：quiet=1（窗口隐藏/共享屏幕/演示）时全部气泡 tier=quiet；默认附四阈值分级
+    st["bubbles"] = hub_bridge.recent_task_bubbles(6, silent=bool(quiet))
     st["platform_nicknames"] = nicknames.public_map()
     return st
 
@@ -312,6 +313,7 @@ async def assistant_events(request: Request):
 
     async def _gen():
         nonlocal start_id, default_start
+        _quiet = str(request.query_params.get("quiet") or "").strip().lower() in ("1", "true", "yes", "on")
         async def _hello():
             return {
                 "type": "hello",
@@ -325,7 +327,7 @@ async def assistant_events(request: Request):
                 "available": lead.check_available(),
                 "hub_db": str(lead.hub_db_path()),
                 "approvals": await asyncio.to_thread(hub_bridge.list_pending_approvals),
-                "bubbles": await asyncio.to_thread(hub_bridge.recent_task_bubbles, 6),
+                "bubbles": await asyncio.to_thread(hub_bridge.recent_task_bubbles, 6, silent=_quiet),
                 "nicknames": nicknames.public_map(),
                 "replayed_from": replay_from,
             }

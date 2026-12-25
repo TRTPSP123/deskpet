@@ -22,12 +22,12 @@
     {
       "name": "R04_crashlog_same_second_unique_files",
       "ok": true,
-      "detail": "{\"p1\": \"D:\\\\Personal\\\\Temp\\\\dp-k638-test-4aesbawp\\\\crashes_k638\\\\crash-20261222-120000.txt\", \"p2\": \"D:\\\\Personal\\\\Temp\\\\dp-k638-test-4aesbawp\\\\crashes_k638\\\\crash-20261222-120000-2.txt\", \"files\": [\"crash-20261222-120000-2.txt\", \"crash-20261222-120000.txt\"]}"
+      "detail": "{\"p1\": \"D:\\\\Personal\\\\Temp\\\\dp-k638-test-16jiw_51\\\\crashes_k638\\\\crash-20261222-120000.txt\", \"p2\": \"D:\\\\Personal\\\\Temp\\\\dp-k638-test-16jiw_51\\\\crashes_k638\\\\crash-20261222-120000-2.txt\", \"files\": [\"crash-20261222-120000-2.txt\", \"crash-20261222-120000.txt\"]}"
     },
     {
       "name": "R05_summarize_excludes_pinned_sources",
       "ok": true,
-      "detail": "{\"res\": {\"from_seq\": 1, \"to_seq\": 6, \"summary\": \"K638摘要要点\"}, \"pinned_in_prompt\": false, \"source_ids\": [\"k638_m1\", \"k638_m3\", \"k638_m4\", \"k638_m5\", \"k638_m6\"]}"
+      "detail": "{\"res\": {\"from_seq\": 1, \"to_seq\": 6, \"summary\": \"K638摘要要点\", \"id\": \"1f8becf7795d47a0acd040a6f7f88f05\", \"source_count\": 5}, \"pinned_in_prompt\": false, \"source_ids\": [\"k638_m1\", \"k638_m3\", \"k638_m4\", \"k638_m5\", \"k638_m6\"]}"
     },
     {
       "name": "R06_lexicon_dedupe_updates_candidate",
@@ -92,7 +92,7 @@
     {
       "name": "R18_autocatalog_failure_not_ok_stamp",
       "ok": true,
-      "detail": "{\"first\": {\"doubao_voices\": \"抓取失败：RuntimeError\", \"bailian_voices\": \"抓取失败：RuntimeError\", \"deepseek_price\": \"抓取失败：RuntimeError\"}, \"second\": {\"doubao_voices\": \"抓取失败：RuntimeError\", \"bailian_voices\": \"抓取失败：RuntimeError\", \"deepseek_price\": \"抓取失败：RuntimeError\"}, \"status\": {\"at\": \"2026-12-22 15:43:54\", \"ts\": 1797925434.5165036, \"ok\": false, \"detail\": \"{\\\"doubao_voices\\\": \\\"抓取失败：RuntimeError\\\", \\\"bailian_voices\\\": \\\"抓取失败：RuntimeError\\\", \\\"deepseek_price\\\": \\\"抓取失败：RuntimeError\\\"}\"}, \"calls\": 6}"
+      "detail": "{\"first\": {\"doubao_voices\": \"抓取失败：RuntimeError\", \"bailian_voices\": \"抓取失败：RuntimeError\", \"deepseek_price\": \"抓取失败：RuntimeError\"}, \"second\": {\"doubao_voices\": \"抓取失败：RuntimeError\", \"bailian_voices\": \"抓取失败：RuntimeError\", \"deepseek_price\": \"抓取失败：RuntimeError\"}, \"status\": {\"at\": \"2026-12-25 10:46:56\", \"ts\": 1798166816.6303911, \"ok\": false, \"detail\": \"{\\\"doubao_voices\\\": \\\"抓取失败：RuntimeError\\\", \\\"bailian_voices\\\": \\\"抓取失败：RuntimeError\\\", \\\"deepseek_price\\\": \\\"抓取失败：RuntimeError\\\"}\"}, \"calls\": 6}"
     },
     {
       "name": "R19_proactive_guard_template_exact_match",

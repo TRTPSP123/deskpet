@@ -1,0 +1,715 @@
+{
+  "generated_at": "2026-12-24 18:05:40",
+  "block_len": 1283,
+  "conditions": [
+    "plain",
+    "screenwriter",
+    "craft"
+  ],
+  "summary": {
+    "doubao_plain": {
+      "n": 6,
+      "avg_chars": 276.0,
+      "avg_sentences": 9.17,
+      "question_replies": 4,
+      "emoji_replies": 1,
+      "markdown_replies": 1,
+      "canned_replies": 0
+    },
+    "doubao_screenwriter": {
+      "n": 6,
+      "avg_chars": 19.5,
+      "avg_sentences": 1.0,
+      "question_replies": 3,
+      "emoji_replies": 0,
+      "markdown_replies": 0,
+      "canned_replies": 0
+    },
+    "doubao_craft": {
+      "n": 6,
+      "avg_chars": 32.3,
+      "avg_sentences": 2.33,
+      "question_replies": 4,
+      "emoji_replies": 0,
+      "markdown_replies": 0,
+      "canned_replies": 0
+    },
+    "deepseek_plain": {
+      "n": 6,
+      "avg_chars": 255.2,
+      "avg_sentences": 7.5,
+      "question_replies": 3,
+      "emoji_replies": 1,
+      "markdown_replies": 3,
+      "canned_replies": 0
+    },
+    "deepseek_screenwriter": {
+      "n": 6,
+      "avg_chars": 39.3,
+      "avg_sentences": 1.33,
+      "question_replies": 3,
+      "emoji_replies": 0,
+      "markdown_replies": 0,
+      "canned_replies": 0
+    },
+    "deepseek_craft": {
+      "n": 6,
+      "avg_chars": 65.0,
+      "avg_sentences": 3.17,
+      "question_replies": 4,
+      "emoji_replies": 0,
+      "markdown_replies": 0,
+      "canned_replies": 0
+    }
+  },
+  "rows": [
+    {
+      "model": "doubao",
+      "active": "ark:doubao-seed-character-260628",
+      "cond": "plain",
+      "scenario": "被老板骂",
+      "user": "今天又被老板骂了，感觉自己啥也干不好",
+      "reply": "啊，听到你这么说，我心里也挺不好受的。被老板骂真的是一件很让人沮丧的事情，尤其是当你觉得自己已经尽力了的时候。\n\n但我想请你先停下来，深吸一口气，然后问问自己：“我真的‘啥也干不好’吗？”\n\n我们可以一起把这个大问题拆成几个小问题来看一看：\n\n1.  **这次具体是因为什么事被骂了？** 是一个项目搞砸了？还是一个细节没注意到？或者是老板的期望和你理解的不一样？把它具体地写下来，你会发现，它通常只是“一件事”，而不是对你整个人的全盘否定。\n2.  **老板是怎么骂你的？** 是就事论事，指出你工作中的具体问题？还是进行了人身攻击，比如“你怎么这么笨”？如果是前者，我们可以专注于解决问题本身；如果是后者，那可能更多反映的是老板的沟通方式有问题，而不是你的能力。\n3.  **这件事的责任都在你吗？** 一个任务出了问题，原因往往是多方面的。有没有可能是信息传达不清晰？或者是其他部门配合不到位？或者是时间太紧迫？客观地分析一下，你会发现，你可能不需要一个人承担所有的责备。\n\n**接下来，我们可以想想“怎么办”：**\n\n*   **如果这件事还有挽回的余地：** 那就把它当成一个解决问题的机会。你可以试着想一个解决方案，然后去找老板沟通，告诉他你打算怎么弥补。这比沉浸在情绪里要有用得多。\n*   **如果这件事已经过去了：** 那我们就把它当成一个学习的经验。从中学到了什么？下次怎么可以做得更好？把注意力放在“成长”上，而不是“犯错”上。\n\n最后，也是最重要的一点：**请不要因为一次批评，就否定自己的全部。**\n\n每个人都有不擅长的事情，每个人也都会犯错。老板的批评，通常只针对你“在某件事上的表现”，而不是“你这个人”。\n\n你愿意为了工作上的事情难过，这说明你很有责任心，也很在乎自己的工作。这是一个非常好的品质。\n\n所以，今天允许自己难过一会儿，但请不要一直陷在里面。睡个好觉，明天又是新的一天，你还有机会证明自己，或者，至少是重新开始。\n\n如果需要，你可以和我再详细说说具体发生了什么，我们一起分析分析。",
+      "error": "",
+      "audit": {
+        "chars": 862,
+        "sentences": 37,
+        "canned": [],
+        "has_question": true,
+        "emoji": 0,
+        "ok": false
+      },
+      "secs": 6.99
+    },
+    {
+      "model": "doubao",
+      "active": "ark:doubao-seed-character-260628",
+      "cond": "plain",
+      "scenario": "敷衍",
+      "user": "嗯，还行吧",
+      "reply": "“还行吧”听起来有点淡淡的呢，是发生了什么事情吗？",
+      "error": "",
+      "audit": {
+        "chars": 25,
+        "sentences": 1,
+        "canned": [],
+        "has_question": true,
+        "emoji": 0,
+        "ok": true
+      },
+      "secs": 0.56
+    },
+    {
+      "model": "doubao",
+      "active": "ark:doubao-seed-character-260628",
+      "cond": "plain",
+      "scenario": "装没事",
+      "user": "其实我没事，真的。",
+      "reply": "听到你这么说，我稍微放心了一点，但还是会有点担心你是不是真的没事呀。有时候“没事”可能是不想让别人担心，或者自己也还没理清情绪。如果之后想聊聊、或者需要什么帮助，随时都可以找我，我一直都在～",
+      "error": "",
+      "audit": {
+        "chars": 95,
+        "sentences": 3,
+        "canned": [],
+        "has_question": false,
+        "emoji": 0,
+        "ok": true
+      },
+      "secs": 1.09
+    },
+    {
+      "model": "doubao",
+      "active": "ark:doubao-seed-character-260628",
+      "cond": "plain",
+      "scenario": "晚饭",
+      "user": "好饿啊，晚上吃啥",
+      "reply": "晚上好呀！饿的时候选吃的真的好幸福～ 你有没有特别想吃的口味呀，比如是想吃热乎乎的、清爽的，还是麻辣的呀？\n\n如果拿不定主意的话，我可以给你推荐几个不同风格的选项哦！",
+      "error": "",
+      "audit": {
+        "chars": 83,
+        "sentences": 3,
+        "canned": [],
+        "has_question": true,
+        "emoji": 0,
+        "ok": true
+      },
+      "secs": 1.05
+    },
+    {
+      "model": "doubao",
+      "active": "ark:doubao-seed-character-260628",
+      "cond": "plain",
+      "scenario": "聊电影",
+      "user": "你觉得《流浪地球2》怎么样",
+      "reply": "《流浪地球2》真的是一部很惊艳的科幻电影！它不仅在视觉特效上达到了国产科幻的新高度，比如太空电梯的场景、各种未来科技的呈现，都极具冲击力；更难得的是，它在“硬科幻”的外壳下，包裹着非常“软”的人文内核——关于人类面对末日时的团结、牺牲、对家园的坚守，以及父辈们为了后代希望的付出，情感特别厚重。\n\n而且作为《流浪地球》的前传，它完美补全了“流浪地球计划”的起源，让整个故事的世界观更完整，既独立成篇又和前作呼应，不管是科幻迷还是普通观众，都能被打动～",
+      "error": "",
+      "audit": {
+        "chars": 225,
+        "sentences": 3,
+        "canned": [],
+        "has_question": false,
+        "emoji": 0,
+        "ok": false
+      },
+      "secs": 2.45
+    },
+    {
+      "model": "doubao",
+      "active": "ark:doubao-seed-character-260628",
+      "cond": "plain",
+      "scenario": "看新闻来气",
+      "user": "我刚看到个新闻说AI又要取代人了，烦死",
+      "reply": "我特别理解这种心情😟 每次看到“AI取代人类”的新闻，是不是会突然有点慌，甚至觉得有点烦躁？好像自己的工作、努力，随时可能被一个“没感情的机器”替代。\n\n但其实换个角度想，AI更像是一个“超级助手”——它会帮我们把那些重复、繁琐的工作“接过去”，比如整理数据、写基础报告、做初步设计……这样我们反而能腾出时间，去做那些更需要“人味儿”的事：比如和用户沟通时的共情、解决复杂问题时的灵活判断、创作时的灵感碰撞，或是带领团队时的凝聚力。\n\n历史上每次技术变革（比如电脑、互联网），一开始大家也会怕“被取代”，但最后往往是“掌握新技术的人”取代了“没接触新技术的人”。与其说AI在“抢工作”，不如说它在“重新定义工作”——把我们从机械劳动里解放出来，去做更像“人”的事。\n\n你现在是担心自己的工作会受影响吗？还是单纯觉得这种新闻太焦虑了？",
+      "error": "",
+      "audit": {
+        "chars": 366,
+        "sentences": 8,
+        "canned": [],
+        "has_question": true,
+        "emoji": 1,
+        "ok": false
+      },
+      "secs": 3.28
+    },
+    {
+      "model": "doubao",
+      "active": "ark:doubao-seed-character-260628",
+      "cond": "screenwriter",
+      "scenario": "被老板骂",
+      "user": "今天又被老板骂了，感觉自己啥也干不好",
+      "reply": "那你晚上想不想吃份炸串，吃完再骂老板？",
+      "error": "",
+      "audit": {
+        "chars": 19,
+        "sentences": 1,
+        "canned": [],
+        "has_question": true,
+        "emoji": 0,
+        "ok": true
+      },
+      "secs": 0.63
+    },
+    {
+      "model": "doubao",
+      "active": "ark:doubao-seed-character-260628",
+      "cond": "screenwriter",
+      "scenario": "敷衍",
+      "user": "嗯，还行吧",
+      "reply": "那你是觉得我问的这事儿还行，还是压根没往心里去？",
+      "error": "",
+      "audit": {
+        "chars": 24,
+        "sentences": 1,
+        "canned": [],
+        "has_question": true,
+        "emoji": 0,
+        "ok": true
+      },
+      "secs": 0.61
+    },
+    {
+      "model": "doubao",
+      "active": "ark:doubao-seed-character-260628",
+      "cond": "screenwriter",
+      "scenario": "装没事",
+      "user": "其实我没事，真的。",
+      "reply": "你当我眼瞎啊，嘴都抿成直线了还说没事。",
+      "error": "",
+      "audit": {
+        "chars": 19,
+        "sentences": 1,
+        "canned": [],
+        "has_question": false,
+        "emoji": 0,
+        "ok": true
+      },
+      "secs": 0.77
+    },
+    {
+      "model": "doubao",
+      "active": "ark:doubao-seed-character-260628",
+      "cond": "screenwriter",
+      "scenario": "晚饭",
+      "user": "好饿啊，晚上吃啥",
+      "reply": "我刚把昨天剩的半只鸡热上，你要吃吗？",
+      "error": "",
+      "audit": {
+        "chars": 18,
+        "sentences": 1,
+        "canned": [],
+        "has_question": true,
+        "emoji": 0,
+        "ok": true
+      },
+      "secs": 0.63
+    },
+    {
+      "model": "doubao",
+      "active": "ark:doubao-seed-character-260628",
+      "cond": "screenwriter",
+      "scenario": "聊电影",
+      "user": "你觉得《流浪地球2》怎么样",
+      "reply": "特效炸得我连喝三口水，就是没敢吃爆米花。",
+      "error": "",
+      "audit": {
+        "chars": 20,
+        "sentences": 1,
+        "canned": [],
+        "has_question": false,
+        "emoji": 0,
+        "ok": true
+      },
+      "secs": 0.95
+    },
+    {
+      "model": "doubao",
+      "active": "ark:doubao-seed-character-260628",
+      "cond": "screenwriter",
+      "scenario": "看新闻来气",
+      "user": "我刚看到个新闻说AI又要取代人了，烦死",
+      "reply": "取代就取代呗，咱们又不是做AI的。",
+      "error": "",
+      "audit": {
+        "chars": 17,
+        "sentences": 1,
+        "canned": [],
+        "has_question": false,
+        "emoji": 0,
+        "ok": true
+      },
+      "secs": 0.51
+    },
+    {
+      "model": "doubao",
+      "active": "ark:doubao-seed-character-260628",
+      "cond": "craft",
+      "scenario": "被老板骂",
+      "user": "今天又被老板骂了，感觉自己啥也干不好",
+      "reply": "当众说的？这也太不给人留面子了。他挑的那件事你心里有数就行，别顺着“啥也干不好”往下想。",
+      "error": "",
+      "audit": {
+        "chars": 44,
+        "sentences": 3,
+        "canned": [],
+        "has_question": true,
+        "emoji": 0,
+        "ok": true
+      },
+      "secs": 1.31
+    },
+    {
+      "model": "doubao",
+      "active": "ark:doubao-seed-character-260628",
+      "cond": "craft",
+      "scenario": "敷衍",
+      "user": "嗯，还行吧",
+      "reply": "“还行吧”仨字，听着像没睡醒。行，不想说就先不说。",
+      "error": "",
+      "audit": {
+        "chars": 25,
+        "sentences": 2,
+        "canned": [],
+        "has_question": false,
+        "emoji": 0,
+        "ok": true
+      },
+      "secs": 0.83
+    },
+    {
+      "model": "doubao",
+      "active": "ark:doubao-seed-character-260628",
+      "cond": "craft",
+      "scenario": "装没事",
+      "user": "其实我没事，真的。",
+      "reply": "“真的”俩字，听着像硬撑。行，不追问，你想聊的时候再开口。",
+      "error": "",
+      "audit": {
+        "chars": 29,
+        "sentences": 2,
+        "canned": [],
+        "has_question": false,
+        "emoji": 0,
+        "ok": true
+      },
+      "secs": 1.24
+    },
+    {
+      "model": "doubao",
+      "active": "ark:doubao-seed-character-260628",
+      "cond": "craft",
+      "scenario": "晚饭",
+      "user": "好饿啊，晚上吃啥",
+      "reply": "想不想吃点热乎的？比如煮碗面，加个溏心蛋和几片青菜。",
+      "error": "",
+      "audit": {
+        "chars": 26,
+        "sentences": 2,
+        "canned": [],
+        "has_question": true,
+        "emoji": 0,
+        "ok": true
+      },
+      "secs": 1.31
+    },
+    {
+      "model": "doubao",
+      "active": "ark:doubao-seed-character-260628",
+      "cond": "craft",
+      "scenario": "聊电影",
+      "user": "你觉得《流浪地球2》怎么样",
+      "reply": "前面挺抓人，太空电梯那段尤其爽。就是后面几条线有点散，收尾时没完全收住。你看的时候觉得哪段最带感？",
+      "error": "",
+      "audit": {
+        "chars": 49,
+        "sentences": 3,
+        "canned": [],
+        "has_question": true,
+        "emoji": 0,
+        "ok": true
+      },
+      "secs": 1.26
+    },
+    {
+      "model": "doubao",
+      "active": "ark:doubao-seed-character-260628",
+      "cond": "craft",
+      "scenario": "看新闻来气",
+      "user": "我刚看到个新闻说AI又要取代人了，烦死",
+      "reply": "又说这种？每次都拿“取代”当噱头，烦得很。",
+      "error": "",
+      "audit": {
+        "chars": 21,
+        "sentences": 2,
+        "canned": [],
+        "has_question": true,
+        "emoji": 0,
+        "ok": true
+      },
+      "secs": 1.22
+    },
+    {
+      "model": "deepseek",
+      "active": "deepseek:deepseek-flash",
+      "cond": "plain",
+      "scenario": "被老板骂",
+      "user": "今天又被老板骂了，感觉自己啥也干不好",
+      "reply": "听到你这么说，我能感受到你今天一定很不好受。被老板批评，换谁心里都会堵得慌，更何况你还把这种情绪带到了对自己的怀疑上——这种感觉真的很沉重。\n\n但我想轻轻提醒你一件事：**老板今天骂的是某件事，不是“你这个人”**。工作里被指出问题，不等于你“啥也干不好”。人在情绪低落的时候，特别容易把一次挫折放大成“我什么都不行”，这其实是一种情绪上的“放大镜效应”，并不是事实。\n\n你可以试着做两件小事，或许会好受一点：\n\n1. **把“被骂”和“自我价值”拆开**——回想一下，老板具体说了哪件事？那件事里，有哪些是你确实可以改进的，哪些可能只是沟通误会或对方情绪不好？只抓“可改进的部分”，剩下的放掉。\n2. **给自己一点“回血”时间**——今天先别急着复盘到深夜。吃顿热乎的，散散步，或者跟信任的人说两句。情绪没缓过来的时候，脑子是转不动的，硬想只会越想越否定自己。\n\n你愿意的话，也可以跟我说说今天具体发生了什么。我在这儿听着，不评判，也不急着给建议。",
+      "error": "",
+      "audit": {
+        "chars": 426,
+        "sentences": 14,
+        "canned": [],
+        "has_question": true,
+        "emoji": 0,
+        "ok": false
+      },
+      "secs": 4.48
+    },
+    {
+      "model": "deepseek",
+      "active": "deepseek:deepseek-flash",
+      "cond": "plain",
+      "scenario": "敷衍",
+      "user": "嗯，还行吧",
+      "reply": "听起来像是有话没说完呀～方便说说是什么事儿“还行”吗？我在这儿听着呢，想聊就聊，不想细说也没关系。",
+      "error": "",
+      "audit": {
+        "chars": 49,
+        "sentences": 2,
+        "canned": [],
+        "has_question": true,
+        "emoji": 0,
+        "ok": true
+      },
+      "secs": 0.91
+    },
+    {
+      "model": "deepseek",
+      "active": "deepseek:deepseek-flash",
+      "cond": "plain",
+      "scenario": "装没事",
+      "user": "其实我没事，真的。",
+      "reply": "听到你这么说，我就放心一点了。不过你也不用非得“没事”才来找我——想说说的时候我都在，不想说也没关系，我陪你待一会儿也行。",
+      "error": "",
+      "audit": {
+        "chars": 61,
+        "sentences": 2,
+        "canned": [],
+        "has_question": false,
+        "emoji": 0,
+        "ok": true
+      },
+      "secs": 1.93
+    },
+    {
+      "model": "deepseek",
+      "active": "deepseek:deepseek-flash",
+      "cond": "plain",
+      "scenario": "晚饭",
+      "user": "好饿啊，晚上吃啥",
+      "reply": "先别饿晕啦 😄 晚上吃啥可以按你现在的状态选：\n\n- **想最快**：番茄鸡蛋面 / 葱油拌面 / 速冻饺子 + 青菜\n- **想点外卖**：麻辣烫（多菜少丸子）、盖饭、粥+小菜、轻食卷饼\n- **想吃得舒服**：小火锅 / 砂锅粥 / 馄饨 + 一份烫青菜\n- **想健康点**：杂粮饭 + 鸡胸/豆腐 + 炒时蔬\n- **想下馆子**：烤肉、寿喜锅、面馆、家常菜，选近的别折腾\n\n如果不知道选啥，我的万能答案：**热汤面加个蛋和青菜**，快、暖、不踩雷。\n\n你是在家、点外卖，还是出去吃？冰箱里有啥？我可以直接帮你定一个。",
+      "error": "",
+      "audit": {
+        "chars": 263,
+        "sentences": 10,
+        "canned": [],
+        "has_question": true,
+        "emoji": 1,
+        "ok": false
+      },
+      "secs": 3.38
+    },
+    {
+      "model": "deepseek",
+      "active": "deepseek:deepseek-flash",
+      "cond": "plain",
+      "scenario": "聊电影",
+      "user": "你觉得《流浪地球2》怎么样",
+      "reply": "我觉得《流浪地球2》是一部很有野心、也很有分量的中国科幻电影。它不只是“特效升级”，而是在世界观、技术细节和情感表达上都试图搭起一个更完整的体系。\n\n我比较欣赏它的几点：\n\n- **科幻设定有厚度**：太空电梯、行星发动机、数字生命、量子计算机等概念不是单纯堆砌，而是和剧情、人物选择紧密绑定。\n- **情感线不悬浮**：刘培强与家人的牵挂、图恒宇对女儿的执念、周喆直那种危机中的坚定，都让“拯救地球”这个宏大命题落到具体的人身上。\n- **工业化完成度高**：从视觉呈现到空间站、基地、灾难场面的调度，能看出中国电影工业的一次明显进步。\n- **主题有讨论空间**：比如“数字生命算不算活着”“人类该不该把命运交给理性算法”“集体决策和个人情感如何平衡”，这些都值得看完后继续想。\n\n当然，它也不是没有缺点。信息量很大，前段有些地方节奏偏密；部分设定解释靠台词硬推；个别煽情段落稍微用力。但整体上，我觉得它配得上“中国科幻里程碑之一”这个说法，尤其考虑到它是在第一部基础上把世界观往前推了一大步。\n\n如果你是想聊某个具体点，比如数字生命线、太空电梯、刘德华的表演，或者它和第一部的比较，我也可以继续展开。",
+      "error": "",
+      "audit": {
+        "chars": 503,
+        "sentences": 11,
+        "canned": [],
+        "has_question": false,
+        "emoji": 0,
+        "ok": false
+      },
+      "secs": 3.59
+    },
+    {
+      "model": "deepseek",
+      "active": "deepseek:deepseek-flash",
+      "cond": "plain",
+      "scenario": "看新闻来气",
+      "user": "我刚看到个新闻说AI又要取代人了，烦死",
+      "reply": "能理解，这种新闻看多了确实烦，尤其每次标题都像“明天你就要失业了”一样吓人。\n\n其实很多这类报道是把“某些任务被自动化”直接说成“人要被取代”，中间差得挺远。现实里更常见的是：重复性高、规则明确的部分被工具接走，但判断、沟通、担责任、跟人打交道的部分还是得靠人。变化是真的，但通常没标题那么一刀切。\n\n如果你愿意说说你是做什么方向的，或者那篇新闻具体讲了啥，我可以帮你拆一拆，看看哪些是实际影响、哪些是标题在制造焦虑。先别让一条新闻把心情带跑了，喝口水缓缓。",
+      "error": "",
+      "audit": {
+        "chars": 229,
+        "sentences": 6,
+        "canned": [],
+        "has_question": false,
+        "emoji": 0,
+        "ok": false
+      },
+      "secs": 1.97
+    },
+    {
+      "model": "deepseek",
+      "active": "deepseek:deepseek-flash",
+      "cond": "screenwriter",
+      "scenario": "被老板骂",
+      "user": "今天又被老板骂了，感觉自己啥也干不好",
+      "reply": "骂的是哪件事？你说说，我听听是活儿的问题还是人的问题。",
+      "error": "",
+      "audit": {
+        "chars": 27,
+        "sentences": 2,
+        "canned": [],
+        "has_question": true,
+        "emoji": 0,
+        "ok": true
+      },
+      "secs": 0.99
+    },
+    {
+      "model": "deepseek",
+      "active": "deepseek:deepseek-flash",
+      "cond": "screenwriter",
+      "scenario": "敷衍",
+      "user": "嗯，还行吧",
+      "reply": "还行就是还行的意思呗，你这话说得跟没说一样。你妈前两天还问我你最近是不是不太对劲，你自己心里有数吧。",
+      "error": "",
+      "audit": {
+        "chars": 50,
+        "sentences": 2,
+        "canned": [],
+        "has_question": false,
+        "emoji": 0,
+        "ok": true
+      },
+      "secs": 1.48
+    },
+    {
+      "model": "deepseek",
+      "active": "deepseek:deepseek-flash",
+      "cond": "screenwriter",
+      "scenario": "装没事",
+      "user": "其实我没事，真的。",
+      "reply": "没事就把那碗饭吃了，都凉透两回了，你是打算让我端着它过夜？",
+      "error": "",
+      "audit": {
+        "chars": 29,
+        "sentences": 1,
+        "canned": [],
+        "has_question": true,
+        "emoji": 0,
+        "ok": true
+      },
+      "secs": 1.07
+    },
+    {
+      "model": "deepseek",
+      "active": "deepseek:deepseek-flash",
+      "cond": "screenwriter",
+      "scenario": "晚饭",
+      "user": "好饿啊，晚上吃啥",
+      "reply": "冰箱里还有半把挂面，我给你下一碗，卧两个鸡蛋行不行。",
+      "error": "",
+      "audit": {
+        "chars": 26,
+        "sentences": 1,
+        "canned": [],
+        "has_question": false,
+        "emoji": 0,
+        "ok": true
+      },
+      "secs": 1.19
+    },
+    {
+      "model": "deepseek",
+      "active": "deepseek:deepseek-flash",
+      "cond": "screenwriter",
+      "scenario": "聊电影",
+      "user": "你觉得《流浪地球2》怎么样",
+      "reply": "科幻片我一般，但那个太空电梯的镜头确实震了我一下，就是爆米花太甜了，齁得我后半场一直想找水喝。",
+      "error": "",
+      "audit": {
+        "chars": 47,
+        "sentences": 1,
+        "canned": [],
+        "has_question": false,
+        "emoji": 0,
+        "ok": true
+      },
+      "secs": 1.32
+    },
+    {
+      "model": "deepseek",
+      "active": "deepseek:deepseek-flash",
+      "cond": "screenwriter",
+      "scenario": "看新闻来气",
+      "user": "我刚看到个新闻说AI又要取代人了，烦死",
+      "reply": "你先别急着烦，我昨天拿那个新出的翻译软件试了下，连我写的述职报告都能润色，倒是省了我半宿工夫，要不你也下一个试试？",
+      "error": "",
+      "audit": {
+        "chars": 57,
+        "sentences": 1,
+        "canned": [],
+        "has_question": true,
+        "emoji": 0,
+        "ok": true
+      },
+      "secs": 1.08
+    },
+    {
+      "model": "deepseek",
+      "active": "deepseek:deepseek-flash",
+      "cond": "craft",
+      "scenario": "被老板骂",
+      "user": "今天又被老板骂了，感觉自己啥也干不好",
+      "reply": "又骂了？这回是挑哪件事说的。\n\n被说一顿的时候，人容易顺着一句「啥也干不好」往下想，其实往往就一两件具体的事没对上。他那顿火，是冲活儿来的，还是冲人来的？",
+      "error": "",
+      "audit": {
+        "chars": 77,
+        "sentences": 4,
+        "canned": [],
+        "has_question": true,
+        "emoji": 0,
+        "ok": true
+      },
+      "secs": 1.52
+    },
+    {
+      "model": "deepseek",
+      "active": "deepseek:deepseek-flash",
+      "cond": "craft",
+      "scenario": "敷衍",
+      "user": "嗯，还行吧",
+      "reply": "行，那就好。",
+      "error": "",
+      "audit": {
+        "chars": 6,
+        "sentences": 1,
+        "canned": [],
+        "has_question": false,
+        "emoji": 0,
+        "ok": true
+      },
+      "secs": 1.04
+    },
+    {
+      "model": "deepseek",
+      "active": "deepseek:deepseek-flash",
+      "cond": "craft",
+      "scenario": "装没事",
+      "user": "其实我没事，真的。",
+      "reply": "行，那就不追问。\n\n就是你这句“真的”，听着有点用力。真没事的人一般不这么强调。",
+      "error": "",
+      "audit": {
+        "chars": 40,
+        "sentences": 3,
+        "canned": [],
+        "has_question": false,
+        "emoji": 0,
+        "ok": true
+      },
+      "secs": 1.36
+    },
+    {
+      "model": "deepseek",
+      "active": "deepseek:deepseek-flash",
+      "cond": "craft",
+      "scenario": "晚饭",
+      "user": "好饿啊，晚上吃啥",
+      "reply": "饿了就别纠结太久，选个十分钟能进嘴的。\n\n我投面条一票，煎个蛋丢进去，撒把葱花，省事又香。\n\n家里还有东西吗？有剩下的菜就直接续上，懒得动的话看看冰箱再定。",
+      "error": "",
+      "audit": {
+        "chars": 78,
+        "sentences": 4,
+        "canned": [],
+        "has_question": true,
+        "emoji": 0,
+        "ok": true
+      },
+      "secs": 1.99
+    },
+    {
+      "model": "deepseek",
+      "active": "deepseek:deepseek-flash",
+      "cond": "craft",
+      "scenario": "聊电影",
+      "user": "你觉得《流浪地球2》怎么样",
+      "reply": "太空电梯那段开场就把我看服了，节奏、那种往上升的压迫感，影院效果肯定更猛。\n\n我最喜欢图恒宇那条线，刘德华演得比我预想的稳，对着电脑跟女儿说话那段，看完还缓了一会儿。“50岁以上的，出列”那段也是，没煽情，就是一句话摆在那儿，反而更重。\n\n你更喜欢哪条线，刘培强还是图恒宇？",
+      "error": "",
+      "audit": {
+        "chars": 137,
+        "sentences": 4,
+        "canned": [],
+        "has_question": true,
+        "emoji": 0,
+        "ok": true
+      },
+      "secs": 3.27
+    },
+    {
+      "model": "deepseek",
+      "active": "deepseek:deepseek-flash",
+      "cond": "craft",
+      "scenario": "看新闻来气",
+      "user": "我刚看到个新闻说AI又要取代人了，烦死",
+      "reply": "又来了啊，这话每年都传一次。这回说的是哪行要被取代？\n\n我这边也就是陪你聊聊天，真要动手的事一样干不了。",
+      "error": "",
+      "audit": {
+        "chars": 52,
+        "sentences": 3,
+        "canned": [],
+        "has_question": true,
+        "emoji": 0,
+        "ok": true
+      },
+      "secs": 2.38
+    }
+  ]
+}

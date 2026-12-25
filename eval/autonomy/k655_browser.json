@@ -1,0 +1,229 @@
+{
+  "feature": "K655 browser: proactive audit history load-more, retry, dedupe, real isolated service",
+  "total": 34,
+  "passed": 34,
+  "failed": 0,
+  "results": [
+    {
+      "name": "长列表首屏 20 条",
+      "ok": true,
+      "detail": "20"
+    },
+    {
+      "name": "首屏请求 limit=20/session_id 且无 offset",
+      "ok": true,
+      "detail": "[{\"limit\": 20, \"offset\": 0, \"session_id\": \"s-long\", \"raw\": \"limit=20&session_id=s-long\"}]"
+    },
+    {
+      "name": "首屏显示加载更多按钮",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "首屏汇总当前 20 条",
+      "ok": true,
+      "detail": "当前显示 20 条（新 → 旧），还有更早记录"
+    },
+    {
+      "name": "首屏最新记录在最前",
+      "ok": true,
+      "detail": "说明-m54：场景正在聊；结论放行"
+    },
+    {
+      "name": "加载更多请求 offset=20",
+      "ok": true,
+      "detail": "[{\"limit\": 20, \"offset\": 0, \"session_id\": \"s-long\", \"raw\": \"limit=20&session_id=s-long\"}, {\"limit\": 20, \"offset\": 20, \"session_id\": \"s-long\", \"raw\": \"limit=20&offset=20&session_id=s-long\"}]"
+    },
+    {
+      "name": "加载到 40 条且无重复",
+      "ok": true,
+      "detail": "{\"first\": \"m54\", \"last\": \"m15\", \"unique\": 40}"
+    },
+    {
+      "name": "合并后汇总按已加载 40 条重算",
+      "ok": true,
+      "detail": "{\"stTotal\": \"40\", \"stAllow\": \"14\", \"stDeny\": \"26\", \"stShadow\": \"8\"}"
+    },
+    {
+      "name": "第二次加载更多请求 offset=40",
+      "ok": true,
+      "detail": "{\"limit\": 20, \"offset\": 40, \"session_id\": \"s-long\", \"raw\": \"limit=20&offset=40&session_id=s-long\"}"
+    },
+    {
+      "name": "加载到 55 条不重不漏",
+      "ok": true,
+      "detail": "{\"count\": 55, \"unique\": 55, \"last\": \"m00\"}"
+    },
+    {
+      "name": "55 条汇总统计正确",
+      "ok": true,
+      "detail": "{\"stTotal\": \"55\", \"stAllow\": \"19\", \"stDeny\": \"36\", \"stShadow\": \"11\"}"
+    },
+    {
+      "name": "55 条场景分布 chips 正确",
+      "ok": true,
+      "detail": "[\"正在聊\\n×19\", \"到期/纪念跟进\\n×18\", \"专注工作\\n×18\"]"
+    },
+    {
+      "name": "到底后隐藏加载更多并提示已到最早",
+      "ok": true,
+      "detail": "当前显示 55 条（新 → 旧），已到最早一条"
+    },
+    {
+      "name": "追加后的旧记录细节仍可展开",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "长列表无页面脚本错误",
+      "ok": true,
+      "detail": "[]"
+    },
+    {
+      "name": "加载更多失败保留已有 20 条",
+      "ok": true,
+      "detail": "读取失败：db busy"
+    },
+    {
+      "name": "加载更多失败后按钮恢复可点",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "重试命中失败的那一页 offset=20 且横幅收起",
+      "ok": true,
+      "detail": "{\"lastReq\": {\"limit\": 20, \"offset\": 20, \"session_id\": \"\", \"raw\": \"limit=20&offset=20\"}, \"entries\": 40}"
+    },
+    {
+      "name": "重试后继续加载到 55 条",
+      "ok": true,
+      "detail": "{\"limit\": 20, \"offset\": 40, \"session_id\": \"\", \"raw\": \"limit=20&offset=40\"}"
+    },
+    {
+      "name": "失败重试流程无页面脚本错误",
+      "ok": true,
+      "detail": "[]"
+    },
+    {
+      "name": "跨页重复 id 只保留一条且顺序正确",
+      "ok": true,
+      "detail": "[\"d02\", \"d01\", \"d00\", \"e00\"]"
+    },
+    {
+      "name": "去重后到底隐藏按钮",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "移动端 55 条无横向溢出",
+      "ok": true,
+      "detail": "0"
+    },
+    {
+      "name": "真实服务分页第一页",
+      "ok": true,
+      "detail": "[{\"id\": \"real06\", \"session_id\": \"k655-real\", \"rule_type\": \"contextual\", \"created_at\": 1798020006000, \"allow\": true, \"reason\": \"pass\", \"reasons\": [], \"human_reasons\": [], \"score\": 79.0, \"score_parts\": {\"importance\": 28.0, \"memory_recency\": 24.0, \"confidence\": 27.0, \"total\": 79.0}, \"posture_card\": \"继续聊\", \"shadow\": false, \"scene_prototype\": \"active_chat\", \"scene_label\": \"正在聊\", \"scene_why\": \"对方正在聊\", \"explanation\": \"场景：正在聊（对方正在聊）；结论：放行；原因：所有闸门通过；分数 79.0；姿态：继续聊\", \"features\": {\"importance\": 7, \"memory_recency\": 0.8, \"confidence\": 0.9, \"scene_prototype\": \"active_chat\", \"scene_prototype_label\": \"正在聊\", \"scene_prototype_why\": \"对方正在聊\"}}, {\"id\": \"real05\", \"session_id\": \"k655-real\", \"rule_type\": \"contextual\", \"created_at\": 1798020005000, \"allow\": false, \"reason\": \"冷却中\", \"reasons\": [\"冷却中\"], \"human_reasons\": [\"距上次主动开口不到 90 秒\"], \"score\": 79.0, \"score_parts\": {\"importance\": 28.0, \"memory_recency\": 24.0, \"confidence\": 27.0, \"total\": 79.0}, \"posture_card\": \"继续聊\", \"shadow\": false, \"scene_prototype\": \"due_followup\", \"scene_label\": \"到期/纪念跟进\", \"scene_why\": \"到期由头\", \"explanation\": \"场景：到期/纪念跟进（到期由头）；结论：沉默；原因：距上次主动开口不到 90 秒；分数 79.0；姿态：继续聊\", \"features\": {\"importance\": 7, \"memory_recency\": 0.8, \"confidence\": 0.9, \"scene_prototype\": \"due_followup\", \"scene_prototype_label\": \"到期/纪念跟进\", \"scene_prototype_why\": \"到期由头\"}}, {\"id\": \"real04\", \"session_id\": \"k655-real\", \"rule_type\": \"contextual\", \"created_at\": 1798020004000, \"allow\": true, \"reason\": \"pass\", \"reasons\": [], \"human_reasons\": [], \"score\": 79.0, \"score_parts\": {\"importance\": 28.0, \"memory_recency\": 24.0, \"confidence\": 27.0, \"total\": 79.0}, \"posture_card\": \"继续聊\", \"shadow\": false, \"scene_prototype\": \"work_focus\", \"scene_label\": \"专注工作\", \"scene_why\": \"对方正在忙\", \"explanation\": \"场景：专注工作（对方正在忙）；结论：放行；原因：所有闸门通过；分数 79.0；姿态：继续聊\", \"features\": {\"importance\": 7, \"memory_recency\": 0.8, \"confidence\": 0.9, \"scene_prototype\": \"work_focus\", \"scene_prototype_label\": \"专注工作\", \"scene_prototype_why\": \"对方正在忙\"}}]"
+    },
+    {
+      "name": "真实服务分页第二页",
+      "ok": true,
+      "detail": "[\"real03\", \"real02\", \"real01\"]"
+    },
+    {
+      "name": "真实服务分页尾页",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "真实服务越界页为空",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "真实服务 limit/offset 夹紧",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "真实服务按会话过滤为空",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "真实页面首屏 3 条",
+      "ok": true,
+      "detail": "场景：正在聊（对方正在聊）；结论：放行；原因：所有闸门通过；分数 79.0；姿态"
+    },
+    {
+      "name": "真实页面加载更多 3→6→7 条",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "真实页面顺序与去重正确",
+      "ok": true,
+      "detail": "2026-12-23 18:00:06"
+    },
+    {
+      "name": "真实页面请求 offset 依次 0/3/6 且带 session",
+      "ok": true,
+      "detail": "[\"http://127.0.0.1:64381/api/proactive/audit?limit=3&session_id=k655-real\", \"http://127.0.0.1:64381/api/proactive/audit?limit=3&offset=3&session_id=k655-real\", \"http://127.0.0.1:64381/api/proactive/audit?limit=3&offset=6&session_id=k655-real\"]"
+    },
+    {
+      "name": "真实页面无脚本错误",
+      "ok": true,
+      "detail": "[]"
+    }
+  ],
+  "evidence": {
+    "longList": {
+      "pageerrors": [],
+      "requests": [
+        {
+          "limit": 20,
+          "offset": 0,
+          "session_id": "s-long",
+          "raw": "limit=20&session_id=s-long"
+        },
+        {
+          "limit": 20,
+          "offset": 20,
+          "session_id": "s-long",
+          "raw": "limit=20&offset=20&session_id=s-long"
+        },
+        {
+          "limit": 20,
+          "offset": 40,
+          "session_id": "s-long",
+          "raw": "limit=20&offset=40&session_id=s-long"
+        }
+      ]
+    },
+    "realService": {
+      "api": {
+        "page1": [
+          "real06",
+          "real05",
+          "real04"
+        ],
+        "page2": [
+          "real03",
+          "real02",
+          "real01"
+        ],
+        "page3": [
+          "real00"
+        ],
+        "clamp": {
+          "limit": 200,
+          "offset": 0
+        }
+      },
+      "urls": [
+        "http://127.0.0.1:64381/api/proactive/audit?limit=3&session_id=k655-real",
+        "http://127.0.0.1:64381/api/proactive/audit?limit=3&offset=3&session_id=k655-real",
+        "http://127.0.0.1:64381/api/proactive/audit?limit=3&offset=6&session_id=k655-real"
+      ]
+    }
+  }
+}

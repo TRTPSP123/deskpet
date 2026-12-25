@@ -1,0 +1,101 @@
+{
+  "passed": 19,
+  "total": 19,
+  "results": [
+    {
+      "name": "台词工法块长度 800~1300 字",
+      "ok": true,
+      "detail": "1300"
+    },
+    {
+      "name": "六条工法编号齐全",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "关键词：具体/短句/情绪/留半句/热梗/方言",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "至少 4 组对比例子",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "包含边界（不编事实/不装真人/不堆梗）",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "balanced: 提示词含台词工法且只出现一次",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "balanced: 总提示词 8835 字 ≤ 10000",
+      "ok": true,
+      "detail": "8835"
+    },
+    {
+      "name": "witty: 提示词含台词工法且只出现一次",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "witty: 总提示词 9605 字 ≤ 10000",
+      "ok": true,
+      "detail": "9605"
+    },
+    {
+      "name": "silly: 提示词含台词工法且只出现一次",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "silly: 总提示词 9649 字 ≤ 10000",
+      "ok": true,
+      "detail": "9649"
+    },
+    {
+      "name": "spicy: 提示词含台词工法且只出现一次",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "spicy: 总提示词 9887 字 ≤ 10000",
+      "ok": true,
+      "detail": "9887"
+    },
+    {
+      "name": "用户自定义规矩排在台词工法之后",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "俏皮模式顺序：角色自检 < 台词工法 < 用户自定义",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "好例子体检通过（无客服腔，3 个短句）",
+      "ok": true,
+      "detail": "{'chars': 24, 'sentences': 3, 'canned': [], 'has_question': True, 'emoji': 0, 'over_chat_budget': False, 'ok': True}"
+    },
+    {
+      "name": "坏例子命中多个客服/作文腔",
+      "ok": true,
+      "detail": "{'chars': 34, 'sentences': 2, 'canned': ['书面总结', '泛泛共情', '空泛鼓励', '端水金句'], 'has_question': False, 'emoji': 0, 'over_chat_budget': False, 'ok': False}"
+    },
+    {
+      "name": "超长回复只标记超预算，不按字数一票否决",
+      "ok": true,
+      "detail": "{'chars': 200, 'sentences': 1, 'canned': [], 'has_question': False, 'emoji': 0, 'over_chat_budget': True, 'ok': True}"
+    },
+    {
+      "name": "平衡模式新增块确实来自台词工法",
+      "ok": true,
+      "detail": ""
+    }
+  ]
+}

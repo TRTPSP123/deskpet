@@ -1,0 +1,85 @@
+{
+  "ok": true,
+  "days": 30,
+  "rounds": 100,
+  "life_event_day_coverage": "30/30",
+  "life_event_counts": {
+    "2": 30
+  },
+  "life_event_good_valid": "60/60",
+  "proactive_bad_blocked": "180/180",
+  "bubble_distribution": {
+    "1": 83,
+    "3": 17
+  },
+  "avg_bubbles": 1.34,
+  "exact_duplicate_replies": 0,
+  "high_similarity_rate": 0.0,
+  "memory_provenance_saved": "10/10",
+  "milestones": [
+    {
+      "id": "first_chat",
+      "title": "第一次搭上话",
+      "day": "2026-11-25"
+    },
+    {
+      "id": "turns_10",
+      "title": "聊到第 10 句",
+      "day": "2026-11-27"
+    },
+    {
+      "id": "first_goodnight",
+      "title": "第一次互相说晚安",
+      "day": "2026-11-27"
+    },
+    {
+      "id": "first_thanks",
+      "title": "第一次被道谢，说了不客气",
+      "day": "2026-11-29"
+    },
+    {
+      "id": "first_apology",
+      "title": "第一次被道歉，我说没事",
+      "day": "2026-12-02"
+    },
+    {
+      "id": "first_like",
+      "title": "第一次说喜欢我",
+      "day": "2026-12-04"
+    },
+    {
+      "id": "turns_50",
+      "title": "聊到第 50 句",
+      "day": "2026-12-08"
+    },
+    {
+      "id": "turns_100",
+      "title": "聊到第 100 句",
+      "day": "2026-12-24"
+    }
+  ],
+  "milestone_ids": [
+    "first_apology",
+    "first_chat",
+    "first_goodnight",
+    "first_like",
+    "first_thanks",
+    "turns_10",
+    "turns_100",
+    "turns_50"
+  ],
+  "checks": {
+    "rounds_100": true,
+    "days_30": true,
+    "life_daily_1_2": true,
+    "good_self_event_pass": true,
+    "bad_100_blocked": true,
+    "bubbles_1_to_3": true,
+    "exact_duplicates_zero": true,
+    "provenance_10": true,
+    "milestone_first_turns100": true,
+    "milestone_first_events": true
+  },
+  "passed": 10,
+  "total": 10
+}

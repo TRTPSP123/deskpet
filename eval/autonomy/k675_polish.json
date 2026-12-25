@@ -1,0 +1,142 @@
+{
+  "passed": 14,
+  "total": 14,
+  "items": [
+    {
+      "name": "S1 既有状态能生成 1 条自己的今日状态（稳定不随机）",
+      "ok": true,
+      "detail": "[{\"id\": \"2026-12-25:own_state:calm\", \"kind\": \"own_state\", \"text\": \"今天挺平静，想多听两句，再开口\", \"priority\": 2, \"source\": \"world_state\", \"evidence\": {\"mood\": \"calm\", \"energy\": 0.48, \"preference\": \"想多听两句，再开口\"}, \"verifiable\": true, \"day\": \"2026-12-25\"}]"
+    },
+    {
+      "name": "S2 状态条带来源/证据/可验证，且不编具体经历",
+      "ok": true,
+      "detail": "[{\"id\": \"2026-12-25:own_state:calm\", \"kind\": \"own_state\", \"text\": \"今天挺平静，想多听两句，再开口\", \"priority\": 2, \"source\": \"world_state\", \"evidence\": {\"mood\": \"calm\", \"energy\": 0.48, \"preference\": \"想多听两句，再开口\"}, \"verifiable\": true, \"day\": \"2026-12-25\"}]"
+    },
+    {
+      "name": "S3 其它来源全空时仍给 1 条自己的状态（不空手）",
+      "ok": true,
+      "detail": "{\"ok\": true, \"day\": \"2026-12-25\", \"now\": 1798150000000, \"count\": 1, \"items\": [{\"id\": \"2026-12-25:own_state:calm\", \"kind\": \"own_state\", \"text\": \"今天挺平静，想多听两句，再开口\", \"priority\": 2, \"source\": \"world_state\", \"evidence\": {\"mood\": \"calm\", \"energy\": 0.48, \"preference\": \"想多听两句，再开口\"}, \"verifiable\": true, \"day\": \"2026-12-25\"}], \"candidates_total\": 1, \"note\": \"只从本地已有记录和今日状态里挑，不编没发生的事。\"}"
+    },
+    {
+      "name": "S4 正常路径仍只给 1~2 条且每条有来源/证据",
+      "ok": true,
+      "detail": "{\"ok\": true, \"day\": \"2026-12-25\", \"now\": 1798150000000, \"count\": 2, \"items\": [{\"id\": \"2026-12-25:goal_open:goal_20261225_0\", \"kind\": \"goal_open\", \"text\": \"今天想做的「认真伸几个懒腰」做了 25%，还没弄完\", \"priority\": 10, \"source\": \"micro_goals\", \"evidence\": {\"id\": \"goal_20261225_0\", \"status\": \"open\", \"pct\": 25}, \"verifiable\": true, \"day\": \"2026-12-25\"}, {\"id\": \"2026-12-25:calendar:solar:12-25\", \"kind\": \"calendar\", \"text\": \"今天是圣诞节\", \"priority\": 3, \"source\": \"calendar\", \"evidence\": {\"key\": \"solar:12-25\"}, \"verifiable\":"
+    },
+    {
+      "name": "M1 claim 条目缺 text 时能从内容补全并保留来源标签",
+      "ok": true,
+      "detail": "{\"id\": \"clm_1ddc06b749134635\", \"type\": \"claim\", \"text\": \"平时爱喝冰美式\", \"source_kind\": \"user_stated\", \"source_label\": \"你告诉我的\", \"time\": 1798164519953, \"time_text\": \"2026-12-25\", \"permission\": \"可自然使用\", \"editable\": true, \"editable_hint\": \"可在“它记得的你”里改或删\", \"audit_id\": \"aud_k675\", \"claim_id\": \"clm_1ddc06b749134635\", \"status\": \"active\", \"source_text\": \"我手机号 [REDACTED:phone]，平时爱喝冰美式\"}"
+    },
+    {
+      "name": "M2 出处带用户当时原话，手机号先脱敏再展示",
+      "ok": true,
+      "detail": "我手机号 [REDACTED:phone]，平时爱喝冰美式"
+    },
+    {
+      "name": "M3 出处仍保留改删入口提示",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "M4 profile 出处带脱敏原话",
+      "ok": true,
+      "detail": "{\"id\": \"k675_prof_52458e\", \"type\": \"profile\", \"text\": \"冰美式\", \"source_kind\": \"profile\", \"source_label\": \"我记下的你的情况\", \"time\": 1798150000000, \"time_text\": \"2026-12-25\", \"permission\": \"可自然使用\", \"editable\": true, \"editable_hint\": \"可在“它记得的你”里核对或删\", \"audit_id\": \"\", \"source_text\": \"每天两杯冰美式，电话 [REDACTED:phone]\"}"
+    },
+    {
+      "name": "M5 查不到且原 text 为空时跳过，不糊弄",
+      "ok": true,
+      "detail": "[]"
+    },
+    {
+      "name": "U1 聊天“为什么提这个”显示原话",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "U2 记忆页最近出处显示原话",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "U3 样式已加原话行",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "U4 静态文案不出现电话明文样例",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "C1 日常对话上下文也接自己的今日状态，并禁止“没有平时/就等着你”说法",
+      "ok": true,
+      "detail": ""
+    }
+  ],
+  "state_candidate": {
+    "id": "2026-12-25:own_state:calm",
+    "kind": "own_state",
+    "text": "今天挺平静，想多听两句，再开口",
+    "priority": 2,
+    "source": "world_state",
+    "evidence": {
+      "mood": "calm",
+      "energy": 0.48,
+      "preference": "想多听两句，再开口"
+    },
+    "verifiable": true,
+    "day": "2026-12-25"
+  },
+  "life_supply": {
+    "ok": true,
+    "day": "2026-12-25",
+    "now": 1798150000000,
+    "count": 2,
+    "items": [
+      {
+        "id": "2026-12-25:goal_open:goal_20261225_0",
+        "kind": "goal_open",
+        "text": "今天想做的「认真伸几个懒腰」做了 25%，还没弄完",
+        "priority": 10,
+        "source": "micro_goals",
+        "evidence": {
+          "id": "goal_20261225_0",
+          "status": "open",
+          "pct": 25
+        },
+        "verifiable": true,
+        "day": "2026-12-25"
+      },
+      {
+        "id": "2026-12-25:calendar:solar:12-25",
+        "kind": "calendar",
+        "text": "今天是圣诞节",
+        "priority": 3,
+        "source": "calendar",
+        "evidence": {
+          "key": "solar:12-25"
+        },
+        "verifiable": true,
+        "day": "2026-12-25"
+      }
+    ],
+    "candidates_total": 4,
+    "note": "只从本地已有记录和今日状态里挑，不编没发生的事。"
+  },
+  "provenance_sample": {
+    "id": "clm_1ddc06b749134635",
+    "type": "claim",
+    "text": "平时爱喝冰美式",
+    "source_kind": "user_stated",
+    "source_label": "你告诉我的",
+    "time": 1798164519953,
+    "time_text": "2026-12-25",
+    "permission": "可自然使用",
+    "editable": true,
+    "editable_hint": "可在“它记得的你”里改或删",
+    "audit_id": "aud_k675",
+    "claim_id": "clm_1ddc06b749134635",
+    "status": "active",
+    "source_text": "我手机号 [REDACTED:phone]，平时爱喝冰美式"
+  }
+}

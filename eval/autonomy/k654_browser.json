@@ -1,0 +1,273 @@
+{
+  "feature": "K654 browser: proactive audit panel / pure-image roam / hidden video pause",
+  "total": 33,
+  "passed": 33,
+  "failed": 0,
+  "results": [
+    {
+      "name": "真实服务审计 API 返回结构",
+      "ok": true,
+      "detail": "{\"ok\": true, \"items\": [], \"count\": 0, \"limit\": 5, \"offset\": 0, \"has_more\": false, \"summary\": {\"total\": 0, \"allow\": 0, \"deny\": 0, \"shadow\": 0, \"scenes\": [], \"last_at\": 0}, \"summary_scope\": \"items\", \"budget\": {\"ok\": true, \"day\": \"2026-12-24\", \"calls\": 0, \"limit_calls\": 300, \"remaining_calls\": 300, \"tokens\": 0, \"limit_tokens\": 150000, \"remaining_tokens\": 150000, \"enabled\": false}}"
+    },
+    {
+      "name": "真实服务体检页带入口",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "审计页正常渲染 3 条",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "审计页请求参数夹紧/传会话",
+      "ok": true,
+      "detail": "[\"http://127.0.0.1:64308/api/proactive/audit?limit=200&session_id=demo-session\"]"
+    },
+    {
+      "name": "审计页显示会话限定提示",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "审计页统计数字正确",
+      "ok": true,
+      "detail": "{\"stTotal\": \"3\", \"stAllow\": \"1\", \"stDeny\": \"2\", \"stShadow\": \"1\"}"
+    },
+    {
+      "name": "审计页场景分布 chips",
+      "ok": true,
+      "detail": "[\"正在聊\\n×1\", \"用户边界静默\\n×1\", \"到期/纪念跟进\\n×1\"]"
+    },
+    {
+      "name": "审计页三因子拆解卡片",
+      "ok": true,
+      "detail": "[\"+28.0\", \"+24.0\", \"+27.0\"]"
+    },
+    {
+      "name": "审计页分值差异提示",
+      "ok": true,
+      "detail": "按记录特征重算合计 75.0 分，与存档分数 87.0 分略有差异"
+    },
+    {
+      "name": "审计页展开细节",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "审计页放行/影子标记",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "审计页拦截原因人话化",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "审计页 XSS 按纯文本显示",
+      "ok": true,
+      "detail": "场景：正在聊；<img src=x onerror=\"window.__xss=1\"> 结论：放行；原因：所有闸门通过；分数 79.0；姿态：继续聊"
+    },
+    {
+      "name": "审计页刷新重新拉取",
+      "ok": true,
+      "detail": "2"
+    },
+    {
+      "name": "审计页错误横幅",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "审计页错误空态",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "审计页重试恢复",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "审计页空状态",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "审计页无脚本错误",
+      "ok": true,
+      "detail": "[]"
+    },
+    {
+      "name": "审计页移动端无横向溢出",
+      "ok": true,
+      "detail": "0"
+    },
+    {
+      "name": "纯图片包加载成功",
+      "ok": true,
+      "detail": "{\"state\": {\"playing\": \"sleep\", \"oneshot\": false, \"busy\": false, \"pending\": null, \"roam\": false, \"roamEnding\": false, \"roamStep\": 0, \"roamIndex\": -1, \"roamMoving\": false, \"roamSteps\": 0, \"animCount\": 4, \"firstAnim\": \"walk\"}, \"err\": \"\", \"img\": true}"
+    },
+    {
+      "name": "纯图片包可启动巡游",
+      "ok": true,
+      "detail": "{\"ok\": true, \"startedAt\": 2, \"samples\": [{\"t\": 112, \"moving\": true, \"index\": 0, \"left\": 1008, \"top\": 115, \"right\": 1214, \"bottom\": 325, \"w\": 206, \"h\": 210, \"imgs\": 1, \"vids\": 0}, {\"t\": 209, \"moving\": true, \"index\": 0, \"left\": 1008, \"top\": 115, \"right\": 1214, \"bottom\": 325, \"w\": 206, \"h\": 210, \"imgs\": 1, \"vids\": 0}, {\"t\": 311, \"moving\": true, \"index\": 0, \"left\": 1008, \"top\": 115, \"right\": 1214, \"bottom\": 325, \"w\": 206, \"h\": 210, \"imgs\": 1, \"vids\": 0}, {\"t\": 409, \"moving\": true, \"index\": 0, \"left\": 1008, \"top\": 115, \"right\": 1214, \"bottom\": 325, \"w\": 206, \"h\": 210, \"imgs\": 1, \"vids\": 0}, {\"t\": 504, \"moving\": true, \"index\": 0, \"left\": 1008, \"top\": 115, \"right\": 1214, \"bottom\": 325, \"w\": 206, \"h\": 210, \"imgs\": 1, \"vids\": 0}, {\"t\": 611, \"moving\": true, \"index\": 0, \"left\": 1008, \"top\": 115, \"right\": 1214, \"bottom\": 325, \"w\": 206, \"h\": 210, \"imgs\": 1, \"vids\": 0}, {\"t\": 712, \"moving\": true, \"index\": 0, \"left\": 1008, \"top\": 115, \"right\": 1214, \"bottom\": 325, \"w\": 206, \"h\": 210, \"imgs\": 1, \"vids\": 0}, {\"t\": 806, \"moving\": true, \"index\": 0, \"left\": 1008, \"top\": 115, \"right\": 1214, \"bottom\": 325, \"w\": 206, \"h\": 210, \"imgs\": 1, \"vids\": 0}, {\"t\": 928, \"moving\": true, \"index\": 0, \"left\": 1008, \"top\": 115, \"right\": 1214, \"bottom\": 325, \"w\": 206, \"h\": 210, \"imgs\": 1, \"vids\": 0}, {\"t\": 1011, \"moving\": false, \"index\": 0, \"left\": 1008, \"top\": 115, \"right\": 1214, \"bottom\": 325, \"w\": 206, \"h\": 210, \"imgs\": 1, \"vids\": 0}, {\"t\": 1104, \"moving\": false, \"index\": 0, \"left\": 1008, \"top\": 115, \"right\": 1214, \"bottom\": 325, \"w\": 206, \"h\": 210, \"imgs\": 1, \"vids\": 0}, {\"t\": 1214, \"moving\": false, \"index\": 0, \"left\": 1008, \"top\": 115, \"right\": 1214, \"bottom\": 325, \"w\": 206, \"h\": 210, \"imgs\": 1, \"vids\": 0}, {\"t\": 1308, \"moving\": false, \"index\": 0, \"left\": 1008, \"top\": 115, \"right\": 1214, \"bottom\": 325, \"w\": 206, \"h\": 210, \"imgs\": 1, \"vids\": 0}, {\"t\": 1403, \"moving\": false, \"index\": 0, \"left\": 1008, \"top\": 115, \"right\": 1214, \"bottom\": 325, \"w\": 206, \"h\": 210, \"imgs\": 1, \"vids\": 0}, {\"t\": 1513, \"moving\": false, \"index\": 0, \"left\": 1008, \"top\": 115, \"right\": 1214, \"bottom\": 325, \"w\": 206, \"h\": 210, \"imgs\": 1, \"vids\": 0}, {\"t\": 1607, \"moving\": false, \"index\": 0, \"left\": 1008, \"top\": 115, \"right\": 1214, \"bottom\": 325, \"w\": 206, \"h\": 210, \"imgs\": 1, \"vids\": 0}, {\"t\": 1714, \"moving\": false, \"index\": 0, \"left\": 1008, \"top\": 115, \"right\": 1214, \"bottom\": 325, \"w\": 206, \"h\": 210, \"imgs\": 1, \"vids\": 0}, {\"t\": 1806, \"moving\": false, \"index\": 0, \"left\": 1008, \"top\": 115, \"right\": 1214, \"bottom\": 325, "
+    },
+    {
+      "name": "纯图片巡游 8 秒采样",
+      "ok": true,
+      "detail": "80"
+    },
+    {
+      "name": "纯图片巡游全程在窗口内",
+      "ok": true,
+      "detail": "{\"sample\": 80, \"bad\": []}"
+    },
+    {
+      "name": "纯图片位移已发生且不空等视频探测",
+      "ok": true,
+      "detail": "[{\"t\": 112, \"kind\": \"moving_start\", \"index\": 0, \"left\": 1008, \"top\": 115}, {\"t\": 4314, \"kind\": \"moving_start\", \"index\": 1, \"left\": 1008, \"top\": 115}]"
+    },
+    {
+      "name": "纯图片巡游推进到后续落点",
+      "ok": true,
+      "detail": "[{\"t\": 112, \"kind\": \"step\", \"index\": 0}, {\"t\": 4314, \"kind\": \"step\", \"index\": 1}]"
+    },
+    {
+      "name": "纯图片巡游 DOM 无 video",
+      "ok": true,
+      "detail": "{\"imgMax\": 1, \"vidMax\": 0}"
+    },
+    {
+      "name": "纯图片巡游无页面错误",
+      "ok": true,
+      "detail": "[]"
+    },
+    {
+      "name": "隐藏前主壳视频在播",
+      "ok": true,
+      "detail": "{\"paused\": false, \"readyState\": 4, \"state\": {\"playing\": \"idle\", \"oneshot\": false, \"busy\": false, \"pending\": null, \"roam\": false, \"roamEnding\": false, \"roamStep\": 0, \"roamIndex\": -1, \"roamMoving\": false, \"roamSteps\": 0, \"animCount\": 4, \"firstAnim\": \"petball_t_bounce_v0\"}, \"power\": {\"hiddenPaused\": 0, \"hidden\": false, \"deferredPlays\": 0}}"
+    },
+    {
+      "name": "隐藏后所有视频暂停并标记",
+      "ok": true,
+      "detail": "{\"n\": 1, \"allPaused\": true, \"marked\": 1, \"power\": {\"hiddenPaused\": 1, \"hidden\": true, \"deferredPlays\": 0}}"
+    },
+    {
+      "name": "隐藏期间新建视频被延迟播放",
+      "ok": true,
+      "detail": "{\"n\": 1, \"allPaused\": true, \"marked\": 1, \"newPaused\": true, \"newAutoplay\": false, \"power\": {\"hiddenPaused\": 1, \"hidden\": true, \"deferredPlays\": 1}}"
+    },
+    {
+      "name": "恢复可见后视频续播并清标记",
+      "ok": true,
+      "detail": "{\"n\": 1, \"playing\": 1, \"marked\": 0, \"power\": {\"hiddenPaused\": 0, \"hidden\": false, \"deferredPlays\": 1}}"
+    },
+    {
+      "name": "隐藏暂停全程无页面错误",
+      "ok": true,
+      "detail": "[]"
+    }
+  ],
+  "evidence": {
+    "auditPage": {
+      "pageerrors": [],
+      "screenshot": "k654_audit_page.png"
+    },
+    "imageRoam": {
+      "samples": 80,
+      "events": [
+        {
+          "t": 112,
+          "kind": "moving_start",
+          "index": 0,
+          "left": 1008,
+          "top": 115
+        },
+        {
+          "t": 112,
+          "kind": "step",
+          "index": 0
+        },
+        {
+          "t": 4314,
+          "kind": "moving_start",
+          "index": 1,
+          "left": 1008,
+          "top": 115
+        },
+        {
+          "t": 4314,
+          "kind": "step",
+          "index": 1
+        }
+      ],
+      "range": {
+        "minLeft": 92,
+        "maxRight": 1214,
+        "minTop": 100,
+        "maxBottom": 325
+      },
+      "pageerrors": []
+    },
+    "hiddenPower": {
+      "before": {
+        "paused": false,
+        "readyState": 4,
+        "state": {
+          "playing": "idle",
+          "oneshot": false,
+          "busy": false,
+          "pending": null,
+          "roam": false,
+          "roamEnding": false,
+          "roamStep": 0,
+          "roamIndex": -1,
+          "roamMoving": false,
+          "roamSteps": 0,
+          "animCount": 4,
+          "firstAnim": "petball_t_bounce_v0"
+        },
+        "power": {
+          "hiddenPaused": 0,
+          "hidden": false,
+          "deferredPlays": 0
+        }
+      },
+      "hidden": {
+        "n": 1,
+        "allPaused": true,
+        "marked": 1,
+        "power": {
+          "hiddenPaused": 1,
+          "hidden": true,
+          "deferredPlays": 0
+        }
+      },
+      "newWhileHidden": {
+        "n": 1,
+        "allPaused": true,
+        "marked": 1,
+        "newPaused": true,
+        "newAutoplay": false,
+        "power": {
+          "hiddenPaused": 1,
+          "hidden": true,
+          "deferredPlays": 1
+        }
+      },
+      "visible": {
+        "n": 1,
+        "playing": 1,
+        "marked": 0,
+        "power": {
+          "hiddenPaused": 0,
+          "hidden": false,
+          "deferredPlays": 1
+        }
+      },
+      "pageerrors": []
+    }
+  }
+}

@@ -718,6 +718,28 @@ def _valid_llm_active(v: str) -> str:
     return f"{prov}:{mid}"
 
 
+def _char_display_avatar(cid: str, pack_id: str) -> str:
+    """K669 角色头像统一口径：自己上传的 bot_avatar → 形象包封面 → 按性别/长相的系统默认。"""
+    try:
+        vals = _read_legacy_settings(
+            paths_for(cid)["db_path"], ["bot_avatar", "pet.gender", "pet.look"]
+        )
+    except Exception:
+        vals = {}
+    up = str(vals.get("bot_avatar") or "").strip()
+    if up:
+        return up
+    cover = _pack_cover_url(pack_id)
+    if cover:
+        return cover
+    fem = str(vals.get("pet.gender") or "").strip().lower() == "female"
+    look = str(vals.get("pet.look") or "1")
+    stem = "/icons/avatar-bot-f" if fem else "/icons/avatar-bot"
+    if look and look != "1":
+        stem += "-" + look
+    return stem + ".png"
+
+
 def _public_item(it: dict, active: str) -> dict:
     cid = it.get("id") or DEFAULT_ID
     folder = _char_folder(cid)
@@ -755,6 +777,7 @@ def _public_item(it: dict, active: str) -> dict:
         "db_path": str(paths_for(cid)["db_path"]),
         "petpack_id": pack_id,
         "avatar_url": _pack_cover_url(pack_id),
+        "display_avatar_url": _char_display_avatar(cid, pack_id),
         "llm_active": llm_active,
         "llm_effective": effective,
         "llm_effective_label": _model_label(effective),
@@ -788,6 +811,22 @@ def _model_label(key: str) -> str:
         return str((meta or {}).get("label") or key)
     except Exception:
         return key
+
+
+# K680：照 CHI 2027「关系作者（relationship authoring）」研究给写角色卡的人看的 5 条实话。
+# 只读常量，不落库、不进提示词、不随角色导出；接口每次返回同一份。
+AUTHOR_NOTES: tuple[str, ...] = (
+    "角色卡能决定它叫什么、怎么称呼你、说话啥脾气，以及你给它立的规矩；它照着这些来，但不会一字不差地背台词。",
+    "具体每句话是模型临场发挥出来的，会受你当下说的话、它记得的事和模型状态影响；同一个角色，两次回答可以不一样。",
+    "别人把角色带进自己的对话后，你看不到私聊，角色也不会把别人的私聊带回来；角色卡不是监控器。",
+    "模型的行为边界、内容安全和未成年人保护由平台和模型负责，不能把责任全推给写角色卡的作者。",
+    "随时改设定：名字、称呼、性格、简介都可以调，也随时能删掉角色；改完下一轮对话就按新设定来。",
+)
+
+
+def author_notes() -> list[str]:
+    """K680：关系作者须知（只读 5 条，返回副本，调用方改不动常量）。"""
+    return list(AUTHOR_NOTES)
 
 
 def list_items() -> list[dict]:

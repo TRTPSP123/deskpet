@@ -1,0 +1,188 @@
+{
+  "diag": {
+    "states": 40,
+    "fams": 4,
+    "anims": 4
+  },
+  "hitInfo": {
+    "mode": true,
+    "motion": true,
+    "bindings": {
+      "head": "file:animations/chroma_fan.webm",
+      "body": "file:animations/chroma_gf_dance.webm",
+      "tail": "file:animations/chroma_gf_point.webm",
+      "dbl": "file:animations/chroma_angry.webm"
+    },
+    "resolved": {
+      "head": {
+        "url": "/petpacks/pack_07871749/animations/chroma_fan.webm",
+        "label": "chroma_fan"
+      },
+      "body": {
+        "url": "/petpacks/pack_07871749/animations/chroma_gf_dance.webm",
+        "label": "chroma_gf_dance"
+      },
+      "tail": {
+        "url": "/petpacks/pack_07871749/animations/chroma_gf_point.webm",
+        "label": "chroma_gf_point"
+      },
+      "dbl": {
+        "url": "/petpacks/pack_07871749/animations/chroma_angry.webm",
+        "label": "chroma_angry"
+      }
+    }
+  },
+  "states": {
+    "angry": "/petpacks/pack_07871749/animations/chroma_angry.webm",
+    "idle": "/petpacks/pack_07871749/animations/chroma_angry.webm",
+    "calm": "/petpacks/pack_07871749/animations/chroma_angry.webm",
+    "listen": "/petpacks/pack_07871749/animations/chroma_angry.webm",
+    "chat": "/petpacks/pack_07871749/animations/chroma_angry.webm",
+    "bubble": "/petpacks/pack_07871749/animations/chroma_angry.webm",
+    "think": "/petpacks/pack_07871749/animations/chroma_angry.webm",
+    "work": "/petpacks/pack_07871749/animations/chroma_angry.webm",
+    "write": "/petpacks/pack_07871749/animations/chroma_angry.webm",
+    "desk": "/petpacks/pack_07871749/animations/chroma_angry.webm",
+    "read": "/petpacks/pack_07871749/animations/chroma_angry.webm",
+    "web": "/petpacks/pack_07871749/animations/chroma_angry.webm",
+    "phone": "/petpacks/pack_07871749/animations/chroma_angry.webm",
+    "tv": "/petpacks/pack_07871749/animations/chroma_angry.webm",
+    "game": "/petpacks/pack_07871749/animations/chroma_angry.webm",
+    "bored": "/petpacks/pack_07871749/animations/chroma_angry.webm",
+    "travel": "/petpacks/pack_07871749/animations/chroma_angry.webm",
+    "sleep": "/petpacks/pack_07871749/animations/chroma_angry.webm",
+    "tired": "/petpacks/pack_07871749/animations/chroma_angry.webm",
+    "low": "/petpacks/pack_07871749/animations/chroma_angry.webm",
+    "sad": "/petpacks/pack_07871749/animations/chroma_angry.webm",
+    "wake": "/petpacks/pack_07871749/animations/chroma_angry.webm",
+    "stretch": "/petpacks/pack_07871749/animations/chroma_angry.webm",
+    "greet": "/petpacks/pack_07871749/animations/chroma_angry.webm",
+    "wave": "/petpacks/pack_07871749/animations/chroma_angry.webm",
+    "happy": "/petpacks/pack_07871749/animations/chroma_angry.webm",
+    "excited": "/petpacks/pack_07871749/animations/chroma_angry.webm",
+    "laugh": "/petpacks/pack_07871749/animations/chroma_angry.webm",
+    "shy": "/petpacks/pack_07871749/animations/chroma_angry.webm",
+    "surprised": "/petpacks/pack_07871749/animations/chroma_angry.webm",
+    "drag": "/petpacks/pack_07871749/animations/chroma_angry.webm",
+    "drop": "/petpacks/pack_07871749/animations/chroma_angry.webm",
+    "eat": "/petpacks/pack_07871749/animations/chroma_angry.webm",
+    "food": "/petpacks/pack_07871749/animations/chroma_angry.webm",
+    "pet": "/petpacks/pack_07871749/animations/chroma_angry.webm",
+    "music": "/petpacks/pack_07871749/animations/chroma_angry.webm",
+    "magic": "/petpacks/pack_07871749/animations/chroma_angry.webm",
+    "festival": "/petpacks/pack_07871749/animations/chroma_angry.webm",
+    "poke": "/petpacks/pack_07871749/animations/chroma_angry.webm",
+    "celebrate": "/petpacks/pack_07871749/animations/chroma_angry.webm"
+  },
+  "playing": {
+    "playing": "sleep",
+    "oneshot": false,
+    "busy": false,
+    "pending": null,
+    "roam": false,
+    "roamEnding": false,
+    "roamStep": 0,
+    "roamIndex": -1,
+    "roamMoving": false,
+    "roamSteps": 0,
+    "animCount": 4,
+    "firstAnim": "chroma_angry"
+  },
+  "video": {
+    "src": "http://127.0.0.1:8600/petpacks/pack_07871749/animations/chroma_angry.webm",
+    "loop": true,
+    "ended": false,
+    "cur": 1.2313,
+    "dur": 4.958299,
+    "hitsOn": "on",
+    "hits": [
+      {
+        "slot": "head",
+        "disp": "block",
+        "x": 1393,
+        "y": 194,
+        "w": 224,
+        "h": 115
+      },
+      {
+        "slot": "body",
+        "disp": "block",
+        "x": 1372,
+        "y": 309,
+        "w": 232,
+        "h": 115
+      },
+      {
+        "slot": "tail",
+        "disp": "block",
+        "x": 1393,
+        "y": 421,
+        "w": 378,
+        "h": 108
+      }
+    ],
+    "facebox": {
+      "l": 1133,
+      "t": 102,
+      "w": 521,
+      "h": 442
+    }
+  },
+  "lsBindings": null,
+  "headClick": {
+    "clicked": true,
+    "video": {
+      "src": "http://127.0.0.1:8600/petpacks/pack_07871749/animations/chroma_angry.webm",
+      "playing": true,
+      "cur": 1.6482
+    },
+    "state": {
+      "playing": "sleep",
+      "oneshot": false,
+      "busy": false,
+      "pending": null,
+      "roam": false,
+      "roamEnding": false,
+      "roamStep": 0,
+      "roamIndex": -1,
+      "roamMoving": false,
+      "roamSteps": 0,
+      "animCount": 4,
+      "firstAnim": "chroma_angry"
+    }
+  },
+  "afterHead": {
+    "src": "http://127.0.0.1:8600/petpacks/pack_07871749/animations/chroma_angry.webm",
+    "cur": 2.6513,
+    "ended": false
+  },
+  "bodyClick": {
+    "clicked": true,
+    "video": {
+      "src": "http://127.0.0.1:8600/petpacks/pack_07871749/animations/chroma_angry.webm",
+      "playing": true,
+      "cur": 3.0557
+    },
+    "state": {
+      "playing": "sleep",
+      "oneshot": false,
+      "busy": false,
+      "pending": null,
+      "roam": false,
+      "roamEnding": false,
+      "roamStep": 0,
+      "roamIndex": -1,
+      "roamMoving": false,
+      "roamSteps": 0,
+      "animCount": 4,
+      "firstAnim": "chroma_angry"
+    }
+  },
+  "afterBody": {
+    "src": "http://127.0.0.1:8600/petpacks/pack_07871749/animations/chroma_angry.webm",
+    "cur": 4.0602,
+    "ended": false
+  },
+  "triggerHead": true,
+  "errs": []
+}

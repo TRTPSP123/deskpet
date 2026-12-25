@@ -1,6 +1,6 @@
 {
   "script": "test_k377_curiosity_walk.py",
-  "generated_at": "2026-12-21 07:16:56",
+  "generated_at": "2026-12-23 09:37:45",
   "passed": 20,
   "total": 20,
   "results": [
@@ -27,7 +27,7 @@
     {
       "name": "A5_cooldown_blocks",
       "ok": true,
-      "detail": "{\"result\": {\"walked\": false, \"reason\": \"cooldown\", \"discovery\": null, \"today_count\": 1, \"cap\": 3, \"cooldown_until\": 1797815100000, \"cooldown_left_sec\": 240}, \"line\": \"它刚转过一圈，过 5 分钟再去转转吧。\"}"
+      "detail": "{\"result\": {\"walked\": false, \"reason\": \"cooldown\", \"discovery\": null, \"today_count\": 1, \"cap\": 3, \"cooldown_until\": 1797815100000, \"cooldown_left_sec\": 240}, \"line\": \"它刚转过一圈，过 4 分钟再去转转吧。\"}"
     },
     {
       "name": "A6_after_cooldown_second_walk_distinct",
@@ -82,7 +82,7 @@
     {
       "name": "A16_route_functions_ok",
       "ok": true,
-      "detail": "{\"get_day\": \"2026-12-21\", \"walk\": {\"walked\": false, \"reason\": \"full\", \"discovery\": null, \"today_count\": 3, \"cap\": 3, \"cooldown_until\": 0, \"cooldown_left_sec\": 0}}"
+      "detail": "{\"get_day\": \"2026-12-23\", \"walk\": {\"walked\": true, \"reason\": \"ok\", \"discovery\": {\"id\": \"walk_20261223_01\", \"day\": \"2026-12-23\", \"day_short\": \"12月23日\", \"seq\": 1, \"title\": \"把声音调小\", \"detail\": \"它把周围的动静在心里调小一格，发现自己的呼吸声就出来了。\", \"action\": \"sit\", \"source\": \"小念头\", \"created_at\": 1797989865378, \"hm\": \"09:37\"}, \"today_count\": 1, \"cap\": 3, \"cooldown_until\": 1797990165378, \"cooldown_left_sec\": 300}}"
     },
     {
       "name": "A17_no_messages_written",
@@ -102,7 +102,7 @@
     {
       "name": "A20_state_bounded_and_no_task_fields",
       "ok": true,
-      "detail": "{\"curiosity\": 0.30000000000000004, \"autonomy\": 0.6250000000000001, \"competence\": 0.5750000000000001, \"valence\": 0.15}"
+      "detail": "{\"curiosity\": 0.25000000000000006, \"autonomy\": 0.6500000000000001, \"competence\": 0.5900000000000001, \"valence\": 0.16999999999999998}"
     }
   ]
 }

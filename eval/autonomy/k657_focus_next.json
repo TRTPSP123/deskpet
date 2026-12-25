@@ -1,0 +1,703 @@
+{
+  "suite": "k657_focus_next",
+  "passed": 139,
+  "failed": 0,
+  "total": 139,
+  "results": [
+    {
+      "name": "初始总览可用且空闲",
+      "ok": true,
+      "detail": "{\"status\": \"idle\", \"status_label\": \"待开始\", \"phase\": \"focus\", \"phase_label\": \"专注\", \"next_phase\": \"focus\", \"next_phase_label\": \"专注\", \"next_minutes\": 25, \"started_at\": 0, \"run_started_at\": 0, \"ends_at\": 0, \"remaining_sec\": 1500, \"left_sec\": 1500, \"elapsed_sec\": 0, \"planned_sec\": 1500, \"progress\": 0.0, \"task\": \"\", \"cycle\": 0, \"cycle_target\": 4, \"today_focus_min\": 0, \"today_goal_min\": 100, \"today_goal_pct\": 0, \"event_seq\": 0}"
+    },
+    {
+      "name": "默认时长 25 分钟",
+      "ok": true,
+      "detail": "{\"status\": \"idle\", \"status_label\": \"待开始\", \"phase\": \"focus\", \"phase_label\": \"专注\", \"next_phase\": \"focus\", \"next_phase_label\": \"专注\", \"next_minutes\": 25, \"started_at\": 0, \"run_started_at\": 0, \"ends_at\": 0, \"remaining_sec\": 1500, \"left_sec\": 1500, \"elapsed_sec\": 0, \"planned_sec\": 1500, \"progress\": 0.0, \"task\": \"\", \"cycle\": 0, \"cycle_target\": 4, \"today_focus_min\": 0, \"today_goal_min\": 100, \"today_goal_pct\": 0, \"event_seq\": 0}"
+    },
+    {
+      "name": "默认偏好完整",
+      "ok": true,
+      "detail": "{\"focus_min\": 25, \"short_break_min\": 5, \"long_break_min\": 15, \"long_break_every\": 4, \"auto_next\": 0, \"sound_on\": 1, \"daily_goal_min\": 100}"
+    },
+    {
+      "name": "今日统计初始为 0，目标 100",
+      "ok": true,
+      "detail": "{\"day\": \"2026-12-23\", \"focus_min\": 0, \"sessions\": 0, \"ended_early\": 0, \"goal_min\": 100, \"goal_left_min\": 100, \"goal_pct\": 0, \"goal_met\": false}"
+    },
+    {
+      "name": "周统计 7 天且今天是周三",
+      "ok": true,
+      "detail": "[\"2026-12-17\", \"2026-12-18\", \"2026-12-19\", \"2026-12-20\", \"2026-12-21\", \"2026-12-22\", \"2026-12-23\"]"
+    },
+    {
+      "name": "周统计初始无记录",
+      "ok": true,
+      "detail": "{\"days\": [{\"day\": \"2026-12-17\", \"weekday\": \"周四\", \"is_today\": false, \"focus_min\": 0, \"sessions\": 0, \"goal_met\": false}, {\"day\": \"2026-12-18\", \"weekday\": \"周五\", \"is_today\": false, \"focus_min\": 0, \"sessions\": 0, \"goal_met\": false}, {\"day\": \"2026-12-19\", \"weekday\": \"周六\", \"is_today\": false, \"focus_min\": 0, \"sessions\": 0, \"goal_met\": false}, {\"day\": \"2026-12-20\", \"weekday\": \"周日\", \"is_today\": false, \"focus_min\": 0, \"sessions\": 0, \"goal_met\": false}, {\"day\": \"2026-12-21\", \"weekday\": \"周一\", \"is_today\": false, \"focus_min\": 0, \"sessions\": 0, \"goal_met\": false}, {\"day\": \"2026-12-22\", \"weekday\": \"周二\", \"is_today\": false, \"focus_min\": 0, \"sessions\": 0, \"goal_met\": false}, {\"day\": \"2026-12-23\", \"weekday\": \"周三\", \"is_today\": true, \"focus_min\": 0, \"sessions\": 0, \"goal_met\": false}], \"goal_min\": 100, \"total_min\": 0, \"active_days\": 0, \"goal_days\": 0, \"best_day\": null}"
+    },
+    {
+      "name": "近期/小纸条/事件/累计初始为空",
+      "ok": true,
+      "detail": "{\"sessions\": 0, \"minutes\": 0, \"days\": 0}"
+    },
+    {
+      "name": "轻量快照可用且空闲",
+      "ok": true,
+      "detail": "{\"ok\": true, \"status\": \"idle\", \"phase\": \"focus\", \"phase_label\": \"专注\", \"left_sec\": 1500, \"planned_sec\": 1500, \"ends_at\": 0, \"task\": \"\", \"event_seq\": 0, \"last_event\": null, \"today_focus_min\": 0, \"today_goal_min\": 100, \"sound_on\": 1, \"server_now\": 1797998400000, \"settled\": false}"
+    },
+    {
+      "name": "偏好越界自动夹紧 + 布尔字符串识别",
+      "ok": true,
+      "detail": "{\"focus_min\": 180, \"short_break_min\": 1, \"long_break_min\": 120, \"long_break_every\": 2, \"auto_next\": 1, \"sound_on\": 0, \"daily_goal_min\": 10}"
+    },
+    {
+      "name": "偏好正常保存",
+      "ok": true,
+      "detail": "{\"focus_min\": 30, \"short_break_min\": 6, \"long_break_min\": 20, \"long_break_every\": 4, \"auto_next\": 0, \"sound_on\": 1, \"daily_goal_min\": 120}"
+    },
+    {
+      "name": "偏好改动后空闲显示按新时长",
+      "ok": true,
+      "detail": "{\"status\": \"idle\", \"status_label\": \"待开始\", \"phase\": \"focus\", \"phase_label\": \"专注\", \"next_phase\": \"focus\", \"next_phase_label\": \"专注\", \"next_minutes\": 30, \"started_at\": 0, \"run_started_at\": 0, \"ends_at\": 0, \"remaining_sec\": 1800, \"left_sec\": 1800, \"elapsed_sec\": 0, \"planned_sec\": 1800, \"progress\": 0.0, \"task\": \"\", \"cycle\": 0, \"cycle_target\": 4, \"today_focus_min\": 0, \"today_goal_min\": 120, \"today_goal_pct\": 0, \"event_seq\": 0}"
+    },
+    {
+      "name": "偏好非法字符串拒绝且不改原值",
+      "ok": true,
+      "detail": "bad_pref"
+    },
+    {
+      "name": "偏好布尔值不当数字接受",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "未知字段忽略、数字字符串可转",
+      "ok": true,
+      "detail": "{\"focus_min\": 30, \"short_break_min\": 7, \"long_break_min\": 20, \"long_break_every\": 4, \"auto_next\": 0, \"sound_on\": 1, \"daily_goal_min\": 120}"
+    },
+    {
+      "name": "偏好落库、重连后仍在",
+      "ok": true,
+      "detail": "{\"focus_min\": 30, \"short_break_min\": 7, \"long_break_min\": 20, \"long_break_every\": 4, \"auto_next\": 0, \"sound_on\": 1, \"daily_goal_min\": 120}"
+    },
+    {
+      "name": "非字典 patch 不崩",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "默认开始专注 25 分钟",
+      "ok": true,
+      "detail": "{\"status\": \"running\", \"status_label\": \"进行中\", \"phase\": \"focus\", \"phase_label\": \"专注\", \"next_phase\": \"focus\", \"next_phase_label\": \"专注\", \"next_minutes\": 25, \"started_at\": 1797998400000, \"run_started_at\": 1797998400000, \"ends_at\": 1797999900000, \"remaining_sec\": 1500, \"left_sec\": 1500, \"elapsed_sec\": 0, \"planned_sec\": 1500, \"progress\": 0.0, \"task\": \"写周报  第二行啊啊啊啊啊啊啊啊啊啊啊啊啊啊啊啊啊啊啊啊啊啊啊啊啊啊啊啊啊啊啊啊啊啊啊啊啊啊啊啊啊啊啊啊啊啊啊啊啊啊啊啊\", \"cycle\": 0, \"cycle_target\": 4, \"today_focus_min\": 0, \"today_goal_min\": 100, \"today_goal_pct\": 0, \"event_seq\": 0}"
+    },
+    {
+      "name": "任务名清洗换行/制表并截断 60 字",
+      "ok": true,
+      "detail": "60"
+    },
+    {
+      "name": "进行中再开会忙拒绝",
+      "ok": true,
+      "detail": "busy"
+    },
+    {
+      "name": "10 分 0.2 秒后剩 900 秒（向上取整）",
+      "ok": true,
+      "detail": "{\"status\": \"running\", \"status_label\": \"进行中\", \"phase\": \"focus\", \"phase_label\": \"专注\", \"next_phase\": \"focus\", \"next_phase_label\": \"专注\", \"next_minutes\": 25, \"started_at\": 1797998400000, \"run_started_at\": 1797998400000, \"ends_at\": 1797999900000, \"remaining_sec\": 900, \"left_sec\": 900, \"elapsed_sec\": 600, \"planned_sec\": 1500, \"progress\": 0.4, \"task\": \"写周报  第二行啊啊啊啊啊啊啊啊啊啊啊啊啊啊啊啊啊啊啊啊啊啊啊啊啊啊啊啊啊啊啊啊啊啊啊啊啊啊啊啊啊啊啊啊啊啊啊啊啊啊啊啊\", \"cycle\": 0, \"cycle_target\": 4, \"today_focus_min\": 0, \"today_goal_min\": 100, \"today_goal_pct\": 0, \"event_seq\": 0}"
+    },
+    {
+      "name": "暂停中保留剩余秒数和进度",
+      "ok": true,
+      "detail": "{\"status\": \"paused\", \"status_label\": \"已暂停\", \"phase\": \"focus\", \"phase_label\": \"专注\", \"next_phase\": \"focus\", \"next_phase_label\": \"专注\", \"next_minutes\": 25, \"started_at\": 1797998400000, \"run_started_at\": 0, \"ends_at\": 0, \"remaining_sec\": 900, \"left_sec\": 900, \"elapsed_sec\": 600, \"planned_sec\": 1500, \"progress\": 0.4, \"task\": \"写周报  第二行啊啊啊啊啊啊啊啊啊啊啊啊啊啊啊啊啊啊啊啊啊啊啊啊啊啊啊啊啊啊啊啊啊啊啊啊啊啊啊啊啊啊啊啊啊啊啊啊啊啊啊啊\", \"cycle\": 0, \"cycle_target\": 4, \"today_focus_min\": 0, \"today_goal_min\": 100, \"today_goal_pct\": 0, \"event_seq\": 0}"
+    },
+    {
+      "name": "重复暂停幂等",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "暂停 1 小时不会到点结算",
+      "ok": true,
+      "detail": "{\"status\": \"paused\", \"status_label\": \"已暂停\", \"phase\": \"focus\", \"phase_label\": \"专注\", \"next_phase\": \"focus\", \"next_phase_label\": \"专注\", \"next_minutes\": 25, \"started_at\": 1797998400000, \"run_started_at\": 0, \"ends_at\": 0, \"remaining_sec\": 900, \"left_sec\": 900, \"elapsed_sec\": 600, \"planned_sec\": 1500, \"progress\": 0.4, \"task\": \"写周报  第二行啊啊啊啊啊啊啊啊啊啊啊啊啊啊啊啊啊啊啊啊啊啊啊啊啊啊啊啊啊啊啊啊啊啊啊啊啊啊啊啊啊啊啊啊啊啊啊啊啊啊啊啊\", \"cycle\": 0, \"cycle_target\": 4, \"today_focus_min\": 0, \"today_goal_min\": 100, \"today_goal_pct\": 0, \"event_seq\": 0}"
+    },
+    {
+      "name": "继续后从剩余 900 秒接着走",
+      "ok": true,
+      "detail": "{\"status\": \"running\", \"status_label\": \"进行中\", \"phase\": \"focus\", \"phase_label\": \"专注\", \"next_phase\": \"focus\", \"next_phase_label\": \"专注\", \"next_minutes\": 25, \"started_at\": 1797998400000, \"run_started_at\": 1798002600000, \"ends_at\": 1798003500000, \"remaining_sec\": 900, \"left_sec\": 900, \"elapsed_sec\": 600, \"planned_sec\": 1500, \"progress\": 0.4, \"task\": \"写周报  第二行啊啊啊啊啊啊啊啊啊啊啊啊啊啊啊啊啊啊啊啊啊啊啊啊啊啊啊啊啊啊啊啊啊啊啊啊啊啊啊啊啊啊啊啊啊啊啊啊啊啊啊啊\", \"cycle\": 0, \"cycle_target\": 4, \"today_focus_min\": 0, \"today_goal_min\": 100, \"today_goal_pct\": 0, \"event_seq\": 0}"
+    },
+    {
+      "name": "运行中重复继续幂等",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "续跑 10 分钟后剩 300 秒",
+      "ok": true,
+      "detail": "{\"status\": \"running\", \"status_label\": \"进行中\", \"phase\": \"focus\", \"phase_label\": \"专注\", \"next_phase\": \"focus\", \"next_phase_label\": \"专注\", \"next_minutes\": 25, \"started_at\": 1797998400000, \"run_started_at\": 1798002600000, \"ends_at\": 1798003500000, \"remaining_sec\": 300, \"left_sec\": 300, \"elapsed_sec\": 1200, \"planned_sec\": 1500, \"progress\": 0.8, \"task\": \"写周报  第二行啊啊啊啊啊啊啊啊啊啊啊啊啊啊啊啊啊啊啊啊啊啊啊啊啊啊啊啊啊啊啊啊啊啊啊啊啊啊啊啊啊啊啊啊啊啊啊啊啊啊啊啊\", \"cycle\": 0, \"cycle_target\": 4, \"today_focus_min\": 0, \"today_goal_min\": 100, \"today_goal_pct\": 0, \"event_seq\": 0}"
+    },
+    {
+      "name": "到点结算：回到空闲并推荐短休息",
+      "ok": true,
+      "detail": "{\"status\": \"idle\", \"status_label\": \"待开始\", \"phase\": \"short_break\", \"phase_label\": \"短休息\", \"next_phase\": \"short_break\", \"next_phase_label\": \"短休息\", \"next_minutes\": 5, \"started_at\": 0, \"run_started_at\": 0, \"ends_at\": 0, \"remaining_sec\": 300, \"left_sec\": 300, \"elapsed_sec\": 0, \"planned_sec\": 300, \"progress\": 0.0, \"task\": \"\", \"cycle\": 1, \"cycle_target\": 4, \"today_focus_min\": 25, \"today_goal_min\": 100, \"today_goal_pct\": 25, \"event_seq\": 1}"
+    },
+    {
+      "name": "完成事件字段完整",
+      "ok": true,
+      "detail": "{\"id\": 1, \"type\": \"phase_done\", \"phase\": \"focus\", \"phase_label\": \"专注\", \"at\": 1798003500000, \"scheduled_end\": 1798003500000, \"late_sec\": 0, \"session_id\": 1, \"task\": \"写周报  第二行啊啊啊啊啊啊啊啊啊啊啊啊啊啊啊啊啊啊啊啊啊啊啊啊啊啊啊啊啊啊啊啊啊啊啊啊啊啊啊啊啊啊啊啊啊啊啊啊啊啊啊啊\", \"minutes\": 25, \"credited_minutes\": 25, \"actual_sec\": 1500, \"coins\": 18, \"exp\": 30, \"unlocked\": [{\"id\": \"focus_1\", \"name\": \"安静陪你\", \"desc\": \"完整走完 1 次专注陪伴。\", \"icon\": \"⏱️\", \"coins\": 20, \"exp\": 15, \"level_gained\": 0}], \"next_phase\": \"short_break\", \"next_minutes\": 5, \"auto_started\": false, \"notes_open\": 0, \"message\": \"这一轮专注完了，记了 25 分钟。 养成收到啦：+18 金币 +30 经验。 起来走两步、喝口水吧。\"}"
+    },
+    {
+      "name": "今日统计 25 分钟 1 次",
+      "ok": true,
+      "detail": "{\"day\": \"2026-12-23\", \"focus_min\": 25, \"sessions\": 1, \"ended_early\": 0, \"goal_min\": 100, \"goal_left_min\": 75, \"goal_pct\": 25, \"goal_met\": false}"
+    },
+    {
+      "name": "近期记录含任务/时长/奖励",
+      "ok": true,
+      "detail": "{\"id\": 1, \"kind\": \"focus\", \"kind_label\": \"专注\", \"started_at\": 1797998400000, \"ended_at\": 1798003500000, \"day\": \"2026-12-23\", \"planned_min\": 25, \"actual_min\": 25, \"task\": \"写周报  第二行啊啊啊啊啊啊啊啊啊啊啊啊啊啊啊啊啊啊啊啊啊啊啊啊啊啊啊啊啊啊啊啊啊啊啊啊啊啊啊啊啊啊啊啊啊啊啊啊啊啊啊啊\", \"status\": \"completed\", \"status_label\": \"完成\", \"minutes\": 25, \"coins\": 18, \"exp\": 30, \"note\": \"\"}"
+    },
+    {
+      "name": "累计统计 1 次 25 分钟 1 天",
+      "ok": true,
+      "detail": "{\"sessions\": 1, \"minutes\": 25, \"days\": 1}"
+    },
+    {
+      "name": "养成收到金币和经验（含首次专注成就奖励）",
+      "ok": true,
+      "detail": "{\"coins\": 58, \"exp\": 45}"
+    },
+    {
+      "name": "养成总览今日专注 25 分钟",
+      "ok": true,
+      "detail": "{\"day\": \"2026-12-23\", \"actions\": {\"feed\": 0, \"pat\": 0, \"bath\": 0, \"play\": 0, \"sleep\": 0}, \"focus_sessions\": 1, \"focus_minutes\": 25}"
+    },
+    {
+      "name": "focus_log 兼容旧格式且只写 1 行",
+      "ok": true,
+      "detail": "[{\"minutes\": 25, \"started_at\": 1797998400000, \"finished_at\": 1798003500000, \"at\": \"2026-12-23 13:25:00\", \"source\": \"focus_timer\"}]"
+    },
+    {
+      "name": "再次轮询不重复结算/发奖",
+      "ok": true,
+      "detail": "false"
+    },
+    {
+      "name": "空闲时收尾返回 not_running",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "空闲时暂停返回 not_running",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "空闲时继续返回 not_paused",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "非法时长 -5 拒绝",
+      "ok": true,
+      "detail": "[false, \"bad_minutes\"]"
+    },
+    {
+      "name": "非法时长 0 拒绝",
+      "ok": true,
+      "detail": "[false, \"bad_minutes\"]"
+    },
+    {
+      "name": "非法时长 'abc' 拒绝",
+      "ok": true,
+      "detail": "[false, \"bad_minutes\"]"
+    },
+    {
+      "name": "非法时长 True 拒绝",
+      "ok": true,
+      "detail": "[false, \"bad_minutes\"]"
+    },
+    {
+      "name": "非法时长 [] 拒绝",
+      "ok": true,
+      "detail": "[false, \"bad_minutes\"]"
+    },
+    {
+      "name": "非法时长 {} 拒绝",
+      "ok": true,
+      "detail": "[false, \"bad_minutes\"]"
+    },
+    {
+      "name": "未知阶段回落 focus、时长上限 180",
+      "ok": true,
+      "detail": "{\"status\": \"running\", \"status_label\": \"进行中\", \"phase\": \"focus\", \"phase_label\": \"专注\", \"next_phase\": \"focus\", \"next_phase_label\": \"专注\", \"next_minutes\": 25, \"started_at\": 1797998400000, \"run_started_at\": 1797998400000, \"ends_at\": 1798009200000, \"remaining_sec\": 10800, \"left_sec\": 10800, \"elapsed_sec\": 0, \"planned_sec\": 10800, \"progress\": 0.0, \"task\": \"\", \"cycle\": 0, \"cycle_target\": 4, \"today_focus_min\": 0, \"today_goal_min\": 100, \"today_goal_pct\": 0, \"event_seq\": 0}"
+    },
+    {
+      "name": "短休息上限 60 分钟",
+      "ok": true,
+      "detail": "{\"status\": \"running\", \"status_label\": \"进行中\", \"phase\": \"short_break\", \"phase_label\": \"短休息\", \"next_phase\": \"short_break\", \"next_phase_label\": \"短休息\", \"next_minutes\": 5, \"started_at\": 1797998520000, \"run_started_at\": 1797998520000, \"ends_at\": 1798002120000, \"remaining_sec\": 3600, \"left_sec\": 3600, \"elapsed_sec\": 0, \"planned_sec\": 3600, \"progress\": 0.0, \"task\": \"\", \"cycle\": 0, \"cycle_target\": 4, \"today_focus_min\": 0, \"today_goal_min\": 100, \"today_goal_pct\": 0, \"event_seq\": 1}"
+    },
+    {
+      "name": "长休息上限 120 分钟",
+      "ok": true,
+      "detail": "{\"status\": \"running\", \"status_label\": \"进行中\", \"phase\": \"long_break\", \"phase_label\": \"长休息\", \"next_phase\": \"long_break\", \"next_phase_label\": \"长休息\", \"next_minutes\": 15, \"started_at\": 1797998640000, \"run_started_at\": 1797998640000, \"ends_at\": 1798005840000, \"remaining_sec\": 7200, \"left_sec\": 7200, \"elapsed_sec\": 0, \"planned_sec\": 7200, \"progress\": 0.0, \"task\": \"\", \"cycle\": 0, \"cycle_target\": 4, \"today_focus_min\": 0, \"today_goal_min\": 100, \"today_goal_pct\": 0, \"event_seq\": 2}"
+    },
+    {
+      "name": "数字字符串时长可用、控制字符清理",
+      "ok": true,
+      "detail": "60"
+    },
+    {
+      "name": "循环测试开始 1 分钟",
+      "ok": true,
+      "detail": "{\"status\": \"running\", \"status_label\": \"进行中\", \"phase\": \"focus\", \"phase_label\": \"专注\", \"next_phase\": \"focus\", \"next_phase_label\": \"专注\", \"next_minutes\": 1, \"started_at\": 1797998400000, \"run_started_at\": 1797998400000, \"ends_at\": 1797998460000, \"remaining_sec\": 60, \"left_sec\": 60, \"elapsed_sec\": 0, \"planned_sec\": 60, \"progress\": 0.0, \"task\": \"写周报\", \"cycle\": 0, \"cycle_target\": 2, \"today_focus_min\": 0, \"today_goal_min\": 100, \"today_goal_pct\": 0, \"event_seq\": 0}"
+    },
+    {
+      "name": "第 1 轮完成自动进入短休息",
+      "ok": true,
+      "detail": "{\"state\": {\"status\": \"running\", \"status_label\": \"进行中\", \"phase\": \"short_break\", \"phase_label\": \"短休息\", \"next_phase\": \"short_break\", \"next_phase_label\": \"短休息\", \"next_minutes\": 1, \"started_at\": 1797998460000, \"run_started_at\": 1797998460000, \"ends_at\": 1797998520000, \"remaining_sec\": 60, \"left_sec\": 60, \"elapsed_sec\": 0, \"planned_sec\": 60, \"progress\": 0.0, \"task\": \"写周报\", \"cycle\": 1, \"cycle_target\": 2, \"today_focus_min\": 1, \"today_goal_min\": 100, \"today_goal_pct\": 1, \"event_seq\": 1}, \"ev\": {\"id\": 1, \"type\": \"phase_done\", \"phase\": \"focus\", \"phase_label\": \"专注\", \"at\": 1797998460000, \"scheduled_end\": 1797998460000, \"late_sec\": 0, \"session_id\": 1, \"task\": \"写周报\", \"minutes\": 1, \"credited_minutes\": 1, \"actual_sec\": 60, \"coins\": 8, \"exp\": 15, \"unlocked\": [{\"id\": \"focus_1\", \"name\": \"安静陪你\", \"desc\": \"完整走完 1 次专注陪伴。\", \"icon\": \"⏱️\", \"coins\": 20, \"exp\": 15, \"level_gained\": 0}], \"next_phase\": \"short_break\", \"next_minutes\": 1, \"auto_started\": true, \"notes_open\": 0, \"message\": \"这一轮专注完了，记了 1 分钟。 养成收到啦：+8 金币 +15 经验。 现在自动开始短休息 1 分钟。\"}}"
+    },
+    {
+      "name": "短休息中途不自动切段",
+      "ok": true,
+      "detail": "{\"status\": \"running\", \"status_label\": \"进行中\", \"phase\": \"short_break\", \"phase_label\": \"短休息\", \"next_phase\": \"short_break\", \"next_phase_label\": \"短休息\", \"next_minutes\": 1, \"started_at\": 1797998460000, \"run_started_at\": 1797998460000, \"ends_at\": 1797998520000, \"remaining_sec\": 30, \"left_sec\": 30, \"elapsed_sec\": 30, \"planned_sec\": 60, \"progress\": 0.5, \"task\": \"写周报\", \"cycle\": 1, \"cycle_target\": 2, \"today_focus_min\": 1, \"today_goal_min\": 100, \"today_goal_pct\": 1, \"event_seq\": 1}"
+    },
+    {
+      "name": "短休息结束自动开下一轮专注，任务清空",
+      "ok": true,
+      "detail": "{\"state\": {\"status\": \"running\", \"status_label\": \"进行中\", \"phase\": \"focus\", \"phase_label\": \"专注\", \"next_phase\": \"focus\", \"next_phase_label\": \"专注\", \"next_minutes\": 1, \"started_at\": 1797998520000, \"run_started_at\": 1797998520000, \"ends_at\": 1797998580000, \"remaining_sec\": 60, \"left_sec\": 60, \"elapsed_sec\": 0, \"planned_sec\": 60, \"progress\": 0.0, \"task\": \"\", \"cycle\": 1, \"cycle_target\": 2, \"today_focus_min\": 1, \"today_goal_min\": 100, \"today_goal_pct\": 1, \"event_seq\": 2}, \"ev\": {\"id\": 2, \"type\": \"phase_done\", \"phase\": \"short_break\", \"phase_label\": \"短休息\", \"at\": 1797998520000, \"scheduled_end\": 1797998520000, \"late_sec\": 0, \"session_id\": 2, \"task\": \"\", \"minutes\": 0, \"credited_minutes\": 0, \"actual_sec\": 60, \"coins\": 0, \"exp\": 0, \"unlocked\": [], \"next_phase\": \"focus\", \"next_minutes\": 1, \"auto_started\": true, \"notes_open\": 0, \"message\": \"短休息结束。 新一段专注已经开始，1 分钟。\"}}"
+    },
+    {
+      "name": "第 2 轮完成自动进入长休息",
+      "ok": true,
+      "detail": "{\"state\": {\"status\": \"running\", \"status_label\": \"进行中\", \"phase\": \"long_break\", \"phase_label\": \"长休息\", \"next_phase\": \"long_break\", \"next_phase_label\": \"长休息\", \"next_minutes\": 2, \"started_at\": 1797998580000, \"run_started_at\": 1797998580000, \"ends_at\": 1797998700000, \"remaining_sec\": 120, \"left_sec\": 120, \"elapsed_sec\": 0, \"planned_sec\": 120, \"progress\": 0.0, \"task\": \"\", \"cycle\": 2, \"cycle_target\": 2, \"today_focus_min\": 2, \"today_goal_min\": 100, \"today_goal_pct\": 2, \"event_seq\": 3}, \"ev\": {\"id\": 3, \"type\": \"phase_done\", \"phase\": \"focus\", \"phase_label\": \"专注\", \"at\": 1797998580000, \"scheduled_end\": 1797998580000, \"late_sec\": 0, \"session_id\": 3, \"task\": \"\", \"minutes\": 1, \"credited_minutes\": 1, \"actual_sec\": 60, \"coins\": 8, \"exp\": 15, \"unlocked\": [], \"next_phase\": \"long_break\", \"next_minutes\": 2, \"auto_started\": true, \"notes_open\": 0, \"message\": \"这一轮专注完了，记了 1 分钟。 养成收到啦：+8 金币 +15 经验。 现在自动开始长休息 2 分钟。\"}}"
+    },
+    {
+      "name": "长休息结束清零循环并自动开新专注",
+      "ok": true,
+      "detail": "{\"status\": \"running\", \"status_label\": \"进行中\", \"phase\": \"focus\", \"phase_label\": \"专注\", \"next_phase\": \"focus\", \"next_phase_label\": \"专注\", \"next_minutes\": 1, \"started_at\": 1797998700000, \"run_started_at\": 1797998700000, \"ends_at\": 1797998760000, \"remaining_sec\": 60, \"left_sec\": 60, \"elapsed_sec\": 0, \"planned_sec\": 60, \"progress\": 0.0, \"task\": \"\", \"cycle\": 0, \"cycle_target\": 2, \"today_focus_min\": 2, \"today_goal_min\": 100, \"today_goal_pct\": 2, \"event_seq\": 4}"
+    },
+    {
+      "name": "离线很久只结算当前一轮并立即开休息，不连环补算",
+      "ok": true,
+      "detail": "{\"state\": {\"status\": \"running\", \"status_label\": \"进行中\", \"phase\": \"short_break\", \"phase_label\": \"短休息\", \"next_phase\": \"short_break\", \"next_phase_label\": \"短休息\", \"next_minutes\": 1, \"started_at\": 1798002000000, \"run_started_at\": 1798002000000, \"ends_at\": 1798002060000, \"remaining_sec\": 60, \"left_sec\": 60, \"elapsed_sec\": 0, \"planned_sec\": 60, \"progress\": 0.0, \"task\": \"\", \"cycle\": 1, \"cycle_target\": 2, \"today_focus_min\": 3, \"today_goal_min\": 100, \"today_goal_pct\": 3, \"event_seq\": 5}, \"late_sec\": 3240}"
+    },
+    {
+      "name": "3 轮完整专注累计与今日统计",
+      "ok": true,
+      "detail": "{\"sessions\": 3, \"minutes\": 3, \"days\": 1}"
+    },
+    {
+      "name": "每轮专注各写一条 focus_log",
+      "ok": true,
+      "detail": "3"
+    },
+    {
+      "name": "3 轮各发一次养成奖励（首次含成就奖励）",
+      "ok": true,
+      "detail": "{\"coins\": 64, \"exp\": 60}"
+    },
+    {
+      "name": "breaks 也记进近期记录",
+      "ok": true,
+      "detail": "[[\"focus\", \"completed\"], [\"long_break\", \"completed\"], [\"focus\", \"completed\"], [\"short_break\", \"completed\"], [\"focus\", \"completed\"]]"
+    },
+    {
+      "name": "不满 5 分钟提前收尾不记时长",
+      "ok": true,
+      "detail": "{\"id\": 1, \"type\": \"early_end\", \"phase\": \"focus\", \"phase_label\": \"专注\", \"at\": 1797998699000, \"session_id\": 1, \"task\": \"看文档\", \"minutes\": 0, \"credited_minutes\": 0, \"actual_sec\": 299, \"coins\": 0, \"exp\": 0, \"unlocked\": [], \"next_phase\": \"focus\", \"next_minutes\": 25, \"auto_started\": false, \"notes_open\": 0, \"message\": \"这次不到 5 分钟，不记时长，也不扣任何东西。\"}"
+    },
+    {
+      "name": "不满 5 分钟记录为提前收尾且无奖励",
+      "ok": true,
+      "detail": "{\"id\": 1, \"kind\": \"focus\", \"kind_label\": \"专注\", \"started_at\": 1797998400000, \"ended_at\": 1797998699000, \"day\": \"2026-12-23\", \"planned_min\": 25, \"actual_min\": 4, \"task\": \"看文档\", \"status\": \"ended_early\", \"status_label\": \"提前收尾\", \"minutes\": 0, \"coins\": 0, \"exp\": 0, \"note\": \"\"}"
+    },
+    {
+      "name": "满 10 分钟提前收尾按一半记 5 分钟",
+      "ok": true,
+      "detail": "{\"id\": 2, \"type\": \"early_end\", \"phase\": \"focus\", \"phase_label\": \"专注\", \"at\": 1798002600000, \"session_id\": 2, \"task\": \"写方案\", \"minutes\": 5, \"credited_minutes\": 5, \"actual_sec\": 600, \"coins\": 10, \"exp\": 18, \"unlocked\": [{\"id\": \"focus_1\", \"name\": \"安静陪你\", \"desc\": \"完整走完 1 次专注陪伴。\", \"icon\": \"⏱️\", \"coins\": 20, \"exp\": 15, \"level_gained\": 0}], \"next_phase\": \"focus\", \"next_minutes\": 25, \"auto_started\": false, \"notes_open\": 0, \"message\": \"提前收尾：实际专注 10 分钟，按一半折算记了 5 分钟。 养成收到：+10 金币 +18 经验。\"}"
+    },
+    {
+      "name": "提前收尾记录时长与奖励",
+      "ok": true,
+      "detail": "{\"id\": 2, \"kind\": \"focus\", \"kind_label\": \"专注\", \"started_at\": 1798002000000, \"ended_at\": 1798002600000, \"day\": \"2026-12-23\", \"planned_min\": 25, \"actual_min\": 10, \"task\": \"写方案\", \"status\": \"ended_early\", \"status_label\": \"提前收尾\", \"minutes\": 5, \"coins\": 10, \"exp\": 18, \"note\": \"\"}"
+    },
+    {
+      "name": "提前收尾计入今日统计与养成",
+      "ok": true,
+      "detail": "{\"day\": \"2026-12-23\", \"focus_min\": 5, \"sessions\": 0, \"ended_early\": 2, \"goal_min\": 100, \"goal_left_min\": 95, \"goal_pct\": 5, \"goal_met\": false}"
+    },
+    {
+      "name": "提前收尾写 focus_log 1 行 5 分钟",
+      "ok": true,
+      "detail": "[{\"minutes\": 5, \"started_at\": 1798002000000, \"finished_at\": 1798002600000, \"at\": \"2026-12-23 13:10:00\", \"source\": \"focus_timer\"}]"
+    },
+    {
+      "name": "提前收尾不计入 all_time 完成次数",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "暂停很久仍在暂停",
+      "ok": true,
+      "detail": "{\"status\": \"paused\", \"status_label\": \"已暂停\", \"phase\": \"focus\", \"phase_label\": \"专注\", \"next_phase\": \"focus\", \"next_phase_label\": \"专注\", \"next_minutes\": 25, \"started_at\": 1798005600000, \"run_started_at\": 0, \"ends_at\": 0, \"remaining_sec\": 1020, \"left_sec\": 1020, \"elapsed_sec\": 480, \"planned_sec\": 1500, \"progress\": 0.32, \"task\": \"\", \"cycle\": 0, \"cycle_target\": 4, \"today_focus_min\": 5, \"today_goal_min\": 100, \"today_goal_pct\": 5, \"event_seq\": 2}"
+    },
+    {
+      "name": "暂停状态收尾按实际 8 分钟折半记 4 分钟",
+      "ok": true,
+      "detail": "{\"id\": 3, \"kind\": \"focus\", \"kind_label\": \"专注\", \"started_at\": 1798005600000, \"ended_at\": 1798009200000, \"day\": \"2026-12-23\", \"planned_min\": 25, \"actual_min\": 8, \"task\": \"\", \"status\": \"ended_early\", \"status_label\": \"提前收尾\", \"minutes\": 4, \"coins\": 8, \"exp\": 15, \"note\": \"\"}"
+    },
+    {
+      "name": "三次提前收尾养成金币累计（含首次成就奖励）",
+      "ok": true,
+      "detail": "58"
+    },
+    {
+      "name": "手动短休息 5 分钟",
+      "ok": true,
+      "detail": "{\"status\": \"running\", \"status_label\": \"进行中\", \"phase\": \"short_break\", \"phase_label\": \"短休息\", \"next_phase\": \"short_break\", \"next_phase_label\": \"短休息\", \"next_minutes\": 5, \"started_at\": 1797998400000, \"run_started_at\": 1797998400000, \"ends_at\": 1797998700000, \"remaining_sec\": 300, \"left_sec\": 300, \"elapsed_sec\": 0, \"planned_sec\": 300, \"progress\": 0.0, \"task\": \"\", \"cycle\": 0, \"cycle_target\": 4, \"today_focus_min\": 0, \"today_goal_min\": 100, \"today_goal_pct\": 0, \"event_seq\": 0}"
+    },
+    {
+      "name": "短休息完成回专注，不发专注奖励",
+      "ok": true,
+      "detail": "{\"state\": {\"status\": \"idle\", \"status_label\": \"待开始\", \"phase\": \"focus\", \"phase_label\": \"专注\", \"next_phase\": \"focus\", \"next_phase_label\": \"专注\", \"next_minutes\": 25, \"started_at\": 0, \"run_started_at\": 0, \"ends_at\": 0, \"remaining_sec\": 1500, \"left_sec\": 1500, \"elapsed_sec\": 0, \"planned_sec\": 1500, \"progress\": 0.0, \"task\": \"\", \"cycle\": 0, \"cycle_target\": 4, \"today_focus_min\": 0, \"today_goal_min\": 100, \"today_goal_pct\": 0, \"event_seq\": 1}, \"ev\": {\"id\": 1, \"type\": \"phase_done\", \"phase\": \"short_break\", \"phase_label\": \"短休息\", \"at\": 1797998700000, \"scheduled_end\": 1797998700000, \"late_sec\": 0, \"session_id\": 1, \"task\": \"\", \"minutes\": 0, \"credited_minutes\": 0, \"actual_sec\": 300, \"coins\": 0, \"exp\": 0, \"unlocked\": [], \"next_phase\": \"focus\", \"next_minutes\": 25, \"auto_started\": false, \"notes_open\": 0, \"message\": \"短休息结束。 缓过来了就再开一轮。\"}}"
+    },
+    {
+      "name": "短休息完成后近期记录 1 条休息",
+      "ok": true,
+      "detail": "[{\"id\": 1, \"kind\": \"short_break\", \"kind_label\": \"短休息\", \"started_at\": 1797998400000, \"ended_at\": 1797998700000, \"day\": \"2026-12-23\", \"planned_min\": 5, \"actual_min\": 5, \"task\": \"\", \"status\": \"completed\", \"status_label\": \"完成\", \"minutes\": 0, \"coins\": 0, \"exp\": 0, \"note\": \"\"}]"
+    },
+    {
+      "name": "长休息提前收尾会把循环清零",
+      "ok": true,
+      "detail": "{\"cycle\": 0, \"ev\": {\"id\": 2, \"type\": \"break_ended\", \"phase\": \"long_break\", \"phase_label\": \"长休息\", \"at\": 1797999180000, \"session_id\": 2, \"task\": \"\", \"minutes\": 0, \"credited_minutes\": 0, \"actual_sec\": 180, \"coins\": 0, \"exp\": 0, \"unlocked\": [], \"next_phase\": \"focus\", \"next_minutes\": 25, \"auto_started\": false, \"notes_open\": 0, \"message\": \"长休息先到这儿，随时可以开始下一轮。\"}}"
+    },
+    {
+      "name": "短休息提前收尾保留循环计数",
+      "ok": true,
+      "detail": "{\"status\": \"idle\", \"status_label\": \"待开始\", \"phase\": \"focus\", \"phase_label\": \"专注\", \"next_phase\": \"focus\", \"next_phase_label\": \"专注\", \"next_minutes\": 25, \"started_at\": 0, \"run_started_at\": 0, \"ends_at\": 0, \"remaining_sec\": 1500, \"left_sec\": 1500, \"elapsed_sec\": 0, \"planned_sec\": 1500, \"progress\": 0.0, \"task\": \"\", \"cycle\": 2, \"cycle_target\": 4, \"today_focus_min\": 0, \"today_goal_min\": 100, \"today_goal_pct\": 0, \"event_seq\": 3}"
+    },
+    {
+      "name": "休息类记录不发金币、不计今日专注",
+      "ok": true,
+      "detail": "{\"day\": \"2026-12-23\", \"focus_min\": 0, \"sessions\": 0, \"ended_early\": 0, \"goal_min\": 100, \"goal_left_min\": 100, \"goal_pct\": 0, \"goal_met\": false}"
+    },
+    {
+      "name": "空白小纸条拒绝",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "小纸条写入、清洗换行并截断 200 字",
+      "ok": true,
+      "detail": "[{\"id\": 1, \"session_started_at\": 0, \"task\": \"\", \"text\": \"想到要回邮件 还有 买猫粮 喵喵喵喵喵喵喵喵喵喵喵喵喵喵喵喵喵喵喵喵喵喵喵喵喵喵喵喵喵喵喵喵喵喵喵喵喵喵喵喵喵喵喵喵喵喵喵喵喵喵喵喵喵喵喵喵喵喵喵喵喵喵喵喵喵喵喵喵喵喵喵喵喵喵喵喵喵喵喵喵喵喵喵喵喵喵喵喵喵喵喵喵喵喵喵喵喵喵喵喵喵喵喵喵喵喵喵喵喵喵喵喵喵喵喵喵喵喵喵喵喵喵喵喵喵喵喵喵喵喵喵喵喵喵喵喵喵喵喵喵喵喵喵喵喵喵喵喵喵喵喵喵喵喵喵喵喵喵喵喵喵喵喵喵喵喵喵喵喵喵喵喵喵喵喵喵喵喵喵喵喵喵喵喵喵喵\", \"created_at\": 1797998400000, \"created_day\": \"2026-12-23\", \"done\": false, \"done_at\": 0}]"
+    },
+    {
+      "name": "专注时小纸条绑定当前任务和开始时间",
+      "ok": true,
+      "detail": "{\"id\": 2, \"session_started_at\": 1797998401000, \"task\": \"写方案\", \"text\": \"给设计师发消息\", \"created_at\": 1797998700000, \"created_day\": \"2026-12-23\", \"done\": false, \"done_at\": 0}"
+    },
+    {
+      "name": "划掉小纸条后从待看列表移除",
+      "ok": true,
+      "detail": "[1]"
+    },
+    {
+      "name": "重复划掉幂等",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "划掉不存在的小纸条返回 not_found",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "非法小纸条 id 返回 bad_id",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "收尾事件带未看小纸条数量",
+      "ok": true,
+      "detail": "{\"id\": 1, \"type\": \"early_end\", \"phase\": \"focus\", \"phase_label\": \"专注\", \"at\": 1797998880000, \"session_id\": 1, \"task\": \"写方案\", \"minutes\": 3, \"credited_minutes\": 3, \"actual_sec\": 479, \"coins\": 8, \"exp\": 15, \"unlocked\": [{\"id\": \"focus_1\", \"name\": \"安静陪你\", \"desc\": \"完整走完 1 次专注陪伴。\", \"icon\": \"⏱️\", \"coins\": 20, \"exp\": 15, \"level_gained\": 0}], \"next_phase\": \"focus\", \"next_minutes\": 25, \"auto_started\": false, \"notes_open\": 1, \"message\": \"提前收尾：实际专注 7 分钟，按一半折算记了 3 分钟。 养成收到：+8 金币 +15 经验。\"}"
+    },
+    {
+      "name": "专注到点事件提示攒了 2 张小纸条",
+      "ok": true,
+      "detail": "{\"id\": 1, \"type\": \"phase_done\", \"phase\": \"focus\", \"phase_label\": \"专注\", \"at\": 1797998460000, \"scheduled_end\": 1797998460000, \"late_sec\": 0, \"session_id\": 1, \"task\": \"整理\", \"minutes\": 1, \"credited_minutes\": 1, \"actual_sec\": 60, \"coins\": 8, \"exp\": 15, \"unlocked\": [{\"id\": \"focus_1\", \"name\": \"安静陪你\", \"desc\": \"完整走完 1 次专注陪伴。\", \"icon\": \"⏱️\", \"coins\": 20, \"exp\": 15, \"level_gained\": 0}], \"next_phase\": \"short_break\", \"next_minutes\": 5, \"auto_started\": false, \"notes_open\": 2, \"message\": \"这一轮专注完了，记了 1 分钟。 养成收到啦：+8 金币 +15 经验。 起来走两步、喝口水吧。 专注时攒了 2 张小纸条，休息时翻翻看。\"}"
+    },
+    {
+      "name": "小纸条留到休息时仍可看",
+      "ok": true,
+      "detail": "{\"status\": \"idle\", \"status_label\": \"待开始\", \"phase\": \"short_break\", \"phase_label\": \"短休息\", \"next_phase\": \"short_break\", \"next_phase_label\": \"短休息\", \"next_minutes\": 5, \"started_at\": 0, \"run_started_at\": 0, \"ends_at\": 0, \"remaining_sec\": 300, \"left_sec\": 300, \"elapsed_sec\": 0, \"planned_sec\": 300, \"progress\": 0.0, \"task\": \"\", \"cycle\": 1, \"cycle_target\": 4, \"today_focus_min\": 1, \"today_goal_min\": 100, \"today_goal_pct\": 1, \"event_seq\": 1}"
+    },
+    {
+      "name": "待看小纸条上限 50 张并提示先划掉",
+      "ok": true,
+      "detail": "too_many"
+    },
+    {
+      "name": "没有专注记录时写心得返回 not_found",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "两段专注记录 id 不同",
+      "ok": true,
+      "detail": "[1, 2]"
+    },
+    {
+      "name": "指定 session 写心得成功",
+      "ok": true,
+      "detail": "[\"\", \"A 这轮挺顺，没被消息打断。\"]"
+    },
+    {
+      "name": "不指定 session 默认给最近一次专注写心得",
+      "ok": true,
+      "detail": "2"
+    },
+    {
+      "name": "同一段心得可以改",
+      "ok": true,
+      "detail": "覆盖 A 的心得"
+    },
+    {
+      "name": "心得空白拒绝",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "心得不存在的 session 返回 not_found",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "心得截断 200 字并清理控制字符",
+      "ok": true,
+      "detail": "200"
+    },
+    {
+      "name": "有休息记录时仍只挑 focus 记录",
+      "ok": true,
+      "detail": "2"
+    },
+    {
+      "name": "近 7 天按天汇总正确",
+      "ok": true,
+      "detail": "{\"2026-12-17\": 0, \"2026-12-18\": 0, \"2026-12-19\": 0, \"2026-12-20\": 0, \"2026-12-21\": 30, \"2026-12-22\": 50, \"2026-12-23\": 100}"
+    },
+    {
+      "name": "周统计合计/活跃/达标/最佳",
+      "ok": true,
+      "detail": "{\"day\": \"2026-12-23\", \"weekday\": \"周三\", \"is_today\": true, \"focus_min\": 100, \"sessions\": 1, \"goal_met\": true}"
+    },
+    {
+      "name": "今日达标 100%",
+      "ok": true,
+      "detail": "{\"day\": \"2026-12-23\", \"focus_min\": 100, \"sessions\": 1, \"ended_early\": 0, \"goal_min\": 100, \"goal_left_min\": 0, \"goal_pct\": 100, \"goal_met\": true}"
+    },
+    {
+      "name": "目标改为 60 后今天仍达标、周达标 1 天",
+      "ok": true,
+      "detail": "{\"day\": \"2026-12-23\", \"focus_min\": 100, \"sessions\": 1, \"ended_early\": 0, \"goal_min\": 60, \"goal_left_min\": 0, \"goal_pct\": 100, \"goal_met\": true}"
+    },
+    {
+      "name": "目标改为 120 后今天 83% 未达标",
+      "ok": true,
+      "detail": "{\"day\": \"2026-12-23\", \"focus_min\": 100, \"sessions\": 1, \"ended_early\": 0, \"goal_min\": 120, \"goal_left_min\": 20, \"goal_pct\": 83, \"goal_met\": false}"
+    },
+    {
+      "name": "7 天外的专注不进本周但进累计",
+      "ok": true,
+      "detail": "{\"sessions\": 4, \"minutes\": 200, \"days\": 4}"
+    },
+    {
+      "name": "系统时间回拨不会提前结算/负数",
+      "ok": true,
+      "detail": "{\"status\": \"running\", \"status_label\": \"进行中\", \"phase\": \"focus\", \"phase_label\": \"专注\", \"next_phase\": \"focus\", \"next_phase_label\": \"专注\", \"next_minutes\": 25, \"started_at\": 1797998400000, \"run_started_at\": 1797998400000, \"ends_at\": 1797999000000, \"remaining_sec\": 600, \"left_sec\": 600, \"elapsed_sec\": 0, \"planned_sec\": 600, \"progress\": 0.0, \"task\": \"回滚\", \"cycle\": 0, \"cycle_target\": 4, \"today_focus_min\": 0, \"today_goal_min\": 100, \"today_goal_pct\": 0, \"event_seq\": 0}"
+    },
+    {
+      "name": "时间恢复后正常结算一次",
+      "ok": true,
+      "detail": "{\"status\": \"idle\", \"status_label\": \"待开始\", \"phase\": \"short_break\", \"phase_label\": \"短休息\", \"next_phase\": \"short_break\", \"next_phase_label\": \"短休息\", \"next_minutes\": 5, \"started_at\": 0, \"run_started_at\": 0, \"ends_at\": 0, \"remaining_sec\": 300, \"left_sec\": 300, \"elapsed_sec\": 0, \"planned_sec\": 300, \"progress\": 0.0, \"task\": \"\", \"cycle\": 1, \"cycle_target\": 4, \"today_focus_min\": 10, \"today_goal_min\": 100, \"today_goal_pct\": 10, \"event_seq\": 1}"
+    },
+    {
+      "name": "脏状态行自动修复为空闲专注",
+      "ok": true,
+      "detail": "{\"status\": \"idle\", \"status_label\": \"待开始\", \"phase\": \"focus\", \"phase_label\": \"专注\", \"next_phase\": \"focus\", \"next_phase_label\": \"专注\", \"next_minutes\": 25, \"started_at\": 0, \"run_started_at\": 0, \"ends_at\": 0, \"remaining_sec\": 1500, \"left_sec\": 1500, \"elapsed_sec\": 0, \"planned_sec\": 1500, \"progress\": 0.0, \"task\": \"123\", \"cycle\": 0, \"cycle_target\": 4, \"today_focus_min\": 10, \"today_goal_min\": 100, \"today_goal_pct\": 10, \"event_seq\": 0}"
+    },
+    {
+      "name": "last_event 非对象当空处理",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "被写大的截止时间拉回本段上限",
+      "ok": true,
+      "detail": "{\"status\": \"running\", \"status_label\": \"进行中\", \"phase\": \"focus\", \"phase_label\": \"专注\", \"next_phase\": \"focus\", \"next_phase_label\": \"专注\", \"next_minutes\": 25, \"started_at\": 1798000200000, \"run_started_at\": 1798000200000, \"ends_at\": 1798000800000, \"remaining_sec\": 599, \"left_sec\": 599, \"elapsed_sec\": 1, \"planned_sec\": 600, \"progress\": 0.0017, \"task\": \"脏截止时间\", \"cycle\": 0, \"cycle_target\": 4, \"today_focus_min\": 10, \"today_goal_min\": 100, \"today_goal_pct\": 10, \"event_seq\": 0}"
+    },
+    {
+      "name": "运行中缺 run_started_at/ends_at 自动补齐",
+      "ok": true,
+      "detail": "{\"status\": \"running\", \"status_label\": \"进行中\", \"phase\": \"focus\", \"phase_label\": \"专注\", \"next_phase\": \"focus\", \"next_phase_label\": \"专注\", \"next_minutes\": 25, \"started_at\": 1798000200000, \"run_started_at\": 1798000200000, \"ends_at\": 1798000800000, \"remaining_sec\": 598, \"left_sec\": 598, \"elapsed_sec\": 2, \"planned_sec\": 600, \"progress\": 0.0033, \"task\": \"脏截止时间\", \"cycle\": 0, \"cycle_target\": 4, \"today_focus_min\": 10, \"today_goal_min\": 100, \"today_goal_pct\": 10, \"event_seq\": 0}"
+    },
+    {
+      "name": "脏偏好行逐项回落/夹紧",
+      "ok": true,
+      "detail": "{\"focus_min\": 25, \"short_break_min\": 60, \"long_break_min\": 1, \"long_break_every\": 2, \"auto_next\": 1, \"sound_on\": 0, \"daily_goal_min\": 100}"
+    },
+    {
+      "name": "脏专注记录不拖垮统计与列表",
+      "ok": true,
+      "detail": "[{\"id\": 3, \"kind\": \"focus\", \"kind_label\": \"专注\", \"started_at\": 1, \"ended_at\": 0, \"day\": \"\", \"planned_min\": 0, \"actual_min\": 0, \"task\": \"123\", \"status\": \"completed\", \"status_label\": \"完成\", \"minutes\": 0, \"coins\": 0, \"exp\": 0, \"note\": \"n\"}]"
+    },
+    {
+      "name": "12 线程并发轮询全部返回 ok",
+      "ok": true,
+      "detail": "[[true, null], [true, null], [true, null]]"
+    },
+    {
+      "name": "并发结算只真正落库一次",
+      "ok": true,
+      "detail": "[true, false, false, false, false, false, false, false, false, false, false, false]"
+    },
+    {
+      "name": "并发后仅 1 条专注记录/1 条养成记录/1 条日志",
+      "ok": true,
+      "detail": "{\"rows\": 1, \"care\": 1, \"ev\": {\"id\": 1, \"type\": \"phase_done\", \"phase\": \"focus\", \"phase_label\": \"专注\", \"at\": 1797998461000, \"scheduled_end\": 1797998460000, \"late_sec\": 1, \"session_id\": 1, \"task\": \"并发\", \"minutes\": 1, \"credited_minutes\": 1, \"actual_sec\": 60, \"coins\": 8, \"exp\": 15, \"unlocked\": [{\"id\": \"focus_1\", \"name\": \"安静陪你\", \"desc\": \"完整走完 1 次专注陪伴。\", \"icon\": \"⏱️\", \"coins\": 20, \"exp\": 15, \"level_gained\": 0}], \"next_phase\": \"short_break\", \"next_minutes\": 5, \"auto_started\": false, \"notes_open\": 0, \"message\": \"这一轮专注完了，记了 1 分钟。 养成收到啦：+8 金币 +15 经验。 起来走两步、喝口水吧。\"}}"
+    },
+    {
+      "name": "并发后养成金币只加一次（含首次成就奖励）",
+      "ok": true,
+      "detail": "48"
+    },
+    {
+      "name": "崩溃重放不重复插记录/不发第二份奖励/不重复写日志",
+      "ok": true,
+      "detail": "{\"rows\": 1, \"care\": 1, \"ev\": {\"id\": 1, \"type\": \"phase_done\", \"phase\": \"focus\", \"phase_label\": \"专注\", \"at\": 1797998463000, \"scheduled_end\": 1797998460000, \"late_sec\": 3, \"session_id\": 1, \"task\": \"dup\", \"minutes\": 1, \"credited_minutes\": 1, \"actual_sec\": 60, \"coins\": 0, \"exp\": 0, \"unlocked\": [], \"next_phase\": \"short_break\", \"next_minutes\": 5, \"auto_started\": false, \"notes_open\": 0, \"message\": \"这一轮专注完了，记了 1 分钟。 起来走两步、喝口水吧。\"}}"
+    },
+    {
+      "name": "重放后今日时长仍只算 1 分钟",
+      "ok": true,
+      "detail": "{\"day\": \"2026-12-23\", \"focus_min\": 1, \"sessions\": 1, \"ended_early\": 0, \"goal_min\": 100, \"goal_left_min\": 99, \"goal_pct\": 1, \"goal_met\": false}"
+    },
+    {
+      "name": "focus_log 有坏行时仍能正常结算追加",
+      "ok": true,
+      "detail": "[\"not json\", \"{\\\"started_at\\\": \\\"x\\\"}\", \"\", \"{\\\"minutes\\\": 1, \\\"started_at\\\": 1797998400000, \\\"finished_at\\\": 1797998460000, \\\"at\\\": \\\"2026-12-23 12:01:00\\\", \\\"source\\\": \\\"focus_timer\\\"}\"]"
+    },
+    {
+      "name": "坏行之后继续扫描到已有 started_at 不错判",
+      "ok": true,
+      "detail": "{\"id\": 2, \"type\": \"phase_done\", \"phase\": \"focus\", \"phase_label\": \"专注\", \"at\": 1797999060000, \"scheduled_end\": 1797999060000, \"late_sec\": 0, \"session_id\": 2, \"task\": \"坏日志2\", \"minutes\": 1, \"credited_minutes\": 1, \"actual_sec\": 60, \"coins\": 8, \"exp\": 15, \"unlocked\": [], \"next_phase\": \"short_break\", \"next_minutes\": 5, \"auto_started\": false, \"notes_open\": 0, \"message\": \"这一轮专注完了，记了 1 分钟。 养成收到啦：+8 金币 +15 经验。 起来走两步、喝口水吧。\"}"
+    },
+    {
+      "name": "专注舱专注中走别打扰闸门",
+      "ok": true,
+      "detail": "60000"
+    },
+    {
+      "name": "暂停后不再别打扰",
+      "ok": true,
+      "detail": "0"
+    },
+    {
+      "name": "继续后恢复别打扰",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "收尾后解放别打扰",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "专注完成自动进休息时不算专注闸门",
+      "ok": true,
+      "detail": "{\"status\": \"running\", \"status_label\": \"进行中\", \"phase\": \"short_break\", \"phase_label\": \"短休息\", \"next_phase\": \"short_break\", \"next_phase_label\": \"短休息\", \"next_minutes\": 5, \"started_at\": 1798095393390, \"run_started_at\": 1798095393390, \"ends_at\": 1798095693390, \"remaining_sec\": 300, \"left_sec\": 300, \"elapsed_sec\": 0, \"planned_sec\": 300, \"progress\": 0.0, \"task\": \"自动休息\", \"cycle\": 1, \"cycle_target\": 4, \"today_focus_min\": 1, \"today_goal_min\": 100, \"today_goal_pct\": 1, \"event_seq\": 2}"
+    },
+    {
+      "name": "旧手动别打扰仍可用",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "旧手动别打扰可关闭",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "GET /api/focus/timer 形状",
+      "ok": true,
+      "detail": "[\"ok\", \"state\", \"prefs\", \"today\", \"week\", \"recent\", \"notes\", \"last_event\", \"all_time\", \"server_now\"]"
+    },
+    {
+      "name": "POST /api/focus/prefs 正常",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "POST /api/focus/prefs 非法拒绝",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "POST /api/focus/timer/start 开始",
+      "ok": true,
+      "detail": "{\"status\": \"running\", \"status_label\": \"进行中\", \"phase\": \"focus\", \"phase_label\": \"专注\", \"next_phase\": \"focus\", \"next_phase_label\": \"专注\", \"next_minutes\": 25, \"started_at\": 1798095298518, \"run_started_at\": 1798095298518, \"ends_at\": 1798095358518, \"remaining_sec\": 60, \"left_sec\": 60, \"elapsed_sec\": 0, \"planned_sec\": 60, \"progress\": 0.0, \"task\": \"接口测试\", \"cycle\": 0, \"cycle_target\": 4, \"today_focus_min\": 0, \"today_goal_min\": 50, \"today_goal_pct\": 0, \"event_seq\": 0}"
+    },
+    {
+      "name": "进行中重复开始忙拒绝",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "GET /api/focus/timer/snapshot 进行中",
+      "ok": true,
+      "detail": "{\"ok\": true, \"status\": \"running\", \"phase\": \"focus\", \"phase_label\": \"专注\", \"left_sec\": 60, \"planned_sec\": 60, \"ends_at\": 1798095358518, \"task\": \"接口测试\", \"event_seq\": 0, \"last_event\": null, \"today_focus_min\": 0, \"today_goal_min\": 50, \"sound_on\": 1, \"server_now\": 1798095298519, \"settled\": false}"
+    },
+    {
+      "name": "POST pause 暂停",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "POST resume 继续",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "POST /api/focus/notes 写入",
+      "ok": true,
+      "detail": "[{\"id\": 1, \"session_started_at\": 1798095298518, \"task\": \"接口测试\", \"text\": \"接口纸条\", \"created_at\": 1798095298522, \"created_day\": \"2026-12-24\", \"done\": false, \"done_at\": 0}]"
+    },
+    {
+      "name": "POST /api/focus/notes/{id}/done 划掉",
+      "ok": true,
+      "detail": "[]"
+    },
+    {
+      "name": "POST /api/focus/notes 空白拒绝",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "POST end 提前收尾",
+      "ok": true,
+      "detail": "这次不到 5 分钟，不记时长，也不扣任何东西。"
+    },
+    {
+      "name": "接口开始的一轮可由后台结算",
+      "ok": true,
+      "detail": "{\"id\": 2, \"type\": \"phase_done\", \"phase\": \"focus\", \"phase_label\": \"专注\", \"at\": 1798095359525, \"scheduled_end\": 1798095358525, \"late_sec\": 1, \"session_id\": 2, \"task\": \"接口完成\", \"minutes\": 1, \"credited_minutes\": 1, \"actual_sec\": 60, \"coins\": 8, \"exp\": 15, \"unlocked\": [{\"id\": \"focus_1\", \"name\": \"安静陪你\", \"desc\": \"完整走完 1 次专注陪伴。\", \"icon\": \"⏱️\", \"coins\": 20, \"exp\": 15, \"level_gained\": 0}], \"next_phase\": \"short_break\", \"next_minutes\": 5, \"auto_started\": false, \"notes_open\": 0, \"message\": \"这一轮专注完了，记了 1 分钟。 养成收到啦：+8 金币 +15 经验。 起来走两步、喝口水吧。\"}"
+    },
+    {
+      "name": "POST /api/focus/sessions/note 保存心得",
+      "ok": true,
+      "detail": "这句心得存好了。"
+    },
+    {
+      "name": "空 body 暂停/继续/收尾不崩",
+      "ok": true,
+      "detail": ""
+    }
+  ]
+}

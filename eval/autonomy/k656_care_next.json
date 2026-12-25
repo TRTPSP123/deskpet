@@ -1,0 +1,448 @@
+{
+  "suite": "k656_care_next",
+  "passed": 88,
+  "failed": 0,
+  "total": 88,
+  "results": [
+    {
+      "name": "初始状态可用",
+      "ok": true,
+      "detail": "刚见面"
+    },
+    {
+      "name": "初始四项状态已展开",
+      "ok": true,
+      "detail": "[{\"key\": \"fullness\", \"label\": \"饱食\", \"icon\": \"🍚\", \"value\": 78.0}, {\"key\": \"mood\", \"label\": \"心情\", \"icon\": \"💗\", \"value\": 76.0}, {\"key\": \"cleanliness\", \"label\": \"清洁\", \"icon\": \"🫧\", \"value\": 82.0}, {\"key\": \"energy\", \"label\": \"精力\", \"icon\": \"⚡\", \"value\": 80.0}]"
+    },
+    {
+      "name": "初始五个动作都可用",
+      "ok": true,
+      "detail": "[[\"feed\", true], [\"pat\", true], [\"bath\", true], [\"play\", true], [\"sleep\", true]]"
+    },
+    {
+      "name": "初始未签到",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "总览 12 成就 8 小物 全部未解锁",
+      "ok": true,
+      "detail": "8"
+    },
+    {
+      "name": "空周记不记仇文案",
+      "ok": true,
+      "detail": "这周还没怎么碰它，没事，它一直在桌边等你。"
+    },
+    {
+      "name": "初始今天统计为空",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "等级曲线 exp=0 -> Lv.1",
+      "ok": true,
+      "detail": "{\"level\": 1, \"title\": \"刚见面\", \"exp\": 0, \"cur_base\": 0, \"next_at\": 60, \"to_next\": 60, \"progress\": 0.0, \"max_level\": 10}"
+    },
+    {
+      "name": "等级曲线 exp=59 -> Lv.1",
+      "ok": true,
+      "detail": "{\"level\": 1, \"title\": \"刚见面\", \"exp\": 59, \"cur_base\": 0, \"next_at\": 60, \"to_next\": 1, \"progress\": 0.9833, \"max_level\": 10}"
+    },
+    {
+      "name": "等级曲线 exp=60 -> Lv.2",
+      "ok": true,
+      "detail": "{\"level\": 2, \"title\": \"有点熟了\", \"exp\": 60, \"cur_base\": 60, \"next_at\": 160, \"to_next\": 100, \"progress\": 0.0, \"max_level\": 10}"
+    },
+    {
+      "name": "等级曲线 exp=159 -> Lv.2",
+      "ok": true,
+      "detail": "{\"level\": 2, \"title\": \"有点熟了\", \"exp\": 159, \"cur_base\": 60, \"next_at\": 160, \"to_next\": 1, \"progress\": 0.99, \"max_level\": 10}"
+    },
+    {
+      "name": "等级曲线 exp=160 -> Lv.3",
+      "ok": true,
+      "detail": "{\"level\": 3, \"title\": \"搭子\", \"exp\": 160, \"cur_base\": 160, \"next_at\": 320, \"to_next\": 160, \"progress\": 0.0, \"max_level\": 10}"
+    },
+    {
+      "name": "等级曲线 exp=560 -> Lv.5",
+      "ok": true,
+      "detail": "{\"level\": 5, \"title\": \"贴心搭子\", \"exp\": 560, \"cur_base\": 560, \"next_at\": 900, \"to_next\": 340, \"progress\": 0.0, \"max_level\": 10}"
+    },
+    {
+      "name": "等级曲线 exp=3640 -> Lv.10",
+      "ok": true,
+      "detail": "{\"level\": 10, \"title\": \"传说中的小桌\", \"exp\": 3640, \"cur_base\": 3640, \"next_at\": null, \"to_next\": 0, \"progress\": 1.0, \"max_level\": 10}"
+    },
+    {
+      "name": "等级曲线 exp=999999 -> Lv.10",
+      "ok": true,
+      "detail": "{\"level\": 10, \"title\": \"传说中的小桌\", \"exp\": 999999, \"cur_base\": 3640, \"next_at\": null, \"to_next\": 0, \"progress\": 1.0, \"max_level\": 10}"
+    },
+    {
+      "name": "离线 24h 衰减到保底、不回零",
+      "ok": true,
+      "detail": "{\"fullness\": 32.0, \"mood\": 28.0, \"cleanliness\": 35.0, \"energy\": 100.0}"
+    },
+    {
+      "name": "精力随时间自己回到 100",
+      "ok": true,
+      "detail": "100.0"
+    },
+    {
+      "name": "离线 10 天仍保底、不记仇",
+      "ok": true,
+      "detail": "摸摸它的头，它就高兴了。"
+    },
+    {
+      "name": "时间倒流安全且不回升",
+      "ok": true,
+      "detail": "{\"fullness\": 32.0, \"mood\": 28.0, \"cleanliness\": 35.0, \"updated_at\": 1797998400000}"
+    },
+    {
+      "name": "第一次摸头成功并发成就",
+      "ok": true,
+      "detail": "[{\"id\": \"first_pat\", \"name\": \"第一次摸摸\", \"desc\": \"摸摸小桌的头一次。\", \"icon\": \"🤚\", \"coins\": 10, \"exp\": 8, \"level_gained\": 0}]"
+    },
+    {
+      "name": "摸头后金币/经验含成就奖励",
+      "ok": true,
+      "detail": "{\"fullness\": 78.0, \"mood\": 82.0, \"cleanliness\": 82.0, \"energy\": 80.0, \"affection\": 2, \"exp\": 11, \"coins\": 31, \"equipped\": \"\", \"level\": 1, \"title\": \"刚见面\", \"level_info\": {\"level\": 1, \"title\": \"刚见面\", \"exp\": 11, \"cur_base\": 0, \"next_at\": 60, \"to_next\": 49, \"progress\": 0.1833, \"max_level\": 10}, \"mood_label\": \"挺自在的\", \"tip\": \"今天状态不错，陪它做点什么都行。\", \"lowest_stat\": \"fullness\", \"stats\": [{\"key\": \"fullness\", \"label\": \"饱食\", \"icon\": \"🍚\", \"value\": 78.0}, {\"key\": \"mood\", \"label\": \"心情\", \"icon\": \"💗\", \"value\": 82.0}, {\"key\": \"cleanliness\", \"label\": \"清洁\", \"icon\": \"🫧\", \"value\": 82.0}, {\"key\": \"energy\", \"label\": \"精力\", \"icon\": \"⚡\", \"value\": 80.0}], \"updated_at\": 1797998400000, \"not_guilt\": true}"
+    },
+    {
+      "name": "摸头冷却内拒绝并给剩余秒数",
+      "ok": true,
+      "detail": "刚做完，5 秒后再来。"
+    },
+    {
+      "name": "冷却结束后可再次摸头",
+      "ok": true,
+      "detail": "小桌眯起眼睛蹭了蹭你的手。"
+    },
+    {
+      "name": "第一次喂食成功",
+      "ok": true,
+      "detail": "[{\"id\": \"first_feed\", \"name\": \"开饭啦\", \"desc\": \"第一次喂小桌吃东西。\", \"icon\": \"🍘\", \"coins\": 10, \"exp\": 8, \"level_gained\": 0}]"
+    },
+    {
+      "name": "吃饱后拒绝继续喂",
+      "ok": true,
+      "detail": "它现在吃得饱饱的，过会儿再喂吧。"
+    },
+    {
+      "name": "没满时可再喂且数值夹在 100 内",
+      "ok": true,
+      "detail": "70.0"
+    },
+    {
+      "name": "擦脸成功",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "干净时拒绝再擦脸",
+      "ok": true,
+      "detail": "它现在干干净净的，不用再擦啦。"
+    },
+    {
+      "name": "哄睡成功并回满精力",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "精神好时拒绝哄睡",
+      "ok": true,
+      "detail": "它现在精神得很，还不想睡。"
+    },
+    {
+      "name": "未知动作拒绝",
+      "ok": true,
+      "detail": "{\"ok\": false, \"code\": \"bad_action\", \"error\": \"不认识这个动作。\"}"
+    },
+    {
+      "name": "太饿不能玩且原因准确",
+      "ok": true,
+      "detail": "小桌肚子空空的，先喂点东西再玩吧。"
+    },
+    {
+      "name": "太累不能玩且原因准确",
+      "ok": true,
+      "detail": "它有点累了，先让它歇一会儿吧。"
+    },
+    {
+      "name": "陪玩成功并扣饱食/精力",
+      "ok": true,
+      "detail": "{\"fullness\": 53.0, \"mood\": 82.0, \"cleanliness\": 82.0, \"energy\": 42.0, \"affection\": 2, \"exp\": 20, \"coins\": 35, \"equipped\": \"\", \"level\": 1, \"title\": \"刚见面\", \"level_info\": {\"level\": 1, \"title\": \"刚见面\", \"exp\": 20, \"cur_base\": 0, \"next_at\": 60, \"to_next\": 40, \"progress\": 0.3333, \"max_level\": 10}, \"mood_label\": \"还凑合，等你来照顾\", \"tip\": \"它有点困了，哄它睡一会儿吧。\", \"lowest_stat\": \"energy\", \"stats\": [{\"key\": \"fullness\", \"label\": \"饱食\", \"icon\": \"🍚\", \"value\": 53.0}, {\"key\": \"mood\", \"label\": \"心情\", \"icon\": \"💗\", \"value\": 82.0}, {\"key\": \"cleanliness\", \"label\": \"清洁\", \"icon\": \"🫧\", \"value\": 82.0}, {\"key\": \"energy\", \"label\": \"精力\", \"icon\": \"⚡\", \"value\": 42.0}], \"updated_at\": 1797998402000, \"not_guilt\": true}"
+    },
+    {
+      "name": "摸头每日 60 次上限内都能做",
+      "ok": true,
+      "detail": "null"
+    },
+    {
+      "name": "摸头第 61 次触发每日上限",
+      "ok": true,
+      "detail": "今天已经做满 60 次啦，明天再来。"
+    },
+    {
+      "name": "动作按钮显示已做满",
+      "ok": true,
+      "detail": "{\"id\": \"pat\", \"label\": \"摸摸头\", \"icon\": \"🤚\", \"cooldown_sec\": 8, \"cooldown_left\": 0, \"daily_cap\": 60, \"used_today\": 60, \"left_today\": 0, \"enabled\": false, \"code\": \"daily_cap\", \"reason\": \"今天已经做满 60 次啦，明天再来。\", \"coins\": 1, \"exp\": 3}"
+    },
+    {
+      "name": "摸头 20 次成就解锁",
+      "ok": true,
+      "detail": "{\"id\": \"pat_20\", \"name\": \"摸头专业户\", \"desc\": \"累计摸头 20 次。\", \"icon\": \"💗\", \"coins\": 30, \"exp\": 20, \"unlocked\": true, \"unlocked_at\": 1797957171000, \"progress\": {\"current\": 20, \"target\": 20}}"
+    },
+    {
+      "name": "首日签到成功",
+      "ok": true,
+      "detail": "{\"coins\": 8, \"exp\": 11}"
+    },
+    {
+      "name": "首日签到后金币 28",
+      "ok": true,
+      "detail": "28"
+    },
+    {
+      "name": "同日重复签到幂等不重复发奖",
+      "ok": true,
+      "detail": "今天已经签过啦。"
+    },
+    {
+      "name": "连续第 2 天奖励递增",
+      "ok": true,
+      "detail": "{\"coins\": 10, \"exp\": 14}"
+    },
+    {
+      "name": "连续第 3 天解锁成就",
+      "ok": true,
+      "detail": "[{\"id\": \"checkin_3\", \"name\": \"连续三天\", \"desc\": \"连续签到 3 天。\", \"icon\": \"📅\", \"coins\": 30, \"exp\": 25, \"level_gained\": 1}]"
+    },
+    {
+      "name": "连续第 7 天解锁周成就",
+      "ok": true,
+      "detail": "[{\"id\": \"checkin_7\", \"name\": \"一周都在\", \"desc\": \"连续签到 7 天。\", \"icon\": \"🗓️\", \"coins\": 60, \"exp\": 40, \"level_gained\": 0}, {\"id\": \"level_3\", \"name\": \"混熟了\", \"desc\": \"小桌升到 3 级。\", \"icon\": \"⭐\", \"coins\": 40, \"exp\": 0, \"level_gained\": 0}]"
+    },
+    {
+      "name": "连签奖励与成就金币累计正确",
+      "ok": true,
+      "detail": "{\"coins\": 248, \"level\": 3, \"exp\": 205}"
+    },
+    {
+      "name": "断签后连续天数重置为 1",
+      "ok": true,
+      "detail": "1"
+    },
+    {
+      "name": "断签不重复发已解锁成就",
+      "ok": true,
+      "detail": "[]"
+    },
+    {
+      "name": "专注 25 分钟发奖",
+      "ok": true,
+      "detail": "{\"coins\": 18, \"exp\": 30}"
+    },
+    {
+      "name": "专注解锁安静陪你",
+      "ok": true,
+      "detail": "[{\"id\": \"focus_1\", \"name\": \"安静陪你\", \"desc\": \"完整走完 1 次专注陪伴。\", \"icon\": \"⏱️\", \"coins\": 20, \"exp\": 15, \"level_gained\": 0}]"
+    },
+    {
+      "name": "专注后心情+8 饱食-4",
+      "ok": true,
+      "detail": "{\"fullness\": 74.0, \"mood\": 84.0, \"cleanliness\": 82.0, \"energy\": 80.0, \"affection\": 1, \"exp\": 45, \"coins\": 58, \"equipped\": \"\", \"level\": 1, \"title\": \"刚见面\", \"level_info\": {\"level\": 1, \"title\": \"刚见面\", \"exp\": 45, \"cur_base\": 0, \"next_at\": 60, \"to_next\": 15, \"progress\": 0.75, \"max_level\": 10}, \"mood_label\": \"挺自在的\", \"tip\": \"今天状态不错，陪它做点什么都行。\", \"lowest_stat\": \"fullness\", \"stats\": [{\"key\": \"fullness\", \"label\": \"饱食\", \"icon\": \"🍚\", \"value\": 74.0}, {\"key\": \"mood\", \"label\": \"心情\", \"icon\": \"💗\", \"value\": 84.0}, {\"key\": \"cleanliness\", \"label\": \"清洁\", \"icon\": \"🫧\", \"value\": 82.0}, {\"key\": \"energy\", \"label\": \"精力\", \"icon\": \"⚡\", \"value\": 80.0}], \"updated_at\": 1797998400000, \"not_guilt\": true}"
+    },
+    {
+      "name": "同一次专注重复上报幂等",
+      "ok": true,
+      "detail": "58"
+    },
+    {
+      "name": "累计专注 60 分钟成就解锁",
+      "ok": true,
+      "detail": "[{\"id\": \"focus_60\", \"name\": \"专注一小时\", \"desc\": \"累计专注陪伴满 60 分钟。\", \"icon\": \"🎯\", \"coins\": 50, \"exp\": 35, \"level_gained\": 0}]"
+    },
+    {
+      "name": "周记统计专注 2 次共 65 分钟",
+      "ok": true,
+      "detail": "{\"start_day\": \"2026-12-17\", \"end_day\": \"2026-12-23\", \"days\": 7, \"actions\": {\"feed\": 0, \"pat\": 0, \"bath\": 0, \"play\": 0, \"sleep\": 0, \"checkin\": 0, \"achievement\": 2}, \"focus_sessions\": 2, \"focus_minutes\": 65, \"coins_earned\": 112, \"exp_earned\": 119, \"sentence\": \"这周你一起专注了 65 分钟。它都记着呢，但不会跟你算账。\"}"
+    },
+    {
+      "name": "专注时长上限夹到 180 分钟",
+      "ok": true,
+      "detail": "{\"minutes\": 180, \"reward\": {\"coins\": 80, \"exp\": 123}}"
+    },
+    {
+      "name": "专注时长下限夹到 1 分钟",
+      "ok": true,
+      "detail": "1"
+    },
+    {
+      "name": "买不存在的小物拒绝",
+      "ok": true,
+      "detail": "{\"ok\": false, \"code\": \"bad_item\", \"error\": \"没有这件小物。\"}"
+    },
+    {
+      "name": "金币不足拒绝并提示差多少",
+      "ok": true,
+      "detail": "金币还差 102 枚，多陪陪小桌、签签到就攒够啦。"
+    },
+    {
+      "name": "50 金币买下小叶芽",
+      "ok": true,
+      "detail": "买下「小叶芽」啦，去衣橱换上吧。"
+    },
+    {
+      "name": "已拥有的小物不重复扣费",
+      "ok": true,
+      "detail": "这件小物已经买过啦。"
+    },
+    {
+      "name": "未购买的小物不能装备",
+      "ok": true,
+      "detail": "还没买这件小物，先去装扮铺看看。"
+    },
+    {
+      "name": "装备小叶芽",
+      "ok": true,
+      "detail": "换上「小叶芽」啦。"
+    },
+    {
+      "name": "装备不存在小物拒绝",
+      "ok": true,
+      "detail": "没有这件小物。"
+    },
+    {
+      "name": "买下第二件解锁小衣橱",
+      "ok": true,
+      "detail": "[{\"id\": \"collector_2\", \"name\": \"小衣橱\", \"desc\": \"在装扮铺买下 2 件小物。\", \"icon\": \"🎀\", \"coins\": 40, \"exp\": 25, \"level_gained\": 1}, {\"id\": \"level_3\", \"name\": \"混熟了\", \"desc\": \"小桌升到 3 级。\", \"icon\": \"⭐\", \"coins\": 40, \"exp\": 0, \"level_gained\": 0}]"
+    },
+    {
+      "name": "换装为粉色蝴蝶结",
+      "ok": true,
+      "detail": "换上「粉色蝴蝶结」啦。"
+    },
+    {
+      "name": "摘下小物",
+      "ok": true,
+      "detail": "把小物摘下来啦。"
+    },
+    {
+      "name": "重启后养成与装扮仍保留",
+      "ok": true,
+      "detail": "{\"coins\": 102, \"equipped\": \"leaf\"}"
+    },
+    {
+      "name": "衣橱清单与装备态一致",
+      "ok": true,
+      "detail": "{\"owned\": [\"bow\", \"leaf\"], \"eq\": [\"leaf\"]}"
+    },
+    {
+      "name": "GET /api/care/state 成功",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "GET /api/care/overview 成功",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "POST /api/care/action 成功",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "POST 空动作返回错误语义",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "POST /api/care/checkin 幂等",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "POST /api/care/shop/buy 非法物品",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "超长 item_id 安全拒绝",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "DB 异常六个接口均 ok:false 且带错误",
+      "ok": true,
+      "detail": "[\"读取养成数据失败：RuntimeError\", \"读取养成数据失败：RuntimeError\", \"读取养成数据失败：RuntimeError\", \"读取养成数据失败：RuntimeError\", \"读取养成数据失败：RuntimeError\", \"读取养成数据失败：RuntimeError\"]"
+    },
+    {
+      "name": "脏行容错：数值有限且在 0-100、币不为负、未知装扮清空",
+      "ok": true,
+      "detail": "{\"fullness\": 78.0, \"mood\": 100.0, \"cleanliness\": 82.0, \"energy\": 80.0, \"coins\": 0, \"exp\": 0, \"equipped\": \"\"}"
+    },
+    {
+      "name": "脏行总览仍可读",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "坏参数安全返回 bad_action",
+      "ok": true,
+      "detail": "{\"ok\": false, \"code\": \"bad_action\", \"error\": \"不认识这个动作。\"}"
+    },
+    {
+      "name": "周记区间为最近 7 天",
+      "ok": true,
+      "detail": "{\"start_day\": \"2026-12-17\", \"end_day\": \"2026-12-23\", \"days\": 7, \"actions\": {\"feed\": 0, \"pat\": 0, \"bath\": 0, \"play\": 0, \"sleep\": 0, \"checkin\": 0, \"achievement\": 0}, \"focus_sessions\": 0, \"focus_minutes\": 0, \"coins_earned\": 0, \"exp_earned\": 0, \"sentence\": \"这周还没怎么碰它，没事，它一直在桌边等你。\"}"
+    },
+    {
+      "name": "周记动作计数、金币与文案",
+      "ok": true,
+      "detail": "{\"start_day\": \"2026-12-17\", \"end_day\": \"2026-12-23\", \"days\": 7, \"actions\": {\"feed\": 1, \"pat\": 1, \"bath\": 0, \"play\": 0, \"sleep\": 0, \"checkin\": 1, \"achievement\": 3}, \"focus_sessions\": 1, \"focus_minutes\": 25, \"coins_earned\": 69, \"exp_earned\": 81, \"sentence\": \"这周你喂了 1 次、摸了摸 1 下、一起专注了 25 分钟、签到 1 天。它都记着呢，但不会跟你算账。\"}"
+    },
+    {
+      "name": "今日统计含喂食/摸头/专注",
+      "ok": true,
+      "detail": "{\"day\": \"2026-12-23\", \"actions\": {\"feed\": 1, \"pat\": 1, \"bath\": 0, \"play\": 0, \"sleep\": 0}, \"focus_sessions\": 1, \"focus_minutes\": 25}"
+    },
+    {
+      "name": "最近记录按时间倒序有条目",
+      "ok": true,
+      "detail": "[[\"achievement\", \"12-23 12:00\"], [\"focus\", \"12-23 12:00\"], [\"checkin\", \"12-23 12:00\"], [\"achievement\", \"12-23 12:00\"], [\"feed\", \"12-23 12:00\"]]"
+    },
+    {
+      "name": "并发签到只发一次奖励",
+      "ok": true,
+      "detail": "{\"res\": 2, \"fresh\": 1, \"coins\": 28}"
+    },
+    {
+      "name": "并发摸头只成功一次、冷却拦住另一次",
+      "ok": true,
+      "detail": "[[true, null], [false, \"cooldown\"]]"
+    },
+    {
+      "name": "hook 初始金币 20",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "focus_log 仍逐次写入 2 行（兼容旧口径）",
+      "ok": true,
+      "detail": "2"
+    },
+    {
+      "name": "养成奖励按 started_at 幂等只发一次",
+      "ok": true,
+      "detail": "{\"coins\": 58, \"week\": 1}"
+    },
+    {
+      "name": "专注成就只解锁一次",
+      "ok": true,
+      "detail": "[\"focus_1\"]"
+    }
+  ]
+}

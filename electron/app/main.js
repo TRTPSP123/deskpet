@@ -7,7 +7,7 @@
 // 它不自己实现服务：先找已经在跑的 8600；没有就拉起同目录的 DeskPet.exe（DESKPET_NO_BROWSER=1）。
 // 调试时设 DESKPET_URL 直接指向已有实例。
 
-const { app, BrowserWindow, ipcMain, shell, screen, dialog, Tray, Menu } = require("electron");
+const { app, BrowserWindow, ipcMain, shell, screen, dialog, Tray, Menu, Notification } = require("electron");
 const { spawn } = require("child_process");
 const http = require("http");
 const path = require("path");
@@ -127,11 +127,11 @@ function toggleMiniEdge() {
       width: MINI_PET_W, height: MINI_PET_H };
     const r = edgeDock.toggleTuck(b, work, { edge: "", tucked: false });
     pendingMiniDock = { edge: r.edge, tucked: r.tucked, bounds: r.bounds };
-    showMini();
+    enterMini();
     refreshTrayMenu();
     return;
   }
-  if (!miniWin.isVisible()) showMini();
+  if (!miniWin.isVisible()) enterMini();
   const b = miniWin.getBounds();
   const work = workDipForBounds(b);
   const r = edgeDock.toggleTuck(b, work, miniDock);
@@ -535,6 +535,10 @@ async function createWindow() {
       // 开机自启这种"必须壳来做"的开关就点不动。开这个让 preload 也进子框架，
       // 暴露的仍然只有窗口控制那几个方法，nodeIntegration 依旧是 false。
       nodeIntegrationInSubFrames: true,
+      // K659：主窗被别的窗口盖住/不在前台时，Chromium 会把 rAF 降到极低帧率，随声灯光的
+      // 频谱采样与鼓点检测就会漏拍（实测 Electron 演示节拍被误判成 96 BPM 兜底值）。
+      // 迷你窗/对话窗/透明窗早就关了后台节流，主窗补上，保证被遮挡时灯光引擎照常按帧分析。
+      backgroundThrottling: false,
     },
   });
 
@@ -546,6 +550,15 @@ async function createWindow() {
   });
   win.on("resize", scheduleSaveWindowState);
   win.on("move", scheduleSaveWindowState);
+  // K656：最小化/恢复/隐藏/显示显式通知页面，避免 Electron 下 document.hidden 不翻转
+  win.on("minimize", () => sendWindowVisibility(win, false, "minimize"));
+  win.on("restore", () => sendWindowVisibility(win, true, "restore"));
+  win.on("hide", () => sendWindowVisibility(win, false, "hide"));
+  win.on("show", () => sendWindowVisibility(win, true, "show"));
+  win.webContents.on("did-finish-load", () => {
+    cursorLastSig.delete("room");
+    sendWindowVisibility(win, win.isVisible() && !win.isMinimized(), "load");
+  });
   win.on("close", (e) => {
     if (saveBoundsTimer) { clearTimeout(saveBoundsTimer); saveBoundsTimer = null; }
     saveWindowState();
@@ -629,12 +642,165 @@ function escapeHtml(s) {
    × 不再等于退出：× 是"收起来"，退出走托盘菜单或设置里的「退出」。
    ==================================================================== */
 
+// K656：窗口显示/最小化/隐藏事件显式通知渲染层。Windows Electron 下最小化或
+// win.hide() 时 document.hidden 可能仍为 false，只靠 visibilitychange 会漏掉视频暂停与巡游收尾。
+function sendWindowVisibility(w, visible, reason) {
+  if (!w || w.isDestroyed() || !w.webContents || w.webContents.isDestroyed()) return;
+  if (!w.webContents.getURL()) return;
+  try { w.webContents.send("win:visibility", { visible: !!visible, reason: String(reason || "") }); } catch (e) {}
+}
+
+// K656：桌面光标感应。只读本机鼠标坐标，换算成相对桌宠的方向（不落盘、不联网）。
+const cursorLastSig = new Map();
+let cursorSenseTimer = null;
+function pollCursorSense() {
+  try {
+    if (closing) return;
+    const targets = [];
+    if (miniWin && !miniWin.isDestroyed() && miniWin.isVisible() && miniWin.webContents && !miniWin.webContents.isDestroyed()) {
+      const b = miniWin.getBounds();
+      targets.push({ key: "mini", w: miniWin, cx: b.x + b.width / 2, cy: b.y + b.height / 2,
+        rx: Math.max(90, b.width / 2), ry: Math.max(90, b.height / 2) });
+    } else if (win && !win.isDestroyed() && win.isVisible() && !win.isMinimized() &&
+               win.webContents && !win.webContents.isDestroyed()) {
+      const b = win.getBounds();
+      // 房间窗里桌宠在最右侧栏上方
+      const px = b.x + b.width - Math.min(170, Math.max(120, b.width * 0.14));
+      const py = b.y + Math.min(220, Math.max(160, b.height * 0.26));
+      targets.push({ key: "room", w: win, cx: px, cy: py,
+        rx: Math.max(180, Math.min(340, b.width * 0.3)), ry: 260 });
+    }
+    if (!targets.length) return;
+    const c = screen.getCursorScreenPoint();
+    for (const t of targets) {
+      const dx = c.x - t.cx, dy = c.y - t.cy;
+      const dist = Math.sqrt(dx * dx + dy * dy);
+      const near = dist <= Math.max(t.rx, t.ry) * 1.2;
+      const nx = Math.max(-1, Math.min(1, dx / Math.max(80, t.rx)));
+      const ny = Math.max(-1, Math.min(1, dy / Math.max(80, t.ry)));
+      const sig = `${nx.toFixed(2)}|${ny.toFixed(2)}|${near ? 1 : 0}`;
+      if (cursorLastSig.get(t.key) === sig) continue;
+      cursorLastSig.set(t.key, sig);
+      try {
+        t.w.webContents.send("pet:cursor", {
+          x: Number(nx.toFixed(2)), y: Number(ny.toFixed(2)),
+          near: !!near, intensity: near ? 1 : 0.35, at: Date.now(),
+        });
+      } catch (e) {}
+    }
+  } catch (e) { /* 读坐标失败不影响主流程 */ }
+}
+function stopCursorSense() {
+  if (cursorSenseTimer) { clearInterval(cursorSenseTimer); cursorSenseTimer = null; }
+}
+function startCursorSense() {
+  stopCursorSense();
+  cursorSenseTimer = setInterval(pollCursorSense, 260);
+  pollCursorSense();
+}
+
+// K657：专注舱后台到点通知。只轮询本地接口；窗口收进托盘/迷你窗时也继续计时提醒。
+let focusNotifyTimer = null;
+let focusNotifyBusy = false;
+let focusSeenSeq = null;
+let focusSeenEventId = null;
+function noteFocusNotify(ev) {
+  try {
+    const dir = app.getPath("userData");
+    fs.mkdirSync(dir, { recursive: true });
+    fs.appendFileSync(path.join(dir, "focus-notify.log"),
+      `${stamp()} [focus-notify] id=${Number(ev.id || 0)} type=${String(ev.type || "")} phase=${String(ev.phase || "")} auto=${ev.auto_started ? 1 : 0}\n`, "utf8");
+  } catch (e) { /* 只做留痕，写不上不影响通知 */ }
+}
+function openFocusPanel() {
+  openMiniRoom();
+  setTimeout(() => {
+    if (win && !win.isDestroyed() && win.webContents && !win.webContents.isDestroyed()) {
+      try { win.webContents.send("win:open-focus"); } catch (e) {}
+    }
+  }, 120);
+}
+function showFocusNotification(d, ev) {
+  const title = ev.phase === "focus" ? "专注结束" : ((ev.phase_label || "休息") + "结束");
+  const body = String(ev.message || "到点了，起来走两步、喝口水。");
+  const wantSound = d.sound_on === undefined ? true : !!Number(d.sound_on);
+  noteFocusNotify(ev);
+  try {
+    if (Notification.isSupported()) {
+      const n = new Notification({ title: title, body: body, silent: !wantSound });
+      n.on("click", () => { try { openFocusPanel(); } catch (e) {} });
+      n.show();
+    }
+  } catch (e) { /* 系统通知不可用不影响计时与界面庆祝 */ }
+}
+async function pollFocusNotify() {
+  if (closing || focusNotifyBusy) return;
+  focusNotifyBusy = true;
+  try {
+    const d = await httpGetJson(baseUrl() + "/api/focus/timer/snapshot", 1500);
+    if (!d || !d.ok) return;
+    const seq = Number(d.event_seq || 0);
+    const ev = d.last_event || null;
+    const eid = ev ? Number(ev.id || 0) : 0;
+    if (focusSeenSeq === null) {
+      focusSeenSeq = seq;
+      focusSeenEventId = eid;
+      return;
+    }
+    if (seq < focusSeenSeq || eid < focusSeenEventId) {
+      // 切换角色或库被重置：只更新基线，不把旧事件当新提醒
+      focusSeenSeq = seq;
+      focusSeenEventId = eid;
+      return;
+    }
+    const isNew = seq > focusSeenSeq || eid > focusSeenEventId;
+    if (!isNew) return;
+    focusSeenSeq = seq;
+    focusSeenEventId = eid;
+    // 用户自己点的提前收尾/跳过休息不弹系统通知；只提醒自然到点的专注/休息结束
+    if (ev && ev.type === "phase_done" && eid > 0) showFocusNotification(d, ev);
+  } catch (e) {
+    /* 后端还没起来/暂时断开：下一轮再问 */
+  } finally {
+    focusNotifyBusy = false;
+  }
+}
+function stopFocusNotify() {
+  if (focusNotifyTimer) { clearInterval(focusNotifyTimer); focusNotifyTimer = null; }
+}
+function startFocusNotify() {
+  stopFocusNotify();
+  focusNotifyTimer = setInterval(pollFocusNotify, 2000);
+  pollFocusNotify();
+}
+
+function hideMiniForRoom() {
+  if (etiquetteState && etiquetteState.restore) etiquetteState.restore.mini = false;
+  hideMiniChat();
+  if (miniWin && !miniWin.isDestroyed()) miniWin.hide();
+  cursorLastSig.delete("mini");
+}
+
 function showRoom() {
   if (overlayWin && !overlayWin.isDestroyed()) overlayWin.hide();
+  hideMiniForRoom();
   if (!win || win.isDestroyed()) { createWindow(); return; }
   if (win.isMinimized()) win.restore();
   win.show();
-  win.focus();
+  // K662：从贴边/迷你窗回房间时，主窗可能被别的窗口压住；临时置顶 0.4 秒再放开，
+  // 保证「回到房间」真的是眼前这个窗口（主窗平时不置顶，不改这个口径）
+  try {
+    win.setAlwaysOnTop(true);
+    win.moveTop();
+    win.focus();
+    setTimeout(() => {
+      if (!win || win.isDestroyed()) return;
+      try { win.setAlwaysOnTop(false); win.focus(); } catch (e) {}
+    }, 400);
+  } catch (e) {
+    try { win.focus(); } catch (e2) {}
+  }
+  cursorLastSig.delete("room");
 }
 
 function showMini() {
@@ -808,8 +974,17 @@ function createMini() {
     if (!closing) { e.preventDefault(); hideMiniChat(); miniWin.hide(); }
   });
   miniWin.on("closed", () => { miniWin = null; });
+  // K656：迷你窗显示/隐藏也通知页面（隐藏时暂停视频和轮询）
+  miniWin.on("show", () => sendWindowVisibility(miniWin, true, "show"));
+  miniWin.on("hide", () => sendWindowVisibility(miniWin, false, "hide"));
   // K477：页面加载完就把贴边状态同步过去（启动恢复 / 托盘先点的贴边都在这里生效）
-  miniWin.webContents.on("did-finish-load", () => { sendMiniEdge(); });
+  miniWin.webContents.on("did-finish-load", () => {
+    sendMiniEdge();
+    cursorLastSig.delete("mini");
+    let vis = false;
+    try { vis = miniWin.isVisible(); } catch (e) {}
+    sendWindowVisibility(miniWin, vis, "load");
+  });
   miniWin.loadURL(base + "/mini.html?t=" + Date.now());
   // 对话侧栏提前建好但先藏着：它继续轮询新回复/自动播报，桌宠也能收到气泡。
   createMiniChat();
@@ -847,6 +1022,14 @@ function createMiniChat() {
     if (!closing) { e.preventDefault(); miniChatWin.hide(); }
   });
   miniChatWin.on("closed", () => { miniChatWin = null; });
+  // K661：独立对话窗显示/隐藏也通知页面——隐藏时绝不自动播报，显示时按租约决定谁出声。
+  miniChatWin.on("show", () => sendWindowVisibility(miniChatWin, true, "show"));
+  miniChatWin.on("hide", () => sendWindowVisibility(miniChatWin, false, "hide"));
+  miniChatWin.webContents.on("did-finish-load", () => {
+    let vis = false;
+    try { vis = miniChatWin.isVisible(); } catch (e) {}
+    sendWindowVisibility(miniChatWin, vis, "load");
+  });
   miniChatWin.loadURL(base + "/mini_chat.html?t=" + Date.now());
   return miniChatWin;
 }
@@ -928,7 +1111,7 @@ function refreshTrayMenu() {
 
   tray.setContextMenu(Menu.buildFromTemplate([
     { label: "打开房间", click: () => showRoom() },
-    { label: "迷你窗", click: () => showMini() },
+    { label: "迷你窗", click: () => enterMini() },
     { label: !!(miniDock.edge && miniDock.tucked) ? "让它出来（取消贴边躲一躲）" : "贴边躲一躲（不挡工作区）",
       click: () => toggleMiniEdge() },
     { label: "只留桌宠（透明置顶）", click: () => enterOverlay() },
@@ -975,6 +1158,7 @@ function refreshTrayMenu() {
       },
     },
     { type: "separator" },
+    { label: "打开专注舱（番茄钟）", click: () => { try { openFocusPanel(); } catch (e) {} } },
     { label: "退出小桌（连后台一起关）", click: () => quitAll() },
   ]));
 }
@@ -1010,6 +1194,8 @@ function trayLog(msg) {
 async function quitAll() {
   if (closing) return;
   closing = true;
+  stopCursorSense();
+  stopFocusNotify();
   if (etiquetteTimer) { clearInterval(etiquetteTimer); etiquetteTimer = null; }
   try {
     const base = baseUrl();
@@ -1043,6 +1229,10 @@ app.setAppUserModelId("DeskPet");
 app.whenReady().then(() => {
   createWindow();
   createTray();
+  // K656：桌面光标感应轮询（只读光标坐标，不落盘、不联网）
+  startCursorSense();
+  // K657：专注舱后台到点通知（关窗/收托盘也继续计时提醒）
+  startFocusNotify();
   // 常开心跳（2026-12-07）：以前只在切页面时打一下，收进托盘后没人打，
   // 后端的 watchdog 会在 120 秒后把它自己收掉——托盘再点开就得冷启动。
   // 每 25 秒一次，顺便也当了"壳还活着"的凭据：壳一死，120 秒后后端自己退。
@@ -1091,6 +1281,16 @@ app.whenReady().then(() => {
   ipcMain.on("mini:show-chat", () => { showMiniChat(); });
   ipcMain.on("mini:hide-chat", () => { hideMiniChat(); });
   ipcMain.on("mini:open-room", () => { openMiniRoom(); });
+  ipcMain.on("win:open-care", () => {
+    openMiniRoom();
+    setTimeout(() => {
+      if (win && !win.isDestroyed() && win.webContents && !win.webContents.isDestroyed()) {
+        try { win.webContents.send("win:open-care"); } catch (e) {}
+      }
+    }, 120);
+  });
+  // K657：迷你窗菜单/托盘打开专注舱
+  ipcMain.on("win:open-focus", () => { openFocusPanel(); });
   ipcMain.on("mini:ignore", (_e, ignore) => {
     if (miniWin && !miniWin.isDestroyed()) {
       try { miniWin.setIgnoreMouseEvents(!!ignore, { forward: true }); } catch (e) {}

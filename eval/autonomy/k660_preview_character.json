@@ -1,0 +1,182 @@
+{
+  "suite": "k660_preview_character",
+  "passed": 9,
+  "failed": 0,
+  "total": 9,
+  "results": [
+    {
+      "name": "有启用角色包时中心换成桌宠角色（大肥鱼）并播放 idle 动画",
+      "ok": true,
+      "detail": "{\"character\": {\"mode\": \"pack\", \"expr\": \"calm\", \"src\": \"/petpacks/dafeiyu/animations/idle/breathing.webm\", \"packId\": \"dafeiyu\", \"packName\": \"大肥鱼\", \"fallback\": false, \"faceVisible\": false, \"videoVisible\": true, \"faceW\": 512, \"faceH\": 512}, \"video\": {\"readyState\": 4, \"w\": 640, \"h\": 360, \"paused\": false, \"src\": \"http://127.0.0.1:52899/petpacks/dafeiyu/animations/idle/breathing.webm\"}}"
+    },
+    {
+      "name": "随声节拍亮灯时，角色仍在中心并随灯光缩放/发光",
+      "ok": true,
+      "detail": "{\"character\": {\"mode\": \"pack\", \"expr\": \"calm\", \"src\": \"/petpacks/dafeiyu/animations/idle/breathing.webm\", \"packId\": \"dafeiyu\", \"packName\": \"大肥鱼\", \"fallback\": false, \"faceVisible\": false, \"videoVisible\": true, \"faceW\": 512, \"faceH\": 512}, \"css\": {\"hue\": \"264\", \"b\": \"0.529\", \"op\": \"0.561\", \"pulse\": \"0.394\", \"hz\": \"1.65\"}}"
+    },
+    {
+      "name": "人声随声亮灯时，角色仍在中心（青蓝灯）",
+      "ok": true,
+      "detail": "{\"character\": {\"mode\": \"pack\", \"expr\": \"calm\", \"src\": \"/petpacks/dafeiyu/animations/idle/breathing.webm\", \"packId\": \"dafeiyu\", \"packName\": \"大肥鱼\", \"fallback\": false, \"faceVisible\": false, \"videoVisible\": true, \"faceW\": 512, \"faceH\": 512}, \"css\": {\"hue\": \"202\", \"b\": \"0.570\", \"op\": \"0.605\", \"pulse\": \"0.497\", \"hz\": \"1.69\"}}"
+    },
+    {
+      "name": "无角色包时中心用系统桌宠头像，并尊重女生/形象二偏好",
+      "ok": true,
+      "detail": "{\"mode\": \"system\", \"expr\": \"calm\", \"src\": \"/icons/avatar-bot-f-2.png\", \"packId\": \"\", \"packName\": \"\", \"fallback\": false, \"faceVisible\": true, \"videoVisible\": false, \"faceW\": 512, \"faceH\": 512}"
+    },
+    {
+      "name": "系统头像跟着语气换表情（开心→happy，疑问→think）",
+      "ok": true,
+      "detail": "{\"happy\": \"/icons/avatar-bot-f-2-happy.png\", \"curious\": \"/icons/avatar-bot-f-2-think.png\"}"
+    },
+    {
+      "name": "系统头像场景无 pageerror",
+      "ok": true,
+      "detail": "[]"
+    },
+    {
+      "name": "角色包只有封面时回退角色封面图",
+      "ok": true,
+      "detail": "{\"mode\": \"pack\", \"expr\": \"calm\", \"src\": \"/petpacks/dafeiyu/cover.png\", \"packId\": \"dafeiyu\", \"packName\": \"大肥鱼·封面\", \"fallback\": false, \"faceVisible\": true, \"videoVisible\": false, \"faceW\": 256, \"faceH\": 256}"
+    },
+    {
+      "name": "角色包接口不可用时仍显示系统头像，不白屏不报错",
+      "ok": true,
+      "detail": "{\"character\": {\"mode\": \"system\", \"expr\": \"calm\", \"src\": \"/icons/avatar-bot.png\", \"packId\": \"\", \"packName\": \"\", \"fallback\": false, \"faceVisible\": true, \"videoVisible\": false, \"faceW\": 512, \"faceH\": 512}, \"errors\": []}"
+    },
+    {
+      "name": "角色包场景无 pageerror",
+      "ok": true,
+      "detail": "[]"
+    }
+  ],
+  "evidence": {
+    "pack_idle": {
+      "character": {
+        "mode": "pack",
+        "expr": "calm",
+        "src": "/petpacks/dafeiyu/animations/idle/breathing.webm",
+        "packId": "dafeiyu",
+        "packName": "大肥鱼",
+        "fallback": false,
+        "faceVisible": false,
+        "videoVisible": true,
+        "faceW": 512,
+        "faceH": 512
+      },
+      "video": {
+        "readyState": 4,
+        "w": 640,
+        "h": 360,
+        "paused": false,
+        "src": "http://127.0.0.1:52899/petpacks/dafeiyu/animations/idle/breathing.webm"
+      }
+    },
+    "pack_beat": {
+      "character": {
+        "mode": "pack",
+        "expr": "calm",
+        "src": "/petpacks/dafeiyu/animations/idle/breathing.webm",
+        "packId": "dafeiyu",
+        "packName": "大肥鱼",
+        "fallback": false,
+        "faceVisible": false,
+        "videoVisible": true,
+        "faceW": 512,
+        "faceH": 512
+      },
+      "ambient": "demo-beat",
+      "css": {
+        "hue": "264",
+        "b": "0.529",
+        "op": "0.561",
+        "pulse": "0.394",
+        "hz": "1.65"
+      }
+    },
+    "pack_voice": {
+      "character": {
+        "mode": "pack",
+        "expr": "calm",
+        "src": "/petpacks/dafeiyu/animations/idle/breathing.webm",
+        "packId": "dafeiyu",
+        "packName": "大肥鱼",
+        "fallback": false,
+        "faceVisible": false,
+        "videoVisible": true,
+        "faceW": 512,
+        "faceH": 512
+      },
+      "ambient": "demo-voice",
+      "css": {
+        "hue": "202",
+        "b": "0.570",
+        "op": "0.605",
+        "pulse": "0.497",
+        "hz": "1.69"
+      }
+    },
+    "system_base": {
+      "mode": "system",
+      "expr": "calm",
+      "src": "/icons/avatar-bot-f-2.png",
+      "packId": "",
+      "packName": "",
+      "fallback": false,
+      "faceVisible": true,
+      "videoVisible": false,
+      "faceW": 512,
+      "faceH": 512
+    },
+    "system_emotions": {
+      "happy": {
+        "mode": "system",
+        "expr": "excited",
+        "src": "/icons/avatar-bot-f-2-happy.png",
+        "packId": "",
+        "packName": "",
+        "fallback": false,
+        "faceVisible": true,
+        "videoVisible": false,
+        "faceW": 512,
+        "faceH": 512
+      },
+      "curious": {
+        "mode": "system",
+        "expr": "curious",
+        "src": "/icons/avatar-bot-f-2-think.png",
+        "packId": "",
+        "packName": "",
+        "fallback": false,
+        "faceVisible": true,
+        "videoVisible": false,
+        "faceW": 512,
+        "faceH": 512
+      }
+    },
+    "pack_cover": {
+      "mode": "pack",
+      "expr": "calm",
+      "src": "/petpacks/dafeiyu/cover.png",
+      "packId": "dafeiyu",
+      "packName": "大肥鱼·封面",
+      "fallback": false,
+      "faceVisible": true,
+      "videoVisible": false,
+      "faceW": 256,
+      "faceH": 256
+    },
+    "api_fail": {
+      "mode": "system",
+      "expr": "calm",
+      "src": "/icons/avatar-bot.png",
+      "packId": "",
+      "packName": "",
+      "fallback": false,
+      "faceVisible": true,
+      "videoVisible": false,
+      "faceW": 512,
+      "faceH": 512
+    }
+  }
+}

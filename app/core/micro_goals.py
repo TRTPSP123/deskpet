@@ -39,9 +39,23 @@ def _num(value, default: float) -> float:
     if value is None or value == "":
         return float(default)
     try:
-        return float(value)
+        out = float(value)
     except (TypeError, ValueError):
         return float(default)
+    return out if math.isfinite(out) else float(default)
+
+
+def _int_safe(value, default: int) -> int:
+    if value is None or value == "" or isinstance(value, bool):
+        return int(default)
+    try:
+        return int(value)
+    except (TypeError, ValueError, OverflowError):
+        try:
+            out = float(value)
+        except (TypeError, ValueError):
+            return int(default)
+        return int(out) if math.isfinite(out) else int(default)
 
 
 def _ensure_table(conn) -> None:
@@ -60,7 +74,7 @@ def _ensure_table(conn) -> None:
 
 def goal_rows(conn, day: str | None = None) -> list[dict]:
     _ensure_table(conn)
-    d = day or day_key()
+    d = (str(day).strip() if day is not None else "") or day_key()
     return [dict(r) for r in conn.execute(
         "SELECT * FROM micro_goals WHERE day_key=? ORDER BY created_at, id", (d,)).fetchall()]
 
@@ -74,11 +88,12 @@ def current(conn, now_ms: int | None = None) -> dict | None:
         # 优先展示未完成的那条；都完成就展示最后完成的一条
         open_rows = [r for r in rows if r.get("status") == "open"]
         r = open_rows[0] if open_rows else rows[-1]
-        target = max(1, int(r.get("target_ticks") or 20))
+        target = max(1, _int_safe(r.get("target_ticks"), 20))
+        prog = max(0, _int_safe(r.get("progress_ticks"), 0))
         return {
             "id": r["id"], "title": r["title"], "action": r["action"],
             "status": r["status"],
-            "progress": round(min(1.0, float(r.get("progress_ticks") or 0) / target), 2),
+            "progress": round(max(0.0, min(1.0, prog / float(target))), 2),
         }
     except Exception:
         return None
@@ -182,8 +197,9 @@ def material_for_diary(day: str | None = None) -> list[str]:
         rows = goal_rows(conn, day or day_key())
         out = []
         for r in rows[:2]:
-            target = max(1, int(r.get("target_ticks") or 20))
-            pct = int(min(100, round(100.0 * float(r.get("progress_ticks") or 0) / target)))
+            target = max(1, _int_safe(r.get("target_ticks"), 20))
+            prog = max(0, _int_safe(r.get("progress_ticks"), 0))
+            pct = int(min(100, round(100.0 * prog / target)))
             if r.get("status") == "done":
                 tail = "做完了"
             elif r.get("status") == "abandoned":
@@ -201,13 +217,19 @@ NUDGE_KEY = "ui.micro_life_nudge_at"
 
 
 def stats_for_day(conn, day: str | None = None) -> dict:
-    rows = goal_rows(conn, day or day_key())
+    d = (str(day).strip() if day is not None else "") or day_key()
+    rows = goal_rows(conn, d)
+    done = sum(1 for r in rows if r.get("status") == "done")
+    abandoned = sum(1 for r in rows if r.get("status") == "abandoned")
+    open_n = sum(1 for r in rows if r.get("status") == "open")
+    total = len(rows)
     return {
-        "day": day or day_key(),
-        "total": len(rows),
-        "done": sum(1 for r in rows if r.get("status") == "done"),
-        "abandoned": sum(1 for r in rows if r.get("status") == "abandoned"),
-        "open": sum(1 for r in rows if r.get("status") == "open"),
+        "day": d,
+        "total": total,
+        "done": done,
+        "abandoned": abandoned,
+        "open": open_n,
+        "other": max(0, total - done - abandoned - open_n),
     }
 
 
@@ -224,8 +246,8 @@ def day_snapshot(conn, now_ms: int | None = None, *, ensure: bool = True) -> dic
     rows = goal_rows(conn, d)
     goals = []
     for r in rows:
-        target = max(1, int(r.get("target_ticks") or 20))
-        prog = max(0, min(target, int(r.get("progress_ticks") or 0)))
+        target = max(1, _int_safe(r.get("target_ticks"), 20))
+        prog = max(0, min(target, _int_safe(r.get("progress_ticks"), 0)))
         status = str(r.get("status") or "open")
         if status == "done":
             pct = 100
@@ -251,6 +273,8 @@ def cooldown_state(now_ms: int | None = None) -> dict:
         from .. import settings_store
         last = int(float(settings_store.get(NUDGE_KEY, "0") or 0))
     except Exception:
+        last = 0
+    if last < 0:
         last = 0
     until = last + NUDGE_COOLDOWN_MS if last else 0
     left = max(0, until - now) if until else 0
@@ -283,10 +307,12 @@ def nudge(conn, now_ms: int | None = None) -> dict:
         return {"nudged": False, "reason": "tired", "advanced": 0, "done": 0,
                 "cooldown_until": 0, "cooldown_left_sec": 0}
     d = day_key(now)
-    rows = [r for r in goal_rows(conn, d) if r.get("status") == "open"]
+    all_rows = goal_rows(conn, d)
+    rows = [r for r in all_rows if r.get("status") == "open"]
     if not rows:
-        return {"nudged": False, "reason": "all_done", "advanced": 0, "done": 0,
-                "cooldown_until": 0, "cooldown_left_sec": 0}
+        has_abandoned = any(r.get("status") == "abandoned" for r in all_rows)
+        return {"nudged": False, "reason": "closed" if has_abandoned else "all_done",
+                "advanced": 0, "done": 0, "cooldown_until": 0, "cooldown_left_sec": 0}
     finished = 0
     with db._lock:
         for r in rows:

@@ -12,6 +12,7 @@
 """
 from __future__ import annotations
 
+import copy
 import time
 from typing import Any
 
@@ -54,7 +55,8 @@ def _check_model() -> dict:
         # 也可能在 config.yaml，之前自己实现判据误报过"没 key"。
         cur = {}
         try:
-            cur = llm_client.current_model() or {}
+            raw_cur = llm_client.current_model()
+            cur = raw_cur if isinstance(raw_cur, dict) else {}
         except Exception:
             cur = {}
         has = False
@@ -67,13 +69,16 @@ def _check_model() -> dict:
         if not has:
             has = bool(cur.get("base_url")) and bool(cur.get("api_key")) \
                 and bool(str(cur.get("model") or "").strip())
+        provider = str(cur.get("provider") or "").strip()
+        if not provider:
+            key = str(cur.get("key") or "")
+            provider = key.split(":", 1)[0] if ":" in key else ""
         return {
             "ok": has,
             "ms": int((time.perf_counter() - t0) * 1000),
-            # current_model() 里没有 provider 字段，provider 藏在 key 的前半段（ark:xxx）
-            "provider": str(cur.get("key") or "").split(":")[0],
-            "model": cur.get("model", ""),
-            "host": cur.get("host", ""),
+            "provider": provider[:80],
+            "model": str(cur.get("model") or ""),
+            "host": str(cur.get("host") or ""),
         }
     except Exception as exc:
         return {"ok": False, "ms": 0, "reason": f"{type(exc).__name__}: {exc}"[:160]}
@@ -116,8 +121,8 @@ def run() -> dict:
         print(f"[selfcheck] {tail}  <-- {','.join(bad)} 有问题（不阻止启动）")
     else:
         print(f"[selfcheck] {tail}")
-    return _LAST
+    return copy.deepcopy(_LAST)
 
 
 def last() -> dict:
-    return _LAST
+    return copy.deepcopy(_LAST)

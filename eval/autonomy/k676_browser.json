@@ -1,0 +1,34 @@
+{
+ "suite": "k676_browser",
+ "at": "2026-12-25 10:10:28",
+ "passed": 5,
+ "total": 5,
+ "failed": [],
+ "results": [
+  {
+   "name": "W1 助手回复挂出“为什么提这个”按钮",
+   "ok": true,
+   "detail": "1"
+  },
+  {
+   "name": "W2 面板显示“你当时说”原话且手机号已脱敏",
+   "ok": true,
+   "detail": "你当时说：「我手机号 [REDACTED:phone]，平时爱喝冰美式」"
+  },
+  {
+   "name": "W3 聊天页全程 0 JS 报错",
+   "ok": true,
+   "detail": "[]"
+  },
+  {
+   "name": "M1 记忆页最近出处显示“原话：…”且手机号已脱敏",
+   "ok": true,
+   "detail": "原话：「我手机号 [REDACTED:phone]，平时爱喝冰美式」"
+  },
+  {
+   "name": "M2 memory.html 全程 0 JS 报错",
+   "ok": true,
+   "detail": "[]"
+  }
+ ]
+}

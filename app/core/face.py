@@ -44,11 +44,30 @@ def enabled() -> bool:
         return False
 
 
+def _sid(session_id) -> str:
+    if session_id is None:
+        return ""
+    return session_id if isinstance(session_id, str) else str(session_id)
+
+
+def _state_int(value, default: int = 0) -> int:
+    if isinstance(value, bool) or value is None:
+        return default
+    try:
+        return int(value)
+    except (TypeError, ValueError, OverflowError):
+        return default
+
+
 def tick(session_id: str) -> int:
     """每产出一条回复调用一次，返回该会话累计回复数。"""
-    st = _state.get(session_id) or {"n": 0, "last_n": 0}
-    st["n"] += 1
-    _state[session_id] = st
+    sid = _sid(session_id)
+    st = _state.get(sid)
+    if not isinstance(st, dict):
+        st = {"n": 0, "last_n": 0}
+    st["n"] = max(0, _state_int(st.get("n"), 0)) + 1
+    st["last_n"] = max(0, _state_int(st.get("last_n"), 0))
+    _state[sid] = st
     if len(_state) > _CAP:
         _state.popitem(last=False)
     return st["n"]
@@ -58,23 +77,31 @@ def pick(session_id: str, reply: str, expr: str = "calm") -> str | None:
     """给这一句挑一个颜文字；不该给就返回 None（空栏不占位）。"""
     if not enabled():
         return None
-    text = (reply or "").strip()
+    if not isinstance(reply, str):
+        return None
+    text = reply.strip()
     if not text or len(text) > MAX_REPLY_CHARS:
         return None
     # 提问别挂；太用力也别挂
     if text.endswith(("？", "?")) or "？" in text[-3:]:
         return None
-    if (expr or "").lower() in ("angry", "sad", "low"):
+    expr_key = expr.strip().lower() if isinstance(expr, str) else ""
+    if expr_key in ("angry", "sad", "low"):
         return None
-    st = _state.get(session_id) or {"n": 0, "last_n": 0}
-    n = st.get("n", 0)
+    sid = _sid(session_id)
+    st = _state.get(sid)
+    if not isinstance(st, dict):
+        st = {"n": 0, "last_n": 0}
+    n = max(0, _state_int(st.get("n"), 0))
+    last_n = max(0, _state_int(st.get("last_n"), 0))
     # "隔 10 条"按字面算：中间要有 10 条空的，第 11 条才给（原来写成 < 会提前一条）
-    if n - st.get("last_n", 0) <= GAP_REPLIES:
+    if n - last_n <= GAP_REPLIES:
         return None
     # 稳定轮换，不用 random（重启行为一致）
-    sym = SYMS[(n + sum(ord(c) for c in session_id[:4])) % len(SYMS)]
+    sym = SYMS[(n + sum(ord(c) for c in sid[:4])) % len(SYMS)]
+    st["n"] = n
     st["last_n"] = n
-    _state[session_id] = st
+    _state[sid] = st
     return sym
 
 
@@ -82,4 +109,4 @@ def reset(session_id: str | None = None) -> None:
     if session_id is None:
         _state.clear()
     else:
-        _state.pop(session_id, None)
+        _state.pop(_sid(session_id), None)

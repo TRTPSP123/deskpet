@@ -10,6 +10,7 @@ import json
 import mimetypes
 import os
 import re
+import sqlite3
 import threading
 import time
 import uuid
@@ -17,7 +18,7 @@ from pathlib import Path
 
 from fastapi import APIRouter, File, Form, HTTPException, UploadFile
 
-from .. import settings_store
+from .. import db, settings_store
 from ..config import config
 
 router = APIRouter()
@@ -33,6 +34,13 @@ SLOTS = (
 _REF_KEYS = tuple(item[1] for item in SLOTS)
 _LOCK = threading.Lock()
 _ID_RE = re.compile(r"^bg_[0-9a-f]{8}$")
+
+# K669：没传自定义背景时按 pet.gender 用内置的男女两张背景（就是聊天空态那两张插画），
+# 每个页面读同一套 effective，不再这里白底、那里紫渐变、那里空态图换着来。
+DEFAULT_BACKGROUNDS = {
+    "male": "/img/empty-chat.png",
+    "female": "/img/empty-chat-f.webp",
+}
 
 for _ext, _mime in (
     (".jpg", "image/jpeg"),
@@ -143,17 +151,72 @@ def _slots_payload() -> list[dict]:
     return out
 
 
+def current_gender() -> str:
+    g = str(settings_store.get("pet.gender", "male") or "male").strip().lower()
+    return "female" if g == "female" else "male"
+
+
+def default_background(gender: str | None = None) -> str:
+    g = gender if gender in DEFAULT_BACKGROUNDS else current_gender()
+    return DEFAULT_BACKGROUNDS[g]
+
+
+def effective_payload(slots: list[dict] | None = None, gender: str | None = None) -> dict:
+    """全站统一的背景口径（K669）。
+
+    优先级：本页单独上传的图 → 另一页上传的图（一张图全站生效）→ 按性别取内置背景。
+    """
+    g = gender if gender in DEFAULT_BACKGROUNDS else current_gender()
+    slots = _slots_payload() if slots is None else slots
+    uploads = {item["key"]: (item.get("url") or "") for item in slots}
+    keys = [item[1] for item in SLOTS]
+    default = DEFAULT_BACKGROUNDS[g]
+    effective: dict[str, str] = {}
+    sources: dict[str, str] = {}
+    for slot, key, _label in SLOTS:
+        own = uploads.get(key) or ""
+        other = ""
+        for k in keys:
+            if k != key and uploads.get(k):
+                other = uploads[k]
+                break
+        if own:
+            effective[key] = own
+            sources[key] = "upload"
+        elif other:
+            effective[key] = other
+            sources[key] = "shared_upload"
+        else:
+            effective[key] = default
+            sources[key] = "default"
+    return {
+        "gender": g,
+        "default_url": default,
+        "defaults": dict(DEFAULT_BACKGROUNDS),
+        "uploads": uploads,
+        "effective": effective,
+        "sources": sources,
+    }
+
+
 def catalog_payload() -> dict:
     ensure_dir()
     rows = _clean_rows()
     custom = [_public(r) for r in rows]
     slots = _slots_payload()
+    eff = effective_payload(slots=slots)
     return {
         "ok": True,
         "backgrounds": custom,
         "slots": slots,
         "urls": {item["key"]: item["url"] for item in slots},
         "values": {k: settings_store.get(k, "") for k in _REF_KEYS},
+        "gender": eff["gender"],
+        "default_url": eff["default_url"],
+        "defaults": eff["defaults"],
+        "uploads": eff["uploads"],
+        "effective": eff["effective"],
+        "sources": eff["sources"],
         "limits": {
             "max_mb": int(MAX_BYTES / 1024 / 1024),
             "formats": list(FORMATS),
@@ -162,13 +225,93 @@ def catalog_payload() -> dict:
     }
 
 
+def _role_db_paths() -> list[Path]:
+    """K670：所有角色各自的库（默认角色=根库，其它角色=data/characters/<id>/deskpet.db）。
+
+    背景引用（background.chat / background.moments）现在是角色级设置，存在各自库里；
+    但图片文件仍共用一个本机素材库，所以清理/删除前必须把每个角色的引用都查一遍，
+    别把另一个角色还在用的图删掉。
+    """
+    out: list[Path] = []
+    try:
+        root = Path(db.root_db_path())
+        out.append(root)
+    except Exception:
+        pass
+    try:
+        from ..core import characters
+
+        reg = characters.ensure()
+        for it in reg.get("items") or []:
+            cid = str(it.get("id") or "")
+            if not cid or cid == characters.DEFAULT_ID:
+                continue
+            try:
+                p = Path(characters.paths_for(cid)["db_path"])
+            except Exception:
+                continue
+            if p not in out:
+                out.append(p)
+    except Exception:
+        pass
+    return out
+
+
+def _read_refs_from_db(path: Path) -> dict[str, str]:
+    try:
+        if not Path(path).exists():
+            return {}
+        conn = sqlite3.connect(str(path), timeout=5.0)
+        try:
+            conn.row_factory = sqlite3.Row
+            rows = conn.execute(
+                "SELECT key, value FROM settings WHERE key IN (?, ?)", _REF_KEYS
+            ).fetchall()
+            return {str(r["key"]): ("" if r["value"] is None else str(r["value"])) for r in rows}
+        finally:
+            conn.close()
+    except Exception:
+        return {}
+
+
+def _any_role_refs(bg_id: str) -> bool:
+    for p in _role_db_paths():
+        if bg_id in _read_refs_from_db(p).values():
+            return True
+    return False
+
+
+def _clear_refs_everywhere(bg_id: str) -> int:
+    """删除素材库里的图之前，把每个角色库里指向它的引用清空，避免留下断链。"""
+    cleared = 0
+    with db._lock:
+        for p in _role_db_paths():
+            if not Path(p).exists():
+                continue
+            try:
+                conn = sqlite3.connect(str(p), timeout=5.0)
+                try:
+                    conn.execute("PRAGMA busy_timeout=5000;")
+                    cur = conn.execute(
+                        "UPDATE settings SET value='' WHERE key IN (?, ?) AND value=?",
+                        (*_REF_KEYS, bg_id),
+                    )
+                    conn.commit()
+                    cleared += max(0, cur.rowcount)
+                finally:
+                    conn.close()
+            except Exception:
+                continue
+    return cleared
+
+
 def _remove_unused(bg_id: str) -> None:
-    """如果这张图已经不被任何位置引用，就把索引和文件一起清掉。"""
+    """如果这张图已经不被任何角色引用，就把索引和文件一起清掉。"""
     if not bg_id:
         return
     with _LOCK:
         # 锁内再确认一次引用，避免与刚绑定这张图的并发上传打架
-        if any(settings_store.get(k, "") == bg_id for k in _REF_KEYS):
+        if _any_role_refs(bg_id):
             return
         rows = _load_index()
         row = next((r for r in rows if r.get("id") == bg_id), None)
@@ -257,11 +400,9 @@ def delete_background(bg_id: str) -> dict:
         row = next((r for r in rows if r.get("id") == bg_id), None)
         if row is None:
             raise HTTPException(status_code=404, detail="这张背景不在库里，可能已经删过。")
-        # 顺序：先清设置引用 → 再原子写新索引 → 最后删文件。
+        # 顺序：先清所有角色对它的设置引用 → 再原子写新索引 → 最后删文件。
         # 任何一步失败都不会出现「设置还指着已删文件」或「索引留着坏记录」。
-        patch = {k: "" for k in _REF_KEYS if settings_store.get(k, "") == bg_id}
-        if patch:
-            settings_store.save(patch)
+        _clear_refs_everywhere(bg_id)
         _save_index([r for r in rows if r.get("id") != bg_id])
         p = _row_path(row)
         if p:

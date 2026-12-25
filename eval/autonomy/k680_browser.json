@@ -1,0 +1,77 @@
+{
+  "ok": true,
+  "pass": 14,
+  "total": 14,
+  "results": [
+    {
+      "name": "B0 临时服务就绪",
+      "ok": true,
+      "detail": "http://127.0.0.1:63301"
+    },
+    {
+      "name": "M1 空库按钮存在且可点（href/download 正确）",
+      "ok": true,
+      "detail": "/api/memory/export-bundle"
+    },
+    {
+      "name": "M2 空库说明「共 0 条」并写清没有可带走的数据",
+      "ok": true,
+      "detail": "含画像、经历、记下来的事、日记、承诺共 0 条（现在还没有可带走的关系数据）；只读、已脱敏，下载按钮仍可点。"
+    },
+    {
+      "name": "M3 空库点击真实下载 JSON，文件名与内容正确",
+      "ok": true,
+      "detail": "{\"file\": \"deskpet-relationship-bundle.json\", \"total\": 0}"
+    },
+    {
+      "name": "M4 埋 5 类数据后刷新：共 5 条且五节数字正确",
+      "ok": true,
+      "detail": "含画像、经历、记下来的事、日记、承诺共 5 条（画像 1 · 经历 1 · 记下来的事 1 · 日记 1 · 承诺 1）；只读、已脱敏"
+    },
+    {
+      "name": "M5 下载 JSON total=5 且五节各 1",
+      "ok": true,
+      "detail": "{\"episodes\": 1, \"profiles\": 1, \"claims\": 1, \"diaries\": 1, \"commitments\": 1, \"total\": 5}"
+    },
+    {
+      "name": "M6 memory.html 全程 0 JS 报错",
+      "ok": true,
+      "detail": "[]"
+    },
+    {
+      "name": "C1 角色弹窗展示 5 条关系作者须知",
+      "ok": true,
+      "detail": "[\"角色卡能决定它叫什么、怎么称呼你、说话啥脾气，以及你给它立的规矩；它照着这些来，但不会一字不差地背台词。\", \"具体每句话是模型临场发挥出来的，会受你当下说的话、它记得的事和模型状态影响；同一个角色，两次回答可以不一样。\", \"别人把角色带进自己的对话后，你看不到私聊，角色也不会把别人的私聊带回来；角色卡不是监控器。\", \"模型的行为边界、内容安全和未成年人保护由平台和模型负责，不能把责任全推给写角色卡的作者。\", \"随时改设定：名字、称呼、性格、简介都可以调，也随时能删掉角色；改完下一轮对话就按新设定来。\"]"
+    },
+    {
+      "name": "C2 须知含三个关键词并明说只读",
+      "ok": true,
+      "detail": "关系作者须知（写角色卡前先看这 5 条）\n角色卡能决定它叫什么、怎么称呼你、说话啥脾气，以及你给它立的规矩；它照着这些来，但不会一字不差地背台词。\n具体每句话是模型临场发挥出来的，会受你当下说的话、它记得的事和模型状态影响；同一个角色，两次回答可以不一样。\n别人把角色带进自己的对话后，你看不到私聊，角色也不会把别人的私聊带回来；角色卡不是监控器。\n模型的行为"
+    },
+    {
+      "name": "C3 须知区域没有任何可编辑控件（只读）",
+      "ok": true,
+      "detail": "0"
+    },
+    {
+      "name": "C4 shell.html 角色弹窗 0 JS 报错",
+      "ok": true,
+      "detail": "[]"
+    },
+    {
+      "name": "W1 任务气泡渲染 data-tier 且分布 sparkle/cheer/needs_you",
+      "ok": true,
+      "detail": "{\"tiers\": [\"sparkle\", \"cheer\", \"needs_you\"]}"
+    },
+    {
+      "name": "W2 长任务带 fx-confetti / 待审批带 tier-needs_you 样式",
+      "ok": true,
+      "detail": "[\"asst-bubble st-done tier-sparkle\", \"asst-bubble st-done tier-cheer fx-confetti\", \"asst-bubble st-waiting_approval tier-needs_you\"]"
+    },
+    {
+      "name": "W3 index.html 气泡区 0 JS 报错",
+      "ok": true,
+      "detail": "[]"
+    }
+  ]
+}

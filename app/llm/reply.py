@@ -65,6 +65,24 @@ def generate_reply(session_id: str, content: str, extra_hint: str = "",
     if crisis not in ("high", "legal"):
         crisis = None
 
+    # 1.4 K683 确定性指令路由：AI 管家开关 / 媒体 / 文件 / 日程 / 记账 / 早报晚报。
+    #     纯本地指令不经过模型；「打开 AI 管家 + 任务」把任务转给总管（开启后立即接手）。
+    _butler_cmd = None
+    _lead_content = content
+    if crisis is None and origin == "self":
+        try:
+            from ..core import butler_commands as _butler_cmd_mod
+            _butler_cmd = _butler_cmd_mod.handle(content, session_id)
+        except Exception as _exc:  # noqa: BLE001
+            _log_exc("reply.butler_command", _exc)
+            _butler_cmd = None
+        if _butler_cmd and not _butler_cmd.get("forward_text"):
+            return {"reply": _butler_cmd.get("reply", ""), "crisis": None,
+                    "source": _butler_cmd.get("source", "deskpet_butler"),
+                    "action": _butler_cmd.get("action", ""), "butler": _butler_cmd}
+        if _butler_cmd and _butler_cmd.get("forward_text"):
+            _lead_content = _butler_cmd["forward_text"]
+
     # 1.5 AI 工作台总管模式（K305）：开启且非危机、本人消息 → 交给 LeadAdapter，
     #     没开启返回 None，完全走原桌宠链路。
     # K315：先同步一次极简任务登记（只读 Hub 任务卡），再在总管返回后同步一次最新状态。
@@ -77,9 +95,9 @@ def generate_reply(session_id: str, content: str, extra_hint: str = "",
         try:
             from ..assistant import lead as _assistant_lead
             if attachments:
-                _lead_result = _assistant_lead.generate_reply(session_id, content, attachments=attachments)
+                _lead_result = _assistant_lead.generate_reply(session_id, _lead_content, attachments=attachments)
             else:
-                _lead_result = _assistant_lead.generate_reply(session_id, content)
+                _lead_result = _assistant_lead.generate_reply(session_id, _lead_content)
             if _lead_result is not None:
                 try:
                     from ..assistant import task_memory as _task_memory
@@ -89,6 +107,10 @@ def generate_reply(session_id: str, content: str, extra_hint: str = "",
                 return _lead_result
         except Exception as _exc:  # noqa: BLE001
             _log_exc("reply.assistant_lead", _exc)
+        if _butler_cmd and _butler_cmd.get("forward_text"):
+            return {"reply": _butler_cmd.get("reply_fallback") or _butler_cmd.get("reply") or "AI 管家已打开。",
+                    "crisis": None, "source": "deskpet_butler", "action": _butler_cmd.get("action", ""),
+                    "butler": _butler_cmd}
 
     # 2. 情绪识别 + 惯性更新（先更新，context 才能读到当前态）
     label, intensity = emotion_mod.detect_emotion(content)
@@ -365,7 +387,9 @@ def generate_reply(session_id: str, content: str, extra_hint: str = "",
             "emotion": _emo_out, "emotion_intensity": round(_intensity, 2),
             "llm_failed": bool(meta.get("llm_failed")), "bracket": bracket,
             "rewritten": rewritten, "deep": deep, "performance": perf_out,
-            "guard": _guard, "recall_guard": _recall_guard, "world": _world}
+            "guard": _guard, "recall_guard": _recall_guard, "world": _world,
+            "memory_injected": meta.get("memory_injected") or {},
+            "memory_v3_audit_id": meta.get("memory_v3_audit_id") or ""}
 
 
 # ---- K284：无记录时的回答后硬校验（确定性，0 LLM） -------------------------------

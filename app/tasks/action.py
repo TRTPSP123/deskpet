@@ -109,7 +109,11 @@ TEMP_EMOTION_SECONDS = 600
 
 def set_temp_emotion(name: str, seconds: int = TEMP_EMOTION_SECONDS) -> dict:
     """手动指定表情。name 为 '' 表示立刻撤销。"""
-    name = (name or "").strip().lower()
+    # K648：非字符串 name 直接抛 ValueError（原先抛 AttributeError 逃过 API 的 400 捕获）
+    raw_name = "" if name is None else name
+    if not isinstance(raw_name, str):
+        raise ValueError("表情只能是 happy / calm / tired / think")
+    name = raw_name.strip().lower()
     if name and name not in ("happy", "calm", "tired", "think"):
         raise ValueError("表情只能是 happy / calm / tired / think")
     if name:
@@ -117,7 +121,7 @@ def set_temp_emotion(name: str, seconds: int = TEMP_EMOTION_SECONDS) -> dict:
             raise ValueError("seconds 必须是整数秒")
         try:
             secs = int(seconds)
-        except (TypeError, ValueError) as exc:
+        except (TypeError, ValueError, OverflowError) as exc:
             raise ValueError("seconds 必须是整数秒") from exc
         _TEMP_EMOTION["name"] = name
         _TEMP_EMOTION["until"] = time.time() + max(30, min(3600, secs))

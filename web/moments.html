@@ -88,7 +88,7 @@ header .logo img{width:100%;height:100%;object-fit:cover;border-radius:50%;displ
 header .logo{overflow:hidden}
 </style>
 <script src="/font-runtime.js?v=20261202f4" data-font-page="moments"></script>
-<script src="/background-runtime.js?v=20261202b3" data-bg-page="moments"></script>
+<script src="/background-runtime.js?v=20261224k669" data-bg-page="moments"></script>
 </head>
 <body>
 <header>
@@ -204,6 +204,13 @@ header .logo{overflow:hidden}
   }
 
   document.getElementById('refreshBtn').onclick=load;
+  // K669：头像/名字换了（别处改资料）→ 已渲染的动态头像跟着换，不再各画各的
+  document.addEventListener('petid', function(){
+    document.querySelectorAll('.ava').forEach(function(el){
+      el.style.backgroundImage='url("'+((window.PET&&window.PET.avatarUrl())||'/icons/avatar-bot.png')+'")';
+    });
+    document.title=((window.PET&&window.PET.name)||'小桌')+'的朋友圈';
+  });
   loadStickers().then(function(){
     var r=(window.PET&&window.PET.ready)?window.PET.ready:Promise.resolve();
     r.then(function(){
@@ -213,7 +220,7 @@ header .logo{overflow:hidden}
   });
 })();
 </script>
-  <script src="/petid.js?v=20261202look" defer></script>
+  <script src="/petid.js?v=20261224k669" defer></script>
   <script src="/sfx.js" defer></script>
   <script src="/heartbeat.js?v=20261125hb" defer></script>
 </body>

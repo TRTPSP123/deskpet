@@ -22,7 +22,7 @@
     {
       "name": "R04_chapters_longest_range_word",
       "ok": true,
-      "detail": "{\"a\": [\"最近几天\", 1797312497609, 1797917297609], \"b\": [\"最近几天\", 1797312497609, 1797917297609], \"c\": [\"最近\", 1795325297609, 1797917297609]}"
+      "detail": "{\"a\": [\"最近几天\", 1797384045035, 1797988845035], \"b\": [\"最近几天\", 1797384045035, 1797988845035], \"c\": [\"最近\", 1795396845035, 1797988845035]}"
     },
     {
       "name": "R05_diary_samples_filter_session",
@@ -52,7 +52,7 @@
     {
       "name": "R10_proactive_deleted_messages_ignored",
       "ok": true,
-      "detail": "{\"total\": [0, 0], \"last_user\": [1797914897823, 1797914897823], \"hour\": 0, \"streak\": 0, \"dup\": \"\", \"interval\": true, \"ctx\": {\"what\": \"明天要去医院复查膝盖\", \"when\": \"今天\", \"id\": \"ep_k636_r10c\"}}"
+      "detail": "{\"total\": [0, 0], \"last_user\": [1797986445203, 1797986445203], \"hour\": 0, \"streak\": 0, \"dup\": \"\", \"interval\": true, \"ctx\": {\"what\": \"明天要去医院复查膝盖\", \"when\": \"昨天\", \"id\": \"ep_k636_r10c\"}}"
     },
     {
       "name": "R11_decision_gate_deleted_messages_ignored",
@@ -62,7 +62,7 @@
     {
       "name": "R12_proactive_reason_like_escape_and_status",
       "ok": true,
-      "detail": "{\"mention\": false, \"del_ctx\": {\"kind\": \"contextual_followup\", \"what\": \"100%通过考核\", \"when\": \"今天\", \"source\": \"episodes\", \"source_id\": \"ep_k636_r12d\", \"confidence\": 0.9, \"specific\": true, \"session_id\": \"s_k636_r12d\"}, \"wild_ctx\": {\"kind\": \"contextual_followup\", \"what\": \"预算_100%超支了\", \"when\": \"今天\", \"source\": \"episodes\", \"source_id\": \"ep_k636_r12w\", \"confidence\": 0.9, \"specific\": true, \"session_id\": \"s_k636_r12w\"}}"
+      "detail": "{\"mention\": false, \"del_ctx\": {\"kind\": \"contextual_followup\", \"what\": \"100%通过考核\", \"when\": \"昨天\", \"source\": \"episodes\", \"source_id\": \"ep_k636_r12d\", \"confidence\": 0.9, \"specific\": true, \"session_id\": \"s_k636_r12d\"}, \"wild_ctx\": {\"kind\": \"contextual_followup\", \"what\": \"预算_100%超支了\", \"when\": \"昨天\", \"source\": \"episodes\", \"source_id\": \"ep_k636_r12w\", \"confidence\": 0.9, \"specific\": true, \"session_id\": \"s_k636_r12w\"}}"
     },
     {
       "name": "R13_stats_tags_frozen_bucket",
@@ -72,7 +72,7 @@
     {
       "name": "R14_get_message_hides_deleted",
       "ok": true,
-      "detail": "{\"code\": 404, \"ok\": {\"id\": \"k636_s_k636_r14_2\", \"session\": \"s_k636_r14\", \"seq\": 2, \"role\": \"user\", \"content\": \"这句还留着\", \"time\": 1797917297606, \"status\": \"normal\"}}"
+      "detail": "{\"code\": 404, \"ok\": {\"id\": \"k636_s_k636_r14_2\", \"session\": \"s_k636_r14\", \"seq\": 2, \"role\": \"user\", \"content\": \"这句还留着\", \"time\": 1797988845032, \"status\": \"normal\"}}"
     },
     {
       "name": "R15_activity_title_like_escaped",
@@ -82,7 +82,7 @@
     {
       "name": "R16_reindex_failure_rolls_back_atomically",
       "ok": true,
-      "detail": "{\"res\": {\"ok\": false, \"run_id\": \"rx1a29c38ccce\", \"snapshot\": \"D:\\\\Personal\\\\Temp\\\\dp-k636-test-b_c58fbb\\\\appdata\\\\data\\\\backups\\\\reindex-20261222-132817\\\\deskpet.db\", \"error\": \"RuntimeError: boom\", \"rolled_back\": true, \"rollback\": {\"ok\": true, \"restored\": 13}}, \"old_status\": \"active\", \"run_status\": \"rolled_back\"}"
+      "detail": "{\"res\": {\"ok\": false, \"run_id\": \"rx1a2a07c86b8\", \"snapshot\": \"D:\\\\Personal\\\\Temp\\\\dp-k636-test-yppuwo9z\\\\appdata\\\\data\\\\backups\\\\reindex-20261223-092045\\\\deskpet.db\", \"error\": \"RuntimeError: boom\", \"rolled_back\": true, \"rollback\": {\"ok\": true, \"restored\": 13}}, \"old_status\": \"active\", \"run_status\": \"rolled_back\"}"
     },
     {
       "name": "R17_teaching_gate_failure_fail_closed",
@@ -97,7 +97,7 @@
     {
       "name": "R19_session_last_at_ignores_deleted",
       "ok": true,
-      "detail": "{\"current\": {\"session_id\": \"s_k636_r19\", \"last_at\": 1797917287606}, \"latest\": {\"session_id\": \"s_k636_r19\", \"last_at\": 1797917287606}}"
+      "detail": "{\"current\": {\"session_id\": \"s_k636_r19\", \"last_at\": 1797988835032}, \"latest\": {\"session_id\": \"s_k636_r19\", \"last_at\": 1797988835032}}"
     },
     {
       "name": "R20_threads_refresh_on_fingerprint_change",

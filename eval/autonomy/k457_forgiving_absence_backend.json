@@ -1,6 +1,6 @@
 {
   "suite": "K457-K476 不记仇的小假期 后端",
-  "generated_at": 1797821809396,
+  "generated_at": 1797987783831,
   "total": 24,
   "passed": 24,
   "all_ok": true,
@@ -88,7 +88,7 @@
     {
       "name": "A17_autonomy_gate_and_tick_skip",
       "ok": true,
-      "detail": "{\"gate_away\": {\"paused\": false, \"focus\": false, \"fullscreen\": false, \"etiquette\": false, \"etiquette_reason\": \"\", \"grace\": true, \"grace_reason\": \"grace_away\", \"quiet\": true, \"night\": false}, \"skip\": \"grace_away\", \"force\": \"\", \"gate_back\": {\"paused\": false, \"focus\": false, \"fullscreen\": false, \"etiquette\": false, \"etiquette_reason\": \"\", \"grace\": false, \"grace_reason\": \"\", \"quiet\": false, \"night\": false}}"
+      "detail": "{\"gate_away\": {\"paused\": false, \"focus\": false, \"fullscreen\": false, \"etiquette\": false, \"etiquette_reason\": \"\", \"grace\": true, \"grace_reason\": \"grace_away\", \"quiet_spell\": false, \"quiet_spell_reason\": \"\", \"quiet\": true, \"night\": false}, \"skip\": \"grace_away\", \"force\": \"\", \"gate_back\": {\"paused\": false, \"focus\": false, \"fullscreen\": false, \"etiquette\": false, \"etiquette_reason\": \"\", \"grace\": false, \"grace_reason\": \"\", \"quiet_spell\": false, \"quiet_spell_reason\": \"\", \"quiet\": false, \"night\": false}}"
     },
     {
       "name": "A18_chat_with_lead_auto_skips_grace",
@@ -98,12 +98,12 @@
     {
       "name": "A19_presence_away_holiday_priority_no_greet",
       "ok": true,
-      "detail": "{\"away\": {\"state\": \"away_holiday\", \"label\": \"你出门了，它自己待会儿 · 到 12月21日 周一 回来\", \"greet\": false, \"since_sec\": 0, \"idle_sec\": 0, \"fullscreen\": false, \"manual_quiet\": false, \"hour\": 12, \"grace_away\": true, \"grace_until_text\": \"12月21日 周一\"}, \"manual\": \"away_holiday\", \"focus\": \"focus\", \"back\": \"active\"}"
+      "detail": "{\"away\": {\"state\": \"away_holiday\", \"label\": \"你出门了，它自己待会儿 · 到 12月21日 周一 回来\", \"greet\": false, \"since_sec\": 0, \"idle_sec\": 0, \"fullscreen\": false, \"manual_quiet\": false, \"hour\": 12, \"grace_away\": true, \"grace_until_text\": \"12月21日 周一\", \"quiet_spell\": false, \"quiet_until_text\": \"\"}, \"manual\": \"away_holiday\", \"focus\": \"focus\", \"back\": \"active\"}"
     },
     {
       "name": "A20_pet_action_away_and_back",
       "ok": true,
-      "detail": "{\"away\": {\"id\": \"away\", \"name\": \"它自己在待着\", \"why\": \"小假期中，到 12月24日 周四 回来；不攒提醒，也不记欠账\", \"asset\": \"\", \"emotion\": \"calm\", \"temp_emotion\": {}, \"state\": \"idle\"}, \"back\": {\"id\": \"game\", \"name\": \"玩游戏\", \"why\": \"空闲，自己找点事做\", \"asset\": \"\", \"emotion\": \"happy\", \"temp_emotion\": {\"name\": \"\", \"seconds_left\": 0}}}"
+      "detail": "{\"away\": {\"id\": \"away\", \"name\": \"它自己在待着\", \"why\": \"小假期中，到 12月26日 周六 回来；不攒提醒，也不记欠账\", \"asset\": \"\", \"emotion\": \"calm\", \"temp_emotion\": {}, \"state\": \"idle\"}, \"back\": {\"id\": \"web\", \"name\": \"浏览网页\", \"why\": \"空闲，自己找点事做\", \"asset\": \"\", \"emotion\": \"calm\", \"state\": \"free_day\", \"default_id\": \"web\", \"overridden\": false, \"temp_emotion\": {\"name\": \"\", \"seconds_left\": 0}}}"
     },
     {
       "name": "A21_api_get_post_shape_and_400",

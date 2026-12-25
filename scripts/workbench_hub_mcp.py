@@ -168,7 +168,12 @@ CREATE TABLE IF NOT EXISTS sessions (
   cwd TEXT DEFAULT '',
   remote_session_id TEXT DEFAULT '',
   created_at INTEGER NOT NULL,
-  updated_at INTEGER NOT NULL
+  updated_at INTEGER NOT NULL,
+  thread_id TEXT DEFAULT '',
+  task_title TEXT DEFAULT '',
+  opened_task_id TEXT DEFAULT '',
+  last_task_id TEXT DEFAULT '',
+  reuse_count INTEGER DEFAULT 0
 );
 CREATE TABLE IF NOT EXISTS tasks (
   id TEXT PRIMARY KEY,
@@ -216,6 +221,7 @@ CREATE TABLE IF NOT EXISTS task_cards (
   thread_id TEXT PRIMARY KEY,
   platform TEXT NOT NULL,
   title TEXT DEFAULT '',
+  title_source TEXT DEFAULT 'auto',
   goal TEXT DEFAULT '',
   summary TEXT DEFAULT '',
   status TEXT DEFAULT '',
@@ -307,8 +313,179 @@ def _clip(text: str, n: int) -> str:
     return s if len(s) <= n else s[:max(0, n - 1)] + "…"
 
 
+TASK_TITLE_MAX = 18
+TASK_TITLE_MANUAL_MAX = 24
+
+# K682：项目/任务短名规范——具体（动作 + 对象）、简洁（≤18 字）、好找（不留“帮我/请/那个”之类口语壳）
+_TITLE_PREFIXES = (
+    "请帮我", "麻烦帮我", "可不可以帮我", "可以帮我", "能不能帮我", "想请你帮我", "想请你",
+    "我想让你", "你帮我", "继续帮我", "继续", "接着帮我", "接着", "另外帮我", "另外",
+    "还有帮我", "还有", "对了", "那个", "这个", "帮我", "帮忙", "麻烦你", "麻烦",
+)
+_TITLE_PREFIX_VERB_RE = re.compile(r"^请(?=[帮把整写查生做改修分汇总翻搜找看创建打开发送清理分析优化完善])")
+_TITLE_TAIL_RE = re.compile(r"(?:一下吧|一下|吧|呢|啊|呀|呗|谢谢|多谢|好吗|可以吗|行吗|麻烦了)[!！。.~～\s]*$")
+_TITLE_LEAD_PUNCT_RE = re.compile(r"^[：:，,。.、；;!！?？·\-—~～\"“”'‘’《》【】\[\]()（）\s]+")
+_TITLE_TAIL_PUNCT_RE = re.compile(r"[：:，,。.、；;!！?？·\-—~～\s]+$")
+_TITLE_EXT_RE = re.compile(
+    r"\.(?:md|markdown|docx?|xlsx?|pptx?|pdf|txt|csv|json|ya?ml|py|js|ts|html?|png|jpe?g|zip)$", re.I)
+
+
+def _cap_title(s: str, max_len: int) -> str:
+    s = (s or "").strip()
+    if len(s) <= max_len:
+        return s
+    cut = s[:max_len]
+    idx = max(cut.rfind(ch) for ch in " /|｜·-—")
+    if idx >= max(3, max_len // 2):
+        cut = cut[:idx]
+    return cut.strip(" ，,。.、：:；;·-—/|｜")
+
+
+def make_task_title(text: str, max_len: int = TASK_TITLE_MAX) -> str:
+    """从用户原话裁剪出具体、简洁、好理解的项目名（动作 + 对象，默认最多 18 字）。
+
+    只做确定性的外壳清理，不猜内容：
+    - 去 Markdown 列表/标题/编号壳、去“请帮我/麻烦/继续/那个”等口语前缀；
+    - 取第一句/第一分句；遇到“并/然后/顺便”等接续词且前半句≥4字时只留前半句；
+    - 去句尾“一下/吧/谢谢/可以吗”，去常见文件扩展名，不留省略号；
+    - 专有名词、英文缩写、数字、版本号（K681/v2/API/PDF 等）原样保留。
+    """
+    lines = [ln.strip() for ln in str(text or "").splitlines() if ln.strip()]
+    if not lines:
+        return "未命名任务"
+    # 只取第一行（多行提示词后面多是要求细节）
+    s = " ".join(lines[0].replace("\u3000", " ").split())
+    if not s:
+        return "未命名任务"
+    raw = s
+    s = re.sub(r"^(?:#{1,6}\s*|[-*•·]\s+|>\s+|\d{1,2}[.、)）]\s*|[（(]\d{1,2}[)）]\s*)", "", s)
+    s = _TITLE_LEAD_PUNCT_RE.sub("", s)
+    for _ in range(3):
+        changed = False
+        for p in _TITLE_PREFIXES:
+            if s.startswith(p) and len(s) >= len(p):
+                rest = s[len(p):].lstrip(" ，,、：:　")
+                if len(rest) >= 2:
+                    s = rest
+                    changed = True
+                    break
+                if not rest:
+                    s = ""
+                    changed = True
+                    break
+        m = _TITLE_PREFIX_VERB_RE.match(s)
+        if m and len(s) > 2:
+            s = s[m.end():].lstrip(" ，,、：:　")
+            changed = True
+        if not changed:
+            break
+    # 句末客气话/语气词（保留至少 3 个字，不把“看一下”削成“看”）
+    for _ in range(2):
+        m = _TITLE_TAIL_RE.search(s)
+        if m and len(s) - len(m.group(0)) >= 3:
+            s = _TITLE_TAIL_RE.sub("", s).rstrip()
+        else:
+            break
+    # 取主句：句号/问号/分号 → 逗号 → 接续词；前半句≥4字才截
+    for pat in (
+        r"[。！？!?；;]",
+        r"[，,]",
+        r"(?:并且|然后|接着|顺便|以及)",
+        r"并(?=(?:生成|保存|发给|发到|归档|输出|写|打|整理|排版|导|传|移|复|删|改|做|给|加|附|通知|同步))",
+        r"再(?=(?:生成|保存|写|补|改|整理|发|做|检查|优化|归档))",
+    ):
+        parts = re.split(pat, s, maxsplit=1)
+        if len(parts) == 2 and len(parts[0].strip(" ，,、：:")) >= 4:
+            s = parts[0].strip(" ，,、：:")
+    # 中段口语填充词（“查一下/整理那个周报”）在较长名里省掉，保留动作+对象
+    if len(s) > 6:
+        s = re.sub(r"(?<=[\u4e00-\u9fa5])一下(?=[\u4e00-\u9fa5])", "", s)
+        s = re.sub(r"(?<=[\u4e00-\u9fa5])(?:那个|这个)(?=[\u4e00-\u9fa5])", "", s)
+    s = _TITLE_TAIL_RE.sub("", s).rstrip()
+    s = _TITLE_EXT_RE.sub("", s).rstrip()
+    s = _TITLE_LEAD_PUNCT_RE.sub("", s)
+    s = _TITLE_TAIL_PUNCT_RE.sub("", s)
+    s = s.strip("\"“”'‘’《》【】[]()（）")
+    if len(s) < 2:
+        return "未命名任务"
+    return _cap_title(s, max_len) or "未命名任务"
+
+
+def clean_manual_title(title: str, max_len: int = TASK_TITLE_MANUAL_MAX) -> str:
+    """用户/总管明确指定的项目名：只做空白归一、去壳和长度保护，不擅自改写内容。"""
+    s = " ".join(str(title or "").replace("\u3000", " ").split())
+    s = re.sub(r"^(?:#{1,6}\s*|[-*•·]\s+|>\s+)", "", s)
+    s = _TITLE_TAIL_PUNCT_RE.sub("", s).strip()
+    # 只拆掉“整句被一对引号/书名号/括号包住”的外壳，不碰名字内部的括号与标点
+    for a, b in (("《", "》"), ("“", "”"), ("‘", "’"), ("\"", "\""), ("'", "'"),
+                 ("【", "】"), ("[", "]"), ("(", ")"), ("（", "）")):
+        if len(s) >= 2 and s.startswith(a) and s.endswith(b) and s.count(a) == 1 and s.count(b) == 1:
+            s = s[1:-1].strip()
+            break
+    s = _TITLE_TAIL_PUNCT_RE.sub("", s).strip()
+    return _cap_title(s, max_len)
+
+
+def _unique_thread_title(conn, base: str, thread_id: str = "", max_len: int = TASK_TITLE_MAX) -> str:
+    """同名项目自动加 ·2/·3 后缀，保证用户说名字时能唯一找到（不改已有项目的名字）。"""
+    base = _cap_title(base or "", max_len) or "未命名任务"
+    try:
+        exists = conn.execute(
+            "SELECT 1 FROM task_cards WHERE title=? AND thread_id!=? LIMIT 1", (base, thread_id or "")).fetchone()
+    except Exception:
+        return base
+    if not exists:
+        return base
+    for i in range(2, 100):
+        suffix = f"·{i}"
+        cand = _cap_title(base, max(4, max_len - len(suffix))) + suffix
+        try:
+            hit = conn.execute(
+                "SELECT 1 FROM task_cards WHERE title=? AND thread_id!=? LIMIT 1", (cand, thread_id or "")).fetchone()
+        except Exception:
+            hit = None
+        if not hit:
+            return cand
+    return _cap_title(base, max_len)
+
+
+def _term_match_quality(term: str, hay: str) -> float:
+    """K682 检索命中质量：1.0 原样命中；0.7 中文双字/英文前缀全覆盖；0.45 覆盖率≥60%；0 不命中。"""
+    term = (term or "").strip().lower()
+    hay = (hay or "").lower()
+    if not term or not hay:
+        return 0.0
+    if term in hay:
+        return 1.0
+    if len(term) <= 1:
+        return 0.0
+    parts = re.findall(r"[a-z0-9_]+|[\u4e00-\u9fff]+", term)
+    if len(parts) > 1 and all(p in hay for p in parts):
+        return 0.8
+    total = 0
+    got = 0
+    for run in re.findall(r"[\u4e00-\u9fff]+", term):
+        grams = [run[i:i + 2] for i in range(len(run) - 1)] if len(run) >= 2 else [run]
+        for g in grams:
+            total += 1
+            if g in hay:
+                got += 1
+    for run in re.findall(r"[a-z0-9_]+", term):
+        total += 1
+        if run in hay or (len(run) >= 4 and run[:4] in hay):
+            got += 1
+    if total == 0:
+        return 0.0
+    ratio = got / total
+    if ratio >= 0.99:
+        return 0.7
+    if ratio >= 0.6 and total >= 2:
+        return 0.45
+    return 0.0
+
+
 def _thread_title(prompt: str) -> str:
-    return first_line(prompt, 32) or "未命名任务"
+    return make_task_title(prompt)
 
 
 def _status_label(status: str) -> str:
@@ -806,6 +983,43 @@ def _row_get(row, key: str, default=""):
         return default
 
 
+def _session_public(conn, row, *, at: int | None = None) -> dict:
+    """K681：会话的对外视图（连同“为哪个任务而开”一起返回）；旧库没有绑定列时给出安全默认值。"""
+    if row is None:
+        return {}
+    sid = (_row_get(row, "session_id", "") or "")
+    platform = (_row_get(row, "platform", "") or "")
+    th = (_row_get(row, "thread_id", "") or "")
+    task_count = 0
+    try:
+        task_count = int(conn.execute(
+            "SELECT COUNT(*) FROM tasks WHERE session_id=?", (sid,)).fetchone()[0] or 0)
+    except Exception:
+        pass
+    remote_sid = (_row_get(row, "remote_session_id", "") or "")
+    try:
+        reuse = int(_row_get(row, "reuse_count", 0) or 0)
+    except Exception:
+        reuse = 0
+    return {
+        "session_id": sid,
+        "platform": platform,
+        "alias": (_row_get(row, "alias", "") or ""),
+        "title": (_row_get(row, "title", "") or ""),
+        "task_title": (_row_get(row, "task_title", "") or ""),
+        "thread_id": th,
+        "opened_task_id": (_row_get(row, "opened_task_id", "") or ""),
+        "last_task_id": (_row_get(row, "last_task_id", "") or ""),
+        "cwd": (_row_get(row, "cwd", "") or ""),
+        "remote_session_id": remote_sid,
+        "remote_ready": bool(remote_sid.strip()),
+        "reuse_count": reuse,
+        "task_count": task_count,
+        "created_at": int(_row_get(row, "created_at", 0) or 0),
+        "updated_at": int(_row_get(row, "updated_at", 0) or 0),
+    }
+
+
 def _has_table(conn, name: str) -> bool:
     try:
         return conn.execute("SELECT 1 FROM sqlite_master WHERE type='table' AND name=?", (name,)).fetchone() is not None
@@ -815,6 +1029,30 @@ def _has_table(conn, name: str) -> bool:
 
 def _card_doc_path(thread_id: str) -> str:
     return str((board_dir() / "tasks" / f"{thread_id}.md").resolve())
+
+
+def _session_binding_line(conn, card) -> str:
+    """K681：任务卡里写明“这个会话当初是为哪个任务而开”，不再只有一个裸 session_id。"""
+    sid = (card["session_id"] or "").strip() if "session_id" in card.keys() else ""
+    if not sid or not _has_table(conn, "sessions"):
+        return "- 会话绑定任务：（旧任务未登记会话绑定；续派由 Hub 自动复用本线程会话）"
+    try:
+        srow = conn.execute("SELECT * FROM sessions WHERE session_id=?", (sid,)).fetchone()
+    except Exception:
+        srow = None
+    if not srow:
+        return "- 会话绑定任务：（会话记录缺失；续派由 Hub 自动复用本线程会话）"
+    info = _session_public(conn, srow)
+    try:
+        n_sess = int(conn.execute(
+            "SELECT COUNT(*) FROM sessions WHERE thread_id=? AND platform=?",
+            (card["thread_id"], card["platform"])).fetchone()[0] or 0)
+    except Exception:
+        n_sess = 1
+    t_title = info.get("task_title") or card["title"] or "（未命名任务）"
+    opened = info.get("opened_task_id") or "历史任务"
+    return (f"- 会话绑定任务：《{t_title}》（为任务 {opened} 而开；已复用 {info.get('reuse_count', 0)} 次；"
+            f"本线程同平台共 {n_sess} 个会话；远程会话 {'已建立' if info.get('remote_ready') else '未建立'}）")
 
 
 def _render_one_card_doc(conn, thread_id: str) -> str:
@@ -840,6 +1078,7 @@ def _render_one_card_doc(conn, thread_id: str) -> str:
         f"- 状态：{_status_label(card['status'])}（{card['status']}）",
         f"- 最近 task_id：{card['latest_task_id']}",
         f"- 最近 session_id：{card['session_id']}",
+        _session_binding_line(conn, card),
         f"- 工作目录：{card['cwd'] or '（默认工作区）'}",
         f"- 创建时间：{local_day_key(card['created_at'])}",
         f"- 最近更新：{time.strftime('%Y-%m-%d %H:%M:%S', time.localtime(float(card['updated_at'] or 0) / 1000.0))}",
@@ -1002,12 +1241,13 @@ def _sync_card_from_tasks(conn, thread_id: str) -> dict | None:
     first, latest = tasks[0], tasks[-1]
     arts = _collect_thread_artifacts(conn, thread_id)
     now = now_ms()
+    auto_title = _unique_thread_title(conn, _thread_title(first["prompt"]), thread_id)
     if not card_row:
         conn.execute(
-            "INSERT INTO task_cards(thread_id,platform,title,goal,summary,status,root_task_id,latest_task_id,"
+            "INSERT INTO task_cards(thread_id,platform,title,title_source,goal,summary,status,root_task_id,latest_task_id,"
             "session_id,cwd,day_key,artifacts_json,doc_path,created_at,updated_at) "
-            "VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)",
-            (thread_id, latest["platform"], _thread_title(first["prompt"]), _clip(first["prompt"], 300), "",
+            "VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)",
+            (thread_id, latest["platform"], auto_title, "auto", _clip(first["prompt"], 300), "",
              latest["status"], first["id"], latest["id"], latest["session_id"], latest["cwd"] or "",
              local_day_key(first["created_at"]), json.dumps(arts, ensure_ascii=False),
              _card_doc_path(thread_id), first["created_at"] or now, latest["updated_at"] or now))
@@ -1015,34 +1255,49 @@ def _sync_card_from_tasks(conn, thread_id: str) -> dict | None:
     conn.execute(
         "UPDATE task_cards SET platform=?, status=?, latest_task_id=?, session_id=?, cwd=?, "
         "root_task_id=CASE WHEN root_task_id='' THEN ? ELSE root_task_id END, "
+        "title=CASE WHEN title='' THEN ? ELSE title END, "
         "artifacts_json=?, doc_path=CASE WHEN doc_path='' THEN ? ELSE doc_path END, updated_at=? "
         "WHERE thread_id=?",
         (latest["platform"], latest["status"], latest["id"], latest["session_id"], latest["cwd"] or "",
-         first["id"], json.dumps(arts, ensure_ascii=False), _card_doc_path(thread_id),
+         first["id"], auto_title, json.dumps(arts, ensure_ascii=False), _card_doc_path(thread_id),
          latest["updated_at"] or now, thread_id))
     return dict(conn.execute("SELECT * FROM task_cards WHERE thread_id=?", (thread_id,)).fetchone())
 
 
 def _register_card_for_task(conn, task_id: str, thread_id: str, platform: str, prompt: str,
-                            session_id: str, cwd: str, status: str, turn_prompt: str = "") -> bool:
+                            session_id: str, cwd: str, status: str, turn_prompt: str = "",
+                            title_override: str = "", title_source: str = "auto") -> bool:
     """任务创建时登记/更新任务卡，并记录一条原始指令 turn。返回是否新线程。"""
     now = now_ms()
     card_row = conn.execute("SELECT * FROM task_cards WHERE thread_id=?", (thread_id,)).fetchone()
     new_thread = card_row is None
     goal_src = (turn_prompt or prompt or "").strip()
     if new_thread:
+        ttl = title_override or _thread_title(goal_src)
+        ttl = _unique_thread_title(conn, ttl, thread_id,
+                                   TASK_TITLE_MANUAL_MAX if title_source == "manual" else TASK_TITLE_MAX)
+        src = "manual" if title_source == "manual" else "auto"
         conn.execute(
-            "INSERT INTO task_cards(thread_id,platform,title,goal,summary,status,root_task_id,latest_task_id,"
+            "INSERT INTO task_cards(thread_id,platform,title,title_source,goal,summary,status,root_task_id,latest_task_id,"
             "session_id,cwd,day_key,artifacts_json,doc_path,created_at,updated_at) "
-            "VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)",
-            (thread_id, platform, _thread_title(goal_src), _clip(goal_src, 300), "", status,
+            "VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)",
+            (thread_id, platform, ttl, src, _clip(goal_src, 300), "", status,
              task_id, task_id, session_id, cwd or "", today_key(), "[]",
              _card_doc_path(thread_id), now, now))
     else:
-        conn.execute(
-            "UPDATE task_cards SET platform=?, status=?, latest_task_id=?, session_id=?, cwd=?, "
-            "day_key=?, updated_at=? WHERE thread_id=?",
-            (platform, status, task_id, session_id, cwd or "", today_key(), now, thread_id))
+        if title_override:
+            ttl = _unique_thread_title(conn, title_override, thread_id,
+                                       TASK_TITLE_MANUAL_MAX if title_source == "manual" else TASK_TITLE_MAX)
+            conn.execute(
+                "UPDATE task_cards SET platform=?, status=?, latest_task_id=?, session_id=?, cwd=?, "
+                "day_key=?, updated_at=?, title=?, title_source=? WHERE thread_id=?",
+                (platform, status, task_id, session_id, cwd or "", today_key(), now, ttl,
+                 "manual" if title_source == "manual" else "auto", thread_id))
+        else:
+            conn.execute(
+                "UPDATE task_cards SET platform=?, status=?, latest_task_id=?, session_id=?, cwd=?, "
+                "day_key=?, updated_at=? WHERE thread_id=?",
+                (platform, status, task_id, session_id, cwd or "", today_key(), now, thread_id))
     _record_turn(conn, thread_id, task_id, today_key(), "instruction", goal_src, now)
     return new_thread
 
@@ -1337,11 +1592,19 @@ class Hub:
         self.conn.execute("PRAGMA journal_mode=WAL")
         self.conn.executescript(SCHEMA)
         _ensure_column(self.conn, "sessions", "remote_session_id", "TEXT DEFAULT ''")
+        # K681：会话钉在任务线程上（记得这个窗口是为哪个任务开的；同一任务默认复用同一会话）
+        _ensure_column(self.conn, "sessions", "thread_id", "TEXT DEFAULT ''")
+        _ensure_column(self.conn, "sessions", "task_title", "TEXT DEFAULT ''")
+        _ensure_column(self.conn, "sessions", "opened_task_id", "TEXT DEFAULT ''")
+        _ensure_column(self.conn, "sessions", "last_task_id", "TEXT DEFAULT ''")
+        _ensure_column(self.conn, "sessions", "reuse_count", "INTEGER DEFAULT 0")
         _ensure_column(self.conn, "tasks", "exit_code", "INTEGER DEFAULT 0")
         _ensure_column(self.conn, "tasks", "remote_session_id", "TEXT DEFAULT ''")
         _ensure_column(self.conn, "tasks", "model", "TEXT DEFAULT ''")
         _ensure_column(self.conn, "tasks", "reasoning_effort", "TEXT DEFAULT ''")
         _ensure_column(self.conn, "tasks", "thread_id", "TEXT DEFAULT ''")
+        # K682：项目名来源（auto=规则自动裁剪，manual=用户/总管指定）；只规范化 auto，旧库自动加列
+        _ensure_column(self.conn, "task_cards", "title_source", "TEXT DEFAULT 'auto'")
         self.conn.commit()
         self.lock = threading.RLock()
         self._migrate_legacy_cards()
@@ -1378,12 +1641,100 @@ class Hub:
                 _sync_card_from_tasks(self.conn, th)
             except Exception:
                 pass
+        # K682：旧版自动标题（原话前 32 字）规范成“动作+对象”短名；manual 标题不动
+        try:
+            self._normalize_legacy_titles()
+        except Exception:
+            pass
         self.conn.commit()
         if threads:
             try:
                 self._render_boards()
             except Exception:
                 pass
+
+    def _normalize_legacy_titles(self) -> int:
+        """把旧库 auto 标题规范成具体简洁的短名，并同步该线程会话的 task_title；manual 不动。"""
+        try:
+            cards = [dict(r) for r in self.conn.execute("SELECT * FROM task_cards").fetchall()]
+        except Exception:
+            return 0
+        changed = 0
+        for c in cards:
+            src = (c.get("title_source") or "auto").strip().lower()
+            if src == "manual":
+                continue
+            old_title = (c.get("title") or "").strip()
+            goal = (c.get("goal") or "").strip()
+            if not goal:
+                row = self.conn.execute(
+                    "SELECT prompt FROM tasks WHERE thread_id=? ORDER BY created_at ASC, rowid ASC LIMIT 1",
+                    (c["thread_id"],)).fetchone()
+                goal = (row["prompt"] if row else "") or ""
+            if not goal:
+                continue
+            new_title = _unique_thread_title(self.conn, _thread_title(goal), c["thread_id"])
+            if new_title and new_title != old_title:
+                self.conn.execute(
+                    "UPDATE task_cards SET title=?, title_source='auto' WHERE thread_id=?",
+                    (new_title, c["thread_id"]))
+                self.conn.execute(
+                    "UPDATE sessions SET task_title=? WHERE thread_id=? AND (task_title='' OR task_title=?)",
+                    (new_title, c["thread_id"], old_title))
+                changed += 1
+        if changed:
+            self.conn.commit()
+        return changed
+
+    def _rename_thread_title(self, thread_id: str, title: str, source: str = "manual") -> tuple[str, int]:
+        """改任务线程的项目名：同步 task_cards.title + 该线程全部会话的 task_title（thread_id 不变）。"""
+        base = clean_manual_title(title) if source == "manual" else make_task_title(title)
+        if not base:
+            raise ValueError("EMPTY_TITLE")
+        max_len = TASK_TITLE_MANUAL_MAX if source == "manual" else TASK_TITLE_MAX
+        final = _unique_thread_title(self.conn, base, thread_id, max_len)
+        self.conn.execute(
+            "UPDATE task_cards SET title=?, title_source=?, updated_at=? WHERE thread_id=?",
+            (final, "manual" if source == "manual" else "auto", now_ms(), thread_id))
+        cur = self.conn.execute("UPDATE sessions SET task_title=? WHERE thread_id=?", (final, thread_id))
+        return final, int(cur.rowcount or 0)
+
+    def rename_task(self, thread_id: str = "", task_id: str = "", title: str = "") -> dict:
+        """用户/总管给已有项目改名（具体、简洁、好找）；同步任务卡、会话绑定名、总板与任务卡 Markdown。"""
+        th = (thread_id or "").strip()
+        tid = (task_id or "").strip()
+        if not th and tid:
+            row = self.conn.execute("SELECT thread_id FROM tasks WHERE id=?", (tid,)).fetchone()
+            th = ((row["thread_id"] if row and "thread_id" in row.keys() else "") or tid)
+        if not th:
+            raise ValueError("MISSING_THREAD_OR_TASK_ID")
+        card = self.conn.execute("SELECT * FROM task_cards WHERE thread_id=?", (th,)).fetchone()
+        if not card:
+            raise ValueError(f"TASK_CARD_NOT_FOUND: {th}")
+        cleaned = clean_manual_title(title)
+        if not cleaned:
+            raise ValueError("EMPTY_TITLE")
+        final, n_sess = self._rename_thread_title(th, title, "manual")
+        self.conn.commit()
+        try:
+            _sync_card_from_tasks(self.conn, th)
+        except Exception:
+            pass
+        # 改名后刷新更新时间，让刚改名的项目在总板/搜索里靠前好找
+        self.conn.execute("UPDATE task_cards SET updated_at=? WHERE thread_id=?", (now_ms(), th))
+        self.conn.commit()
+        try:
+            _render_card_doc(th)
+        except Exception:
+            pass
+        try:
+            self._render_boards()
+        except Exception:
+            pass
+        res = {"ok": True, "thread_id": th, "title": final, "title_source": "manual",
+               "renamed_sessions": n_sess, "doc_path": _card_doc_path(th)}
+        self._audit("rename_task", {"thread_id": th, "task_id": tid, "title": cleaned}, res)
+        return res
 
     def _refresh_cards_from_tasks(self) -> int:
         """把 tasks/artifacts 的最新状态同步回所有任务卡（审批拒绝/取消等外部写入也能反映）。"""
@@ -1596,11 +1947,29 @@ class Hub:
                 arts = json.loads(c.get("artifacts_json") or "[]")
             except Exception:
                 arts = []
+            srow = None
+            try:
+                srow = self.conn.execute(
+                    "SELECT task_title, thread_id, reuse_count FROM sessions WHERE session_id=?",
+                    (c["session_id"],)).fetchone()
+            except Exception:
+                srow = None
+            try:
+                sess_n = int(self.conn.execute(
+                    "SELECT COUNT(*) FROM sessions WHERE thread_id=? AND platform=?",
+                    (c["thread_id"], c["platform"])).fetchone()[0] or 0)
+            except Exception:
+                sess_n = 0
             out_tasks.append({
                 "thread_id": c["thread_id"], "platform": c["platform"], "title": c["title"],
+                "title_source": (c.get("title_source") or "auto"),
                 "goal": _clip(c["goal"], 160), "summary": _clip(c["summary"], 260),
                 "status": c["status"], "status_label": _status_label(c["status"]),
                 "latest_task_id": c["latest_task_id"], "session_id": c["session_id"], "cwd": c["cwd"],
+                "session_task_title": ((srow["task_title"] if srow else "") or c["title"] or ""),
+                "session_thread_id": ((srow["thread_id"] if srow else "") or ""),
+                "session_reuse_count": int((srow["reuse_count"] if srow else 0) or 0),
+                "session_count": sess_n,
                 "created_at": c["created_at"], "updated_at": c["updated_at"],
                 "artifacts": arts[-5:], "artifact_count": len(arts),
                 "doc_path": c.get("doc_path") or _card_doc_path(c["thread_id"]),
@@ -1611,7 +1980,7 @@ class Hub:
             "counts": _board_status_summary(all_cards), "counts_by_platform": by_platform,
             "tasks": out_tasks,
             "pending_clarification": self.get_pending_clarification(),
-            "note": "任务详情用 get_task_card(thread_id)；按内容找任务用 search_tasks(query)。",
+            "note": "项目名是“动作+对象”短名（≤18字，同名自动带 ·2/·3 后缀）；任务详情用 get_task_card(thread_id)；按名字找任务用 search_tasks(query)；改名字用 rename_task。",
         }
         self._audit("list_task_board", {"platform": platform, "limit": limit},
                     {"total": len(all_cards), "matched": len(cards)})
@@ -1665,10 +2034,29 @@ class Hub:
             }
         doc_text = self._render_card_doc(thread_id)
         card_dict = dict(self.conn.execute("SELECT * FROM task_cards WHERE thread_id=?", (thread_id,)).fetchone())
+        try:
+            s_rows = self.conn.execute(
+                "SELECT * FROM sessions WHERE thread_id=? ORDER BY updated_at DESC, created_at DESC, rowid DESC",
+                (thread_id,)).fetchall()
+        except Exception:
+            s_rows = []
+        sessions_hist = [_session_public(self.conn, r) for r in s_rows]
+        cur_srow = None
+        sid = (card_dict.get("session_id") or "").strip()
+        if sid:
+            try:
+                cur_srow = self.conn.execute("SELECT * FROM sessions WHERE session_id=?", (sid,)).fetchone()
+            except Exception:
+                cur_srow = None
+        if cur_srow is None and s_rows:
+            cur_srow = s_rows[0]
+        session_info = _session_public(self.conn, cur_srow) if cur_srow is not None else None
         res = {
             "card": {**card_dict, "status_label": _status_label(card["status"])},
             "artifacts": art_out, "day_summaries": sums, "recent_turns": turns,
             "latest_task": latest_info,
+            "session": session_info,
+            "sessions": sessions_hist,
             "doc_path": card_dict.get("doc_path") or _card_doc_path(thread_id),
             "doc_text": doc_text,
         }
@@ -1683,7 +2071,10 @@ class Hub:
         self._refresh_cards_from_tasks()
         cards = [dict(r) for r in self.conn.execute(
             "SELECT * FROM task_cards ORDER BY updated_at DESC").fetchall()]
-        terms = [t.lower() for t in (query or "").strip().split() if t.strip()]
+        raw_query = (query or "").strip()
+        q_low = raw_query.lower()
+        # K682：按名字找任务——支持中英数混合、空格分词、线程 ID 直查；中文允许双字覆盖率≥60% 的模糊命中
+        terms = [t.lower() for t in re.findall(r"[A-Za-z0-9_]+|[\u4e00-\u9fff]+", raw_query)]
         results = []
         for c in cards:
             if platform and c["platform"] != platform:
@@ -1711,27 +2102,55 @@ class Hub:
             goal = c["goal"] or ""
             summary = c["summary"] or ""
             art_texts = [f"{a.get('title','')} {a.get('path','')}" for a in arts]
-            hay_parts = [title, goal, summary, *sums, *turns, *art_texts, *task_texts]
+            tid_low = th.lower()
+            hay_parts = [title, goal, summary, *sums, *turns, *art_texts, *task_texts, th]
             hay = "\n".join(hay_parts).lower()
+            title_low = title.lower()
+            goal_low = goal.lower()
+            summary_low = summary.lower()
             score = 0.0
             snippet = ""
+            title_hit = False
             if terms:
-                if not all(term in hay for term in terms):
-                    continue
+                matched = True
                 for term in terms:
-                    if term in title.lower():
-                        score += 4
-                    if term in goal.lower():
-                        score += 3
-                    if term in summary.lower() or any(term in s.lower() for s in sums):
-                        score += 2
-                    if any(term in a.lower() for a in art_texts):
-                        score += 2
-                    if any(term in t.lower() for t in turns):
-                        score += 1
-                    if any(term in t.lower() for t in task_texts):
-                        score += 1
-                for raw in (title, goal, summary, *sums, *turns, *art_texts, *task_texts):
+                    quality = _term_match_quality(term, hay)
+                    if quality <= 0:
+                        matched = False
+                        break
+                    score += 2 * quality
+                    if term in title_low:
+                        score += 8 * quality
+                        title_hit = True
+                    elif title_low and _term_match_quality(term, title_low) > 0:
+                        score += 3 * quality
+                        title_hit = True
+                    if term in tid_low:
+                        score += 4 * quality
+                    if term in goal_low:
+                        score += 3 * quality
+                    if term in summary_low or any(term in s.lower() for s in sums):
+                        score += 2 * quality
+                    if any(term in (a or "").lower() for a in art_texts):
+                        score += 2 * quality
+                    if any(term in (t or "").lower() for t in turns):
+                        score += 1 * quality
+                    if any(term in (t or "").lower() for t in task_texts):
+                        score += 1 * quality
+                if not matched:
+                    continue
+                # 整句就是项目名/项目名开头，或直接给线程 ID：排最前
+                if q_low == title_low:
+                    score += 25
+                elif q_low and q_low in title_low:
+                    score += 15
+                elif q_low and title_low.startswith(q_low):
+                    score += 8
+                if q_low and q_low in tid_low:
+                    score += 10
+                cand_parts = ([title] if title_hit else []) + [title, goal, summary, *sums, *turns,
+                                                                   *art_texts, *task_texts, th]
+                for raw in cand_parts:
                     low = (raw or "").lower()
                     hit = next((t for t in terms if t in low), "")
                     if hit:
@@ -1741,6 +2160,8 @@ class Hub:
                             break
             results.append({
                 "thread_id": th, "platform": c["platform"], "title": title,
+                "title_source": (c.get("title_source") or "auto"),
+                "title_hit": bool(title_hit),
                 "status": c["status"], "status_label": _status_label(c["status"]),
                 "summary": _clip(summary or goal, 240),
                 "latest_task_id": c["latest_task_id"], "updated_at": c["updated_at"],
@@ -1752,7 +2173,8 @@ class Hub:
         out = results[:limit]
         res = {"query": query, "total_matches": len(results), "tasks": out,
                "pending_clarification": self.get_pending_clarification(),
-               "note": "仅有一个候选也先用自然语言向用户确认；不确定时调用 ask_task_clarification 并列出候选。"}
+               "note": "项目名已规范成“动作+对象”短名（≤18字）；同名项目自动带 ·2/·3 后缀；改名字用 rename_task(thread_id,title)。"
+                       "先用 title_hit 候选向用户确认；不确定时调用 ask_task_clarification 并列出候选。"}
         self._audit("search_tasks", {"query": query, "platform": platform, "status": status, "limit": limit},
                     {"matches": len(results)})
         return res
@@ -1778,20 +2200,123 @@ class Hub:
             "SELECT type, detail, at FROM events WHERE task_id=? ORDER BY id", (task_id,)).fetchall()]
         return task
 
-    def _get_session(self, platform: str, session: str, cwd: str = "") -> str:
-        if not session or session == "new":
-            sid = "sess_" + short_hash(f"{platform}|{time.time_ns()}|{os.urandom(8).hex()}", 10)
-            now = now_ms()
-            self.conn.execute(
-                "INSERT INTO sessions(session_id,platform,alias,title,cwd,remote_session_id,created_at,updated_at) "
-                "VALUES(?,?,?,?,?,?,?,?)", (sid, platform, "", "", cwd, "", now, now))
-            return sid
+    # ---------- K681：会话按任务线程精准钉住（记得这个窗口是为哪个任务开的） ----------
+
+    def _resolve_task_ref(self, task_ref: str) -> dict:
+        """把 task_ref（thread_id 或任一 task_id）解析到任务线程；找不到明确报错，不静默新开会话。"""
+        ref = (task_ref or "").strip()
+        if not ref:
+            return {}
+        card = self.conn.execute("SELECT * FROM task_cards WHERE thread_id=?", (ref,)).fetchone()
+        if card:
+            return {"thread_id": card["thread_id"], "title": card["title"] or "",
+                    "platform": card["platform"] or ""}
+        trow = self.conn.execute("SELECT id, platform, thread_id FROM tasks WHERE id=?", (ref,)).fetchone()
+        if trow:
+            th = ((trow["thread_id"] if "thread_id" in trow.keys() else "") or "").strip() or trow["id"]
+            card = self.conn.execute("SELECT * FROM task_cards WHERE thread_id=?", (th,)).fetchone()
+            return {"thread_id": th,
+                    "title": (card["title"] if card else "") or "",
+                    "platform": (card["platform"] if card else trow["platform"]) or ""}
+        if ref.startswith("sess_"):
+            raise ValueError(f"TASK_REF_NOT_TASK: task_ref={ref} 是会话 ID；请传 thread_id 或 task_id")
+        raise ValueError(f"TASK_NOT_FOUND: task_ref={ref}")
+
+    def _thread_bound_session(self, platform: str, thread_id: str):
+        """该线程在该平台已绑定的会话：优先任务卡当前 session_id，其次最近更新的绑定会话。"""
+        if not thread_id or not platform:
+            return None
+        card = self.conn.execute("SELECT session_id FROM task_cards WHERE thread_id=?", (thread_id,)).fetchone()
+        if card and (card["session_id"] or "").strip():
+            row = self.conn.execute(
+                "SELECT * FROM sessions WHERE session_id=? AND platform=? AND thread_id=?",
+                (card["session_id"], platform, thread_id)).fetchone()
+            if row:
+                return row
+        return self.conn.execute(
+            "SELECT * FROM sessions WHERE platform=? AND thread_id=? "
+            "ORDER BY updated_at DESC, created_at DESC, rowid DESC LIMIT 1",
+            (platform, thread_id)).fetchone()
+
+    def _create_session(self, platform: str, cwd: str, thread_id: str, task_title: str,
+                        task_id: str, prompt: str) -> str:
+        sid = "sess_" + short_hash(f"{platform}|{time.time_ns()}|{os.urandom(8).hex()}", 10)
+        now = now_ms()
+        self.conn.execute(
+            "INSERT INTO sessions(session_id,platform,alias,title,cwd,remote_session_id,created_at,updated_at,"
+            "thread_id,task_title,opened_task_id,last_task_id,reuse_count) "
+            "VALUES(?,?,?,?,?,?,?,?,?,?,?,?,0)",
+            (sid, platform, "", (task_title or first_line(prompt or "", 60))[:60], cwd, "", now, now,
+             thread_id or "", (task_title or "")[:60], task_id or "", task_id or ""))
+        return sid
+
+    def _get_session(self, platform: str, session: str, cwd: str = "", *,
+                     thread_id: str = "", task_title: str = "", task_id: str = "",
+                     force_new: bool = False, prompt: str = "") -> tuple[str, dict]:
+        """K681：同一任务线程默认复用当初为它开的那个会话；只有 force_new 或没有绑定会话才新开。
+
+        返回 (session_id, meta)；meta 记录是否复用、该会话最初为哪个任务而开、上一轮是哪个任务。
+        兼容旧调用：没有 thread_id 的 dispatch_task(session="new") 依旧每次新开。
+        """
+        raw = (session or "").strip()
+        norm = raw.lower()
+        auto_mode = (not raw) or norm in ("auto", "new")
+        meta: dict = {"session_reused": False, "session_opened_for_task_id": "",
+                      "session_reused_from_task_id": "", "session_task_title": ""}
+        if auto_mode and not force_new:
+            row = self._thread_bound_session(platform, thread_id) if thread_id else None
+            if row:
+                opened_for = (_row_get(row, "opened_task_id", "") or "")
+                prev_last = (_row_get(row, "last_task_id", "") or "")
+                self.conn.execute(
+                    "UPDATE sessions SET updated_at=?, cwd=CASE WHEN cwd='' THEN ? ELSE cwd END, "
+                    "last_task_id=?, task_title=CASE WHEN task_title='' THEN ? ELSE task_title END, "
+                    "reuse_count=COALESCE(reuse_count,0)+1 WHERE session_id=?",
+                    (now_ms(), cwd, task_id, (task_title or "")[:60], row["session_id"]))
+                meta = {
+                    "session_reused": True,
+                    "session_opened_for_task_id": opened_for or prev_last or "",
+                    "session_reused_from_task_id": prev_last or "",
+                    "session_task_title": ((_row_get(row, "task_title", "") or "") or task_title or ""),
+                }
+                return row["session_id"], meta
+        if auto_mode or force_new:
+            sid = self._create_session(platform, cwd, thread_id, task_title, task_id, prompt)
+            meta = {"session_reused": False, "session_opened_for_task_id": task_id or "",
+                    "session_reused_from_task_id": "", "session_task_title": task_title or ""}
+            return sid, meta
+        # 显式 session_id / alias：校验平台与任务绑定，禁止把 A 任务的窗口借给 B 任务
         row = self.conn.execute(
-            "SELECT session_id FROM sessions WHERE (session_id=? AND platform=?) OR (alias=? AND platform=?)",
-            (session, platform, session, platform)).fetchone()
+            "SELECT * FROM sessions WHERE (session_id=? AND platform=?) OR (alias=? AND platform=?)",
+            (raw, platform, raw, platform)).fetchone()
         if not row:
-            raise ValueError(f"SESSION_NOT_FOUND: platform={platform} session={session}")
-        return row["session_id"]
+            raise ValueError(f"SESSION_NOT_FOUND: platform={platform} session={raw}")
+        bound_th = ((_row_get(row, "thread_id", "") or "")).strip()
+        if bound_th and thread_id and bound_th != thread_id:
+            raise ValueError(
+                f"SESSION_TASK_MISMATCH: session={row['session_id']} 是为任务线程 {bound_th} 开的，"
+                f"不能用于 {thread_id}；续派请用 resume_task 或 dispatch_task(task_ref=...)")
+        opened_for = (_row_get(row, "opened_task_id", "") or "")
+        prev_last = (_row_get(row, "last_task_id", "") or "")
+        if not bound_th:
+            # 旧版本留下的会话没有绑定：收养到本次任务线程，之后续派就能自动复用
+            adopted_opened = opened_for or prev_last or task_id
+            self.conn.execute(
+                "UPDATE sessions SET thread_id=?, task_title=CASE WHEN task_title='' THEN ? ELSE task_title END, "
+                "opened_task_id=CASE WHEN opened_task_id='' THEN ? ELSE opened_task_id END WHERE session_id=?",
+                (thread_id or "", (task_title or "")[:60], adopted_opened, row["session_id"]))
+            opened_for = adopted_opened
+        self.conn.execute(
+            "UPDATE sessions SET updated_at=?, cwd=CASE WHEN cwd='' THEN ? ELSE cwd END, last_task_id=?, "
+            "reuse_count=COALESCE(reuse_count,0)+1 WHERE session_id=?",
+            (now_ms(), cwd, task_id, row["session_id"]))
+        meta = {
+            "session_reused": True,
+            "session_opened_for_task_id": opened_for or prev_last or "",
+            "session_reused_from_task_id": prev_last or "",
+            "session_task_title": ((_row_get(row, "task_title", "") or "") or task_title or ""),
+        }
+        return row["session_id"], meta
 
     def list_workbenches(self) -> dict:
         mode = hub_mode()
@@ -1825,19 +2350,27 @@ class Hub:
         platform = normalize_platform(platform)
         if platform not in PLATFORMS:
             raise ValueError(f"UNKNOWN_PLATFORM: {platform}")
-        q = f"%{query.strip()}%"
-        rows = self.conn.execute(
-            "SELECT session_id, platform, alias, title, cwd, remote_session_id, updated_at FROM sessions "
-            "WHERE platform=? AND (alias LIKE ? OR title LIKE ? OR session_id LIKE ?) ORDER BY updated_at DESC LIMIT 50",
-            (platform, q, q, q)).fetchall()
-        res = {"platform": platform, "sessions": [dict(r) for r in rows]}
-        self._audit("list_sessions", {"platform": platform, "query": query}, res)
+        q = f"%{(query or '').strip()}%"
+        try:
+            rows = self.conn.execute(
+                "SELECT * FROM sessions WHERE platform=? AND (alias LIKE ? OR title LIKE ? OR session_id LIKE ? "
+                "OR COALESCE(task_title,'') LIKE ? OR COALESCE(thread_id,'') LIKE ? "
+                "OR COALESCE(opened_task_id,'') LIKE ?) ORDER BY updated_at DESC LIMIT 50",
+                (platform, q, q, q, q, q, q)).fetchall()
+        except Exception:
+            rows = self.conn.execute(
+                "SELECT * FROM sessions WHERE platform=? AND (alias LIKE ? OR title LIKE ? OR session_id LIKE ?) "
+                "ORDER BY updated_at DESC LIMIT 50", (platform, q, q, q)).fetchall()
+        res = {"platform": platform, "sessions": [_session_public(self.conn, r) for r in rows]}
+        self._audit("list_sessions", {"platform": platform, "query": query},
+                    {"count": len(res["sessions"])})
         return res
 
-    def dispatch_task(self, platform: str, prompt: str, session: str = "new", cwd: str = "",
+    def dispatch_task(self, platform: str, prompt: str, session: str = "auto", cwd: str = "",
                       files: list | None = None, risk: str = "low", parent_task_id: str = "",
                       model: str | None = None, reasoning_effort: str | None = None,
-                      _thread_id: str = "", _turn_prompt: str = "") -> dict:
+                      task_ref: str = "", force_new: bool = False,
+                      _thread_id: str = "", _turn_prompt: str = "", title: str = "") -> dict:
         platform = normalize_platform(platform)
         if platform not in PLATFORMS:
             raise ValueError(f"UNKNOWN_PLATFORM: {platform}")
@@ -1861,7 +2394,61 @@ class Hub:
         full_prompt = prompt
         if files_used:
             full_prompt = prompt + "\n\nReference files:\n" + "\n".join(f"- {f}" for f in files_used)
-        sid = self._get_session(platform, session, effective_cwd)
+        now = now_ms()
+        # K681：先确定这条指令属于哪个任务线程，再按“任务 → 会话”绑定选/建会话（续派不再每句新开）
+        ref_info = self._resolve_task_ref(task_ref) if (task_ref or "").strip() else {}
+        ref_thread = (ref_info.get("thread_id") or "").strip()
+        thread_id = (_thread_id or "").strip()
+        parent_thread = ""
+        if parent_task_id:
+            prow = self.conn.execute("SELECT thread_id FROM tasks WHERE id=?", (parent_task_id,)).fetchone()
+            parent_thread = ((prow["thread_id"] if prow and "thread_id" in prow.keys() else "") or "").strip()
+            if not parent_thread:
+                parent_thread = parent_task_id
+        if ref_thread:
+            if thread_id and thread_id != ref_thread:
+                raise ValueError(
+                    f"TASK_REF_MISMATCH: task_ref={task_ref} 属于任务线程 {ref_thread}，与 _thread_id={thread_id} 冲突")
+            if parent_thread and parent_thread != ref_thread:
+                raise ValueError(
+                    f"TASK_REF_MISMATCH: task_ref={task_ref} 属于任务线程 {ref_thread}，"
+                    f"与 parent_task_id 所在线程 {parent_thread} 冲突")
+            thread_id = ref_thread
+        elif parent_thread:
+            if thread_id and thread_id != parent_thread:
+                raise ValueError(
+                    f"THREAD_MISMATCH: parent_task_id 属于任务线程 {parent_thread}，与 _thread_id={thread_id} 冲突")
+            thread_id = parent_thread
+        if not thread_id:
+            thread_id = tid
+        # K682：项目名（具体、简洁、好找）——显式 title 优先；续派默认沿用原名，显式改名同步到会话绑定
+        card_row = self.conn.execute("SELECT * FROM task_cards WHERE thread_id=?", (thread_id,)).fetchone()
+        explicit_title = clean_manual_title(title)
+        title_source = "auto"
+        register_title = ""
+        if card_row:
+            existing_title = ((card_row["title"] if "title" in card_row.keys() else "") or "").strip()
+            if explicit_title:
+                task_title, _ = self._rename_thread_title(thread_id, explicit_title, "manual")
+                title_source = "manual"
+            elif existing_title:
+                task_title = existing_title
+            else:
+                fallback_title = ((ref_info.get("title") or "").strip()
+                                  or _thread_title(_turn_prompt or prompt))
+                task_title = _unique_thread_title(self.conn, fallback_title, thread_id)
+                self.conn.execute(
+                    "UPDATE task_cards SET title=?, title_source='auto' WHERE thread_id=?",
+                    (task_title, thread_id))
+        else:
+            base = explicit_title or _thread_title(_turn_prompt or prompt)
+            max_len = TASK_TITLE_MANUAL_MAX if explicit_title else TASK_TITLE_MAX
+            task_title = _unique_thread_title(self.conn, base, thread_id, max_len)
+            title_source = "manual" if explicit_title else "auto"
+            register_title = task_title
+        sid, sess_meta = self._get_session(
+            platform, session, effective_cwd, thread_id=thread_id, task_title=task_title,
+            task_id=tid, force_new=bool(force_new), prompt=prompt)
         approval = 1 if needs_approval(prompt, risk) else 0
         if approval:
             status = "waiting_approval"
@@ -1869,15 +2456,6 @@ class Hub:
             status = "done"
         else:
             status = "running"
-        now = now_ms()
-        thread_id = (_thread_id or "").strip()
-        if not thread_id and parent_task_id:
-            prow = self.conn.execute("SELECT thread_id FROM tasks WHERE id=?", (parent_task_id,)).fetchone()
-            thread_id = ((prow["thread_id"] if prow and "thread_id" in prow.keys() else "") or "").strip()
-            if not thread_id:
-                thread_id = parent_task_id
-        if not thread_id:
-            thread_id = tid
         self.conn.execute(
             "INSERT INTO tasks(id,platform,session_id,parent_task_id,prompt,cwd,files_json,status,requires_approval,"
             "executor,model,reasoning_effort,result,error,exit_code,remote_session_id,created_at,updated_at,thread_id) "
@@ -1888,12 +2466,14 @@ class Hub:
         self.conn.execute(
             "UPDATE sessions SET updated_at=?, cwd=CASE WHEN cwd='' THEN ? ELSE cwd END, "
             "title=CASE WHEN title='' THEN ? ELSE title END WHERE session_id=?",
-            (now, effective_cwd, prompt[:60], sid))
+            (now, effective_cwd, (task_title or prompt[:60])[:60], sid))
         self._event(tid, "created", f"platform={platform} session={sid} approval={approval} risk={risk} mode={mode} "
-                                    f"model={model_v or 'default'} effort={effort_v or 'default'}")
+                                    f"model={model_v or 'default'} effort={effort_v or 'default'} "
+                                    f"thread={thread_id} reused={bool(sess_meta.get('session_reused'))} "
+                                    f"title={task_title}")
         new_thread = _register_card_for_task(
             self.conn, tid, thread_id, platform, full_prompt, sid, effective_cwd, status,
-            turn_prompt=_turn_prompt or prompt)
+            turn_prompt=_turn_prompt or prompt, title_override=register_title, title_source=title_source)
         if approval:
             self._event(tid, "approval.required", "需要用户在桌宠 UI 明确确认后才能执行")
             self.conn.commit()
@@ -1923,8 +2503,20 @@ class Hub:
         res = {"task_id": tid, "status": status, "platform": platform, "session_id": sid,
                "requires_approval": bool(approval), "executor": mode, "mock": mode == "mock",
                "model": model_v, "reasoning_effort": effort_v, "thread_id": thread_id,
-               "files": len(files_used)}
+               "files": len(files_used),
+               # K681：告诉总管/前端“这个会话是不是复用的、当初为哪个任务而开、上一轮是哪个任务”
+               "session_reused": bool(sess_meta.get("session_reused")),
+               "session_opened_for_task_id": sess_meta.get("session_opened_for_task_id") or "",
+               "session_reused_from_task_id": sess_meta.get("session_reused_from_task_id") or "",
+               "session_task_title": sess_meta.get("session_task_title") or "",
+               # K682：项目短名（具体、简洁、好找）及来源（auto/manual）
+               "task_title": task_title,
+               "title_source": ("manual" if explicit_title else
+                                ((card_row["title_source"] if card_row and "title_source" in card_row.keys() else "")
+                                 or title_source or "auto"))}
         self._audit("dispatch_task", {"platform": platform, "prompt": prompt, "session": session,
+                                      "task_ref": task_ref, "force_new": bool(force_new),
+                                      "title": explicit_title,
                                       "risk": risk, "model": model_v, "reasoning_effort": effort_v}, res)
         return res
 
@@ -1977,15 +2569,25 @@ class Hub:
             res = self.dispatch_task(old["platform"], handoff + (prompt or "").strip(),
                                      session="new", cwd=old["cwd"], files=files or [],
                                      parent_task_id=task_id, model=use_model,
-                                     reasoning_effort=use_effort,
+                                     reasoning_effort=use_effort, force_new=True,
                                      _thread_id=thread_id, _turn_prompt=(prompt or "").strip())
             res["session_rotated"] = True
             res["handoff_from_day"] = old_day
         else:
-            res = self.dispatch_task(old["platform"], prompt, session=old["session_id"],
-                                     cwd=old["cwd"], files=files or [], parent_task_id=task_id,
-                                     model=use_model, reasoning_effort=use_effort,
-                                     _thread_id=thread_id, _turn_prompt=(prompt or "").strip())
+            try:
+                res = self.dispatch_task(old["platform"], prompt, session=old["session_id"],
+                                         cwd=old["cwd"], files=files or [], parent_task_id=task_id,
+                                         model=use_model, reasoning_effort=use_effort,
+                                         _thread_id=thread_id, _turn_prompt=(prompt or "").strip())
+            except ValueError as e:
+                # 极端情况：旧会话后来被别的线程收养绑定；不新开无关会话，改由本线程自动选/建绑定会话
+                if "SESSION_TASK_MISMATCH" not in str(e):
+                    raise
+                res = self.dispatch_task(old["platform"], prompt, session="auto",
+                                         cwd=old["cwd"], files=files or [], parent_task_id=task_id,
+                                         model=use_model, reasoning_effort=use_effort,
+                                         task_ref=thread_id, _thread_id=thread_id,
+                                         _turn_prompt=(prompt or "").strip())
             res["session_rotated"] = False
         res["resumed_from"] = task_id
         self._audit("resume_task", {"task_id": task_id, "prompt": prompt, "files": files or [],
@@ -2071,7 +2673,7 @@ TOOL_DEFS = [
     },
     {
         "name": "list_sessions",
-        "description": "列出某个工作台的托管会话，可按别名/标题查询；会话不明确时先用它确认。",
+        "description": "列出某个工作台的托管会话，每条带出它是为哪个任务而开（task_title/thread_id/opened_task_id/复用次数/远程会话是否已建立）；可按别名/标题/任务标题/线程/任务 ID/会话 ID 查询。会话不明确或想接着某个任务说话时先用它确认，别新开会话。",
         "inputSchema": {
             "type": "object",
             "properties": {"platform": {"type": "string", "enum": list(PLATFORMS)},
@@ -2080,13 +2682,16 @@ TOOL_DEFS = [
     },
     {
         "name": "dispatch_task",
-        "description": "向指定工作台新建/恢复会话并异步派发任务，返回 task_id。默认 real 模式真实调用下级 CLI 或小浣熊 Web 桥接；高风险会停在 waiting_approval。",
+        "description": "向指定工作台派发任务，返回 task_id。会话按任务线程钉住：传 task_ref=thread_id（或该线程任一 task_id）续派同一任务时，Hub 自动复用当初为它开的会话（即使 session 写了 new 也复用），不会每句话新开窗口；只有新任务才不带 task_ref（session 留空/auto 即自动新建并记住）。确实要另开会话才传 force_new=true；显式 session_id 不能跨任务借用。默认 real 模式真实调用下级 CLI 或小浣熊 Web 桥接；高风险会停在 waiting_approval。",
         "inputSchema": {
             "type": "object",
             "properties": {
                 "platform": {"type": "string", "enum": list(PLATFORMS)},
                 "prompt": {"type": "string", "description": "给下级工作台的完整任务描述"},
-                "session": {"type": "string", "default": "new", "description": "new 或已有 session_id/alias"},
+                "session": {"type": "string", "default": "auto", "description": "默认 auto：有 task_ref 复用该任务已绑定会话，无 task_ref 新建；传 existing session_id/alias 时只允许用于它绑定的同一任务"},
+                "task_ref": {"type": "string", "default": "", "description": "任务引用：thread_id 或该线程任一 task_id。同一任务续派/修改/追问必须传它，session 留空，Hub 会复用同一会话；找不到会明确报错"},
+                "title": {"type": "string", "default": "", "description": "可选：给这个任务/项目起一个具体、简洁、好懂的名字（建议 6～18 字，动作+对象，如“整理本周周报”“修复登录接口报错”）。不传由 Hub 从首句自动裁剪；续派时传 title 可改名（同步会话title），不传沿用原名"},
+                "force_new": {"type": "boolean", "default": False, "description": "仅当明确要另开一个全新会话时传 true（例如旧会话卡死/用户要求重开）；默认 false 复用任务已绑定的会话"},
                 "cwd": {"type": "string", "default": ""},
                 "files": {"type": "array", "items": {"type": "string"}, "default": [],
                           "description": "本地附件路径列表（可选，传绝对路径）；小浣熊 Web 单任务≤5个、总大小≤80MB，会真实上传附件"},
@@ -2153,7 +2758,7 @@ TOOL_DEFS = [
     },
     {
         "name": "get_task_card",
-        "description": "读取一个任务的进度文档/任务卡：目标、最新状态、日终总结、产物完整路径、最近一次工作台回复、任务卡 Markdown 路径。用户提到或要查看某个任务详情时调用；传 thread_id 或任一 task_id。",
+        "description": "读取一个任务的进度文档/任务卡：目标、最新状态、日终总结、产物完整路径、最近一次工作台回复、当前绑定会话（session：为哪个任务而开/复用次数/远程是否已建立，sessions 为历史会话）与任务卡 Markdown 路径。用户提到或要查看某个任务详情时调用；传 thread_id 或任一 task_id。",
         "inputSchema": {"type": "object", "properties": {
             "thread_id": {"type": "string", "default": ""},
             "task_id": {"type": "string", "default": ""}},
@@ -2161,13 +2766,22 @@ TOOL_DEFS = [
     },
     {
         "name": "search_tasks",
-        "description": "按关键词搜索历史/当前任务（标题、目标、日终总结、今日传话、产物路径、执行结果）。用户说“刚才那个/继续周报那个/把材料给我”等指代不明确时先调用它找候选；只有一个候选也要向用户确认，多个候选必须让用户选。",
+        "description": "按项目名/关键词搜索历史/当前任务（标题、线程ID、目标、日终总结、今日传话、产物路径、执行结果）。项目名已规范为“动作+对象”短名（如“整理本周周报”“修复登录接口报错”）；用户说“那个报错项目/整理周报那个/把材料给我”等指代时先调用它找候选，title_hit=true 的是名字直接命中；只有一个候选也要向用户确认，多个候选必须让用户选。",
         "inputSchema": {"type": "object", "properties": {
             "query": {"type": "string", "default": ""},
             "platform": {"type": "string", "default": ""},
             "status": {"type": "string", "default": ""},
             "limit": {"type": "integer", "default": 10}},
             "additionalProperties": False},
+    },
+    {
+        "name": "rename_task",
+        "description": "给已有任务/项目改一个具体、简洁、好懂的名字（6～18 字，动作+对象，如“修复登录接口报错”“整理本周周报”），同步任务卡、会话绑定的 task_title、总板和任务卡 Markdown；thread_id 与全部历史会话不变。用户说“这个项目叫…/把那个任务改名叫…”时调用。",
+        "inputSchema": {"type": "object", "properties": {
+            "thread_id": {"type": "string", "default": ""},
+            "task_id": {"type": "string", "default": ""},
+            "title": {"type": "string"}},
+            "required": ["title"], "additionalProperties": False},
     },
     {
         "name": "ask_task_clarification",
@@ -2196,9 +2810,12 @@ def call_tool(hub: Hub, name: str, args: dict) -> dict:
         return hub.list_sessions(args.get("platform", ""), args.get("query", ""))
     if name == "dispatch_task":
         return hub.dispatch_task(args.get("platform", ""), args.get("prompt", ""),
-                                 args.get("session", "new"), args.get("cwd", ""),
+                                 args.get("session", "auto"), args.get("cwd", ""),
                                  args.get("files", []), args.get("risk", "low"),
-                                 model=args.get("model"), reasoning_effort=args.get("reasoning_effort"))
+                                 model=args.get("model"), reasoning_effort=args.get("reasoning_effort"),
+                                 task_ref=args.get("task_ref", ""),
+                                 force_new=bool(args.get("force_new", False)),
+                                 title=args.get("title", ""))
     if name == "get_task":
         return hub.get_task(args.get("task_id", ""))
     if name == "wait_task":
@@ -2219,6 +2836,8 @@ def call_tool(hub: Hub, name: str, args: dict) -> dict:
     if name == "search_tasks":
         return hub.search_tasks(args.get("query", ""), args.get("platform", ""),
                                 args.get("status", ""), int(args.get("limit", 10) or 10))
+    if name == "rename_task":
+        return hub.rename_task(args.get("thread_id", ""), args.get("task_id", ""), args.get("title", ""))
     if name == "ask_task_clarification":
         return hub.ask_task_clarification(args.get("question", ""), args.get("candidate_thread_ids", []))
     if name == "clear_task_clarification":

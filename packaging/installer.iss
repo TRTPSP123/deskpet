@@ -9,7 +9,7 @@
 
 #define MyAppName "小桌"
 #define MyAppNameEn "DeskPet"
-#define MyAppVersion "2.1.34"
+#define MyAppVersion "2.1.37"
 #define MyAppExeName "DeskPet.exe"
 #define MyAppPublisher "DeskPet"
 

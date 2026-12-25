@@ -1,0 +1,69 @@
+{
+ "suite": "k674_browser",
+ "at": "2026-12-25 11:55:35",
+ "passed": 12,
+ "total": 12,
+ "failed": [],
+ "results": [
+  {
+   "name": "B1 /api/growth/life-events 返回 1~2 条有来源候选",
+   "ok": true,
+   "detail": "{\"ok\": true, \"day\": \"2026-12-25\", \"now\": 1798170913787, \"count\": 2, \"items\": [{\"id\": \"2026-12-25:goal_open:goal_20261225_0\", \"kind\": \"goal_open\", \"text\": \"今天想做的「认真伸几个懒腰」做了 0%，还没弄完\", \"priority\": 10, \"source\": \"micro_goals\", \"evidence\": {\"id\": \"goal_20261225_0\", \"status\": \"open\", \"pct\": 0}, \"verifiable\": true, \"day\": \"2026-12-25\"}, {\"id\": \"2026-12-25:calendar:solar:12-25\", \"kind\": \"calendar\", \"text\": \"今天是圣诞节\", \"priority\": 3, \"source\": \"calendar\", \"evidence\": {\"key\": \"solar:12-25\"}, \"verifiable\": true, \"day\": \"2026-12-25\"}], \"candidates_total\": 4, \"note\": \"只从本地已有记录和今日状态里挑，不编没发生的事。\"}"
+  },
+  {
+   "name": "B2 /api/growth/milestones 可访问且结构正确",
+   "ok": true,
+   "detail": "{\"ok\": true, \"count\": 0, \"items\": [], \"note\": \"只记真实发生过的事；不做好感度数值，不计分。\"}"
+  },
+  {
+   "name": "B3 /api/memory/provenance/recent 可访问且结构正确",
+   "ok": true,
+   "detail": "{\"ok\": true, \"count\": 0, \"items\": []}"
+  },
+  {
+   "name": "B4 历史接口给助手消息补 bubbles（3 条）与 has_memory_why",
+   "ok": true,
+   "detail": "{\"id\": \"m_seed_a\", \"seq\": 2, \"role\": \"assistant\", \"content\": \"你刚才说没事的时候把手机扣桌上了。行，我不追问。但你要真想骂两句就骂，我听着，不急着给你出主意。今天到底哪件事最让你窝火？\", \"content_type\": \"text\", \"input_mode\": \"text\", \"time\": 1798170913914, \"source\": \"\", \"audio\": null, \"audio_ms\": null, \"speaker\": null, \"bracket\": \"\", \"attachments\": [], \"bubbles\": [\"你刚才说没事的时候把手机扣桌上了。\", \"行，我不追问。\", \"但你要真想骂两句就骂，我听着，不急着给你出主意。今天到底哪件事最让你窝火？\"], \"has_memory_why\": true}"
+  },
+  {
+   "name": "C1 长回复渲染成 3 个独立气泡且文字完整",
+   "ok": true,
+   "detail": "{\"n\": 3, \"seqs\": [\"101-0\", \"101-1\", \"101-2\"], \"texts\": [\"你刚才说没事的时候把手机扣桌上了。行，我不追问。\", \"但你要真想骂两句就骂，我听着，不急着给你出主意。\", \"今天到底哪件事最让你窝火？\"], \"sent\": 1}"
+  },
+  {
+   "name": "C2 动作栏只挂第一口气泡，后续不重复",
+   "ok": true,
+   "detail": "[1, 0, 0]"
+  },
+  {
+   "name": "C3 只在最后一段挂 1 个“为什么提这个”按钮",
+   "ok": true,
+   "detail": "1"
+  },
+  {
+   "name": "C4 点开面板显示“你告诉我的 / 我猜的”两条来源与改删入口",
+   "ok": true,
+   "detail": "你告诉我的\n2026-12-24\n可自然使用\n你喜欢喝冰美式\n可在“它记得的你”里改或删\n我猜的\n2026-12-20\n可自然使用\n最近可能压力大\n可在“它记得的你”里核对或删\n来源分开标，不混着算“我记得”。\n去“它记得的你”核对 / 改 / 删 →"
+  },
+  {
+   "name": "C5 聊天页全程 0 JS 报错",
+   "ok": true,
+   "detail": "[]"
+  },
+  {
+   "name": "M1 里程碑时间线渲染出 2 条（含“第一次搭上话”“聊到第 100 句”）",
+   "ok": true,
+   "detail": "2026-12-24\n聊到第 100 句\n2026-11-25\n第一次搭上话\n从这里开始。"
+  },
+  {
+   "name": "M2 最近记忆出处渲染来源标签（你告诉我的 / 我猜的）",
+   "ok": true,
+   "detail": "12月25日 · 那条回复用了 2 条记忆\n你告诉我的\n你喜欢喝冰美式\n2026-12-24\n我猜的\n最近可能压力大\n2026-12-20"
+  },
+  {
+   "name": "M3 memory.html 全程 0 JS 报错",
+   "ok": true,
+   "detail": "[]"
+  }
+ ]
+}

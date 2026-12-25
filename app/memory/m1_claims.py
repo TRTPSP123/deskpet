@@ -145,7 +145,8 @@ def list_claims(conn=None, *, status: str | None = "active", limit: int = 200) -
     if status:
         sql += " WHERE status=?"
         args.append(status)
-    sql += " ORDER BY updated_at DESC LIMIT ?"
+    # K677：同毫秒的重复 claim 用 rowid 倒序保证“最新写入优先”，去重结果稳定可复现
+    sql += " ORDER BY updated_at DESC, rowid DESC LIMIT ?"
     args.append(int(limit))
     out = []
     for r in conn.execute(sql, tuple(args)).fetchall():
@@ -361,10 +362,17 @@ def filter_claims_for_prompt(conn, session_id: str, query: str, now_ms: int | No
         decisions.append({k: d.get(k) for k in ("id", "action", "reason", "score")})
         if d["action"] in ("scoped_implicit", "scoped_explicit"):
             selected.append((c, d))
-    # 控制注入：上限 6 条、字符预算 900
+    # 控制注入：上限 6 条、字符预算 900；同内容去重（只保留最近一条），
+    # 避免重复/历史遗留 claim 占满 6 条预算，导致“为什么提这个”里同一句刷屏、挤掉其他记忆。
     lines, chars = [], 0
     injected_ids = []
+    seen_content: set[str] = set()
     for c, d in selected:
+        norm = re.sub(r"\s+", "", str(c.get("content") or ""))
+        if norm and norm in seen_content:
+            continue
+        if norm:
+            seen_content.add(norm)
         src = d.get("source_type") or c.get("source_type")
         if src == "model_inferred":
             line = f"- [印象/不确定，别当事实] 可能{c['content']}（拿不准就自然问一句，别用肯定句）"

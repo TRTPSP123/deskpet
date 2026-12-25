@@ -22,7 +22,7 @@
     {
       "name": "R04_workbuddy_probe_rejects_logged_out_zero_exit",
       "ok": true,
-      "detail": "{\"fails\": [{\"state\": \"failed\", \"ok\": false, \"detail\": \"尚未登录：请在弹出的 WorkBuddy 登录流程里扫码完成登录\", \"checked_at\": 1797913483.6959496}, {\"state\": \"failed\", \"ok\": false, \"detail\": \"尚未登录：请在弹出的 WorkBuddy 登录流程里扫码完成登录\", \"checked_at\": 1797913483.6963725}], \"limit_ok\": {\"state\": \"ok\", \"ok\": true, \"detail\": \"WorkBuddy 登录有效（当前触发频率限制，额度恢复后即可用）\", \"checked_at\": 1797913483.6966422}}"
+      "detail": "{\"fails\": [{\"state\": \"failed\", \"ok\": false, \"detail\": \"尚未登录：请在弹出的 WorkBuddy 登录流程里扫码完成登录\", \"checked_at\": 1798190841.0303743}, {\"state\": \"failed\", \"ok\": false, \"detail\": \"尚未登录：请在弹出的 WorkBuddy 登录流程里扫码完成登录\", \"checked_at\": 1798190841.0306613}], \"limit_ok\": {\"state\": \"ok\", \"ok\": true, \"detail\": \"WorkBuddy 登录有效（当前触发频率限制，额度恢复后即可用）\", \"checked_at\": 1798190841.030917}}"
     },
     {
       "name": "R05_hub_mark_failed_closes_and_rolls_back",
@@ -87,7 +87,7 @@
     {
       "name": "R17_report_period_title_kind",
       "ok": true,
-      "detail": "{\"month\": [\"2026年12月 · 月报\", \"这份月报是在你的电脑上、用本地记录拼出来的：只统计了数量，没有摘录聊天原文，也没有联网。\"], \"year\": [\"2026年 · 年报\", \"这份年报是在你的电脑上、用本地记录拼出来的：只统计了数量，没有摘录聊天原文，也没有联网。\"], \"week\": \"12月16日 — 12月22日 · 周报\"}"
+      "detail": "{\"month\": [\"2026年12月 · 月报\", \"这份月报是在你的电脑上、用本地记录拼出来的：只统计了数量，没有摘录聊天原文，也没有联网。\"], \"year\": [\"2026年 · 年报\", \"这份年报是在你的电脑上、用本地记录拼出来的：只统计了数量，没有摘录聊天原文，也没有联网。\"], \"week\": \"12月19日 — 12月25日 · 周报\"}"
     },
     {
       "name": "R18_backup_same_second_snapshot_unique",

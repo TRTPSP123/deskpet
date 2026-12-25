@@ -1,0 +1,139 @@
+{
+  "tag": "k333",
+  "at": "2026-12-20T22:31:08",
+  "passed": 26,
+  "total": 26,
+  "failed": 0,
+  "results": [
+    {
+      "name": "A1_new_tools_schema",
+      "ok": true,
+      "detail": "[\"ask_task_clarification\", \"cancel_task\", \"clear_task_clarification\", \"dispatch_task\", \"get_recent_tasks\", \"get_task\", \"get_task_card\", \"list_artifacts\", \"list_models\", \"list_sessions\", \"list_task_board\", \"list_workbenches\", \"resume_task\", \"search_tasks\", \"wait_task\"]"
+    },
+    {
+      "name": "A2_old_db_thread_and_card_backfill",
+      "ok": true,
+      "detail": "{\"cols\": [\"created_at\", \"cwd\", \"error\", \"executor\", \"exit_code\", \"files_json\", \"id\", \"model\", \"parent_task_id\", \"platform\", \"prompt\", \"reasoning_effort\", \"remote_session_id\", \"requires_approval\", \"result\", \"session_id\", \"status\", \"thread_id\", \"updated_at\"], \"cards\": [{\"thread_id\": \"old_task\", \"platform\": \"workbuddy\", \"title\": \"旧任务：整理月度清单\", \"goal\": \"旧任务：整理月度清单\", \"summary\": \"\", \"status\": \"done\", \"root_task_id\": \"old_task\", \"latest_task_id\": \"old_child\", \"session_id\": \"s1\", \"cwd\": \"\", \"day_key\": \"2023-11-15\", \"artifacts_json\": \"[]\", \"doc_path\": \"D:\\\\Personal\\\\Temp\\\\dp-assistant-p9-4rdyh2rd\\\\boards\\\\tasks\\\\old_task.md\", \"created_at\": 1700000000000, \"updated_at\": 1700000001000}]}"
+    },
+    {
+      "name": "A3_old_card_listed",
+      "ok": true,
+      "detail": "[{\"thread_id\": \"old_task\", \"platform\": \"workbuddy\", \"title\": \"旧任务：整理月度清单\", \"goal\": \"旧任务：整理月度清单\", \"summary\": \"\", \"status\": \"done\", \"status_label\": \"已完成\", \"latest_task_id\": \"old_child\", \"session_id\": \"s1\", \"cwd\": \"\", \"created_at\": 1700000000000, \"updated_at\": 1700000001000, \"artifacts\": [], \"artifact_count\": 0, \"doc_path\": \"D:\\\\Personal\\\\Temp\\\\dp-assistant-p9-4rdyh2rd\\\\boards\\\\tasks\\\\old_task.md\"}]"
+    },
+    {
+      "name": "B1_dispatch_creates_card_and_turns",
+      "ok": true,
+      "detail": "{\"thread\": \"task_ef38388dbdb8\", \"turns\": [{\"role\": \"instruction\", \"content\": \"整理本周周报并生成周报.md\", \"day_key\": \"2026-12-19\"}, {\"role\": \"reply\", \"content\": \"[MOCK:workbuddy] 已收到任务（mock 模式）：整理本周周报并生成周报.md\", \"day_key\": \"2026-12-19\"}]}"
+    },
+    {
+      "name": "B2_two_threads_distinct",
+      "ok": true,
+      "detail": "[\"task_ef38388dbdb8\", \"task_422462d94ab5\"]"
+    },
+    {
+      "name": "B3_board_files_and_counts",
+      "ok": true,
+      "detail": "{\"counts\": {\"total\": 2, \"running\": 0, \"waiting_approval\": 0, \"done\": 2, \"failed\": 0, \"cancelled\": 0}, \"files\": [\"doubao.md\", \"index.md\", \"old_task.md\", \"qoder_cn.md\", \"task_422462d94ab5.md\", \"task_ef38388dbdb8.md\", \"tasks\", \"workbuddy.md\", \"xiaohuanxiong.md\"]}"
+    },
+    {
+      "name": "B4_search_tasks",
+      "ok": true,
+      "detail": "{\"周报\": 1, \"接口\": 1, \"none\": 0}"
+    },
+    {
+      "name": "B5_get_task_card_paths_and_doc",
+      "ok": true,
+      "detail": "{\"artifacts\": [{\"id\": \"art_p9_1\", \"task_id\": \"task_ef38388dbdb8\", \"path\": \"D:\\\\Personal\\\\Temp\\\\dp-assistant-p9-4rdyh2rd\\\\out\\\\周报.md\", \"kind\": \"md\", \"title\": \"周报.md\", \"created_at\": 1797652800000, \"exists\": true, \"size\": 18}], \"doc_path\": \"D:\\\\Personal\\\\Temp\\\\dp-assistant-p9-4rdyh2rd\\\\boards\\\\tasks\\\\task_ef38388dbdb8.md\"}"
+    },
+    {
+      "name": "C1_ask_persisted_with_candidates",
+      "ok": true,
+      "detail": "{\"ok\": true, \"id\": 1, \"question\": \"你说的是 WorkBuddy 今天做的《整理本周周报》吗？\", \"candidates\": [{\"thread_id\": \"task_ef38388dbdb8\", \"platform\": \"workbuddy\", \"title\": \"整理本周周报并生成周报.md\", \"status\": \"已完成\", \"latest_task_id\": \"task_ef38388dbdb8\"}, {\"thread_id\": \"task_422462d94ab5\", \"platform\": \"qoder_cn\", \"title\": \"修复登录接口报错\", \"status\": \"已完成\", \"latest_task_id\": \"task_422462d94ab5\"}], \"expires_at\": 1797863467007}"
+    },
+    {
+      "name": "C2_pending_visible_across_hub_instance",
+      "ok": true,
+      "detail": "{\"id\": 1, \"question\": \"你说的是 WorkBuddy 今天做的《整理本周周报》吗？\", \"candidates\": [{\"thread_id\": \"task_ef38388dbdb8\", \"platform\": \"workbuddy\", \"title\": \"整理本周周报并生成周报.md\", \"status\": \"已完成\", \"latest_task_id\": \"task_ef38388dbdb8\"}, {\"thread_id\": \"task_422462d94ab5\", \"platform\": \"qoder_cn\", \"title\": \"修复登录接口报错\", \"status\": \"已完成\", \"latest_task_id\": \"task_422462d94ab5\"}], \"created_at\": 1797777067007, \"expires_at\": 1797863467007}"
+    },
+    {
+      "name": "C3_clear_clarification",
+      "ok": true,
+      "detail": "{\"ok\": true, \"cleared\": 1}"
+    },
+    {
+      "name": "C4_expired_clarification_ignored",
+      "ok": true,
+      "detail": "[{\"id\": 2, \"resolved\": 1}]"
+    },
+    {
+      "name": "D1_reject_syncs_card_status",
+      "ok": true,
+      "detail": "{\"before\": \"waiting_approval\", \"after\": \"cancelled\", \"rej\": {\"ok\": true, \"task_id\": \"task_d7abd1c08b8d\", \"decision\": \"reject\", \"status\": \"cancelled\"}}"
+    },
+    {
+      "name": "D2_external_status_refresh",
+      "ok": true,
+      "detail": "[\"cancelled\", \"failed\", \"done\"]"
+    },
+    {
+      "name": "E1_yesterday_compacted_and_raw_turns_pruned",
+      "ok": true,
+      "detail": "{\"old_turns\": 0, \"summary\": \"共 1 次指令，日终状态：已完成。\\n最近指令：整理本周周报并生成周报.md\\n工作台反馈：[MOCK:workbuddy] 已收到任务（mock 模式）：整理本周周报并生成周报.md\\n当日产物：周报.md（D:\\\\Personal\\\\Temp\\\\dp-assistant-p9-4rdyh2rd\\\\out\\\\周报.md）\", \"card_summary\": \"共 1 次指令，日终状态：已完成。\\n最近指令：整理本周周报并生成周报.md\\n工作台反馈：[MOCK:workbuddy] 已收到任务（mock 模式）：整理本周周报并生成周报.md\\n当日产物：周报.md（D:\\\\Personal\\\\Temp\\\\dp-assistant-p9-4rdyh2rd\\\\out\\\\周报.md）\"}"
+    },
+    {
+      "name": "E2_cross_day_resume_rotates_session_with_card_handoff",
+      "ok": true,
+      "detail": "{\"new_task\": \"task_ee6bd12e1b68\", \"old_sid\": \"sess_5207864c6e\", \"new_sid\": \"sess_b9fd678798\", \"prompt_head\": \"【跨天任务卡接续】整理本周周报并生成周报.md（平台：workbuddy，线程：task_ef38388dbdb8）\\n任务目标：整理本周周报并生成周报.md\\n此前日终总结：\\n- 2026-12-19：共 1 次指令，日终状态：已完成。\\n最近指令：整理本周周报并生成周报.md\\n工作台反馈：[MOCK:workbuddy] 已收到任务（mock 模式）：整理本周周报并生成周报.md\\n当日产物：周报.md（D:\\\\Personal\\\\Temp\\\\d\", \"turns\": [{\"role\": \"instruction\", \"content\": \"再加一列本月合计\", \"day_key\": \"2026-12-20\"}, {\"role\": \"reply\", \"content\": \"[MOCK:workbuddy] 已收到任务（mock 模式）：【跨天任务卡接续】整理本周周报并生成周报.md（平台：workbuddy，线程：task_ef38388dbdb8）\\n任务目标：整理本周周报并生成周报.md\\n此前日终总结：\\n- 2026-12-19：共 1 次指令，日终状态：已完成。\\n最近指令：整理本周周报并生成周报.md\\n工作台反馈：[MOCK:workbuddy] 已收到任务（mock 模式）：整理本周周报并生成周报.md\\n当日产物：周报.m\", \"day_key\": \"2026-12-20\"}]}"
+    },
+    {
+      "name": "E3_same_day_resume_reuses_session",
+      "ok": true,
+      "detail": "{\"sid\": \"sess_b9fd678798\", \"rotated\": false}"
+    },
+    {
+      "name": "E4_multi_day_summaries_kept",
+      "ok": true,
+      "detail": "[\"2026-12-19\", \"2026-12-20\"]"
+    },
+    {
+      "name": "F1_day1_fresh_prompt_with_board_and_clarification",
+      "ok": true,
+      "detail": "你是「小桌」背后的 AI 工作台总管，用户只通过桌宠跟你说话。\n昵称约定：桌宠叫「小桌」；WorkBuddy 总管叫「小布」，豆包总管叫「小豆」；下级工作台 WorkBuddy=小布、千问(Qoder CN，也写作 qwen cn / qwen_cn)=小千、豆包=小豆、小浣熊=小浣。用户用昵称点名哪个就派哪个。\n规则：\n1. 普通闲聊、问答直接回答；凡是需要实际操作其他 AI 工作台（Qoder CN、WorkBuddy、豆包、小浣熊等）的任务，必须调用 workbench_hub MCP 工具，不能嘴上说派了却没调用。\n2. 先看任务再动手：每轮提示里带【任务总板】。用户提到、指代某个任务（如「继续」「改一下」「刚才那个」「把材料给我」「那个任务做到哪了」）时，先用 search_tasks(query) 或任务总板定位候选，再用 get_task_card(thread_id 或 t ... 。\n【待确认问题】还没得到用户回答：“你说的是《整理本周周报》这个任务吗？”。候选：task_ef38388dbdb8《整理本周周报并生成周报.md》(已完成)。若用户回答“是/对”→确认对应候选并先调用 clear_task_clarification；“不是/不知道”→继续问细节或重列候选；不要猜。\n用户说：第一句"
+    },
+    {
+      "name": "F2_same_day_uses_reminder_remote_and_ends_user_text",
+      "ok": true,
+      "detail": "（提醒：需要工作台干活必须调用 workbench_hub MCP 工具；指代任务先用 search_tasks/get_task_card，不确定先问清并确认；高风险走 waiting_approval；用户点名模型/强度要传 model/reasoning_effort；不能编造完成。）\n【任务总板】共 3 个任务（进行中 0 / 待审批 0 / 已完成 1 / 搁置·失败 2）\n- task_ef38388dbdb8｜小布 · WorkBuddy｜整理本周周报并生成周报"
+    },
+    {
+      "name": "F3_clear_after_confirm",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "F4_next_day_starts_new_control_session",
+      "ok": true,
+      "detail": "{\"old_remote_next_day\": \"\", \"remote_arg\": \"\", \"rows\": [{\"deskpet_session_id\": \"p9-sess::2026-12-21\", \"remote_session_id\": \"remote-day3\"}]}"
+    },
+    {
+      "name": "F5_prompt_regression_and_new_rules",
+      "ok": true,
+      "detail": "prompt_len=2186"
+    },
+    {
+      "name": "G1_ledger_only_minimal_fields",
+      "ok": true,
+      "detail": "{\"sync_n\": 3, \"cols\": [\"platform\", \"started_day\", \"status\", \"status_label\", \"synced_at\", \"thread_id\", \"title\", \"updated_at\"], \"rows\": [{\"thread_id\": \"task_422462d94ab5\", \"platform\": \"qoder_cn\", \"title\": \"修复登录接口报错\", \"status\": \"failed\", \"status_label\": \"未完成（失败）\", \"started_day\": \"2026-12-20\", \"updated_at\": 1797777066950, \"synced_at\": 1797777067515}, {\"thread_id\": \"task_d7abd1c08b8d\", \"platform\": \"doubao\", \"title\": \"高风险测试：发送邮件给客户\", \"status\": \"cancelled\", \"status_label\": \"已搁置\", \"started_day\": \"2026-12-20\", \"updated_at\": 1797777067181, \"synced_at\": 1797777067515}, {\"thread_id\": \"task_ef38388dbdb8\", \"platform\": \"workbuddy\", \"title\": \"整理本周周报并生成周报.md\", \"status\": \"done\", \"status_label\": \"已完成\", \"started_day\": \"2026-12-20\", \"updated_at\": 1797777067299, \"synced_at\": 1797777067515}]}"
+    },
+    {
+      "name": "G2_ledger_block_is_compact_and_no_details",
+      "ok": true,
+      "detail": "\n\n【工作任务登记·只记状态】下面只知道日期、任务名和状态；具体做到哪、做了什么、材料在哪，你都不知道也不要编。对方问任务细节或要材料时，简短说明具体进展得问总管/让总管查任务卡，你可以顺手报一下这里记的状态。\n- 2026-12-20 WorkBuddy《整理本周周报并生成周报.md》：已完成\n- 2026-12-20 豆包《高风险测试：发送邮件给客户》：已搁置\n- 2026-12-20 Qoder CN《修复登录接口报错》：未完成（失败）"
+    },
+    {
+      "name": "G3_context_injects_ledger",
+      "ok": true,
+      "detail": "sys_len=8386"
+    }
+  ]
+}

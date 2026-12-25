@@ -38,7 +38,17 @@ for _k, _v in {
     "DESKPET_ASSISTANT_WORKSPACE": str(TMP / "lead-workspace"),
 }.items():
     os.environ[_k] = _v
-MCP_CFG.write_text("{}", encoding="utf-8")
+# K681 旧夹具修复：临时 Hub MCP 配置原先写成 {}，在 check_available 校验下 T1 必被拦截；补上指向仓库脚本的 workbench_hub 条目
+MCP_CFG.write_text(json.dumps({
+    "mcpServers": {
+        "workbench_hub": {
+            "command": sys.executable,
+            "args": [str(ROOT / "scripts" / "workbench_hub_mcp.py")],
+            "env": {"WORKBENCH_HUB_DB": str(HUB_DB), "WORKBENCH_HUB_WORKSPACE": str(HUB_WS),
+                    "WORKBENCH_HUB_MODE": "mock", "PYTHONUTF8": "1"},
+        }
+    }
+}, ensure_ascii=False, indent=2), encoding="utf-8")
 sys.path.insert(0, str(ROOT))
 
 RESULTS: list[dict] = []

@@ -9,6 +9,7 @@
 from __future__ import annotations
 
 import datetime
+import math
 import re
 
 _YMD = re.compile(r"(?<!\d)(\d{4})\s*[年\-/.]\s*(\d{1,2})\s*[月\-/.]\s*(\d{1,2})\s*[日号]?")
@@ -28,13 +29,14 @@ def due_day_of(text: str, base_ms: int | None = None) -> str:
     t = str(text or "")
     if not t:
         return ""
-    if base_ms:
+    base = datetime.date.today()
+    if base_ms is not None and not isinstance(base_ms, bool):
         try:
-            base = datetime.datetime.fromtimestamp(float(base_ms) / 1000.0).date()
-        except Exception:
+            f = float(base_ms)
+            if math.isfinite(f):
+                base = datetime.datetime.fromtimestamp(f / 1000.0).date()
+        except (TypeError, ValueError, OverflowError, OSError):
             base = datetime.date.today()
-    else:
-        base = datetime.date.today()
 
     # 1) 完整年月日
     m = _YMD.search(t)

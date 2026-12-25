@@ -8,6 +8,7 @@
 """
 from __future__ import annotations
 
+import math
 import time
 from datetime import datetime, timedelta, timezone
 
@@ -27,13 +28,38 @@ RITUALS = [
 ]
 
 
+def _safe_int(value, default: int = 0) -> int:
+    if value is None or value == "" or isinstance(value, bool):
+        return int(default)
+    try:
+        return int(value)
+    except (TypeError, ValueError, OverflowError):
+        try:
+            out = float(value)
+        except (TypeError, ValueError):
+            return int(default)
+        return int(out) if math.isfinite(out) else int(default)
+
+
 def enabled() -> bool:
     try:
         from .. import settings_store as _ss
         v = _ss.get("ui.rituals", True)
         if isinstance(v, bool):
             return v
-        return str(v if v is not None else "1").strip().lower() not in ("0", "false", "off", "no", "none", "")
+        if isinstance(v, (int, float)):
+            f = float(v)
+            return math.isfinite(f) and f != 0
+        s = str(v if v is not None else "none").strip().lower()
+        if s in ("", "0", "false", "off", "no", "none"):
+            return False
+        if s in ("1", "true", "on", "yes"):
+            return True
+        try:
+            f = float(s)
+        except ValueError:
+            return True
+        return math.isfinite(f) and f != 0
     except Exception:
         return True
 
@@ -84,7 +110,10 @@ def today_status(conn=None, now_ms: int | None = None) -> dict:
         rows = conn.execute(
             "SELECT ritual_id, fired_at FROM ritual_log WHERE day_key=?", (day,)).fetchall()
         for r in rows:
-            fired_map[str(r["ritual_id"])] = int(r["fired_at"] or 0)
+            try:
+                fired_map[str(r["ritual_id"])] = max(0, _safe_int(r["fired_at"], 0))
+            except Exception:
+                continue
     except Exception:
         fired_map = {}
     slots = []
@@ -156,19 +185,41 @@ def current(conn=None, now_ms: int | None = None) -> dict | None:
     except Exception:
         pass
     _ensure_table(conn)
-    row = conn.execute(
-        "SELECT fired_at FROM ritual_log WHERE day_key=? AND ritual_id=?",
-        (day, slot["id"])).fetchone()
-    if row is not None:
-        fired = int(row["fired_at"] or 0)
-        if 0 <= now - fired <= ACTIVE_MS:
-            return _payload(slot)
+    try:
+        row = conn.execute(
+            "SELECT fired_at FROM ritual_log WHERE day_key=? AND ritual_id=?",
+            (day, slot["id"])).fetchone()
+    except Exception:
         return None
+    if row is not None:
+        fired = _safe_int(row["fired_at"], 0)
+        # K649：fired_at=0 是坏记录，按“没触发过”重新落时间；时钟小回拨仍维持同一次仪式
+        if fired > 0:
+            if 0 <= now - fired <= ACTIVE_MS or 0 < fired - now <= ACTIVE_MS:
+                return _payload(slot)
+            return None
     try:
         with db._lock:
-            conn.execute(
-                "INSERT OR IGNORE INTO ritual_log(day_key, ritual_id, fired_at) VALUES(?,?,?)",
-                (day, slot["id"], now))
+            if row is None:
+                cur = conn.execute(
+                    "INSERT OR IGNORE INTO ritual_log(day_key, ritual_id, fired_at) VALUES(?,?,?)",
+                    (day, slot["id"], now))
+                if int(cur.rowcount or 0) <= 0:
+                    row2 = conn.execute(
+                        "SELECT fired_at FROM ritual_log WHERE day_key=? AND ritual_id=?",
+                        (day, slot["id"])).fetchone()
+                    fired2 = _safe_int(row2["fired_at"], 0) if row2 is not None else 0
+                    conn.commit()
+                    if fired2 > 0 and abs(now - fired2) <= ACTIVE_MS:
+                        return _payload(slot)
+                    return None
+            else:
+                cur = conn.execute(
+                    "UPDATE ritual_log SET fired_at=? WHERE day_key=? AND ritual_id=? AND COALESCE(fired_at,0)<=0",
+                    (now, day, slot["id"]))
+                if int(cur.rowcount or 0) <= 0:
+                    conn.rollback()
+                    return None
             conn.commit()
     except Exception:
         return None

@@ -29,14 +29,16 @@ _LINES = {
 def _pick(seq: tuple[str, ...], key: str) -> str | None:
     if not seq:
         return None
-    if not key:
+    key_s = key if isinstance(key, str) else ("" if key is None else str(key))
+    if not key_s:
         return seq[0]
-    return seq[sum(ord(c) for c in key) % len(seq)]
+    return seq[sum(ord(c) for c in key_s) % len(seq)]
 
 
 def for_action(action_id: str, key: str = "") -> str | None:
     """给某个动作挑一笔栏；没有候选 / 不认识的动作 → None。"""
-    seq = _LINES.get((action_id or "").strip(), ())
+    aid = action_id.strip() if isinstance(action_id, str) else ""
+    seq = _LINES.get(aid, ())
     line = _pick(seq, key)
     if not line:
         return None
@@ -60,9 +62,11 @@ def fallback(expr: str = "", intent: str = "") -> str:
 
     这一笔只负责“看得出它这会儿是什么状态”，不进正文、不进 TTS。
     """
-    if (intent or "").strip() == "vent":
+    intent_key = intent.strip().lower() if isinstance(intent, str) else ""
+    if intent_key == "vent":
         return "（安静陪着）"
-    return _EMOTION_LINES.get((expr or "").strip().lower(), "（平静）")
+    expr_key = expr.strip().lower() if isinstance(expr, str) else ""
+    return _EMOTION_LINES.get(expr_key, "（平静）")
 
 
 def for_reply(*, expr: str = "calm", tag: str = "", speaking: bool = False,
@@ -72,22 +76,26 @@ def for_reply(*, expr: str = "calm", tag: str = "", speaking: bool = False,
     intent 用来避开"该闭嘴的时候"：用户在宣泄（vent）时，栏位写「（发了会儿呆）」
     等于在人家倒苦水时给它配个表情，是失礼（2026-11-21 加）。
     """
-    if (intent or "").strip() == "vent":
+    intent_key = intent.strip().lower() if isinstance(intent, str) else ""
+    if intent_key == "vent":
         return None
     # 没有标签（或标签不在受控表里）就不给栏：光凭"不知道在聊什么"去猜一个动作，
     # 只会在每条无关回复上都挂一句「（发了会儿呆）」，那是噪音（2026-11-21 修正）
+    if not isinstance(tag, str) or not tag.strip():
+        return None
     try:
         from ..memory import tags as _tags
-        if not tag or tag not in getattr(_tags, "TAGS", {}):
+        if tag not in getattr(_tags, "TAGS", {}):
             return None
     except Exception:
-        if not tag:
-            return None
+        pass
     try:
         # 说话这一轮也要看"手边在干什么"，所以按 speaking=False 取动作，
         # 但若调用方明确要求（speaking=True 且 idle）就不给栏
         a = _action.decide(expr=expr, tag=tag, speaking=False,
                            last_chat_ts=last_chat_ts)
     except Exception:
+        return None
+    if not isinstance(a, dict):
         return None
     return for_action(a.get("id", ""), key=f"{expr}:{tag}")

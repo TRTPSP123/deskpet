@@ -1,0 +1,128 @@
+{
+  "suite": "k665_k666_unit",
+  "total": 24,
+  "passed": 24,
+  "failed": [],
+  "results": [
+    {
+      "name": "A1 识别理解失败",
+      "ok": true,
+      "detail": "misunderstood"
+    },
+    {
+      "name": "A2 识别承诺违背",
+      "ok": true,
+      "detail": "broken_promise"
+    },
+    {
+      "name": "A3 识别执行失败",
+      "ok": true,
+      "detail": "failed_exec"
+    },
+    {
+      "name": "A4 普通消息不误伤",
+      "ok": true,
+      "detail": "[null, null, null]"
+    },
+    {
+      "name": "A5 24h 内 1→2→3 封顶",
+      "ok": true,
+      "detail": "[1, 2, 3, 3]"
+    },
+    {
+      "name": "A6 超过 24h 重置回 1 级",
+      "ok": true,
+      "detail": "1"
+    },
+    {
+      "name": "A7 三级文案各不相同且带修复词",
+      "ok": true,
+      "detail": "[\"等下，我刚才说岔了——\", \"对不起，是我没听准，我重说：\", \"我这脑子……又听岔了，行，我改：\"]"
+    },
+    {
+      "name": "A8 apply L1 前缀+信息",
+      "ok": true,
+      "detail": "[\"等下，我刚才说岔了——原始回复\", {\"kind\": \"misunderstood\", \"label\": \"理解失败\", \"level\": 1}]"
+    },
+    {
+      "name": "A9 无信号原样返回",
+      "ok": true,
+      "detail": "[\"原始回复\", null]"
+    },
+    {
+      "name": "A10 开关关闭不改",
+      "ok": true,
+      "detail": "[\"原始回复\", null]"
+    },
+    {
+      "name": "A11 空回复不修",
+      "ok": true,
+      "detail": "[\"\", null]"
+    },
+    {
+      "name": "A12 已有前缀不重复加",
+      "ok": true,
+      "detail": "[\"等下，我刚才说岔了——原句\", {\"kind\": \"misunderstood\", \"label\": \"理解失败\", \"level\": 1, \"already\": true}]"
+    },
+    {
+      "name": "B1 配额函数：空窗允许",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "B2 配额函数：4 轮已用 2 次→拒",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "B3 配额函数：4 轮用 1 次→允许",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "B4 新会话无旧记忆→None",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "B5 首次注入：命中旧记忆且非近期",
+      "ok": true,
+      "detail": "{\"msg_id\": \"4a45ff2edf584f50aa1bca2a3bfb5c4e\", \"text\": \"书房那盆绿萝是去年搬家的时候朋友送的\", \"age_days\": 10.0, \"hint\": \"（心里想起来：大约10天前对方说过「书房那盆绿萝是去年搬家的时候朋友送的…」；如果跟现在的话头接得上，可以自然提一句，接不上就别硬提，不要复述整句。）\"}"
+    },
+    {
+      "name": "B6 hint 文本带频控提示",
+      "ok": true,
+      "detail": "（心里想起来：大约10天前对方说过「书房那盆绿萝是去年搬家的时候朋友送的…」；如果跟现在的话头接得上，可以自然提一句，接不上就别硬提，不要复述整句。）"
+    },
+    {
+      "name": "B7 第二条：换一条旧记忆（不重复上一句）",
+      "ok": true,
+      "detail": "{\"msg_id\": \"2d09cd0bd0bd4cb1b5e43d309e5f26d2\", \"text\": \"最近在学做手冲咖啡，但是水温老是掌握不好\", \"age_days\": 9.0, \"hint\": \"（心里想起来：大约9天前对方说过「最近在学做手冲咖啡，但是水温老是掌握不好…」；如果跟现在的话头接得上，可以自然提一句，接不上就别硬提，不要复述整句。）\"}"
+    },
+    {
+      "name": "B8 第3轮：5 轮窗口已用满 2 次→不再注入",
+      "ok": true,
+      "detail": "null"
+    },
+    {
+      "name": "B9 第4轮仍跳过（窗口内仍 2 次）",
+      "ok": true,
+      "detail": "null"
+    },
+    {
+      "name": "B10 第5轮仍跳过（R1–R5 恰为 2 次）",
+      "ok": true,
+      "detail": "null"
+    },
+    {
+      "name": "B11 第6轮：窗口滑出 R1 → 恢复注入第 3 条旧记忆",
+      "ok": true,
+      "detail": "{\"msg_id\": \"0ec9358ebbb1423794e2e07c5a0af793\", \"text\": \"我下周要去合肥出差三天，帮我记着带充电器\", \"age_days\": 8.0, \"hint\": \"（心里想起来：大约8天前对方说过「我下周要去合肥出差三天，帮我记着带充电器…」；如果跟现在的话头接得上，可以自然提一句，接不上就别硬提，不要复述整句。）\"}"
+    },
+    {
+      "name": "B12 开关关闭→None",
+      "ok": true,
+      "detail": ""
+    }
+  ]
+}

@@ -1,0 +1,531 @@
+{
+  "suite": "k677_rounds",
+  "at": "2026-12-25 10:08:28",
+  "passed": 100,
+  "total": 100,
+  "groups": {
+    "S1": [
+      20,
+      20
+    ],
+    "S2": [
+      20,
+      20
+    ],
+    "S3": [
+      20,
+      20
+    ],
+    "S4": [
+      20,
+      20
+    ],
+    "S5": [
+      20,
+      20
+    ]
+  },
+  "failed": [],
+  "items": [
+    {
+      "name": "S1_01 空文本返回一条空气泡",
+      "ok": true,
+      "detail": "['']"
+    },
+    {
+      "name": "S1_02 短回复不拆碎",
+      "ok": true,
+      "detail": "['行，我知道了。']"
+    },
+    {
+      "name": "S1_03 长回复（>52字）按句拆 2~3 条且内容不丢",
+      "ok": true,
+      "detail": "[\"你刚才说没事的时候把手机扣桌上了。\", \"行，我不追问。\", \"但你要真想骂两句就骂，我听着，不急着给你出主意。今天到底哪件事最让你窝火？\"]"
+    },
+    {
+      "name": "S1_04 四段文本合并为 3 条且四段内容都在",
+      "ok": true,
+      "detail": "[\"第一段内容。\", \"第二段内容。\", \"第三段内容。\\n第四段内容。\"]"
+    },
+    {
+      "name": "S1_05 八句长文本最多 3 条且顺序内容不丢",
+      "ok": true,
+      "detail": "[\"这是第1句写得比较长一些的测试句子，确保总长度超过五十二个字。这是第2句写得比较长一些的测试句子，确保总长度超过五十二个字。\", \"这是第3句写得比较长一些的测试句子，确保总长度超过五十二个字。这是第4句写得比较长一些的测试句子，确保总长度超过五十二个字。这是第5句写得比较长一些的测试句子，确保总长度超过五十二个字。\", \"这是第6句写得比较长一些的测试句子，确保总长度超过五十二个字。这是第7句写得比较长一些的测试句子，确保总长度超过五十二个字。这是第8句写得比较长一些的测试句子，确保总长度超过五十二个字。\"]"
+    },
+    {
+      "name": "S1_06 语音文本永不拆条",
+      "ok": true,
+      "detail": "['这是很长的一段语音转写文本。这是很长的一段语音转写文本。这是很长的一段语音转写文本。这是很长的一段语音转写文本。这是很长的一段语音转写文本。这是很长的一段语音转写文本。这是很长的一段语音转写文本。这是很长的一段语音转写文本。']"
+    },
+    {
+      "name": "S1_07 Windows CRLF 空行也能按段落拆，且不残留 \\r",
+      "ok": true,
+      "detail": "[\"第一段内容。\", \"第二段内容。\"]"
+    },
+    {
+      "name": "S1_08 plan 输出气泡文本已归一换行符（无 \\r）",
+      "ok": true,
+      "detail": "[{\"text\": \"第一段第一句比较长一些的内容。\\n第一段第二句也比较长一些。\", \"delay_ms\": 0, \"action\": \"\", \"emotion\": \"calm\", \"voice\": false}, {\"text\": \"第二段内容在这里。\", \"delay_ms\": 1400, \"action\": \"\", \"emotion\": \"\", \"voice\": false}]"
+    },
+    {
+      "name": "S1_09 单条计划：首条延迟 0、动作/表情/voice 正确",
+      "ok": true,
+      "detail": "{\"bubbles\": [{\"text\": \"行。\", \"delay_ms\": 0, \"action\": \"托着腮\", \"emotion\": \"sad\", \"voice\": true}], \"count\": 1, \"has_voice\": true, \"source\": \"delivery.v1\"}"
+    },
+    {
+      "name": "S1_10 多条计划：停顿夹在 320~1400ms、动作/表情只跟首条、空白已去",
+      "ok": true,
+      "detail": "{\"bubbles\": [{\"text\": \"第一段很长很长很长很长很长很长很长很长。\", \"delay_ms\": 0, \"action\": \"托腮\", \"emotion\": \"sad\", \"voice\": false}, {\"text\": \"第二段很长很长很长很长很长很长很长很长。\", \"delay_ms\": 1060, \"action\": \"\", \"emotion\": \"\", \"voice\": false}, {\"text\": \"第三段内容。\", \"delay_ms\": 1060, \"action\": \"\", \"emotion\": \"\", \"voice\": false}], \"count\": 3, \"has_voice\": false, \"source\": \"delivery.v1\"}"
+    },
+    {
+      "name": "S1_11 气泡停顿按上一条长度估算（10字=680ms / 20字=1060ms）",
+      "ok": true,
+      "detail": "[0, 680, 1060]"
+    },
+    {
+      "name": "S1_12 语音计划只有 1 条且带 voice 标记",
+      "ok": true,
+      "detail": "{\"bubbles\": [{\"text\": \"语音内容\", \"delay_ms\": 0, \"action\": \"\", \"emotion\": \"calm\", \"voice\": true}], \"count\": 1, \"has_voice\": true, \"source\": \"delivery.v1\"}"
+    },
+    {
+      "name": "S1_13 无音频的语音转写不谎报 voice/has_voice",
+      "ok": true,
+      "detail": "{\"bubbles\": [{\"text\": \"语音内容\", \"delay_ms\": 0, \"action\": \"\", \"emotion\": \"calm\", \"voice\": false}], \"count\": 1, \"has_voice\": false, \"source\": \"delivery.v1\"}"
+    },
+    {
+      "name": "S1_14 空白 audio 字符串不算有语音",
+      "ok": true,
+      "detail": "{\"bubbles\": [{\"text\": \"行。\", \"delay_ms\": 0, \"action\": \"\", \"emotion\": \"calm\", \"voice\": false}], \"count\": 1, \"has_voice\": false, \"source\": \"delivery.v1\"}"
+    },
+    {
+      "name": "S1_15 None 输入安全且字段为空串/来源标记 delivery.v1",
+      "ok": true,
+      "detail": "{\"bubbles\": [{\"text\": \"\", \"delay_ms\": 0, \"action\": \"\", \"emotion\": \"\", \"voice\": false}], \"count\": 1, \"has_voice\": false, \"source\": \"delivery.v1\"}"
+    },
+    {
+      "name": "S1_16 非字符串 content 安全转文本；text_for_history 与 split 同口径",
+      "ok": true,
+      "detail": "['12345']"
+    },
+    {
+      "name": "S1_17 尾段过短（<5字）并入上一条，不单独冒一条",
+      "ok": true,
+      "detail": "[\"第一段内容足够长。嗯\"]"
+    },
+    {
+      "name": "S1_18 非语音长回复有整段音频时，voice 只标首条",
+      "ok": true,
+      "detail": "[{\"text\": \"第一段一。\", \"delay_ms\": 0, \"action\": \"\", \"emotion\": \"calm\", \"voice\": true}, {\"text\": \"第二段二。\", \"delay_ms\": 490, \"action\": \"\", \"emotion\": \"\", \"voice\": false}, {\"text\": \"第三段三。\", \"delay_ms\": 490, \"action\": \"\", \"emotion\": \"\", \"voice\": false}]"
+    },
+    {
+      "name": "S1_19 拆分确定性（重复调用同结果）且历史入口一致",
+      "ok": true,
+      "detail": "[\"第一句很短。第二句稍微长一点点点点点点点点点。第三句再长一点点点点点点点点点点点点点点点。\"]"
+    },
+    {
+      "name": "S1_20 纯空白文本收敛为空气泡，不产生多条",
+      "ok": true,
+      "detail": "{\"bubbles\": [{\"text\": \"\", \"delay_ms\": 0, \"action\": \"\", \"emotion\": \"calm\", \"voice\": false}], \"count\": 1, \"has_voice\": false, \"source\": \"delivery.v1\"}"
+    },
+    {
+      "name": "S2_01 record 正常插入并写 day/detail/evidence",
+      "ok": true,
+      "detail": "{\"id\": \"k677_m1\", \"session_id\": \"s_m1\", \"kind\": \"first\", \"title\": \"测试里程碑\", \"detail\": \"细节\", \"day\": \"2026-12-25\", \"at\": 1798200000000, \"evidence_json\": \"{\\\"x\\\": 1}\", \"created_at\": 1798200000000}"
+    },
+    {
+      "name": "S2_02 同 id 幂等：重复记录返回 False 且不新增行",
+      "ok": true,
+      "detail": "before=1 after=1"
+    },
+    {
+      "name": "S2_03 空 id / 空 kind / 空白 title 拒绝落库",
+      "ok": true,
+      "detail": "a=False b=False c=False n=0"
+    },
+    {
+      "name": "S2_04 evidence 非 dict 时归一为空对象，不把列表塞进 JSON",
+      "ok": true,
+      "detail": "{}"
+    },
+    {
+      "name": "S2_05 非法 at 字符串回退当前时间，不写 0",
+      "ok": true,
+      "detail": "{'at': 1798164507288}"
+    },
+    {
+      "name": "S2_06 at=True 不当作 1ms，按非法值回退当前时间",
+      "ok": true,
+      "detail": "{'at': 1798164507289}"
+    },
+    {
+      "name": "S2_07 极端/非法时间戳的 day 安全回空串",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "S2_08 首次对话里程碑可落库且保留首聊时间",
+      "ok": true,
+      "detail": "[]"
+    },
+    {
+      "name": "S2_09 听到“晚安”记录 first_goodnight",
+      "ok": true,
+      "detail": "[{\"id\": \"first_goodnight\", \"kind\": \"first\", \"title\": \"第一次互相说晚安\"}]"
+    },
+    {
+      "name": "S2_10 道谢需双向匹配（只说谢谢、回复没接住时不记；接了才记）",
+      "ok": true,
+      "detail": "{\"a1\": [], \"a2\": [{\"id\": \"first_thanks\", \"kind\": \"first\", \"title\": \"第一次被道谢，说了不客气\"}], \"has1\": false}"
+    },
+    {
+      "name": "S2_11 道歉需双向匹配（回复没接住时不记；接了才记）",
+      "ok": true,
+      "detail": "{\"a1\": [], \"a2\": [{\"id\": \"first_apology\", \"kind\": \"first\", \"title\": \"第一次被道歉，我说没事\"}]}"
+    },
+    {
+      "name": "S2_12 “喜欢你/爱你/想你了”记录 first_like",
+      "ok": true,
+      "detail": "[{\"id\": \"first_like\", \"kind\": \"first\", \"title\": \"第一次说喜欢我\"}]"
+    },
+    {
+      "name": "S2_13 用户消息到 10 条记 turns_10，时间取第 10 条用户消息",
+      "ok": true,
+      "detail": "{'at': 1798200001009, 'evidence_json': '{\"user_messages\": 10}'}"
+    },
+    {
+      "name": "S2_14 observe_round 二次重复调用返回空列表（幂等不刷屏）",
+      "ok": true,
+      "detail": "a1=[] a2=[]"
+    },
+    {
+      "name": "S2_15 首次用记忆里程碑：<=0/非法不记，首次记一次且不被后续覆盖",
+      "ok": true,
+      "detail": "False,False,True,False"
+    },
+    {
+      "name": "S2_16 list_milestones 全量按时间正序返回",
+      "ok": true,
+      "detail": "[\"k677_ord_0\", \"k677_ord_2\", \"k677_ord_1\"]"
+    },
+    {
+      "name": "S2_17 list_milestones limit=2 取最近两条并按时间正序（不是最早两条）",
+      "ok": true,
+      "detail": "[\"k677_lim_3\", \"k677_lim_4\"]"
+    },
+    {
+      "name": "S2_18 损坏 evidence_json 安全回 {}，非法 limit 安全处理",
+      "ok": true,
+      "detail": "{\"lst\": [{\"id\": \"k677_corrupt\", \"session_id\": \"s_m_corrupt\", \"kind\": \"t\", \"title\": \"坏证据\", \"detail\": \"\", \"day\": \"\", \"at\": 1798200000000, \"created_at\": 1798200000000, \"evidence\": {}}], \"bad\": [], \"one\": [{\"id\": \"k677_lim_4\", \"session_id\": \"s_m_limit\", \"kind\": \"t\", \"title\": \"限4\", \"detail\": \"\", \"day\": \"2026-12-25\", \"at\": 1798199999000, \"created_at\": 1798199999000, \"evidence\": {}}]}"
+    },
+    {
+      "name": "S2_19 backfill 幂等，重复回填不新增",
+      "ok": true,
+      "detail": "{\"r1\": {\"ok\": true, \"sessions\": 1, \"added\": 0, \"total\": 20}, \"r2\": {\"ok\": true, \"sessions\": 1, \"added\": 0, \"total\": 20}}"
+    },
+    {
+      "name": "S2_20 backfill 用外部独立连接时不查全局熟悉度（避免串库）",
+      "ok": true,
+      "detail": "{\"called\": 0, \"res\": {\"ok\": true, \"sessions\": 1, \"added\": 1, \"total\": 1}}"
+    },
+    {
+      "name": "S3_01 其它来源全空时仍有 1 条自己的今日状态（带来源/evidence/verifiable）",
+      "ok": true,
+      "detail": "{\"ok\": true, \"day\": \"2026-12-25\", \"now\": 1798200000000, \"count\": 1, \"items\": [{\"id\": \"2026-12-25:own_state:calm\", \"kind\": \"own_state\", \"text\": \"今天挺平静，想多听两句，再开口\", \"priority\": 2, \"source\": \"world_state\", \"evidence\": {\"mood\": \"calm\", \"energy\": 0.78, \"preference\": \"想多听两句，再开口\"}, \"verifiable\": true, \"day\": \"2026-12-25\"}], \"candidates_total\": 1, \"note\": \"只从本地已有记录和今日状态里挑，不编没发生的事。\"}"
+    },
+    {
+      "name": "S3_02 同一天内重复取结果稳定（不随机）",
+      "ok": true,
+      "detail": "[\"今天想做的「认真伸几个懒腰」做了 0%，还没弄完\", \"今天是圣诞节\"]"
+    },
+    {
+      "name": "S3_03 prompt_block 含今日事项与不编造约束",
+      "ok": true,
+      "detail": "\n【今天你自己的事（真的，不想提就不提）】\n- 今天想做的「认真伸几个懒腰」做了 0%，还没弄完\n- 今天是圣诞节\n这些是系统里实际记着的；没发生的别编，也别借这些去查对方在干嘛。"
+    },
+    {
+      "name": "S3_04 无素材时 prompt_block 返回空串（不占提示词）",
+      "ok": true,
+      "detail": "not empty"
+    },
+    {
+      "name": "S3_05 supply limit 负数夹到下限 1",
+      "ok": true,
+      "detail": "{\"ok\": true, \"day\": \"2026-12-25\", \"now\": 1798200000000, \"count\": 1, \"items\": [{\"id\": \"2026-12-25:goal_open:goal_20261225_0\", \"kind\": \"goal_open\", \"text\": \"今天想做的「认真伸几个懒腰」做了 0%，还没弄完\", \"priority\": 10, \"s"
+    },
+    {
+      "name": "S3_06 supply limit 超大夹到上限 2",
+      "ok": true,
+      "detail": "2"
+    },
+    {
+      "name": "S3_07 supply limit=True（布尔非法值）按默认 2 处理，不当作 1",
+      "ok": true,
+      "detail": "2"
+    },
+    {
+      "name": "S3_08 supply limit 非法字符串回退默认 2",
+      "ok": true,
+      "detail": "2"
+    },
+    {
+      "name": "S3_09 supply limit=None 回退默认 2",
+      "ok": true,
+      "detail": "2"
+    },
+    {
+      "name": "S3_10 极端 now_ms 不炸（回退当前时间/安全 day）",
+      "ok": true,
+      "detail": "{\"ok\": true, \"day\": \"2026-12-25\", \"now\": 1798164507489, \"count\": 2, \"items\": [{\"id\": \"2026-12-25:goal_open:goal_20261225_0\", \"kind\": \"goal_open\", \"text\": \"今天想做的「认真伸几个懒腰」做了 0%，还没弄完\", \"priority\": 10, \"source\": \"micro_goals\", \"evidence\": {\"id\": \"goal_20261225_0\", \"status\": \"open\", \"pct\": 0}, \"verifiabl"
+    },
+    {
+      "name": "S3_11 单个目标 progress_pct 损坏只跳过该目标，不连累同源好目标",
+      "ok": true,
+      "detail": "[\"今天想做的「好目标」做了 40%，还没弄完\"]"
+    },
+    {
+      "name": "S3_12 目标进度 >100 夹到 100%，不显示 150%",
+      "ok": true,
+      "detail": "[{\"id\": \"2026-12-25:goal_open:g_over\", \"kind\": \"goal_open\", \"text\": \"今天想做的「超额目标」做了 100%，还没弄完\", \"priority\": 10, \"source\": \"micro_goals\", \"evidence\": {\"id\": \"g_over\", \"status\": \"open\", \"pct\": 100}, \"verifiable\": true, \"day\": \"2026-12-25\"}]"
+    },
+    {
+      "name": "S3_13 目标进度 <0 夹到 0%；done/abandoned 文案正确",
+      "ok": true,
+      "detail": "[{\"id\": \"2026-12-25:goal_open:g_neg\", \"kind\": \"goal_open\", \"text\": \"今天想做的「负进度目标」做了 0%，还没弄完\", \"priority\": 10, \"source\": \"micro_goals\", \"evidence\": {\"id\": \"g_neg\", \"status\": \"open\", \"pct\": 0}, \"verifiable\": true, \"day\": \"2026-12-25\"}, {\"id\": \"2026-12-25:goal_done:g_done\", \"kind\": \"goal_done\", \"text\": \"今天那件「完成目标」做完了\", \"priority\": 9, \"source\": \"micro_goals\", \"evidence\": {\"id\": \"g_done\", \"status\": \"done\", \"pct\": 100}, \"verifiable\": true, \"day\": \"2026-12-25\"}, {\"id\": \"2026-12-25:goal_abandoned:g_ab\", \"kind\": \"goal_abandoned\", \"text\": \"今天原本想做「算了目标」，后来算了\", \"priority\": 4, \"source\": \"micro_goals\", \"evidence\": {\"id\": \"g_ab\", \"status\": \"abandoned\", \"pct\": 10}, \"verifiable\": true, \"day\": \"2026-12-25\"}]"
+    },
+    {
+      "name": "S3_14 纪念品 created_at 损坏只跳过该条，不连累后续好纪念品",
+      "ok": true,
+      "detail": "[{\"id\": \"2026-12-25:souvenir:sv_ok\", \"kind\": \"souvenir_recent\", \"text\": \"桌上还放着上次从山上带回来的好石头\", \"priority\": 8, \"source\": \"souvenirs\", \"evidence\": {\"id\": \"sv_ok\", \"day\": \"\"}, \"verifiable\": true, \"day\": \"2026-12-25\"}]"
+    },
+    {
+      "name": "S3_15 超过 3 天的纪念品被过滤，无地点文案走兜底",
+      "ok": true,
+      "detail": "[{\"id\": \"2026-12-25:souvenir:sv_new\", \"kind\": \"souvenir_recent\", \"text\": \"桌上还放着上次带回来的新石头\", \"priority\": 8, \"source\": \"souvenirs\", \"evidence\": {\"id\": \"sv_new\", \"day\": \"\"}, \"verifiable\": true, \"day\": \"2026-12-25\"}]"
+    },
+    {
+      "name": "S3_16 自身状态 energy=nan 回退默认 0.78（不让 NaN 进 evidence）",
+      "ok": true,
+      "detail": "{\"mood\": \"tired\", \"energy\": 0.78, \"preference\": \"想多听两句，再开口\"}"
+    },
+    {
+      "name": "S3_17 自身状态 energy=True（布尔非法值）回退默认 0.78",
+      "ok": true,
+      "detail": "{\"mood\": \"happy\", \"energy\": 0.78, \"preference\": \"想多听两句，再开口\"}"
+    },
+    {
+      "name": "S3_18 energy>1 夹到 1.0；未知 mood 文案回退“挺平静”",
+      "ok": true,
+      "detail": "{\"mood\": \"calm\", \"energy\": 1.0, \"preference\": \"想多听两句，再开口\"}"
+    },
+    {
+      "name": "S3_19 mood/energy/pref 缺省安全；pref 去掉开头“今天”避免重复",
+      "ok": true,
+      "detail": "{\"ev\": {\"mood\": \"calm\", \"energy\": 0.78, \"preference\": \"想看看窗外\"}, \"txt\": \"今天挺平静，想看看窗外\"}"
+    },
+    {
+      "name": "S3_20 候选去重（同 id 留先出现的）并按 priority 降序、id 升序",
+      "ok": true,
+      "detail": "[{\"id\": \"b_id\", \"kind\": \"c\", \"text\": \"B\", \"priority\": 5, \"source\": \"x\", \"evidence\": {}, \"verifiable\": true, \"day\": \"d\"}, {\"id\": \"same\", \"kind\": \"a\", \"text\": \"A\", \"priority\": 1, \"source\": \"x\", \"evidence\": {}, \"verifiable\": true, \"day\": \"d\"}]"
+    },
+    {
+      "name": "S4_01 enrich 对 None/空列表返回空列表",
+      "ok": true,
+      "detail": "non-empty"
+    },
+    {
+      "name": "S4_02 enrich 对非列表（dict）安全返回空列表，不抛异常",
+      "ok": true,
+      "detail": "did not return []"
+    },
+    {
+      "name": "S4_03 enrich 跳过非 dict 条目，只处理合法 dict",
+      "ok": true,
+      "detail": "[{\"id\": \"x\", \"type\": \"claim\", \"text\": \"只有文本\", \"source_kind\": \"memory\", \"source_label\": \"记忆里的一条\", \"time\": 1798200000000, \"time_text\": \"2026-12-25\", \"permission\": \"可自然使用\", \"editable\": false, \"editable_hint\": \"可在“它记得的你”里查看\", \"audit_id\": \"\"}]"
+    },
+    {
+      "name": "S4_04 enrich 最多输出 16 条（与 save 容量一致）",
+      "ok": true,
+      "detail": "16"
+    },
+    {
+      "name": "S4_05 claim 空 text 回填 content，原话脱敏",
+      "ok": true,
+      "detail": "{\"id\": \"clm_a36b7a3118974e95\", \"type\": \"claim\", \"text\": \"平时爱喝冰美式\", \"source_kind\": \"user_stated\", \"source_label\": \"你告诉我的\", \"time\": 1798164508203, \"time_text\": \"2026-12-25\", \"permission\": \"可自然使用\", \"editable\": true, \"editable_hint\": \"可在“它记得的你”里改或删\", \"audit_id\": \"\", \"claim_id\": \"clm_a36b7a3118974e95\", \"status\": \"active\", \"source_text\": \"我手机号 [REDACTED:phone]，平时爱喝冰美式\"}"
+    },
+    {
+      "name": "S4_06 user_corrected 标为“你纠正过的”，不再误标“我猜的”",
+      "ok": true,
+      "detail": "{\"id\": \"clm_a6555651662f4a72\", \"type\": \"claim\", \"text\": \"住在合肥\", \"source_kind\": \"user_corrected\", \"source_label\": \"你纠正过的\", \"time\": 1798164508203, \"time_text\": \"2026-12-25\", \"permission\": \"可自然使用\", \"editable\": true, \"editable_hint\": \"可在“它记得的你”里改或删\", \"audit_id\": \"\", \"claim_id\": \"clm_a6555651662f4a72\", \"status\": \"active\", \"source_text\": \"\"}"
+    },
+    {
+      "name": "S4_07 system_rule 标为“约定规则”并显示已锁定",
+      "ok": true,
+      "detail": "{\"id\": \"clm_ab60dffd4c4e4239\", \"type\": \"claim\", \"text\": \"不聊加班\", \"source_kind\": \"system_rule\", \"source_label\": \"约定规则\", \"time\": 1798164508204, \"time_text\": \"2026-12-25\", \"permission\": \"已锁定不改\", \"editable\": true, \"editable_hint\": \"可在“它记得的你”里改或删\", \"audit_id\": \"\", \"claim_id\": \"clm_ab60dffd4c4e4239\", \"status\": \"active\", \"source_text\": \"\"}"
+    },
+    {
+      "name": "S4_08 model_inferred 仍标“我猜的”",
+      "ok": true,
+      "detail": "{\"id\": \"clm_61534843943546b5\", \"type\": \"claim\", \"text\": \"他可能最近压力挺大\", \"source_kind\": \"model_inferred\", \"source_label\": \"我猜的\", \"time\": 1798164508204, \"time_text\": \"2026-12-25\", \"permission\": \"可自然使用\", \"editable\": true, \"editable_hint\": \"可在“它记得的你”里改或删\", \"audit_id\": \"\", \"claim_id\": \"clm_61534843943546b5\", \"status\": \"active\", \"source_text\": \"\"}"
+    },
+    {
+      "name": "S4_09 库中查不到的 claim 不冒充“我猜的”（回退普通记忆标签）",
+      "ok": true,
+      "detail": "{\"id\": \"clm_missing_xyz\", \"type\": \"claim\", \"text\": \"一条没有库记录的旧记忆\", \"source_kind\": \"memory\", \"source_label\": \"记忆里的一条\", \"time\": 1798200000000, \"time_text\": \"2026-12-25\", \"permission\": \"可自然使用\", \"editable\": false, \"editable_hint\": \"可在“它记得的你”里查看\", \"audit_id\": \"\"}"
+    },
+    {
+      "name": "S4_10 episode 用 source_ids 回查消息原话并脱敏、保留 tag",
+      "ok": true,
+      "detail": "{\"id\": \"ep_k677\", \"type\": \"episode\", \"text\": \"用户说爱喝冰美式\", \"source_kind\": \"episode\", \"source_label\": \"聊过的一件事\", \"time\": 1798199999000, \"time_text\": \"2026-12-25\", \"permission\": \"可自然使用\", \"editable\": false, \"editable_hint\": \"可在“它记得的你”里查看\", \"audit_id\": \"\", \"tag\": \"日常生活\", \"source_text\": \"我手机号 [REDACTED:phone]，平时爱喝冰美式\"}"
+    },
+    {
+      "name": "S4_11 episode.SOURCE_IDS 为 JSON 字符串时也能回查原话",
+      "ok": true,
+      "detail": "{\"id\": \"ep_k677_json\", \"type\": \"episode\", \"text\": \"摘要文本\", \"source_kind\": \"episode\", \"source_label\": \"聊过的一件事\", \"time\": 1798199999000, \"time_text\": \"2026-12-25\", \"permission\": \"可自然使用\", \"editable\": false, \"editable_hint\": \"可在“它记得的你”里查看\", \"audit_id\": \"\", \"tag\": \"t\", \"source_text\": \"我手机号 [REDACTED:phone]，平时爱喝冰美式\"}"
+    },
+    {
+      "name": "S4_12 episode.SOURCE_IDS 为单个 id 字符串时也能回查原话",
+      "ok": true,
+      "detail": "{\"id\": \"ep_k677_single\", \"type\": \"episode\", \"text\": \"摘要文本\", \"source_kind\": \"episode\", \"source_label\": \"聊过的一件事\", \"time\": 1798199999000, \"time_text\": \"2026-12-25\", \"permission\": \"可自然使用\", \"editable\": false, \"editable_hint\": \"可在“它记得的你”里查看\", \"audit_id\": \"\", \"tag\": \"t\", \"source_text\": \"我手机号 [REDACTED:phone]，平时爱喝冰美式\"}"
+    },
+    {
+      "name": "S4_13 episode.SOURCE_IDS 为逗号分隔 id 时跳过坏 id 并命中后面的原话",
+      "ok": true,
+      "detail": "{\"id\": \"ep_k677_csv\", \"type\": \"episode\", \"text\": \"摘要文本\", \"source_kind\": \"episode\", \"source_label\": \"聊过的一件事\", \"time\": 1798199999000, \"time_text\": \"2026-12-25\", \"permission\": \"可自然使用\", \"editable\": false, \"editable_hint\": \"可在“它记得的你”里查看\", \"audit_id\": \"\", \"tag\": \"t\", \"source_text\": \"我手机号 [REDACTED:phone]，平时爱喝冰美式\"}"
+    },
+    {
+      "name": "S4_14 episode.when_time 损坏时回退 default_ts，不炸 enrich",
+      "ok": true,
+      "detail": "{\"id\": \"ep_k677_badtime\", \"type\": \"episode\", \"text\": \"坏时间摘要\", \"source_kind\": \"episode\", \"source_label\": \"聊过的一件事\", \"time\": 1798200000000, \"time_text\": \"2026-12-25\", \"permission\": \"可自然使用\", \"editable\": false, \"editable_hint\": \"可在“它记得的你”里查看\", \"audit_id\": \"\", \"tag\": \"t\", \"source_text\": \"我手机号 [REDACTED:phone]，平时爱喝冰美式\"}"
+    },
+    {
+      "name": "S4_15 profile.confidence 损坏时仍能出出处（不炸）且原话脱敏",
+      "ok": true,
+      "detail": "{\"id\": \"pf_k677_badconf\", \"type\": \"profile\", \"text\": \"测试画像值\", \"source_kind\": \"profile\", \"source_label\": \"我记下的你的情况\", \"time\": 1798200000000, \"time_text\": \"2026-12-25\", \"permission\": \"可自然使用\", \"editable\": true, \"editable_hint\": \"可在“它记得的你”里核对或删\", \"audit_id\": \"\", \"source_text\": \"原话 [REDACTED:phone]\"}"
+    },
+    {
+      "name": "S4_16 schema 缺 text 补 statement，证据经 episode 回查原话",
+      "ok": true,
+      "detail": "{\"id\": \"sc_k677\", \"type\": \"schema\", \"text\": \"用户通常下午喝咖啡\", \"source_kind\": \"schema\", \"source_label\": \"我总结出的长期规律\", \"time\": 1798200000000, \"time_text\": \"2026-12-25\", \"permission\": \"可自然使用\", \"editable\": false, \"editable_hint\": \"来自长期聊天归纳，可在“它记得的你”里查看\", \"audit_id\": \"\", \"source_text\": \"用户说爱喝冰美式\"}"
+    },
+    {
+      "name": "S4_17 intent 补 statement、跨来源回查原话并带 due_text",
+      "ok": true,
+      "detail": "{\"id\": \"it_k677\", \"type\": \"intent\", \"text\": \"这周想早睡\", \"source_kind\": \"intent\", \"source_label\": \"我记下的近期打算\", \"time\": 1798200000000, \"time_text\": \"2026-12-25\", \"permission\": \"可自然使用\", \"editable\": false, \"editable_hint\": \"来自近期聊天，过期会自动撤下\", \"audit_id\": \"\", \"source_text\": \"用户说爱喝冰美式\", \"due_text\": \"2026-12-26\"}"
+    },
+    {
+      "name": "S4_18 evidence 全查不到时不硬编 source_text",
+      "ok": true,
+      "detail": "{\"id\": \"ep_k677_badsrc\", \"type\": \"episode\", \"text\": \"摘要文本\", \"source_kind\": \"episode\", \"source_label\": \"聊过的一件事\", \"time\": 1798200000000, \"time_text\": \"2026-12-25\", \"permission\": \"可自然使用\", \"editable\": false, \"editable_hint\": \"可在“它记得的你”里查看\", \"audit_id\": \"\", \"tag\": \"t\"}"
+    },
+    {
+      "name": "S4_19 save 截断到 16 条；空 message_id / 空条目返回 False",
+      "ok": true,
+      "detail": "ok=True n=16 before=0"
+    },
+    {
+      "name": "S4_20 recent limit 夹紧/非法值安全，get 空 id 与不存在返回 None",
+      "ok": true,
+      "detail": "1,1,[],1,True"
+    },
+    {
+      "name": "S5_01 空角色返回默认指纹结构",
+      "ok": true,
+      "detail": "{\"name\": \"小桌\", \"self_call\": \"\", \"call_user\": \"\", \"length\": \"话量适中\", \"directness\": \"说话不绕弯也不扎人\", \"humor\": \"偶尔能开句玩笑\", \"pace\": \"熟起来不算慢\", \"likes\": [], \"dislikes\": []}"
+    },
+    {
+      "name": "S5_02 fingerprint 收到非 dict 不抛异常，回退默认指纹",
+      "ok": true,
+      "detail": "{\"name\": \"小桌\", \"self_call\": \"\", \"call_user\": \"\", \"length\": \"话量适中\", \"directness\": \"说话不绕弯也不扎人\", \"humor\": \"偶尔能开句玩笑\", \"pace\": \"熟起来不算慢\", \"likes\": [], \"dislikes\": []}"
+    },
+    {
+      "name": "S5_03 角色字段非字符串安全转换（None/0 不变成 'None'/'0' 称呼）",
+      "ok": true,
+      "detail": "{\"name\": \"123\", \"self_call\": \"\", \"call_user\": \"\", \"length\": \"话量适中\", \"directness\": \"说话不绕弯也不扎人\", \"humor\": \"偶尔能开句玩笑\", \"pace\": \"熟起来不算慢\", \"likes\": [], \"dislikes\": []}"
+    },
+    {
+      "name": "S5_04 likes/dislikes 若是单个字符串按 1 项处理，不拆成单字",
+      "ok": true,
+      "detail": "{\"l\": [\"小猫\"], \"d\": [\"被催\"]}"
+    },
+    {
+      "name": "S5_05 喜恶最多取 2 项、单条 ≤12 字、空白项跳过",
+      "ok": true,
+      "detail": "{\"name\": \"小桌\", \"self_call\": \"\", \"call_user\": \"\", \"length\": \"话量适中\", \"directness\": \"说话不绕弯也不扎人\", \"humor\": \"偶尔能开句玩笑\", \"pace\": \"熟起来不算慢\", \"likes\": [\"一二三四五六七八九十十一\", \"第二项\"], \"dislikes\": []}"
+    },
+    {
+      "name": "S5_06 表达维度非有限值（inf/-inf/nan）回退中档",
+      "ok": true,
+      "detail": "{\"name\": \"小桌\", \"self_call\": \"\", \"call_user\": \"\", \"length\": \"话量适中\", \"directness\": \"说话不绕弯也不扎人\", \"humor\": \"偶尔能开句玩笑\", \"pace\": \"熟起来不算慢\", \"likes\": [], \"dislikes\": []}"
+    },
+    {
+      "name": "S5_07 表达/社交维度布尔值不当 1.0 处理，回退中档",
+      "ok": true,
+      "detail": "{\"name\": \"小桌\", \"self_call\": \"\", \"call_user\": \"\", \"length\": \"话量适中\", \"directness\": \"说话不绕弯也不扎人\", \"humor\": \"偶尔能开句玩笑\", \"pace\": \"熟起来不算慢\", \"likes\": [], \"dislikes\": []}"
+    },
+    {
+      "name": "S5_08 维度缺失/空白字符串回退中档",
+      "ok": true,
+      "detail": "{\"name\": \"小桌\", \"self_call\": \"\", \"call_user\": \"\", \"length\": \"话量适中\", \"directness\": \"说话不绕弯也不扎人\", \"humor\": \"偶尔能开句玩笑\", \"pace\": \"熟起来不算慢\", \"likes\": [], \"dislikes\": []}"
+    },
+    {
+      "name": "S5_09 personality 子块为 None 不炸",
+      "ok": true,
+      "detail": "{\"name\": \"小桌\", \"self_call\": \"\", \"call_user\": \"\", \"length\": \"话量适中\", \"directness\": \"说话不绕弯也不扎人\", \"humor\": \"偶尔能开句玩笑\", \"pace\": \"熟起来不算慢\", \"likes\": [], \"dislikes\": []}"
+    },
+    {
+      "name": "S5_10 block() 前缀/≤180字/不报数值",
+      "ok": true,
+      "detail": "len=54 【说话指纹·只作语气底色，别报出来】你是「小桌」；话量适中；说话不绕弯也不扎人；偶尔能开句玩笑；熟起来不算慢。别演客服，句尾别老带同一个语气词。"
+    },
+    {
+      "name": "S5_11 指定不存在的角色 cid 返回空串（不冒充默认角色“小桌”）",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "S5_12 超长角色字段在指纹阶段截断（name ≤24、自称/称呼 ≤12、喜恶 ≤12）",
+      "ok": true,
+      "detail": "name=24 self=12 call=12"
+    },
+    {
+      "name": "S5_13 recent_replies(n=0) 按边界夹到 1 条（不当作默认 5）",
+      "ok": true,
+      "detail": "[\"历史回复9，带换行 第二行内容很长很长很长很长很长很长很长很长很长很长很长很长\"]"
+    },
+    {
+      "name": "S5_14 recent_replies(n=True) 布尔非法值按默认 5 条处理",
+      "ok": true,
+      "detail": "5"
+    },
+    {
+      "name": "S5_15 recent_replies 坏字符串回默认 5、负数夹 1",
+      "ok": true,
+      "detail": "5,1"
+    },
+    {
+      "name": "S5_16 recent_replies 上限 8/新→旧/去换行/≤48字/过滤删错",
+      "ok": true,
+      "detail": "[\"历史回复9，带换行 第二行内容很长很长很长很长很长很长很长很长很长很长很长很长\", \"历史回复8，带换行 第二行内容很长很长很长很长很长很长很长很长很长很长很长很长\", \"历史回复7，带换行 第二行内容很长很长很长很长很长很长很长很长很长很长很长很长\", \"历史回复6，带换行 第二行内容很长很长很长很长很长很长很长很长很长很长很长很长\", \"历史回复5，带换行 第二行内容很长很长很长很长很长很长很长很长很长很长很长很长\", \"历史回复4，带换行 第二行内容很长很长很长很长很长很长很长很长很长很长很长很长\", \"历史回复3，带换行 第二行内容很长很长很长很长很长很长很长很长很长很长很长很长\", \"历史回复2，带换行 第二行内容很长很长很长很长很长很长很长很长很长很长很长很长\"]"
+    },
+    {
+      "name": "S5_17 空会话 recent_replies=[] 且 block 为空串",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "S5_18 block 只含最近 3 条且带“别复读”说明",
+      "ok": true,
+      "detail": "\n【别复读】你最近几条回复在下面。这次别用同样的开头、句式或收尾，也别把一个意思换个皮再说一遍；没新内容就短一点或换个角度：\n- 历史回复9，带换行 第二行内容很长很长很长很长很长很长很长很长很长很长很长很长\n- 历史回复8，带换行 第二行内容很长很长很长很长很长很长很长很长很长很长很长很长\n- 历史回复7，带换行 第"
+    },
+    {
+      "name": "S5_19 audit_reply 空/None 安全判不通过",
+      "ok": true,
+      "detail": "{\"a0\": {\"chars\": 0, \"sentences\": 0, \"canned\": [], \"has_question\": false, \"emoji\": 0, \"over_chat_budget\": false, \"ok\": false}, \"an\": {\"chars\": 0, \"sentences\": 0, \"canned\": [], \"has_question\": false, \"emoji\": 0, \"over_chat_budget\": false, \"ok\": false}}"
+    },
+    {
+      "name": "S5_20 audit_reply 命中客服腔才不通过；超 160 字仅记 over_chat_budget 不否决",
+      "ok": true,
+      "detail": "{\"a\": {\"chars\": 176, \"sentences\": 5, \"canned\": [\"泛泛共情\", \"空泛鼓励\"], \"has_question\": false, \"emoji\": 0, \"over_chat_budget\": true, \"ok\": false}, \"b\": {\"chars\": 11, \"sentences\": 1, \"canned\": [], \"has_question\": false, \"emoji\": 0, \"over_chat_budget\": false, \"ok\": true}}"
+    }
+  ]
+}

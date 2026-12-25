@@ -1,0 +1,52 @@
+{
+  "passed": 9,
+  "total": 9,
+  "block_len": 1300,
+  "results": [
+    {
+      "name": "v3 块长 1200~1350 字",
+      "ok": true,
+      "detail": "1300"
+    },
+    {
+      "name": "新增动作观（每句先有动作 / 话是动作不是信息）",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "新增少解释规则（心理科普 / 万能收尾）",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "新增聊电影/新闻别写影评科普",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "新增少追问规则（陈述句收尾 / 别硬续你呢）",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "新增装没事示范（听出硬撑 / 不追问）",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "体检能抓到心理咨询腔/空泛鼓励/道理总结",
+      "ok": true,
+      "detail": "{'chars': 25, 'sentences': 1, 'canned': ['心理咨询腔收尾', '空泛鼓励', '道理总结'], 'has_question': False, 'emoji': 0, 'over_chat_budget': False, 'ok': False}"
+    },
+    {
+      "name": "好回复体检通过（无客服腔）",
+      "ok": true,
+      "detail": "{'chars': 29, 'sentences': 2, 'canned': [], 'has_question': False, 'emoji': 0, 'over_chat_budget': False, 'ok': True}"
+    },
+    {
+      "name": "平衡模式含 v3 块一次且总长 ≤10000",
+      "ok": true,
+      "detail": "8724"
+    }
+  ]
+}

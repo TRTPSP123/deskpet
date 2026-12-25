@@ -1,0 +1,313 @@
+{
+  "feature": "K653 window roam action-first + idle frame sleep + proactive scene audit",
+  "total": 61,
+  "passed": 61,
+  "failed": 0,
+  "results": [
+    {
+      "name": "场景原型:安全回访",
+      "ok": true,
+      "detail": "{\"id\": \"safety_return\", \"label\": \"安全回访\", \"why\": \"安全/回访触发，优先确认对方状态\"}"
+    },
+    {
+      "name": "场景原型:用户叫停边界",
+      "ok": true,
+      "detail": "{\"id\": \"boundary_quiet\", \"label\": \"用户边界静默\", \"why\": \"用户说过别提或已叫停\"}"
+    },
+    {
+      "name": "场景原型:别提边界",
+      "ok": true,
+      "detail": "{\"id\": \"boundary_quiet\", \"label\": \"用户边界静默\", \"why\": \"用户说过别提或已叫停\"}"
+    },
+    {
+      "name": "场景原型:全屏专注",
+      "ok": true,
+      "detail": "{\"id\": \"fullscreen_focus\", \"label\": \"全屏专注\", \"why\": \"当前处于全屏，避免盖住内容\"}"
+    },
+    {
+      "name": "场景原型:工作专注",
+      "ok": true,
+      "detail": "{\"id\": \"work_focus\", \"label\": \"专注工作\", \"why\": \"当前在专注工作\"}"
+    },
+    {
+      "name": "场景原型:安静休息",
+      "ok": true,
+      "detail": "{\"id\": \"quiet_rest\", \"label\": \"安静休息\", \"why\": \"当前要求安静陪着\"}"
+    },
+    {
+      "name": "场景原型:人不在",
+      "ok": true,
+      "detail": "{\"id\": \"away_paused\", \"label\": \"人不在\", \"why\": \"人暂时离开\"}"
+    },
+    {
+      "name": "场景原型:深夜静默",
+      "ok": true,
+      "detail": "{\"id\": \"late_night_calm\", \"label\": \"深夜静默\", \"why\": \"深夜/休息时段\"}"
+    },
+    {
+      "name": "场景原型:睡眠场域",
+      "ok": true,
+      "detail": "{\"id\": \"late_night_calm\", \"label\": \"深夜静默\", \"why\": \"深夜/休息时段\"}"
+    },
+    {
+      "name": "场景原型:到期跟进",
+      "ok": true,
+      "detail": "{\"id\": \"due_followup\", \"label\": \"到期/纪念跟进\", \"why\": \"到期提醒或纪念日由头\"}"
+    },
+    {
+      "name": "场景原型:纪念日跟进",
+      "ok": true,
+      "detail": "{\"id\": \"due_followup\", \"label\": \"到期/纪念跟进\", \"why\": \"到期提醒或纪念日由头\"}"
+    },
+    {
+      "name": "场景原型:正在聊",
+      "ok": true,
+      "detail": "{\"id\": \"active_chat\", \"label\": \"正在聊\", \"why\": \"对方正在聊或刚给过可接的话头\"}"
+    },
+    {
+      "name": "场景原型:有话题由头",
+      "ok": true,
+      "detail": "{\"id\": \"due_followup\", \"label\": \"到期/纪念跟进\", \"why\": \"到期提醒或纪念日由头\"}"
+    },
+    {
+      "name": "场景原型:空闲搭话",
+      "ok": true,
+      "detail": "{\"id\": \"idle_reunion\", \"label\": \"空闲搭话\", \"why\": \"对方空闲了一阵，适合轻轻搭一句\"}"
+    },
+    {
+      "name": "场景原型:日常陪伴默认",
+      "ok": true,
+      "detail": "{\"id\": \"gentle_default\", \"label\": \"日常陪伴\", \"why\": \"没有特别场域信号，按日常陪伴处理\"}"
+    },
+    {
+      "name": "receptive=False 不判正在聊",
+      "ok": true,
+      "detail": "gentle_default"
+    },
+    {
+      "name": "安全回访+叫停仍拦截",
+      "ok": true,
+      "detail": "[\"用户叫停/收尾\"]"
+    },
+    {
+      "name": "安全回访+叫停场景记安全原型",
+      "ok": true,
+      "detail": "{\"id\": \"safety_return\", \"label\": \"安全回访\", \"why\": \"安全/回访触发，优先确认对方状态\"}"
+    },
+    {
+      "name": "正常可接话放行且带场景",
+      "ok": true,
+      "detail": "{\"id\": \"active_chat\", \"label\": \"正在聊\", \"why\": \"对方正在聊或刚给过可接的话头\"}"
+    },
+    {
+      "name": "专注场域拦截且带场景",
+      "ok": true,
+      "detail": "[\"场域拦截:focus\"]"
+    },
+    {
+      "name": "空洞模板拦截且带场景",
+      "ok": true,
+      "detail": "[\"空洞模板问候\"]"
+    },
+    {
+      "name": "愧疚话术拦截且带场景",
+      "ok": true,
+      "detail": "[\"愧疚依赖话术:愧疚施压\"]"
+    },
+    {
+      "name": "安全回访不被预算冷却拦",
+      "ok": true,
+      "detail": "safety_override"
+    },
+    {
+      "name": "低分拦截且带场景",
+      "ok": true,
+      "detail": "[\"分数不足:30.0<70\"]"
+    },
+    {
+      "name": "record 返回场景",
+      "ok": true,
+      "detail": "{\"id\": \"work_focus\", \"label\": \"专注工作\", \"why\": \"当前在专注工作\"}"
+    },
+    {
+      "name": "record features 写入场景字段",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "数据库 features_json 含场景",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "到期事件真实放行",
+      "ok": true,
+      "detail": "{\"allow\": true, \"card\": \"继续聊\"}"
+    },
+    {
+      "name": "叫停记录边界",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "list_recent 新→旧",
+      "ok": true,
+      "detail": "[1798000009000, 1798000005000, 1798000000000]"
+    },
+    {
+      "name": "list_recent 条数",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "最新一条场景/人话原因",
+      "ok": true,
+      "detail": "场景：用户边界静默（用户说过别提或已叫停）；结论：沉默；原因：用户叫停过，不主动开口；分数 79.0；姿态：安静陪着"
+    },
+    {
+      "name": "explanation 含结论/分数/姿态",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "影子标记进解释",
+      "ok": true,
+      "detail": "场景：专注工作（当前在专注工作）；结论：沉默；原因：正在专注，不打扰；分数 79.0；姿态：安静陪着（影子评估，未影响真实发送）"
+    },
+    {
+      "name": "放行条解释为通过",
+      "ok": true,
+      "detail": "场景：到期/纪念跟进（到期提醒或纪念日由头）；结论：放行；原因：所有闸门通过；分数 87.0；姿态：继续聊"
+    },
+    {
+      "name": "session_id 过滤",
+      "ok": true,
+      "detail": "2"
+    },
+    {
+      "name": "limit 夹紧为 1",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "非法 limit 回退默认",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "limit 999 最多 200",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "旧行现算场景补齐",
+      "ok": true,
+      "detail": "[{\"id\": \"legacy-1\", \"session_id\": \"s-old\", \"rule_type\": \"event_due\", \"created_at\": 1797999999000, \"allow\": true, \"reason\": \"pass\", \"reasons\": [], \"human_reasons\": [], \"score\": 88.5, \"score_parts\": {\"importance\": 36.0, \"memory_recency\": 24.0, \"confidence\": 27.0, \"total\": 87.0}, \"posture_card\": \"继续聊\", \"shadow\": false, \"scene_prototype\": \"due_followup\", \"scene_label\": \"到期/纪念跟进\", \"scene_why\": \"到期提醒或纪念日由头\", \"explanation\": \"场景：到期/纪念跟进（到期提醒或纪念日由头）；结论：放行；原因：所有闸门通过；分数 88.5；姿态：继续聊\", \"features\": {\"presence\": \"active\", \"hour\": 15, \"trigger\": \"due_event\", \"importance\": 9, \"memory_recency\": 0.8, \"confidence\": 0.9, \"minutes_since_last\": 999, \"today_count\": 0, \"ignored_streak\": 0, \"dont_mention\": false, \"user_stopped\": false, \"due_ok\": true, \"receptive\": false, \"topic_repeated\": false, \"safety\": false, \"fullscreen\": false, \"has_concrete_reason\": true, \"text\": \"你昨天说的那个方案我记着呢，今天要接着弄吗？\"}}]"
+    },
+    {
+      "name": "坏 JSON 不炸并补默认场景",
+      "ok": true,
+      "detail": "[{\"id\": \"bad-1\", \"session_id\": \"s-bad\", \"rule_type\": \"thought\", \"created_at\": 1797999998000, \"allow\": false, \"reason\": \"空洞模板问候\", \"reasons\": [], \"human_reasons\": [], \"score\": 70.0, \"score_parts\": null, \"posture_card\": \"安静陪着\", \"shadow\": false, \"scene_prototype\": \"gentle_default\", \"scene_label\": \"日常陪伴\", \"scene_why\": \"缺少场景特征，按日常陪伴兜底\", \"explanation\": \"场景：日常陪伴（缺少场景特征，按日常陪伴兜底）；结论：沉默；原因：所有闸门通过；分数 70.0；姿态：安静陪着\", \"features\": {}}]"
+    },
+    {
+      "name": "API 正常返回",
+      "ok": true,
+      "detail": "2"
+    },
+    {
+      "name": "API session 过滤",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "API DB 异常安全降级",
+      "ok": true,
+      "detail": "{\"ok\": false, \"items\": [], \"count\": 0, \"limit\": 5, \"offset\": 0, \"has_more\": false, \"error\": \"db down\", \"summary\": {\"total\": 0, \"allow\": 0, \"deny\": 0, \"shadow\": 0, \"scenes\": [], \"last_at\": 0}, \"summary_scope\": \"items\", \"budget\": {\"ok\": false, \"day\": \"\", \"calls\": 0, \"limit_calls\": 0, \"remaining_calls\": 0, \"tokens\": 0, \"limit_tokens\": 0, \"remaining_tokens\": 0, \"enabled\": false}}"
+    },
+    {
+      "name": "main 注册 proactive_audit 路由",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "人话原因映射",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "循环视频不再挂载即放行",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "循环视频等 playing 事件",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "图片循环等 onload",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "roamStep 等待起播后才位移",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "未起播不位移并跳过",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "位移落点统一 clamp",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "巡游状态可排障",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "后台暂停视频并恢复",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "home 静息阈值 2.5s",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "home 静息停帧",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "home 交互唤醒",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "home 唤醒入口全接上",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "home 只有受控的 rAF 调度",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "home 暴露省电状态",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "两页内联 JS 语法通过 node --check",
+      "ok": true,
+      "detail": "web/shell.html#4 rc=0; web/shell.html#5 rc=0; web/home.html#1 rc=0"
+    }
+  ]
+}

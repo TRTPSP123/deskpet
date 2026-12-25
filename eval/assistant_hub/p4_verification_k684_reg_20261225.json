@@ -1,0 +1,102 @@
+{
+  "tag": "k684_reg_20261225",
+  "at": "2026-12-25T16:57:38",
+  "mode": "P4 xiaohuanxiong web bridge (local stub page + real Playwright/Edge + real Hub/deskpet approval)",
+  "total": 18,
+  "passed": 18,
+  "failed": 0,
+  "verdict": "PASS",
+  "note": "桩页面模拟小浣熊 DOM；真实站点访客额度已用尽，真实登录联调另见 p4_real_probe",
+  "results": [
+    {
+      "name": "P4_1_bridge_check_available",
+      "ok": true,
+      "detail": "{'ok': True, 'missing': [], 'profile': 'D:\\\\Personal\\\\Temp\\\\dp-assistant-p4-7g9bxxva\\\\xhx-profile', 'headless': True, 'note': 'Playwright Web 桥接（专用 Edge profile；访客模式可用；支持附件≤5个/80MB）'}"
+    },
+    {
+      "name": "P4_2_stub_env_used",
+      "ok": true,
+      "detail": "home=http://127.0.0.1:53619/work/home profile=D:\\Personal\\Temp\\dp-assistant-p4-7g9bxxva\\xhx-profile"
+    },
+    {
+      "name": "P4_3_list_workbenches_xhx_available",
+      "ok": true,
+      "detail": "{'platform': 'xiaohuanxiong', 'label': '小浣 · 商汤小浣熊', 'available': True, 'executor': 'mock', 'capabilities': ['excel', 'data_analysis', 'ppt'], 'supports_model': False, 'supports_effort': False, 'effort_levels': [], 'note': 'Playwright Web 桥接（专用 Edge profile；访客模式可用；支持附件≤5个/80MB）'}"
+    },
+    {
+      "name": "P4_4_mock_dispatch_xhx_done",
+      "ok": true,
+      "detail": "{'task_id': 'task_8b7fa1dbe464', 'status': 'done', 'platform': 'xiaohuanxiong', 'session_id': 'sess_bfb1cbeaeb', 'requires_approval': False, 'executor': 'mock', 'mock': True, 'model': '', 'reasoning_effort': '', 'thread_id': 'task_8b7fa1dbe464', 'files': 0, 'session_reused': False, 'session_opened_for_task_id': 'task_8b7fa1dbe464', 'session_reused_from_task_id': '', 'session_task_title': 'MOCK_XHX_TASK', 'task_title': 'MOCK_XHX_TASK', 'title_source': 'auto'}"
+    },
+    {
+      "name": "P4_5_list_workbenches_xhx_real",
+      "ok": true,
+      "detail": "{'platform': 'xiaohuanxiong', 'label': '小浣 · 商汤小浣熊', 'available': True, 'executor': 'real', 'capabilities': ['excel', 'data_analysis', 'ppt'], 'supports_model': False, 'supports_effort': False, 'effort_levels': [], 'note': 'Playwright Web 桥接（专用 Edge profile；访客模式可用；支持附件≤5个/80MB）'}"
+    },
+    {
+      "name": "P4_6_bridge_new_task_stub_ok",
+      "ok": true,
+      "detail": "{'ok': True, 'reply': 'STUB_REPLY:STUB_ONE', 'remote_session_id': 'abcdef00-1111-2222-3333-444444444444', 'chat_url': 'http://127.0.0.1:53619/work/chat/abcdef00-1111-2222-3333-444444444444?source=analysis', 'elapsed_s': 8.9, 'error': ''}"
+    },
+    {
+      "name": "P4_7_bridge_resume_same_chat_stub_ok",
+      "ok": true,
+      "detail": "{'ok': True, 'reply': 'STUB_REPLY2:STUB_TWO', 'remote_session_id': 'abcdef00-1111-2222-3333-444444444444', 'chat_url': 'http://127.0.0.1:53619/work/chat/abcdef00-1111-2222-3333-444444444444', 'elapsed_s': 4.8, 'error': ''}"
+    },
+    {
+      "name": "P4_8_hub_dispatch_xhx_accepted",
+      "ok": true,
+      "detail": "{'task_id': 'task_ad0d512ca2e7', 'status': 'running', 'platform': 'xiaohuanxiong', 'session_id': 'sess_91f6da84d5', 'requires_approval': False, 'executor': 'real', 'mock': False, 'model': '', 'reasoning_effort': '', 'thread_id': 'task_ad0d512ca2e7', 'files': 0, 'session_reused': False, 'session_opened_for_task_id': 'task_ad0d512ca2e7', 'session_reused_from_task_id': '', 'session_task_title': 'HUB_STUB_ONE', 'task_title': 'HUB_STUB_ONE', 'title_source': 'auto'}"
+    },
+    {
+      "name": "P4_9_hub_xhx_task_done_with_reply",
+      "ok": true,
+      "detail": "{'status': 'done', 'result': {'ok': True, 'reply': 'STUB_REPLY:HUB_STUB_ONE', 'bridge': 'web', 'remote_session_id': 'abcdef00-1111-2222-3333-444444444444', 'chat_url': 'http://127.0.0.1:53619/work/chat/abcdef00-1111-2222-3333-444444444444?source=analysis'}, 'error': ''}"
+    },
+    {
+      "name": "P4_10_hub_xhx_events_and_remote_session",
+      "ok": true,
+      "detail": "[('created', 'platform=xiaohuanxiong session=sess_91f6da84d5 approval=0 risk=low mode=real model=default effort=default thread=task_ad0d512ca2e7 reused=False title=HUB_STUB_ONE'), ('task.started', 'executor=web platform=xiaohuanxiong resume=False files=0'), ('task.completed', 'exit=0 session=abcdef00-1111-2222-3333-444444444444')]"
+    },
+    {
+      "name": "P4_11_hub_session_remote_set",
+      "ok": true,
+      "detail": "{'session_id': 'sess_91f6da84d5', 'remote_session_id': 'abcdef00-1111-2222-3333-444444444444'}"
+    },
+    {
+      "name": "P4_12_hub_resume_xhx_same_remote",
+      "ok": true,
+      "detail": "{'status': 'done', 'reply': 'STUB_REPLY2:HUB_STUB_TWO', 'remote': 'abcdef00-1111-2222-3333-444444444444', 'resumed': True}"
+    },
+    {
+      "name": "P4_13_hub_xhx_high_waits_approval",
+      "ok": true,
+      "detail": "{'task_id': 'task_caaef39eb372', 'status': 'waiting_approval', 'platform': 'xiaohuanxiong', 'session_id': 'sess_446372bf5c', 'requires_approval': True, 'executor': 'real', 'mock': False, 'model': '', 'reasoning_effort': '', 'thread_id': 'task_caaef39eb372', 'files': 0, 'session_reused': False, 'session_opened_for_task_id': 'task_caaef39eb372', 'session_reused_from_task_id': '', 'session_task_title': '删除小浣熊高风险审批测试任务', 'task_title': '删除小浣熊高风险审批测试任务', 'title_source': 'auto'}"
+    },
+    {
+      "name": "P4_14_deskpet_approve_queued",
+      "ok": true,
+      "detail": "{'ok': True, 'task_id': 'task_caaef39eb372', 'decision': 'approve', 'status': 'queued'}"
+    },
+    {
+      "name": "P4_15_approved_xhx_task_done",
+      "ok": true,
+      "detail": "{'status': 'done', 'reply': 'STUB_REPLY:删除小浣熊高风险审批测试任务', 'events': ['created', 'approval.required', 'task.approved', 'task.started', 'task.completed']}"
+    },
+    {
+      "name": "P4_16_bridge_login_required_fast_fail",
+      "ok": true,
+      "detail": "{'ok': False, 'login_required': True, 'timed_out': False, 'error': 'LOGIN_REQUIRED: 小浣熊网页提示“对话次数超限，请登录后继续使用”；请在专用 profile 登录：python scripts/xiaohuanxiong_web_bridge.py --login', 'elapsed_s': 3.3}"
+    },
+    {
+      "name": "P4_17_hub_login_required_reported",
+      "ok": true,
+      "detail": "{'status': 'failed', 'error': 'LOGIN_REQUIRED: 小浣熊网页提示“对话次数超限，请登录后继续使用”；请在专用 profile 登录：python scripts/xiaohuanxiong_web_bridge.py --login', 'login_required': True}"
+    },
+    {
+      "name": "P4_18_hub_cancel_xhx_worker_stops",
+      "ok": true,
+      "detail": "{'started': True, 'cancel_res': {'task_id': 'task_dd88436a369a', 'status': 'cancelled', 'changed': True}, 'status': 'cancelled', 'event': True, 'events': ['created:platform=xiaohuanxiong session=sess_3991', 'task.started:executor=web platform=xiaohuanxiong resu', 'task.cancelled:cancelled_by_hub', 'task.cancelled:worker_stopped_after_cancel'], 'still_running': []}"
+    }
+  ]
+}

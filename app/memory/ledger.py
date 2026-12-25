@@ -19,7 +19,7 @@ def _sha(text: str) -> str:
 def append_ledger(conn, event_type: str, target_type: str, target_id: str,
                   payload: Any = None, now: int | None = None) -> dict:
     """追加一条哈希链记录：hash = sha256(prev_hash | payload_hash | event | target | ts)。"""
-    now = now or _now_ms()
+    now = now if now is not None else _now_ms()
     payload_s = json.dumps(payload if payload is not None else {}, ensure_ascii=False, sort_keys=True)
     payload_hash = _sha(payload_s)
     prev = conn.execute("SELECT hash FROM memory_ledger ORDER BY seq DESC LIMIT 1").fetchone()
@@ -53,7 +53,8 @@ def add_lineage(conn, parent_type: str, parent_id: str, child_type: str, child_i
     conn.execute(
         "INSERT INTO memory_lineage(id, parent_type, parent_id, child_type, child_id, transform, created_at) "
         "VALUES(?,?,?,?,?,?,?)",
-        (lid, parent_type, parent_id, child_type, child_id, transform, now or _now_ms()),
+        (lid, parent_type, parent_id, child_type, child_id, transform,
+         now if now is not None else _now_ms()),
     )
     return lid
 

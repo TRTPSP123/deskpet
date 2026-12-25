@@ -1,6 +1,6 @@
 {
   "script": "test_k357_micro_life.py",
-  "generated_at": "2026-12-21 07:16:55",
+  "generated_at": "2026-12-23 09:00:18",
   "passed": 19,
   "total": 19,
   "results": [
@@ -12,7 +12,7 @@
     {
       "name": "A2_snapshot_two_open_goals",
       "ok": true,
-      "detail": "{\"stats\": {\"day\": \"2026-12-21\", \"total\": 2, \"done\": 0, \"abandoned\": 0, \"open\": 2}, \"goals\": [\"在窗口边来回走两圈\", \"慢慢眨几次眼，发会儿呆\"]}"
+      "detail": "{\"stats\": {\"day\": \"2026-12-21\", \"total\": 2, \"done\": 0, \"abandoned\": 0, \"open\": 2, \"other\": 0}, \"goals\": [\"在窗口边来回走两圈\", \"慢慢眨几次眼，发会儿呆\"]}"
     },
     {
       "name": "A3_goal_fields_progress_zero",
@@ -77,12 +77,12 @@
     {
       "name": "A15_focus_status_passed_through",
       "ok": true,
-      "detail": "{\"on\": true, \"minutes\": 25, \"left_sec\": 1500, \"left_min\": 25, \"done_pending\": false, \"until\": 1797810115131}"
+      "detail": "{\"on\": true, \"minutes\": 25, \"left_sec\": 1500, \"left_min\": 25, \"done_pending\": false, \"until\": 1797989118799}"
     },
     {
       "name": "A16_focus_done_pending_passed",
       "ok": true,
-      "detail": "{\"on\": false, \"minutes\": 25, \"left_sec\": 0, \"left_min\": 0, \"done_pending\": true, \"until\": 1797808555131}"
+      "detail": "{\"on\": false, \"minutes\": 25, \"left_sec\": 0, \"left_min\": 0, \"done_pending\": true, \"until\": 1797987558799}"
     },
     {
       "name": "A17_next_day_new_goals_old_abandoned",
@@ -92,7 +92,7 @@
     {
       "name": "A18_route_functions_ok",
       "ok": true,
-      "detail": "{\"get\": \"2026-12-21\", \"post\": {\"nudged\": false, \"reason\": \"all_done\", \"advanced\": 0, \"done\": 0, \"cooldown_until\": 0, \"cooldown_left_sec\": 0}}"
+      "detail": "{\"get\": \"2026-12-23\", \"post\": {\"nudged\": true, \"reason\": \"ok\", \"advanced\": 2, \"done\": 0, \"cooldown_until\": 1797987798803, \"cooldown_left_sec\": 180}}"
     },
     {
       "name": "A19_ritual_disabled_flag",

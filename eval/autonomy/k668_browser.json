@@ -1,0 +1,159 @@
+{
+ "suite": "k668_browser",
+ "at": "2026-12-24 23:44:39",
+ "passed": 30,
+ "total": 30,
+ "failed": [],
+ "results": [
+  {
+   "name": "S0 shell.html 就绪且 __shellSide.paintWorkPill 可调",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "S1 初始（无工作台任务）头顶小标隐藏",
+   "ok": true,
+   "detail": "{\"hidden\": true, \"text\": \"\", \"state\": \"\", \"activity\": \"\", \"title\": \"\", \"pe\": \"none\", \"display\": \"none\", \"visible\": false, \"rect\": {\"l\": 0, \"r\": 0, \"t\": 0, \"b\": 0, \"w\": 0, \"h\": 0, \"cx\": 0}, \"fb\": {\"l\": 1203, \"r\": 1654, \"t\": 102, \"b\": 544, \"cx\": 1429}, \"menu\": {\"l\": 1611, \"r\": 1643, \"t\": 113, \"b\": 139}, \"roaming\": false, \"wsAct\": \"\"}"
+  },
+  {
+   "name": "S2 working+查资料：头顶小标可见、文字=查资料、位置在头像框顶部居中",
+   "ok": true,
+   "detail": "{\"rect\": {\"l\": 1397, \"r\": 1460, \"t\": 105, \"b\": 128, \"w\": 63, \"h\": 23, \"cx\": 1429}, \"fb\": {\"l\": 1203, \"r\": 1654, \"t\": 102, \"b\": 544, \"cx\": 1429}}"
+  },
+  {
+   "name": "S3 小标不挡点击（pointer-events:none）且不压住右上角设置按钮",
+   "ok": true,
+   "detail": "{\"pe\": \"none\", \"rect\": {\"l\": 1397, \"r\": 1460, \"t\": 105, \"b\": 128, \"w\": 63, \"h\": 23, \"cx\": 1429}, \"menu\": {\"l\": 1611, \"r\": 1643, \"t\": 113, \"b\": 139}}"
+  },
+  {
+   "name": "S4 小标 title 带活动名+任务标题，且 WORK_ST.activityLabel 同步",
+   "ok": true,
+   "detail": "{\"title\": \"查资料：帮我查一下桌宠热点资料 · 总管正在干活；灯光管语气，小标管我在干嘛\", \"wsAct\": \"查资料\"}"
+  },
+  {
+   "name": "S5 waiting+写东西：可见、文字=写东西、data-state=waiting、data-activity=writing",
+   "ok": true,
+   "detail": "{\"hidden\": false, \"text\": \"写东西\", \"state\": \"waiting\", \"activity\": \"writing\", \"title\": \"写东西：帮我写一份周报（等你点一下确认） · 总管等你点一下；灯光管语气，小标管我在干嘛\", \"pe\": \"none\", \"display\": \"flex\", \"visible\": true, \"rect\": {\"l\": 1397, \"r\": 1460, \"t\": 105, \"b\": 128, \"w\": 63, \"h\": 23, \"cx\": 1429}, \"fb\": {\"l\": 1203, \"r\": 1654, \"t\": 102, \"b\": 544, \"cx\": 1429}, \"menu\": {\"l\": 1611, \"r\": 1643, \"t\": 113, \"b\": 139}, \"roaming\": false, \"wsAct\": \"写东西\"}"
+  },
+  {
+   "name": "S6 working+用电脑：文字=用电脑",
+   "ok": true,
+   "detail": "用电脑"
+  },
+  {
+   "name": "S7 working+思考：文字=思考",
+   "ok": true,
+   "detail": "思考"
+  },
+  {
+   "name": "S8 idle → 隐藏",
+   "ok": true,
+   "detail": "true"
+  },
+  {
+   "name": "S9 工作台未启用 → 隐藏",
+   "ok": true,
+   "detail": "true"
+  },
+  {
+   "name": "S10 done（刚忙完）→ 小标隐藏（交给侧栏胶囊/闪烁）",
+   "ok": true,
+   "detail": "true"
+  },
+  {
+   "name": "S11 巡游时小标隐藏（display:none），回房间后恢复显示",
+   "ok": true,
+   "detail": "{\"roam\": \"none\", \"back\": true}"
+  },
+  {
+   "name": "S12 shell.html 全程 0 JS 报错",
+   "ok": true,
+   "detail": "[]"
+  },
+  {
+   "name": "M0 mini.html 就绪且 __miniWorkPaint 可调",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "M1 初始（工作台关着）小标隐藏",
+   "ok": true,
+   "detail": "{\"hidden\": true, \"text\": \"\", \"state\": \"\", \"activity\": \"\", \"pe\": \"none\", \"display\": \"none\", \"visible\": false, \"rect\": {\"l\": 0, \"r\": 0, \"t\": 0, \"b\": 0, \"w\": 0, \"h\": 0, \"cx\": 0}, \"wrap\": {\"l\": 50, \"r\": 250, \"t\": 192, \"b\": 392, \"cx\": 150}, \"vw\": 300, \"vh\": 400, \"st\": {\"state\": \"\", \"activity\": \"\", \"label\": \"\", \"enabled\": false}}"
+  },
+  {
+   "name": "M2 working+查资料：可见、文字=查资料、贴在桌宠头顶中间、在 300×400 窗口内",
+   "ok": true,
+   "detail": "{\"rect\": {\"l\": 124, \"r\": 177, \"t\": 194, \"b\": 213, \"w\": 53, \"h\": 19, \"cx\": 150}, \"wrap\": {\"l\": 50, \"r\": 250, \"t\": 192, \"b\": 392, \"cx\": 150}, \"st\": {\"state\": \"working\", \"activity\": \"searching\", \"label\": \"查资料\", \"enabled\": true}}"
+  },
+  {
+   "name": "M3 迷你窗小标不挡点击（pointer-events:none）",
+   "ok": true,
+   "detail": "none"
+  },
+  {
+   "name": "M4 waiting+写东西：可见、文字=写东西、data-state=waiting",
+   "ok": true,
+   "detail": "{\"text\": \"写东西\", \"state\": \"waiting\"}"
+  },
+  {
+   "name": "M5 working+用电脑：文字=用电脑",
+   "ok": true,
+   "detail": "用电脑"
+  },
+  {
+   "name": "M6 working+思考：文字=思考",
+   "ok": true,
+   "detail": "思考"
+  },
+  {
+   "name": "M7 idle → 隐藏",
+   "ok": true,
+   "detail": "true"
+  },
+  {
+   "name": "M8 工作台未启用 → 隐藏",
+   "ok": true,
+   "detail": "true"
+  },
+  {
+   "name": "M9 done → 隐藏",
+   "ok": true,
+   "detail": "true"
+  },
+  {
+   "name": "M10 mini.html 全程 0 JS 报错",
+   "ok": true,
+   "detail": "[]"
+  },
+  {
+   "name": "P1 默认 0/300 次：回看页显示「还剩 300 次」「今天已用 0 / 300 次」+ token 150000",
+   "ok": true,
+   "detail": "{\"left\": \"还剩 300 次\", \"calls\": \"今天已用 0 / 300 次（2026-12-24）\", \"tokens\": \"token 还剩 150000（已用 0 / 150000）\", \"offHidden\": false, \"offText\": \"主动开口关着\", \"low\": false, \"boxVisible\": true}"
+  },
+  {
+   "name": "P2 已用 2/5 次、120/2000 token：显示「还剩 3 次」+ token 1880，主动开口开着时隐藏「关着」标签",
+   "ok": true,
+   "detail": "{\"left\": \"还剩 3 次\", \"calls\": \"今天已用 2 / 5 次（2026-12-24）\", \"tokens\": \"token 还剩 1880（已用 120 / 2000）\", \"offHidden\": true, \"offText\": \"主动开口关着\", \"low\": false, \"boxVisible\": true}"
+  },
+  {
+   "name": "P3 用完额度（5/5）：显示「还剩 0 次」且 low 高亮",
+   "ok": true,
+   "detail": "{\"left\": \"还剩 0 次\", \"calls\": \"今天已用 5 / 5 次（2026-12-24）\", \"tokens\": \"token 还剩 0（已用 2000 / 2000）\", \"offHidden\": true, \"offText\": \"主动开口关着\", \"low\": true, \"boxVisible\": true}"
+  },
+  {
+   "name": "P4 接口没带 budget → 「— / 暂时读不到今天的额度」，不编 0",
+   "ok": true,
+   "detail": "{\"left\": \"—\", \"calls\": \"暂时读不到今天的额度\", \"tokens\": \"\", \"offHidden\": true, \"offText\": \"主动开口关着\", \"low\": false, \"boxVisible\": true}"
+  },
+  {
+   "name": "P5 budget.ok=false → 同样如实显示「暂时读不到今天的额度」",
+   "ok": true,
+   "detail": "{\"left\": \"—\", \"calls\": \"暂时读不到今天的额度\", \"tokens\": \"\", \"offHidden\": true, \"offText\": \"主动开口关着\", \"low\": false, \"boxVisible\": true}"
+  },
+  {
+   "name": "P6 proactive.html 全程 0 JS 报错",
+   "ok": true,
+   "detail": "[]"
+  }
+ ]
+}

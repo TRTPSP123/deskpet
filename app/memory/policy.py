@@ -266,6 +266,36 @@ def build_injection(conn, *, session_id: str, query: str, message_id: str = "",
         if _cb.get("block"):
             block = (block + "\n" + _cb["block"]) if block else _cb["block"]
         claims_ids = list(_cb.get("injected_ids") or [])
+        # K676：M1 claims 已进 prompt 的受控块，但此前没进 injected 明细，导致
+        # “为什么提这个”看不到“你告诉我的”这一类最该可核的来源。这里补进 injected，
+        # 只影响审计/出处，不改 prompt 文本；重复 id 去重。
+        try:
+            _dec = {str(d.get("id")): d for d in (_cb.get("decisions") or []) if d.get("id")}
+            _seen_inj = {str(x.get("id")) for x in injected if x.get("id")}
+            for _cid in claims_ids:
+                if _cid in _seen_inj:
+                    continue
+                _ci = _m1c.get_claim(conn, _cid) or {}
+                _ctext = str(_ci.get("content") or "").strip()
+                if not _ctext:
+                    continue
+                _sd = _dec.get(str(_cid)) or {}
+                injected.append({
+                    "id": _cid, "type": "claim", "_type": "claim",
+                    "statement": _ctext,
+                    "when_time": _ci.get("updated_at"),
+                    "confidence": _ci.get("confidence"),
+                    "source_type": _ci.get("source_type"),
+                    "permission": _ci.get("permission"),
+                    "_scores": {"score": float(_sd.get("score") or 0), "source": "m1_claims"},
+                })
+                _seen_inj.add(str(_cid))
+        except Exception as _exc:  # noqa: BLE001
+            try:
+                from ..core.safe import log_exc as _le
+                _le("policy.claims_provenance", _exc)
+            except Exception:
+                pass
         for _d in (_cb.get("decisions") or []):
             if _d.get("action") in ("ignore", "ask_first"):
                 filtered.append({"id": _d.get("id"), "reason": "reconsider:" + str(_d.get("reason") or "")})
@@ -277,17 +307,22 @@ def build_injection(conn, *, session_id: str, query: str, message_id: str = "",
             pass
     ph = _sha(block) if block else ""
     audit_id = uuid.uuid4().hex
+    _mem_ids: list[str] = []
+    for _mid in [it.get("id") for it in injected] + claims_ids:
+        if _mid and _mid not in _mem_ids:
+            _mem_ids.append(_mid)
     conn.execute(
         "INSERT INTO injection_audit(id, turn_id, session_id, message_id, memory_ids_json, "
         "channels_json, policy_filtered_json, dropped_json, budget_chars, prompt_hash, created_at) "
         "VALUES(?,?,?,?,?,?,?,?,?,?,?)",
         (
             audit_id, turn_id, session_id, message_id,
-            json.dumps([it.get("id") for it in injected] + claims_ids, ensure_ascii=False),
+            json.dumps(_mem_ids, ensure_ascii=False),
             json.dumps({"episodes": sum(1 for x in injected if x["_type"] in ("episode", "boundary")),
                         "profiles": sum(1 for x in injected if x["_type"] == "profile"),
                         "schemas": sum(1 for x in injected if x["_type"] == "schema"),
-                        "intents": sum(1 for x in injected if x["_type"] == "intent")}, ensure_ascii=False),
+                        "intents": sum(1 for x in injected if x["_type"] == "intent"),
+                        "claims": sum(1 for x in injected if x["_type"] == "claim")}, ensure_ascii=False),
             json.dumps(filtered, ensure_ascii=False),
             json.dumps(dropped, ensure_ascii=False),
             chars, ph, now,

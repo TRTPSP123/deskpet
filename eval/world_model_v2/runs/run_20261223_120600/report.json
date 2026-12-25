@@ -1,0 +1,617 @@
+{
+  "suite": "world_model_v2",
+  "run_id": "run_20261223_120600",
+  "created_at": 1797998766534,
+  "total": 8,
+  "passed": 8,
+  "verdict": "pass",
+  "results": [
+    {
+      "case": "S1",
+      "passed": true,
+      "checks": [
+        "六维齐全且都带 confidence/evidence_ids",
+        "时间维：晚间 + 最近用户消息为证",
+        "近三句基调从 affect_events 取到 happy",
+        "角色底色：cautious → careful",
+        "场景：最近说话 → chat",
+        "关系温度 0.8 且带证据",
+        "边界：别提猫 + 别说了叫停",
+        "安静场域 → scene=quiet 且 quiet_mode=true"
+      ],
+      "detail": {
+        "snapshot": {
+          "generated_at": 1798027200000,
+          "time": {
+            "value": "evening",
+            "confidence": 1.0,
+            "evidence_ids": [
+              "64ecd45e065c4260af24437603bb8854"
+            ],
+            "last_updated": 1798027200000,
+            "since_last_user_msg_sec": 1,
+            "hour": 20
+          },
+          "time_bucket": "evening",
+          "since_last_user_msg_sec": 1,
+          "recent_3_tone": {
+            "value": {
+              "label": "happy",
+              "counts": {
+                "happy": 1
+              },
+              "emotions": [
+                "joy"
+              ]
+            },
+            "confidence": 0.9,
+            "evidence_ids": [
+              "0eeeeafef1aa4dad90cf882c43bdf107",
+              "64ecd45e065c4260af24437603bb8854",
+              "4bcd9b9c23f04da4a263bc10fac4d75b",
+              "43c0935df7bd4cfabcbdc95d4510c71a"
+            ],
+            "last_updated": 1798027200000
+          },
+          "character_base": {
+            "value": {
+              "id": "careful",
+              "temperament": "cautious",
+              "label": "谨慎",
+              "emotion_fsm": "calm",
+              "intensity": 0.0
+            },
+            "confidence": 0.8,
+            "evidence_ids": [
+              "settings:persona.style_mode"
+            ],
+            "last_updated": 1798027200000
+          },
+          "scene": {
+            "value": "chat",
+            "confidence": 0.75,
+            "evidence_ids": [
+              "presence:active"
+            ],
+            "last_updated": 1798027200000,
+            "presence": "active"
+          },
+          "relationship_warmth": {
+            "value": 0.8,
+            "confidence": 0.8,
+            "evidence_ids": [
+              "relationship:17508256b70b4ca0b8373095e1aaab8e"
+            ],
+            "last_updated": 1798027200000,
+            "source": "relationship_ledger"
+          },
+          "boundaries": {
+            "value": {
+              "dont_mention": true,
+              "stopped_topic_ids": [
+                "6d6cdb4c6d1b405187d254f01d15721d"
+              ],
+              "quiet_mode": false,
+              "user_stopped": true
+            },
+            "confidence": 0.9,
+            "evidence_ids": [
+              "6d6cdb4c6d1b405187d254f01d15721d",
+              "text:current"
+            ],
+            "last_updated": 1798027200000
+          }
+        },
+        "quiet_scene": "quiet"
+      },
+      "ms": 878.2
+    },
+    {
+      "case": "S2-3",
+      "passed": true,
+      "checks": [
+        "高反差强触发放行",
+        "上一轮强情绪后立刻玩笑/真相反转仍放行（不被上限吞掉）",
+        "连续非反转强触发被单轮上限压下",
+        "中间普通轮重置戏剧上限",
+        "同话题第二次强翻被拦",
+        "反转优先更有戏方向（irritated 优先于 joy）",
+        "动作袋最近10次重复率 0",
+        "动作袋最大连坐 1、前10次全不同"
+      ],
+      "detail": {
+        "d1": {
+          "strong": true,
+          "mode": "high_contrast",
+          "reason": "acute",
+          "reversal": false,
+          "preferred_states": [
+            "hurt",
+            "joy",
+            "calm"
+          ],
+          "preferred_state": "hurt",
+          "settle_after_sec": 90,
+          "topic_id": "t1",
+          "why": [
+            "强触发:acute",
+            "强度跳变",
+            "从平静到强情绪"
+          ],
+          "state": {
+            "last_turn_strong": false,
+            "topic_flips": {
+              "t1": 1,
+              "t2": 1
+            },
+            "strong_count": 2
+          }
+        },
+        "d2": {
+          "strong": true,
+          "mode": "high_contrast",
+          "reason": "reveal",
+          "reversal": true,
+          "preferred_states": [
+            "irritated",
+            "joy",
+            "calm"
+          ],
+          "preferred_state": "irritated",
+          "settle_after_sec": 45,
+          "topic_id": "t2",
+          "why": [
+            "强触发:reveal",
+            "极性反转"
+          ],
+          "state": {
+            "last_turn_strong": false,
+            "topic_flips": {
+              "t1": 1,
+              "t2": 1
+            },
+            "strong_count": 2
+          }
+        },
+        "d3": {
+          "strong": false,
+          "mode": "same_topic_once",
+          "reason": "reveal",
+          "reversal": true,
+          "preferred_states": [
+            "low"
+          ],
+          "preferred_state": "low",
+          "settle_after_sec": 0,
+          "topic_id": "t1",
+          "why": [
+            "强触发:reveal",
+            "强度跳变",
+            "同话题只翻一次"
+          ],
+          "state": {
+            "last_turn_strong": false,
+            "topic_flips": {
+              "t1": 1,
+              "t2": 1
+            },
+            "strong_count": 2
+          }
+        },
+        "d4": {
+          "strong": true,
+          "mode": "high_contrast",
+          "reason": "joke",
+          "reversal": true,
+          "preferred_states": [
+            "irritated",
+            "joy",
+            "low"
+          ],
+          "preferred_state": "irritated",
+          "settle_after_sec": 45,
+          "topic_id": "t9",
+          "why": [
+            "强触发:joke",
+            "极性反转"
+          ],
+          "state": {
+            "last_turn_strong": true,
+            "topic_flips": {
+              "t9": 1
+            },
+            "strong_count": 1
+          }
+        },
+        "action_metrics": {
+          "repeat10": 0,
+          "max_same": 1,
+          "first10_distinct": 10
+        }
+      },
+      "ms": 4.1
+    },
+    {
+      "case": "S4",
+      "passed": true,
+      "checks": [
+        "快照进入 features",
+        "用户边界被快照识别",
+        "闸门因边界拦住主动开口",
+        "影子审计落盘且含 user_state"
+      ],
+      "detail": {
+        "features": {
+          "presence": "active",
+          "hour": 12,
+          "trigger": "thought",
+          "importance": 7,
+          "memory_recency": 0.8,
+          "confidence": 0.85,
+          "minutes_since_last": 9999.0,
+          "today_count": 0,
+          "ignored_streak": 0,
+          "dont_mention": true,
+          "user_stopped": true,
+          "due_ok": true,
+          "receptive": true,
+          "topic_repeated": false,
+          "safety": false,
+          "fullscreen": false,
+          "text_len": 5,
+          "has_concrete_reason": true,
+          "user_state": {
+            "time": {
+              "value": "afternoon",
+              "confidence": 1.0,
+              "evidence_ids": [
+                "d311ed64c16645378899d90bae183d14"
+              ]
+            },
+            "recent_3_tone": {
+              "value": {
+                "label": null,
+                "base_state": null
+              },
+              "confidence": 0.0,
+              "evidence_ids": [
+                "d311ed64c16645378899d90bae183d14"
+              ]
+            },
+            "character_base": {
+              "value": {
+                "id": "quiet",
+                "temperament": "balanced",
+                "label": "平稳",
+                "emotion_fsm": "calm",
+                "intensity": 0.0
+              },
+              "confidence": 0.8,
+              "evidence_ids": [
+                "settings:persona.style_mode"
+              ]
+            },
+            "scene": {
+              "value": "chat",
+              "confidence": 0.75,
+              "evidence_ids": [
+                "presence:active"
+              ]
+            },
+            "relationship_warmth": {
+              "value": null,
+              "confidence": 0.0,
+              "evidence_ids": []
+            },
+            "boundaries": {
+              "value": {
+                "dont_mention": true,
+                "stopped_topic_ids": [
+                  "338920deeffc44e6b8d904c90519a617",
+                  "current_forget"
+                ],
+                "quiet_mode": false,
+                "user_stopped": true
+              },
+              "confidence": 0.9,
+              "evidence_ids": [
+                "338920deeffc44e6b8d904c90519a617",
+                "current_forget",
+                "text:current"
+              ]
+            },
+            "since_last_user_msg_sec": 30
+          }
+        },
+        "res": {
+          "allow": false,
+          "speak": false,
+          "score": 77.5,
+          "reasons": [
+            "用户说过别提",
+            "用户叫停/收尾"
+          ],
+          "reason": "用户说过别提",
+          "action": "blocked",
+          "scene_prototype": {
+            "id": "boundary_quiet",
+            "label": "用户边界静默",
+            "why": "用户说过别提或已叫停"
+          },
+          "score_parts": {
+            "importance": 28.0,
+            "memory_recency": 24.0,
+            "confidence": 25.5,
+            "total": 77.5
+          }
+        },
+        "audit_reason": "用户说过别提"
+      },
+      "ms": 66.1
+    },
+    {
+      "case": "S5",
+      "passed": true,
+      "checks": [
+        "banned_word 不污染 dont_mention/user_stopped",
+        "只有 banned_word 时分数够就放行（不被一刀切拦死）"
+      ],
+      "detail": {
+        "features": {
+          "presence": "active",
+          "hour": 12,
+          "trigger": "thought",
+          "importance": 7,
+          "memory_recency": 0.8,
+          "confidence": 0.85,
+          "minutes_since_last": 9999.0,
+          "today_count": 0,
+          "ignored_streak": 0,
+          "dont_mention": false,
+          "user_stopped": false,
+          "due_ok": true,
+          "receptive": true,
+          "topic_repeated": false,
+          "safety": false,
+          "fullscreen": false,
+          "text_len": 5,
+          "has_concrete_reason": true,
+          "user_state": {
+            "time": {
+              "value": "afternoon",
+              "confidence": 1.0,
+              "evidence_ids": [
+                "ed3c5183b0814e948695b7e7abb0f576"
+              ]
+            },
+            "recent_3_tone": {
+              "value": {
+                "label": null,
+                "base_state": null
+              },
+              "confidence": 0.0,
+              "evidence_ids": [
+                "ed3c5183b0814e948695b7e7abb0f576"
+              ]
+            },
+            "character_base": {
+              "value": {
+                "id": "quiet",
+                "temperament": "balanced",
+                "label": "平稳",
+                "emotion_fsm": "calm",
+                "intensity": 0.0
+              },
+              "confidence": 0.8,
+              "evidence_ids": [
+                "settings:persona.style_mode"
+              ]
+            },
+            "scene": {
+              "value": "chat",
+              "confidence": 0.75,
+              "evidence_ids": [
+                "presence:active"
+              ]
+            },
+            "relationship_warmth": {
+              "value": null,
+              "confidence": 0.0,
+              "evidence_ids": []
+            },
+            "boundaries": {
+              "value": {
+                "dont_mention": false,
+                "stopped_topic_ids": [],
+                "quiet_mode": false,
+                "user_stopped": false
+              },
+              "confidence": 0.6,
+              "evidence_ids": []
+            },
+            "since_last_user_msg_sec": 20
+          }
+        },
+        "res": {
+          "allow": true,
+          "speak": true,
+          "score": 77.5,
+          "reasons": [],
+          "reason": "pass",
+          "action": "pass",
+          "scene_prototype": {
+            "id": "active_chat",
+            "label": "正在聊",
+            "why": "对方正在聊或刚给过可接的话头"
+          },
+          "score_parts": {
+            "importance": 28.0,
+            "memory_recency": 24.0,
+            "confidence": 25.5,
+            "total": 77.5
+          }
+        }
+      },
+      "ms": 55.7
+    },
+    {
+      "case": "S6",
+      "passed": true,
+      "checks": [
+        "状态参考注入主模型 system prompt",
+        "演出层方向提示注入 system prompt",
+        "回复结果带 performance 元数据且识别为玩笑反转",
+        "强表演时输出情绪切到演出方向（irritated → angry）供桌面动作",
+        "状态栏与演出后情绪一致（生气，不再显示开心）"
+      ],
+      "detail": {
+        "sys_tail": "用户给的东西聊。没把握的事就说「我印象里好像」。但**绝不要说「我没有权限/我没法联网/我没有搜索功能」**——你能联网，这一轮只是没触发；如果用户明确让你搜，就说「好，我帮你搜一下」（系统会自动去查），不要推诿。\n\n当前情绪基调：calm。语气要求：语气平稳、自然。\n\n【状态参考】此刻场景：正在聊；你的角色底色偏「平稳」，表现幅度按这个底色来，别突然变成另一个人。\n【关系】还在慢慢熟起来，别太自来熟。\n\n【回答前事实自检】关于用户的事实只按上面的记忆和对话原话写；不要补记忆里没写过的次数、外貌、穿着、口感、日期等细节，也不要把旧地址或旧职业说成现在。拿不准就直说记不清，别用修饰细节凑亲近感。",
+        "captured_tail": "0.02 到 0.08。普通闲聊、普通好消息（如考上、吃到好吃的）三项都给 0，不要每轮硬凑关系变化。如果用户是在开玩笑/反转（比如先说伤心的事，又说“骗你的/开玩笑的”），shift 填 joke 或 reveal，emotion 填反转后的真实情绪。cause_span 必须从用户原话里原样截取，不能自己改写。这个代码块会被程序自动剥离，用户看不到；不要在正文里提到标注这件事。\n\n【这一轮的情绪演出】允许比平时明显一点：先给「irritated」这个方向，短而快；别解释规则、别前后矛盾，说完仍落回你的角色底色。",
+        "performance": {
+          "strong": true,
+          "mode": "high_contrast",
+          "reason": "joke",
+          "reversal": true,
+          "preferred_state": "irritated",
+          "settle_after_sec": 45
+        }
+      },
+      "ms": 869.4
+    },
+    {
+      "case": "S7",
+      "passed": true,
+      "checks": [
+        "非法 affect 块被剥离，不泄进正文"
+      ],
+      "detail": {
+        "reply": "哎哟，吓我一跳。还好它好好的。",
+        "performance": {
+          "strong": true,
+          "mode": "high_contrast",
+          "reason": "joke",
+          "reversal": true,
+          "preferred_state": "irritated",
+          "settle_after_sec": 45
+        }
+      },
+      "ms": 4430.5
+    },
+    {
+      "case": "S8",
+      "passed": true,
+      "checks": [
+        "模型 relationship_delta 新建台账 0.58/0.56/0.0",
+        "本地兜底也小幅更新关系台账 0.56/0.55/0.04",
+        "来源不混：模型=llm/model_inferred，本地兜底=rule/rule_inferred",
+        "六维关系温度优先读台账 0.56 且 confidence=0.8"
+      ],
+      "detail": {
+        "ledger_after_model": {
+          "id": "bbd952e38c464a618e6c7f0c93d68dde",
+          "person": "user",
+          "topic": "general",
+          "warmth": 0.58,
+          "trust": 0.56,
+          "tension": 0.0,
+          "evidence_event_id": "9976c79d1a56472a82616eb3cf5914f4",
+          "updated_at": 1797998766455
+        },
+        "ledger_after_local": {
+          "id": "bbd952e38c464a618e6c7f0c93d68dde",
+          "person": "user",
+          "topic": "general",
+          "warmth": 0.5599999999999999,
+          "trust": 0.55,
+          "tension": 0.04,
+          "evidence_event_id": "16a3baa89b984b97b9555ef4f386f578",
+          "updated_at": 1797998766456
+        },
+        "sources": [
+          {
+            "source": "llm",
+            "source_kind": "model_inferred",
+            "emotion": "warm"
+          },
+          {
+            "source": "rule",
+            "source_kind": "rule_inferred",
+            "emotion": "irritated"
+          }
+        ],
+        "relationship_warmth": {
+          "value": 0.56,
+          "confidence": 0.8,
+          "evidence_ids": [
+            "relationship:bbd952e38c464a618e6c7f0c93d68dde"
+          ],
+          "last_updated": 1797998766457,
+          "source": "relationship_ledger"
+        }
+      },
+      "ms": 53.4
+    },
+    {
+      "case": "S9",
+      "passed": true,
+      "checks": [
+        "带从句叫停 → user_stopped=True 且闸门拦住",
+        "别催我+想安静 → user_stopped=True",
+        "别跟我说某话题 → dont_mention=True 且不误标全量叫停",
+        "保护危机检测的短句锚定语义未被放宽"
+      ],
+      "detail": {
+        "stop": {
+          "dont_mention": false,
+          "stopped_topic_ids": [],
+          "quiet_mode": false,
+          "user_stopped": true
+        },
+        "quiet": {
+          "dont_mention": false,
+          "stopped_topic_ids": [],
+          "quiet_mode": false,
+          "user_stopped": true
+        },
+        "topic": {
+          "dont_mention": true,
+          "stopped_topic_ids": [
+            "current_forget"
+          ],
+          "quiet_mode": false,
+          "user_stopped": false
+        },
+        "gate": {
+          "allow": false,
+          "speak": false,
+          "score": 77.5,
+          "reasons": [
+            "用户叫停/收尾"
+          ],
+          "reason": "用户叫停/收尾",
+          "action": "blocked",
+          "scene_prototype": {
+            "id": "boundary_quiet",
+            "label": "用户边界静默",
+            "why": "用户说过别提或已叫停"
+          },
+          "score_parts": {
+            "importance": 28.0,
+            "memory_recency": 24.0,
+            "confidence": 25.5,
+            "total": 77.5
+          }
+        }
+      },
+      "ms": 70.3
+    }
+  ],
+  "files": {
+    "app/core/user_state.py": "7bfcc3ee4dbc90ad0f9d7d4cd3811f3c3a94d7f5e0aa5f0c6baf8be52bd4f0f9",
+    "app/core/intents.py": "db8c68d93319f13e28b282a9449e3ea557c09a6d0c3a7945cacf65fa1af67581",
+    "app/persona/performance.py": "d9a414e1487a82cdce6381c1c4675926ca48ab39f97b0d4459fdead68fa7be7f",
+    "app/persona/affect.py": "beb2e7d34f4ee694c6debfb129859e896605ff0d2464756d80003fea4d97d3fe",
+    "app/tasks/decision_gate.py": "c9ed4bf09abbc1920d1867a2cf5f46faadd886f42165f51b4341f8f0b31d6096",
+    "scripts/test_world_model_v2.py": "5269cbd15ac61047e17a42ea8c475902752ec90c1c2ecc74585dcfbe279fbe8f"
+  }
+}

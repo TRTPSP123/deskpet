@@ -1,0 +1,770 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>语气氛围灯 · VoiceLight</title>
+<style>
+  :root {
+    --bg:#070910; --panel:#10131d; --panel2:#151927; --line:rgba(255,255,255,.085);
+    --ink:#eef1fb; --muted:#8c93ab; --soft:#1b2030; --accent:#7c5cff;
+    --vl-hue:194; --vl-hue2:230; --vl-b:0; --vl-op:0; --vl-pulse:0; --vl-hz:1; --vl-scale:1;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin:0; min-height:100%; background:var(--bg); color:var(--ink);
+    font-family:"PingFang SC","Microsoft YaHei",system-ui,sans-serif; font-size:13px; line-height:1.55; }
+  button, textarea, select { font-family: inherit; }
+  button { cursor:pointer; }
+  .wrap { max-width:1080px; margin:0 auto; padding:24px 20px 40px; }
+  header { display:flex; align-items:flex-end; justify-content:space-between; gap:16px; margin-bottom:18px; flex-wrap:wrap; }
+  /* K662：预览页之前没有任何返回入口，进来就「出不去」；顶上给一个回主界面的按钮 */
+  .backlink { display:inline-flex; align-items:center; gap:4px; margin-bottom:12px; padding:4px 12px; border-radius:999px;
+    border:1px solid rgba(255,255,255,.16); background:rgba(255,255,255,.06); color:#d9ddf0;
+    font-size:12px; font-weight:600; text-decoration:none; }
+  .backlink:hover { background:rgba(124,92,255,.26); border-color:rgba(124,92,255,.55); color:#fff; }
+  .kicker { font-size:10px; letter-spacing:.22em; color:#737b96; font-weight:700; }
+  h1 { font-size:24px; margin:4px 0 4px; letter-spacing:.01em; font-weight:700; }
+  .sub { color:var(--muted); font-size:12px; max-width:600px; }
+  .layout { display:grid; grid-template-columns:minmax(0,1.35fr) minmax(290px,.85fr); gap:16px; align-items:start; }
+  .card { background:var(--panel); border:1px solid var(--line); border-radius:20px; overflow:hidden; }
+  /* 舞台 */
+  .stage { position:relative; min-height:500px; display:flex; flex-direction:column; align-items:center; justify-content:center;
+    background:radial-gradient(circle at 50% 42%, #0e1322 0%, #070910 62%); isolation:isolate; overflow:hidden; }
+  .stage .halo { position:absolute; left:50%; top:44%; width:min(82%,560px); aspect-ratio:1; border-radius:50%;
+    transform:translate(-50%,-50%) scale(calc(.82 + var(--vl-b) * .28));
+    background:radial-gradient(circle at 50% 50%,
+      hsla(var(--vl-hue),96%,68%,.44) 0%, hsla(var(--vl-hue2),94%,62%,.20) 34%, transparent 68%);
+    filter:blur(36px) saturate(1.12); opacity:var(--vl-op); pointer-events:none; z-index:0; }
+  .stage .ring { position:absolute; left:50%; top:44%; width:min(74%,420px); aspect-ratio:1; border-radius:50%;
+    transform:translate(-50%,-50%) scale(calc(.94 + var(--vl-pulse) * .06));
+    border:2px solid hsla(var(--vl-hue),98%,74%,.82); pointer-events:none; z-index:1;
+    box-shadow:0 0 calc(14px + var(--vl-b) * 44px) hsla(var(--vl-hue),98%,65%,.56),
+      inset 0 0 calc(8px + var(--vl-b) * 28px) hsla(var(--vl-hue2),95%,65%,.30);
+    opacity:calc(var(--vl-op) * .96); }
+  .stage .ring.r2 { width:min(84%,486px); border-width:1px; filter:blur(.5px); opacity:calc(var(--vl-op) * .34); }
+  .stage .beam { position:absolute; left:50%; bottom:80px; width:min(56%,300px); height:2px; border-radius:999px;
+    transform:translateX(-50%) scaleX(calc(.52 + var(--vl-pulse) * .48));
+    background:linear-gradient(90deg,transparent,hsla(var(--vl-hue),98%,74%,.86) 26%,hsla(var(--vl-hue2),98%,74%,.9) 74%,transparent);
+    box-shadow:0 0 calc(10px + var(--vl-b) * 34px) hsla(var(--vl-hue),98%,64%,.7);
+    opacity:calc(var(--vl-op) * .86); pointer-events:none; z-index:1; }
+  .pet { position:relative; z-index:2; width:244px; height:244px; display:flex; align-items:center; justify-content:center;
+    transform:scale(calc(.985 + var(--vl-pulse) * .04)); }
+  .pet img, .pet video { width:100%; height:100%; object-fit:contain; display:block; pointer-events:none;
+    filter:drop-shadow(0 18px 26px rgba(0,0,0,.55))
+      drop-shadow(0 0 calc(10px + var(--vl-b) * 24px) hsla(var(--vl-hue),92%,64%,calc(var(--vl-op) * .42))); }
+  .pet img[hidden], .pet video[hidden] { display:none; }
+  /* 角色包 idle 视频是 16:9 画幅，角色只占中间一块；放大到接近源像素，四周透明不挡灯环 */
+  .pet[data-kind="pack"] video { transform:scale(2.75); }
+  .pet svg { display:none; width:118px; height:118px; overflow:visible; }
+  .pet.fallback { width:168px; height:168px; border-radius:50%;
+    background:radial-gradient(circle at 38% 30%, #2c3454, #151a2c 68%);
+    border:1px solid rgba(255,255,255,.14);
+    box-shadow:0 22px 60px rgba(0,0,0,.55), inset 0 0 0 1px rgba(255,255,255,.04); }
+  .pet.fallback svg { display:block; }
+  .petName { position:relative; z-index:3; margin-top:26px; font-size:17px; font-weight:700; letter-spacing:.04em; }
+  .petState { position:relative; z-index:3; margin-top:4px; font-size:11.5px; color:var(--muted); min-height:18px; }
+  .stageCaption { position:absolute; left:0; right:0; bottom:26px; text-align:center; padding:0 24px; z-index:2;
+    font-size:13px; color:#c8cde0; min-height:20px; overflow-wrap:anywhere; }
+  .stageMeta { position:absolute; left:18px; top:16px; z-index:3; display:flex; align-items:center; gap:7px;
+    font-size:10.5px; color:var(--muted); letter-spacing:.08em; }
+  .dot { width:7px; height:7px; border-radius:50%; background:#4a5168; transition:background .2s, box-shadow .2s; }
+  .dot.on { background:hsl(var(--vl-hue),92%,62%); box-shadow:0 0 10px hsl(var(--vl-hue),92%,60%); }
+  /* 控制面板 */
+  .panel { padding:16px; display:flex; flex-direction:column; gap:13px; }
+  .groupLabel { font-size:10.5px; letter-spacing:.12em; color:#7d849d; font-weight:700; margin-bottom:6px; }
+  .chips { display:flex; flex-wrap:wrap; gap:6px; }
+  .chip { border:1px solid rgba(255,255,255,.11); background:rgba(255,255,255,.035); color:#cfd4e6;
+    border-radius:999px; padding:5px 11px; font-size:12px; transition:all .15s; }
+  .chip:hover { border-color:rgba(255,255,255,.28); background:rgba(255,255,255,.07); }
+  .chip.on { background:rgba(124,92,255,.22); border-color:rgba(154,130,255,.65); color:#fff; font-weight:600; }
+  textarea { width:100%; min-height:74px; resize:vertical; border-radius:12px; border:1px solid rgba(255,255,255,.11);
+    background:#0c0f18; color:var(--ink); padding:9px 11px; font-size:13px; line-height:1.6; outline:none; }
+  textarea:focus { border-color:rgba(154,130,255,.65); box-shadow:0 0 0 3px rgba(124,92,255,.13); }
+  .row { display:flex; align-items:center; gap:8px; flex-wrap:wrap; }
+  select { border:1px solid rgba(255,255,255,.12); border-radius:10px; background:#0c0f18; color:var(--ink);
+    padding:7px 9px; font-size:12px; outline:none; flex:1; min-width:110px; }
+  .play { border:0; border-radius:12px; background:linear-gradient(135deg,#8468ff,#5a45d6); color:#fff;
+    padding:9px 16px; font-weight:700; font-size:13px; box-shadow:0 8px 22px rgba(90,69,214,.32); }
+  .play:hover { filter:brightness(1.08); }
+  .play:disabled { opacity:.55; cursor:default; }
+  .toggle { display:flex; align-items:center; gap:7px; font-size:12px; color:#c2c8dc; user-select:none; cursor:pointer; }
+  .toggle input { accent-color:#7c5cff; margin:0; }
+  .metrics { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:7px; }
+  .metric { background:#0c0f18; border:1px solid rgba(255,255,255,.07); border-radius:11px; padding:8px 10px; }
+  .metric b { display:block; font-size:16px; font-weight:700; font-variant-numeric:tabular-nums; letter-spacing:.02em; }
+  .metric span { display:block; font-size:10.5px; color:#7e869e; margin-top:1px; }
+  .metric.hz b { color:#ffd27a; }
+  .metric.br b { color:#fff; }
+  .metric.hu b { color:#8fd7ff; }
+  #wave { width:100%; height:74px; display:block; background:#0c0f18; border:1px solid rgba(255,255,255,.07); border-radius:12px; }
+  .signals { font-size:11px; color:#8f97b0; min-height:17px; }
+  .hint { font-size:11px; color:#727993; line-height:1.6; }
+  #testNote { font-size:10.5px; color:#6f7790; margin-top:2px; }
+  /* K659 随声灯光 */
+  .ambient { margin-top:16px; padding:16px; }
+  .ambientHead { display:flex; align-items:flex-start; justify-content:space-between; gap:14px; flex-wrap:wrap; }
+  .ambientHead .hint { max-width:560px; }
+  .ambBtns { display:flex; flex-wrap:wrap; gap:6px; }
+  .ambBtns .chip { padding:6px 12px; }
+  .ambBtns .chip.on { background:rgba(255,92,170,.2); border-color:rgba(255,120,190,.7); }
+  .ambientBody { display:grid; grid-template-columns:minmax(0,330px) minmax(0,1fr); gap:14px; margin-top:13px; align-items:stretch; }
+  .ambientMeters { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:7px; align-content:start; }
+  .ambientMeters .metric b { color:#ffe1f4; }
+  .ambientMeters .metric.k b { color:#ff9bd8; }
+  #ambientWave { width:100%; height:150px; min-height:150px; display:block; background:#0c0f18; border:1px solid rgba(255,255,255,.07); border-radius:12px; }
+  #ambMsg { font-size:11px; color:#8f97b0; min-height:17px; margin-top:10px; }
+  #ambMsg.err { color:#ff9aa8; }
+  @media (max-width: 800px) { .layout { grid-template-columns:1fr; } .stage { min-height:420px; } .ambientBody { grid-template-columns:1fr; } }
+  @media (prefers-reduced-motion: reduce) { .stage * { transition:none !important; } }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div>
+      <a class="backlink" id="backHome" href="/shell.html">← 回小桌主界面</a>
+      <div class="kicker">K658–K659 · VOICE LIGHT</div>
+      <h1>语气氛围灯</h1>
+      <div class="sub">说话时灯跟着语气走：语速越急，脉动越快、越亮、起落越利落；语速越缓，变化越慢、亮度越柔。色相跟着情绪走。也可以开启下面的随声灯光：音乐按鼓点和 BPM 亮紫粉灯，环境人声按响度亮青蓝灯。</div>
+    </div>
+    <label class="toggle"><input type="checkbox" id="vlEnabled" checked> 说话灯光</label>
+  </header>
+
+  <div class="layout">
+    <div class="card stage" id="stage">
+      <div class="stageMeta"><span class="dot" id="liveDot"></span><span id="liveText">待机</span></div>
+      <div class="halo"></div>
+      <div class="ring r2"></div>
+      <div class="ring"></div>
+      <div class="beam"></div>
+      <div class="pet" id="pet" aria-hidden="true" data-kind="system">
+        <img id="petFace" alt="" src="/icons/avatar-bot.png">
+        <video id="petFaceVid" muted loop playsinline hidden></video>
+        <svg id="petFallback" viewBox="0 0 120 120" fill="none">
+          <path d="M20 50 L22 18 L46 34 Z" fill="#2b3352" stroke="rgba(255,255,255,.22)" stroke-width="2" stroke-linejoin="round"/>
+          <path d="M100 50 L98 18 L74 34 Z" fill="#2b3352" stroke="rgba(255,255,255,.22)" stroke-width="2" stroke-linejoin="round"/>
+          <path d="M22 28 L23 42 L36 35 Z" fill="hsl(var(--vl-hue),92%,68%)" opacity=".72"/>
+          <path d="M98 28 L97 42 L84 35 Z" fill="hsl(var(--vl-hue),92%,68%)" opacity=".72"/>
+          <circle cx="60" cy="64" r="38" fill="url(#pg)" stroke="rgba(255,255,255,.18)" stroke-width="2"/>
+          <ellipse cx="45" cy="60" rx="6.5" ry="8" fill="#0a0d17"/>
+          <ellipse cx="75" cy="60" rx="6.5" ry="8" fill="#0a0d17"/>
+          <circle cx="47" cy="57" r="2.2" fill="#fff"/>
+          <circle cx="77" cy="57" r="2.2" fill="#fff"/>
+          <path d="M52 78 Q60 85 68 78" stroke="rgba(255,255,255,.82)" stroke-width="2.6" stroke-linecap="round"/>
+          <defs>
+            <radialGradient id="pg" cx="0" cy="0" r="1" gradientUnits="userSpaceOnUse" gradientTransform="translate(48 50) rotate(52) scale(52)">
+              <stop stop-color="#35406a"/><stop offset="1" stop-color="#151a2d"/>
+            </radialGradient>
+          </defs>
+        </svg>
+      </div>
+      <div class="petName">小桌 · 语气灯</div>
+      <div class="petState" id="petState">待机微光</div>
+      <div class="stageCaption" id="stageCaption">点右侧「播放这一句」，看灯怎么跟着语气变。</div>
+    </div>
+
+    <div class="card panel">
+      <div>
+        <div class="groupLabel">试一句</div>
+        <div class="chips" id="presetChips">
+          <button class="chip" data-case="slow">慢慢说</button>
+          <button class="chip" data-case="normal">正常说</button>
+          <button class="chip" data-case="urgent">急促催</button>
+          <button class="chip" data-case="happy">开心</button>
+          <button class="chip" data-case="sad">低落</button>
+          <button class="chip" data-case="curious">疑问</button>
+        </div>
+      </div>
+      <div>
+        <div class="groupLabel">说话内容（自动分析语气）</div>
+        <textarea id="vlText" maxlength="160" placeholder="输入一句话，比如：快点！别磨蹭了！">慢慢来，不着急。我们一点一点，把这件事做好……</textarea>
+      </div>
+      <div class="row">
+        <select id="vlEmotion" aria-label="情绪">
+          <option value="auto">情绪：自动判断</option>
+          <option value="calm">平静</option>
+          <option value="happy">开心</option>
+          <option value="excited">兴奋</option>
+          <option value="angry">着急/生气</option>
+          <option value="sad">低落</option>
+          <option value="tired">累了</option>
+          <option value="think">思考</option>
+          <option value="curious">好奇</option>
+          <option value="surprised">惊讶</option>
+        </select>
+        <button class="play" id="vlPlay" type="button">播放这一句</button>
+      </div>
+      <div class="metrics">
+        <div class="metric hz"><b id="mHz">0.0 Hz</b><span>脉动频率（越快越急）</span></div>
+        <div class="metric br"><b id="mBright">0%</b><span>亮度峰值（越急越亮）</span></div>
+        <div class="metric hu"><b id="mHue">194°</b><span>色相（跟着情绪）</span></div>
+        <div class="metric"><b id="mUrg">0%</b><span>紧迫度（文本+音频）</span></div>
+      </div>
+      <canvas id="wave" width="600" height="148" aria-hidden="true"></canvas>
+      <div class="signals" id="mSignals">等待输入</div>
+      <div class="hint">同一套引擎也接在桌宠主窗头像与机器人全屏形态上：TTS 播放时还会读真实音量与起音密度，文本节奏只是底稿。</div>
+      <div id="testNote"></div>
+    </div>
+  </div>
+
+  <div class="card ambient" id="ambientCard">
+    <div class="ambientHead">
+      <div>
+        <div class="groupLabel">随声灯光 · 环境声音乐 / 人声律动</div>
+        <div class="hint">点本地演示或开麦克风：音乐会跟着鼓点和 BPM 亮起紫粉灯，人声会跟着响度和音色亮起青蓝灯；没声音时自动熄回待机。默认关闭，只在本机内存里分析，不录音、不保存、不上传。</div>
+      </div>
+      <div class="ambBtns">
+        <button class="chip" id="ambDemoBeat" type="button">本地节拍 120 BPM</button>
+        <button class="chip" id="ambDemoVoice" type="button">本地人声</button>
+        <button class="chip" id="ambMicBtn" type="button">开麦克风</button>
+        <button class="chip" id="ambStopBtn" type="button">停止</button>
+      </div>
+    </div>
+    <div class="ambientBody">
+      <div class="ambientMeters">
+        <div class="metric k"><b id="amKind">安静</b><span>识别类型</span></div>
+        <div class="metric k"><b id="amBpm">--</b><span>节拍 BPM</span></div>
+        <div class="metric"><b id="amBass">0%</b><span>低音（鼓点/低音区）</span></div>
+        <div class="metric"><b id="amTreble">0%</b><span>高音（镲片/齿音）</span></div>
+        <div class="metric"><b id="amLevel">0%</b><span>电平（响亮程度）</span></div>
+        <div class="metric"><b id="amBeat">0%</b><span>节拍脉冲</span></div>
+      </div>
+      <canvas id="ambientWave" width="900" height="300" aria-hidden="true"></canvas>
+    </div>
+    <div id="ambMsg">随声灯光未开启。想试一下可以直接点「本地节拍 120 BPM」，不用开麦克风。</div>
+  </div>
+</div>
+<script src="/petid.js?v=20261224k669"></script>
+<script src="/voice-light.js?v=20261223b"></script>
+<script>
+(function () {
+  var VL = window.VoiceLight;
+  var stage = document.getElementById('stage');
+  var petBox = document.getElementById('pet');
+  var petFace = document.getElementById('petFace');
+  var petVid = document.getElementById('petFaceVid');
+  var textEl = document.getElementById('vlText');
+  var emoEl = document.getElementById('vlEmotion');
+  var playBtn = document.getElementById('vlPlay');
+  var enabledEl = document.getElementById('vlEnabled');
+  var dot = document.getElementById('liveDot');
+  var liveText = document.getElementById('liveText');
+  var petState = document.getElementById('petState');
+  var caption = document.getElementById('stageCaption');
+  var mHz = document.getElementById('mHz');
+  var mBright = document.getElementById('mBright');
+  var mHue = document.getElementById('mHue');
+  var mUrg = document.getElementById('mUrg');
+  var mSignals = document.getElementById('mSignals');
+  var testNote = document.getElementById('testNote');
+  var canvas = document.getElementById('wave');
+  var ctx = canvas.getContext('2d');
+  var CASES = {
+    slow: { text: '慢慢来，不着急。我们一点一点，把这件事做好……', emotion: 'calm' },
+    normal: { text: '今天天气不错，我们出去走走吧。', emotion: 'calm' },
+    urgent: { text: '快点！别磨蹭了！马上出发，听见没有？！', emotion: 'angry' },
+    happy: { text: '太棒了！我们马上就去！', emotion: 'excited' },
+    sad: { text: '唉……今天有点累，想安静一会儿。', emotion: 'sad' },
+    curious: { text: '你说什么？这个要怎么弄呀？', emotion: 'curious' }
+  };
+  var currentCase = 'slow';
+  var history = [];
+  var lastState = null;
+  var plan0 = null;
+  // K659 随声灯光 DOM / 状态
+  var ambCanvas = document.getElementById('ambientWave');
+  var ambCtx = ambCanvas.getContext('2d');
+  var ambMsg = document.getElementById('ambMsg');
+  var amKind = document.getElementById('amKind');
+  var amBpm = document.getElementById('amBpm');
+  var amBass = document.getElementById('amBass');
+  var amTreble = document.getElementById('amTreble');
+  var amLevel = document.getElementById('amLevel');
+  var amBeat = document.getElementById('amBeat');
+  var ambDemoBeat = document.getElementById('ambDemoBeat');
+  var ambDemoVoice = document.getElementById('ambDemoVoice');
+  var ambMicBtn = document.getElementById('ambMicBtn');
+  var ambStopBtn = document.getElementById('ambStopBtn');
+  var ambMode = null, ambDemo = null, ambMicStream = null, ambEngine = null, ambState = null, ambError = '', ambBars = [];
+
+  // K660 预览页中心形象：优先展示当前启用的桌宠角色（闲置动作/角色封面），
+  // 没装角色包时用系统桌宠头像并跟着语气换表情；接口不可用才退回内置猫脸。
+  var PET_FACE = { happy: 'happy', excited: 'happy', sad: 'low', low: 'low', tired: 'tired', think: 'think', curious: 'think', surprised: 'surprised' };
+  var petMode = 'system', petExpr = 'calm', petSrc = '', petPackId = '', petPackName = '', petToken = 0;
+  function readPrefCache() {
+    try { return JSON.parse(localStorage.getItem('deskpet_prefs_cache') || '{}') || {}; } catch (e) { return {}; }
+  }
+  function systemPetPaths(expr) {
+    var p = readPrefCache();
+    // K669：优先用户上传的 bot_avatar（全站同一张），没有上传再用原来的系统默认逻辑（按性别/look 选表情图）
+    var up = "";
+    try { up = (window.PET && window.PET.avatar) ? window.PET.avatar : ""; } catch (e) {}
+    if (up) return { src: up, base: up };
+    var fem = p['pet.gender'] === 'female';
+    var look = String(p['pet.look'] || '1');
+    var base = (fem ? '/icons/avatar-bot-f' : '/icons/avatar-bot') + (look !== '1' ? '-' + look : '');
+    var suf = PET_FACE[expr] || '';
+    return { src: base + (suf ? '-' + suf : '') + '.png', base: base + '.png' };
+  }
+  // K669：身份刷新（改头像/性别）→ 预览页中心形象跟着换
+  document.addEventListener('petid', function () { try { if (petMode === 'system') paintSystemPet(petExpr); } catch (e) {} });
+  function hidePetVideo() {
+    try { petVid.pause(); } catch (e) {}
+    petVid.hidden = true;
+    petVid.onerror = null;
+    petVid.onloadeddata = null;
+    if (petVid.getAttribute('src')) {
+      try { petVid.removeAttribute('src'); petVid.load(); } catch (e2) {}
+    }
+  }
+  function showPetFallback() {
+    hidePetVideo();
+    petFace.hidden = true;
+    petFace.onerror = null;
+    petBox.classList.add('fallback');
+    petBox.dataset.kind = 'fallback';
+    petBox.title = '内置兜底形象';
+    petMode = 'fallback'; petSrc = ''; petPackId = ''; petPackName = '';
+  }
+  function paintSystemPet(expr) {
+    petExpr = expr || petExpr || 'calm';
+    petToken++;
+    petMode = 'system'; petPackId = ''; petPackName = '';
+    petBox.dataset.kind = 'system';
+    petBox.classList.remove('fallback');
+    petBox.title = '当前形象：系统桌宠头像';
+    hidePetVideo();
+    var want = systemPetPaths(petExpr);
+    petFace.hidden = false;
+    if (petSrc === want.src) { petFace.onerror = null; return; }
+    petSrc = want.src;
+    petFace.onerror = function () {
+      if (petMode !== 'system') return;
+      if (petSrc !== want.base) { petSrc = want.base; petFace.src = want.base; return; }
+      showPetFallback();
+    };
+    petFace.src = want.src;
+  }
+  function showPackCover(url, packName) {
+    hidePetVideo();
+    if (!url) { paintSystemPet(petExpr); return; }
+    petMode = 'pack'; petPackId = (packName && packName.id) || petPackId; petPackName = (packName && packName.name) || packName || '';
+    petBox.dataset.kind = 'pack';
+    petBox.classList.remove('fallback');
+    petBox.title = petPackName ? ('当前形象：' + petPackName) : '当前形象：桌宠角色';
+    petFace.hidden = false;
+    petSrc = url;
+    petFace.onerror = function () { petFace.onerror = null; paintSystemPet(petExpr); };
+    petFace.src = url;
+  }
+  function applyPackCharacter(active) {
+    if (!active || !active.id) { paintSystemPet(petExpr); return; }
+    var myToken = ++petToken;
+    var cover = active.cover_url || '';
+    var idle = (active.state_urls && active.state_urls.idle) || '';
+    var name = active.name || active.id || '桌宠角色';
+    var isVideo = /\.(webm|mp4|mov|m4v)(\?|$)/i.test(idle);
+    petMode = 'pack'; petPackId = active.id; petPackName = name; petExpr = petExpr || 'calm';
+    petBox.dataset.kind = 'pack';
+    petBox.classList.remove('fallback');
+    petBox.title = '当前形象：' + name;
+    if (!isVideo) { showPackCover(cover, { id: active.id, name: name }); return; }
+    petToken++;
+    myToken = petToken;
+    hidePetVideo();
+    petFace.hidden = true;
+    petSrc = idle;
+    var settled = false;
+    function fallbackToCover() {
+      if (settled || petToken !== myToken) return;
+      settled = true;
+      showPackCover(cover, { id: active.id, name: name });
+    }
+    petVid.onerror = function () { fallbackToCover(); };
+    petVid.onloadeddata = function () {
+      if (settled || petToken !== myToken) return;
+      settled = true;
+      petFace.hidden = true;
+      try {
+        var pr = petVid.play();
+        if (pr && pr.catch) pr.catch(function () { petToken++; showPackCover(cover, { id: active.id, name: name }); });
+      } catch (e) { petToken++; showPackCover(cover, { id: active.id, name: name }); }
+    };
+    petVid.hidden = false;
+    petVid.src = idle;
+    try { petVid.load(); } catch (e) {}
+    setTimeout(function () { if (!settled) fallbackToCover(); }, 1500);
+  }
+  function applyPetExpr(expr) {
+    petExpr = expr || petExpr || 'calm';
+    if (petMode === 'pack' || petMode === 'fallback') return;
+    if (petSrc === systemPetPaths(petExpr).src) return;
+    paintSystemPet(petExpr);
+  }
+  function petCharacterInfo() {
+    return {
+      mode: petMode, expr: petExpr, src: petSrc, packId: petPackId, packName: petPackName,
+      fallback: petBox.classList.contains('fallback'),
+      faceVisible: !petFace.hidden, videoVisible: !petVid.hidden,
+      faceW: petFace.naturalWidth || 0, faceH: petFace.naturalHeight || 0
+    };
+  }
+  function initPetCharacter() {
+    paintSystemPet('calm');
+    fetch('/api/petpack', { cache: 'no-store' })
+      .then(function (r) { return r.ok ? r.json() : null; })
+      .then(function (d) {
+        var active = d && d.active;
+        if (active && (active.cover_url || (active.state_urls && active.state_urls.idle))) applyPackCharacter(active);
+      })
+      .catch(function () {});
+  }
+
+  function pickEmotion(text, sel) {
+    if (sel && sel !== 'auto') return sel;
+    if (/[？?]/.test(text) && !/[！!]/.test(text)) return 'curious';
+    if (/(快点|赶紧|马上|立刻|别磨蹭|抓紧)/.test(text) || /[！!]{1,}/.test(text)) return 'excited';
+    if (/(唉|累|难过|安静|慢慢|不着急)/.test(text)) return 'calm';
+    return 'calm';
+  }
+  function drawWave(samples, hue) {
+    var w = canvas.width, h = canvas.height;
+    ctx.clearRect(0, 0, w, h);
+    ctx.strokeStyle = 'rgba(255,255,255,.06)';
+    ctx.lineWidth = 1;
+    for (var y = 0.25; y < 1; y += 0.25) { ctx.beginPath(); ctx.moveTo(0, h * y); ctx.lineTo(w, h * y); ctx.stroke(); }
+    if (!samples || samples.length < 2) return;
+    var max = 0.05;
+    samples.forEach(function (v) { if (v > max) max = v; });
+    var hueN = Number(hue) || 194;
+    var grad = ctx.createLinearGradient(0, 0, w, 0);
+    grad.addColorStop(0, 'hsla(' + hueN + ',96%,64%,.25)');
+    grad.addColorStop(0.5, 'hsla(' + hueN + ',96%,70%,1)');
+    grad.addColorStop(1, 'hsla(' + ((hueN + 36) % 360) + ',96%,68%,.55)');
+    ctx.strokeStyle = grad;
+    ctx.lineWidth = 2.2;
+    ctx.lineJoin = 'round';
+    ctx.beginPath();
+    samples.forEach(function (v, i) {
+      var x = (i / (samples.length - 1)) * w;
+      var ny = (v / max) * 0.78;
+      var yy = h * 0.5 - ny * (h * 0.42) + h * 0.06;
+      if (i === 0) ctx.moveTo(x, yy); else ctx.lineTo(x, yy);
+    });
+    ctx.stroke();
+  }
+  function renderPlan(plan) {
+    plan0 = plan;
+    applyPetExpr(plan.emotion);
+    mHz.textContent = plan.pulseHz.toFixed(2) + ' Hz';
+    mBright.textContent = Math.round(plan.brightness * 100) + '%';
+    mHue.textContent = Math.round(plan.hue) + '°';
+    mUrg.textContent = Math.round(plan.urgency * 100) + '%';
+    mSignals.textContent = plan.signals.length ? '识别到：' + plan.signals.join(' · ') : '按正常语速处理';
+    liveText.textContent = '准备：' + plan.emotion;
+    caption.textContent = '“' + plan.text + '”';
+    petState.textContent = '待机微光';
+    dot.classList.remove('on');
+    var hueN = plan.hue;
+    // 静态画一条按语气节奏算出来的亮度包络，方便对照
+    var dur = Math.min(plan.estDuration || 3, 6);
+    var frames = [];
+    for (var i = 0; i < 120; i++) {
+      var t = (i / 119) * dur;
+      frames.push(VL.frameFromPlan(plan, t).brightness);
+    }
+    drawWave(frames, hueN);
+  }
+  function ambSetMsg(text, isErr) {
+    ambMsg.textContent = text || '';
+    ambMsg.classList.toggle('err', !!isErr);
+  }
+  function ambKindLabel(k) {
+    return k === 'music' ? '音乐' : (k === 'voice' ? '人声' : '安静');
+  }
+  function ambUpdateButtons() {
+    ambDemoBeat.classList.toggle('on', ambMode === 'demo-beat');
+    ambDemoVoice.classList.toggle('on', ambMode === 'demo-voice');
+    ambMicBtn.classList.toggle('on', ambMode === 'mic' || ambMode === 'mic-pending');
+  }
+  function ambUpdateMeters(st) {
+    if (!st) {
+      amKind.textContent = '安静'; amBpm.textContent = '--';
+      amBass.textContent = '0%'; amTreble.textContent = '0%'; amLevel.textContent = '0%'; amBeat.textContent = '0%';
+      return;
+    }
+    amKind.textContent = ambKindLabel(st.ambientKind);
+    amBpm.textContent = st.bpm ? String(st.bpm) : '--';
+    amBass.textContent = Math.round((st.bass || 0) * 100) + '%';
+    amTreble.textContent = Math.round((st.treble || 0) * 100) + '%';
+    amLevel.textContent = Math.round((st.level || 0) * 100) + '%';
+    amBeat.textContent = Math.round((st.beat || 0) * 100) + '%';
+  }
+  function drawAmbientBars() {
+    var w = ambCanvas.width, h = ambCanvas.height;
+    ambCtx.clearRect(0, 0, w, h);
+    ambCtx.strokeStyle = 'rgba(255,255,255,.06)';
+    ambCtx.lineWidth = 1;
+    for (var gy = 0.25; gy < 1; gy += 0.25) {
+      ambCtx.beginPath(); ambCtx.moveTo(0, h * gy); ambCtx.lineTo(w, h * gy); ambCtx.stroke();
+    }
+    var n = 56, gap = 4, bw = (w - gap * (n - 1)) / n;
+    if (!ambBars.length) {
+      ambCtx.fillStyle = 'rgba(255,255,255,.08)';
+      for (var j = 0; j < n; j++) ambCtx.fillRect(j * (bw + gap), h - 6, bw, 4);
+      return;
+    }
+    for (var i = 0; i < n; i++) {
+      var s = ambBars[i];
+      var x = i * (bw + gap);
+      if (!s) { ambCtx.fillStyle = 'rgba(255,255,255,.05)'; ambCtx.fillRect(x, h - 4, bw, 3); continue; }
+      var v = Math.max(0, Math.min(1, (s.bass || 0) * 0.46 + (s.mid || 0) * 0.34 + (s.treble || 0) * 0.16 + (s.level || 0) * 0.24));
+      var bh = Math.max(4, v * (h - 14));
+      var g = ambCtx.createLinearGradient(0, h - bh, 0, h);
+      g.addColorStop(0, 'hsla(' + ((s.hue2 || 230)) + ',96%,72%,.95)');
+      g.addColorStop(1, 'hsla(' + ((s.hue || 194)) + ',96%,58%,.55)');
+      ambCtx.fillStyle = g;
+      ambCtx.beginPath();
+      if (ambCtx.roundRect) ambCtx.roundRect(x, h - bh, bw, bh, 2); else ambCtx.rect(x, h - bh, bw, bh);
+      ambCtx.fill();
+    }
+  }
+  function ambApplyState(st) {
+    ambState = st;
+    if (st && st.active) {
+      ambBars.push({ bass: st.bass || 0, mid: st.mid || 0, treble: st.treble || 0, level: st.level || 0, hue: st.hue || 200, hue2: st.hue2 || 232 });
+      if (ambBars.length > 56) ambBars.shift();
+      VL.applyCss(stage, st);
+      dot.classList.add('on');
+      liveText.textContent = '正在听 · ' + ambKindLabel(st.ambientKind) + (st.bpm ? (' ' + st.bpm + ' BPM') : '');
+      petState.textContent = '随声脉动 ' + st.pulseHz.toFixed(2) + ' Hz · 亮度 ' + Math.round(st.brightness * 100) + '%';
+    } else {
+      VL.applyCss(stage, { active: false });
+      dot.classList.remove('on');
+      liveText.textContent = ambMode ? '正在听 · 安静' : '待机';
+      petState.textContent = ambMode ? '听着呢，等声音' : '待机微光';
+    }
+    ambUpdateMeters(st);
+    drawAmbientBars();
+  }
+  function stopAmbient(silent, keepPref) {
+    var wasMic = (ambMode === 'mic' || ambMode === 'mic-pending');
+    if (ambEngine) { try { ambEngine.dispose(); } catch (e) {} ambEngine = null; }
+    if (ambDemo) { try { ambDemo.stop(); } catch (e) {} ambDemo = null; }
+    if (ambMicStream) { try { VL.stopStream(ambMicStream); } catch (e2) {} ambMicStream = null; }
+    if (wasMic && !keepPref && VL) VL.setAmbientEnabled(false);
+    ambMode = null; ambState = null; ambBars = []; ambError = '';
+    ambUpdateButtons();
+    ambUpdateMeters(null);
+    drawAmbientBars();
+    if (!silent) {
+      VL.applyCss(stage, { active: false });
+      dot.classList.remove('on');
+      liveText.textContent = '待机';
+      petState.textContent = '待机微光';
+      ambSetMsg('随声灯光已停止，麦克风/演示流已释放。');
+    }
+  }
+  function maybeRestoreAmbient() {
+    if (!VL || ambMode) return;
+    if (VL.enabled() && VL.ambientEnabled()) startAmbientMic();
+  }
+  function startAmbientStream(stream, opts) {
+    ambBars = []; ambError = '';
+    ambEngine = VL.createAmbientEngine({
+      stream: stream,
+      audioContext: opts && opts.audioContext ? opts.audioContext : null,
+      source: (opts && opts.source) || 'mic',
+      minInterval: 45,
+      onState: function (st) { if (ambMode) ambApplyState(st); }
+    });
+    var ok = ambEngine.start();
+    if (!ok) {
+      try { ambEngine.dispose(); } catch (e) {}
+      ambEngine = null;
+      ambError = '音频分析没启动成功，换个浏览器或再试一次。';
+      ambSetMsg(ambError, true);
+      return false;
+    }
+    return true;
+  }
+  function startAmbientDemo(kind) {
+    if (!VL) return false;
+    if (!enabledEl.checked) { ambSetMsg('先打开右上角「说话灯光」总开关，随声灯光才会亮。', true); return false; }
+    engine.stop();
+    stopAmbient(true, false);
+    kind = kind === 'voice' ? 'voice' : 'beat';
+    ambMode = kind === 'voice' ? 'demo-voice' : 'demo-beat';
+    ambDemo = VL.createDemoStream(kind, kind === 'beat' ? { bpm: 120 } : {});
+    if (!ambDemo) { ambMode = null; ambError = '当前浏览器不支持本地演示流。'; ambSetMsg(ambError, true); return false; }
+    if (!startAmbientStream(ambDemo.stream, { source: 'demo', audioContext: ambDemo.ctx })) {
+      try { ambDemo.stop(); } catch (e) {}
+      ambDemo = null; ambMode = null; ambUpdateButtons();
+      return false;
+    }
+    ambUpdateButtons();
+    ambSetMsg(kind === 'voice' ? '本地人声演示：只进分析器，不出声、不占麦克风。' : '本地节拍 120 BPM 演示：只进分析器，不出声、不占麦克风。');
+    return true;
+  }
+  function startAmbientMic() {
+    if (!VL) return Promise.resolve(false);
+    if (!enabledEl.checked) { ambSetMsg('先打开右上角「说话灯光」总开关，随声灯光才会亮。', true); return Promise.resolve(false); }
+    engine.stop();
+    stopAmbient(true, false);
+    ambMode = 'mic-pending';
+    ambUpdateButtons();
+    ambSetMsg('正在请求麦克风权限…');
+    return VL.requestMicStream().then(function (stream) {
+      if (ambMode !== 'mic-pending') { VL.stopStream(stream); return false; }
+      ambMicStream = stream;
+      ambMode = 'mic';
+      if (!startAmbientStream(stream, { source: 'mic' })) {
+        VL.stopStream(stream); ambMicStream = null; ambMode = null; VL.setAmbientEnabled(false); ambUpdateButtons(); return false;
+      }
+      VL.setAmbientEnabled(true);
+      ambUpdateButtons();
+      ambSetMsg('正在听：麦克风只在本机内存里分析，不录音、不保存、不上传；点「停止」立即释放。');
+      return true;
+    }).catch(function (err) {
+      if (ambMode === 'mic-pending') { ambMode = null; ambUpdateButtons(); }
+      VL.setAmbientEnabled(false);
+      ambError = VL.micErrorText(err);
+      ambSetMsg(ambError, true);
+      return false;
+    });
+  }
+  var engine = VL.createEngine({
+    audioEl: null,
+    minInterval: 45,
+    onState: function (st) {
+      lastState = st;
+      if (st.active) {
+        applyPetExpr(st.emotion);
+        VL.applyCss(stage, st);
+        dot.classList.add('on');
+        liveText.textContent = '正在说 · ' + st.emotion;
+        petState.textContent = '脉动 ' + st.pulseHz.toFixed(2) + ' Hz · 亮度 ' + Math.round(st.brightness * 100) + '%';
+        mHz.textContent = st.pulseHz.toFixed(2) + ' Hz';
+        mBright.textContent = Math.round(st.brightness * 100) + '%';
+        mHue.textContent = Math.round(st.hue) + '°';
+        mUrg.textContent = Math.round(st.urgency * 100) + '%';
+        history.push(st.brightness);
+        if (history.length > 360) history.shift();
+        drawWave(history, st.hue);
+      } else {
+        if (ambMode) return;
+        VL.applyCss(stage, { active: false });
+        dot.classList.remove('on');
+        liveText.textContent = '待机';
+        petState.textContent = '待机微光';
+        if (plan0) {
+          caption.textContent = '说完了。再点一句试试不同语气。';
+        }
+      }
+    }
+  });
+  function startText(text, emotion, sel) {
+    if (!VL) return;
+    var t = String(text || '').trim();
+    if (!t) return;
+    if (ambMode) stopAmbient(true, false);
+    var emo = pickEmotion(t, sel || emoEl.value);
+    history = [];
+    var plan = VL.analyzeText(t, { emotion: emo });
+    renderPlan(plan);
+    playBtn.disabled = true;
+    engine.start({ text: t, emotion: emo, source: 'preview', mode: 'cadence', autoStop: true });
+    if (plan.estDuration) {
+      setTimeout(function () { playBtn.disabled = false; }, Math.max(500, Math.min(plan.estDuration * 1000 + 200, 12000)));
+    }
+  }
+  document.querySelectorAll('#presetChips .chip').forEach(function (b) {
+    b.addEventListener('click', function () {
+      document.querySelectorAll('#presetChips .chip').forEach(function (x) { x.classList.remove('on'); });
+      b.classList.add('on');
+      currentCase = b.dataset.case;
+      var c = CASES[currentCase];
+      textEl.value = c.text;
+      emoEl.value = c.emotion;
+      startText(c.text, c.emotion, c.emotion);
+    });
+  });
+  playBtn.addEventListener('click', function () {
+    startText(textEl.value, null, emoEl.value);
+  });
+  ambDemoBeat.addEventListener('click', function () { startAmbientDemo('beat'); });
+  ambDemoVoice.addEventListener('click', function () { startAmbientDemo('voice'); });
+  ambMicBtn.addEventListener('click', function () { startAmbientMic(); });
+  ambStopBtn.addEventListener('click', function () { stopAmbient(false); });
+  enabledEl.checked = VL.enabled();
+  enabledEl.addEventListener('change', function () {
+    VL.setEnabled(!!enabledEl.checked);
+    if (!enabledEl.checked) {
+      if (ambMode) stopAmbient(true, true);
+      ambSetMsg('随声灯光未开启。想试一下可以直接点「本地节拍 120 BPM」，不用开麦克风。');
+      engine.stop(); VL.applyCss(stage, { active: false }); dot.classList.remove('on'); liveText.textContent = '待机'; petState.textContent = '灯光已关闭';
+    }
+    else { VL.applyCss(stage, { active: false }); petState.textContent = '待机微光'; maybeRestoreAmbient(); }
+  });
+  window.addEventListener('voicelight-change', function () { enabledEl.checked = VL.enabled(); });
+  window.addEventListener('storage', function (ev) {
+    if (!ev || ev.key === VL.STORAGE_KEY) {
+      enabledEl.checked = VL.enabled();
+      if (!enabledEl.checked) { if (ambMode) stopAmbient(true, true); engine.stop(); }
+      else maybeRestoreAmbient();
+    }
+  });
+  window.addEventListener('beforeunload', function () { stopAmbient(true, true); engine.stop(); });
+  // 给自动化验收用：不点按钮也能启动/停止，并读当前引擎状态
+  window.__vlDemo = {
+    cases: CASES,
+    start: function (key) {
+      var c = CASES[key] || CASES.slow;
+      textEl.value = c.text; emoEl.value = c.emotion;
+      document.querySelectorAll('#presetChips .chip').forEach(function (x) { x.classList.toggle('on', x.dataset.case === key); });
+      startText(c.text, c.emotion, c.emotion);
+      return plan0;
+    },
+    startText: function (text, emotion) { startText(text, emotion || 'calm', emotion || 'calm'); return plan0; },
+    stop: function () { engine.stop(); },
+    startAmbientDemo: function (kind) { return startAmbientDemo(kind); },
+    startAmbientMic: function () { return startAmbientMic(); },
+    stopAmbient: function () { stopAmbient(false); },
+    debugAmbient: function () {
+      return {
+        mode: ambMode, enabled: VL.enabled(), ambientEnabled: VL.ambientEnabled(), error: ambError,
+        listening: !!(ambEngine && ambEngine.debug && ambEngine.debug().listening),
+        state: ambState, engine: ambEngine ? ambEngine.debug() : null, bars: ambBars.length,
+        css: { hue: stage.style.getPropertyValue('--vl-hue'), b: stage.style.getPropertyValue('--vl-b'),
+               op: stage.style.getPropertyValue('--vl-op'), pulse: stage.style.getPropertyValue('--vl-pulse'),
+               hz: stage.style.getPropertyValue('--vl-hz') }
+      };
+    },
+    debug: function () {
+      return {
+        enabled: VL.enabled(), active: !!(lastState && lastState.active),
+        state: lastState, plan: plan0, ambientMode: ambMode, character: petCharacterInfo(),
+        css: { hue: stage.style.getPropertyValue('--vl-hue'), b: stage.style.getPropertyValue('--vl-b'),
+               op: stage.style.getPropertyValue('--vl-op'), pulse: stage.style.getPropertyValue('--vl-pulse'),
+               hz: stage.style.getPropertyValue('--vl-hz') }
+      };
+    },
+    debugCharacter: function () { return petCharacterInfo(); }
+  };
+  // 默认先展示慢速句的静态分析和待机
+  var c0 = CASES.slow;
+  initPetCharacter();
+  renderPlan(VL.analyzeText(c0.text, { emotion: c0.emotion }));
+  document.querySelector('#presetChips .chip[data-case="slow"]').classList.add('on');
+  var params = new URLSearchParams(location.search);
+  var auto = params.get('auto') || '';
+  if (auto.indexOf('ambient-') === 0) {
+    var autoKind = auto === 'ambient-voice' ? 'voice' : 'beat';
+    setTimeout(function () { startAmbientDemo(autoKind); }, 300);
+  } else if (auto) {
+    setTimeout(function () { startText(CASES[auto] ? CASES[auto].text : c0.text, null, auto || 'calm'); }, 300);
+  }
+})();
+</script>
+</body>
+</html>

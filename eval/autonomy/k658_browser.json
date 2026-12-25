@@ -1,0 +1,451 @@
+{
+  "suite": "k658_browser",
+  "passed": 34,
+  "failed": 0,
+  "total": 34,
+  "results": [
+    {
+      "name": "预览页首屏：标题/6 个语气预设/画布/开关默认开",
+      "ok": true,
+      "detail": "{\"h1\": \"语气氛围灯\", \"chips\": 6}"
+    },
+    {
+      "name": "预览页默认展示慢句静态分析：脉动/亮度/紧迫度都低",
+      "ok": true,
+      "detail": "{\"hz\": \"0.60 Hz\", \"b\": \"37%\", \"u\": \"2%\"}"
+    },
+    {
+      "name": "慢句实际运行：引擎 active、CSS 变量写入且与状态一致",
+      "ok": true,
+      "detail": "{\"css\": {\"hue\": \"195\", \"b\": \"0.353\", \"op\": \"0.374\", \"pulse\": \"0.713\", \"hz\": \"0.60\"}, \"stateHz\": 0.603}"
+    },
+    {
+      "name": "慢句运行指标：频率<=0.85Hz、最高亮度<=0.55、变化平缓（均值穿越少）",
+      "ok": true,
+      "detail": "{\"n\": 17, \"max_b\": 0.365, \"min_b\": 0.2302, \"mean_b\": 0.3018, \"max_op\": 0.3869, \"hz_median\": 0.603, \"hue_median\": 195.0, \"center_crossings\": 1, \"mean_abs_delta\": 0.0092, \"first_t\": 0.901, \"last_t\": 1.901}"
+    },
+    {
+      "name": "慢句色相为平静青蓝（180-215°），截图已落盘",
+      "ok": true,
+      "detail": "{\"hue\": 195.0}"
+    },
+    {
+      "name": "急促句实际运行：频率>=2.8Hz、最高亮度>=0.8、灯圈缩放>慢句",
+      "ok": true,
+      "detail": "{\"n\": 15, \"max_b\": 0.8736, \"min_b\": 0.5721, \"mean_b\": 0.7048, \"max_op\": 0.926, \"hz_median\": 3.2, \"hue_median\": 9.0, \"center_crossings\": 6, \"mean_abs_delta\": 0.11284, \"first_t\": 0.226, \"last_t\": 1.127}"
+    },
+    {
+      "name": "急促比缓慢：亮度和起落明显更强（最高亮度差>=0.3、平均帧差>=2倍、脉动穿越更多）",
+      "ok": true,
+      "detail": "{\"slow\": {\"n\": 17, \"max_b\": 0.365, \"min_b\": 0.2302, \"mean_b\": 0.3018, \"max_op\": 0.3869, \"hz_median\": 0.603, \"hue_median\": 195.0, \"center_crossings\": 1, \"mean_abs_delta\": 0.0092, \"first_t\": 0.901, \"last_t\": 1.901}, \"urgent\": {\"n\": 15, \"max_b\": 0.8736, \"min_b\": 0.5721, \"mean_b\": 0.7048, \"max_op\": 0.926, \"hz_median\": 3.2, \"hue_median\": 9.0, \"center_crossings\": 6, \"mean_abs_delta\": 0.11284, \"first_t\": 0.226, \"last_t\": 1.127}}"
+    },
+    {
+      "name": "急促句色相转暖（<45°，着急/生气），截图已落盘",
+      "ok": true,
+      "detail": "{\"hue\": 9.0}"
+    },
+    {
+      "name": "六种语气色相/频率区分明显：急=暖红、开心=暖橙、平静=青蓝、低落=冷蓝、疑问=青绿",
+      "ok": true,
+      "detail": "{\"slow\": {\"hue\": 195.1, \"hz\": 0.603, \"b\": 0.372, \"u\": 0.02}, \"normal\": {\"hue\": 194.4, \"hz\": 1.481, \"b\": 0.571, \"u\": 0.3513}, \"urgent\": {\"hue\": 8.5, \"hz\": 3.2, \"b\": 0.96, \"u\": 1}, \"happy\": {\"hue\": 23.7, \"hz\": 2.736, \"b\": 0.855, \"u\": 0.825}, \"sad\": {\"hue\": 222.8, \"hz\": 0.603, \"b\": 0.372, \"u\": 0.02}, \"curious\": {\"hue\": 160.2, \"hz\": 2.136, \"b\": 0.719, \"u\": 0.5984}}"
+    },
+    {
+      "name": "关掉说话灯光：localStorage=off、引擎停止、灯圈/光晕计算不透明度归零",
+      "ok": true,
+      "detail": "{\"ls\": \"off\", \"enabled\": false, \"ringOp\": \"0\"}"
+    },
+    {
+      "name": "重新打开说话灯光：localStorage 记为 on、开关与引擎恢复",
+      "ok": true,
+      "detail": "{\"ls\": \"on\"}"
+    },
+    {
+      "name": "真实音频分析接通：AnalyserNode 挂上（audioAttached=true、mode=audio、无播放报错）",
+      "ok": true,
+      "detail": "{\"slow\": {\"active\": true, \"mode\": \"audio\", \"source\": \"tts\", \"emotion\": \"calm\", \"audioAttached\": true, \"audioContext\": \"running\", \"onsetRate\": 1.95, \"state\": {\"active\": true, \"mode\": \"audio\", \"source\": \"tts\", \"emotion\": \"calm\", \"t\": 2.051, \"urgency\": 0.3922, \"pulseHz\": 1.707, \"brightness\": 0.3304, \"opacity\": 0.3502, \"wave\": 0, \"hue\": 191, \"hue2\": 227, \"sat\": 90, \"scale\": 0.9835, \"level\": 0.179, \"onsetRate\": 1.95, \"audioAttached\": true, \"estDuration\": 1.2}, \"plan\": {\"text\": \"测试语音\", \"chars\": 4, \"clauses\": 1, \"avgClause\": 4, \"exclaim\": 0, \"doublePunct\": 0, \"slowWords\": 0, \"quickWords\": 0, \"source\": \"tts\", \"emotion\": \"calm\", \"rate\": 1, \"urgency\": 0.4666, \"pulseHz\": 1.787, \"brightness\": 0.64, \"hue\": 194.2, \"hue2\": 230.2, \"saturation\": 90, \"attack\": 0.326, \"release\": 0.581, \"estDuration\": 1.2, \"signals\": [\"短句多\", \"情绪 calm\"]}}, \"playErr\": \"\"}"
+    },
+    {
+      "name": "真实音频起音密度：短促脉冲的 onsetRate 高于长音包络",
+      "ok": true,
+      "detail": "{\"onsetSlow\": 2.85, \"onsetFast\": 4.2}"
+    },
+    {
+      "name": "真实音频亮度/电平：急促脉冲峰值高于缓慢长音",
+      "ok": true,
+      "detail": "{\"slowB\": 0.5007, \"fastB\": 0.6326, \"slowLvl\": 0.5021, \"fastLvl\": 0.8232}"
+    },
+    {
+      "name": "动图已生成：慢句 16 帧 + 急促 22 帧（体现频率/亮度差异）",
+      "ok": true,
+      "detail": "{\"frames\": 38, \"size\": 4099305, \"sizePx\": [620, 494]}"
+    },
+    {
+      "name": "预览页无 pageerror",
+      "ok": true,
+      "detail": "[]"
+    },
+    {
+      "name": "壳页已加载：右栏光环/灯圈/窗口边光 DOM 就位，内层 iframe 已连通",
+      "ok": true,
+      "detail": "{\"frames\": [\"http://127.0.0.1:64505/shell.html\", \"about:blank\", \"http://127.0.0.1:64505/index.html?v=20261223c\", \"about:blank\", \"about:blank\"]}"
+    },
+    {
+      "name": "壳页默认待机：无发声时不亮灯（边光/光环透明度=0）",
+      "ok": true,
+      "detail": "{\"edge\": \"0\", \"halo\": \"0\"}"
+    },
+    {
+      "name": "内层慢句联动到壳：发光状态 active、--vl-hz≈0.6、色相青蓝、头像柔光/灯圈/边光均可见",
+      "ok": true,
+      "detail": "{\"available\": true, \"enabled\": true, \"state\": {\"active\": true, \"mode\": \"cadence\", \"source\": \"system\", \"emotion\": \"calm\", \"urgency\": 0.02, \"pulseHz\": 0.603, \"brightness\": 0.3347, \"opacity\": 0.3548, \"wave\": 0.6988, \"hue\": 195, \"hue2\": 231, \"sat\": 84, \"scale\": 0.9926, \"level\": 0, \"onsetRate\": 0, \"audioAttached\": false, \"t\": 0.302, \"ambientKind\": \"\", \"bpm\": 0, \"beat\": 0, \"bass\": 0, \"treble\": 0, \"centroid\": 0}, \"css\": {\"hue\": \"195\", \"b\": \"0.335\", \"op\": \"0.355\", \"pulse\": \"0.699\", \"hz\": \"0.60\", \"scale\": \"0.993\"}, \"speakingClass\": true, \"voicing\": true, \"edgeOpacity\": \"0.2485\", \"haloOpacity\": \"0.355\", \"ringOpacity\": \"0.2911\"}"
+    },
+    {
+      "name": "内层停止说话后壳灯熄灭：speakingClass=false、边光/光环透明度归零",
+      "ok": true,
+      "detail": "{\"speaking\": false, \"edge\": \"0\", \"halo\": \"0\"}"
+    },
+    {
+      "name": "内层急促联动到壳：--vl-hz>=2.8、色相转暖(<45°)、边光/光环/灯圈亮起、截图落盘",
+      "ok": true,
+      "detail": "{\"available\": true, \"enabled\": true, \"state\": {\"active\": true, \"mode\": \"cadence\", \"source\": \"system\", \"emotion\": \"angry\", \"urgency\": 1, \"pulseHz\": 3.2, \"brightness\": 0.5845, \"opacity\": 0.6196, \"wave\": 0, \"hue\": 9, \"hue2\": 45, \"sat\": 96, \"scale\": 1.02, \"level\": 0, \"onsetRate\": 0, \"audioAttached\": false, \"t\": 0.151, \"ambientKind\": \"\", \"bpm\": 0, \"beat\": 0, \"bass\": 0, \"treble\": 0, \"centroid\": 0}, \"css\": {\"hue\": \"9\", \"b\": \"0.585\", \"op\": \"0.620\", \"pulse\": \"0.000\", \"hz\": \"3.20\", \"scale\": \"1.020\"}, \"speakingClass\": true, \"voicing\": true, \"edgeOpacity\": \"0.434\", \"haloOpacity\": \"0.62\", \"ringOpacity\": \"0.5084\"}"
+    },
+    {
+      "name": "形象设置菜单里有「说话灯光」开关且默认勾选",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "关掉开关：两侧 enabled=false、储物键=off；内层再发声壳也不亮",
+      "ok": true,
+      "detail": "{\"available\": true, \"enabled\": false, \"state\": {\"active\": false, \"hue\": null, \"hue2\": null, \"pulseHz\": null}, \"css\": {\"hue\": \"196\", \"b\": \"0.000\", \"op\": \"0.000\", \"pulse\": \"0.000\", \"hz\": \"1.00\", \"scale\": \"1.000\"}, \"speakingClass\": false, \"voicing\": false, \"edgeOpacity\": \"0\", \"haloOpacity\": \"0\", \"ringOpacity\": \"0\"}"
+    },
+    {
+      "name": "重新打开开关：两侧 enabled=true，再发声壳灯恢复",
+      "ok": true,
+      "detail": "{\"enabled\": true, \"edge\": \"0.4207\", \"state\": true}"
+    },
+    {
+      "name": "壳内本地播报（专注结束提醒）也能点亮：本地 cadence 引擎发光并可正常熄灭",
+      "ok": true,
+      "detail": "{\"hz\": \"3.01\", \"offEdge\": \"0\"}"
+    },
+    {
+      "name": "壳页无 pageerror",
+      "ok": true,
+      "detail": "[]"
+    },
+    {
+      "name": "主内页就位：语音灯引擎可用、机器人灯 DOM 存在、待机为 idle 微光",
+      "ok": true,
+      "detail": "{\"class\": \"robot-light idle\", \"enabled\": true}"
+    },
+    {
+      "name": "机器人形态打开：全屏黑底、灯环容器带 idle 类、底部有「灯光」按钮",
+      "ok": true,
+      "detail": "{\"cls\": \"robot-light idle\", \"btn\": \"灯光\"}"
+    },
+    {
+      "name": "机器人慢句：active 类亮起、--vl-hz<=0.85、色相青蓝、光环/灯圈实际可见",
+      "ok": true,
+      "detail": "{\"css\": {\"hue\": \"195\", \"b\": \"0.326\", \"op\": \"0.345\", \"hz\": \"0.60\", \"pulse\": \"0.917\", \"scale\": \"1.002\"}, \"haloOp\": \"0.345\", \"ringOp\": \"0.4629\"}"
+    },
+    {
+      "name": "机器人急促句：active 类、--vl-hz>=2.8、色相暖红(<45°)、光环/灯圈更亮、截图落盘",
+      "ok": true,
+      "detail": "{\"css\": {\"hue\": \"9\", \"b\": \"0.585\", \"op\": \"0.620\", \"hz\": \"3.20\", \"pulse\": \"0.000\", \"scale\": \"1.020\"}, \"haloOp\": \"0.62\", \"ringOp\": \"0.6884\"}"
+    },
+    {
+      "name": "机器人灯效随语气变化：慢/急的亮度变量、频率、色相和实际光环不透明度均不同",
+      "ok": true,
+      "detail": "{\"slowB\": \"0.326\", \"urgentB\": \"0.585\", \"slowHz\": \"0.60\", \"urgentHz\": \"3.20\"}"
+    },
+    {
+      "name": "机器人「灯光」按钮关灯：按钮变「灯光关」、灯层隐藏、发声时不再亮起",
+      "ok": true,
+      "detail": "{\"enabled\": false, \"btn\": \"灯光关\", \"display\": \"none\", \"cls\": \"robot-light off\"}"
+    },
+    {
+      "name": "再点一次恢复：按钮回到「灯光」、待机 idle 微光、发声重新亮起、停止回 idle",
+      "ok": true,
+      "detail": "{\"onCls\": \"robot-light active\", \"idleAfter\": \"robot-light idle\"}"
+    },
+    {
+      "name": "机器人形态无 pageerror",
+      "ok": true,
+      "detail": "[]"
+    }
+  ],
+  "evidence": {
+    "preview": {
+      "slow": {
+        "stats": {
+          "n": 17,
+          "max_b": 0.365,
+          "min_b": 0.2302,
+          "mean_b": 0.3018,
+          "max_op": 0.3869,
+          "hz_median": 0.603,
+          "hue_median": 195.0,
+          "center_crossings": 1,
+          "mean_abs_delta": 0.0092,
+          "first_t": 0.901,
+          "last_t": 1.901
+        },
+        "css": {
+          "hue": "195",
+          "b": "0.353",
+          "op": "0.374",
+          "pulse": "0.713",
+          "hz": "0.60"
+        },
+        "dbg": {
+          "enabled": true,
+          "active": true
+        }
+      },
+      "urgent": {
+        "stats": {
+          "n": 15,
+          "max_b": 0.8736,
+          "min_b": 0.5721,
+          "mean_b": 0.7048,
+          "max_op": 0.926,
+          "hz_median": 3.2,
+          "hue_median": 9.0,
+          "center_crossings": 6,
+          "mean_abs_delta": 0.11284,
+          "first_t": 0.226,
+          "last_t": 1.127
+        },
+        "css": {
+          "hue": "9",
+          "b": "0.595",
+          "op": "0.631",
+          "pulse": "0.187",
+          "hz": "3.20"
+        }
+      },
+      "hues": {
+        "slow": {
+          "hue": 195.1,
+          "hz": 0.603,
+          "b": 0.372,
+          "u": 0.02
+        },
+        "normal": {
+          "hue": 194.4,
+          "hz": 1.481,
+          "b": 0.571,
+          "u": 0.3513
+        },
+        "urgent": {
+          "hue": 8.5,
+          "hz": 3.2,
+          "b": 0.96,
+          "u": 1
+        },
+        "happy": {
+          "hue": 23.7,
+          "hz": 2.736,
+          "b": 0.855,
+          "u": 0.825
+        },
+        "sad": {
+          "hue": 222.8,
+          "hz": 0.603,
+          "b": 0.372,
+          "u": 0.02
+        },
+        "curious": {
+          "hue": 160.2,
+          "hz": 2.136,
+          "b": 0.719,
+          "u": 0.5984
+        }
+      },
+      "audio": {
+        "slow": {
+          "n": 42,
+          "max_b": 0.5007,
+          "min_b": 0.24,
+          "mean_b": 0.3808,
+          "max_op": 0.5307,
+          "hz_median": 1.766,
+          "hue_median": 0.0,
+          "center_crossings": 6,
+          "mean_abs_delta": 0.01778,
+          "first_t": 0,
+          "last_t": 2.051
+        },
+        "fast": {
+          "n": 42,
+          "max_b": 0.6326,
+          "min_b": 0.24,
+          "mean_b": 0.4853,
+          "max_op": 0.6706,
+          "hz_median": 2.865,
+          "hue_median": 0.0,
+          "center_crossings": 1,
+          "mean_abs_delta": 0.0309,
+          "first_t": 0,
+          "last_t": 2.051
+        },
+        "onsetSlow": 2.85,
+        "onsetFast": 4.2,
+        "levelSlow": 0.5021,
+        "levelFast": 0.8232,
+        "attachedSlow": true,
+        "attachedFast": true,
+        "modeSlow": "audio",
+        "playErr": "",
+        "audioCtx": "running"
+      },
+      "gif": {
+        "frames": 38,
+        "size": 4099305,
+        "sizePx": [
+          620,
+          494
+        ]
+      },
+      "consoleErrors": []
+    },
+    "shell": {
+      "shellSlow": {
+        "available": true,
+        "enabled": true,
+        "state": {
+          "active": true,
+          "mode": "cadence",
+          "source": "system",
+          "emotion": "calm",
+          "urgency": 0.02,
+          "pulseHz": 0.603,
+          "brightness": 0.3347,
+          "opacity": 0.3548,
+          "wave": 0.6988,
+          "hue": 195,
+          "hue2": 231,
+          "sat": 84,
+          "scale": 0.9926,
+          "level": 0,
+          "onsetRate": 0,
+          "audioAttached": false,
+          "t": 0.302,
+          "ambientKind": "",
+          "bpm": 0,
+          "beat": 0,
+          "bass": 0,
+          "treble": 0,
+          "centroid": 0
+        },
+        "css": {
+          "hue": "195",
+          "b": "0.335",
+          "op": "0.355",
+          "pulse": "0.699",
+          "hz": "0.60",
+          "scale": "0.993"
+        },
+        "speakingClass": true,
+        "voicing": true,
+        "edgeOpacity": "0.2485",
+        "haloOpacity": "0.355",
+        "ringOpacity": "0.2911"
+      },
+      "shellUrgent": {
+        "available": true,
+        "enabled": true,
+        "state": {
+          "active": true,
+          "mode": "cadence",
+          "source": "system",
+          "emotion": "angry",
+          "urgency": 1,
+          "pulseHz": 3.2,
+          "brightness": 0.5845,
+          "opacity": 0.6196,
+          "wave": 0,
+          "hue": 9,
+          "hue2": 45,
+          "sat": 96,
+          "scale": 1.02,
+          "level": 0,
+          "onsetRate": 0,
+          "audioAttached": false,
+          "t": 0.151,
+          "ambientKind": "",
+          "bpm": 0,
+          "beat": 0,
+          "bass": 0,
+          "treble": 0,
+          "centroid": 0
+        },
+        "css": {
+          "hue": "9",
+          "b": "0.585",
+          "op": "0.620",
+          "pulse": "0.000",
+          "hz": "3.20",
+          "scale": "1.020"
+        },
+        "speakingClass": true,
+        "voicing": true,
+        "edgeOpacity": "0.434",
+        "haloOpacity": "0.62",
+        "ringOpacity": "0.5084"
+      },
+      "shellLocal": {
+        "on": {
+          "hue": "24",
+          "b": "0.550",
+          "op": "0.583",
+          "pulse": "0.002",
+          "hz": "3.01",
+          "scale": "1.016"
+        },
+        "offEdge": "0"
+      }
+    },
+    "robot": {
+      "slow": {
+        "css": {
+          "hue": "195",
+          "b": "0.326",
+          "op": "0.345",
+          "hz": "0.60",
+          "pulse": "0.917",
+          "scale": "1.002"
+        },
+        "computed": {
+          "haloOp": "0.345",
+          "ringOp": "0.4629",
+          "ringShadow": "rgba(78, 209, 253, 0.58) 0px 0px 27.692px 0px, rgba(81, 106, 251, 0.32) 0px 0px 17.78px 0px inset",
+          "haloTransform": "matrix(0.94476, 0, 0, 0.94476, -325, -364)"
+        }
+      },
+      "urgent": {
+        "css": {
+          "hue": "9",
+          "b": "0.585",
+          "op": "0.620",
+          "hz": "3.20",
+          "pulse": "0.000",
+          "scale": "1.020"
+        },
+        "computed": {
+          "haloOp": "0.62",
+          "ringOp": "0.6884",
+          "haloFilter": "blur(42px) saturate(1.12)",
+          "ringShadow": "rgba(253, 105, 78, 0.58) 0px 0px 38.57px 0px, rgba(251, 208, 81, 0.32) 0px 0px 25.55px 0px inset",
+          "activeCls": "robot-light active"
+        }
+      },
+      "off": {
+        "enabled": false,
+        "btn": "灯光关",
+        "display": "none"
+      }
+    }
+  }
+}

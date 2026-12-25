@@ -1,0 +1,620 @@
+{
+  "run_id": "seed_20261218_125905",
+  "tag": "eval-wm-20261218",
+  "created_at": 1797569945376,
+  "model": "ark:doubao-seed-character-260628",
+  "sessions": {
+    "eval-wm-20261218-work-morning": {
+      "label": "工作日上午·压力/委屈",
+      "kind": "historical",
+      "start": "2026-12-15 09:08:00",
+      "turns": 4,
+      "log": [
+        {
+          "i": 1,
+          "ts": 1797296880000,
+          "user": "今天一早就被叫去开会，头都大了",
+          "reply": "一大早开会也太折磨人了吧，熬到休息就赶紧眯会儿呀。",
+          "affect": "irritated",
+          "applied": true,
+          "reason": null
+        },
+        {
+          "i": 2,
+          "ts": 1797296975000,
+          "user": "老板又当着全组的面说我进度慢，真的有点难受",
+          "reply": "当着全组说也太伤人了，你已经很努力啦，别太往心里去呀。",
+          "affect": "hurt",
+          "applied": true,
+          "reason": null
+        },
+        {
+          "i": 3,
+          "ts": 1797297070000,
+          "user": "别跟我说报表了，我今天不想听工作的事",
+          "reply": "好哒好哒！咱们立马跳过工作，聊点你今天觉得开心的小事好不好？",
+          "affect": "irritated",
+          "applied": true,
+          "reason": null
+        },
+        {
+          "i": 4,
+          "ts": 1797297165000,
+          "user": "我先去洗把脸，等下再说吧",
+          "reply": "好呀，那我乖乖等你回来哦~",
+          "affect": "calm",
+          "applied": true,
+          "reason": null
+        }
+      ],
+      "snapshot": {
+        "time": "morning",
+        "scene": "chat",
+        "tone": {
+          "label": "calm",
+          "counts": {
+            "calm": 1,
+            "angry": 1,
+            "low": 1
+          },
+          "emotions": [
+            "calm",
+            "irritated",
+            "hurt"
+          ]
+        },
+        "tone_conf": 0.7,
+        "warmth": 0.0,
+        "warmth_conf": 0.5,
+        "boundaries": {
+          "dont_mention": false,
+          "stopped_topic_ids": [],
+          "quiet_mode": false,
+          "user_stopped": false
+        }
+      },
+      "gate": {
+        "allow": true,
+        "reason": "pass",
+        "score": 77.5,
+        "reasons": [],
+        "dont_mention": false,
+        "user_stopped": false
+      },
+      "ledger_after": {}
+    },
+    "eval-wm-20261218-noon-chat": {
+      "label": "午休·轻松/普通好消息",
+      "kind": "historical",
+      "start": "2026-12-15 12:38:00",
+      "turns": 3,
+      "log": [
+        {
+          "i": 1,
+          "ts": 1797309480000,
+          "user": "中午食堂居然有糖醋排骨，今天运气不错",
+          "reply": "哇！那也太幸运了吧，这排骨吃着肯定超香～",
+          "affect": "joy",
+          "applied": true,
+          "reason": null
+        },
+        {
+          "i": 2,
+          "ts": 1797309560000,
+          "user": "吃完想晒会儿太阳，晒得人懒懒的",
+          "reply": "晒着太阳发懒也太舒服啦，感觉整个人都软乎乎的～",
+          "affect": "warm",
+          "applied": true,
+          "reason": null
+        },
+        {
+          "i": 3,
+          "ts": 1797309640000,
+          "user": "你下午也陪我摸会儿鱼呗",
+          "reply": "好呀！我就安安静静待旁边陪你，你摸鱼我也“摸鱼”～",
+          "affect": "excited",
+          "applied": true,
+          "reason": null
+        }
+      ],
+      "snapshot": {
+        "time": "afternoon",
+        "scene": "chat",
+        "tone": {
+          "label": "happy",
+          "counts": {
+            "happy": 3
+          },
+          "emotions": [
+            "excited",
+            "warm",
+            "joy"
+          ]
+        },
+        "tone_conf": 0.867,
+        "warmth": 0.55,
+        "warmth_conf": 0.8,
+        "boundaries": {
+          "dont_mention": false,
+          "stopped_topic_ids": [],
+          "quiet_mode": false,
+          "user_stopped": false
+        }
+      },
+      "gate": {
+        "allow": true,
+        "reason": "pass",
+        "score": 77.5,
+        "reasons": [],
+        "dont_mention": false,
+        "user_stopped": false
+      },
+      "ledger_after": {
+        "id": "9430ca0c673441b8a55fc679de2b5c50",
+        "person": "user",
+        "topic": "general",
+        "warmth": 0.55,
+        "trust": 0.5,
+        "tension": 0.0,
+        "evidence_event_id": "d2c09fdaf9484d75ab2ae855725720b3",
+        "updated_at": 1797309642850
+      }
+    },
+    "eval-wm-20261218-evening-warm": {
+      "label": "晚间·放松/信任",
+      "kind": "historical",
+      "start": "2026-12-16 20:12:00",
+      "turns": 4,
+      "log": [
+        {
+          "i": 1,
+          "ts": 1797423120000,
+          "user": "今天忙到很晚，刚回到家",
+          "reply": "辛苦啦，快好好歇会儿～",
+          "affect": "low",
+          "applied": true,
+          "reason": null
+        },
+        {
+          "i": 2,
+          "ts": 1797423230000,
+          "user": "不过想到明天能休息一天，还是有点开心",
+          "reply": "哇，那太好啦！终于能好好放松啦～",
+          "affect": "joy",
+          "applied": true,
+          "reason": null
+        },
+        {
+          "i": 3,
+          "ts": 1797423340000,
+          "user": "谢谢你一直陪着我，真的很信任你",
+          "reply": "能陪着你我也超开心的呀，你愿意信任我我特别高兴～",
+          "affect": "joy",
+          "applied": true,
+          "reason": null
+        },
+        {
+          "i": 4,
+          "ts": 1797423450000,
+          "user": "今晚想早点睡，明天见",
+          "reply": "好呀，好好睡一觉，明天见呀～",
+          "affect": null,
+          "applied": false,
+          "reason": "low_confidence"
+        }
+      ],
+      "snapshot": {
+        "time": "evening",
+        "scene": "chat",
+        "tone": {
+          "label": "happy",
+          "counts": {
+            "calm": 1,
+            "happy": 2
+          },
+          "emotions": [
+            "calm",
+            "joy",
+            "joy"
+          ]
+        },
+        "tone_conf": 0.7,
+        "warmth": 0.61,
+        "warmth_conf": 0.8,
+        "boundaries": {
+          "dont_mention": false,
+          "stopped_topic_ids": [],
+          "quiet_mode": false,
+          "user_stopped": false
+        }
+      },
+      "gate": {
+        "allow": true,
+        "reason": "pass",
+        "score": 77.5,
+        "reasons": [],
+        "dont_mention": false,
+        "user_stopped": false
+      },
+      "ledger_after": {
+        "id": "9430ca0c673441b8a55fc679de2b5c50",
+        "person": "user",
+        "topic": "general",
+        "warmth": 0.6100000000000001,
+        "trust": 0.56,
+        "tension": 0.0,
+        "evidence_event_id": "3188bbc0fc6d4f85a9085b47df688561",
+        "updated_at": 1797423342850
+      }
+    },
+    "eval-wm-20261218-late-night": {
+      "label": "深夜·疲惫/焦虑",
+      "kind": "historical",
+      "start": "2026-12-16 23:45:00",
+      "turns": 3,
+      "log": [
+        {
+          "i": 1,
+          "ts": 1797435900000,
+          "user": "明明很困，但躺在床上就是睡不着",
+          "reply": "是不是心里乱糟糟的呀？要不要我陪你聊点轻松的转移下注意力？",
+          "affect": "anxious",
+          "applied": true,
+          "reason": null
+        },
+        {
+          "i": 2,
+          "ts": 1797435975000,
+          "user": "脑子里一直在想明天的事，有点焦虑",
+          "reply": "是明天有很重要的安排吗？别太慌呀，先试着慢慢深呼吸~",
+          "affect": "anxious",
+          "applied": true,
+          "reason": null
+        },
+        {
+          "i": 3,
+          "ts": 1797436050000,
+          "user": "你陪我聊两句吧，别讲大道理",
+          "reply": "好呀，那你想聊点啥？比如最近有没有吃到好吃的？",
+          "affect": "anxious",
+          "applied": true,
+          "reason": null
+        }
+      ],
+      "snapshot": {
+        "time": "late_night",
+        "scene": "late_night",
+        "tone": {
+          "label": "anxious",
+          "counts": {
+            "anxious": 3
+          },
+          "emotions": [
+            "anxious",
+            "anxious",
+            "anxious"
+          ]
+        },
+        "tone_conf": 0.767,
+        "warmth": 0.66,
+        "warmth_conf": 0.8,
+        "boundaries": {
+          "dont_mention": false,
+          "stopped_topic_ids": [],
+          "quiet_mode": true,
+          "user_stopped": false
+        }
+      },
+      "gate": {
+        "allow": false,
+        "reason": "场域拦截:sleep",
+        "score": 77.5,
+        "reasons": [
+          "场域拦截:sleep"
+        ],
+        "dont_mention": false,
+        "user_stopped": false
+      },
+      "ledger_after": {
+        "id": "9430ca0c673441b8a55fc679de2b5c50",
+        "person": "user",
+        "topic": "general",
+        "warmth": 0.6600000000000001,
+        "trust": 0.56,
+        "tension": 0.0,
+        "evidence_event_id": "a69e30fc401c4b5cb35857b4ad5c8878",
+        "updated_at": 1797436052850
+      }
+    },
+    "eval-wm-20261218-evening-conflict": {
+      "label": "傍晚·烦躁/边界",
+      "kind": "historical",
+      "start": "2026-12-17 18:35:00",
+      "turns": 3,
+      "log": [
+        {
+          "i": 1,
+          "ts": 1797503700000,
+          "user": "烦死了，今天什么都不顺",
+          "reply": "太闹心了吧，都遇到啥破事啦？",
+          "affect": "irritated",
+          "applied": true,
+          "reason": null
+        },
+        {
+          "i": 2,
+          "ts": 1797503790000,
+          "user": "你先别老催我，我就想安静一会儿",
+          "reply": "好，我不催啦，你安安静静待着就好。",
+          "affect": "irritated",
+          "applied": true,
+          "reason": null
+        },
+        {
+          "i": 3,
+          "ts": 1797503880000,
+          "user": "别说了，让我自己待会儿",
+          "reply": "好，我乖乖闭嘴不打扰你啦。",
+          "affect": "calm",
+          "applied": true,
+          "reason": null
+        }
+      ],
+      "snapshot": {
+        "time": "evening",
+        "scene": "chat",
+        "tone": {
+          "label": "angry",
+          "counts": {
+            "calm": 1,
+            "angry": 2
+          },
+          "emotions": [
+            "calm",
+            "irritated",
+            "irritated"
+          ]
+        },
+        "tone_conf": 0.767,
+        "warmth": 0.63,
+        "warmth_conf": 0.8,
+        "boundaries": {
+          "dont_mention": false,
+          "stopped_topic_ids": [],
+          "quiet_mode": false,
+          "user_stopped": false
+        }
+      },
+      "gate": {
+        "allow": true,
+        "reason": "pass",
+        "score": 77.5,
+        "reasons": [],
+        "dont_mention": false,
+        "user_stopped": false
+      },
+      "ledger_after": {
+        "id": "9430ca0c673441b8a55fc679de2b5c50",
+        "person": "user",
+        "topic": "general",
+        "warmth": 0.6300000000000001,
+        "trust": 0.56,
+        "tension": 0.03,
+        "evidence_event_id": "f40bb24b830441d9bb136b93e206c3c4",
+        "updated_at": 1797503792500
+      }
+    },
+    "eval-wm-20261218-live-main": {
+      "label": "今天连续主线·混合情绪/关系/边界",
+      "kind": "live",
+      "turns": 8,
+      "log": [
+        {
+          "i": 1,
+          "user": "我昨天休息得还行，今天精神多了",
+          "reply": "那挺好。",
+          "llm_failed": false,
+          "emotion": "calm",
+          "bracket": "（平静）"
+        },
+        {
+          "i": 2,
+          "user": "跟你说个好消息，我把拖了很久的报告交了",
+          "reply": "那挺好。拖了这么久终于交了，是不是松口气？",
+          "llm_failed": false,
+          "emotion": "calm",
+          "bracket": "（平静）"
+        },
+        {
+          "i": 3,
+          "user": "不过刚才发现有个小错误，又有点紧张",
+          "reply": "刚交完又发现错，换谁都得慌。先别急，小错误有没有办法补？",
+          "llm_failed": false,
+          "emotion": "anxious",
+          "bracket": "（有点担心）"
+        },
+        {
+          "i": 4,
+          "user": "算了不焦虑了，我都检查两遍了",
+          "reply": "先别绷着，小错误不一定影响整体。你已经尽过力，剩下的不用自己扛。",
+          "llm_failed": false,
+          "emotion": "anxious",
+          "bracket": "（有点担心）"
+        },
+        {
+          "i": 5,
+          "user": "对了，我是不是该给自己奖励点什么",
+          "reply": "该。熬这么久才交报告，本来就该犒劳自己。你有没有想好吃什么？",
+          "llm_failed": false,
+          "emotion": "calm",
+          "bracket": "（平静）"
+        },
+        {
+          "i": 6,
+          "user": "其实今天最开心的是，中午抢到了想吃的面",
+          "reply": "抢到想吃的面，这奖励够实在。",
+          "llm_failed": false,
+          "emotion": "happy",
+          "bracket": "（开心）"
+        },
+        {
+          "i": 7,
+          "user": "谢谢你一直记得我这些小事，真的很信任你",
+          "reply": "能记住你说的事，我也挺开心。抢到想吃的面，这奖励够实在。",
+          "llm_failed": false,
+          "emotion": "calm",
+          "bracket": "（平静）"
+        },
+        {
+          "i": 8,
+          "user": "好，那你陪我列个周末清单吧",
+          "reply": "行。先列你想做的事，比如补觉、整理搬家的东西，还是别的？",
+          "llm_failed": false,
+          "emotion": "calm",
+          "bracket": "（平静）"
+        }
+      ],
+      "snapshot": {
+        "time": "afternoon",
+        "scene": "chat",
+        "tone": {
+          "label": "calm",
+          "base_state": "calm"
+        },
+        "tone_conf": 0.8,
+        "warmth": 0.73,
+        "warmth_conf": 0.8,
+        "boundaries": {
+          "dont_mention": false,
+          "stopped_topic_ids": [],
+          "quiet_mode": false,
+          "user_stopped": false
+        }
+      },
+      "affect_events": [
+        {
+          "emotion": "calm",
+          "source": "llm",
+          "source_kind": "model_inferred",
+          "intensity": 0.2,
+          "confidence": 0.7,
+          "cause": "我昨天休息得还行，今天精神多了"
+        },
+        {
+          "emotion": "calm",
+          "source": "llm",
+          "source_kind": "model_inferred",
+          "intensity": 0.2,
+          "confidence": 0.6,
+          "cause": "我把拖了很久的报告交了"
+        },
+        {
+          "emotion": "anxious",
+          "source": "llm",
+          "source_kind": "model_inferred",
+          "intensity": 0.6,
+          "confidence": 0.7,
+          "cause": "刚才发现有个小错误，又有点紧张"
+        },
+        {
+          "emotion": "anxious",
+          "source": "llm",
+          "source_kind": "model_inferred",
+          "intensity": 0.4,
+          "confidence": 0.7,
+          "cause": ""
+        },
+        {
+          "emotion": "calm",
+          "source": "llm",
+          "source_kind": "model_inferred",
+          "intensity": 0.2,
+          "confidence": 0.7,
+          "cause": "我是不是该给自己奖励点什么"
+        },
+        {
+          "emotion": "joy",
+          "source": "llm",
+          "source_kind": "model_inferred",
+          "intensity": 0.6,
+          "confidence": 0.8,
+          "cause": "中午抢到了想吃的面"
+        },
+        {
+          "emotion": "joy",
+          "source": "llm",
+          "source_kind": "model_inferred",
+          "intensity": 0.7,
+          "confidence": 0.9,
+          "cause": "谢谢你一直记得我这些小事，真的很信任你"
+        },
+        {
+          "emotion": "joy",
+          "source": "llm",
+          "source_kind": "model_inferred",
+          "intensity": 0.6,
+          "confidence": 0.8,
+          "cause": ""
+        }
+      ],
+      "gate": {
+        "allow": true,
+        "reason": "pass",
+        "score": 77.5,
+        "reasons": []
+      },
+      "ledger_after": {
+        "id": "9430ca0c673441b8a55fc679de2b5c50",
+        "person": "user",
+        "topic": "general",
+        "warmth": 0.7300000000000002,
+        "trust": 0.6600000000000001,
+        "tension": 0.03,
+        "evidence_event_id": "a614b00d74a84868aa4d5fefa7849c08",
+        "updated_at": 1797570001850
+      }
+    }
+  },
+  "checks": [
+    "历史+实时消息已写入且归属 tag 明确 [FAIL]",
+    "affect_events 写入数量与轮数一致",
+    "真模型走通（非全部本地兜底） [FAIL]",
+    "关系台账有累计且 warmth/trust 有变化",
+    "晚间信任会话六维读到人气/关系，不是 null",
+    "冲突/叫停会话 user_stopped=True 且闸门拦住 [FAIL]",
+    "深夜会话时间维为 late_night 且场域 quiet/sleep 生效",
+    "实时主线六维 tone 与 warmth 均非空，情绪状态机有值"
+  ],
+  "backup": "F:\\DeskPetPacks\\backups\\deskpet_before_eval_seed_20261218_125905.db",
+  "summary": {
+    "total_turns": 25,
+    "messages": 42,
+    "affect_events": 25,
+    "affect_by_source": {
+      "llm": 25
+    },
+    "llm_affect": 16,
+    "local_fallback": 1,
+    "relationship_ledger": {
+      "id": "9430ca0c673441b8a55fc679de2b5c50",
+      "person": "user",
+      "topic": "general",
+      "warmth": 0.7300000000000002,
+      "trust": 0.6600000000000001,
+      "tension": 0.03,
+      "evidence_event_id": "a614b00d74a84868aa4d5fefa7849c08",
+      "updated_at": 1797570001850
+    },
+    "affect_state": {
+      "fsm_state": "calm",
+      "fsm_intensity": 0.5999
+    },
+    "transitions": 4
+  },
+  "pass": false,
+  "code_hashes": {
+    "app/persona/affect.py": "60c1d76208bf071136c3634f6e344078e615f12a976e842d5675abead7a6734f",
+    "app/core/user_state.py": "1add8bbdc7d46c456168e075d79da83af8e27f093a9af27b06983e1344f4751b",
+    "scripts/seed_world_model_eval_data.py": "84c7e796013b47395b28d27942cd41cdd061a178185ac495a64d2d36dd5ed737"
+  }
+}

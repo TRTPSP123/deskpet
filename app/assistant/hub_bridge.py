@@ -124,10 +124,20 @@ def list_pending_approvals() -> list[dict]:
             rows = conn.execute(
                 f"SELECT id, platform, prompt, cwd, created_at, updated_at, {model_sel}, {effort_sel} "
                 "FROM tasks WHERE status='waiting_approval' ORDER BY created_at ASC").fetchall()
-            return [{"task_id": r["id"], "platform": r["platform"], "prompt": r["prompt"],
-                     "cwd": r["cwd"], "created_at": r["created_at"],
-                     "model": r["model"] or "", "reasoning_effort": r["reasoning_effort"] or ""}
-                    for r in rows]
+            out = []
+            for r in rows:
+                # K680：待审批说明也先脱敏（审批人要看任务内容，但不能把密钥明文塞进状态接口）
+                raw_prompt = str(r["prompt"] or "")
+                try:
+                    from ..memory import privacy as _privacy
+                    prompt = _privacy.redact_clip(raw_prompt, 600, enabled=True) if raw_prompt else ""
+                except Exception:
+                    prompt = raw_prompt[:600]
+                out.append({"task_id": r["id"], "platform": r["platform"], "prompt": prompt,
+                            "cwd": r["cwd"], "project_name": _project_name(r["cwd"]),
+                            "created_at": r["created_at"],
+                            "model": r["model"] or "", "reasoning_effort": r["reasoning_effort"] or ""})
+            return out
         finally:
             conn.close()
     except Exception as exc:  # noqa: BLE001
@@ -416,11 +426,78 @@ def is_probe_task(prompt: str) -> bool:
     return False
 
 
-def recent_task_bubbles(limit: int = 6) -> list[dict]:
-    """K323：最近任务状态气泡（只读 Hub tasks，不含 prompt 全文/成本/密钥）。
+# K680：照 Shimejiko 1.5 的四阈值降噪（只读任务元数据，不碰任务本身）。
+# - 完成 <8 秒只闪光（sparkle）；完成 >=8 秒才正常欢呼（cheer）；超过 3 分钟额外撒彩带（confetti）；
+# - 待审批只在刚进入的 20 秒内招手（needs_you），之后转静默（气泡仍列出，状态仍是待审批）；
+# - 隐藏 / 共享屏幕 / 演示 / 运行中 / 失败 / 搁置统一 quiet（调用方传 silent=True）。
+BUBBLE_SPARKLE_MS = 8_000
+BUBBLE_NEEDS_YOU_MS = 20_000
+BUBBLE_CONFETTI_MS = 180_000
+BUBBLE_TIERS = ("quiet", "sparkle", "cheer", "needs_you")
+
+
+def _safe_ms(v, default: int = 0) -> int:
+    if isinstance(v, bool) or v is None:
+        return default
+    try:
+        n = int(v)
+    except (TypeError, ValueError, OverflowError):
+        return default
+    return max(0, n)
+
+
+def bubble_tier(status: str, elapsed_ms=0, waiting_ms=0, silent: bool = False) -> tuple[str, str]:
+    """K680 纯函数：任务状态 + 耗时 → (tier, celebrate)。
+
+    tier ∈ quiet / sparkle / cheer / needs_you；celebrate ∈ "" / sparkle / cheer / confetti / wave。
+    阈值：elapsed < 8s 只 sparkle；>=8s 才 cheer；>3min 才 confetti；待审批 20s 内 needs_you。
+    """
+    if silent:
+        return "quiet", ""
+    st = str(status or "").strip().lower()
+    if st == "waiting_approval":
+        if _safe_ms(waiting_ms) <= BUBBLE_NEEDS_YOU_MS:
+            return "needs_you", "wave"
+        return "quiet", ""
+    if st == "done":
+        e = _safe_ms(elapsed_ms)
+        if e < BUBBLE_SPARKLE_MS:
+            return "sparkle", "sparkle"
+        if e > BUBBLE_CONFETTI_MS:
+            return "cheer", "confetti"
+        return "cheer", "cheer"
+    return "quiet", ""
+
+
+def _project_name(cwd) -> str:
+    """只暴露项目文件夹名，不暴露完整路径。"""
+    s = str(cwd or "").strip().replace("\\", "/").rstrip("/")
+    if not s:
+        return ""
+    name = s.rsplit("/", 1)[-1].strip()
+    return name[:60]
+
+
+def _bubble_title(raw_prompt: str) -> str:
+    """气泡标题：先脱敏再截 36 字，绝不回显完整 prompt 或密钥明文。"""
+    raw = " ".join(str(raw_prompt or "").split())
+    if not raw:
+        return ""
+    try:
+        from ..memory import privacy as _privacy
+        return _privacy.redact_clip(raw, 36, enabled=True)
+    except Exception:
+        return raw[:35] + ("…" if len(raw) > 35 else "")
+
+
+def recent_task_bubbles(limit: int = 6, silent: bool = False, now_ms: int | None = None) -> list[dict]:
+    """K323/K680：最近任务状态气泡（只读 Hub tasks，不含 prompt 全文/成本/密钥）。
 
     真实 hub.sqlite3 的 tasks 表没有 token/cost 字段，所以气泡只展示：
     状态 + 工作台昵称 + 标题 + 耗时，不编造成本。
+    K680 增加 tier / celebrate / privacy="project_name_only" / project_name 字段；
+    旧字段（task_id/platform/nickname/platform_label/title/status/status_label/created_at/updated_at/
+    elapsed_ms/error）全部保留兼容。silent=True（隐藏/共享屏幕/演示）时全部 tier=quiet。
     """
     try:
         limit = max(1, min(int(limit), 20))
@@ -437,12 +514,13 @@ def recent_task_bubbles(limit: int = 6) -> list[dict]:
         created_col = "created_at" if "created_at" in cols else "0"
         updated_col = "updated_at" if "updated_at" in cols else created_col
         error_col = "error" if "error" in cols else "''"
+        cwd_col = "cwd" if "cwd" in cols else "''"
         order_col = "updated_at" if "updated_at" in cols else ("created_at" if "created_at" in cols else "rowid")
         rows = conn.execute(
             f"SELECT id, platform, prompt, status, {created_col} AS created_at, "
-            f"{updated_col} AS updated_at, {error_col} AS error "
+            f"{updated_col} AS updated_at, {error_col} AS error, {cwd_col} AS cwd "
             f"FROM tasks ORDER BY {order_col} DESC LIMIT ?", (max(limit * 6, 40),)).fetchall()
-        now = int(time.time() * 1000)
+        now = _safe_ms(now_ms, int(time.time() * 1000)) if now_ms is not None else int(time.time() * 1000)
         out = []
         for r in rows:
             if len(out) >= limit:
@@ -450,12 +528,19 @@ def recent_task_bubbles(limit: int = 6) -> list[dict]:
             if is_probe_task(r["prompt"]):
                 continue
             raw = " ".join(str(r["prompt"] or "").split())
-            title = raw[:36] + ("…" if len(raw) > 36 else "")
+            title = _bubble_title(raw)
             st = str(r["status"] or "").strip() or "queued"
-            created = int(r["created_at"] or 0)
-            updated = int(r["updated_at"] or created or now)
+            created = _safe_ms(r["created_at"], 0)
+            updated = _safe_ms(r["updated_at"], 0) or created or now
             end = updated if st in ("done", "failed", "cancelled") else now
+            elapsed = max(0, end - created) if created else 0
+            waiting = max(0, now - updated) if updated else 0
+            tier, celebrate = bubble_tier(st, elapsed, waiting, silent=bool(silent))
             platform = str(r["platform"] or "").strip().lower()
+            try:
+                cwd = r["cwd"] or ""
+            except Exception:
+                cwd = ""
             out.append({
                 "task_id": str(r["id"] or ""),
                 "platform": platform,
@@ -466,8 +551,13 @@ def recent_task_bubbles(limit: int = 6) -> list[dict]:
                 "status_label": _BUBBLE_STATUS_LABELS.get(st, st or "未知"),
                 "created_at": created,
                 "updated_at": updated,
-                "elapsed_ms": max(0, end - created) if created else 0,
+                "elapsed_ms": elapsed,
                 "error": str(r["error"] or "")[:160],
+                # K680：四阈值降噪 + 只暴露项目文件夹名
+                "tier": tier,
+                "celebrate": celebrate,
+                "privacy": "project_name_only",
+                "project_name": _project_name(cwd),
             })
         return out
     except Exception:
@@ -479,6 +569,39 @@ def recent_task_bubbles(limit: int = 6) -> list[dict]:
 
 _WORK_DONE_FRESH_MS = 10 * 60 * 1000     # 完成后只亮 10 分钟
 _WORK_FAILED_FRESH_MS = 30 * 60 * 1000   # 失败后亮 30 分钟，方便回看
+
+# K668：头顶状态小标用——把任务标题归成 4 种「我在干嘛」：查资料 / 写东西 / 用电脑 / 思考。
+# 只看标题（recent_task_bubbles 本来就不吐 prompt 全文），关键词按命中长度累加，同分按下列顺序。
+_WORK_ACTIVITY_RULES = (
+    ("searching", "查资料", (
+        "搜索", "搜一下", "搜一搜", "搜下", "查资料", "查一下", "查查", "查询", "检索", "调研",
+        "找资料", "找一下", "百度", "谷歌", "google", "search", "research", "arxiv", "wiki", "浏览网页")),
+    ("writing", "写东西", (
+        "写一篇", "写一份", "写个", "写一下", "写点", "帮我写", "写封", "写邮件", "文案", "改写",
+        "润色", "翻译", "总结", "报告", "稿子", "文章", "周报", "日报", "笔记", "纪要", "大纲",
+        "draft", "write", "rewrite", "translate", "outline")),
+    ("computer", "用电脑", (
+        "电脑", "终端", "命令行", "命令", "运行", "执行", "部署", "构建", "打包", "编译", "安装",
+        "下载", "文件", "文件夹", "代码", "程序", "bug", "修复", "调试", "脚本", "浏览器", "网页",
+        "截图", "自动化", "操作", "点击", "python", "node", "npm", "git", "powershell", "shell",
+        "bash", "sql", "数据库", "表格", "excel", "exe", "api")),
+)
+
+
+def classify_work_activity(text: str) -> tuple[str, str]:
+    """K668：任务标题 → (activity, activity_label)，四类：查资料 / 写东西 / 用电脑 / 思考。
+
+    命中关键词长度累加取最高分；同分按 查资料 → 写东西 → 用电脑 的固定顺序；都没命中就是思考。
+    纯函数、不读库、不抛错，前端和单测都可直接调。
+    """
+    t = str(text or "").strip().lower()
+    best = ("thinking", "思考", 0)
+    if t:
+        for cat, label, kws in _WORK_ACTIVITY_RULES:
+            score = sum(len(k) for k in kws if k in t)
+            if score > best[2]:
+                best = (cat, label, score)
+    return best[0], best[1]
 
 
 def work_status(now_ms: int | None = None) -> dict:
@@ -499,6 +622,7 @@ def work_status(now_ms: int | None = None) -> dict:
     base = {"enabled": enabled, "state": "idle" if enabled else "off", "label": "",
             "title": "", "task_id": "", "nickname": "", "platform": "",
             "platform_label": "", "status_label": "", "updated_at": 0, "elapsed_ms": 0,
+            "activity": "", "activity_label": "",
             "waiting_count": 0, "working_count": 0, "active_items": []}
     if not enabled:
         return base
@@ -545,6 +669,8 @@ def work_status(now_ms: int | None = None) -> dict:
         label = f"{nick}刚忙完"
     else:
         label = f"{nick}这次没干成"
+    # K668：头顶状态小标——灯光管语气，小标管「我在干嘛」；只从标题归类，不额外读库。
+    act_id, act_label = classify_work_activity(str(pick.get("title") or ""))
     return {**base, "state": state, "label": label,
             "title": str(pick.get("title") or ""),
             "task_id": str(pick.get("task_id") or ""),
@@ -553,6 +679,7 @@ def work_status(now_ms: int | None = None) -> dict:
             "status_label": str(pick.get("status_label") or ""),
             "updated_at": int(pick.get("updated_at") or 0),
             "elapsed_ms": int(pick.get("elapsed_ms") or 0),
+            "activity": act_id, "activity_label": act_label,
             "waiting_count": waiting_count, "working_count": working_count,
             "active_items": active_items}
 
@@ -586,11 +713,30 @@ def task_board_rows(limit: int = 100) -> list[dict]:
         conn = _hub_read_conn()
         if not conn or not _has_table(conn, "task_cards"):
             return []
-        rows = conn.execute(
-            "SELECT c.thread_id, c.platform, c.title, c.goal, c.summary, c.status AS card_status, "
-            "c.latest_task_id, c.updated_at, c.created_at, c.artifacts_json, t.status AS task_status "
-            "FROM task_cards c LEFT JOIN tasks t ON t.id=c.latest_task_id "
-            "ORDER BY c.updated_at DESC LIMIT ?", (limit,)).fetchall()
+        # K681：把“会话是为哪个任务而开”一并带出；旧库还没有绑定列时安全回落
+        sess_bind = False
+        try:
+            scols = {r[1] for r in conn.execute("PRAGMA table_info(sessions)").fetchall()}
+            sess_bind = {"thread_id", "task_title", "reuse_count"} <= scols
+        except Exception:
+            sess_bind = False
+        if sess_bind:
+            rows = conn.execute(
+                "SELECT c.thread_id, c.platform, c.title, c.goal, c.summary, c.status AS card_status, "
+                "c.latest_task_id, c.updated_at, c.created_at, c.artifacts_json, c.session_id, "
+                "t.status AS task_status, s.task_title AS session_task_title, "
+                "s.reuse_count AS session_reuse_count "
+                "FROM task_cards c LEFT JOIN tasks t ON t.id=c.latest_task_id "
+                "LEFT JOIN sessions s ON s.session_id=c.session_id "
+                "ORDER BY c.updated_at DESC LIMIT ?", (limit,)).fetchall()
+        else:
+            rows = conn.execute(
+                "SELECT c.thread_id, c.platform, c.title, c.goal, c.summary, c.status AS card_status, "
+                "c.latest_task_id, c.updated_at, c.created_at, c.artifacts_json, "
+                "'' AS session_id, t.status AS task_status, '' AS session_task_title, "
+                "0 AS session_reuse_count "
+                "FROM task_cards c LEFT JOIN tasks t ON t.id=c.latest_task_id "
+                "ORDER BY c.updated_at DESC LIMIT ?", (limit,)).fetchall()
         out = []
         for r in rows:
             st = (r["task_status"] or r["card_status"] or "").strip()
@@ -600,6 +746,9 @@ def task_board_rows(limit: int = 100) -> list[dict]:
                 "status_label": _STATUS_LABELS.get(st, st or "未知"),
                 "latest_task_id": r["latest_task_id"] or "", "updated_at": r["updated_at"] or 0,
                 "created_at": r["created_at"] or 0,
+                "session_id": (r["session_id"] if "session_id" in r.keys() else "") or "",
+                "session_task_title": (r["session_task_title"] if "session_task_title" in r.keys() else "") or "",
+                "session_reuse_count": int((r["session_reuse_count"] if "session_reuse_count" in r.keys() else 0) or 0),
             })
         return out
     except Exception:
@@ -656,24 +805,53 @@ def board_prompt_text(limit: int = 12) -> str:
     if not snap.get("total") and not snap.get("pending_clarification"):
         return ""
     c = snap["counts"]
-    lines = [f"【任务总板】共 {c['total']} 个任务（进行中 {c['running']} / 待审批 {c['waiting_approval']} / "
-             f"已完成 {c['done']} / 搁置·失败 {c['failed'] + c['cancelled']}）"]
+    head = (f"【任务总板】共 {c['total']} 个任务（进行中 {c['running']} / 待审批 {c['waiting_approval']} / "
+            f"已完成 {c['done']} / 搁置·失败 {c['failed'] + c['cancelled']}）")
+    row_lines: list[str] = []
     for r in snap["recent"]:
         up = time.strftime("%m-%d %H:%M", time.localtime(float(r["updated_at"] or 0) / 1000.0))
-        lines.append(f"- {r['thread_id']}｜{_PLATFORM_LABELS.get(r['platform'], r['platform'])}｜"
-                     f"{str(r['title'] or '')[:36]}｜{r['status_label']}｜{up}")
+        sess = str(r.get("session_id") or "")
+        line = (f"- {r['thread_id']}｜{_PLATFORM_LABELS.get(r['platform'], r['platform'])}｜"
+                f"{str(r['title'] or '')[:36]}｜{r['status_label']}｜{up}")
+        if sess:
+            line += f"｜会话 {sess}"
+        row_lines.append(line)
     rest = int(snap["total"]) - len(snap["recent"])
-    if rest > 0:
-        lines.append(f"- （还有 {rest} 个任务，调用 list_task_board 查看）")
-    lines.append("用法：用户提到/指代某个任务时用 search_tasks(query) 或 get_task_card(thread_id) 查看任务卡；"
-                 "不确定是哪个任务时调用 ask_task_clarification 向用户确认，不能猜；新任务才 dispatch_task。")
+    tail_lines: list[str] = [
+        "用法：用户提到/指代某个任务时用 search_tasks(query) 或 get_task_card(thread_id) 查看任务卡；"
+        "项目名=动作+对象短名（≤18字，重名自动带·2），派新任务时在 dispatch_task 传 title（如“整理本周周报”），"
+        "改名用 rename_task(thread_id,title)；"
+        "同一任务续派必须 resume_task(task_id, prompt) 或 dispatch_task(task_ref=thread_id, session 留空)，"
+        "Hub 会复用该任务已开的会话，禁止每句话 session=new 新开窗口；只有明确另开才 force_new=true；"
+        "新任务才 dispatch_task（session 留空/auto）；不确定是哪个任务时调用 ask_task_clarification 向用户确认，不能猜。"]
     pc = snap.get("pending_clarification")
     if pc:
         cand_txt = "、".join(
             f"{x.get('thread_id','')}《{str(x.get('title',''))[:24]}》({x.get('status','')})"
             for x in (pc.get("candidates") or []) if isinstance(x, dict)) or "（无候选）"
-        lines.append(f"【待确认问题】还没得到用户回答：“{str(pc.get('question',''))[:160]}”。候选：{cand_txt}。"
-                     "若用户回答“是/对”→确认对应候选并先调用 clear_task_clarification；“不是/不知道”→继续问细节或重列候选；不要猜。")
+        tail_lines.append(
+            f"【待确认问题】还没得到用户回答：“{str(pc.get('question',''))[:160]}”。候选：{cand_txt}。"
+            "若用户回答“是/对”→确认对应候选并先调用 clear_task_clarification；“不是/不知道”→继续问细节或重列候选；不要猜。")
+    # K681：先给用法与待确认问题留足预算；任务行放不下就截断并注明还有多少条，保证续派规则不被 1600 字上限切掉
+    budget = 1600 - len(head) - 1 - sum(len(t) + 1 for t in tail_lines)
+    chosen: list[str] = []
+    used = 0
+    dropped = 0
+    for idx, line in enumerate(row_lines):
+        left = len(row_lines) - idx
+        remaining_after = rest + left - 1
+        reserve = (len(f"- （还有 {remaining_after} 个任务，调用 list_task_board 查看）") + 1) if remaining_after > 0 else 0
+        if used + len(line) + 1 + reserve <= budget:
+            chosen.append(line)
+            used += len(line) + 1
+        else:
+            dropped = rest + left
+            break
+    if dropped:
+        chosen.append(f"- （还有 {dropped} 个任务，调用 list_task_board 查看）")
+    elif rest > 0:
+        chosen.append(f"- （还有 {rest} 个任务，调用 list_task_board 查看）")
+    lines = [head] + chosen + tail_lines
     text = "\n".join(lines)
     if len(text) > 1600:
         text = text[:1590] + "…"

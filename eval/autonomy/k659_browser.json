@@ -1,0 +1,633 @@
+{
+  "suite": "k659_browser",
+  "passed": 45,
+  "failed": 0,
+  "total": 45,
+  "results": [
+    {
+      "name": "K658 预览页完整保留：标题/6 个语气预设/画布/总开关默认开",
+      "ok": true,
+      "detail": "{\"h1\": \"语气氛围灯\", \"chips\": 6}"
+    },
+    {
+      "name": "随声面板就位：4 个按钮/6 项指标/柱状画布，默认关闭且不自动申请麦克风",
+      "ok": true,
+      "detail": "{\"ambDefault\": false, \"msg\": \"随声灯光未开启。想试一下可以直接点「本地节拍 120 BPM」，不用开麦克风。\"}"
+    },
+    {
+      "name": "本地节拍 120 BPM：稳定识别为音乐、BPM≈120、脉动≈2Hz、紫粉色相(250–340°)、亮度脉动起来",
+      "ok": true,
+      "detail": "{\"active_ratio\": 1.0, \"kinds\": {\"music\": 31}, \"bpm_median\": 120, \"hz_median\": 1.995, \"hue_median\": 278.0, \"b_max\": 0.6997, \"beat_max\": 1.0}"
+    },
+    {
+      "name": "节拍演示：CSS 变量/面板指标/柱状样本同步，且全程没调用 getUserMedia",
+      "ok": true,
+      "detail": "{\"css\": {\"hue\": \"279\", \"b\": \"0.538\", \"op\": \"0.570\", \"pulse\": \"0.418\", \"hz\": \"2.00\"}, \"meter\": {\"kind\": \"音乐\", \"bpm\": \"120\", \"level\": \"18%\", \"beat\": \"43%\", \"bass\": \"57%\", \"treble\": \"0%\"}, \"bars\": 56, \"gum\": 0}"
+    },
+    {
+      "name": "本地人声：稳定识别为人声、青蓝色相(188–216°)、BPM 不误报、亮度随响度起伏",
+      "ok": true,
+      "detail": "{\"active_ratio\": 1.0, \"kinds\": {\"voice\": 29}, \"hue_median\": 200.0, \"bpm_median\": 0, \"b_max\": 0.5743, \"level_max\": 0.3417}"
+    },
+    {
+      "name": "音乐与人声灯效可区分：音乐紫粉/约 2Hz/有 BPM，人声青蓝/无 BPM/色相明显不同",
+      "ok": true,
+      "detail": "{\"beatHue\": \"279\", \"voiceHue\": \"201\", \"gum\": 0}"
+    },
+    {
+      "name": "点「停止」：随声模式清空、灯灭、指标归零、消息提示已释放",
+      "ok": true,
+      "detail": "{\"mode\": null, \"meter\": \"安静\", \"msg\": \"随声灯光已停止，麦克风/演示流已释放。\"}"
+    },
+    {
+      "name": "点「开麦克风」：真实走 getUserMedia，来源=mic、监听中、无错误，面板显示电平/类型",
+      "ok": true,
+      "detail": "{\"calls\": 1, \"mode\": \"mic\", \"tracks\": [\"live\"], \"kind\": \"voice\"}"
+    },
+    {
+      "name": "关掉说话灯光总开关：随声立即停听、音轨 readyState=ended，但偏好仍保留(on)",
+      "ok": true,
+      "detail": "{\"mode\": null, \"tracks\": [\"ended\"], \"pref\": \"on\"}"
+    },
+    {
+      "name": "重新打开总开关：偏好为 on 自动恢复麦克风监听",
+      "ok": true,
+      "detail": "{\"mode\": \"mic\", \"calls\": [1, 2]}"
+    },
+    {
+      "name": "手动停止麦克风：偏好写 off、全部音轨 ended，不再自动重开",
+      "ok": true,
+      "detail": "{\"mode\": null, \"pref\": false, \"ls\": \"off\", \"tracks\": [\"ended\", \"ended\"]}"
+    },
+    {
+      "name": "语音与随声互斥：开始说话→随声停止；再开随声→说话引擎停止（不会两个灯抢）",
+      "ok": true,
+      "detail": "{\"afterSpeech\": {\"amb\": null, \"speech\": true}, \"afterAmb\": {\"amb\": \"demo-voice\", \"speech\": false}}"
+    },
+    {
+      "name": "随声节拍动图已生成：18 帧紫粉灯随鼓点脉动",
+      "ok": true,
+      "detail": "{\"frames\": 18, \"size\": 1814917, \"sizePx\": [560, 446]}"
+    },
+    {
+      "name": "预览页无 pageerror",
+      "ok": true,
+      "detail": "[]"
+    },
+    {
+      "name": "?auto=ambient-beat 自动进入随声节拍演示且无报错",
+      "ok": true,
+      "detail": "{\"mode\": \"demo-beat\", \"kind\": \"music\", \"errors\": []}"
+    },
+    {
+      "name": "壳页 K659 元素就位：随声复选框/提示/顶部「正在听」角标，内层接口已加载",
+      "ok": true,
+      "detail": "{\"frames\": [\"http://127.0.0.1:64586/shell.html\", \"about:blank\", \"http://127.0.0.1:64586/index.html?v=20261223c\", \"about:blank\", \"about:blank\"]}"
+    },
+    {
+      "name": "菜单默认：随声复选框未勾选、可用、无报错提示，角标隐藏",
+      "ok": true,
+      "detail": "{\"info\": {\"enabled\": true, \"listening\": false, \"kind\": \"silence\", \"bpm\": 0, \"error\": \"\", \"pref\": false}, \"badgeHidden\": true, \"badgeText\": \"正在听\", \"micChecked\": false, \"micDisabled\": false, \"hint\": \"\", \"hintHidden\": true}"
+    },
+    {
+      "name": "内层随声节拍联动到壳：根变量转紫粉(250–340°)、边光/光环/灯圈亮起、气泡模式=ambient",
+      "ok": true,
+      "detail": "{\"css\": {\"hue\": \"287\", \"b\": \"0.676\", \"op\": \"0.717\", \"pulse\": \"0.545\", \"hz\": \"1.97\", \"scale\": \"1.027\"}, \"edge\": \"0.5019\", \"halo\": \"0.717\", \"ring\": \"0.58794\"}"
+    },
+    {
+      "name": "壳页「正在听」角标与菜单状态：显示「正在听 · 音乐 …BPM」，复选框勾选、提示隐私说明",
+      "ok": true,
+      "detail": "{\"info\": {\"enabled\": true, \"listening\": true, \"kind\": \"music\", \"bpm\": 120, \"error\": \"\", \"pref\": true}, \"badgeHidden\": false, \"badgeText\": \"正在听 · 音乐 120 BPM\", \"micChecked\": true, \"micDisabled\": false, \"hint\": \"只在本机内存里分析，不录音、不保存、不上传。\", \"hintHidden\": false}"
+    },
+    {
+      "name": "内层停止随声：壳页角标隐藏、灯熄灭、复选框回到未勾选",
+      "ok": true,
+      "detail": "{\"info\": {\"info\": {\"enabled\": true, \"listening\": false, \"kind\": \"silence\", \"bpm\": 0, \"error\": \"\", \"pref\": false}, \"badgeHidden\": true, \"badgeText\": \"正在听\", \"micChecked\": false, \"micDisabled\": false, \"hint\": \"\", \"hintHidden\": true}, \"edge\": \"0\"}"
+    },
+    {
+      "name": "壳页勾选随声：内层真实开麦克风、壳角标显示「正在听…」、提示改为本地分析说明",
+      "ok": true,
+      "detail": "{\"info\": {\"info\": {\"enabled\": true, \"listening\": true, \"kind\": \"silence\", \"bpm\": 0, \"error\": \"\", \"pref\": true}, \"badgeHidden\": false, \"badgeText\": \"正在听 · 安静\", \"micChecked\": true, \"micDisabled\": false, \"hint\": \"只在本机内存里分析，不录音、不保存、不上传。\", \"hintHidden\": false}, \"innerMode\": \"mic\", \"calls\": 1, \"tracks\": [\"live\"]}"
+    },
+    {
+      "name": "壳页取消勾选：内层停止监听、音轨 ended、偏好写 off、角标隐藏",
+      "ok": true,
+      "detail": "{\"info\": {\"info\": {\"enabled\": true, \"listening\": false, \"kind\": \"silence\", \"bpm\": 0, \"error\": \"\", \"pref\": false}, \"badgeHidden\": true, \"badgeText\": \"正在听\", \"micChecked\": false, \"micDisabled\": false, \"hint\": \"\", \"hintHidden\": true}, \"tracks\": [\"ended\"], \"pref\": false}"
+    },
+    {
+      "name": "主灯光总开关关掉：随声停听+音轨释放，偏好保留（壳复选框 checked+disabled），角标隐藏",
+      "ok": true,
+      "detail": "{\"info\": {\"info\": {\"enabled\": false, \"listening\": false, \"kind\": \"silence\", \"bpm\": 0, \"error\": \"\", \"pref\": true}, \"badgeHidden\": true, \"badgeText\": \"正在听\", \"micChecked\": true, \"micDisabled\": true, \"hint\": \"说话灯光总开关关着，随声灯光先停着。\", \"hintHidden\": false}, \"tracks\": [\"ended\", \"ended\"]}"
+    },
+    {
+      "name": "重新打开主灯光总开关：偏好为开，随声麦克风自动恢复监听",
+      "ok": true,
+      "detail": "{\"info\": {\"enabled\": true, \"listening\": true, \"kind\": \"silence\", \"bpm\": 0, \"error\": \"\", \"pref\": true}, \"badgeHidden\": false, \"badgeText\": \"正在听 · 安静\", \"micChecked\": true, \"micDisabled\": false, \"hint\": \"只在本机内存里分析，不录音、不保存、不上传。\", \"hintHidden\": false}"
+    },
+    {
+      "name": "K658 说话语气灯在壳页仍正常：急促说话暖红(<45°)且停止后熄灭",
+      "ok": true,
+      "detail": "{\"hue\": \"9\", \"edge\": \"0.4207\"}"
+    },
+    {
+      "name": "壳页无 pageerror",
+      "ok": true,
+      "detail": "[]"
+    },
+    {
+      "name": "机器人形态：新增「随声关」按钮与顶部「正在听」角标（默认隐藏），灯为待机 idle",
+      "ok": true,
+      "detail": "{\"btn\": \"随声关\", \"cls\": \"robot-light idle\"}"
+    },
+    {
+      "name": "机器人随声·音乐：灯层 active+ambient、紫粉(250–340°)、≈2Hz、光环/灯圈可见、按钮亮起",
+      "ok": true,
+      "detail": "{\"css\": {\"hue\": \"283\", \"b\": \"0.608\", \"op\": \"0.645\", \"hz\": \"1.98\", \"pulse\": \"0.449\", \"scale\": \"1.020\"}, \"ui\": {\"haloOp\": \"0.645\", \"ringOp\": \"0.7089\", \"micText\": \"随声\", \"lightCls\": \"robot-light ambient active\"}}"
+    },
+    {
+      "name": "机器人顶部角标显示「正在听 · 音乐 …BPM」，主窗状态键已写入迷你窗可读的 active 帧",
+      "ok": true,
+      "detail": "{\"listen\": \"正在听 · 音乐 120 BPM\", \"saved\": \"{\\\"at\\\":1798081802150,\\\"active\\\":true,\\\"mode\\\":\\\"ambient\\\",\\\"source\\\":\\\"demo\\\",\\\"ambientKind\\\":\\\"music\\\",\\\"bpm\\\":120,\\\"state\\\":{\\\"active\\\":true,\\\"mode\\\":\\\"ambient\\\",\\\"source\\\":\\\"demo\\\",\\\"ambi\"}"
+    },
+    {
+      "name": "机器人随声·人声：青蓝(188–216°)、无 BPM、角标「正在听 · 人声」、与音乐色相/频率明显不同",
+      "ok": true,
+      "detail": "{\"musicHue\": \"283\", \"voiceHue\": \"201\", \"listen\": \"正在听 · 人声\"}"
+    },
+    {
+      "name": "显示优先级：说话时压过随声（暖红<45°、去 ambient 类），说完自动交还随声青蓝灯",
+      "ok": true,
+      "detail": "{\"speechCls\": \"robot-light active\", \"backCls\": \"robot-light active ambient\", \"backHue\": \"199\"}"
+    },
+    {
+      "name": "机器人点「随声」关闭：模式清空、角标隐藏、按钮回「随声关」、偏好写 off",
+      "ok": true,
+      "detail": "{\"btn\": \"随声关\", \"hidden\": true, \"pref\": false}"
+    },
+    {
+      "name": "机器人点「随声」打开真麦克风：走 getUserMedia、按钮变「随声」、角标显示正在听、音轨 live",
+      "ok": true,
+      "detail": "{\"btn\": \"随声\", \"hidden\": false, \"listen\": \"正在听 · 安静\", \"calls\": 1, \"tracks\": [\"live\"]}"
+    },
+    {
+      "name": "机器人再点「随声」关闭真麦克风：音轨 ended、偏好 off、角标隐藏",
+      "ok": true,
+      "detail": "{\"btn\": \"随声关\", \"tracks\": [\"ended\"], \"pref\": false, \"hidden\": true}"
+    },
+    {
+      "name": "机器人形态无 pageerror",
+      "ok": true,
+      "detail": "[]"
+    },
+    {
+      "name": "迷你窗随声灯默认熄灭（--ml-op=0、无 vl-speaking 类，不申请麦克风）",
+      "ok": true,
+      "detail": "{\"speaking\": false, \"css\": {\"hue\": \"\", \"hue2\": \"\", \"b\": \"0\", \"op\": \"0\", \"pulse\": \"0\", \"scale\": \"\"}}"
+    },
+    {
+      "name": "迷你窗读取主窗状态：随声亮起、紫粉 272°、--ml-op/亮度/波峰写入、光晕与灯圈实际可见",
+      "ok": true,
+      "detail": "{\"m\": {\"available\": true, \"enabled\": true, \"source\": \"main\", \"at\": 1798081805601, \"state\": {\"active\": true, \"mode\": \"ambient\", \"source\": \"demo\", \"ambientKind\": \"music\", \"hue\": 272, \"hue2\": 314, \"brightness\": 0.82, \"opacity\": 0.86, \"wave\": 0.72, \"scale\": 1.03, \"pulseHz\": 2, \"bpm\": 120, \"level\": 0.5}, \"speaking\": true, \"css\": {\"hue\": \"272\", \"hue2\": \"314\", \"b\": \"0.820\", \"op\": \"0.860\", \"pulse\": \"0.720\", \"scale\": \"1.030\"}}, \"haloOpacity\": \"0.86\", \"ringOpacity\": \"0.774\"}"
+    },
+    {
+      "name": "主窗状态超过 900ms 没更新：迷你窗自动过期熄灯",
+      "ok": true,
+      "detail": "{\"speaking\": false, \"op\": \"0\"}"
+    },
+    {
+      "name": "迷你窗优先级：迷你对话窗在播语音时，miniChat 状态压过主窗状态（青蓝 196°）",
+      "ok": true,
+      "detail": "{\"source\": \"miniChat\", \"hue\": \"196\"}"
+    },
+    {
+      "name": "miniChat 状态过期后回落到主窗状态（紫粉 272°）",
+      "ok": true,
+      "detail": "{\"source\": \"main\", \"hue\": \"272\"}"
+    },
+    {
+      "name": "主灯光总开关 off 时：即使状态键是 active，迷你窗也强制熄灭",
+      "ok": true,
+      "detail": "{\"speaking\": false, \"enabled\": false}"
+    },
+    {
+      "name": "mini_chat 播报（cadence）：写 miniChat 状态键 active=true、青蓝色相；迷你窗优先读 miniChat 并亮灯",
+      "ok": true,
+      "detail": "{\"stored\": {\"at\": 1798081808706, \"active\": true, \"state\": {\"active\": true, \"mode\": \"miniChat\", \"source\": \"miniChat\", \"hue\": 195, \"hue2\": 231, \"brightness\": 0.3348, \"opacity\": 0.3548, \"wave\": 0.6995, \"scale\": 0.9927, \"pulseHz\": 0.603, \"urgency\": 0.02, \"level\": 0}}, \"mini\": {\"source\": \"miniChat\", \"hue\": \"195\", \"speaking\": true}}"
+    },
+    {
+      "name": "mini_chat 停止播报：状态键写 inactive，迷你窗灯灭",
+      "ok": true,
+      "detail": "{\"stored\": {\"at\": 1798081809174, \"active\": false, \"state\": {\"active\": false, \"hue\": 195, \"hue2\": 231, \"pulseHz\": 0.603}}, \"miniSpeaking\": false}"
+    },
+    {
+      "name": "mini_chat 真音频播放：状态键 active、按真实声音给出亮度/色相；播完自动熄灭",
+      "ok": true,
+      "detail": "{\"mid\": {\"active\": true, \"mode\": \"miniChat\", \"source\": \"miniChat\", \"hue\": 193, \"hue2\": 229, \"brightness\": 0.4537, \"opacity\": 0.4809, \"wave\": 0.0087, \"scale\": 0.9784, \"pulseHz\": 1.418, \"urgency\": 0.3004, \"level\": 0.7706}, \"endActive\": false}"
+    },
+    {
+      "name": "迷你窗与迷你对话窗无 pageerror",
+      "ok": true,
+      "detail": "[]"
+    }
+  ],
+  "evidence": {
+    "preview": {
+      "beat": {
+        "stats": {
+          "n": 31,
+          "active_n": 31,
+          "kinds": {
+            "music": 31
+          },
+          "active_ratio": 1.0,
+          "bpm_median": 120,
+          "hz_median": 1.995,
+          "b_max": 0.6997,
+          "b_mean": 0.6044,
+          "hue_median": 278.0,
+          "hue_min": 269.0,
+          "hue_max": 279.0,
+          "level_max": 0.3347,
+          "bass_max": 0.6521,
+          "treble_max": 0.0402,
+          "beat_max": 1.0
+        },
+        "css": {
+          "hue": "279",
+          "b": "0.538",
+          "op": "0.570",
+          "pulse": "0.418",
+          "hz": "2.00"
+        },
+        "meter": {
+          "kind": "音乐",
+          "bpm": "120",
+          "level": "18%",
+          "beat": "43%",
+          "bass": "57%",
+          "treble": "0%"
+        },
+        "bars": 56
+      },
+      "voice": {
+        "stats": {
+          "n": 29,
+          "active_n": 29,
+          "kinds": {
+            "voice": 29
+          },
+          "active_ratio": 1.0,
+          "bpm_median": 0,
+          "hz_median": 1.574,
+          "b_max": 0.5743,
+          "b_mean": 0.5,
+          "hue_median": 200.0,
+          "hue_min": 197.0,
+          "hue_max": 201.0,
+          "level_max": 0.3417,
+          "bass_max": 0.6023,
+          "treble_max": 0.2825,
+          "beat_max": 0.0209
+        },
+        "css": {
+          "hue": "201",
+          "b": "0.511",
+          "op": "0.542",
+          "pulse": "0.396",
+          "hz": "1.61"
+        },
+        "meterKind": "人声"
+      },
+      "mic": {
+        "mode": "mic",
+        "error": "",
+        "engine": {
+          "listening": true,
+          "source": "mic",
+          "audioContext": "running",
+          "kind": "voice",
+          "bpm": 0,
+          "state": {
+            "active": true,
+            "listening": true,
+            "mode": "ambient",
+            "source": "mic",
+            "ambientKind": "voice",
+            "t": 0.6,
+            "urgency": 0.1285,
+            "pulseHz": 1.431,
+            "brightness": 0.3964,
+            "opacity": 0.4202,
+            "wave": 0.4663,
+            "hue": 197,
+            "hue2": 229,
+            "sat": 88,
+            "scale": 1.0002,
+            "level": 0.179,
+            "bass": 0.4748,
+            "mid": 0.3493,
+            "treble": 0.2261,
+            "centroid": 0.214,
+            "bpm": 0,
+            "beat": 0.6637,
+            "regularity": 0,
+            "onsetRate": 0,
+            "audioAttached": true
+          }
+        },
+        "tracks": [
+          "live"
+        ]
+      },
+      "gif": {
+        "frames": 18,
+        "size": 1814917,
+        "sizePx": [
+          560,
+          446
+        ]
+      }
+    },
+    "shell": {
+      "beat": {
+        "info": {
+          "info": {
+            "enabled": true,
+            "listening": true,
+            "kind": "music",
+            "bpm": 120,
+            "error": "",
+            "pref": true
+          },
+          "badgeHidden": false,
+          "badgeText": "正在听 · 音乐 120 BPM",
+          "micChecked": true,
+          "micDisabled": false,
+          "hint": "只在本机内存里分析，不录音、不保存、不上传。",
+          "hintHidden": false
+        },
+        "shell": {
+          "css": {
+            "hue": "287",
+            "b": "0.676",
+            "op": "0.717",
+            "pulse": "0.545",
+            "hz": "1.97",
+            "scale": "1.027"
+          },
+          "edgeOpacity": "0.5019",
+          "haloOpacity": "0.717",
+          "ringOpacity": "0.58794",
+          "speakingClass": true
+        },
+        "inner": {
+          "mode": "demo-beat",
+          "info": {
+            "enabled": true,
+            "listening": true,
+            "kind": "music",
+            "bpm": 120,
+            "error": "",
+            "pref": true
+          },
+          "last": {
+            "active": true,
+            "listening": true,
+            "mode": "ambient",
+            "source": "demo",
+            "ambientKind": "music",
+            "t": 1.825,
+            "urgency": 0.754,
+            "pulseHz": 1.974,
+            "brightness": 0.6764,
+            "opacity": 0.7169,
+            "wave": 0.5446,
+            "hue": 287,
+            "hue2": 329,
+            "sat": 92,
+            "scale": 1.0266,
+            "level": 0.1291,
+            "bass": 0.5922,
+            "mid": 0.0719,
+            "treble": 0.0102,
+            "centroid": 0.342,
+            "bpm": 120,
+            "beat": 0.3303,
+            "regularity": 0.9974,
+            "onsetRate": 0,
+            "audioAttached": true
+          }
+        }
+      },
+      "mic": {
+        "info": {
+          "info": {
+            "enabled": true,
+            "listening": true,
+            "kind": "silence",
+            "bpm": 0,
+            "error": "",
+            "pref": true
+          },
+          "badgeHidden": false,
+          "badgeText": "正在听 · 安静",
+          "micChecked": true,
+          "micDisabled": false,
+          "hint": "只在本机内存里分析，不录音、不保存、不上传。",
+          "hintHidden": false
+        },
+        "innerMode": "mic",
+        "tracks": [
+          "live"
+        ]
+      }
+    },
+    "robot": {
+      "music": {
+        "debug": {
+          "css": {
+            "hue": "283",
+            "b": "0.608",
+            "op": "0.645",
+            "hz": "1.98",
+            "pulse": "0.449",
+            "scale": "1.020"
+          },
+          "lightClass": "robot-light ambient active",
+          "ambientMode": "demo-beat"
+        },
+        "ui": {
+          "haloOp": "0.645",
+          "ringOp": "0.7089",
+          "listenHidden": false,
+          "listenText": "正在听 · 音乐 120 BPM",
+          "micText": "随声",
+          "lightCls": "robot-light ambient active",
+          "saved": "{\"at\":1798081802150,\"active\":true,\"mode\":\"ambient\",\"source\":\"demo\",\"ambientKind\":\"music\",\"bpm\":120,\"state\":{\"active\":true,\"mode\":\"ambient\",\"source\":\"demo\",\"ambientKind\":\"music\",\"urgency\":0.7434,\"pulseHz\":1.982,\"brightness\":0.6082,\"opacity\":0.6447,\"wave\":0.4489,\"hue\":283,\"hue2\":325,\"sat\":91,\"scale\":1.0201,\"level\":0.0852,\"bpm\":120,\"beat\":0.1896,\"bass\":0.4118,\"mid\":0.0135,\"treble\":0.156}}"
+        },
+        "amb": {
+          "mode": "demo-beat",
+          "engine": {
+            "listening": true,
+            "source": "demo",
+            "audioContext": "running",
+            "kind": "music",
+            "bpm": 120,
+            "state": {
+              "active": true,
+              "listening": true,
+              "mode": "ambient",
+              "source": "demo",
+              "ambientKind": "music",
+              "t": 1.901,
+              "urgency": 0.7434,
+              "pulseHz": 1.982,
+              "brightness": 0.6082,
+              "opacity": 0.6447,
+              "wave": 0.4489,
+              "hue": 283,
+              "hue2": 325,
+              "sat": 91,
+              "scale": 1.0201,
+              "level": 0.0852,
+              "bass": 0.4118,
+              "mid": 0.0135,
+              "treble": 0.156,
+              "centroid": 0.3992,
+              "bpm": 120,
+              "beat": 0.1896,
+              "regularity": 0.9991,
+              "onsetRate": 0,
+              "audioAttached": true
+            }
+          }
+        }
+      },
+      "voice": {
+        "css": {
+          "hue": "201",
+          "b": "0.581",
+          "op": "0.616",
+          "hz": "1.66",
+          "pulse": "0.604",
+          "scale": "1.006"
+        },
+        "ui": {
+          "listenText": "正在听 · 人声",
+          "lightCls": "robot-light ambient active"
+        }
+      },
+      "priority": {
+        "speech": {
+          "hue": "9",
+          "b": "0.567",
+          "op": "0.601",
+          "hz": "3.20",
+          "pulse": "0.009",
+          "scale": "1.020"
+        },
+        "back": {
+          "hue": "199",
+          "b": "0.439",
+          "op": "0.466",
+          "hz": "1.50",
+          "pulse": "0.365",
+          "scale": "0.995"
+        }
+      }
+    },
+    "mini": {
+      "mainActive": {
+        "m": {
+          "available": true,
+          "enabled": true,
+          "source": "main",
+          "at": 1798081805601,
+          "state": {
+            "active": true,
+            "mode": "ambient",
+            "source": "demo",
+            "ambientKind": "music",
+            "hue": 272,
+            "hue2": 314,
+            "brightness": 0.82,
+            "opacity": 0.86,
+            "wave": 0.72,
+            "scale": 1.03,
+            "pulseHz": 2,
+            "bpm": 120,
+            "level": 0.5
+          },
+          "speaking": true,
+          "css": {
+            "hue": "272",
+            "hue2": "314",
+            "b": "0.820",
+            "op": "0.860",
+            "pulse": "0.720",
+            "scale": "1.030"
+          }
+        },
+        "computed": {
+          "halo": "0.86",
+          "ring": "0.774",
+          "haloBg": "radial-gradient(circle, rgba(179, 96, 251, 0.48) 0%, rgba(249, 67, 207, 0.22) 36%, rgba(0, 0, 0, 0) 68%)"
+        }
+      },
+      "miniChat": {
+        "debug": {
+          "hasEngine": true,
+          "lastActive": true,
+          "lastWriteAt": 1798081808706
+        },
+        "stored": {
+          "at": 1798081808706,
+          "active": true,
+          "state": {
+            "active": true,
+            "mode": "miniChat",
+            "source": "miniChat",
+            "hue": 195,
+            "hue2": 231,
+            "brightness": 0.3348,
+            "opacity": 0.3548,
+            "wave": 0.6995,
+            "scale": 0.9927,
+            "pulseHz": 0.603,
+            "urgency": 0.02,
+            "level": 0
+          }
+        },
+        "mini": {
+          "available": true,
+          "enabled": true,
+          "source": "miniChat",
+          "at": 1798081809106,
+          "state": {
+            "active": true,
+            "mode": "miniChat",
+            "source": "miniChat",
+            "hue": 195,
+            "hue2": 231,
+            "brightness": 0.263,
+            "opacity": 0.2788,
+            "wave": 0.0519,
+            "scale": 0.9635,
+            "pulseHz": 0.603,
+            "urgency": 0.02,
+            "level": 0
+          },
+          "speaking": true,
+          "css": {
+            "hue": "195",
+            "hue2": "231",
+            "b": "0.263",
+            "op": "0.279",
+            "pulse": "0.052",
+            "scale": "0.964"
+          }
+        }
+      }
+    }
+  }
+}

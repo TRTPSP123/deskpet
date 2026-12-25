@@ -32,6 +32,12 @@
   #bar button:hover { background:#ece8fa; color:var(--ink); }
   #bar button.close:hover { background:#ffe5e5; color:#c0392b; }
   #bar button.off { opacity:.4; }
+  /* K662：「回房间」做成带字按钮，不再是一个看不懂的 ▣ */
+  #bar button#btnRoom {
+    width:auto; padding:0 8px 0 7px; display:inline-flex; align-items:center; gap:3px;
+    font-size:11.5px; font-weight:600; color:#5b43d6; background:#f1edff; white-space:nowrap;
+  }
+  #bar button#btnRoom:hover { background:#e4dcff; color:#4a32c4; }
 
   /* K337 工作台状态条：总管在干活/等你审批时出现在标题栏下方，点一下回房间处理 */
   #workStrip {
@@ -129,7 +135,7 @@
     <span id="who">小桌</span><span id="chatTag">对话</span>
     <div class="acts">
       <button id="btnSound" title="自动播放语音（开/关）">🔊</button>
-      <button id="btnRoom" title="打开房间">▣</button>
+      <button id="btnRoom" title="回到房间主界面">🏠 回房间</button>
       <button id="btnHide" class="close" title="收起对话框（桌宠还在）">×</button>
     </div>
   </div>
@@ -155,6 +161,8 @@
 </div>
 
 <script src="/sound_pan.js"></script>
+<script src="/voice_bus.js?v=20261223c"></script>
+<script src="/voice-light.js?v=20261223b"></script>
 <script>
 (function () {
   "use strict";
@@ -164,6 +172,15 @@
   var typingEl = $("typing"), micBtn = $("btnMic"), soundBtn = $("btnSound");
   var SID = "", lastSeq = 0, busy = false, prefs = {};
   var autoPlay = true, player = null, playerBtn = null, playerClip = "";
+  // K661：独立对话窗隐藏时绝不自动播报；可见时也要先拿到 VoiceBus 租约（和主窗只能一个出声）。
+  var winVisible = !(bridge && typeof bridge.onWindowVisibility === "function");
+  function canMiniAutoPlay() {
+    if (!autoPlay || !winVisible) return false;
+    if (window.VoiceBus && typeof window.VoiceBus.canAutoPlay === "function") {
+      return window.VoiceBus.canAutoPlay("mini", winVisible);
+    }
+    return true;
+  }
   var sentHistory = [], histIdx = -1, histDraft = "";
   var workStrip = $("workStrip");
   var workState = { loaded: false, enabled: false, state: "off", label: "", title: "", status_label: "", task_id: "", nickname: "" };
@@ -189,22 +206,70 @@
   }
 
   /* ===== 语音播放：气泡里的「▶ 语音」，外加自动播报 ===== */
+  /* K659：迷你对话窗自己播语音/系统朗读时，也把语气灯状态写给迷你窗（不申请麦克风） */
+  var VL_CHAT_ENGINE = null, vlChatLastWrite = 0, vlChatLastActive = null;
+  function publishChatVoiceLight(st) {
+    if (!window.VoiceLight) return;
+    var now = Date.now();
+    var active = !!(st && st.active) && window.VoiceLight.enabled();
+    if (active && now - vlChatLastWrite < 60 && vlChatLastActive === true) return;
+    if (!active && vlChatLastActive !== true && now - vlChatLastWrite < 250) return;
+    vlChatLastWrite = now;
+    vlChatLastActive = active;
+    try {
+      var state = active ? {
+        active: true, mode: "miniChat", source: "miniChat", hue: st.hue, hue2: st.hue2,
+        brightness: st.brightness, opacity: st.opacity, wave: st.wave, scale: st.scale,
+        pulseHz: st.pulseHz, urgency: st.urgency, level: st.level
+      } : { active: false, hue: st && st.hue, hue2: st && st.hue2, pulseHz: st && st.pulseHz };
+      localStorage.setItem(window.VoiceLight.AMBIENT_STATE_KEY_MINI_CHAT, JSON.stringify({ at: now, active: active, state: state }));
+    } catch (e) {}
+  }
+  function ensureChatVLEngine() {
+    if (!window.VoiceLight) return null;
+    if (VL_CHAT_ENGINE) return VL_CHAT_ENGINE;
+    if (!player) player = new Audio();
+    VL_CHAT_ENGINE = window.VoiceLight.createEngine({
+      audioEl: player, minInterval: 45, onState: publishChatVoiceLight
+    });
+    return VL_CHAT_ENGINE;
+  }
+  function startChatVoiceLight(text, emotion, mode) {
+    var eng = ensureChatVLEngine();
+    if (!eng) return;
+    try {
+      eng.start({
+        text: String(text || ""), emotion: String(emotion || "calm"),
+        source: "miniChat", mode: mode === "cadence" ? "cadence" : "audio",
+        autoStop: mode === "cadence"
+      });
+    } catch (e) {}
+  }
+  function stopChatVoiceLight() {
+    if (VL_CHAT_ENGINE) { try { VL_CHAT_ENGINE.stop(); } catch (e) {} }
+  }
   function stopPlayback() {
     if (player) { try { player.pause(); } catch (e) {} }
     try { if (window.speechSynthesis) window.speechSynthesis.cancel(); } catch (e) {}
+    stopChatVoiceLight();
+    if (window.VoiceBus) { try { window.VoiceBus.end(); } catch (e) {} }
     sysSpeaking = false;
     setTalk(false);
     if (playerBtn) { playerBtn.classList.remove("on"); playerBtn.textContent = "▶ 语音"; }
     playerBtn = null; playerClip = "";
   }
   var sysSpeaking = false;
-  function speakBySystem(text, onend) {
+  function speakBySystem(text, onend, emotion) {
     var done = false;
     sysSpeaking = true;
+    if (window.VoiceBus) { try { window.VoiceBus.begin("mini"); } catch (e) {} }
+    startChatVoiceLight(text, emotion || "calm", "cadence");
     function finish() {
       if (done) return;
       done = true;
       sysSpeaking = false;
+      if (window.VoiceBus) { try { window.VoiceBus.end(); } catch (e) {} }
+      stopChatVoiceLight();
       setTalk(false);
       if (onend) { try { onend(); } catch (e) {} }
     }
@@ -219,26 +284,32 @@
       setTimeout(finish, Math.max(8000, String(text || "").length * 360));
     } catch (e) { finish(); }
   }
-  function playSrc(src, btn, key) {
+  function playSrc(src, btn, key, text, emotion) {
     if (!src) return;
     if (player && playerClip === key && !player.paused) { stopPlayback(); return; }
+    // 这个窗口出声 = 接管喇叭并让另一扇窗立刻停声，不叠音。
+    if (window.VoiceBus) { try { window.VoiceBus.claim("mini"); } catch (e) {} }
     stopPlayback();
     player = player || new Audio();
     playerBtn = btn || null; playerClip = key;
     player.src = src;
     if (window.DeskPetPan) window.DeskPetPan.apply(player);
     setTalk(true);
+    startChatVoiceLight(text || "", emotion || "calm", "audio");
+    if (window.VoiceBus) { try { window.VoiceBus.begin("mini"); } catch (e) {} }
     if (playerBtn) { playerBtn.classList.add("on"); playerBtn.textContent = "⏸ 播放中"; }
     player.onended = stopPlayback;
     var _pp = player.play();
     if (_pp && _pp.catch) _pp.catch(function () {
+      if (window.VoiceBus) { try { window.VoiceBus.end(); } catch (e) {} }
+      stopChatVoiceLight();
       setTalk(false);
       if (playerBtn) { playerBtn.classList.remove("on"); playerBtn.textContent = "▶ 语音"; }
     });
   }
-  function togglePlay(clip, btn) {
+  function togglePlay(clip, btn, text, emotion) {
     if (!clip) return;
-    playSrc("/api/voice/clip/" + encodeURIComponent(clip), btn, "clip:" + clip);
+    playSrc("/api/voice/clip/" + encodeURIComponent(clip), btn, "clip:" + clip, text || "", emotion || "calm");
   }
   // 念之前先洗一遍：动作括号、链接、emoji 不该读出来（和房间窗 cleanForSpeech 同一套规矩）
   function cleanForSpeech(text) {
@@ -261,11 +332,11 @@
       body: JSON.stringify({ text: t, emotion: emotion || "calm", session_id: SID, seq: seq || 0 })
     }).then(function (d) {
       if (!d || !d.ok || !d.audio) {
-        if (d && d.system) { speakBySystem(t); return; }
+        if (d && d.system) { speakBySystem(t, null, emotion || "calm"); return; }
         if (d && d.error) addSys(d.error);
         return;
       }
-      playSrc("data:audio/" + (d.format || "mp3") + ";base64," + d.audio, btn, "tts:" + (seq || 0));
+      playSrc("data:audio/" + (d.format || "mp3") + ";base64," + d.audio, btn, "tts:" + (seq || 0), t, emotion || "calm");
     }).catch(function () {});
   }
 
@@ -288,7 +359,7 @@
       pb.className = "playbtn";
       pb.textContent = "▶ 语音";
       pb.title = "听这条语音";
-      pb.onclick = function () { togglePlay(m.audio, pb); };
+      pb.onclick = function () { togglePlay(m.audio, pb, m.content, m.emotion); };
       wrap.appendChild(pb);
     }
     row.appendChild(wrap);
@@ -365,9 +436,9 @@
           }
         });
         if (lastBot) notifyPet(lastBot.m);
-        // 一次只念最后一条，几条同时到就叠着念了
-        if (lastBot && autoPlay) {
-          if (lastBot.m.audio) togglePlay(lastBot.m.audio, lastBot.pb);
+        // 一次只念最后一条，几条同时到就叠着念了；隐藏或另一窗正在说时一律不自动念
+        if (lastBot && canMiniAutoPlay()) {
+          if (lastBot.m.audio) togglePlay(lastBot.m.audio, lastBot.pb, lastBot.m.content, lastBot.m.emotion);
           else speakReply(lastBot.m.content, lastBot.m.emotion, lastBot.m.seq, lastBot.pb);
         }
       }).catch(function () {});
@@ -378,6 +449,8 @@
     var text = (textOverride != null ? textOverride : inp.value) || "";
     text = String(text).trim();
     if (!text || busy || !SID) return;
+    // 用户在独立对话窗发消息：由这扇窗接管喇叭，主窗那边收到同一条回复也不许再念一遍。
+    if (window.VoiceBus) { try { window.VoiceBus.claim("mini"); } catch (e) {} }
     if (!isRetry) {
       if (sentHistory[sentHistory.length - 1] !== text) sentHistory.push(text);
       if (sentHistory.length > 50) sentHistory.shift();
@@ -408,8 +481,8 @@
         var pb = addMsg({ role: "assistant", content: r.reply.content, seq: r.reply.seq,
                           bracket: r.reply.bracket, emotion: r.reply.emotion, audio: r.reply.audio });
         notifyPet(r.reply);
-        if (autoPlay) {
-          if (r.reply.audio) togglePlay(r.reply.audio, pb);
+        if (canMiniAutoPlay()) {
+          if (r.reply.audio) togglePlay(r.reply.audio, pb, r.reply.content, r.reply.emotion);
           else speakReply(r.reply.content, r.reply.emotion, r.reply.seq, pb);
         }
         loadRecent();
@@ -625,6 +698,37 @@
     };
   };
 
+  window.__miniChatVoiceLightDebug = function () {
+    var raw = null;
+    try { raw = JSON.parse(localStorage.getItem((window.VoiceLight && window.VoiceLight.AMBIENT_STATE_KEY_MINI_CHAT) || "deskpet.voiceLight.state.miniChat") || "null"); } catch (e) {}
+    return {
+      available: !!window.VoiceLight,
+      hasEngine: !!VL_CHAT_ENGINE,
+      engine: VL_CHAT_ENGINE ? VL_CHAT_ENGINE.debug() : null,
+      lastWriteAt: vlChatLastWrite,
+      lastActive: vlChatLastActive,
+      stored: raw
+    };
+  };
+  window.__miniChatVoiceLightSim = function (text, emotion, mode) {
+    if (mode === "audio") {
+      var eng = ensureChatVLEngine();
+      if (eng) eng.start({ text: String(text || "今天天气不错，我们出去走走吧。"), emotion: String(emotion || "calm"), source: "miniChat", mode: "audio", autoStop: false });
+      return window.__miniChatVoiceLightDebug();
+    }
+    speakBySystem(String(text || "今天天气不错，我们出去走走吧。"), null, emotion || "calm");
+    return window.__miniChatVoiceLightDebug();
+  };
+  window.__miniChatVoiceLightStop = function () { stopChatVoiceLight(); return window.__miniChatVoiceLightDebug(); };
+  window.__miniChatVoiceLightCadence = function (text, emotion) {
+    startChatVoiceLight(String(text || "慢慢来，不着急。我们一点一点，把这件事做好……"), String(emotion || "calm"), "cadence");
+    return window.__miniChatVoiceLightDebug();
+  };
+  window.__miniChatVoiceLightPlay = function (src, text, emotion) {
+    playSrc(src, null, "k659-test", String(text || ""), String(emotion || "calm"));
+    return window.__miniChatVoiceLightDebug();
+  };
+
   function markChatFocus(on) {
     try { localStorage.setItem("deskpet.mini.chatfocus", on ? "1" : "0"); } catch (e) {}
   }
@@ -645,10 +749,25 @@
       refreshWork();
       if (SID) poll();
     });
+    window.addEventListener("beforeunload", function () { try { stopChatVoiceLight(); } catch (e) {} });
     window.addEventListener("blur", function () { markChatFocus(false); });
+    if (bridge && typeof bridge.onWindowVisibility === "function") {
+      bridge.onWindowVisibility(function (msg) {
+        winVisible = !(msg && msg.visible === false);
+        if (!winVisible) stopPlayback();
+      });
+    }
+    if (window.VoiceBus && typeof window.VoiceBus.onStop === "function") {
+      window.VoiceBus.onStop(function (info) {
+        if (info && info.role === "mini") return;
+        if (sysSpeaking || (player && !player.paused)) stopPlayback();
+      });
+    }
     document.addEventListener("visibilitychange", function () {
+      if (!bridge || typeof bridge.onWindowVisibility !== "function") winVisible = !document.hidden;
       var vis = !document.hidden && document.hasFocus();
       markChatFocus(vis);
+      if (document.hidden) stopPlayback();
       if (!document.hidden) {
         refreshWork();
         if (SID) poll();
@@ -668,6 +787,7 @@
       if (!autoPlay) stopPlayback();
     };
     inp.addEventListener("input", function () {
+      if (window.VoiceBus) { try { window.VoiceBus.claim("mini"); } catch (e) {} }
       if (histIdx !== -1) { histIdx = -1; histDraft = ""; }
     });
     document.addEventListener("keydown", function (e) {

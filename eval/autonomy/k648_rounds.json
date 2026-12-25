@@ -1,0 +1,1008 @@
+{
+  "suite": "K648-200",
+  "total": 200,
+  "passed": 200,
+  "failed": 0,
+  "results": [
+    {
+      "name": "S1_01_ok",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "S1_02_active_count",
+      "ok": true,
+      "detail": "3"
+    },
+    {
+      "name": "S1_03_reverted_count",
+      "ok": true,
+      "detail": "1"
+    },
+    {
+      "name": "S1_04_needs_rebuild_count",
+      "ok": true,
+      "detail": "1"
+    },
+    {
+      "name": "S1_05_deprecated_count",
+      "ok": true,
+      "detail": "1"
+    },
+    {
+      "name": "S1_06_other_count_present",
+      "ok": true,
+      "detail": "[\"active_count\", \"count\", \"deprecated_count\", \"items\", \"needs_rebuild_count\", \"ok\", \"other_count\", \"reverted_count\", \"session_id\", \"total_count\"]"
+    },
+    {
+      "name": "S1_07_other_count_value",
+      "ok": true,
+      "detail": "3"
+    },
+    {
+      "name": "S1_08_total_count_all",
+      "ok": true,
+      "detail": "9"
+    },
+    {
+      "name": "S1_09_total_equals_sum",
+      "ok": true,
+      "detail": "{\"total\": 9, \"sum\": 9}"
+    },
+    {
+      "name": "S1_10_count_items_limit50",
+      "ok": true,
+      "detail": "9"
+    },
+    {
+      "name": "S1_11_limit2_count",
+      "ok": true,
+      "detail": "2"
+    },
+    {
+      "name": "S1_12_limit2_total_full",
+      "ok": true,
+      "detail": "9"
+    },
+    {
+      "name": "S1_13_limit2_other_full",
+      "ok": true,
+      "detail": "3"
+    },
+    {
+      "name": "S1_14_limit2_active_full",
+      "ok": true,
+      "detail": "3"
+    },
+    {
+      "name": "S1_15_limit0_one_item",
+      "ok": true,
+      "detail": "1"
+    },
+    {
+      "name": "S1_16_limit0_total_full",
+      "ok": true,
+      "detail": "9"
+    },
+    {
+      "name": "S1_17_weird_label_fallback",
+      "ok": true,
+      "detail": "weird"
+    },
+    {
+      "name": "S1_18_archived_label_fallback",
+      "ok": true,
+      "detail": "archived"
+    },
+    {
+      "name": "S1_19_empty_status_norm_active",
+      "ok": true,
+      "detail": "active"
+    },
+    {
+      "name": "S1_20_weird_not_reverted",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "S1_21_reverted_flag_true",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "S1_22_null_status_norm_active",
+      "ok": true,
+      "detail": "active"
+    },
+    {
+      "name": "S1_23_empty_other_zero",
+      "ok": true,
+      "detail": "{\"other\": 0, \"total\": 0}"
+    },
+    {
+      "name": "S1_24_empty_count_zero",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "S1_25_api_counts",
+      "ok": true,
+      "detail": "{\"status\": 200, \"other\": 3, \"total\": 9}"
+    },
+    {
+      "name": "S2_01_count_capped_300",
+      "ok": true,
+      "detail": "300"
+    },
+    {
+      "name": "S2_02_total_count_310",
+      "ok": true,
+      "detail": "310"
+    },
+    {
+      "name": "S2_03_truncated_true",
+      "ok": true,
+      "detail": "true"
+    },
+    {
+      "name": "S2_04_returned_count_300",
+      "ok": true,
+      "detail": "300"
+    },
+    {
+      "name": "S2_05_len_items_300",
+      "ok": true,
+      "detail": "300"
+    },
+    {
+      "name": "S2_06_first_id_sm1",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "S2_07_last_id_sm295",
+      "ok": true,
+      "detail": "sm295"
+    },
+    {
+      "name": "S2_08_missing_index_250",
+      "ok": true,
+      "detail": "miss1"
+    },
+    {
+      "name": "S2_09_missing_status",
+      "ok": true,
+      "detail": "missing"
+    },
+    {
+      "name": "S2_10_missing_placeholder",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "S2_11_deleted_status",
+      "ok": true,
+      "detail": "deleted"
+    },
+    {
+      "name": "S2_12_deleted_placeholder",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "S2_13_no_raw_phone_in_page",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "S2_14_normal_redacted_placeholder",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "S2_15_exact300_not_truncated",
+      "ok": true,
+      "detail": "false"
+    },
+    {
+      "name": "S2_16_exact300_total_300",
+      "ok": true,
+      "detail": "300"
+    },
+    {
+      "name": "S2_17_exact300_count_300",
+      "ok": true,
+      "detail": "300"
+    },
+    {
+      "name": "S2_18_exact300_returned_300",
+      "ok": true,
+      "detail": "300"
+    },
+    {
+      "name": "S2_19_299_total",
+      "ok": true,
+      "detail": "299"
+    },
+    {
+      "name": "S2_20_299_not_truncated",
+      "ok": true,
+      "detail": "false"
+    },
+    {
+      "name": "S2_21_301_truncated",
+      "ok": true,
+      "detail": "true"
+    },
+    {
+      "name": "S2_22_301_total",
+      "ok": true,
+      "detail": "301"
+    },
+    {
+      "name": "S2_23_301_count_300",
+      "ok": true,
+      "detail": "300"
+    },
+    {
+      "name": "S2_24_empty_meta",
+      "ok": true,
+      "detail": "{\"ok\": true, \"summary_id\": \"s-empty\", \"status\": \"active\", \"items\": [], \"count\": 0, \"returned_count\": 0, \"total_count\": 0, \"truncated\": false}"
+    },
+    {
+      "name": "S2_25_api_trunc_meta",
+      "ok": true,
+      "detail": "{\"status\": 200, \"total\": 310, \"truncated\": true}"
+    },
+    {
+      "name": "S3_01_blank_kind_accepted",
+      "ok": true,
+      "detail": "false"
+    },
+    {
+      "name": "S3_02_blank_kind_stored_event",
+      "ok": true,
+      "detail": "event"
+    },
+    {
+      "name": "S3_03_empty_kind_dup_same_id",
+      "ok": true,
+      "detail": "f5c4746d6eb842ce9a821a688f3d2990"
+    },
+    {
+      "name": "S3_04_none_kind_dup_same_id",
+      "ok": true,
+      "detail": "f5c4746d6eb842ce9a821a688f3d2990"
+    },
+    {
+      "name": "S3_05_tabs_kind_dup_same_id",
+      "ok": true,
+      "detail": "f5c4746d6eb842ce9a821a688f3d2990"
+    },
+    {
+      "name": "S3_06_r1_single_row",
+      "ok": true,
+      "detail": "1"
+    },
+    {
+      "name": "S3_07_trimmed_kind_stored",
+      "ok": true,
+      "detail": "diary"
+    },
+    {
+      "name": "S3_08_trimmed_dup",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "S3_09_exact32_preserved",
+      "ok": true,
+      "detail": "kkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkk"
+    },
+    {
+      "name": "S3_10_exact32_second_ref_new",
+      "ok": true,
+      "detail": "false"
+    },
+    {
+      "name": "S3_11_exact32_two_rows",
+      "ok": true,
+      "detail": "2"
+    },
+    {
+      "name": "S3_12_long33_new",
+      "ok": true,
+      "detail": "false"
+    },
+    {
+      "name": "S3_13_long33_len_le32",
+      "ok": true,
+      "detail": "32"
+    },
+    {
+      "name": "S3_14_long33_not_old_trunc",
+      "ok": true,
+      "detail": "aaaaaaaaaaaaaaaaaaaaaaa#852785c8"
+    },
+    {
+      "name": "S3_15_long33_has_hash_sep",
+      "ok": true,
+      "detail": "aaaaaaaaaaaaaaaaaaaaaaa#852785c8"
+    },
+    {
+      "name": "S3_16_long33_prefix_kept",
+      "ok": true,
+      "detail": "aaaaaaaaaaaaaaaaaaaaaaa#852785c8"
+    },
+    {
+      "name": "S3_17_long32b_new",
+      "ok": true,
+      "detail": "false"
+    },
+    {
+      "name": "S3_18_long_kinds_distinct",
+      "ok": true,
+      "detail": "{\"k1\": \"aaaaaaaaaaaaaaaaaaaaaaa#852785c8\", \"k2\": \"aaaaaaaaaaaaaaaaaaaaaaa#5454fe10\"}"
+    },
+    {
+      "name": "S3_19_long32b_len_le32",
+      "ok": true,
+      "detail": "32"
+    },
+    {
+      "name": "S3_20_long32b_dup",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "S3_21_long32b_other_ref_new",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "S3_22_long64_len_le32",
+      "ok": true,
+      "detail": "32"
+    },
+    {
+      "name": "S3_23_long64_dup",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "S3_24_long64_has_hash_sep",
+      "ok": true,
+      "detail": "zzzzzzzzzzzzzzzzzzzzzzz#72996563"
+    },
+    {
+      "name": "S3_25_long33_padded_dup",
+      "ok": true,
+      "detail": "4095bc75db7046839164b002afa888eb"
+    },
+    {
+      "name": "S3_26_long33_padded_same_kind",
+      "ok": true,
+      "detail": "{\"k3\": \"aaaaaaaaaaaaaaaaaaaaaaa#852785c8\", \"k1\": \"aaaaaaaaaaaaaaaaaaaaaaa#852785c8\"}"
+    },
+    {
+      "name": "S3_27_trimmed_b30",
+      "ok": true,
+      "detail": "30"
+    },
+    {
+      "name": "S3_28_summary_phone_redacted",
+      "ok": true,
+      "detail": "电话[REDACTED:phone] 很开心"
+    },
+    {
+      "name": "S3_29_long_ref_hashed_64",
+      "ok": true,
+      "detail": "64"
+    },
+    {
+      "name": "S3_30_history_event_kind",
+      "ok": true,
+      "detail": "[\"diary\", \"bbbbbbbbbbbbbbbbbbbbbbbbbbbbbb\", \"zzzzzzzzzzzzzzzzzzzzzzz#72996563\", \"aaaaaaaaaaaaaaaaaaaaaaa#5454fe10\", \"aaaaaaaaaaaaaaaaaaaaaaa#5454fe10\", \"aaaaaaaaaaaaaaaaaaaaaaa#852785c8\", \"kkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkk\", \"kkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkk\", \"diary\", \"event\"]"
+    },
+    {
+      "name": "S4_01_dup_ok",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "S4_02_dup_flag",
+      "ok": true,
+      "detail": "true"
+    },
+    {
+      "name": "S4_03_dup_no_episode_side_effect",
+      "ok": true,
+      "detail": "0.5"
+    },
+    {
+      "name": "S4_04_dup_note_no_raw_phone",
+      "ok": true,
+      "detail": "旧反馈电话[REDACTED:phone]"
+    },
+    {
+      "name": "S4_05_dup_note_redacted",
+      "ok": true,
+      "detail": "旧反馈电话[REDACTED:phone]"
+    },
+    {
+      "name": "S4_06_dup_cause_no_raw_phone",
+      "ok": true,
+      "detail": "用户说电话[REDACTED:phone]"
+    },
+    {
+      "name": "S4_07_dup_cause_redacted",
+      "ok": true,
+      "detail": "用户说电话[REDACTED:phone]"
+    },
+    {
+      "name": "S4_08_dup_nested_email_no_raw",
+      "ok": true,
+      "detail": "邮件[REDACTED:email]"
+    },
+    {
+      "name": "S4_09_dup_nested_email_redacted",
+      "ok": true,
+      "detail": "邮件[REDACTED:email]"
+    },
+    {
+      "name": "S4_10_dup_nested_secret_no_raw",
+      "ok": true,
+      "detail": "token=[REDACTED:secret]"
+    },
+    {
+      "name": "S4_11_dup_effect_no_pii_blob",
+      "ok": true,
+      "detail": "{\"note\": \"旧反馈电话[REDACTED:phone]\", \"affect\": {\"cause_span\": \"用户说电话[REDACTED:phone]\", \"nested\": {\"list\": [\"邮件[REDACTED:email]\", {\"api\": \"token=[REDACTED:secret]\"}]}}, \"misc\": 123}"
+    },
+    {
+      "name": "S4_12_dup_misc_int_preserved",
+      "ok": true,
+      "detail": "123"
+    },
+    {
+      "name": "S4_13_dup_emotion_present",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "S4_14_dup_single_row",
+      "ok": true,
+      "detail": "1"
+    },
+    {
+      "name": "S4_15_badjson_dup_ok",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "S4_16_badjson_effect_empty_dict",
+      "ok": true,
+      "detail": "{}"
+    },
+    {
+      "name": "S4_17_new_feedback_ok",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "S4_18_new_note_no_raw_phone",
+      "ok": true,
+      "detail": "电话[REDACTED:phone] 很棒"
+    },
+    {
+      "name": "S4_19_new_returned_note_redacted",
+      "ok": true,
+      "detail": "电话[REDACTED:phone] 很棒"
+    },
+    {
+      "name": "S4_20_new_dup_flag",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "S4_21_new_dup_note_matches",
+      "ok": true,
+      "detail": "{\"first\": \"电话[REDACTED:phone] 很棒\", \"dup\": \"电话[REDACTED:phone] 很棒\"}"
+    },
+    {
+      "name": "S4_22_history_old_note_redacted",
+      "ok": true,
+      "detail": "电话[REDACTED:phone]"
+    },
+    {
+      "name": "S4_23_history_old_effect_note_redacted",
+      "ok": true,
+      "detail": "旧反馈电话[REDACTED:phone]"
+    },
+    {
+      "name": "S4_24_history_old_item_no_pii",
+      "ok": true,
+      "detail": "{\"type\": \"feedback\", \"id\": \"old-fb\", \"session_id\": \"s-k648-fb\", \"message_id\": \"old1\", \"kind\": \"up\", \"note\": \"电话[REDACTED:phone]\", \"effect\": {\"note\": \"旧反馈电话[REDACTED:phone]\", \"affect\": {\"cause_span\": \"用户说电话[REDACTED:phone]\", \"nested\": {\"list\": [\"邮件[REDACTED:email]\", {\"api\": \"token=[REDACTED:secret]\"}"
+    },
+    {
+      "name": "S4_25_api_loop_no_pii",
+      "ok": true,
+      "detail": "{\"status\": 200, \"has_phone\": false}"
+    },
+    {
+      "name": "S5_01_state_returned",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "S5_02_now0_valence_no_decay",
+      "ok": true,
+      "detail": "0.9"
+    },
+    {
+      "name": "S5_03_now0_arousal_no_decay",
+      "ok": true,
+      "detail": "0.9"
+    },
+    {
+      "name": "S5_04_now0_dominance_no_decay",
+      "ok": true,
+      "detail": "0.9"
+    },
+    {
+      "name": "S5_05_now0_guide_preserved",
+      "ok": true,
+      "detail": "测试引导"
+    },
+    {
+      "name": "S5_06_now0_updated_at_preserved",
+      "ok": true,
+      "detail": "0"
+    },
+    {
+      "name": "S5_07_now1_valence_near_full",
+      "ok": true,
+      "detail": "0.9"
+    },
+    {
+      "name": "S5_08_now_neg_clamped_no_decay",
+      "ok": true,
+      "detail": "0.9"
+    },
+    {
+      "name": "S5_09_now_float0_no_decay",
+      "ok": true,
+      "detail": "0.9"
+    },
+    {
+      "name": "S5_10_now_str0_no_decay",
+      "ok": true,
+      "detail": "{\"err\": \"\", \"valence\": 0.9}"
+    },
+    {
+      "name": "S5_11_now_none_decays_to_baseline",
+      "ok": true,
+      "detail": "0.1"
+    },
+    {
+      "name": "S5_12_now0_matches_manual_decay",
+      "ok": true,
+      "detail": "{\"state\": 0.9, \"manual\": 0.9}"
+    },
+    {
+      "name": "S5_13_now0_fsm_dict",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "S5_14_now0_fsm_intensity_finite",
+      "ok": true,
+      "detail": "0.0"
+    },
+    {
+      "name": "S5_15_now0_temperament",
+      "ok": true,
+      "detail": "{\"key\": \"balanced\", \"label\": \"平稳\", \"base_state\": \"calm\", \"base_intensity\": 0.0, \"speed\": 1.0, \"settle\": 1.0, \"note\": \"情绪底色平静，来得不快不慢，起伏有数\"}"
+    },
+    {
+      "name": "S5_16_prompt_fragment_guide",
+      "ok": true,
+      "detail": "【本轮情绪提示（来自上一句的理解，自动累积）】\n测试引导\n【情绪状态机 · 当前基调】平静（角色底色，平稳）。角色情绪底色：平稳（情绪底色平静，来得不快不慢，起"
+    },
+    {
+      "name": "S5_17_prompt_fragment_header",
+      "ok": true,
+      "detail": "【本轮情绪提示（来自上一句的理解，自动累积）】\n测试引导\n【情绪状态机 · 当前基调】平静（角色底色，平稳）。角色情绪底色：平稳（情绪底色平静，来得不快不慢，起"
+    },
+    {
+      "name": "S5_18_current_emotion_raw_valence",
+      "ok": true,
+      "detail": "0.9"
+    },
+    {
+      "name": "S5_19_current_emotion_raw_arousal",
+      "ok": true,
+      "detail": "0.9"
+    },
+    {
+      "name": "S5_20_now0_fsm_state_nonempty",
+      "ok": true,
+      "detail": "calm"
+    },
+    {
+      "name": "S6_01_num_none_default",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "S6_02_num_empty_default",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "S6_03_num_zero_preserved",
+      "ok": true,
+      "detail": "0.0"
+    },
+    {
+      "name": "S6_04_num_float_str",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "S6_05_num_nan_object_default",
+      "ok": true,
+      "detail": "0.5"
+    },
+    {
+      "name": "S6_06_num_inf_default",
+      "ok": true,
+      "detail": "0.5"
+    },
+    {
+      "name": "S6_07_num_neginf_default",
+      "ok": true,
+      "detail": "0.5"
+    },
+    {
+      "name": "S6_08_num_nan_str_default",
+      "ok": true,
+      "detail": "0.5"
+    },
+    {
+      "name": "S6_09_num_inf_str_default",
+      "ok": true,
+      "detail": "0.5"
+    },
+    {
+      "name": "S6_10_num_infinity_str_default",
+      "ok": true,
+      "detail": "0.5"
+    },
+    {
+      "name": "S6_11_num_bad_str_default",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "S6_12_num_blank_str_default",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "S6_13_tick_zero_last_catches_up",
+      "ok": true,
+      "detail": "20"
+    },
+    {
+      "name": "S6_14_tick_last_tick_at_updated",
+      "ok": true,
+      "detail": "3600000"
+    },
+    {
+      "name": "S6_15_tick_count_incremented",
+      "ok": true,
+      "detail": "1"
+    },
+    {
+      "name": "S6_16_tick_energy_changed",
+      "ok": true,
+      "detail": "0.8235209137908367"
+    },
+    {
+      "name": "S6_17_tick_not_reset",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "S6_18_tick_logged",
+      "ok": true,
+      "detail": "1"
+    },
+    {
+      "name": "S6_19_tick_at_zero_no_step",
+      "ok": true,
+      "detail": "{\"stepped\": 0, \"last\": 0}"
+    },
+    {
+      "name": "S6_20_tick_reset_true",
+      "ok": true,
+      "detail": "true"
+    },
+    {
+      "name": "S6_21_tick_reset_steps_zero",
+      "ok": true,
+      "detail": "0"
+    },
+    {
+      "name": "S6_22_tick_reset_energy_baseline",
+      "ok": true,
+      "detail": "0.78"
+    },
+    {
+      "name": "S6_23_action_lock_none_true",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "S6_24_action_lock_zero_locked_at0",
+      "ok": true,
+      "detail": "false"
+    },
+    {
+      "name": "S6_25_action_lock_zero_locked_1",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "S6_26_action_lock_zero_locked_2999",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "S6_27_action_lock_zero_unlocked_3000",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "S6_28_travel_beats_daily_ritual",
+      "ok": true,
+      "detail": "{\"status\": 200, \"id\": \"travel\", \"state\": \"travel\", \"ritual\": null}"
+    },
+    {
+      "name": "S6_29_action_lock_small_ts_locked",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "S6_30_action_lock_small_ts_unlocked",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "S7_01_none_clears",
+      "ok": true,
+      "detail": "{\"name\": \"\", \"seconds_left\": 0}"
+    },
+    {
+      "name": "S7_02_empty_clears",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "S7_03_int_raises_valueerror",
+      "ok": true,
+      "detail": "ValueError"
+    },
+    {
+      "name": "S7_04_list_raises_valueerror",
+      "ok": true,
+      "detail": "ValueError"
+    },
+    {
+      "name": "S7_05_dict_raises_valueerror",
+      "ok": true,
+      "detail": "ValueError"
+    },
+    {
+      "name": "S7_06_object_raises_valueerror",
+      "ok": true,
+      "detail": "ValueError"
+    },
+    {
+      "name": "S7_07_bool_raises_valueerror",
+      "ok": true,
+      "detail": "ValueError"
+    },
+    {
+      "name": "S7_08_uppercase_accepted",
+      "ok": true,
+      "detail": "{\"name\": \"happy\", \"seconds_left\": 59}"
+    },
+    {
+      "name": "S7_09_padded_accepted",
+      "ok": true,
+      "detail": "{\"name\": \"calm\", \"seconds_left\": 59}"
+    },
+    {
+      "name": "S7_10_invalid_str_valueerror",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "S7_11_seconds_bool_valueerror",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "S7_12_seconds_list_valueerror",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "S7_13_seconds_str_valueerror",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "S7_14_seconds_nan_valueerror",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "S7_15_seconds_inf_valueerror",
+      "ok": true,
+      "detail": "ValueError"
+    },
+    {
+      "name": "S7_16_seconds_negative_clamp_30",
+      "ok": true,
+      "detail": "{\"name\": \"happy\", \"seconds_left\": 29}"
+    },
+    {
+      "name": "S7_17_seconds_high_clamp_3600",
+      "ok": true,
+      "detail": "{\"name\": \"calm\", \"seconds_left\": 3599}"
+    },
+    {
+      "name": "S7_18_api_bad_name_400",
+      "ok": true,
+      "detail": "400"
+    },
+    {
+      "name": "S7_19_api_valid_200",
+      "ok": true,
+      "detail": "{\"status\": 200, \"body\": {\"ok\": true, \"name\": \"happy\", \"seconds_left\": 59}}"
+    },
+    {
+      "name": "S7_20_api_clear_200",
+      "ok": true,
+      "detail": "{\"ok\": true, \"name\": \"\", \"seconds_left\": 0}"
+    },
+    {
+      "name": "S8_01_github_pat_redacted",
+      "ok": true,
+      "detail": "前缀 [REDACTED:api_key] 后缀"
+    },
+    {
+      "name": "S8_02_github_pat_underscore_redacted",
+      "ok": true,
+      "detail": "前缀 [REDACTED:api_key] 后缀"
+    },
+    {
+      "name": "S8_03_github_pat_short_kept",
+      "ok": true,
+      "detail": "前缀 github_pat_abc 后缀"
+    },
+    {
+      "name": "S8_04_gitlab_pat_redacted",
+      "ok": true,
+      "detail": "前缀 [REDACTED:api_key] 后缀"
+    },
+    {
+      "name": "S8_05_gitlab_pat_short_kept",
+      "ok": true,
+      "detail": "前缀 glpat-short 后缀"
+    },
+    {
+      "name": "S8_06_google_api_key_redacted",
+      "ok": true,
+      "detail": "前缀 [REDACTED:api_key] 后缀"
+    },
+    {
+      "name": "S8_07_google_api_key_short_kept",
+      "ok": true,
+      "detail": "前缀 AIzaShort 后缀"
+    },
+    {
+      "name": "S8_08_stripe_sk_live_redacted",
+      "ok": true,
+      "detail": "前缀 [REDACTED:api_key] 后缀"
+    },
+    {
+      "name": "S8_09_stripe_rk_live_redacted",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "S8_10_stripe_sk_test_redacted",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "S8_11_whsec_redacted",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "S8_12_hf_token_redacted",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "S8_13_npm_token_redacted",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "S8_14_xapp_token_redacted",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "S8_15_classic_ghp_still_redacted",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "S8_16_sk_proj_still_redacted",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "S8_17_aws_akia_still_redacted",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "S8_18_chinese_adjacent_redacted",
+      "ok": true,
+      "detail": "我的令牌[REDACTED:api_key]结束"
+    },
+    {
+      "name": "S8_19_two_keys_both_redacted",
+      "ok": true,
+      "detail": "第一个 [REDACTED:api_key] 第二个 [REDACTED:api_key] 结束"
+    },
+    {
+      "name": "S8_20_normal_sentence_kept",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "S8_21_normal_long_snake_kept",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "S8_22_normal_base64_kept",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "S8_23_clip_no_broken_placeholder",
+      "ok": true,
+      "detail": "前缀…"
+    },
+    {
+      "name": "S8_24_phone_email_regression",
+      "ok": true,
+      "detail": "电话[REDACTED:phone] 邮箱[REDACTED:email]"
+    },
+    {
+      "name": "S8_25_secret_kv_regression",
+      "ok": true,
+      "detail": "token=[REDACTED:secret]"
+    }
+  ]
+}

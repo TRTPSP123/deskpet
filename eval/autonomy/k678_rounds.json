@@ -1,0 +1,531 @@
+{
+  "suite": "K678",
+  "total": 100,
+  "passed": 100,
+  "failed": 0,
+  "groups": {
+    "S1": [
+      20,
+      20
+    ],
+    "S2": [
+      20,
+      20
+    ],
+    "S3": [
+      20,
+      20
+    ],
+    "S4": [
+      20,
+      20
+    ],
+    "S5": [
+      20,
+      20
+    ]
+  },
+  "failed_names": [],
+  "results": [
+    {
+      "name": "S1_01 不存在 id 返回 not_found",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "S1_02 None id 返回 not_found",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "S1_03 空 what 且无 probe 拒绝删除",
+      "ok": true,
+      "detail": "{\"ok\": false, \"reason\": \"empty_needle\"}"
+    },
+    {
+      "name": "S1_04 空白 probe 回退用 episode.what",
+      "ok": true,
+      "detail": "{\"ok\": true, \"audit_id\": \"5c883e42c9a34524bfd2b100cf3b8a0b\", \"affected\": 1, \"residual_count\": 0, \"verified\": true, \"deleted\": {\"episode\": [\"ep_probe_blank\"], \"summary\": [], \"candidate\": [], \"commitment\": [], \"profile\": [], \"affect_event\": []}}"
+    },
+    {
+      "name": "S1_05 now=0 在 deletion_audit.created_at 保留",
+      "ok": true,
+      "detail": "{\"r\": {\"ok\": true, \"audit_id\": \"acc1510f9cd945d186b9013962483af4\", \"affected\": 1, \"residual_count\": 0, \"verified\": true, \"deleted\": {\"episode\": [\"ep_t0\"], \"summary\": [], \"candidate\": [], \"commitment\": [], \"profile\": [], \"affect_event\": []}}, \"row\": {\"created_at\": 0}}"
+    },
+    {
+      "name": "S1_06 now=0 在 deletion_audit.verified_at 保留",
+      "ok": true,
+      "detail": "{\"r\": {\"ok\": true, \"audit_id\": \"87d96c5d1c90451cab522536ef22d4d7\", \"affected\": 1, \"residual_count\": 0, \"verified\": true, \"deleted\": {\"episode\": [\"ep_t0v\"], \"summary\": [], \"candidate\": [], \"commitment\": [], \"profile\": [], \"affect_event\": []}}, \"row\": {\"verified_at\": 0}}"
+    },
+    {
+      "name": "S1_07 now=0 在 ledger.created_at 保留",
+      "ok": true,
+      "detail": "{\"r\": {\"ok\": true, \"audit_id\": \"54b906e54bc64c93bc8e216839e550e5\", \"affected\": 1, \"residual_count\": 0, \"verified\": true, \"deleted\": {\"episode\": [\"ep_t0l\"], \"summary\": [], \"candidate\": [], \"commitment\": [], \"profile\": [], \"affect_event\": []}}, \"row\": {\"created_at\": 0}}"
+    },
+    {
+      "name": "S1_08 删除 episode 同时清 episodes_fts",
+      "ok": true,
+      "detail": "{\"r\": {\"ok\": true, \"audit_id\": \"08a61d71333d41e6807457af79cd7121\", \"affected\": 1, \"residual_count\": 0, \"verified\": true, \"deleted\": {\"episode\": [\"ep_fts\"], \"summary\": [], \"candidate\": [], \"commitment\": [], \"profile\": [], \"affect_event\": []}}, \"ep\": 0, \"fts\": 0}"
+    },
+    {
+      "name": "S1_09 审计记录 target/mode/confirmed_by/created_at",
+      "ok": true,
+      "detail": "{\"id\": \"df40724c1aba4c8d8be85e0f9f22dcab\", \"target_type\": \"episode\", \"target_ids\": \"ep_audit\", \"mode\": \"user_delete\", \"affected_memories\": \"episodes=1,summaries=0,candidates=0,commitments=0,affect_events=0\", \"rebuilt\": 0, \"confirmed_by\": \"user\", \"created_at\": 123456789, \"residual_count\": 0, \"verified_at\": 123456789}"
+    },
+    {
+      "name": "S1_10 无残留 verified=True 且 verified_at=now",
+      "ok": true,
+      "detail": "{\"r\": {\"ok\": true, \"audit_id\": \"d158ca8b6d0b4d21b91007debc029bcb\", \"affected\": 1, \"residual_count\": 0, \"verified\": true, \"deleted\": {\"episode\": [\"ep_ver\"], \"summary\": [], \"candidate\": [], \"commitment\": [], \"profile\": [], \"affect_event\": []}}, \"d\": {\"residual_count\": 0, \"verified_at\": 555}}"
+    },
+    {
+      "name": "S1_11 其它事件同词残留时 residual=1 且 verified=False",
+      "ok": true,
+      "detail": "{\"r\": {\"ok\": true, \"audit_id\": \"b73f6015022a4829aae7eeb3a7a0b3c2\", \"affected\": 1, \"residual_count\": 1, \"verified\": false, \"deleted\": {\"episode\": [\"ep_one\"], \"summary\": [], \"candidate\": [], \"commitment\": [], \"profile\": [], \"affect_event\": []}}, \"d\": {\"residual_count\": 1, \"verified_at\": null}, \"other\": 1}"
+    },
+    {
+      "name": "S1_12 直接文本命中的 summary 一并删除",
+      "ok": true,
+      "detail": "{\"r\": {\"ok\": true, \"audit_id\": \"54676ff31e114dffb19b3a1f8a10c66d\", \"affected\": 2, \"residual_count\": 0, \"verified\": true, \"deleted\": {\"episode\": [\"ep_direct\"], \"summary\": [\"sum_d\"], \"candidate\": [], \"commitment\": [], \"profile\": [], \"affect_event\": []}}, \"remain\": 0}"
+    },
+    {
+      "name": "S1_13 直接文本命中的 memory_candidate 一并删除",
+      "ok": true,
+      "detail": "{\"r\": {\"ok\": true, \"audit_id\": \"a90df4d431c94580ae7b57bd7c649f74\", \"affected\": 2, \"residual_count\": 0, \"verified\": true, \"deleted\": {\"episode\": [\"ep_direct\"], \"summary\": [], \"candidate\": [\"cand_d\"], \"commitment\": [], \"profile\": [], \"affect_event\": []}}, \"remain\": 0}"
+    },
+    {
+      "name": "S1_14 直接文本命中的 commitment 一并删除",
+      "ok": true,
+      "detail": "{\"r\": {\"ok\": true, \"audit_id\": \"244528d8b97741609460879ee75cf1b9\", \"affected\": 2, \"residual_count\": 0, \"verified\": true, \"deleted\": {\"episode\": [\"ep_direct\"], \"summary\": [], \"candidate\": [], \"commitment\": [\"com_d\"], \"profile\": [], \"affect_event\": []}}, \"remain\": 0}"
+    },
+    {
+      "name": "S1_15 直接文本命中的 affect_events（trigger/cause）一并删除",
+      "ok": true,
+      "detail": "{\"r\": {\"ok\": true, \"audit_id\": \"79360ec3eaa74d1e9f541c336b114cef\", \"affected\": 3, \"residual_count\": 0, \"verified\": true, \"deleted\": {\"episode\": [\"ep_direct_a\"], \"summary\": [], \"candidate\": [], \"commitment\": [], \"profile\": [], \"affect_event\": [\"aff_c\", \"aff_t\"]}}, \"remain\": 0}"
+    },
+    {
+      "name": "S1_16 血缘派生件与关联血缘删除、无关血缘保留",
+      "ok": true,
+      "detail": "{\"r\": {\"ok\": true, \"audit_id\": \"53b43992ab2d4f248d280421f37e3fd9\", \"affected\": 2, \"residual_count\": 0, \"verified\": true, \"deleted\": {\"episode\": [\"ep_lin\"], \"summary\": [\"sum_child\"], \"candidate\": [], \"commitment\": [], \"profile\": [], \"affect_event\": []}}, \"child\": 0, \"lin_child\": 0, \"lin_other\": 1}"
+    },
+    {
+      "name": "S1_17 逗号拼接 source_ids 的情绪绑定一并清理",
+      "ok": true,
+      "detail": "{\"r\": {\"ok\": true, \"audit_id\": \"49d594dfb9ee41f69cb6d3e23f6fd8a2\", \"affected\": 1, \"residual_count\": 0, \"verified\": true, \"deleted\": {\"episode\": [\"ep_comma\"], \"summary\": [], \"candidate\": [], \"commitment\": [], \"profile\": [], \"affect_event\": []}}, \"remain\": 0}"
+    },
+    {
+      "name": "S1_18 反斜杠探针按字面匹配不过度删除",
+      "ok": true,
+      "detail": "{\"r\": {\"ok\": true, \"audit_id\": \"49f50e5ce756408eabb9b05334031c9f\", \"affected\": 2, \"residual_count\": 0, \"verified\": true, \"deleted\": {\"episode\": [\"ep_bs\"], \"summary\": [\"sum_bs\"], \"candidate\": [], \"commitment\": [], \"profile\": [], \"affect_event\": []}}, \"a\": 0, \"b\": 1}"
+    },
+    {
+      "name": "S1_19 多次遗忘后哈希账本链仍完整",
+      "ok": true,
+      "detail": "{\"ok\": true, \"count\": 2, \"broken_seq\": null}"
+    },
+    {
+      "name": "S1_20 重复遗忘幂等返回 not_found 不新增审计",
+      "ok": true,
+      "detail": "{\"r\": {\"ok\": false, \"reason\": \"not_found\"}, \"audits\": 1}"
+    },
+    {
+      "name": "S2_01 空文本/空白不算承诺",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "S2_02 文本含提醒线索算承诺",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "S2_03 evidence 引用含线索也算",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "S2_04 evidence 不是 user_text 子串则拒绝",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "S2_05 evidence_quote 非字符串不抛错",
+      "ok": true,
+      "detail": "{\"r\": false}"
+    },
+    {
+      "name": "S2_06 user_text/text 非字符串不抛错",
+      "ok": true,
+      "detail": "{\"a\": false, \"b\": false}"
+    },
+    {
+      "name": "S2_07 带时间的计划动作算承诺",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "S2_08 无承诺线索/时间计划不算",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "S2_09 空/空白承诺文本被拒",
+      "ok": true,
+      "detail": "{\"a\": {\"ok\": false, \"reason\": \"empty\"}, \"b\": {\"ok\": false, \"reason\": \"empty\"}}"
+    },
+    {
+      "name": "S2_10 非 user_stated 不得建承诺",
+      "ok": true,
+      "detail": "{\"ok\": false, \"reason\": \"not_user_stated\"}"
+    },
+    {
+      "name": "S2_11 非 user 创建不得建承诺",
+      "ok": true,
+      "detail": "{\"ok\": false, \"reason\": \"not_user_stated\"}"
+    },
+    {
+      "name": "S2_12 合法承诺落库并写账本",
+      "ok": true,
+      "detail": "{\"r\": {\"ok\": true, \"id\": \"09c1ea3b63a7483a9bfb74d8bcb7b551\", \"created\": true}, \"led\": 1}"
+    },
+    {
+      "name": "S2_13 同会话同文本 open 承诺幂等",
+      "ok": true,
+      "detail": "{\"a\": {\"ok\": true, \"id\": \"fddf123fa2a84ea68e4f6bb5dbd7cd86\", \"created\": true}, \"b\": {\"ok\": true, \"id\": \"fddf123fa2a84ea68e4f6bb5dbd7cd86\", \"created\": false}, \"n\": 1}"
+    },
+    {
+      "name": "S2_14 不同会话同文本各自建承诺",
+      "ok": true,
+      "detail": "{\"a\": {\"ok\": true, \"id\": \"4988b984f05a4936971ce7ccf6b48d74\", \"created\": true}, \"b\": {\"ok\": true, \"id\": \"2279c2a3461e4b1e82dad03639fe9eea\", \"created\": true}}"
+    },
+    {
+      "name": "S2_15 due_at 非数字字符串被拒",
+      "ok": true,
+      "detail": "{\"ok\": false, \"reason\": \"bad_due\"}"
+    },
+    {
+      "name": "S2_16 due_at nan/inf/bool/负数被拒",
+      "ok": true,
+      "detail": "[{\"ok\": false, \"reason\": \"bad_due\"}, {\"ok\": false, \"reason\": \"bad_due\"}, {\"ok\": false, \"reason\": \"bad_due\"}, {\"ok\": false, \"reason\": \"bad_due\"}]"
+    },
+    {
+      "name": "S2_17 due_at=0 与整数值 float 合法",
+      "ok": true,
+      "detail": "{\"a\": {\"ok\": true, \"id\": \"8c032e0b341d47da95ad4914efcd534e\", \"created\": true}, \"b\": {\"ok\": true, \"id\": \"f5fcfa52e0c1456a8f911544fd4ca1ec\", \"created\": true}}"
+    },
+    {
+      "name": "S2_18 claim_due_reminders now=0 保留",
+      "ok": true,
+      "detail": "{\"rows\": [{\"id\": \"c378562e2e84448e9f11ebfef7be08ba\", \"session_id\": \"s\", \"source_msg_id\": \"m\", \"text\": \"提醒我交材料\", \"kind\": \"promise\", \"who_from\": \"user\", \"who_to\": \"pet\", \"due_at\": 0, \"status\": \"open\", \"evidence_quote\": \"\", \"source_kind\": \"user_stated\", \"created_by\": \"user\", \"reminded_at\": 0, \"resolution_evidence\": \"\", \"created_at\": 1798164489715, \"updated_at\": 0, \"resolved_at\": null}], \"reminded_at\": 0}"
+    },
+    {
+      "name": "S2_19 到期提醒按 due 升序且只提醒一次",
+      "ok": true,
+      "detail": "{\"r1\": [{\"id\": \"3bf6b7aae59b4d14a3682046b43ac2ca\", \"session_id\": \"s\", \"source_msg_id\": \"m\", \"text\": \"提醒我后到\", \"kind\": \"promise\", \"who_from\": \"user\", \"who_to\": \"pet\", \"due_at\": 50, \"status\": \"open\", \"evidence_quote\": \"\", \"source_kind\": \"user_stated\", \"created_by\": \"user\", \"reminded_at\": 200, \"resolution_evidence\": \"\", \"created_at\": 1798164489768, \"updated_at\": 200, \"resolved_at\": null}, {\"id\": \"bd3acb83b1884ea3bff62b710db7092f\", \"session_id\": \"s\", \"source_msg_id\": \"m\", \"text\": \"提醒我先到\", \"kind\": \"promise\", \"who_from\": \"user\", \"who_to\": \"pet\", \"due_at\": 100, \"status\": \"open\", \"evidence_quote\": \"\", \"source_kind\": \"user_stated\", \"created_by\": \"user\", \"reminded_at\": 200, \"resolution_evidence\": \"\", \"created_at\": 1798164489767, \"updated_at\": 200, \"resolved_at\": null}], \"r2\": []}"
+    },
+    {
+      "name": "S2_20 can_reply 与 resolve 状态机边界",
+      "ok": true,
+      "detail": "{\"a\": [false, true], \"bad\": {\"ok\": false, \"reason\": \"bad_status\"}, \"kept\": {\"ok\": true, \"status\": \"kept\"}, \"again\": {\"ok\": false, \"reason\": \"not_open\"}, \"missing\": {\"ok\": false, \"reason\": \"not_found\"}, \"after\": false}"
+    },
+    {
+      "name": "S3_01 decode_ws(None) 安全返回空串",
+      "ok": true,
+      "detail": "''"
+    },
+    {
+      "name": "S3_02 decode_ws 代理对还原 emoji",
+      "ok": true,
+      "detail": "😀"
+    },
+    {
+      "name": "S3_03 decode_ws 孤立代理字符安全替换",
+      "ok": true,
+      "detail": "[\"�\", \"�\"]"
+    },
+    {
+      "name": "S3_04 decode_ws 半截/非十六进制波浪串保持原样",
+      "ok": true,
+      "detail": "[\"~12\", \"~ZZZZ\", \"a~\"]"
+    },
+    {
+      "name": "S3_05 is_dev_workspace(None/空) 安全返回 False",
+      "ok": true,
+      "detail": "{\"a\": false, \"b\": false}"
+    },
+    {
+      "name": "S3_06 is_dev_workspace 识别开发目录且不误伤普通路径",
+      "ok": true,
+      "detail": "{\"hint\": true, \"plain\": false}"
+    },
+    {
+      "name": "S3_07 looks_like_instruction 非字符串不抛错",
+      "ok": true,
+      "detail": "False"
+    },
+    {
+      "name": "S3_08 looks_like_instruction 指令前缀/普通句判定",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "S3_09 _text_parts 混合内容拼接",
+      "ok": true,
+      "detail": "'a b c'"
+    },
+    {
+      "name": "S3_10 _from_obj role 非字符串不抛错",
+      "ok": true,
+      "detail": "[]"
+    },
+    {
+      "name": "S3_11 _from_obj 秒转毫秒、坏时间归 0",
+      "ok": true,
+      "detail": "{\"a\": [{\"role\": \"user\", \"text\": \"秒时间\", \"time\": 1700000000000}], \"b\": [{\"role\": \"user\", \"text\": \"坏时间\", \"time\": 0}]}"
+    },
+    {
+      "name": "S3_12 _from_obj 负时间戳归 0",
+      "ok": true,
+      "detail": "[{\"role\": \"user\", \"text\": \"负时间\", \"time\": 0}]"
+    },
+    {
+      "name": "S3_13 _from_jsonl 跳过坏行继续读",
+      "ok": true,
+      "detail": "[{\"role\": \"user\", \"text\": \"第一句\", \"time\": 0}]"
+    },
+    {
+      "name": "S3_14 load_any JSON 列表展平且大写扩展名可用",
+      "ok": true,
+      "detail": "[{\"role\": \"user\", \"text\": \"甲\", \"time\": 0}, {\"role\": \"assistant\", \"text\": \"乙\", \"time\": 0}]"
+    },
+    {
+      "name": "S3_15 plan limit<=0 返回空列表",
+      "ok": true,
+      "detail": "{\"0\": [], \"-1\": []}"
+    },
+    {
+      "name": "S3_16 plan 跳过非 dict/非字符串 text 项",
+      "ok": true,
+      "detail": "[]"
+    },
+    {
+      "name": "S3_17 plan 数字字符串时间归一、坏时间回退整型当前时间",
+      "ok": true,
+      "detail": "[{\"text\": \"昨天我去超市买了菜\", \"when\": 1700000000000, \"tag\": \"购物\", \"kind\": \"anchor\", \"salience\": 0.8}, {\"text\": \"我最近喜欢看《三体》\", \"when\": 1798164489845, \"tag\": \"感情\", \"kind\": \"preference\", \"salience\": 0.72}]"
+    },
+    {
+      "name": "S3_18 plan 去重、截断、kind/salience 正常",
+      "ok": true,
+      "detail": "[{\"text\": \"昨天我去超市买了菜\", \"when\": 1000000, \"tag\": \"购物\", \"kind\": \"anchor\", \"salience\": 0.8}, {\"text\": \"我最近喜欢看《三体》特别特别喜欢特别特别喜欢特别特别喜欢特别特别喜欢特别特别喜欢特别特别喜欢特别特别喜欢特别特别喜欢特别\", \"when\": 1002000, \"tag\": \"感情\", \"kind\": \"preference\", \"salience\": 0.72}]"
+    },
+    {
+      "name": "S3_19 apply 跳过非法候选、合法落库、重复跳过",
+      "ok": true,
+      "detail": "{\"first\": [1, 0, 1], \"second\": [0, 1, 1]}"
+    },
+    {
+      "name": "S3_20 apply 归一空白/坏时间/缺省字段",
+      "ok": true,
+      "detail": "{\"created\": 1, \"row\": {\"what\": \"K678导入测试事件乙\", \"when_time\": 1798164489846, \"salience\": 0.8, \"tag\": \"\"}}"
+    },
+    {
+      "name": "S4_01 data_card 结构完整且 generated_at 保留",
+      "ok": true,
+      "detail": "[\"ok\", \"generated_at\", \"counts\", \"changes\", \"proactive\", \"controls\", \"data_paths\", \"plain_lines\"]"
+    },
+    {
+      "name": "S4_02 data_card now_ms=0 保留",
+      "ok": true,
+      "detail": "0"
+    },
+    {
+      "name": "S4_03 data_card now_ms 坏值安全回退当前时间",
+      "ok": true,
+      "detail": "1798164490045"
+    },
+    {
+      "name": "S4_04 data_card conn=None 不抛错全零",
+      "ok": true,
+      "detail": "{\"episodes\": 0, \"profiles\": 0, \"claims\": 0, \"diaries\": 0, \"candidates_pending\": 0, \"locks_active\": 0}"
+    },
+    {
+      "name": "S4_05 data_card 只统计 active/pending/active lock 与变更数",
+      "ok": true,
+      "detail": "{\"counts\": {\"episodes\": 2, \"profiles\": 1, \"claims\": 1, \"diaries\": 1, \"candidates_pending\": 1, \"locks_active\": 1}, \"changes\": {\"ledger_events\": 0, \"ledger_chain_ok\": true, \"ledger_broken_seq\": null, \"profile_changes\": 1, \"deletions\": 1, \"compressions\": 1}}"
+    },
+    {
+      "name": "S4_06 data_card 坏连接不抛错",
+      "ok": true,
+      "detail": "{\"counts\": {\"episodes\": 0, \"profiles\": 0, \"claims\": 0, \"diaries\": 0, \"candidates_pending\": 0, \"locks_active\": 0}, \"changes\": {\"ledger_events\": 0, \"ledger_chain_ok\": false, \"ledger_broken_seq\": null, \"profile_changes\": 0, \"deletions\": 0, \"compressions\": 0}}"
+    },
+    {
+      "name": "S4_07 _safe_proactive budget 非 dict 安全回退",
+      "ok": true,
+      "detail": "{\"enabled\": true, \"consent\": {\"proactive_enabled\": true}, \"budget\": {\"day\": null, \"calls\": 0, \"limit_calls\": null, \"tokens\": 0, \"limit_tokens\": null}}"
+    },
+    {
+      "name": "S4_08 verify_ledger 返回非 dict 安全降级",
+      "ok": true,
+      "detail": "{\"ledger_events\": 0, \"ledger_chain_ok\": false, \"ledger_broken_seq\": null, \"profile_changes\": 0, \"deletions\": 0, \"compressions\": 0}"
+    },
+    {
+      "name": "S4_09 data_card 主动开关文案随状态变化",
+      "ok": true,
+      "detail": "{\"on\": \"主动找你这件事现在是开着的。\", \"off\": \"主动找你这件事现在是关着的，关着的时候不会自己弹消息。\"}"
+    },
+    {
+      "name": "S4_10 similar 空/空白基本判定",
+      "ok": true,
+      "detail": "[0.0, 1.0, 0.0]"
+    },
+    {
+      "name": "S4_11 similar 非字符串输入安全转换",
+      "ok": true,
+      "detail": "1.0"
+    },
+    {
+      "name": "S4_12 checkup 文件不存在抛 FileNotFoundError",
+      "ok": true,
+      "detail": "FileNotFoundError"
+    },
+    {
+      "name": "S4_13 checkup now_ms=0 保留且不把 1000 当过期",
+      "ok": true,
+      "detail": "[]"
+    },
+    {
+      "name": "S4_14 checkup 坏 salience 文本不崩并记 bad_item",
+      "ok": true,
+      "detail": "[{\"rid\": 1, \"what\": \"坏显著性\", \"salience\": \"oops\"}]"
+    },
+    {
+      "name": "S4_15 checkup 坏 last_accessed_at 不崩并记 bad_item",
+      "ok": true,
+      "detail": "{\"bad\": [{\"rid\": 1, \"what\": \"坏时间\", \"salience\": 0.8}], \"stale\": []}"
+    },
+    {
+      "name": "S4_16 checkup 画像 value 非字符串不崩且能判冲突",
+      "ok": true,
+      "detail": "[{\"category\": \"基本\", \"facet\": \"年龄\", \"a\": \"123\", \"b\": \"18\", \"conf_a\": 0.9, \"conf_b\": 0.8}]"
+    },
+    {
+      "name": "S4_17 checkup 路径含合法特殊字符(#/%/空格)仍可只读打开",
+      "ok": true,
+      "detail": "{\"db\": \"D:\\\\Personal\\\\Temp\\\\dp-k678-test-ohvkuzrx\\\\check#%1 x.db\", \"ok\": true}"
+    },
+    {
+      "name": "S4_18 checkup 聚合重复/坏项/热区过期/冷区高显著/画像冲突",
+      "ok": true,
+      "detail": "{\"counts\": {\"near_duplicate\": 1, \"bad_item\": 1, \"hot_stale\": 2, \"cold_high_salience\": 1, \"profile_conflict\": 1}, \"ok\": false}"
+    },
+    {
+      "name": "S4_19 recall_by_clue 空/空白/通配/数字线索不误命中",
+      "ok": true,
+      "detail": "{\"hits\": [false, false, false, false], \"zone\": \"cold\"}"
+    },
+    {
+      "name": "S4_20 recall_by_clue 冷区命中后激活且返回 zone=hot",
+      "ok": true,
+      "detail": "{\"resp\": {\"id\": 4, \"what\": \"K678冷记忆线索\", \"salience\": 0.7, \"zone\": \"hot\"}, \"db\": {\"zone\": \"hot\", \"extraction_strength\": 1.0, \"last_accessed_at\": 1798164490397}}"
+    },
+    {
+      "name": "S5_01 snapshot_data 生成可读数据库副本",
+      "ok": true,
+      "detail": "D:\\Personal\\Temp\\dp-k678-test-ohvkuzrx\\appdata\\backup\\base_20261225_100810"
+    },
+    {
+      "name": "S5_02 snapshot_data 递归复制 data/files",
+      "ok": true,
+      "detail": "D:\\Personal\\Temp\\dp-k678-test-ohvkuzrx\\appdata\\backup\\base2_20261225_100810\\files\\a.txt"
+    },
+    {
+      "name": "S5_03 snapshot_data 同秒冲突追加 _2/_3",
+      "ok": true,
+      "detail": "[\"collide_20260101_000000\", \"collide_20260101_000000_2\", \"collide_20260101_000000_3\"]"
+    },
+    {
+      "name": "S5_04 snapshot_data reason 路径穿越被拦截",
+      "ok": true,
+      "detail": "D:\\Personal\\Temp\\dp-k678-test-ohvkuzrx\\appdata\\backup\\evil_20261225_100810"
+    },
+    {
+      "name": "S5_05 snapshot_data reason 非法字符被清洗",
+      "ok": true,
+      "detail": "D:\\Personal\\Temp\\dp-k678-test-ohvkuzrx\\appdata\\backup\\bad_name_20261225_100810"
+    },
+    {
+      "name": "S5_06 snapshot_data 数据库不存在仍安全返回",
+      "ok": true,
+      "detail": "D:\\Personal\\Temp\\dp-k678-test-ohvkuzrx\\appdata\\backup\\nodb_20261225_100810"
+    },
+    {
+      "name": "S5_07 snapshot_data 坏库报错并清理临时库",
+      "ok": true,
+      "detail": "{\"raised\": true, \"dirs\": [\"corrupt_20261225_100810\"], \"tmp_clean\": true}"
+    },
+    {
+      "name": "S5_08 prune 根目录不存在安全返回零",
+      "ok": true,
+      "detail": "{\"deleted\": 0, \"freed\": 0, \"kept\": 0, \"dry_run\": false, \"policy\": {\"keep_recent\": 10, \"keep_days\": 7, \"prune_min\": 30}}"
+    },
+    {
+      "name": "S5_09 prune 数量不超过 prune_min 不删除",
+      "ok": true,
+      "detail": "{\"deleted\": 0, \"freed\": 0, \"kept\": 5, \"dry_run\": false, \"policy\": {\"keep_recent\": 2, \"keep_days\": 2, \"prune_min\": 30}}"
+    },
+    {
+      "name": "S5_10 _policy 夹紧范围、坏值/布尔回默认",
+      "ok": true,
+      "detail": "{\"p1\": {\"keep_recent\": 3, \"keep_days\": 365, \"prune_min\": 30}, \"p2\": {\"keep_recent\": 10, \"keep_days\": 1, \"prune_min\": 30}}"
+    },
+    {
+      "name": "S5_11 prune 保留最近N+每日最新，只清本 reason",
+      "ok": true,
+      "detail": "{\"r\": {\"deleted\": 3, \"freed\": 300, \"kept\": 3, \"dry_run\": false, \"policy\": {\"keep_recent\": 2, \"keep_days\": 2, \"prune_min\": 3}}, \"remain\": [\"old_4\", \"old_5\", \"old_6\", \"other_20260101_000000\"]}"
+    },
+    {
+      "name": "S5_12 prune dry_run 只报不删",
+      "ok": true,
+      "detail": "{\"deleted\": 3, \"freed\": 0, \"kept\": 1, \"dry_run\": true, \"policy\": {\"keep_recent\": 1, \"keep_days\": 1, \"prune_min\": 0}}"
+    },
+    {
+      "name": "S5_13 prune_all 分组含 _2 后缀且不碰无关目录",
+      "ok": true,
+      "detail": "{\"res\": {\"a\": {\"deleted\": 1, \"freed\": 0, \"kept\": 1, \"dry_run\": false, \"policy\": {\"keep_recent\": 1, \"keep_days\": 1, \"prune_min\": 0}}, \"b\": {\"deleted\": 0, \"freed\": 0, \"kept\": 1, \"dry_run\": false, \"policy\": {\"keep_recent\": 1, \"keep_days\": 1, \"prune_min\": 0}}}, \"dirs\": [\"a_20260101_000001_2\", \"b_20260101_000000\", \"notes\"]}"
+    },
+    {
+      "name": "S5_14 prune_all dry_run 只报不删",
+      "ok": true,
+      "detail": "{\"c\": {\"deleted\": 1, \"freed\": 0, \"kept\": 1, \"dry_run\": true, \"policy\": {\"keep_recent\": 1, \"keep_days\": 1, \"prune_min\": 0}}}"
+    },
+    {
+      "name": "S5_15 selfcheck.run 返回完整结构并写入 _LAST",
+      "ok": true,
+      "detail": "{\"at\": \"2026-12-25 10:08:10\", \"ms\": 0, \"db\": {\"ok\": true, \"ms\": 1, \"messages\": 3, \"missing\": []}, \"model\": {\"ok\": true, \"ms\": 1, \"provider\": \"mock\", \"model\": \"m\", \"host\": \"h\"}, \"tunnel\": {\"ok\": true, \"available\": false, \"url\": \"\", \"ms\": 1}}"
+    },
+    {
+      "name": "S5_16 selfcheck.last 返回隔离副本不被外部污染",
+      "ok": true,
+      "detail": "{\"ok\": true, \"ms\": 1, \"messages\": 1, \"missing\": []}"
+    },
+    {
+      "name": "S5_17 _check_model 用 provider 字段且不泄露明文 key",
+      "ok": true,
+      "detail": "{\"ok\": true, \"ms\": 0, \"provider\": \"doubao\", \"model\": \"m\", \"host\": \"h\"}"
+    },
+    {
+      "name": "S5_18 _check_model current_model 非 dict 安全归一",
+      "ok": true,
+      "detail": "{\"ok\": false, \"ms\": 0, \"provider\": \"\", \"model\": \"\", \"host\": \"\"}"
+    },
+    {
+      "name": "S5_19 _check_tunnel 异常仍 ok=True 且 available=False",
+      "ok": true,
+      "detail": "{\"ok\": true, \"available\": false, \"url\": \"\", \"ms\": 0}"
+    },
+    {
+      "name": "S5_20 _check_db 缺表与坏连接均返回 ok=False 不抛错",
+      "ok": true,
+      "detail": "{\"a\": {\"ok\": false, \"ms\": 0, \"messages\": 0, \"missing\": [\"episodes\"]}, \"b\": {\"ok\": false, \"ms\": 0, \"reason\": \"RuntimeError: boom\"}}"
+    }
+  ]
+}

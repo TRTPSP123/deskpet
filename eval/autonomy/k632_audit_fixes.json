@@ -17,7 +17,7 @@
     {
       "name": "R03_http_duplicate_keeps_source_bracket",
       "ok": true,
-      "detail": "{\"status\": 200, \"reply\": {\"seq\": 2, \"message_id\": \"9f090b1e71674d32b795f606745a69ab\", \"content\": \"语音回复\", \"content_type\": \"voice\", \"audio\": \"clip_test.mp3\", \"audio_ms\": 1200, \"time\": 1797897391145, \"source\": \"tts\", \"bracket\": \"（笑）\", \"duplicate\": true}, \"gen_called\": false}"
+      "detail": "{\"status\": 200, \"reply\": {\"seq\": 2, \"message_id\": \"d86a0dbe9d814dbaaf6e484399bd47b8\", \"content\": \"语音回复\", \"content_type\": \"voice\", \"audio\": \"clip_test.mp3\", \"audio_ms\": 1200, \"time\": 1798095241824, \"source\": \"tts\", \"bracket\": \"（笑）\", \"duplicate\": true}, \"gen_called\": false}"
     },
     {
       "name": "R04_message_audio_ms_non_negative",
@@ -32,7 +32,7 @@
     {
       "name": "R06_voice_suffix_mime_fallback",
       "ok": true,
-      "detail": "{\"sfx\": {\"webm\": \".webm\", \"m4a\": \".m4a\", \"mp3\": \".mp3\", \"ogg\": \".ogg\", \"wav\": \".wav\"}, \"fmts\": [\"webm\"], \"clip\": \"05b8ddc5467a41bb.webm\", \"content_type\": \"audio/webm\"}"
+      "detail": "{\"sfx\": {\"webm\": \".webm\", \"m4a\": \".m4a\", \"mp3\": \".mp3\", \"ogg\": \".ogg\", \"wav\": \".wav\"}, \"fmts\": [\"webm\"], \"clip\": \"6371a0d35a814fb0.webm\", \"content_type\": \"audio/webm\"}"
     },
     {
       "name": "R07_call_save_rolls_back_clip_on_db_failure",
@@ -42,7 +42,7 @@
     {
       "name": "R08_backup_snapshot_includes_wal",
       "ok": true,
-      "detail": "{\"wal_size\": 20632, \"snap_dir\": \"D:\\\\Personal\\\\Temp\\\\dp-k632-test-p04li6qt\\\\k632_backup_src\\\\backup\\\\k632wal_20261222_075631\", \"rows\": [\"committed-in-wal\"]}"
+      "detail": "{\"wal_size\": 20632, \"snap_dir\": \"D:\\\\Personal\\\\Temp\\\\dp-k632-test-6mstggir\\\\k632_backup_src\\\\backup\\\\k632wal_20261224_145402\", \"rows\": [\"committed-in-wal\"]}"
     },
     {
       "name": "R09_due_date_full_past_date_not_promoted",
@@ -62,22 +62,22 @@
     {
       "name": "R12_save_message_idempotency_rechecks_under_lock",
       "ok": true,
-      "detail": "{\"exc\": \"\", \"dup\": {\"message_id\": \"f9d53d91918f4be996f8ffb5116aafae\", \"seq\": 1, \"time\": 1797897391399, \"duplicate\": true}, \"count\": 1, \"seq_before\": 1, \"seq_after\": 1, \"find_calls\": 2}"
+      "detail": "{\"exc\": \"\", \"dup\": {\"message_id\": \"edfdfd404bd242d6832fe69856164de6\", \"seq\": 1, \"time\": 1798095242607, \"duplicate\": true}, \"count\": 1, \"seq_before\": 1, \"seq_after\": 1, \"find_calls\": 2}"
     },
     {
       "name": "R13_proactive_stats_ignore_muted_deleted",
       "ok": true,
-      "detail": "{\"today\": {\"total\": 1, \"ignored\": 1, \"by_type\": [{\"type\": \"daily_time\", \"count\": 1}]}, \"normal_msg\": \"ffa11b2a8b414b898dbc8329b0298154\"}"
+      "detail": "{\"today\": {\"total\": 1, \"ignored\": 1, \"by_type\": [{\"type\": \"daily_time\", \"count\": 1}]}, \"normal_msg\": \"7b9a9a7bb8e94b4f894fae901180db18\"}"
     },
     {
       "name": "R14_backgrounds_stale_duplicate_and_delete_order",
       "ok": true,
-      "detail": "{\"first_id\": \"bg_2e712029\", \"new_id\": \"bg_974516c5\", \"new_exists\": true, \"catalog_ids\": [\"bg_974516c5\"], \"delete_err\": \"RuntimeError\", \"path2_exists_after_failed_delete\": true, \"slot_after\": \"\"}"
+      "detail": "{\"first_id\": \"bg_25ca6a44\", \"new_id\": \"bg_3d69e35b\", \"new_exists\": true, \"catalog_ids\": [\"bg_3d69e35b\"], \"delete_err\": \"RuntimeError\", \"path2_exists_after_failed_delete\": true, \"slot_after\": \"\"}"
     },
     {
       "name": "R15_fonts_stale_duplicate_response_and_delete_order",
       "ok": true,
-      "detail": "{\"first_id\": \"custom_ae4c3d4a\", \"new_id\": \"custom_230d663c\", \"created\": true, \"new_exists\": true, \"reupload_dup\": null, \"catalog_ids\": [\"custom_230d663c\"], \"dup_has_fonts\": true, \"delete_err\": \"RuntimeError\", \"path2_exists\": true, \"slot_after\": \"\"}"
+      "detail": "{\"first_id\": \"custom_77b5878c\", \"new_id\": \"custom_469633b8\", \"created\": true, \"new_exists\": true, \"reupload_dup\": null, \"catalog_ids\": [\"custom_469633b8\"], \"dup_has_fonts\": true, \"delete_err\": \"RuntimeError\", \"path2_exists\": true, \"slot_after\": \"\"}"
     },
     {
       "name": "R16_onboarding_save_accepts_discovered_model",
@@ -102,7 +102,7 @@
     {
       "name": "R20_micro_goals_ensure_day_no_duplicate_apply",
       "ok": true,
-      "detail": "{\"res\": {\"day\": \"2026-12-22\", \"created\": 0, \"abandoned\": 0}, \"rows\": 2, \"applied\": [], \"stale_calls\": 1}"
+      "detail": "{\"res\": {\"day\": \"2026-12-24\", \"created\": 0, \"abandoned\": 0}, \"rows\": 2, \"applied\": [], \"stale_calls\": 1}"
     }
   ]
 }

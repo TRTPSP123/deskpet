@@ -1,0 +1,177 @@
+{
+  "suite": "world_model_v1",
+  "run_id": "run_20261219_120504",
+  "created_at": 1797653106116,
+  "total": 4,
+  "passed": 4,
+  "verdict": "pass",
+  "results": [
+    {
+      "case": "W1",
+      "passed": true,
+      "checks": [
+        "新表已建",
+        "二次迁移 added==[]",
+        "索引已建"
+      ],
+      "detail": {
+        "tables": [
+          "memory_evolve_runs",
+          "memory_intents",
+          "memory_schemas",
+          "proactive_decision_audit"
+        ],
+        "second_added": []
+      },
+      "ms": 142.1
+    },
+    {
+      "case": "W2-4",
+      "passed": true,
+      "checks": [
+        "显式规律生成 schema 且证据可回指",
+        "隐式规律 2 条证据才生效",
+        "单条非规律不生成 schema",
+        "未来意图生成 intent",
+        "承诺带源消息生成 intent",
+        "同日重跑幂等返回缓存",
+        "强制重跑不重复建行",
+        "哈希账本连续",
+        "过期 intent 自动降级为 episode"
+      ],
+      "detail": {
+        "schemas": 2,
+        "intents": 2,
+        "stats1": {
+          "day_key": "2026-12-19",
+          "idempotent_replay": false,
+          "intents_demoted": 0,
+          "intents_created": 2,
+          "schemas_created": 2
+        },
+        "stats2": {
+          "day_key": "2026-12-19",
+          "idempotent_replay": true,
+          "intents_demoted": 0,
+          "intents_created": 2,
+          "schemas_created": 2,
+          "finished_at": 1797653105292
+        },
+        "stats3": {
+          "day_key": "2026-12-19",
+          "idempotent_replay": false,
+          "intents_demoted": 0,
+          "intents_updated": 2,
+          "schemas_updated": 2
+        },
+        "stats4": {
+          "day_key": "2027-01-18",
+          "idempotent_replay": false,
+          "intents_demoted": 2,
+          "intents_skipped_old": 1,
+          "schemas_updated": 2
+        },
+        "ledger": {
+          "ok": true,
+          "count": 6,
+          "broken_seq": null
+        },
+        "demoted_episode": "曾计划：我下周三要去医院复查"
+      },
+      "ms": 863.1
+    },
+    {
+      "case": "W5-7",
+      "passed": true,
+      "checks": [
+        "显式规律初始可注入",
+        "隐式冲突第 1 次仅进候选",
+        "未决冲突旧事实 fail-closed",
+        "隐式冲突第 2 次自动改写并留 supersedes 链",
+        "纠正后新结论可注入、旧结论不注入",
+        "显式纠正 1 次即改",
+        "删除证据后派生结论过期"
+      ],
+      "detail": {
+        "old_id": "b34ce582f2044fd8b34759395756d051",
+        "r1": {
+          "ok": true,
+          "status": "candidate_pending",
+          "candidate_id": "13f5aed3a22d42b8b56054cf110e72fc",
+          "evidence_count": 1,
+          "need": 2
+        },
+        "r2": {
+          "ok": true,
+          "status": "superseded",
+          "old_id": "b34ce582f2044fd8b34759395756d051",
+          "new_id": "9008a932659e402d97b03d51a121cd1f"
+        },
+        "r3": {
+          "ok": true,
+          "status": "superseded",
+          "old_id": "9008a932659e402d97b03d51a121cd1f",
+          "new_id": "78a2f284f6144b66a330bf0903d8aad6"
+        },
+        "forget": {
+          "schemas_expired": 1,
+          "intents_expired": 0
+        }
+      },
+      "ms": 65.5
+    },
+    {
+      "case": "W8",
+      "passed": true,
+      "checks": [
+        "正常到期提醒放行",
+        "专注/深夜/别提/冷却/预算/忽略/低分逐项拦截",
+        "安全回访绕预算/冷却/忽略，但安静场域仍拦截",
+        "90 秒冷却按秒比较（30 分钟不再误判冷却中）",
+        "姿态卡可落点",
+        "审计表逐条留痕且 feature/score 可回放"
+      ],
+      "detail": {
+        "gate_allow": {
+          "allow": true,
+          "speak": true,
+          "score": 91.5,
+          "reasons": [],
+          "reason": "pass",
+          "action": "pass"
+        },
+        "gate_score": {
+          "allow": false,
+          "speak": false,
+          "score": 30.0,
+          "reasons": [
+            "分数不足:30.0<70"
+          ],
+          "reason": "分数不足:30.0<70",
+          "action": "blocked"
+        },
+        "safety": {
+          "allow": true,
+          "speak": true,
+          "score": 91.5,
+          "reasons": [],
+          "reason": "safety_override",
+          "action": "safety_override"
+        },
+        "audit_rows": 2,
+        "shadow_allow": false
+      },
+      "ms": 55.6
+    }
+  ],
+  "files": {
+    "app/memory/evolve.py": "ce165064f99e624c08bb62da15aaf85dc07415c8c1465bb17e6ad70247234ae7",
+    "app/memory/schema_v3.py": "ede49bd29eda1c81d4818f8a40d659ecc5802ecd874cd460d9cfb1da449d93d8",
+    "app/memory/policy.py": "37750461c15a761063a3b5db77e5ec54f40071bf0213adc6e074a1a9dc8d9810",
+    "app/memory/deletion.py": "a07a091972b74f86afcf55831f891290c8d9ec59351195f4c6359751029af215",
+    "app/tasks/decision_gate.py": "477acb1897acbb29856f15db5f2186bdf3eac2cb38f602a87abc8b09729a9c11",
+    "app/tasks/proactive.py": "d2a2c5caab28e310d30b3d57f205c538f2afd1a927d456df4e6ecb832654acc1",
+    "app/main.py": "404a2998063f41d802b95e5cbf9f96a68b4a58f105c349030dd58b7a0c5952af",
+    "scripts/test_world_model_v1.py": "0fee7a5030ad72dcd5f1cfac3ef35886a763a36148209f9ed94f669b00cffa90"
+  }
+}

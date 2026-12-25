@@ -9,6 +9,23 @@ import time
 
 from ..config import config
 
+_BAD_REASON_CHARS = re.compile(r'[<>:"/\\|?*\x00-\x1f]+')
+_WIN_RESERVED = {"CON", "PRN", "AUX", "NUL", *(f"COM{i}" for i in range(1, 10)),
+                 *(f"LPT{i}" for i in range(1, 10))}
+
+
+def _safe_reason(reason) -> str:
+    """把 reason 收敛成单个安全目录名片段：去路径、清洗 Windows 非法字符、防保留名。"""
+    raw = "" if reason is None else str(reason)
+    # 只取最后一段，杜绝 ../ 或绝对路径逃出 backup 根目录
+    base = raw.replace("\\", "/").rstrip("/").split("/")[-1] if raw.strip() else ""
+    base = _BAD_REASON_CHARS.sub("_", base).strip(" ._")
+    if not base:
+        base = "update"
+    if base.upper() in _WIN_RESERVED or base.upper().split(".")[0] in _WIN_RESERVED:
+        base = f"backup_{base}"
+    return base[:40]
+
 
 def snapshot_data(reason: str = "update") -> str:
     """复制 deskpet.db + data/files/ 到 backup/<reason>_<时间戳>/，返回快照目录。"""
@@ -17,7 +34,7 @@ def snapshot_data(reason: str = "update") -> str:
     backup_root = config.data_dir.parent / "backup"
     backup_root.mkdir(parents=True, exist_ok=True)
     stamp = time.strftime("%Y%m%d_%H%M%S")
-    base = f"{reason}_{stamp}"
+    base = f"{_safe_reason(reason)}_{stamp}"
     target = backup_root / base
     n = 2
     while True:
@@ -74,7 +91,7 @@ def _policy() -> dict:
                             ("backup.keep_days", 1, 365),
                             ("backup.prune_min", 3, 500)):
             raw = s.get(key)
-            if raw in (None, ""):
+            if raw in (None, "") or isinstance(raw, bool):
                 continue
             try:
                 v = int(raw)

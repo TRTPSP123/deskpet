@@ -1,0 +1,244 @@
+{
+  "suite": "k659_electron",
+  "passed": 14,
+  "failed": 0,
+  "total": 14,
+  "results": [
+    {
+      "name": "Electron 启动并暴露 CDP 目标",
+      "ok": true,
+      "detail": "{\"returncode\": null, \"targets\": [\"http://127.0.0.1:55690/shell.html?t=1798039241308\"]}"
+    },
+    {
+      "name": "Electron 主窗 shell.html 出现",
+      "ok": true,
+      "detail": "[\"http://127.0.0.1:55690/shell.html?t=1798039241308\"]"
+    },
+    {
+      "name": "Electron 壳页就位：随声默认关、角标隐藏、无错误、待机不亮灯",
+      "ok": true,
+      "detail": "{\"info\": {\"enabled\": true, \"listening\": false, \"kind\": \"silence\", \"bpm\": 0, \"error\": \"\", \"pref\": false}, \"edge\": \"0\"}"
+    },
+    {
+      "name": "Electron 真机：内层本地节拍点亮壳页（紫粉 250–340°、≈2Hz、边光/光环/灯圈可见、气泡模式 ambient）",
+      "ok": true,
+      "detail": "{\"css\": {\"hue\": \"277\", \"b\": \"0.504\", \"op\": \"0.535\", \"pulse\": \"0.394\", \"hz\": \"1.98\", \"scale\": \"1.013\"}, \"edge\": \"0.3745\", \"halo\": \"0.535\", \"ring\": \"0.4387\"}"
+    },
+    {
+      "name": "Electron 真机：壳页「正在听」角标显示「正在听 · 音乐 120 BPM」，复选框勾选、提示本地分析",
+      "ok": true,
+      "detail": "{\"info\": {\"enabled\": true, \"listening\": true, \"kind\": \"music\", \"bpm\": 120, \"error\": \"\", \"pref\": true}, \"badgeHidden\": false, \"badgeText\": \"正在听 · 音乐 120 BPM\", \"micChecked\": true, \"micDisabled\": false, \"hint\": \"只在本机内存里分析，不录音、不保存、不上传。\", \"hintHidden\": false}"
+    },
+    {
+      "name": "Electron 真机：内层本地人声切到青蓝(188–216°)、无 BPM、角标「正在听 · 人声」",
+      "ok": true,
+      "detail": "{\"css\": {\"hue\": \"201\", \"b\": \"0.536\", \"op\": \"0.568\", \"pulse\": \"0.489\", \"hz\": \"1.62\", \"scale\": \"1.005\"}, \"badge\": \"正在听 · 人声\", \"halo\": \"0.568\"}"
+    },
+    {
+      "name": "Electron 真机：说话时压过随声（暖红<45°），说完自动交还随声青蓝灯",
+      "ok": true,
+      "detail": "{\"speech\": {\"hue\": \"9\", \"edge\": \"0.6902\"}, \"back\": {\"hue\": \"201\", \"edge\": \"0.4165\"}}"
+    },
+    {
+      "name": "Electron 真机：菜单取消勾选 §随声§ 立即停听、角标隐藏、灯回待机、偏好写 off",
+      "ok": true,
+      "detail": "{\"edge\": \"0\", \"info\": {\"enabled\": true, \"listening\": false, \"kind\": \"silence\", \"bpm\": 0, \"error\": \"\", \"pref\": false}}"
+    },
+    {
+      "name": "Electron 真机：勾选随声→真实 getUserMedia 拿到麦克风（音轨 live、分析引擎运行、角标显示正在听）",
+      "ok": true,
+      "detail": "{\"calls\": 1, \"tracks\": [\"live\"], \"badge\": \"正在听 · 人声\"}"
+    },
+    {
+      "name": "Electron 真机：关掉说话灯光总开关→随声立即停听、音轨 ended、偏好保留（复选框勾选+禁用）",
+      "ok": true,
+      "detail": "{\"tracks\": [\"ended\"], \"pref\": true, \"info\": {\"info\": {\"enabled\": false, \"listening\": false, \"kind\": \"silence\", \"bpm\": 0, \"error\": \"\", \"pref\": true}, \"badgeHidden\": true, \"badgeText\": \"正在听\", \"micChecked\": true, \"micDisabled\": true, \"hint\": \"说话灯光总开关关着，随声灯光先停着。\", \"hintHidden\": false}}"
+    },
+    {
+      "name": "Electron 真机：重新打开总开关→偏好为开自动恢复随声麦克风监听",
+      "ok": true,
+      "detail": "{\"info\": {\"enabled\": true, \"listening\": true, \"kind\": \"silence\", \"bpm\": 0, \"error\": \"\", \"pref\": true}, \"badgeHidden\": false, \"badgeText\": \"正在听 · 安静\", \"micChecked\": true, \"micDisabled\": false, \"hint\": \"只在本机内存里分析，不录音、不保存、不上传。\", \"hintHidden\": false}"
+    },
+    {
+      "name": "Electron 真机：取消勾选随声→全部音轨 ended、偏好 off",
+      "ok": true,
+      "detail": "{\"tracks\": [\"ended\", \"ended\"], \"pref\": false}"
+    },
+    {
+      "name": "Electron 真机 K658 回归：慢句青蓝灯正常亮起、停止后熄灭",
+      "ok": true,
+      "detail": "{\"slowHue\": \"195\", \"slowHz\": \"0.60\", \"slowEdge\": \"0.2485\", \"offEdge\": \"0\"}"
+    },
+    {
+      "name": "Electron 主窗无脚本错误",
+      "ok": true,
+      "detail": "[]"
+    }
+  ],
+  "evidence": {
+    "beat": {
+      "demo": {
+        "r": true,
+        "d": {
+          "info": {
+            "enabled": true,
+            "listening": true,
+            "kind": "silence",
+            "bpm": 0,
+            "error": "",
+            "pref": true
+          },
+          "mode": "demo-beat",
+          "error": "",
+          "listening": true,
+          "last": {
+            "active": false,
+            "listening": true,
+            "mode": "ambient",
+            "source": "demo",
+            "ambientKind": "silence",
+            "t": 0,
+            "urgency": 0,
+            "pulseHz": 0.8,
+            "brightness": 0,
+            "opacity": 0,
+            "wave": 0,
+            "hue": 196,
+            "hue2": 228,
+            "sat": 84,
+            "scale": 1,
+            "level": 0,
+            "bass": 0,
+            "mid": 0,
+            "treble": 0,
+            "centroid": 0,
+            "bpm": 0,
+            "beat": 0,
+            "regularity": 0,
+            "onsetRate": 0,
+            "audioAttached": true
+          },
+          "engine": {
+            "listening": true,
+            "source": "demo",
+            "audioContext": "running",
+            "kind": "silence",
+            "bpm": 0,
+            "state": {
+              "active": false,
+              "listening": true,
+              "mode": "ambient",
+              "source": "demo",
+              "ambientKind": "silence",
+              "t": 0,
+              "urgency": 0,
+              "pulseHz": 0.8,
+              "brightness": 0,
+              "opacity": 0,
+              "wave": 0,
+              "hue": 196,
+              "hue2": 228,
+              "sat": 84,
+              "scale": 1,
+              "level": 0,
+              "bass": 0,
+              "mid": 0,
+              "treble": 0,
+              "centroid": 0,
+              "bpm": 0,
+              "beat": 0,
+              "regularity": 0,
+              "onsetRate": 0,
+              "audioAttached": true
+            }
+          },
+          "mainState": {
+            "at": 1798039245596,
+            "active": false,
+            "mode": "ambient",
+            "source": "demo",
+            "ambientKind": "silence",
+            "bpm": 0,
+            "state": {
+              "active": false,
+              "hue": 196,
+              "hue2": 228,
+              "pulseHz": 0.8
+            }
+          }
+        }
+      },
+      "shell": {
+        "css": {
+          "hue": "277",
+          "b": "0.504",
+          "op": "0.535",
+          "pulse": "0.394",
+          "hz": "1.98",
+          "scale": "1.013"
+        },
+        "edge": "0.3745",
+        "halo": "0.535",
+        "ring": "0.4387"
+      },
+      "info": {
+        "enabled": true,
+        "listening": true,
+        "kind": "music",
+        "bpm": 120,
+        "error": "",
+        "pref": true
+      },
+      "badge": "正在听 · 音乐 120 BPM"
+    },
+    "voice": {
+      "css": {
+        "hue": "201",
+        "b": "0.536",
+        "op": "0.568",
+        "pulse": "0.489",
+        "hz": "1.62",
+        "scale": "1.005"
+      },
+      "edge": "0.3976",
+      "halo": "0.568",
+      "info": {
+        "enabled": true,
+        "listening": true,
+        "kind": "voice",
+        "bpm": 0,
+        "error": "",
+        "pref": true
+      }
+    },
+    "priority": {
+      "speech": {
+        "hue": "9",
+        "edge": "0.6902"
+      },
+      "back": {
+        "hue": "201",
+        "edge": "0.4165"
+      }
+    },
+    "mic": {
+      "shell": {
+        "enabled": true,
+        "listening": true,
+        "kind": "voice",
+        "bpm": 0,
+        "error": "",
+        "pref": true
+      },
+      "badge": "正在听 · 人声",
+      "inner": {
+        "mode": "mic",
+        "listening": true,
+        "calls": 1,
+        "tracks": [
+          "live"
+        ]
+      }
+    }
+  }
+}

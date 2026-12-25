@@ -1,0 +1,97 @@
+{
+  "tag": "k683_reg_20261225",
+  "at": "2026-12-25T15:33:43",
+  "mode": "robustness(mock Hub + real uvicorn SSE)",
+  "env_note": "isolated temp APPDATA + temp Hub DB; no real CLI",
+  "total": 16,
+  "passed": 16,
+  "failed": 0,
+  "verdict": "PASS",
+  "results": [
+    {
+      "name": "L1_mock_dispatch_done",
+      "ok": true,
+      "detail": "{'task_id': 'task_1cd2cbdb2bb9', 'status': 'done', 'platform': 'qoder_cn', 'session_id': 'sess_6963c5fb5a', 'requires_approval': False, 'executor': 'mock', 'mock': True, 'model': '', 'reasoning_effort': '', 'thread_id': 'task_1cd2cbdb2bb9', 'files': 0, 'session_reused': False, 'session_opened_for_task_id': 'task_1cd2cbdb2bb9', 'session_reused_from_task_id': '', 'session_task_title': '我的 API key 是 sk', 'task_title': '我的 API key 是 sk', 'title_source': 'auto'}"
+    },
+    {
+      "name": "L2_audit_no_plain_secrets",
+      "ok": true,
+      "detail": "{\"platform\": \"qoder_cn\", \"prompt\": \"我的 API key 是 sk-***，密码：***，手机 138****5678，身份证 ***ID***，帮我查天气\", \"session\": \"new\", \"task_ref\": \"\", \"force_new\": false, \"title\": \"\", \"risk\": \"low\", \"model\": \"\", \"reasoning_effort\": \"\"}\n{\"task_id\": \"task_1cd2cbdb2bb9\", \"status\": \"done\", \"platform\": \"qoder_cn\", \"sessio"
+    },
+    {
+      "name": "L3_audit_contains_masks",
+      "ok": true,
+      "detail": "{\"platform\": \"qoder_cn\", \"prompt\": \"我的 API key 是 sk-***，密码：***，手机 138****5678，身份证 ***ID***，帮我查天气\", \"session\": \"new\", \"task_ref\": \"\", \"force_new\": false, \"title\": \"\", \"risk\": \"low\", \"model\": \"\", \"reasoning_effort\": \"\"}\n{\"task_id\": \"task_1cd2cbdb2bb9\", \"status\": \"done\", \"platform\": \"qoder_cn\", \"sessio"
+    },
+    {
+      "name": "L4_redact_unit",
+      "ok": true,
+      "detail": "Authorization: Bearer *** token=***"
+    },
+    {
+      "name": "C1_concurrent_approve_one_wins",
+      "ok": true,
+      "detail": "codes=[200, 409] approved_events=1 r1=(409, '{\"detail\":{\"code\":\"not_waiting_approval\",\"message\":\"任务当前状态是 done，不在等待审批\"}}') r2=(200, '{\"ok\":true,\"task_id\":\"task_9343504000d6\",\"decision\":\"approve\",\"status\":\"queued\"}')"
+    },
+    {
+      "name": "C2_approved_task_done_once",
+      "ok": true,
+      "detail": "{'status': 'done', 'result': '{\"mock\": true, \"platform\": \"qoder_cn\", \"session_id\": \"sess_dc5e3e1bd4\", \"reply\": \"[MOCK:qoder_cn] 审批已放行，mock 模式执行完成：删除测试并发审批任务\"}'}"
+    },
+    {
+      "name": "F1_missing_hub_db_status_ok_empty",
+      "ok": true,
+      "detail": "st=200 ap=200"
+    },
+    {
+      "name": "F2_missing_hub_db_post_clear_error",
+      "ok": true,
+      "detail": "{\"detail\":{\"code\":\"hub_db_missing\",\"message\":\"Hub 账本不存在：D:\\\\Personal\\\\Temp\\\\dp-assistant-p3r-enkfiu9k\\\\no-such-hub.sqlite3\"}}"
+    },
+    {
+      "name": "F3_missing_hub_script_rolls_back_to_waiting",
+      "ok": true,
+      "detail": "resp={\"detail\":{\"code\":\"hub_script_missing\",\"message\":\"Hub 脚本不存在：D:\\\\Personal\\\\Temp\\\\dp-assistant-p3r-enkfiu9k\\\\no-such-hub-script.py\"}} status=waiting_approval"
+    },
+    {
+      "name": "F4_restored_script_approve_ok",
+      "ok": true,
+      "detail": "{\"ok\":true,\"task_id\":\"task_29918b982cab\",\"decision\":\"approve\",\"status\":\"queued\"}"
+    },
+    {
+      "name": "F5_restored_script_task_done",
+      "ok": true,
+      "detail": "{'status': 'done'}"
+    },
+    {
+      "name": "T1_lead_timeout_returns_friendly_message",
+      "ok": true,
+      "detail": "{'reply': '总管这轮超过 30 秒还没回来，已中断。可以拆小一点再试，或者直接说「继续刚才那个」。', 'crisis': None, 'source': 'assistant_lead', 'emotion': 'calm', 'emotion_intensity': 0.0, 'bracket': '', 'ok': False}"
+    },
+    {
+      "name": "S0_sse_replay_wiring",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "S1_after_zero_replays_history_with_ids",
+      "ok": true,
+      "detail": "hello_from=0 events=13 ids=13 total=13"
+    },
+    {
+      "name": "S2_last_event_id_replays_only_new_events",
+      "ok": true,
+      "detail": "since=13 hello_from=13 events=[(14, 'created'), (15, 'approval.required')] ids=[14, 15]"
+    },
+    {
+      "name": "S3_invalid_after_graceful_tail",
+      "ok": true,
+      "detail": "hello_from=None events=0"
+    }
+  ],
+  "sse": {
+    "total_events": 13,
+    "since": 13,
+    "replayed_events": 2
+  }
+}

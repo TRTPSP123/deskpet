@@ -11,6 +11,7 @@
 """
 from __future__ import annotations
 
+import math
 import time
 
 WINDOW_MS = 30 * 60 * 1000
@@ -22,19 +23,55 @@ MAX_SESSIONS = 200
 _slots: dict[str, dict] = {}
 
 
+def _sid(session_id) -> str:
+    if session_id is None:
+        return ""
+    return session_id if isinstance(session_id, str) else str(session_id)
+
+
+def _text(value) -> str:
+    if isinstance(value, str):
+        return value
+    if value is None:
+        return ""
+    return str(value)
+
+
+def _safe_ts(value):
+    if isinstance(value, bool) or value is None:
+        return None
+    try:
+        f = float(value)
+        if not math.isfinite(f):
+            return None
+        return int(f)
+    except (TypeError, ValueError, OverflowError):
+        return None
+
+
 def _now(now: int | None) -> int:
-    return int(now if now is not None else time.time() * 1000)
+    if now is not None and not isinstance(now, bool):
+        try:
+            f = float(now)
+            if math.isfinite(f):
+                return int(f)
+        except (TypeError, ValueError, OverflowError):
+            pass
+    return int(time.time() * 1000)
 
 
 def _expired(slot: dict, now: int) -> bool:
-    if not slot.get("evidences"):
+    ev = slot.get("evidences")
+    if not isinstance(ev, list) or not ev:
         return True
-    last = slot["evidences"][-1][0]
+    last = _safe_ts(ev[-1][0]) if isinstance(ev[-1], (tuple, list)) and ev[-1] else None
+    if last is None:
+        return True
     return (now - last) > WINDOW_MS
 
 
 def _drop(sid: str) -> None:
-    _slots.pop(sid, None)
+    _slots.pop(_sid(sid), None)
 
 
 def reset() -> None:
@@ -44,8 +81,8 @@ def reset() -> None:
 def observe(session_id: str, text: str, now: int | None = None) -> dict | None:
     """喂一句**用户自己说的话**；返回当前窗口的假设（不够就 None）。"""
     t = _now(now)
-    sid = str(session_id or "")
-    body = (text or "").strip()
+    sid = _sid(session_id)
+    body = _text(text).strip()
     if not sid or not body:
         return None
 
@@ -53,7 +90,13 @@ def observe(session_id: str, text: str, now: int | None = None) -> dict | None:
     try:
         from ..memory import tags as _tags
 
-        tag = _tags.tag_of(body) or ""
+        raw_tag = _tags.tag_of(body)
+        if isinstance(raw_tag, str):
+            tag = raw_tag.strip()
+        elif raw_tag is None:
+            tag = ""
+        else:
+            tag = str(raw_tag).strip()
     except Exception:
         tag = ""
 
@@ -71,16 +114,19 @@ def observe(session_id: str, text: str, now: int | None = None) -> dict | None:
         _slots[sid] = slot
 
     # 换向就重开：同一条槽只装同一类事，别把两件事混成"他最近怪怪的"
-    if tag and slot["tag"] and tag != slot["tag"]:
+    if slot.get("tag") and tag != slot.get("tag"):
         slot = {"session": sid, "tag": tag, "evidences": [], "started": t, "announced": False}
         _slots[sid] = slot
-    if tag:
-        slot["tag"] = tag
+    slot["tag"] = tag
+    if not isinstance(slot.get("evidences"), list):
+        slot["evidences"] = []
 
     # 同一句话重复喂（build_messages 可能一轮被调多次）不算新依据，也不刷新窗口过期时间
-    if slot["evidences"] and slot["evidences"][-1][1] == body[:120]:
+    clipped = body[:120]
+    if any(isinstance(ev, (tuple, list)) and len(ev) >= 2 and ev[1] == clipped
+           for ev in slot["evidences"]):
         return get(sid, t)
-    slot["evidences"].append((t, body[:120]))
+    slot["evidences"].append((t, clipped))
     if len(slot["evidences"]) > MAX_EVIDENCE:
         slot["evidences"] = slot["evidences"][-MAX_EVIDENCE:]
 
@@ -95,35 +141,49 @@ def observe(session_id: str, text: str, now: int | None = None) -> dict | None:
 def get(session_id: str, now: int | None = None) -> dict | None:
     """当前窗口的假设；依据不足 / 已过期 / 没标签 → None。"""
     t = _now(now)
-    sid = str(session_id or "")
+    sid = _sid(session_id)
     slot = _slots.get(sid)
-    if not slot:
+    if not isinstance(slot, dict):
         return None
     if _expired(slot, t):
         _drop(sid)
         return None
-    ev = slot.get("evidences") or []
-    if not slot.get("tag") or len(ev) >= 0 and len(ev) < MIN_EVIDENCE:
+    ev = slot.get("evidences")
+    if not isinstance(ev, list):
         return None
+    tag = slot.get("tag")
+    tag_s = tag.strip() if isinstance(tag, str) else ("" if tag is None else str(tag).strip())
+    if not tag_s or len(ev) < MIN_EVIDENCE:
+        return None
+    last_ts = _safe_ts(ev[-1][0]) if isinstance(ev[-1], (tuple, list)) and ev[-1] else None
+    if last_ts is None:
+        return None
+    sample = ev[-1][1] if len(ev[-1]) >= 2 else ""
     return {
-        "tag": slot["tag"],
+        "tag": tag_s,
         "count": len(ev),
         "announced": bool(slot.get("announced")),
-        "expires_at": ev[-1][0] + WINDOW_MS,
-        "sample": ev[-1][1],
+        "expires_at": last_ts + WINDOW_MS,
+        "sample": sample if isinstance(sample, str) else _text(sample),
     }
 
 
-def mark_announced(session_id: str) -> bool:
-    slot = _slots.get(str(session_id or ""))
-    if not slot:
+def mark_announced(session_id: str, now: int | None = None) -> bool:
+    sid = _sid(session_id)
+    slot = _slots.get(sid)
+    if not isinstance(slot, dict):
         return False
+    if now is not None:
+        t = _now(now)
+        if _expired(slot, t):
+            _drop(sid)
+            return False
     slot["announced"] = True
     return True
 
 
 def clear(session_id: str) -> None:
-    _drop(str(session_id or ""))
+    _drop(_sid(session_id))
 
 
 def block(session_id: str, now: int | None = None) -> str:

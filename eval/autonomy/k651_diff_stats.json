@@ -1,0 +1,82 @@
+[
+  {
+    "file": "app/core/expression.py",
+    "old_lines": 82,
+    "new_lines": 142,
+    "added": 66,
+    "removed": 6,
+    "old_sha256": "58de467da96d15e17970e71b24c1f49b62f9e1069bb8476bb464dc0fdcd0f4fb",
+    "new_sha256": "9005dceb681e127a7ff40c568fb083eb464129c3f2192d7c75bb508b70b4c368",
+    "changed": true
+  },
+  {
+    "file": "app/core/face.py",
+    "old_lines": 85,
+    "new_lines": 112,
+    "added": 38,
+    "removed": 11,
+    "old_sha256": "9c50f73a7245eefb1439edc29a48276686cc7af1a48985c725fb87ff105a0f01",
+    "new_sha256": "e9dec2179a954267421e866fe685633cb797ae728a1025d73194b6ea4116f31c",
+    "changed": true
+  },
+  {
+    "file": "app/core/bracket.py",
+    "old_lines": 93,
+    "new_lines": 101,
+    "added": 17,
+    "removed": 9,
+    "old_sha256": "bab74c859a2f2838fdd1de9124c14f5ca3c5e8fba5df94cc4d2df57c91e8e542",
+    "new_sha256": "30be76fcc9e3012ce8ebe2c8fd4ad13ace0fad90c230f36e3807f605aec51b94",
+    "changed": true
+  },
+  {
+    "file": "app/core/intensity.py",
+    "old_lines": 128,
+    "new_lines": 156,
+    "added": 33,
+    "removed": 5,
+    "old_sha256": "d8d5b75a14ca404f11179bb3e96198fb14d9a32258316126d7b1d585b9973173",
+    "new_sha256": "8042da471f4240a7356fc9ef06be7920342705f871a413aefaf4836a35caa351",
+    "changed": true
+  },
+  {
+    "file": "app/core/caps.py",
+    "old_lines": 139,
+    "new_lines": 193,
+    "added": 82,
+    "removed": 28,
+    "old_sha256": "9dc562bf186f1b9cda64793104b084db4eb5326acd4c118b29fd620b4a23dc27",
+    "new_sha256": "e581dd06ec2debdab2834632fe55c525acdf64cbfd0f1515e382b15bedb98782",
+    "changed": true
+  },
+  {
+    "file": "app/core/intent.py",
+    "old_lines": 116,
+    "new_lines": 150,
+    "added": 43,
+    "removed": 9,
+    "old_sha256": "ac50c72be3c804ea246ece09b6fec623128324ad84b5e5b1bba3c75dfeb5fffa",
+    "new_sha256": "1aa6f59e84ee0a5fff7f17e2ee6252a19b779a5b35c61c07f6331e4a3bf67d22",
+    "changed": true
+  },
+  {
+    "file": "app/core/legible_limits.py",
+    "old_lines": 80,
+    "new_lines": 98,
+    "added": 25,
+    "removed": 7,
+    "old_sha256": "5eb41385a7d800349d0ce8626b481f18728b1e4b4805bd2e9196e6f5eb93434c",
+    "new_sha256": "ba07b57cc8f551f29c942a57718367669331dcecc83d8f23f495feb97a80612b",
+    "changed": true
+  },
+  {
+    "file": "app/core/slot.py",
+    "old_lines": 142,
+    "new_lines": 202,
+    "added": 84,
+    "removed": 24,
+    "old_sha256": "61d1b42082d9960809d08ad79d1c41c789bd5eb9a8995d3d7f4051fc6d6fb950",
+    "new_sha256": "982d437ad97410c4017cb12aa6db91a08bbefcb9cec2cba46c822201f72f528a",
+    "changed": true
+  }
+]

@@ -77,15 +77,17 @@ STATE_LABELS = {
 # 只是粗猜，猜不到的一律当待机，绝不再拿第一段素材顶所有状态。
 _STATE_KEYWORDS = [
     ("idle", ("idle", "breath", "stand", "loop", "待机", "呼吸")),
-    ("happy", ("happy", "joy", "celebrat", "bounce", "jump", "hop", "laugh", "开心", "笑", "跳", "蹦")),
+    ("happy", ("happy", "joy", "celebrat", "bounce", "jump", "hop", "laugh", "dance", "舞", "开心", "笑", "跳", "蹦")),
     ("sad", ("sad", "cry", "fear", "tear", "难过", "哭", "怕", "委屈")),
     ("angry", ("angry", "rage", "mad", "生气", "怒")),
     ("think", ("think", "ponder", "思考", "想")),
-    ("chat", ("talk", "chat", "speak", "说话", "聊天")),
+    ("chat", ("talk", "chat", "speak", "point", "指", "say", "说", "讲", "说话", "聊天")),
     ("sleep", ("sleep", "nap", "doze", "睡", "困")),
     ("greet", ("wave", "hello", "hi", "招手", "打招呼")),
     ("eat", ("eat", "food", "吃", "零食")),
     ("drag", ("drag", "grab", "拖", "抓")),
+    # K663：calm 放最后，避免 "fan/摇" 这类宽泛词抢在更明确的情绪词前面
+    ("calm", ("calm", "fan", "扇", "sway", "摇", "peaceful", "安静")),
 ]
 
 
@@ -460,18 +462,28 @@ def _auto_manifest(src: Path, pack_id: str, name: str | None = None) -> tuple[di
                     states[state] = a["file"]
                     state_labels[state] = a["name"]
                     break
-    # 兜底一律用 idle 家族（没有 idle 才退第一段），别把"聊天/工作"都画成跳
+    # 兜底一律用 idle 家族（没有 idle 才退最长一段——最长通常是完成度最高的常驻动作），
+    # 别把"聊天/工作"都画成跳，更别把一段生气的当待机。
     idle_file = states.get("idle") or ""
     if not idle_file:
         for fam, a in families.items():
             if any(k in fam.lower() for k in ("idle", "breath", "stand", "待机", "呼吸")):
                 idle_file = a["file"]
                 break
+    if not idle_file:
+        idle_file = max((a for a in anims), key=lambda a: a["path"].stat().st_size).get("file") or ""
     fallback = idle_file or (anims[0]["file"] if anims else "")
     for state, label in STATE_LABELS.items():
         if state not in states and fallback:
             states[state] = fallback
             state_labels.setdefault(state, label)
+    # K663：包小、动作少，猜完仍只有一段在顶所有状态 → 提前告诉用户去哪改，别等他来问"为什么一直同一段"。
+    distinct = {v for v in states.values() if v}
+    if len(anims) <= 6 and len(distinct) <= 1 and len(anims) >= 2:
+        warnings.append(
+            f"这个包只有 {len(anims)} 段动画，名字猜不出各状态该播哪段，"
+            "现在所有状态都指向同一段。不对的话去「形象设置 → 动作管理」重新指一下状态。"
+        )
 
     manifest = {
         "schema": "deskpet.petpack/1",
@@ -734,6 +746,25 @@ def list_packs() -> list[PackInfo]:
     return out
 
 
+def _heal_degenerate(pack_dir: Path, manifest: dict[str, Any]) -> str | None:
+    """K663：读激活形象时自愈——states 完全退化（所有状态指向同一个文件）且包里有 ≥2 段动画，
+    说明是旧版导入时把所有状态兜底到第一段的包，按（扩展过的）名字关键词重猜一次并落盘。
+    只动派生的 states/state_labels，不碰用户手动保存的点击绑定；状态本来就是按动作重算的。"""
+    anims = manifest.get("animations") or []
+    if len(anims) < 2:
+        return None
+    st = manifest.get("states") or {}
+    files = {str(v) for v in st.values() if v}
+    if len(files) > 1:
+        return None
+    _rebuild_states(manifest, pack_dir)
+    try:
+        _save_manifest(pack_dir, manifest)
+    except OSError:
+        return None
+    return "这个形象以前所有状态都指向同一段动画，已按动画名字重新分配；不对的话去「形象设置 → 动作管理」改。"
+
+
 def get_active() -> PackInfo | None:
     aid = _active_id()
     if not aid:
@@ -743,7 +774,12 @@ def get_active() -> PackInfo | None:
     if not mp.is_file():
         return None
     m = _read_json(mp)
-    return PackInfo(aid, str(m.get("name") or aid), d, m, active=True, mp4=_mp4_status(d, m))
+    heal_note = _heal_degenerate(d, m)
+    warnings = None
+    if heal_note:
+        warnings = [heal_note]
+    return PackInfo(aid, str(m.get("name") or aid), d, m, active=True, mp4=_mp4_status(d, m),
+                    warnings=warnings)
 
 
 def reset_active() -> None:
@@ -794,7 +830,30 @@ def _save_manifest(pack_dir: Path, manifest: dict[str, Any]) -> None:
     )
 
 
-def _rebuild_states(manifest: dict[str, Any]) -> None:
+def _longest_anim_file(manifest: dict[str, Any], pack_dir: Path | None = None) -> str:
+    """K663：没有 idle 关键词可猜时，选「文件最大」的那段当待机——最长的那段通常是
+    完成度最高的常驻动作（如扇扇子/站立呼吸），比随便拿第一段（可能是生气/大哭）当待机靠谱。"""
+    anims = manifest.get("animations") or []
+    best = ""
+    best_n = -1
+    for a in anims:
+        rel = str(a.get("file") or "")
+        if not rel:
+            continue
+        n = -1
+        if pack_dir is not None:
+            try:
+                p = pack_dir / rel.replace("\\", "/")
+                if p.is_file():
+                    n = p.stat().st_size
+            except OSError:
+                n = -1
+        if n > best_n:
+            best, best_n = rel, n
+    return best or (str(anims[0].get("file") or "") if anims else "")
+
+
+def _rebuild_states(manifest: dict[str, Any], pack_dir: Path | None = None) -> None:
     """按现有动作重算 states：删了哪段，引用它的状态就落到 idle，不留死链。"""
     anims = manifest.get("animations") or []
     fams: dict[str, dict] = {}
@@ -815,7 +874,7 @@ def _rebuild_states(manifest: dict[str, Any]) -> None:
             if any(k in fam.lower() for k in ("idle", "breath", "stand", "待机", "呼吸")):
                 idle = str(a.get("file") or "")
                 break
-    fallback = idle or (str(anims[0].get("file") or "") if anims else "")
+    fallback = idle or _longest_anim_file(manifest, pack_dir)
     if not fallback:
         manifest["states"] = {}
         manifest["state_labels"] = {}
@@ -968,7 +1027,7 @@ def delete_animations(pack_id: str, files: list[str]) -> dict[str, Any]:
                 aid = val[5:] if val.startswith("anim:") else ""
                 if (rel and rel in removed) or (aid and aid in removed_ids):
                     sb[slot] = ""
-        _rebuild_states(m)
+        _rebuild_states(m, d)
         _save_manifest(d, m)
     except Exception as e:
         for orig, tmp in reversed(staged):
@@ -1054,7 +1113,7 @@ def add_animations(pack_id: str, uploads: list[tuple[str, bytes]]) -> dict[str, 
             })
             added.append(rel)
         m["animations"] = anims
-        _rebuild_states(m)
+        _rebuild_states(m, d)
         _save_manifest(d, m)
     except Exception as e:
         for fp in written:

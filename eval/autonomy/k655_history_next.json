@@ -1,0 +1,243 @@
+{
+  "feature": "K655 proactive audit history: pagination/load-more + malformed row/number hardening",
+  "total": 47,
+  "passed": 47,
+  "failed": 0,
+  "results": [
+    {
+      "name": "_num 拒绝 NaN",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "_num 拒绝 ±Inf",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "_num 拒绝 bool",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "_num 正常数字/数字串",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "_int 拒绝 bool/NaN",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "_flag 兼容 SQLite/字符串/坏值",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "NaN/Inf/bool 分值走缺省",
+      "ok": true,
+      "detail": "{\"importance\": 20.0, \"memory_recency\": 15.0, \"confidence\": 24.0, \"total\": 59.0}"
+    },
+    {
+      "name": "NaN 时 score_of 也走缺省",
+      "ok": true,
+      "detail": "59.0"
+    },
+    {
+      "name": "非 dict 输入安全",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "超大数字不产生 Inf",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "evaluate 坏分值仍有限且拆解等于总分",
+      "ok": true,
+      "detail": "{\"score\": 59.0, \"parts\": {\"importance\": 20.0, \"memory_recency\": 15.0, \"confidence\": 24.0, \"total\": 59.0}}"
+    },
+    {
+      "name": "features_json 为 JSON 列表时不炸",
+      "ok": true,
+      "detail": "{\"id\": \"\", \"session_id\": \"\", \"rule_type\": \"\", \"created_at\": 100, \"allow\": true, \"reason\": \"\", \"reasons\": [\"ok\"], \"human_reasons\": [\"ok\"], \"score\": 70.0, \"score_parts\": null, \"posture_card\": \"\", \"shadow\": false, \"scene_prototype\": \"gentle_default\", \"scene_label\": \"日常陪伴\", \"scene_why\": \"缺少场景特征，按日常陪伴兜底\", \"explanation\": \"场景：日常陪伴（缺少场景特征，按日常陪伴兜底）；结论：放行；原因：ok；分数 70.0；姿态：无\", \"features\": {}}"
+    },
+    {
+      "name": "reasons_json 为 JSON 对象时不炸",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "已是 list/dict 的错位类型也不炸",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "reasons 基础类型混合时过滤脏项",
+      "ok": true,
+      "detail": "[\"a\", \"3\"]"
+    },
+    {
+      "name": "坏 score/created_at/字符串 flag 容错",
+      "ok": true,
+      "detail": "{\"id\": \"\", \"session_id\": \"\", \"rule_type\": \"\", \"created_at\": 0, \"allow\": false, \"reason\": \"\", \"reasons\": [], \"human_reasons\": [], \"score\": 0.0, \"score_parts\": null, \"posture_card\": \"\", \"shadow\": true, \"scene_prototype\": \"gentle_default\", \"scene_label\": \"日常陪伴\", \"scene_why\": \"缺少场景特征，按日常陪伴兜底\", \"explanation\": \"场景：日常陪伴（缺少场景特征，按日常陪伴兜底）；结论：沉默；原因：所有闸门通过；分数 0.0；姿态：无（影子评估，未影响真实发送）\", \"features\": {}}"
+    },
+    {
+      "name": "数字字符串 score/created_at 可用",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "特征缺值/bool/NaN 不伪造拆解",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "数字字符串特征可拆解且合计一致",
+      "ok": true,
+      "detail": "{\"importance\": 28.0, \"memory_recency\": 24.0, \"confidence\": 27.0, \"total\": 79.0}"
+    },
+    {
+      "name": "summary 跳过非 dict/坏时间并统计正确",
+      "ok": true,
+      "detail": "{\"total\": 3, \"allow\": 2, \"deny\": 1, \"shadow\": 1, \"scenes\": [{\"id\": \"a\", \"label\": \"甲\", \"count\": 2}, {\"id\": \"b\", \"label\": \"乙\", \"count\": 1}], \"last_at\": 200}"
+    },
+    {
+      "name": "summary 无有效时间时 last_at=0",
+      "ok": true,
+      "detail": "{\"total\": 2, \"allow\": 1, \"deny\": 1, \"shadow\": 0, \"scenes\": [{\"id\": \"gentle_default\", \"label\": \"日常陪伴\", \"count\": 2}], \"last_at\": 0}"
+    },
+    {
+      "name": "分页第一页 10 条且还有更多",
+      "ok": true,
+      "detail": "[\"r24\", \"r23\", \"r22\", \"r21\", \"r20\", \"r19\", \"r18\", \"r17\", \"r16\", \"r15\"]"
+    },
+    {
+      "name": "分页第二页接续且还有更多",
+      "ok": true,
+      "detail": "[\"r14\", \"r13\", \"r12\", \"r11\", \"r10\", \"r09\", \"r08\", \"r07\", \"r06\", \"r05\"]"
+    },
+    {
+      "name": "分页第三页尾页 5 条且结束",
+      "ok": true,
+      "detail": "[\"r04\", \"r03\", \"r02\", \"r01\", \"r00\"]"
+    },
+    {
+      "name": "越界 offset 返回空且无更多",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "三页拼起来 25 条不重不漏",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "limit 夹紧 1..200，坏值/布尔回 50",
+      "ok": true,
+      "detail": "[1, 200, 50, 50]"
+    },
+    {
+      "name": "offset 负数/坏值/布尔回 0，过大夹 1000000",
+      "ok": true,
+      "detail": "[0, 1000000]"
+    },
+    {
+      "name": "会话过滤去空白且分页",
+      "ok": true,
+      "detail": "[\"r24\", \"r22\", \"r20\", \"r18\", \"r16\"]"
+    },
+    {
+      "name": "会话过滤翻完 13 条",
+      "ok": true,
+      "detail": "[\"r24\", \"r22\", \"r20\", \"r18\", \"r16\", \"r14\", \"r12\", \"r10\", \"r08\", \"r06\", \"r04\", \"r02\", \"r00\"]"
+    },
+    {
+      "name": "同时间戳按 id 倒序稳定",
+      "ok": true,
+      "detail": "[\"tb\", \"ta\"]"
+    },
+    {
+      "name": "list_recent 包装兼容 offset",
+      "ok": true,
+      "detail": "[\"r22\", \"r21\", \"r20\"]"
+    },
+    {
+      "name": "list_recent 包装对坏连接仍返回空列表",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "list_recent_page 对坏连接上抛异常",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "API 分页字段完整",
+      "ok": true,
+      "detail": "{\"total\": 10, \"allow\": 3, \"deny\": 7, \"shadow\": 2, \"scenes\": [{\"id\": \"active_chat\", \"label\": \"正在聊\", \"count\": 10}], \"last_at\": 1798000014000}"
+    },
+    {
+      "name": "API limit/offset 夹紧",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "API 会话过滤/无记录",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "API 正常结果可严格 JSON 序列化",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "SQL 错误不再伪装成空结果",
+      "ok": true,
+      "detail": "{\"ok\": false, \"items\": [], \"count\": 0, \"limit\": 5, \"offset\": 0, \"has_more\": false, \"error\": \"no such table: proactive_decision_audit\", \"summary\": {\"total\": 0, \"allow\": 0, \"deny\": 0, \"shadow\": 0, \"scenes\": [], \"last_at\": 0}, \"summary_scope\": \"items\", \"budget\": {\"ok\": true, \"day\": \"2026-12-24\", \"calls\": 0, \"limit_calls\": 300, \"remaining_calls\": 300, \"tokens\": 0, \"limit_tokens\": 150000, \"remaining_tokens\": 150000, \"enabled\": false}}"
+    },
+    {
+      "name": "连接异常带 offset/summary_scope",
+      "ok": true,
+      "detail": "{\"ok\": false, \"items\": [], \"count\": 0, \"limit\": 5, \"offset\": 7, \"has_more\": false, \"error\": \"db down\", \"summary\": {\"total\": 0, \"allow\": 0, \"deny\": 0, \"shadow\": 0, \"scenes\": [], \"last_at\": 0}, \"summary_scope\": \"items\", \"budget\": {\"ok\": false, \"day\": \"\", \"calls\": 0, \"limit_calls\": 0, \"remaining_calls\": 0, \"tokens\": 0, \"limit_tokens\": 0, \"remaining_tokens\": 0, \"enabled\": false}}"
+    },
+    {
+      "name": "API 错误结果可严格 JSON 序列化",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "record_decision 对 NaN 特征写出有限 score",
+      "ok": true,
+      "detail": "{\"score\": 62.0, \"stored\": 62.0, \"parts\": null}"
+    },
+    {
+      "name": "回看页有加载更多按钮与状态",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "回看页分页/去重/合并汇总实现",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "加载更多失败保留已有列表",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "回看页仍只用 textContent 且无写请求/外链",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "回看页内联 JS 通过 node --check",
+      "ok": true,
+      "detail": "proactive#0 rc=0"
+    }
+  ]
+}

@@ -10,7 +10,32 @@
 """
 from __future__ import annotations
 
+import math
 from typing import Optional
+
+
+def _truthy(v, default: bool = True) -> bool:
+    """开关值统一解释；None/坏值回退 default，数值 0/0.0 与 "0.0" 均为关。"""
+    if v is None:
+        return default
+    if isinstance(v, bool):
+        return v
+    if isinstance(v, (int, float)):
+        if isinstance(v, float) and not math.isfinite(v):
+            return default
+        return float(v) != 0.0
+    s = str(v).strip().lower()
+    if s in ("1", "true", "yes", "on"):
+        return True
+    if s in ("0", "false", "no", "off", "0.0", ""):
+        return False
+    try:
+        f = float(s)
+        if math.isfinite(f):
+            return f != 0.0
+    except (TypeError, ValueError, OverflowError):
+        pass
+    return default
 
 
 def enabled() -> bool:
@@ -18,10 +43,7 @@ def enabled() -> bool:
     try:
         from .. import settings_store
 
-        v = settings_store.get("travel.enabled", True)
-        if isinstance(v, str):
-            return v.strip().lower() in ("1", "true", "yes", "on")
-        return bool(v)
+        return _truthy(settings_store.get("travel.enabled", True), default=True)
     except Exception:  # noqa: BLE001
         return True
 
@@ -32,7 +54,10 @@ def today_trip(session_id: str = "") -> Optional[dict]:
         from ..memory import activity
 
         rows = activity.list_day(session_id) or []
-        trips = [r for r in rows if str(r.get("kind") or "") == "travel"]
+        if not isinstance(rows, (list, tuple)):
+            return None
+        trips = [r for r in rows
+                 if isinstance(r, dict) and str(r.get("kind") or "").strip().lower() == "travel"]
         if not trips:
             return None
         return trips[-1]        # 一天可能去两处，取最近那条
@@ -42,13 +67,21 @@ def today_trip(session_id: str = "") -> Optional[dict]:
 
 def _hour_of(r: dict) -> str:
     try:
-        ts = int(r.get("ts") or r.get("time") or 0)
-        if ts <= 0:
+        if not isinstance(r, dict):
             return ""
-        if ts > 1e12:
-            ts = ts // 1000
+        raw = r.get("ts")
+        if raw is None or raw == "":
+            raw = r.get("time")
+        if isinstance(raw, bool) or raw is None or raw == "":
+            return ""
+        f = float(raw)
+        if not math.isfinite(f) or f <= 0:
+            return ""
+        # 兼容秒/毫秒/微秒时间戳；超大值循环降到秒
+        while f > 1e12:
+            f /= 1000.0
         from datetime import datetime
-        h = datetime.fromtimestamp(ts).hour
+        h = datetime.fromtimestamp(f).hour
         return f"{h} 点"
     except Exception:  # noqa: BLE001
         return ""
@@ -61,6 +94,10 @@ def trip_line(session_id: str = "", for_proactive: bool = False) -> str:
         return ""
     place = str(t.get("title") or "").strip()
     detail = str(t.get("detail") or "").strip()
+    if len(place) > 60:
+        place = place[:59] + "…"
+    if len(detail) > 300:
+        detail = detail[:299] + "…"
     if not place:
         return ""
     head = f"\n【今天你出门了】去了{place}"

@@ -8,6 +8,7 @@
 """
 from __future__ import annotations
 
+import math
 import time
 
 from .. import db
@@ -65,9 +66,10 @@ def _num(value, default: float) -> float:
     if value is None or value == "":
         return float(default)
     try:
-        return float(value)
+        out = float(value)
     except (TypeError, ValueError):
         return float(default)
+    return out if math.isfinite(out) else float(default)
 
 
 def _mood_snapshot(conn, now: int) -> dict:
@@ -128,6 +130,8 @@ def nudge(conn=None, now_ms: int | None = None) -> dict:
         out["line"] = "它现在有点累，先让它歇会儿。"
     elif res.get("reason") == "all_done":
         out["line"] = "今天的两件小事都做完啦。"
+    elif res.get("reason") == "closed":
+        out["line"] = "今天的小事先放到一边啦。"
     else:
         out["line"] = "它现在没动，等会儿再试试。"
     return out

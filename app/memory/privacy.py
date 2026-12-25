@@ -27,11 +27,21 @@ _SECRET_KV = re.compile(
 _SECRET_CN = re.compile(r"(密码|口令)\s*(?:是|为|[:：=])\s*([^\s，。；;]{4,})")
 
 # 常见平台密钥前缀；宁可多挡，不要把普通英文单词当 key
+# K648：补上 GitHub fine-grained PAT（github_pat_…）以及 GitLab/Google/Stripe/
+# Slack xapp/HuggingFace/npm/Webhook 等带固定前缀的密钥格式。
 _KNOWN_KEY = re.compile(
     r"(?<![A-Za-z0-9_])(?:sk-[A-Za-z0-9_-]{12,}"
     r"|ark-[A-Za-z0-9_-]{12,}"
     r"|AKIA[0-9A-Z]{16}"
     r"|gh[pousr]_[A-Za-z0-9]{20,}"
+    r"|github_pat_[A-Za-z0-9_]{20,}"
+    r"|glpat-[A-Za-z0-9_-]{20,}"
+    r"|AIza[0-9A-Za-z_-]{30,}"
+    r"|(?:sk|rk)_(?:live|test)_[A-Za-z0-9]{16,}"
+    r"|whsec_[A-Za-z0-9]{20,}"
+    r"|hf_[A-Za-z0-9]{20,}"
+    r"|npm_[A-Za-z0-9]{20,}"
+    r"|xapp-[0-9]-[A-Za-z0-9-]{10,}"
     r"|xox[baprs]-[A-Za-z0-9-]{10,})(?![A-Za-z0-9_])"
 )
 _BEARER = re.compile(

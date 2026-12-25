@@ -1,0 +1,430 @@
+{
+  "suite": "k662_electron",
+  "passed": 28,
+  "failed": 0,
+  "total": 28,
+  "results": [
+    {
+      "name": "[A] 主窗 shell.html 出现",
+      "ok": true,
+      "detail": "[\"http://127.0.0.1:59622/shell.html?t=1798041267037\"]"
+    },
+    {
+      "name": "[A] 启动后主窗可见（__petWindowVisible=true）",
+      "ok": true,
+      "detail": "true"
+    },
+    {
+      "name": "[A] 主窗头像下方有常驻「💡 说话灯光 · 开」按钮且可见",
+      "ok": true,
+      "detail": "{\"text\": \"💡 说话灯光 · 开\", \"pressed\": \"true\", \"x\": 1270.67191696167, \"y\": 612.0625410079956, \"w\": 96.42708587646484, \"h\": 23.08333396911621, \"vis\": true}"
+    },
+    {
+      "name": "[A] 点胶囊 → 说话灯光关（偏好落盘、按钮文案变『关』、菜单内勾选同步）",
+      "ok": true,
+      "detail": "{\"before\": true, \"txt\": \"💡 说话灯光 · 关\", \"pressed\": \"false\", \"off\": true, \"ls\": \"off\", \"chk\": false}"
+    },
+    {
+      "name": "[A] 再点一下 → 说话灯光开，并自动试亮一句（#facebox.voicing=true）",
+      "ok": true,
+      "detail": "{\"enabled\": true, \"sim\": {\"voicing\": true, \"txt\": \"💡 说话灯光 · 开\", \"spoke\": true}}"
+    },
+    {
+      "name": "[A] 「⋯→形象设置」菜单不再超出窗口（超高可滚，滚到底能点到『说话灯光』『导入形象』）",
+      "ok": true,
+      "detail": "{\"hidden\": false, \"top\": 144.6666717529297, \"bottom\": 782.0000457763672, \"ih\": 787, \"sh\": 665, \"ch\": 636, \"oy\": \"auto\", \"chkInAfterScroll\": true, \"packBtnInAfterScroll\": true, \"scrollTop\": 28.66666603088379}"
+    },
+    {
+      "name": "[A] 第一轮 迷你窗就位且主窗隐藏",
+      "ok": true,
+      "detail": "{\"mini\": {\"ready\": \"complete\", \"fn\": \"function\", \"hv\": \"function\"}, \"shellVisible\": false, \"miniVisible\": true, \"box\": {\"x\": 1328.3333740234375, \"y\": 18.666666984558105, \"w\": 34, \"h\": 26, \"hit\": \"btnMini\"}}"
+    },
+    {
+      "name": "[A] 迷你窗刚出现时头顶「回房间」按钮隐藏（画面里只有桌宠）",
+      "ok": true,
+      "detail": "{\"exists\": true, \"hidden\": true, \"hover\": false, \"hot\": false, \"text\": \"🏠回房间\", \"rect\": {\"left\": 0, \"right\": 0, \"top\": 0, \"bottom\": 0, \"w\": 0, \"h\": 0, \"cx\": 0, \"cy\": 0}, \"winW\": 302, \"winH\": 402}"
+    },
+    {
+      "name": "[A] 鼠标停在桌宠上 → 头顶冒出「🏠 回房间」按钮",
+      "ok": true,
+      "detail": "{\"exists\": true, \"hidden\": false, \"hover\": true, \"hot\": true, \"text\": \"🏠回房间\", \"rect\": {\"left\": 113, \"right\": 189, \"top\": 173, \"bottom\": 198, \"w\": 77, \"h\": 25, \"cx\": 151.00000762939453, \"cy\": 185.7083387374878}, \"winW\": 302, \"winH\": 402}"
+    },
+    {
+      "name": "[A] 「回房间」按钮在窗口内、在桌宠头顶正上方（水平居中、贴着头顶）",
+      "ok": true,
+      "detail": "{\"home\": {\"left\": 113, \"right\": 189, \"top\": 173, \"bottom\": 198, \"w\": 77, \"h\": 25, \"cx\": 151.00000762939453, \"cy\": 185.7083387374878}, \"pet\": {\"x\": 50, \"y\": 194, \"w\": 200, \"h\": 200, \"cx\": 150, \"cy\": 294, \"hidden\": false}}"
+    },
+    {
+      "name": "[A] 点头顶『回房间』 → 主窗恢复可见、迷你窗隐藏",
+      "ok": true,
+      "detail": "{\"shellVisible\": true, \"miniVisible\": false}"
+    },
+    {
+      "name": "[A] 第二轮 迷你窗就位且主窗隐藏",
+      "ok": true,
+      "detail": "{\"mini\": {\"ready\": \"complete\", \"fn\": \"function\", \"hv\": \"function\"}, \"shellVisible\": false, \"miniVisible\": true, \"box\": {\"x\": 1328.3333740234375, \"y\": 18.666666984558105, \"w\": 34, \"h\": 26, \"hit\": \"btnMini\"}}"
+    },
+    {
+      "name": "[A] 点桌宠身体 → 菜单弹出（头顶「回房间」按钮同步让位隐藏）",
+      "ok": true,
+      "detail": "{\"menuOpen\": true, \"home\": {\"exists\": true, \"hidden\": true, \"hover\": true, \"hot\": true, \"text\": \"🏠回房间\", \"rect\": {\"left\": 0, \"right\": 0, \"top\": 0, \"bottom\": 0, \"w\": 0, \"h\": 0, \"cx\": 0, \"cy\": 0}, \"winW\": 302, \"winH\": 402}, \"edge\": {\"side\": \"\", \"tucked\": false, \"mainTucked\": false, \"peeking\": false, \"held\": true, \"bubbleHold\": false, \"timer\": false, \"catch\": false, \"classes\": \"cursor-sense\", \"rect\": {\"left\": 50, \"right\": 250, \"top\": 194, \"bottom\": 394}}}"
+    },
+    {
+      "name": "[A] 菜单内「回到房间」按钮可见且在窗口内",
+      "ok": true,
+      "detail": "{\"x\": 63.66666793823242, \"y\": 175.58334350585938, \"w\": 174.6666717529297, \"h\": 15.791666984558105, \"cx\": 151.00000381469727, \"cy\": 183.47917699813843, \"hidden\": false}"
+    },
+    {
+      "name": "[A] 点菜单『回到房间』 → 主窗恢复可见、迷你窗隐藏",
+      "ok": true,
+      "detail": "{\"shellVisible\": true, \"miniVisible\": false}"
+    },
+    {
+      "name": "[B] 主窗 shell.html 出现",
+      "ok": true,
+      "detail": "[\"http://127.0.0.1:59687/shell.html?t=1798041281623\"]"
+    },
+    {
+      "name": "[B] 启动后主窗可见（__petWindowVisible=true）",
+      "ok": true,
+      "detail": "true"
+    },
+    {
+      "name": "[B] 第一轮 迷你窗就位且主窗隐藏",
+      "ok": true,
+      "detail": "{\"mini\": {\"ready\": \"complete\", \"fn\": \"function\", \"hv\": \"function\"}, \"shellVisible\": false, \"miniVisible\": true, \"box\": {\"x\": 1328.3333740234375, \"y\": 18.666666984558105, \"w\": 34, \"h\": 26, \"hit\": \"btnMini\"}}"
+    },
+    {
+      "name": "[B] 预置贴边躲起来：光标不在它身上时，迷你窗就是 tucked（只露 64px 小半边）",
+      "ok": true,
+      "detail": "{\"side\": \"right\", \"tucked\": true, \"mainTucked\": true, \"peeking\": false, \"held\": false, \"bubbleHold\": false, \"timer\": false, \"catch\": false, \"classes\": \"edge-right cursor-sense edge-tucked\", \"rect\": {\"left\": 186, \"right\": 386, \"top\": 192, \"bottom\": 392}}"
+    },
+    {
+      "name": "[B] 鼠标靠近边上小半边 → 桌宠探头（peeking、不再 edge-tucked）",
+      "ok": true,
+      "detail": "{\"side\": \"right\", \"tucked\": false, \"mainTucked\": true, \"peeking\": true, \"held\": false, \"bubbleHold\": false, \"timer\": false, \"catch\": true, \"classes\": \"edge-right cursor-sense\", \"rect\": {\"left\": 186, \"right\": 386, \"top\": 192, \"bottom\": 392}}"
+    },
+    {
+      "name": "[B] 鼠标停在桌宠上 → 头顶冒出「🏠 回房间」按钮",
+      "ok": true,
+      "detail": "{\"exists\": true, \"hidden\": false, \"hover\": true, \"hot\": true, \"text\": \"🏠回房间\", \"rect\": {\"left\": 113, \"right\": 189, \"top\": 171, \"bottom\": 196, \"w\": 77, \"h\": 25, \"cx\": 151.00000762939453, \"cy\": 183.7083387374878}, \"winW\": 302, \"winH\": 400}"
+    },
+    {
+      "name": "[B] 「回房间」按钮在窗口内、在桌宠头顶正上方（水平居中、贴着头顶）",
+      "ok": true,
+      "detail": "{\"home\": {\"left\": 113, \"right\": 189, \"top\": 171, \"bottom\": 196, \"w\": 77, \"h\": 25, \"cx\": 151.00000762939453, \"cy\": 183.7083387374878}, \"pet\": {\"x\": 50.48508834838867, \"y\": 192, \"w\": 200, \"h\": 200, \"cx\": 150.48508834838867, \"cy\": 292, \"hidden\": false}}"
+    },
+    {
+      "name": "[B] 点头顶『回房间』 → 主窗恢复可见、迷你窗隐藏",
+      "ok": true,
+      "detail": "{\"shellVisible\": true, \"miniVisible\": false}"
+    },
+    {
+      "name": "[B] 第二轮 迷你窗就位且主窗隐藏",
+      "ok": true,
+      "detail": "{\"mini\": {\"ready\": \"complete\", \"fn\": \"function\", \"hv\": \"function\"}, \"shellVisible\": false, \"miniVisible\": true, \"box\": {\"x\": 1328.3333740234375, \"y\": 18.666666984558105, \"w\": 34, \"h\": 26, \"hit\": \"btnMini\"}}"
+    },
+    {
+      "name": "[B] 第二轮：靠近小半边再次探头",
+      "ok": true,
+      "detail": "{\"side\": \"right\", \"tucked\": false, \"mainTucked\": true, \"peeking\": true, \"held\": false, \"bubbleHold\": false, \"timer\": false, \"catch\": true, \"classes\": \"edge-right cursor-sense\", \"rect\": {\"left\": 50, \"right\": 250, \"top\": 192, \"bottom\": 392}}"
+    },
+    {
+      "name": "[B] 点桌宠身体 → 菜单弹出（头顶「回房间」按钮同步让位隐藏）",
+      "ok": true,
+      "detail": "{\"menuOpen\": true, \"home\": {\"exists\": true, \"hidden\": true, \"hover\": true, \"hot\": true, \"text\": \"🏠回房间\", \"rect\": {\"left\": 0, \"right\": 0, \"top\": 0, \"bottom\": 0, \"w\": 0, \"h\": 0, \"cx\": 0, \"cy\": 0}, \"winW\": 302, \"winH\": 400}, \"edge\": {\"side\": \"right\", \"tucked\": false, \"mainTucked\": true, \"peeking\": false, \"held\": true, \"bubbleHold\": false, \"timer\": false, \"catch\": false, \"classes\": \"edge-right cursor-sense\", \"rect\": {\"left\": 50, \"right\": 250, \"top\": 192, \"bottom\": 392}}}"
+    },
+    {
+      "name": "[B] 菜单内「回到房间」按钮可见且在窗口内",
+      "ok": true,
+      "detail": "{\"x\": 63.66666793823242, \"y\": 175.58334350585938, \"w\": 174.6666717529297, \"h\": 15.791666984558105, \"cx\": 151.00000381469727, \"cy\": 183.47917699813843, \"hidden\": false}"
+    },
+    {
+      "name": "[B] 点菜单『回到房间』 → 主窗恢复可见、迷你窗隐藏",
+      "ok": true,
+      "detail": "{\"shellVisible\": true, \"miniVisible\": false}"
+    }
+  ],
+  "evidence": {
+    "A": {
+      "label": "A",
+      "vlBtn": {
+        "text": "💡 说话灯光 · 开",
+        "pressed": "true",
+        "x": 1270.67191696167,
+        "y": 612.0625410079956,
+        "w": 96.42708587646484,
+        "h": 23.08333396911621,
+        "vis": true
+      },
+      "vlBtn1": {
+        "x": 1270.67191696167,
+        "y": 612.0625410079956
+      },
+      "vlBtn2": {
+        "x": 1270.67191696167,
+        "y": 612.0625410079956,
+        "w": 96.42708587646484,
+        "h": 23.08333396911621
+      },
+      "faceMenu": {
+        "hidden": false,
+        "top": 144.6666717529297,
+        "bottom": 782.0000457763672,
+        "ih": 787,
+        "sh": 665,
+        "ch": 636,
+        "oy": "auto",
+        "chkInAfterScroll": true,
+        "packBtnInAfterScroll": true,
+        "scrollTop": 28.66666603088379
+      },
+      "edge0": {
+        "side": "",
+        "tucked": false,
+        "mainTucked": false,
+        "peeking": false,
+        "held": false,
+        "bubbleHold": false,
+        "timer": false,
+        "catch": false,
+        "classes": "cursor-sense",
+        "rect": {
+          "left": 50,
+          "right": 250,
+          "top": 194,
+          "bottom": 394
+        }
+      },
+      "home0": {
+        "exists": true,
+        "hidden": true,
+        "hover": false,
+        "hot": false,
+        "text": "🏠回房间",
+        "rect": {
+          "left": 0,
+          "right": 0,
+          "top": 0,
+          "bottom": 0,
+          "w": 0,
+          "h": 0,
+          "cx": 0,
+          "cy": 0
+        },
+        "winW": 302,
+        "winH": 402
+      },
+      "home1": {
+        "exists": true,
+        "hidden": false,
+        "hover": true,
+        "hot": true,
+        "text": "🏠回房间",
+        "rect": {
+          "left": 113,
+          "right": 189,
+          "top": 173,
+          "bottom": 198,
+          "w": 77,
+          "h": 25,
+          "cx": 151.00000762939453,
+          "cy": 185.7083387374878
+        },
+        "winW": 302,
+        "winH": 402
+      },
+      "pet1": {
+        "x": 50,
+        "y": 194,
+        "w": 200,
+        "h": 200,
+        "cx": 150,
+        "cy": 294,
+        "hidden": false
+      },
+      "byHome": {
+        "shellVisible": true,
+        "miniVisible": false
+      },
+      "petRect": {
+        "x": 50,
+        "y": 194,
+        "w": 200,
+        "h": 200,
+        "cx": 150,
+        "cy": 294,
+        "hidden": false
+      },
+      "edge2": {
+        "side": "",
+        "tucked": false,
+        "mainTucked": false,
+        "peeking": false,
+        "held": true,
+        "bubbleHold": false,
+        "timer": false,
+        "catch": false,
+        "classes": "cursor-sense",
+        "rect": {
+          "left": 50,
+          "right": 250,
+          "top": 194,
+          "bottom": 394
+        }
+      },
+      "roomRect": {
+        "x": 63.66666793823242,
+        "y": 175.58334350585938,
+        "w": 174.6666717529297,
+        "h": 15.791666984558105,
+        "cx": 151.00000381469727,
+        "cy": 183.47917699813843,
+        "hidden": false
+      },
+      "byMenu": {
+        "shellVisible": true,
+        "miniVisible": false
+      },
+      "targets": [
+        "http://127.0.0.1:59622/shell.html?t=1798041267037",
+        "http://127.0.0.1:59622/mini.html?t=1798041272633",
+        "http://127.0.0.1:59622/mini_chat.html?t=1798041272655"
+      ],
+      "electron_log_tail": "\n\nDevTools listening on ws://127.0.0.1:59623/devtools/browser/5ab3df61-7cbe-4d81-a2a4-ab4d057a4fa2\n"
+    },
+    "B": {
+      "label": "B",
+      "edge0": {
+        "side": "right",
+        "tucked": false,
+        "mainTucked": true,
+        "peeking": true,
+        "held": false,
+        "bubbleHold": false,
+        "timer": true,
+        "catch": false,
+        "classes": "edge-right cursor-sense",
+        "rect": {
+          "left": 50,
+          "right": 250,
+          "top": 192,
+          "bottom": 392
+        }
+      },
+      "home0": {
+        "exists": true,
+        "hidden": true,
+        "hover": false,
+        "hot": false,
+        "text": "🏠回房间",
+        "rect": {
+          "left": 0,
+          "right": 0,
+          "top": 0,
+          "bottom": 0,
+          "w": 0,
+          "h": 0,
+          "cx": 0,
+          "cy": 0
+        },
+        "winW": 302,
+        "winH": 400
+      },
+      "edge0_retuck": {
+        "side": "right",
+        "tucked": true,
+        "mainTucked": true,
+        "peeking": false,
+        "held": false,
+        "bubbleHold": false,
+        "timer": false,
+        "catch": false,
+        "classes": "edge-right cursor-sense edge-tucked",
+        "rect": {
+          "left": 50,
+          "right": 250,
+          "top": 192,
+          "bottom": 392
+        }
+      },
+      "home1": {
+        "exists": true,
+        "hidden": false,
+        "hover": true,
+        "hot": true,
+        "text": "🏠回房间",
+        "rect": {
+          "left": 113,
+          "right": 189,
+          "top": 171,
+          "bottom": 196,
+          "w": 77,
+          "h": 25,
+          "cx": 151.00000762939453,
+          "cy": 183.7083387374878
+        },
+        "winW": 302,
+        "winH": 400
+      },
+      "pet1": {
+        "x": 50.48508834838867,
+        "y": 192,
+        "w": 200,
+        "h": 200,
+        "cx": 150.48508834838867,
+        "cy": 292,
+        "hidden": false
+      },
+      "byHome": {
+        "shellVisible": true,
+        "miniVisible": false
+      },
+      "petRect": {
+        "x": 50,
+        "y": 192,
+        "w": 200,
+        "h": 200,
+        "cx": 150,
+        "cy": 292,
+        "hidden": false
+      },
+      "edge2": {
+        "side": "right",
+        "tucked": false,
+        "mainTucked": true,
+        "peeking": false,
+        "held": true,
+        "bubbleHold": false,
+        "timer": false,
+        "catch": false,
+        "classes": "edge-right cursor-sense",
+        "rect": {
+          "left": 50,
+          "right": 250,
+          "top": 192,
+          "bottom": 392
+        }
+      },
+      "roomRect": {
+        "x": 63.66666793823242,
+        "y": 175.58334350585938,
+        "w": 174.6666717529297,
+        "h": 15.791666984558105,
+        "cx": 151.00000381469727,
+        "cy": 183.47917699813843,
+        "hidden": false
+      },
+      "byMenu": {
+        "shellVisible": true,
+        "miniVisible": false
+      },
+      "targets": [
+        "http://127.0.0.1:59687/shell.html?t=1798041281623",
+        "http://127.0.0.1:59687/mini.html?t=1798041283987",
+        "http://127.0.0.1:59687/mini_chat.html?t=1798041284007"
+      ],
+      "electron_log_tail": "\n\nDevTools listening on ws://127.0.0.1:59688/devtools/browser/04c89e19-ca53-49b6-9735-7210d3aebb93\n"
+    }
+  }
+}

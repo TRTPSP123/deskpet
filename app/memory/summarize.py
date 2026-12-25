@@ -375,7 +375,9 @@ def list_compressions(session_id: str = "", limit: int = 50) -> dict:
     ).fetchall()
     items = [_public_summary(conn, r) for r in rows]
     # K647：计数查全量，不能被当前页 limit 截短
-    counts = {"active_count": 0, "reverted_count": 0, "needs_rebuild_count": 0, "deprecated_count": 0}
+    # K648：未知/空 status 也计入 other_count，不能再被静默漏掉导致 total_count 偏小
+    counts = {"active_count": 0, "reverted_count": 0, "needs_rebuild_count": 0,
+              "deprecated_count": 0, "other_count": 0}
     for cr in conn.execute(
         "SELECT COALESCE(status, 'active') AS st, COUNT(*) AS c FROM summaries "
         "WHERE session_id=? GROUP BY COALESCE(status, 'active')", (sid,)
@@ -383,6 +385,8 @@ def list_compressions(session_id: str = "", limit: int = 50) -> dict:
         key = f"{cr['st']}_count"
         if key in counts:
             counts[key] = int(cr["c"] or 0)
+        else:
+            counts["other_count"] += int(cr["c"] or 0)
     return {"ok": True, "session_id": sid, "items": items, "count": len(items),
             "total_count": sum(counts.values()), **counts}
 
@@ -429,13 +433,16 @@ def sources(summary_id: str) -> dict:
     if not row:
         raise KeyError("summary_not_found")
     ids = _ids_of(row["source_ids"] or "")
+    # K648：原话回看最多返回前 300 条，但必须把总数与截断标记一起交给前端，
+    # 不能让用户以为摘要只关联了 300 条原话。
+    page_ids = ids[:300]
     out = []
-    if ids:
-        q = ",".join("?" for _ in ids[:300])
+    if page_ids:
+        q = ",".join("?" for _ in page_ids)
         by_id = {str(r["id"]): r for r in conn.execute(
-            f"SELECT id, seq, role, content, time, status FROM messages WHERE id IN ({q})", ids[:300]
+            f"SELECT id, seq, role, content, time, status FROM messages WHERE id IN ({q})", page_ids
         ).fetchall()}
-        for mid in ids[:300]:
+        for mid in page_ids:
             r = by_id.get(mid)
             if not r:
                 out.append({"id": mid, "seq": 0, "role": "",
@@ -451,7 +458,8 @@ def sources(summary_id: str) -> dict:
                             "content": privacy.redact(r["content"] or ""),
                             "time": int(r["time"] or 0), "status": "normal"})
     return {"ok": True, "summary_id": sid_, "status": row["status"] or "active",
-            "items": out, "count": len(out)}
+            "items": out, "count": len(out), "returned_count": len(out),
+            "total_count": len(ids), "truncated": len(ids) > len(page_ids)}
 
 
 def export_markdown(session_id: str = "", *, include_sources: bool = True) -> str:
@@ -590,6 +598,15 @@ def export_markdown(session_id: str = "", *, include_sources: bool = True) -> st
             out.append("- （还没有带回过东西）")
     except Exception:
         out.append("- （还没有带回过东西）")
+    out.append("")
+    # K668：「小桌对你的认识」可读版（画像 / 记下来的事，条数对齐 /api/memory/data-card 的 counts）。
+    try:
+        from . import knowledge_view as _kv
+        out.append(_kv.render_markdown(conn).rstrip())
+    except Exception as exc:
+        out.append("## 六、小桌对你的认识（可读版）")
+        out.append("")
+        out.append(f"- （这一节读取失败：{type(exc).__name__}）")
     out.append("")
     out.append("---")
     out.append("想撤销某条压缩摘要：在小桌「记忆星图 / 记忆管理 → 记忆压缩」里点「撤销这条摘要」；原文不会丢。")

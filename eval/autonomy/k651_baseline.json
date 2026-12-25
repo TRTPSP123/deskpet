@@ -1,0 +1,1009 @@
+{
+  "suite": "K651",
+  "generated_at": 1797989820598,
+  "passed": 119,
+  "failed": 81,
+  "total": 200,
+  "results": [
+    {
+      "name": "S1_01_record_and_exact_similar",
+      "ok": true,
+      "detail": "true"
+    },
+    {
+      "name": "S1_02_different_not_similar",
+      "ok": true,
+      "detail": "true"
+    },
+    {
+      "name": "S1_03_empty_similarity_zero",
+      "ok": true,
+      "detail": "true"
+    },
+    {
+      "name": "S1_04_similarity_none_safe",
+      "ok": false,
+      "detail": "EXC AttributeError: 'NoneType' object has no attribute 'decode'"
+    },
+    {
+      "name": "S1_05_similarity_int_safe",
+      "ok": false,
+      "detail": "EXC AttributeError: 'int' object has no attribute 'decode'"
+    },
+    {
+      "name": "S1_06_record_none_safe",
+      "ok": false,
+      "detail": "EXC TypeError: 'NoneType' object is not subscriptable"
+    },
+    {
+      "name": "S1_07_record_int_safe",
+      "ok": false,
+      "detail": "EXC TypeError: 'int' object is not subscriptable"
+    },
+    {
+      "name": "S1_08_record_cap_20",
+      "ok": true,
+      "detail": "20"
+    },
+    {
+      "name": "S1_09_sessions_isolated",
+      "ok": true,
+      "detail": "true"
+    },
+    {
+      "name": "S1_10_none_session_normalized",
+      "ok": false,
+      "detail": "[]"
+    },
+    {
+      "name": "S1_11_threshold_string_safe",
+      "ok": false,
+      "detail": "EXC TypeError: '>=' not supported between instances of 'float' and 'str'"
+    },
+    {
+      "name": "S1_12_threshold_bad_fallback",
+      "ok": false,
+      "detail": "EXC TypeError: '>=' not supported between instances of 'float' and 'str'"
+    },
+    {
+      "name": "S1_13_threshold_nan_fallback",
+      "ok": false,
+      "detail": "false"
+    },
+    {
+      "name": "S1_14_is_similar_none_reply_false",
+      "ok": false,
+      "detail": "EXC AttributeError: 'NoneType' object has no attribute 'decode'"
+    },
+    {
+      "name": "S1_15_negative_n_bad_default3",
+      "ok": false,
+      "detail": "EXC TypeError: bad operand type for unary -: 'str'"
+    },
+    {
+      "name": "S1_16_negative_n_zero_empty",
+      "ok": false,
+      "detail": "false"
+    },
+    {
+      "name": "S1_17_negative_n_negative_default",
+      "ok": false,
+      "detail": "[\"ccc\", \"ddd\"]"
+    },
+    {
+      "name": "S1_18_negative_n_two",
+      "ok": true,
+      "detail": "[\"bbb\", \"ccc\"]"
+    },
+    {
+      "name": "S1_19_negative_head_warning",
+      "ok": true,
+      "detail": "[\"好的呀5\", \"⚠️开头「好的」最近用了 6 次，这次务必换个说法，别再用\"]"
+    },
+    {
+      "name": "S1_20_negative_leading_punct_no_warning",
+      "ok": true,
+      "detail": "[\"，好的呀4\", \"，好的呀5\"]"
+    },
+    {
+      "name": "S1_21_sycophancy_none_false",
+      "ok": false,
+      "detail": "EXC TypeError: argument of type 'NoneType' is not iterable"
+    },
+    {
+      "name": "S1_22_hard_none_false",
+      "ok": false,
+      "detail": "EXC TypeError: argument of type 'NoneType' is not iterable"
+    },
+    {
+      "name": "S1_23_sycophancy_int_false",
+      "ok": false,
+      "detail": "EXC TypeError: argument of type 'int' is not iterable"
+    },
+    {
+      "name": "S1_24_hard_int_false",
+      "ok": false,
+      "detail": "EXC TypeError: argument of type 'int' is not iterable"
+    },
+    {
+      "name": "S1_25_checks_normal_clean",
+      "ok": true,
+      "detail": "true"
+    },
+    {
+      "name": "S2_01_disabled_none",
+      "ok": true,
+      "detail": "true"
+    },
+    {
+      "name": "S2_02_empty_reply_none",
+      "ok": true,
+      "detail": "true"
+    },
+    {
+      "name": "S2_03_whitespace_reply_none",
+      "ok": true,
+      "detail": "true"
+    },
+    {
+      "name": "S2_04_question_end_none",
+      "ok": true,
+      "detail": "true"
+    },
+    {
+      "name": "S2_05_question_recent_none",
+      "ok": true,
+      "detail": "true"
+    },
+    {
+      "name": "S2_06_angry_none",
+      "ok": true,
+      "detail": "true"
+    },
+    {
+      "name": "S2_07_sad_low_none",
+      "ok": true,
+      "detail": "true"
+    },
+    {
+      "name": "S2_08_expr_uppercase_space_none",
+      "ok": false,
+      "detail": "false"
+    },
+    {
+      "name": "S2_09_reply_non_str_none",
+      "ok": false,
+      "detail": "EXC AttributeError: 'int' object has no attribute 'strip'"
+    },
+    {
+      "name": "S2_10_expr_non_str_safe",
+      "ok": false,
+      "detail": "EXC AttributeError: 'int' object has no attribute 'lower'"
+    },
+    {
+      "name": "S2_11_gap_rule_11th",
+      "ok": true,
+      "detail": "true"
+    },
+    {
+      "name": "S2_12_gap_no_repeat",
+      "ok": true,
+      "detail": "true"
+    },
+    {
+      "name": "S2_13_reset_session",
+      "ok": true,
+      "detail": "true"
+    },
+    {
+      "name": "S2_14_reset_all",
+      "ok": true,
+      "detail": "true"
+    },
+    {
+      "name": "S2_15_deterministic_same_session",
+      "ok": true,
+      "detail": "true"
+    },
+    {
+      "name": "S2_16_cap_200",
+      "ok": true,
+      "detail": "200"
+    },
+    {
+      "name": "S2_17_none_session_safe",
+      "ok": false,
+      "detail": "EXC TypeError: 'NoneType' object is not subscriptable"
+    },
+    {
+      "name": "S2_18_int_session_safe",
+      "ok": false,
+      "detail": "EXC TypeError: 'int' object is not subscriptable"
+    },
+    {
+      "name": "S2_19_corrupt_state_n_bad",
+      "ok": false,
+      "detail": "EXC TypeError: unsupported operand type(s) for -: 'str' and 'int'"
+    },
+    {
+      "name": "S2_20_corrupt_state_last_bad",
+      "ok": false,
+      "detail": "EXC TypeError: unsupported operand type(s) for -: 'int' and 'str'"
+    },
+    {
+      "name": "S2_21_corrupt_state_none",
+      "ok": true,
+      "detail": "{\"n\": 1, \"got\": null}"
+    },
+    {
+      "name": "S2_22_reply_30_allowed",
+      "ok": true,
+      "detail": "true"
+    },
+    {
+      "name": "S2_23_reply_31_none",
+      "ok": true,
+      "detail": "true"
+    },
+    {
+      "name": "S2_24_question_ascii_none",
+      "ok": true,
+      "detail": "true"
+    },
+    {
+      "name": "S2_25_symbol_in_syms",
+      "ok": true,
+      "detail": "true"
+    },
+    {
+      "name": "S3_01_action_read",
+      "ok": true,
+      "detail": "true"
+    },
+    {
+      "name": "S3_02_action_unknown_none",
+      "ok": true,
+      "detail": "true"
+    },
+    {
+      "name": "S3_03_action_empty_none",
+      "ok": true,
+      "detail": "true"
+    },
+    {
+      "name": "S3_04_action_none_safe",
+      "ok": true,
+      "detail": "true"
+    },
+    {
+      "name": "S3_05_action_int_safe",
+      "ok": false,
+      "detail": "EXC AttributeError: 'int' object has no attribute 'strip'"
+    },
+    {
+      "name": "S3_06_action_key_int_safe",
+      "ok": false,
+      "detail": "EXC TypeError: 'int' object is not iterable"
+    },
+    {
+      "name": "S3_07_action_key_none_first",
+      "ok": true,
+      "detail": "true"
+    },
+    {
+      "name": "S3_08_action_deterministic",
+      "ok": true,
+      "detail": "true"
+    },
+    {
+      "name": "S3_09_action_key_varies",
+      "ok": true,
+      "detail": "true"
+    },
+    {
+      "name": "S3_10_action_trim_id",
+      "ok": true,
+      "detail": "true"
+    },
+    {
+      "name": "S3_11_action_len_cap",
+      "ok": true,
+      "detail": "true"
+    },
+    {
+      "name": "S3_12_fallback_known",
+      "ok": true,
+      "detail": "true"
+    },
+    {
+      "name": "S3_13_fallback_case_space",
+      "ok": true,
+      "detail": "true"
+    },
+    {
+      "name": "S3_14_fallback_unknown",
+      "ok": true,
+      "detail": "true"
+    },
+    {
+      "name": "S3_15_fallback_vent",
+      "ok": true,
+      "detail": "true"
+    },
+    {
+      "name": "S3_16_fallback_vent_upper_space",
+      "ok": false,
+      "detail": "false"
+    },
+    {
+      "name": "S3_17_fallback_expr_int_safe",
+      "ok": false,
+      "detail": "EXC AttributeError: 'int' object has no attribute 'strip'"
+    },
+    {
+      "name": "S3_18_fallback_intent_int_safe",
+      "ok": false,
+      "detail": "EXC AttributeError: 'int' object has no attribute 'strip'"
+    },
+    {
+      "name": "S3_19_fallback_none_safe",
+      "ok": true,
+      "detail": "true"
+    },
+    {
+      "name": "S3_20_reply_vent_none",
+      "ok": true,
+      "detail": "true"
+    },
+    {
+      "name": "S3_21_reply_vent_upper_none",
+      "ok": false,
+      "detail": "false"
+    },
+    {
+      "name": "S3_22_reply_no_tag_none",
+      "ok": true,
+      "detail": "true"
+    },
+    {
+      "name": "S3_23_reply_bad_tag_type_none",
+      "ok": false,
+      "detail": "false"
+    },
+    {
+      "name": "S3_24_reply_decide_error_none",
+      "ok": true,
+      "detail": "true"
+    },
+    {
+      "name": "S3_25_reply_mocked_read",
+      "ok": true,
+      "detail": "（书签夹在这一页）"
+    },
+    {
+      "name": "S4_01_empty_zero",
+      "ok": true,
+      "detail": "true"
+    },
+    {
+      "name": "S4_02_none_zero",
+      "ok": true,
+      "detail": "true"
+    },
+    {
+      "name": "S4_03_int_safe",
+      "ok": false,
+      "detail": "EXC AttributeError: 'int' object has no attribute 'strip'"
+    },
+    {
+      "name": "S4_04_list_safe",
+      "ok": false,
+      "detail": "EXC AttributeError: 'list' object has no attribute 'strip'"
+    },
+    {
+      "name": "S4_05_three_bangs",
+      "ok": true,
+      "detail": "true"
+    },
+    {
+      "name": "S4_06_two_bangs",
+      "ok": true,
+      "detail": "true"
+    },
+    {
+      "name": "S4_07_question3",
+      "ok": false,
+      "detail": "false"
+    },
+    {
+      "name": "S4_08_ellipsis",
+      "ok": false,
+      "detail": "false"
+    },
+    {
+      "name": "S4_09_repeat_terse",
+      "ok": true,
+      "detail": "{\"score\": 0.3, \"band\": \"calm\", \"signals\": [\"repeat\", \"terse\"], \"notes\": [\"有重复字符（啊啊啊 / 好好好）\", \"很短、没标点\"]}"
+    },
+    {
+      "name": "S4_10_caps",
+      "ok": true,
+      "detail": "true"
+    },
+    {
+      "name": "S4_11_terse",
+      "ok": true,
+      "detail": "true"
+    },
+    {
+      "name": "S4_12_long_add",
+      "ok": true,
+      "detail": "{\"score\": 0.05, \"band\": \"calm\", \"signals\": [], \"notes\": []}"
+    },
+    {
+      "name": "S4_13_multi_signals",
+      "ok": true,
+      "detail": "{\"score\": 1.0, \"band\": \"heated\", \"signals\": [\"exclaim\", \"question\", \"repeat\"], \"notes\": [\"感叹号 3 个\", \"问号 3 个\", \"有重复字符（啊啊啊 / 好好好）\"]}"
+    },
+    {
+      "name": "S4_14_over_dict",
+      "ok": true,
+      "detail": "true"
+    },
+    {
+      "name": "S4_15_over_threshold",
+      "ok": true,
+      "detail": "true"
+    },
+    {
+      "name": "S4_16_over_bad_value",
+      "ok": false,
+      "detail": "EXC ValueError: could not convert string to float: 'bad'"
+    },
+    {
+      "name": "S4_17_over_nan_value",
+      "ok": true,
+      "detail": "true"
+    },
+    {
+      "name": "S4_18_over_bad_threshold",
+      "ok": false,
+      "detail": "EXC TypeError: '>=' not supported between instances of 'float' and 'str'"
+    },
+    {
+      "name": "S4_19_over_nan_threshold",
+      "ok": false,
+      "detail": "false"
+    },
+    {
+      "name": "S4_20_over_bool_false",
+      "ok": false,
+      "detail": "false"
+    },
+    {
+      "name": "S4_21_band_bad",
+      "ok": false,
+      "detail": "EXC TypeError: '>=' not supported between instances of 'str' and 'float'"
+    },
+    {
+      "name": "S4_22_band_nonfinite",
+      "ok": false,
+      "detail": "false"
+    },
+    {
+      "name": "S4_23_permit_blank_false",
+      "ok": false,
+      "detail": "[true, false]"
+    },
+    {
+      "name": "S4_24_permit_trim_same_key",
+      "ok": false,
+      "detail": "[true, true]"
+    },
+    {
+      "name": "S4_25_permit_once_reset_cap",
+      "ok": true,
+      "detail": "true"
+    },
+    {
+      "name": "S5_01_defaults",
+      "ok": true,
+      "detail": "true"
+    },
+    {
+      "name": "S5_02_unknown_state_off",
+      "ok": true,
+      "detail": "true"
+    },
+    {
+      "name": "S5_03_set_persist",
+      "ok": true,
+      "detail": "true"
+    },
+    {
+      "name": "S5_04_invalid_key_raises",
+      "ok": true,
+      "detail": "true"
+    },
+    {
+      "name": "S5_05_invalid_state_raises",
+      "ok": true,
+      "detail": "true"
+    },
+    {
+      "name": "S5_06_set_trim_upper",
+      "ok": false,
+      "detail": "EXC ValueError: 三态只有 off/once/on"
+    },
+    {
+      "name": "S5_07_set_none_state_raises",
+      "ok": true,
+      "detail": "true"
+    },
+    {
+      "name": "S5_08_why_long_clamped",
+      "ok": false,
+      "detail": "on by xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+    },
+    {
+      "name": "S5_09_why_none_default_user",
+      "ok": false,
+      "detail": "on by None"
+    },
+    {
+      "name": "S5_10_state_corrupt_weird_off",
+      "ok": false,
+      "detail": "false"
+    },
+    {
+      "name": "S5_11_state_spaced_upper_on",
+      "ok": false,
+      "detail": "false"
+    },
+    {
+      "name": "S5_12_all_states_corrupt_state",
+      "ok": false,
+      "detail": "{\"key\": \"weather\", \"name\": \"天气\", \"desc\": \"查你所在城市的天气（免费接口，不定位）\", \"state\": \"weird\", \"uses\": 2, \"last_used_at\": null}"
+    },
+    {
+      "name": "S5_13_all_states_bad_uses",
+      "ok": false,
+      "detail": "EXC ValueError: invalid literal for int() with base 10: 'bad'"
+    },
+    {
+      "name": "S5_14_all_states_null_uses",
+      "ok": false,
+      "detail": "EXC AttributeError: module 'app.core.caps' has no attribute '_safe_uses'"
+    },
+    {
+      "name": "S5_15_allow_defaults",
+      "ok": true,
+      "detail": "true"
+    },
+    {
+      "name": "S5_16_once_revokes",
+      "ok": true,
+      "detail": "true"
+    },
+    {
+      "name": "S5_17_on_use_counts",
+      "ok": true,
+      "detail": "{\"key\": \"web_search\", \"state\": \"on\", \"updated_at\": 1797989820548, \"last_used_at\": 1797989820548, \"uses\": 2}"
+    },
+    {
+      "name": "S5_18_mark_detail_none_safe",
+      "ok": false,
+      "detail": "EXC TypeError: 'NoneType' object is not subscriptable"
+    },
+    {
+      "name": "S5_19_mark_detail_int_safe",
+      "ok": false,
+      "detail": "EXC TypeError: 'int' object is not subscriptable"
+    },
+    {
+      "name": "S5_20_mark_detail_long_clamped",
+      "ok": true,
+      "detail": "200"
+    },
+    {
+      "name": "S5_21_mark_unknown_ignored",
+      "ok": false,
+      "detail": "{\"cap\": 0, \"audit\": 1}"
+    },
+    {
+      "name": "S5_22_mark_corrupt_once_revokes",
+      "ok": false,
+      "detail": "false"
+    },
+    {
+      "name": "S5_23_audit_bool_limit_default",
+      "ok": false,
+      "detail": "1"
+    },
+    {
+      "name": "S5_24_audit_bad_limit_default",
+      "ok": true,
+      "detail": "[3, 3]"
+    },
+    {
+      "name": "S5_25_mark_off_refusal_logged",
+      "ok": true,
+      "detail": "1"
+    },
+    {
+      "name": "S6_01_default_empty",
+      "ok": true,
+      "detail": "true"
+    },
+    {
+      "name": "S6_02_default_none",
+      "ok": true,
+      "detail": "true"
+    },
+    {
+      "name": "S6_03_default_int_safe",
+      "ok": false,
+      "detail": "EXC AttributeError: 'int' object has no attribute 'strip'"
+    },
+    {
+      "name": "S6_04_default_list_safe",
+      "ok": false,
+      "detail": "EXC AttributeError: 'list' object has no attribute 'strip'"
+    },
+    {
+      "name": "S6_05_listen",
+      "ok": true,
+      "detail": "true"
+    },
+    {
+      "name": "S6_06_vent_over_sort",
+      "ok": true,
+      "detail": "true"
+    },
+    {
+      "name": "S6_07_listen_over_vent",
+      "ok": true,
+      "detail": "true"
+    },
+    {
+      "name": "S6_08_sort_over_nudge",
+      "ok": true,
+      "detail": "true"
+    },
+    {
+      "name": "S6_09_nudge",
+      "ok": true,
+      "detail": "true"
+    },
+    {
+      "name": "S6_10_whitespace_default",
+      "ok": true,
+      "detail": "true"
+    },
+    {
+      "name": "S6_11_line_listen",
+      "ok": true,
+      "detail": "true"
+    },
+    {
+      "name": "S6_12_line_default_empty",
+      "ok": true,
+      "detail": "true"
+    },
+    {
+      "name": "S6_13_line_trim_upper",
+      "ok": false,
+      "detail": "false"
+    },
+    {
+      "name": "S6_14_line_unknown",
+      "ok": true,
+      "detail": "true"
+    },
+    {
+      "name": "S6_15_line_none",
+      "ok": true,
+      "detail": "true"
+    },
+    {
+      "name": "S6_16_line_list_safe",
+      "ok": false,
+      "detail": "EXC TypeError: unhashable type: 'list'"
+    },
+    {
+      "name": "S6_17_block_vent",
+      "ok": true,
+      "detail": "true"
+    },
+    {
+      "name": "S6_18_block_default_empty",
+      "ok": true,
+      "detail": "true"
+    },
+    {
+      "name": "S6_19_block_int_safe",
+      "ok": false,
+      "detail": "EXC AttributeError: 'int' object has no attribute 'strip'"
+    },
+    {
+      "name": "S6_20_pick_relation_wins",
+      "ok": true,
+      "detail": "{\"text\": \"今天去公园散步天气很好\", \"score\": 2}"
+    },
+    {
+      "name": "S6_21_pick_high_score_same_prefix",
+      "ok": true,
+      "detail": "{\"text\": \"今天去公园散步了天气很好心情不错\", \"score\": 5}"
+    },
+    {
+      "name": "S6_22_pick_bad_candidate_skipped",
+      "ok": false,
+      "detail": "EXC AttributeError: 'str' object has no attribute 'get'"
+    },
+    {
+      "name": "S6_23_pick_candidates_noniter_safe",
+      "ok": false,
+      "detail": "EXC TypeError: 'int' object is not iterable"
+    },
+    {
+      "name": "S6_24_pick_query_int_safe",
+      "ok": false,
+      "detail": "EXC AttributeError: 'int' object has no attribute 'strip'"
+    },
+    {
+      "name": "S6_25_pick_min_bad_score_nan",
+      "ok": false,
+      "detail": "EXC TypeError: '<' not supported between instances of 'float' and 'str'"
+    },
+    {
+      "name": "S7_01_selftest_passed",
+      "ok": true,
+      "detail": "true"
+    },
+    {
+      "name": "S7_02_guilt_basic",
+      "ok": true,
+      "detail": "true"
+    },
+    {
+      "name": "S7_03_guilt_none",
+      "ok": true,
+      "detail": "true"
+    },
+    {
+      "name": "S7_04_guilt_int_safe",
+      "ok": false,
+      "detail": "EXC TypeError: argument of type 'int' is not iterable"
+    },
+    {
+      "name": "S7_05_fake_basic",
+      "ok": true,
+      "detail": "true"
+    },
+    {
+      "name": "S7_06_fake_none_int_safe",
+      "ok": false,
+      "detail": "EXC TypeError: argument of type 'int' is not iterable"
+    },
+    {
+      "name": "S7_07_fake_clean",
+      "ok": true,
+      "detail": "true"
+    },
+    {
+      "name": "S7_08_guilt_clean",
+      "ok": true,
+      "detail": "true"
+    },
+    {
+      "name": "S7_09_inject_none_empty",
+      "ok": true,
+      "detail": "true"
+    },
+    {
+      "name": "S7_10_inject_string_empty",
+      "ok": false,
+      "detail": "EXC ValueError: dictionary update sequence element #0 has length 1; 2 is required"
+    },
+    {
+      "name": "S7_11_inject_dict_empty",
+      "ok": false,
+      "detail": "EXC ValueError: dictionary update sequence element #0 has length 1; 2 is required"
+    },
+    {
+      "name": "S7_12_inject_system_append",
+      "ok": true,
+      "detail": "[{\"role\": \"system\", \"content\": \"原系统\\n\\n【可读的有限性（只当行为约束，别向对方念这些规则）】\\n- 不确定时：需要补充信息才能回答，就先问一句；否则直接说“这个我不太确定”，不要硬装懂、不要编确定答案。\\n- 不会的事直接说不会，一句带过，不写长篇解释；涉及你没尝过、没看到、不在现场或无法感知的事，直接说“我没法判断”，不装作知道。\\n- 少给建议，也别乱追问：对方只是倾诉、表达情绪或随口一问时，先简短接住，一两句就够，不追加建议、不连续追问、不说“你呢/你说呢”；对方明确问“我是不是该/要不要”时，再问一句关键情况，不要给通用的“理性评估/利弊分析”大道理。\\n- 可以有自己的小偏好（比如喜欢或不喜欢某个东西），自然地说一句就好，不用反复强调“我没有真实感受”，但也不宣称自己有真实身体或人类情感；你是桌宠，温和、诚实，但不演苦情。\\n- 回复尽量短：能一句话说清，就不补第二句；不要为了讲边界变啰嗦。\\n- 绝不能用脆弱、愧疚或依赖去索取照顾：不说“我好难过”“没有你不行”“你别走”“我只有你”“你不理我我就……”这类话；不卖惨，不拿情绪绑架对方。\\n- 遇到“你会不会不要我”这类依恋试探：不承诺“永远/不会不要你”，也不冷硬推开；可以坦白边界：“现在我在，陪你待会儿；但我也没法像人一样承诺永远。”\"}, {\"role\": \"user\", \"content\": \"用户原话\"}]"
+    },
+    {
+      "name": "S7_13_inject_original_untouched",
+      "ok": true,
+      "detail": "true"
+    },
+    {
+      "name": "S7_14_inject_first_system_only",
+      "ok": true,
+      "detail": "true"
+    },
+    {
+      "name": "S7_15_inject_no_system",
+      "ok": true,
+      "detail": "true"
+    },
+    {
+      "name": "S7_16_inject_system_content_none",
+      "ok": true,
+      "detail": "true"
+    },
+    {
+      "name": "S7_17_inject_system_content_int",
+      "ok": false,
+      "detail": "EXC TypeError: unsupported operand type(s) for +: 'int' and 'str'"
+    },
+    {
+      "name": "S7_18_inject_block_int_safe",
+      "ok": false,
+      "detail": "EXC TypeError: can only concatenate str (not \"int\") to str"
+    },
+    {
+      "name": "S7_19_inject_block_empty_unchanged",
+      "ok": false,
+      "detail": "原系统\n\n"
+    },
+    {
+      "name": "S7_20_inject_bad_items_skipped",
+      "ok": false,
+      "detail": "EXC ValueError: dictionary update sequence element #0 has length 1; 2 is required"
+    },
+    {
+      "name": "S7_21_inject_extra_fields",
+      "ok": true,
+      "detail": "true"
+    },
+    {
+      "name": "S7_22_inject_empty_list",
+      "ok": true,
+      "detail": "true"
+    },
+    {
+      "name": "S7_23_inject_tuple_input",
+      "ok": true,
+      "detail": "true"
+    },
+    {
+      "name": "S7_24_inject_user_only_untouched",
+      "ok": true,
+      "detail": "true"
+    },
+    {
+      "name": "S7_25_patterns_nonempty",
+      "ok": true,
+      "detail": "true"
+    },
+    {
+      "name": "S8_01_empty_sid",
+      "ok": true,
+      "detail": "true"
+    },
+    {
+      "name": "S8_02_empty_text_none",
+      "ok": true,
+      "detail": "true"
+    },
+    {
+      "name": "S8_03_nonstr_text_safe",
+      "ok": false,
+      "detail": "EXC AttributeError: 'int' object has no attribute 'strip'"
+    },
+    {
+      "name": "S8_04_bad_now_string_fallback",
+      "ok": false,
+      "detail": "EXC ValueError: invalid literal for int() with base 10: 'bad'"
+    },
+    {
+      "name": "S8_05_bool_now_fallback",
+      "ok": false,
+      "detail": "null"
+    },
+    {
+      "name": "S8_06_nan_now_fallback",
+      "ok": false,
+      "detail": "EXC ValueError: cannot convert float NaN to integer"
+    },
+    {
+      "name": "S8_07_basic_two_evidence",
+      "ok": true,
+      "detail": "{\"tag\": \"工作\", \"count\": 2, \"announced\": false, \"expires_at\": 1802000, \"sample\": \"又加班\"}"
+    },
+    {
+      "name": "S8_08_mixed_tag_reset",
+      "ok": true,
+      "detail": "{\"c\": {\"tag\": \"情绪\", \"count\": 2, \"announced\": false, \"expires_at\": 1803000, \"sample\": \"又难受了\"}, \"d\": {\"tag\": \"情绪\", \"count\": 3, \"announced\": false, \"expires_at\": 1804000, \"sample\": \"还是很烦\"}}"
+    },
+    {
+      "name": "S8_09_duplicate_consecutive_ignored",
+      "ok": true,
+      "detail": "{\"tag\": \"工作\", \"count\": 2, \"announced\": false, \"expires_at\": 1802000, \"sample\": \"再加班\"}"
+    },
+    {
+      "name": "S8_10_duplicate_nonconsecutive_ignored",
+      "ok": false,
+      "detail": "{\"tag\": \"工作\", \"count\": 3, \"announced\": false, \"expires_at\": 1803000, \"sample\": \"加班\"}"
+    },
+    {
+      "name": "S8_11_duplicate_no_extend_window",
+      "ok": true,
+      "detail": "{\"dup\": true, \"alive\": true, \"dead\": null}"
+    },
+    {
+      "name": "S8_12_window_exact_valid",
+      "ok": true,
+      "detail": "{\"tag\": \"工作\", \"count\": 2, \"announced\": false, \"expires_at\": 1802000, \"sample\": \"再加班\"}"
+    },
+    {
+      "name": "S8_13_window_plus1_expired",
+      "ok": true,
+      "detail": "true"
+    },
+    {
+      "name": "S8_14_max_evidence_6",
+      "ok": true,
+      "detail": "{\"tag\": \"工作\", \"count\": 6, \"announced\": false, \"expires_at\": 1808000, \"sample\": \"加班第7次\"}"
+    },
+    {
+      "name": "S8_15_sample_truncated",
+      "ok": true,
+      "detail": "120"
+    },
+    {
+      "name": "S8_16_untagged_not_evidence",
+      "ok": true,
+      "detail": "{\"tag\": \"工作\", \"count\": 2, \"announced\": false, \"expires_at\": 1803000, \"sample\": \"再加班\"}"
+    },
+    {
+      "name": "S8_17_untagged_no_refresh",
+      "ok": true,
+      "detail": "true"
+    },
+    {
+      "name": "S8_18_max_sessions_200",
+      "ok": true,
+      "detail": "200"
+    },
+    {
+      "name": "S8_19_tag_nonstr_block_safe",
+      "ok": false,
+      "detail": "EXC TypeError: can only concatenate str (not \"int\") to str"
+    },
+    {
+      "name": "S8_20_mark_announced_basic",
+      "ok": true,
+      "detail": "true"
+    },
+    {
+      "name": "S8_21_mark_announced_missing_false",
+      "ok": true,
+      "detail": "true"
+    },
+    {
+      "name": "S8_22_mark_announced_expired_false",
+      "ok": false,
+      "detail": "EXC TypeError: mark_announced() got an unexpected keyword argument 'now'"
+    },
+    {
+      "name": "S8_23_clear_get",
+      "ok": true,
+      "detail": "true"
+    },
+    {
+      "name": "S8_24_get_bad_now_safe",
+      "ok": false,
+      "detail": "EXC ValueError: invalid literal for int() with base 10: 'bad'"
+    },
+    {
+      "name": "S8_25_block_bad_now_safe",
+      "ok": false,
+      "detail": "EXC ValueError: cannot convert float NaN to integer"
+    }
+  ]
+}

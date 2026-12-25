@@ -45,12 +45,13 @@ def _residual_count(conn, needle: str, deleted_episode_id: str, deleted_ids: dic
 def forget_episode(conn, episode_id: str, *, reason: str = "user_delete",
                    probe_text: str | None = None, now: int | None = None) -> dict:
     """删除一条事件及其血缘派生副本，写 deletion_audit 并复核残留。"""
-    now = now or _now_ms()
+    now = now if now is not None else _now_ms()
     ep = conn.execute("SELECT * FROM episodes WHERE id=?", (episode_id,)).fetchone()
     if not ep:
         return {"ok": False, "reason": "not_found"}
     ep = dict(ep)
-    needle = str(probe_text or ep.get("what") or "").strip()
+    probe = str(probe_text).strip() if probe_text is not None else ""
+    needle = probe or str(ep.get("what") or "").strip()
     if not needle:
         return {"ok": False, "reason": "empty_needle"}
 
@@ -136,7 +137,8 @@ def forget_episode(conn, episode_id: str, *, reason: str = "user_delete",
         ),
     )
     ledger_mod.append_ledger(conn, "delete", "episode", episode_id,
-                             {"reason": reason, "residual_count": residual, "affected": affected})
+                             {"reason": reason, "residual_count": residual, "affected": affected},
+                             now=now)
     conn.commit()
     return {"ok": True, "audit_id": audit_id, "affected": affected, "residual_count": residual,
             "verified": residual == 0, "deleted": {k: sorted(v) for k, v in by_type.items()}}

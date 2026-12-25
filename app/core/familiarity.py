@@ -13,6 +13,7 @@
 """
 from __future__ import annotations
 
+import math
 import time
 import uuid
 
@@ -47,6 +48,22 @@ def _scope() -> tuple[str, str]:
         return ("", "")
 
 
+def _safe_int(value, default: int = 0) -> int:
+    if isinstance(value, bool) or value is None or value == "":
+        return int(default)
+    try:
+        f = float(value)
+        if not math.isfinite(f):
+            return int(default)
+        return int(f)
+    except (TypeError, ValueError, OverflowError):
+        return int(default)
+
+
+def _clamp_level(value) -> int:
+    return max(0, min(len(LEVELS) - 1, _safe_int(value, 0)))
+
+
 def _depth(session_id: str) -> int:
     """M1：熟悉度厚度按全局历史计算，不再只看当前会话。
 
@@ -57,13 +74,14 @@ def _depth(session_id: str) -> int:
     conn = db.get_conn()
     uid, pid = _scope()
     prof = user_state.ensure_relationship_profile(conn, uid, pid)
-    return int(prof.get("familiarity_depth") or 0)
+    return max(0, _safe_int((prof or {}).get("familiarity_depth"), 0))
 
 
 def _target_level(depth: int) -> int:
+    d = max(0, _safe_int(depth, 0))
     lv = 0
     for i, th in enumerate(THRESHOLDS):
-        if depth >= th:
+        if d >= th:
             lv = i + 1
     return min(lv, len(LEVELS) - 1)
 
@@ -75,7 +93,7 @@ def _current(session_id: str) -> tuple[int, str]:
     try:
         from . import user_state
         prof = user_state.ensure_relationship_profile(conn, uid, pid)
-        return int(prof.get("familiarity_level") or 0), str(prof.get("last_eval_day") or "")
+        return _clamp_level((prof or {}).get("familiarity_level")), str((prof or {}).get("last_eval_day") or "")
     except Exception:
         pass
     row = conn.execute(
@@ -86,7 +104,7 @@ def _current(session_id: str) -> tuple[int, str]:
     ).fetchone()
     if not row:
         return 0, ""
-    return int(row["to_level"]), row["day"] or ""
+    return _clamp_level(row["to_level"]), row["day"] or ""
 
 
 def today() -> str:
@@ -140,6 +158,7 @@ def line(session_id: str) -> str:
     """拼进 system 的一行。明令不许说出来。"""
     try:
         lv, _ = _current(session_id)
+        lv = _clamp_level(lv)
         name, allow = LEVELS[lv]
     except Exception:
         lv, name, allow = 0, *LEVELS[0]
@@ -155,10 +174,7 @@ def history(limit: int = 20) -> list[dict]:
     conn = db.get_conn()
     uid, pid = _scope()
     # K631：负 limit 会返回整表，统一夹到 1..200。
-    try:
-        n = int(limit)
-    except (TypeError, ValueError):
-        n = 20
+    n = 20 if (limit is None or isinstance(limit, bool)) else _safe_int(limit, 20)
     n = max(1, min(n, 200))
     rows = conn.execute(
         "SELECT day, from_level, to_level, depth, reason FROM familiarity_log "

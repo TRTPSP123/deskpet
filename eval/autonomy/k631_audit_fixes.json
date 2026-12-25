@@ -12,7 +12,7 @@
     {
       "name": "R02_admin_backup_auth_path_and_sample",
       "ok": true,
-      "detail": "{\"verify\": 200, \"verify_body\": {\"ok\": true, \"name\": \"snap_one\", \"integrity\": \"ok\", \"mb\": 0.01, \"messages\": 1, \"episodes\": -1, \"profile\": -1}, \"remote\": [403, 403, 403], \"traversal\": {\"../outside_snap_k631\": 400, \"D:\\\\Personal\\\\Temp\\\\dp-k631-test-5vzdyfgw\\\\outside_snap_k631\": 400, \"snap_one/deskpet.db\": 400}, \"restore\": [400, 404], \"restore_written\": false, \"bad_n\": 400, \"clamp_hi\": 2, \"clamp_lo\": 1}"
+      "detail": "{\"verify\": 200, \"verify_body\": {\"ok\": true, \"name\": \"snap_one\", \"integrity\": \"ok\", \"mb\": 0.01, \"messages\": 1, \"episodes\": -1, \"profile\": -1}, \"remote\": [403, 403, 403], \"traversal\": {\"../outside_snap_k631\": 400, \"D:\\\\Personal\\\\Temp\\\\dp-k631-test-8l_fc0_q\\\\outside_snap_k631\": 400, \"snap_one/deskpet.db\": 400}, \"restore\": [400, 404], \"restore_written\": false, \"bad_n\": 400, \"clamp_hi\": 2, \"clamp_lo\": 1}"
     },
     {
       "name": "R03_share_upload_chunked_limit",
@@ -47,7 +47,7 @@
     {
       "name": "R09_ws_duplicate_preserves_voice_fields",
       "ok": true,
-      "detail": "{\"frames\": [\"ack\", \"message\"], \"reply\": {\"type\": \"message\", \"seq\": 2, \"message_id\": \"ba0cda88d7524bf48f063e3e315cbf3d\", \"role\": \"assistant\", \"content\": \"语音回复\", \"content_type\": \"voice\", \"audio\": \"voice_test.mp3\", \"audio_ms\": 1800, \"source\": \"tts\", \"bracket\": \"（笑）\", \"time\": 1797895896830}, \"expected_seq\": 2, \"user_seq\": 1}"
+      "detail": "{\"frames\": [\"ack\", \"message\"], \"reply\": {\"type\": \"message\", \"seq\": 2, \"message_id\": \"20845e43315e446f91dddfbb4d8ee84b\", \"role\": \"assistant\", \"content\": \"语音回复\", \"content_type\": \"voice\", \"audio\": \"voice_test.mp3\", \"audio_ms\": 1800, \"source\": \"tts\", \"bracket\": \"（笑）\", \"time\": 1797989841333}, \"expected_seq\": 2, \"user_seq\": 1}"
     },
     {
       "name": "R10_ws_malformed_fields_graceful",
@@ -87,7 +87,7 @@
     {
       "name": "R17_share_async_offloads_blocking_work",
       "ok": true,
-      "detail": "{\"result\": {\"ok\": true, \"name\": \"k631.txt\", \"kind\": \"txt\", \"reply\": \"读完了，不错\", \"reply_seq\": 3, \"chars\": 4}, \"ticks\": 21, \"threads_same_as_main\": {\"parse\": false, \"llm\": false, \"mem\": false}}"
+      "detail": "{\"result\": {\"ok\": true, \"name\": \"k631.txt\", \"kind\": \"txt\", \"reply\": \"读完了，不错\", \"reply_seq\": 3, \"chars\": 4}, \"ticks\": 22, \"threads_same_as_main\": {\"parse\": false, \"llm\": false, \"mem\": false}}"
     },
     {
       "name": "R18_petpack_upload_limits_rollback_and_delete_guard",
@@ -102,7 +102,7 @@
     {
       "name": "R20_migrate_guard_and_restore_wal_backup",
       "ok": true,
-      "detail": "{\"overlap\": {\"ok\": false, \"error\": \"新位置不能和当前数据目录相同或互为上下级，换个独立目录。\"}, \"fail\": {\"ok\": false, \"error\": \"新位置少 11 条消息，已停手（原位置没动）\"}, \"cfg_unchanged\": true, \"no_cfg_tmp\": true, \"wal_copied\": true, \"restored\": [\"from-snapshot\"], \"safe_backups\": [\"pre-restore_20261222_073137.db\"], \"safe_rows\": [\"from-wal\"], \"flag_gone\": true}"
+      "detail": "{\"overlap\": {\"ok\": false, \"error\": \"新位置不能和当前数据目录相同或互为上下级，换个独立目录。\"}, \"fail\": {\"ok\": false, \"error\": \"新位置少 11 条消息，已停手（原位置没动）\"}, \"cfg_unchanged\": true, \"no_cfg_tmp\": true, \"wal_copied\": true, \"restored\": [\"from-snapshot\"], \"safe_backups\": [\"pre-restore_20261223_093722.db\"], \"safe_rows\": [\"from-wal\"], \"flag_gone\": true}"
     }
   ]
 }

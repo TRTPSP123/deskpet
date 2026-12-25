@@ -110,6 +110,13 @@ def _log_focus_done(s: dict, now_ms: int) -> None:
         }
         with open(p, "a", encoding="utf-8") as f:
             f.write(json.dumps(rec, ensure_ascii=False) + "\n")
+        # K656：完整专注计入小桌养成（按 started_at 幂等，失败不影响专注记录）
+        try:
+            from ..tasks import pet_care as _pet_care
+            _pet_care.award_focus(int(s.get("minutes") or 0), int(now_ms),
+                                  started_at=int(s.get("started_at") or 0))
+        except Exception as _exc:
+            _log_exc("features.award_focus", _exc)
     except Exception:
         pass
 
@@ -130,7 +137,14 @@ def focus_until() -> int:
             sess = int(st.get("until") or 0)
     except Exception:
         sess = 0
-    best = max(manual, sess)
+    # K657：专注舱（番茄钟状态机）进行中的专注阶段也走同一道「别打扰」闸门
+    timer_until = 0
+    try:
+        from ..tasks import focus_timer as _focus_timer
+        timer_until = int(_focus_timer.active_focus_until(now) or 0)
+    except Exception:
+        timer_until = 0
+    best = max(manual, sess, timer_until)
     # K630：文档约定 0 表示没开；之前 `best if best > now else best` 恒返回 best，
     # 过期后仍给非零时间戳，调用方若只判非零会误以为还在专注/别打扰中。
     return best if best > now else 0
@@ -287,26 +301,36 @@ def pet_action() -> dict:
                     "asset": "", "emotion": "calm", "temp_emotion": {}}
     except Exception:
         pass
-    # D3 / E3：每日小仪式（窗口内单次，无气泡无主动消息；安静/别打扰/全屏已在上面先拦截）
+    # K648：出行状态优先于每日小仪式——人已经在外面时，界面应显示「出门半天」，
+    # 不能被 08:00 的桌面小仪式盖掉（K644 出行首分钟回归在早晨窗口暴露）。
+    _travel_pre = False
     try:
-        from ..core import rituals as _rituals
-        _r = _rituals.current(db.get_conn(), _now_ms())
-        if _r:
-            from ..tasks import action as _action
-            aid = str(_r.get("action_id") or "idle")
-            try:
-                from ..core import action_assets as _aa
-                _asset = _aa.path(aid, key=str(_now_ms() // 60000))
-            except Exception:
-                _asset = ""
-            return {"id": _r["id"], "ritual_id": _r.get("ritual_id"), "action_id": aid,
-                    "name": _r["name"], "label": _r["label"],
-                    "why": _r.get("why", ""), "asset": _asset,
-                    "state": _r.get("state", aid), "anim": _r.get("anim", aid),
-                    "emotion": _action.emotion_now(aid),
-                    "temp_emotion": _action.temp_emotion(), "ritual": True}
+        from ..memory import activity as _act_pre
+        _travel_pre = _act_pre.current("").get("kind") == "travel"
     except Exception:
-        pass
+        _travel_pre = False
+    # D3 / E3：每日小仪式（窗口内单次，无气泡无主动消息；安静/别打扰/全屏已在上面先拦截）
+    if not _travel_pre:
+        try:
+            from ..core import rituals as _rituals
+            _r = _rituals.current(db.get_conn(), _now_ms())
+            if _r:
+                from ..tasks import action as _action
+                aid = str(_r.get("action_id") or "idle")
+                try:
+                    from ..core import action_assets as _aa
+                    _asset = _aa.path(aid, key=str(_now_ms() // 60000))
+                except Exception:
+                    _asset = ""
+                return {"id": _r["id"], "ritual_id": _r.get("ritual_id"), "action_id": aid,
+                        "name": _r["name"], "label": _r["label"],
+                        "why": _r.get("why", ""), "asset": _asset,
+                        "state": _r.get("state", aid), "default_id": aid,
+                        "overridden": False, "anim": _r.get("anim", aid),
+                        "emotion": _action.emotion_now(aid),
+                        "temp_emotion": _action.temp_emotion(), "ritual": True}
+        except Exception:
+            pass
     try:
         from ..tasks import action as _action
 

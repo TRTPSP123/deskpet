@@ -1,0 +1,1009 @@
+{
+  "suite": "K649",
+  "generated_at": 1797989836449,
+  "passed": 200,
+  "failed": 0,
+  "total": 200,
+  "results": [
+    {
+      "name": "S1_01_num_nan_default",
+      "ok": true,
+      "detail": "0.78"
+    },
+    {
+      "name": "S1_02_num_inf_default",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "S1_03_num_neginf_default",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "S1_04_num_zero_kept",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "S1_05_goal_rows_blank_day_today",
+      "ok": true,
+      "detail": "2"
+    },
+    {
+      "name": "S1_06_stats_blank_day_today",
+      "ok": true,
+      "detail": "{\"day\": \"2026-12-23\", \"total\": 2, \"done\": 0, \"abandoned\": 0, \"open\": 2, \"other\": 0}"
+    },
+    {
+      "name": "S1_07_stats_other_count",
+      "ok": true,
+      "detail": "{\"day\": \"2026-12-23\", \"total\": 3, \"done\": 0, \"abandoned\": 0, \"open\": 2, \"other\": 1}"
+    },
+    {
+      "name": "S1_08_stats_total_sum",
+      "ok": true,
+      "detail": "{\"day\": \"2026-12-23\", \"total\": 3, \"done\": 0, \"abandoned\": 0, \"open\": 2, \"other\": 1}"
+    },
+    {
+      "name": "S1_09_current_negative_progress_clamped",
+      "ok": true,
+      "detail": "{\"id\": \"goal_20261223_0\", \"title\": \"看看窗边有没有新东西\", \"action\": \"look_around\", \"status\": \"open\", \"progress\": 0.0}"
+    },
+    {
+      "name": "S1_10_current_over_target_clamped",
+      "ok": true,
+      "detail": "{\"id\": \"goal_20261223_0\", \"title\": \"看看窗边有没有新东西\", \"action\": \"look_around\", \"status\": \"open\", \"progress\": 1.0}"
+    },
+    {
+      "name": "S1_11_current_corrupt_progress_safe",
+      "ok": true,
+      "detail": "{\"id\": \"goal_20261223_0\", \"title\": \"看看窗边有没有新东西\", \"action\": \"look_around\", \"status\": \"open\", \"progress\": 0.0}"
+    },
+    {
+      "name": "S1_12_current_corrupt_target_default20",
+      "ok": true,
+      "detail": "{\"id\": \"goal_20261223_0\", \"title\": \"看看窗边有没有新东西\", \"action\": \"look_around\", \"status\": \"open\", \"progress\": 0.5}"
+    },
+    {
+      "name": "S1_13_material_blank_day",
+      "ok": true,
+      "detail": "[\"你自己今天想做的一件小事：看看窗边有没有新东西，做了个开头（50%）\", \"你自己今天想做的一件小事：把面前的小角落理一理，做了个开头（0%）\"]"
+    },
+    {
+      "name": "S1_14_material_corrupt_progress_safe",
+      "ok": true,
+      "detail": "[\"你自己今天想做的一件小事：看看窗边有没有新东西，做了个开头（0%）\", \"你自己今天想做的一件小事：把面前的小角落理一理，做了个开头（0%）\"]"
+    },
+    {
+      "name": "S1_15_day_snapshot_corrupt_safe",
+      "ok": true,
+      "detail": "{\"id\": \"goal_20261223_0\", \"title\": \"看看窗边有没有新东西\", \"action\": \"look_around\", \"status\": \"open\", \"status_text\": \"做了个开头（0%）\", \"progress_ticks\": 0, \"target_ticks\": 20, \"progress_pct\": 0, \"done\": false}"
+    },
+    {
+      "name": "S1_16_day_snapshot_no_create",
+      "ok": true,
+      "detail": "{\"day\": \"2026-12-23\", \"total\": 0, \"done\": 0, \"abandoned\": 0, \"open\": 0, \"other\": 0}"
+    },
+    {
+      "name": "S1_17_day_snapshot_ensure_creates_two",
+      "ok": true,
+      "detail": "{\"day\": \"2026-12-23\", \"total\": 2, \"done\": 0, \"abandoned\": 0, \"open\": 2, \"other\": 0}"
+    },
+    {
+      "name": "S1_18_day_snapshot_pct_50",
+      "ok": true,
+      "detail": "{\"id\": \"goal_20261223_0\", \"title\": \"看看窗边有没有新东西\", \"action\": \"look_around\", \"status\": \"open\", \"status_text\": \"做了个开头（50%）\", \"progress_ticks\": 10, \"target_ticks\": 20, \"progress_pct\": 50, \"done\": false}"
+    },
+    {
+      "name": "S1_19_day_snapshot_abandoned_text",
+      "ok": true,
+      "detail": "{\"id\": \"goal_20261223_1\", \"title\": \"把面前的小角落理一理\", \"action\": \"breathe\", \"status\": \"abandoned\", \"status_text\": \"没做完，算了\", \"progress_ticks\": 5, \"target_ticks\": 20, \"progress_pct\": 25, \"done\": false}"
+    },
+    {
+      "name": "S1_20_advance_nan_energy_default",
+      "ok": true,
+      "detail": "{\"adv\": {\"day\": \"2026-12-23\", \"done\": 0}, \"prog\": [1, 1]}"
+    },
+    {
+      "name": "S1_21_cooldown_negative_ignored",
+      "ok": true,
+      "detail": "{\"cooldown_until\": 0, \"cooldown_left_sec\": 0}"
+    },
+    {
+      "name": "S1_22_cooldown_one_sec_left",
+      "ok": true,
+      "detail": "{\"cooldown_until\": 190000, \"cooldown_left_sec\": 1}"
+    },
+    {
+      "name": "S1_23_cooldown_exact_expiry",
+      "ok": true,
+      "detail": "{\"cooldown_until\": 0, \"cooldown_left_sec\": 0}"
+    },
+    {
+      "name": "S1_24_nudge_abandoned_not_all_done",
+      "ok": true,
+      "detail": "{\"ok\": true, \"result\": {\"nudged\": false, \"reason\": \"closed\", \"advanced\": 0, \"done\": 0, \"cooldown_until\": 0, \"cooldown_left_sec\": 0}, \"snapshot\": {\"ok\": true, \"day\": \"2026-12-23\", \"now\": 1797989837340, \"goals\": [{\"id\": \"goal_20261223_0\", \"title\": \"看看窗边有没有新东西\", \"action\": \"look_around\", \"status\": \"abandoned\", \"status_text\": \"没做完，算了\", \"progress_ticks\": 0, \"target_ticks\": 18, \"progress_pct\": 0, \"done\": false}, {\"id\": \"goal_20261223_1\", \"title\": \"把面前的小角落理一理\", \"action\": \"breathe\", \"status\": \"abandoned\", \"status_text\": \"没做完，算了\", \"progress_ticks\": 0, \"target_ticks\": 18, \"progress_pct\": 0, \"done\": false}], \"stats\": {\"day\": \"2026-12-23\", \"total\": 2, \"done\": 0, \"abandoned\": 2, \"open\": 0, \"other\": 0}, \"mood\": {\"mood_label\": \"calm\", \"mood_text\": \"平静\", \"expression\": \"calm\", \"energy\": 0.8, \"valence\": 0.05, \"arousal\": 0.35, \"curiosity\": 0.55, \"competence\": 0.5, \"autonomy\": 0.58}, \"ritual\": {\"enabled\": true, \"day\": \"2026-12-23\", \"minute\": 577, \"slots\": [{\"id\": \"morning_peek\", \"label\": \"早上照个面\", \"time\": \"08:30\", \"start_min\": 510, \"action_id\": \"idle\", \"state\": \"missed\", \"fired_at\": 0, \"fired_hm\": \"\"}, {\"id\": \"afternoon_stretch\", \"label\": \"下午伸个懒腰\", \"time\": \"15:00\", \"start_min\": 900, \"action_id\": \"bored\", \"state\": \"upcoming\", \"fired_at\": 0, \"fired_hm\": \"\"}, {\"id\": \"night_winddown\", \"label\": \"夜里收个尾\", \"time\": \"22:30\", \"start_min\": 1350, \"action_id\": \"write\", \"state\": \"upcoming\", \"fired_at\": 0, \"fired_h"
+    },
+    {
+      "name": "S1_25_nudge_all_done_regression",
+      "ok": true,
+      "detail": "{\"nudged\": false, \"reason\": \"all_done\", \"advanced\": 0, \"done\": 0, \"cooldown_until\": 0, \"cooldown_left_sec\": 0}"
+    },
+    {
+      "name": "S2_01_enabled_false_0.0",
+      "ok": true,
+      "detail": "false"
+    },
+    {
+      "name": "S2_02_enabled_false_0",
+      "ok": true,
+      "detail": "false"
+    },
+    {
+      "name": "S2_03_enabled_false_'0.0'",
+      "ok": true,
+      "detail": "false"
+    },
+    {
+      "name": "S2_04_enabled_false_'false'",
+      "ok": true,
+      "detail": "false"
+    },
+    {
+      "name": "S2_05_enabled_false_''",
+      "ok": true,
+      "detail": "false"
+    },
+    {
+      "name": "S2_06_enabled_true_'1'",
+      "ok": true,
+      "detail": "true"
+    },
+    {
+      "name": "S2_07_enabled_true_'on'",
+      "ok": true,
+      "detail": "true"
+    },
+    {
+      "name": "S2_08_enabled_true_1.0",
+      "ok": true,
+      "detail": "true"
+    },
+    {
+      "name": "S2_09_enabled_true_True",
+      "ok": true,
+      "detail": "true"
+    },
+    {
+      "name": "S2_10_enabled_true_'yes'",
+      "ok": true,
+      "detail": "true"
+    },
+    {
+      "name": "S2_11_0800_all_upcoming_next_morning",
+      "ok": true,
+      "detail": "{\"id\": \"morning_peek\", \"label\": \"早上照个面\", \"time\": \"08:30\", \"start_min\": 510, \"action_id\": \"idle\", \"state\": \"upcoming\", \"fired_at\": 0, \"fired_hm\": \"\", \"tomorrow\": false}"
+    },
+    {
+      "name": "S2_12_0830_morning_now",
+      "ok": true,
+      "detail": "{\"id\": \"morning_peek\", \"label\": \"早上照个面\", \"time\": \"08:30\", \"start_min\": 510, \"action_id\": \"idle\", \"state\": \"now\", \"fired_at\": 0, \"fired_hm\": \"\", \"tomorrow\": false}"
+    },
+    {
+      "name": "S2_13_0844_morning_still_now",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "S2_14_0845_morning_missed_next_afternoon",
+      "ok": true,
+      "detail": "{\"id\": \"afternoon_stretch\", \"label\": \"下午伸个懒腰\", \"time\": \"15:00\", \"start_min\": 900, \"action_id\": \"bored\", \"state\": \"upcoming\", \"fired_at\": 0, \"fired_hm\": \"\", \"tomorrow\": false}"
+    },
+    {
+      "name": "S2_15_1500_afternoon_now",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "S2_16_2230_night_now",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "S2_17_2300_next_morning_tomorrow",
+      "ok": true,
+      "detail": "{\"id\": \"morning_peek\", \"label\": \"早上照个面\", \"time\": \"08:30\", \"start_min\": 510, \"action_id\": \"idle\", \"state\": \"missed\", \"fired_at\": 0, \"fired_hm\": \"\", \"tomorrow\": true}"
+    },
+    {
+      "name": "S2_18_all_done_next_morning",
+      "ok": true,
+      "detail": "{\"id\": \"morning_peek\", \"label\": \"早上照个面\", \"time\": \"08:30\", \"start_min\": 510, \"action_id\": \"idle\", \"state\": \"done\", \"fired_at\": 1797985800000, \"fired_hm\": \"08:30\", \"tomorrow\": true}"
+    },
+    {
+      "name": "S2_19_corrupt_row_does_not_wipe_others",
+      "ok": true,
+      "detail": "[{\"id\": \"afternoon_stretch\", \"label\": \"下午伸个懒腰\", \"hm\": \"15:05\"}]"
+    },
+    {
+      "name": "S2_20_fired_zero_not_done",
+      "ok": true,
+      "detail": "[]"
+    },
+    {
+      "name": "S2_21_current_low_energy_skips",
+      "ok": true,
+      "detail": "{\"r\": null, \"cnt\": 0}"
+    },
+    {
+      "name": "S2_22_current_energy_boundary_fires",
+      "ok": true,
+      "detail": "{\"id\": \"ritual_morning_peek\", \"ritual_id\": \"morning_peek\", \"name\": \"早上照个面\", \"label\": \"早上照个面\", \"why\": \"每日小仪式·早上\", \"action_id\": \"idle\", \"state\": \"idle\", \"anim\": \"idle\", \"ritual\": true}"
+    },
+    {
+      "name": "S2_23_current_single_fire_window",
+      "ok": true,
+      "detail": "{\"r1\": true, \"r2\": true, \"r3\": null, \"fired\": 1797985800000}"
+    },
+    {
+      "name": "S2_24_current_fired_zero_refires",
+      "ok": true,
+      "detail": "{\"r\": {\"id\": \"ritual_morning_peek\", \"ritual_id\": \"morning_peek\", \"name\": \"早上照个面\", \"label\": \"早上照个面\", \"why\": \"每日小仪式·早上\", \"action_id\": \"idle\", \"state\": \"idle\", \"anim\": \"idle\", \"ritual\": true}, \"fired\": 1797986100000}"
+    },
+    {
+      "name": "S2_25_current_clock_rollback_still_active",
+      "ok": true,
+      "detail": "{\"id\": \"ritual_morning_peek\", \"ritual_id\": \"morning_peek\", \"name\": \"早上照个面\", \"label\": \"早上照个面\", \"why\": \"每日小仪式·早上\", \"action_id\": \"idle\", \"state\": \"idle\", \"anim\": \"idle\", \"ritual\": true}"
+    },
+    {
+      "name": "S3_01_settle_none",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "S3_02_settle_list",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "S3_03_settle_str",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "S3_04_settle_blank_id",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "S3_05_settle_valid",
+      "ok": true,
+      "detail": "{\"ok\": true, \"duplicate\": false, \"id\": \"ef57b3e052464534\", \"trip_id\": \"t5\", \"name\": \"一小截漂木\", \"place\": \"西湖\", \"note\": \"不知道从哪儿漂来的，拿在手里很轻。\", \"day\": \"2026-12-23\", \"created_at\": 1797998400000, \"moment_id\": 1, \"moment_content\": \"今天去了西湖，带回来一个小东西：一小截漂木。不知道从哪儿漂来的，拿在手里很轻。现在摆在桌角。\"}"
+    },
+    {
+      "name": "S3_06_settle_duplicate_idempotent",
+      "ok": true,
+      "detail": "{\"ok\": true, \"duplicate\": true, \"id\": \"ef57b3e052464534\", \"trip_id\": \"t5\", \"name\": \"一小截漂木\", \"place\": \"西湖\", \"note\": \"不知道从哪儿漂来的，拿在手里很轻。\", \"day\": \"2026-12-23\", \"created_at\": 1797998400000, \"moment_id\": 1, \"moment_content\": \"今天去了西湖，带回来一个小东西：一小截漂木。不知道从哪儿漂来的，拿在手里很轻。现在摆在桌角。\"}"
+    },
+    {
+      "name": "S3_07_blank_place_fallback",
+      "ok": true,
+      "detail": "{\"ok\": true, \"duplicate\": false, \"id\": \"7ada2074617f47c2\", \"trip_id\": \"t7\", \"name\": \"一片好看的落叶\", \"place\": \"外面\", \"note\": \"颜色黄得不均匀，夹在本子里了。\", \"day\": \"2026-12-23\", \"created_at\": 1797998400000, \"moment_id\": 2, \"moment_content\": \"今天去了外面，带回来一个小东西：一片好看的落叶。颜色黄得不均匀，夹在本子里了。现在摆在桌角。\"}"
+    },
+    {
+      "name": "S3_08_place_clean_truncate",
+      "ok": true,
+      "detail": "很长的 地方啊啊啊啊啊啊啊啊啊啊啊啊啊啊啊啊啊啊啊啊啊啊啊啊啊啊啊啊啊啊啊啊啊啊啊啊啊啊啊啊啊啊啊啊啊啊啊啊啊啊啊啊啊啊啊啊啊啊啊啊啊啊啊啊啊啊啊啊啊啊啊啊啊…"
+    },
+    {
+      "name": "S3_09_template_water",
+      "ok": true,
+      "detail": "一枚小贝壳"
+    },
+    {
+      "name": "S3_10_template_mountain",
+      "ok": true,
+      "detail": "一根灰羽毛"
+    },
+    {
+      "name": "S3_11_template_old",
+      "ok": true,
+      "detail": "一张手绘明信片"
+    },
+    {
+      "name": "S3_12_template_park",
+      "ok": true,
+      "detail": "一张门票存根"
+    },
+    {
+      "name": "S3_13_template_deterministic",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "S3_14_blank_day_fallback_now",
+      "ok": true,
+      "detail": "2026-12-23"
+    },
+    {
+      "name": "S3_15_day_from_ts_bool_empty",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "S3_16_existing_blank_day_backfilled",
+      "ok": true,
+      "detail": "{\"ok\": true, \"duplicate\": true, \"id\": \"sid17\", \"trip_id\": \"t17\", \"name\": \"旧东西\", \"place\": \"公园\", \"note\": \"旧\", \"day\": \"2026-12-22\", \"created_at\": 1797998400000, \"moment_id\": 9, \"moment_content\": \"今天去了公园，带回来一个小东西：旧东西。旧现在摆在桌角。\"}"
+    },
+    {
+      "name": "S3_17_settle_creates_one_moment",
+      "ok": true,
+      "detail": "[9, 10]"
+    },
+    {
+      "name": "S3_18_duplicate_no_extra_moment",
+      "ok": true,
+      "detail": "[10, 10]"
+    },
+    {
+      "name": "S3_19_material_blank_note_fallback",
+      "ok": true,
+      "detail": "[\"从公园回来，带了一个小石子——就摆在桌角。\"]"
+    },
+    {
+      "name": "S3_20_material_blank_name_fallback",
+      "ok": true,
+      "detail": "[\"从公园回来，带了一个小石子——就摆在桌角。\", \"从广场回来，带了一个小东西——好。\"]"
+    },
+    {
+      "name": "S3_21_material_blank_place_fallback",
+      "ok": true,
+      "detail": "[\"从公园回来，带了一个小石子——就摆在桌角。\", \"从广场回来，带了一个小东西——好。\", \"从外面回来，带了一个叶子——好。\"]"
+    },
+    {
+      "name": "S3_22_material_blank_day_empty",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "S3_23_list_limit_zero_one",
+      "ok": true,
+      "detail": "1"
+    },
+    {
+      "name": "S3_24_list_invalid_limit_default",
+      "ok": true,
+      "detail": "13"
+    },
+    {
+      "name": "S3_25_list_limit_max_200",
+      "ok": true,
+      "detail": "13"
+    },
+    {
+      "name": "S4_01_schema_items_10",
+      "ok": true,
+      "detail": "10"
+    },
+    {
+      "name": "S4_02_get_map_empty",
+      "ok": true,
+      "detail": "{}"
+    },
+    {
+      "name": "S4_03_set_mapping_non_string_state",
+      "ok": true,
+      "detail": "ValueError('unknown_state')"
+    },
+    {
+      "name": "S4_04_state_whitespace_normalized",
+      "ok": true,
+      "detail": "{\"state\": \"travel\", \"label\": \"出门在外\", \"key\": \"avatar.map.travel\", \"action\": \"jump\", \"action_label\": \"蹦一下\", \"triggered\": 0, \"last_at\": 0, \"last_action\": \"\"}"
+    },
+    {
+      "name": "S4_05_action_whitespace_normalized",
+      "ok": true,
+      "detail": "{\"travel\": \"jump\", \"sleep\": \"jump\"}"
+    },
+    {
+      "name": "S4_06_unknown_action_valueerror",
+      "ok": true,
+      "detail": "ValueError('unknown_action')"
+    },
+    {
+      "name": "S4_07_clear_none",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "S4_08_clear_default",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "S4_09_clear_empty",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "S4_10_explicit_empty_key_beats_json",
+      "ok": true,
+      "detail": "{\"travel\": \"jump\"}"
+    },
+    {
+      "name": "S4_11_invalid_key_clears_json",
+      "ok": true,
+      "detail": "{\"travel\": \"jump\"}"
+    },
+    {
+      "name": "S4_12_override_strips_state",
+      "ok": true,
+      "detail": "wave"
+    },
+    {
+      "name": "S4_13_override_non_string_safe",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "S4_14_apply_none_safe",
+      "ok": true,
+      "detail": "{\"state\": \"free_day\", \"default_id\": \"\", \"overridden\": false, \"why\": \"\"}"
+    },
+    {
+      "name": "S4_15_apply_mapping",
+      "ok": true,
+      "detail": "{\"id\": \"wave\", \"state\": \"sleep\", \"why\": \"base（按你的映射改成「打招呼」）\", \"default_id\": \"sleep\", \"name\": \"打招呼\", \"overridden\": true}"
+    },
+    {
+      "name": "S4_16_apply_idempotent",
+      "ok": true,
+      "detail": "{\"id\": \"wave\", \"state\": \"sleep\", \"why\": \"base（按你的映射改成「打招呼」）\", \"default_id\": \"sleep\", \"name\": \"打招呼\", \"overridden\": true}"
+    },
+    {
+      "name": "S4_17_default_id_preserved",
+      "ok": true,
+      "detail": "{\"id\": \"bubble\", \"state\": \"after_chat\", \"default_id\": \"bored\", \"why\": \"x\", \"overridden\": false}"
+    },
+    {
+      "name": "S4_18_trigger_non_string_safe",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "S4_19_trigger_whitespace_state",
+      "ok": true,
+      "detail": "{\"state\": \"sleep\", \"triggered\": 1, \"last_at\": 1000}"
+    },
+    {
+      "name": "S4_20_trigger_first_now_zero",
+      "ok": true,
+      "detail": "{\"state\": \"bored\", \"triggered\": 1, \"last_at\": 0}"
+    },
+    {
+      "name": "S4_21_trigger_dedupe_599",
+      "ok": true,
+      "detail": "{\"state\": \"bored\", \"triggered\": 1, \"last_at\": 0}"
+    },
+    {
+      "name": "S4_22_trigger_600_new",
+      "ok": true,
+      "detail": "{\"state\": \"bored\", \"triggered\": 2, \"last_at\": 600}"
+    },
+    {
+      "name": "S4_23_trigger_clock_rollback",
+      "ok": true,
+      "detail": "{\"state\": \"bored\", \"triggered\": 3, \"last_at\": 100}"
+    },
+    {
+      "name": "S4_24_corrupt_stats_row_isolated",
+      "ok": true,
+      "detail": "{\"sleep\": {\"triggered\": 1, \"last_at\": 1000, \"last_action\": \"write\"}, \"bored\": {\"triggered\": 0, \"last_at\": 0, \"last_action\": \"x\"}}"
+    },
+    {
+      "name": "S4_25_decorate_idempotent_and_fill",
+      "ok": true,
+      "detail": "{\"label\": \"睡觉（触发 1 次）\", \"values\": {\"avatar.map.sleep\": \"wave\"}}"
+    },
+    {
+      "name": "S5_01_int_bool_rejected",
+      "ok": true,
+      "detail": "0"
+    },
+    {
+      "name": "S5_02_load_bool_started_rejected",
+      "ok": true,
+      "detail": "{\"started_at\": 0, \"until\": 0, \"days\": 0, \"returned_at\": 0, \"returned_days\": 0}"
+    },
+    {
+      "name": "S5_03_load_active_clears_stale_returned",
+      "ok": true,
+      "detail": "{\"started_at\": 2000000, \"until\": 88400000, \"days\": 1, \"returned_at\": 0, \"returned_days\": 0}"
+    },
+    {
+      "name": "S5_04_load_invalid_days_clears",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "S5_05_load_until_le_started_clears",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "S5_06_load_returned_days_zero_clears",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "S5_07_load_malformed_empty",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "S5_08_load_nondict_empty",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "S5_09_load_negative_clamped",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "S5_10_start_1_day",
+      "ok": true,
+      "detail": "{\"ok\": true, \"phase\": \"away\", \"active\": true, \"away\": true, \"welcome\": false, \"days\": 1, \"started_at\": 1000000, \"until\": 87400000, \"until_text\": \"1月2日 周五\", \"remaining_ms\": 86400000, \"remaining_text\": \"还有 1 天\", \"returned_at\": 0, \"returned_days\": 0, \"normal_line\": \"你出门几天，它不攒提醒、不追着补，回来也不用道歉。\", \"away_line\": \"这几天它自己待着：不攒提醒，也不追着补小事。\", \"away_sub\": \"回来那天不用补，今天照常就行。\", \"returned_line\": \"这几天它没攒提醒，也没记欠账；今天从零开始就好。\", \"welcome_line\": \"\", \"limits_note\": \"小假期只在本地记一个到期时间，不联网、不调模型。\", \"options\": [1, 3, 7], \"updated_at\": 1000000}"
+    },
+    {
+      "name": "S5_11_start_3_days",
+      "ok": true,
+      "detail": "{\"ok\": true, \"phase\": \"away\", \"active\": true, \"away\": true, \"welcome\": false, \"days\": 3, \"started_at\": 1000000, \"until\": 260200000, \"until_text\": \"1月4日 周日\", \"remaining_ms\": 259200000, \"remaining_text\": \"还有 3 天\", \"returned_at\": 0, \"returned_days\": 0, \"normal_line\": \"你出门几天，它不攒提醒、不追着补，回来也不用道歉。\", \"away_line\": \"这几天它自己待着：不攒提醒，也不追着补小事。\", \"away_sub\": \"回来那天不用补，今天照常就行。\", \"returned_line\": \"这几天它没攒提醒，也没记欠账；今天从零开始就好。\", \"welcome_line\": \"\", \"limits_note\": \"小假期只在本地记一个到期时间，不联网、不调模型。\", \"options\": [1, 3, 7], \"updated_at\": 1000000}"
+    },
+    {
+      "name": "S5_12_start_7_days",
+      "ok": true,
+      "detail": "{\"ok\": true, \"phase\": \"away\", \"active\": true, \"away\": true, \"welcome\": false, \"days\": 7, \"started_at\": 1000000, \"until\": 605800000, \"until_text\": \"1月8日 周四\", \"remaining_ms\": 604800000, \"remaining_text\": \"还有 7 天\", \"returned_at\": 0, \"returned_days\": 0, \"normal_line\": \"你出门几天，它不攒提醒、不追着补，回来也不用道歉。\", \"away_line\": \"这几天它自己待着：不攒提醒，也不追着补小事。\", \"away_sub\": \"回来那天不用补，今天照常就行。\", \"returned_line\": \"这几天它没攒提醒，也没记欠账；今天从零开始就好。\", \"welcome_line\": \"\", \"limits_note\": \"小假期只在本地记一个到期时间，不联网、不调模型。\", \"options\": [1, 3, 7], \"updated_at\": 1000000}"
+    },
+    {
+      "name": "S5_13_start_invalid_days_rejected",
+      "ok": true,
+      "detail": "[]"
+    },
+    {
+      "name": "S5_14_start_valid_string_int",
+      "ok": true,
+      "detail": "[\"1\", \"3\", \"7\", 1, 7, \" 1 \"]"
+    },
+    {
+      "name": "S5_15_start_tiny_clock_persists",
+      "ok": true,
+      "detail": "{\"ok\": true, \"phase\": \"away\", \"active\": true, \"away\": true, \"welcome\": false, \"days\": 1, \"started_at\": 1, \"until\": 86400001, \"until_text\": \"1月2日 周五\", \"remaining_ms\": 86399001, \"remaining_text\": \"还有 1 天\", \"returned_at\": 0, \"returned_days\": 0, \"normal_line\": \"你出门几天，它不攒提醒、不追着补，回来也不用道歉。\", \"away_line\": \"这几天它自己待着：不攒提醒，也不追着补小事。\", \"away_sub\": \"回来那天不用补，今天照常就行。\", \"returned_line\": \"这几天它没攒提醒，也没记欠账；今天从零开始就好。\", \"welcome_line\": \"\", \"limits_note\": \"小假期只在本地记一个到期时间，不联网、不调模型。\", \"options\": [1, 3, 7], \"updated_at\": 1000}"
+    },
+    {
+      "name": "S5_16_end_early_returned_and_reset",
+      "ok": true,
+      "detail": "{\"s\": {\"ok\": true, \"phase\": \"returned\", \"active\": false, \"away\": false, \"welcome\": true, \"days\": 0, \"started_at\": 0, \"until\": 0, \"until_text\": \"\", \"remaining_ms\": 0, \"remaining_text\": \"\", \"returned_at\": 3001000, \"returned_days\": 1, \"normal_line\": \"你出门几天，它不攒提醒、不追着补，回来也不用道歉。\", \"away_line\": \"这几天它自己待着：不攒提醒，也不追着补小事。\", \"away_sub\": \"回来那天不用补，今天照常就行。\", \"returned_line\": \"这几天它没攒提醒，也没记欠账；今天从零开始就好。\", \"welcome_line\": \"欢迎回来。这几天它没攒提醒，也没记欠账，今天从零开始就好。\", \"limits_note\": \"小假期只在本地记一个到期时间，不联网、不调模型。\", \"options\": [1, 3, 7], \"updated_at\": 3001000}, \"calls\": [3000000, 3001000]}"
+    },
+    {
+      "name": "S5_17_end_early_idempotent",
+      "ok": true,
+      "detail": "{\"ok\": true, \"phase\": \"returned\", \"active\": false, \"away\": false, \"welcome\": true, \"days\": 0, \"started_at\": 0, \"until\": 0, \"until_text\": \"\", \"remaining_ms\": 0, \"remaining_text\": \"\", \"returned_at\": 3001000, \"returned_days\": 1, \"normal_line\": \"你出门几天，它不攒提醒、不追着补，回来也不用道歉。\", \"away_line\": \"这几天它自己待着：不攒提醒，也不追着补小事。\", \"away_sub\": \"回来那天不用补，今天照常就行。\", \"returned_line\": \"这几天它没攒提醒，也没记欠账；今天从零开始就好。\", \"welcome_line\": \"欢迎回来。这几天它没攒提醒，也没记欠账，今天从零开始就好。\", \"limits_note\": \"小假期只在本地记一个到期时间，不联网、不调模型。\", \"options\": [1, 3, 7], \"updated_at\": 3005000}"
+    },
+    {
+      "name": "S5_18_end_early_normal_no_reset",
+      "ok": true,
+      "detail": "{\"ok\": true, \"phase\": \"normal\", \"active\": false, \"away\": false, \"welcome\": false, \"days\": 0, \"started_at\": 0, \"until\": 0, \"until_text\": \"\", \"remaining_ms\": 0, \"remaining_text\": \"\", \"returned_at\": 0, \"returned_days\": 0, \"normal_line\": \"你出门几天，它不攒提醒、不追着补，回来也不用道歉。\", \"away_line\": \"这几天它自己待着：不攒提醒，也不追着补小事。\", \"away_sub\": \"回来那天不用补，今天照常就行。\", \"returned_line\": \"这几天它没攒提醒，也没记欠账；今天从零开始就好。\", \"welcome_line\": \"\", \"limits_note\": \"小假期只在本地记一个到期时间，不联网、不调模型。\", \"options\": [1, 3, 7], \"updated_at\": 3009000}"
+    },
+    {
+      "name": "S5_19_expiry_returns_and_resets",
+      "ok": true,
+      "detail": "{\"s\": {\"ok\": true, \"phase\": \"returned\", \"active\": false, \"away\": false, \"welcome\": true, \"days\": 0, \"started_at\": 0, \"until\": 0, \"until_text\": \"\", \"remaining_ms\": 0, \"remaining_text\": \"\", \"returned_at\": 89400000, \"returned_days\": 1, \"normal_line\": \"你出门几天，它不攒提醒、不追着补，回来也不用道歉。\", \"away_line\": \"这几天它自己待着：不攒提醒，也不追着补小事。\", \"away_sub\": \"回来那天不用补，今天照常就行。\", \"returned_line\": \"这几天它没攒提醒，也没记欠账；今天从零开始就好。\", \"welcome_line\": \"欢迎回来。这几天它没攒提醒，也没记欠账，今天从零开始就好。\", \"limits_note\": \"小假期只在本地记一个到期时间，不联网、不调模型。\", \"options\": [1, 3, 7], \"updated_at\": 89400000}, \"calls\": [89400000]}"
+    },
+    {
+      "name": "S5_20_welcome_window_boundary",
+      "ok": true,
+      "detail": "{\"a\": \"returned\", \"b\": \"normal\"}"
+    },
+    {
+      "name": "S5_21_brief_normal_fields",
+      "ok": true,
+      "detail": "{\"phase\": \"normal\", \"active\": false, \"welcome\": false, \"until\": 0, \"until_text\": \"\"}"
+    },
+    {
+      "name": "S5_22_brief_away_fields",
+      "ok": true,
+      "detail": "{\"b\": {\"phase\": \"away\", \"active\": true, \"welcome\": false, \"until\": 264200000, \"until_text\": \"1月4日 周日\"}, \"remaining\": 259199000, \"days\": 3}"
+    },
+    {
+      "name": "S5_23_allows_manual_channels",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "S5_24_allows_auto_and_unknown_blocked",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "S5_25_allows_back_and_remaining_text",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "S6_01_int_bool_rejected",
+      "ok": true,
+      "detail": "0"
+    },
+    {
+      "name": "S6_02_load_bool_started_rejected",
+      "ok": true,
+      "detail": "{\"started_at\": 0, \"until\": 0, \"minutes\": 0, \"ended_at\": 0, \"ended_minutes\": 0}"
+    },
+    {
+      "name": "S6_03_load_active_clears_stale_ended",
+      "ok": true,
+      "detail": "{\"started_at\": 1000, \"until\": 1801000, \"minutes\": 30, \"ended_at\": 0, \"ended_minutes\": 0}"
+    },
+    {
+      "name": "S6_04_load_invalid_minutes_clears",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "S6_05_load_until_le_started_clears",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "S6_06_load_malformed_empty",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "S6_07_load_ended_minutes_zero_clears",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "S6_08_start_30_fields",
+      "ok": true,
+      "detail": "{\"ok\": true, \"phase\": \"quiet\", \"active\": true, \"ended\": false, \"minutes\": 30, \"started_at\": 2000000, \"until\": 3800000, \"until_text\": \"09:03\", \"remaining_ms\": 1800000, \"remaining_text\": \"还有 30 分钟\", \"ended_at\": 0, \"ended_minutes\": 0, \"quiet_label\": \"安静 30 分钟\", \"normal_line\": \"先忙你的。点一下，它安静一会儿，不冒泡、不催你。\", \"active_line\": \"它先安静一会儿：不冒泡、不提醒，也不走开。\", \"active_sub\": \"到点自己恢复；急事点它、叫它，都还在。\", \"ended_line\": \"安静结束啦。刚才没攒提醒，接着照常就好。\", \"limits_note\": \"只在本机记一个到期时间；不隐藏桌宠、不读屏、不联网、不调模型。\", \"options\": [30, 60, 120], \"option_items\": [{\"minutes\": 30, \"label\": \"安静 30 分\", \"short\": \"30 分钟\"}, {\"minutes\": 60, \"label\": \"安静 1 时\", \"short\": \"1 小时\"}, {\"minutes\": 120, \"label\": \"安静 2 时\", \"short\": \"2 小时\"}], \"updated_at\": 2000000}"
+    },
+    {
+      "name": "S6_09_start_60_fields",
+      "ok": true,
+      "detail": "{\"ok\": true, \"phase\": \"quiet\", \"active\": true, \"ended\": false, \"minutes\": 60, \"started_at\": 2000000, \"until\": 5600000, \"until_text\": \"09:33\", \"remaining_ms\": 3600000, \"remaining_text\": \"还有 1 小时\", \"ended_at\": 0, \"ended_minutes\": 0, \"quiet_label\": \"安静 1 小时\", \"normal_line\": \"先忙你的。点一下，它安静一会儿，不冒泡、不催你。\", \"active_line\": \"它先安静一会儿：不冒泡、不提醒，也不走开。\", \"active_sub\": \"到点自己恢复；急事点它、叫它，都还在。\", \"ended_line\": \"安静结束啦。刚才没攒提醒，接着照常就好。\", \"limits_note\": \"只在本机记一个到期时间；不隐藏桌宠、不读屏、不联网、不调模型。\", \"options\": [30, 60, 120], \"option_items\": [{\"minutes\": 30, \"label\": \"安静 30 分\", \"short\": \"30 分钟\"}, {\"minutes\": 60, \"label\": \"安静 1 时\", \"short\": \"1 小时\"}, {\"minutes\": 120, \"label\": \"安静 2 时\", \"short\": \"2 小时\"}], \"updated_at\": 2000000}"
+    },
+    {
+      "name": "S6_10_start_120_fields",
+      "ok": true,
+      "detail": "{\"ok\": true, \"phase\": \"quiet\", \"active\": true, \"ended\": false, \"minutes\": 120, \"started_at\": 2000000, \"until\": 9200000, \"until_text\": \"10:33\", \"remaining_ms\": 7200000, \"remaining_text\": \"还有 2 小时\", \"ended_at\": 0, \"ended_minutes\": 0, \"quiet_label\": \"安静 2 小时\", \"normal_line\": \"先忙你的。点一下，它安静一会儿，不冒泡、不催你。\", \"active_line\": \"它先安静一会儿：不冒泡、不提醒，也不走开。\", \"active_sub\": \"到点自己恢复；急事点它、叫它，都还在。\", \"ended_line\": \"安静结束啦。刚才没攒提醒，接着照常就好。\", \"limits_note\": \"只在本机记一个到期时间；不隐藏桌宠、不读屏、不联网、不调模型。\", \"options\": [30, 60, 120], \"option_items\": [{\"minutes\": 30, \"label\": \"安静 30 分\", \"short\": \"30 分钟\"}, {\"minutes\": 60, \"label\": \"安静 1 时\", \"short\": \"1 小时\"}, {\"minutes\": 120, \"label\": \"安静 2 时\", \"short\": \"2 小时\"}], \"updated_at\": 2000000}"
+    },
+    {
+      "name": "S6_11_start_invalid_minutes_rejected",
+      "ok": true,
+      "detail": "[]"
+    },
+    {
+      "name": "S6_12_start_valid_int_string",
+      "ok": true,
+      "detail": "[30, 60, 120, \"30\", \"60\", \"120\"]"
+    },
+    {
+      "name": "S6_13_restart_resets_timer",
+      "ok": true,
+      "detail": "{\"ok\": true, \"phase\": \"quiet\", \"active\": true, \"ended\": false, \"minutes\": 60, \"started_at\": 2005000, \"until\": 5605000, \"until_text\": \"09:33\", \"remaining_ms\": 3599000, \"remaining_text\": \"还有 1 小时\", \"ended_at\": 0, \"ended_minutes\": 0, \"quiet_label\": \"安静 1 小时\", \"normal_line\": \"先忙你的。点一下，它安静一会儿，不冒泡、不催你。\", \"active_line\": \"它先安静一会儿：不冒泡、不提醒，也不走开。\", \"active_sub\": \"到点自己恢复；急事点它、叫它，都还在。\", \"ended_line\": \"安静结束啦。刚才没攒提醒，接着照常就好。\", \"limits_note\": \"只在本机记一个到期时间；不隐藏桌宠、不读屏、不联网、不调模型。\", \"options\": [30, 60, 120], \"option_items\": [{\"minutes\": 30, \"label\": \"安静 30 分\", \"short\": \"30 分钟\"}, {\"minutes\": 60, \"label\": \"安静 1 时\", \"short\": \"1 小时\"}, {\"minutes\": 120, \"label\": \"安静 2 时\", \"short\": \"2 小时\"}], \"updated_at\": 2006000}"
+    },
+    {
+      "name": "S6_14_stop_ended",
+      "ok": true,
+      "detail": "{\"ok\": true, \"phase\": \"ended\", \"active\": false, \"ended\": true, \"minutes\": 0, \"started_at\": 0, \"until\": 0, \"until_text\": \"\", \"remaining_ms\": 0, \"remaining_text\": \"\", \"ended_at\": 2007000, \"ended_minutes\": 60, \"quiet_label\": \"\", \"normal_line\": \"先忙你的。点一下，它安静一会儿，不冒泡、不催你。\", \"active_line\": \"它先安静一会儿：不冒泡、不提醒，也不走开。\", \"active_sub\": \"到点自己恢复；急事点它、叫它，都还在。\", \"ended_line\": \"安静结束啦。刚才没攒提醒，接着照常就好。\", \"limits_note\": \"只在本机记一个到期时间；不隐藏桌宠、不读屏、不联网、不调模型。\", \"options\": [30, 60, 120], \"option_items\": [{\"minutes\": 30, \"label\": \"安静 30 分\", \"short\": \"30 分钟\"}, {\"minutes\": 60, \"label\": \"安静 1 时\", \"short\": \"1 小时\"}, {\"minutes\": 120, \"label\": \"安静 2 时\", \"short\": \"2 小时\"}], \"updated_at\": 2007000}"
+    },
+    {
+      "name": "S6_15_stop_idempotent_and_reset",
+      "ok": true,
+      "detail": "{\"s15\": 2007000, \"s16\": \"normal\"}"
+    },
+    {
+      "name": "S6_16_stop_normal_noop",
+      "ok": true,
+      "detail": "{\"ok\": true, \"phase\": \"normal\", \"active\": false, \"ended\": false, \"minutes\": 0, \"started_at\": 0, \"until\": 0, \"until_text\": \"\", \"remaining_ms\": 0, \"remaining_text\": \"\", \"ended_at\": 0, \"ended_minutes\": 0, \"quiet_label\": \"\", \"normal_line\": \"先忙你的。点一下，它安静一会儿，不冒泡、不催你。\", \"active_line\": \"它先安静一会儿：不冒泡、不提醒，也不走开。\", \"active_sub\": \"到点自己恢复；急事点它、叫它，都还在。\", \"ended_line\": \"安静结束啦。刚才没攒提醒，接着照常就好。\", \"limits_note\": \"只在本机记一个到期时间；不隐藏桌宠、不读屏、不联网、不调模型。\", \"options\": [30, 60, 120], \"option_items\": [{\"minutes\": 30, \"label\": \"安静 30 分\", \"short\": \"30 分钟\"}, {\"minutes\": 60, \"label\": \"安静 1 时\", \"short\": \"1 小时\"}, {\"minutes\": 120, \"label\": \"安静 2 时\", \"short\": \"2 小时\"}], \"updated_at\": 2020000}"
+    },
+    {
+      "name": "S6_17_expiry_ended_at_deadline",
+      "ok": true,
+      "detail": "{\"ok\": true, \"phase\": \"ended\", \"active\": false, \"ended\": true, \"minutes\": 0, \"started_at\": 0, \"until\": 0, \"until_text\": \"\", \"remaining_ms\": 0, \"remaining_text\": \"\", \"ended_at\": 3800000, \"ended_minutes\": 30, \"quiet_label\": \"\", \"normal_line\": \"先忙你的。点一下，它安静一会儿，不冒泡、不催你。\", \"active_line\": \"它先安静一会儿：不冒泡、不提醒，也不走开。\", \"active_sub\": \"到点自己恢复；急事点它、叫它，都还在。\", \"ended_line\": \"安静结束啦。刚才没攒提醒，接着照常就好。\", \"limits_note\": \"只在本机记一个到期时间；不隐藏桌宠、不读屏、不联网、不调模型。\", \"options\": [30, 60, 120], \"option_items\": [{\"minutes\": 30, \"label\": \"安静 30 分\", \"short\": \"30 分钟\"}, {\"minutes\": 60, \"label\": \"安静 1 时\", \"short\": \"1 小时\"}, {\"minutes\": 120, \"label\": \"安静 2 时\", \"short\": \"2 小时\"}], \"updated_at\": 3800000}"
+    },
+    {
+      "name": "S6_18_ended_window_boundary",
+      "ok": true,
+      "detail": "{\"a\": \"ended\", \"b\": \"normal\"}"
+    },
+    {
+      "name": "S6_19_brief_quiet_fields",
+      "ok": true,
+      "detail": "{\"b\": {\"phase\": \"quiet\", \"active\": true, \"minutes\": 60, \"until\": 5600000, \"until_text\": \"09:33\"}, \"remaining\": 3599000}"
+    },
+    {
+      "name": "S6_20_brief_ended_fields",
+      "ok": true,
+      "detail": "{\"phase\": \"ended\", \"active\": false, \"minutes\": 0, \"until\": 0, \"until_text\": \"\"}"
+    },
+    {
+      "name": "S6_21_allows_manual_true",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "S6_22_allows_auto_false_and_reason",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "S6_23_after_stop_allows_auto",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "S6_24_remaining_text_formats",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "S6_25_fmt_until_same_and_tomorrow",
+      "ok": true,
+      "detail": "[\"13:00\", \"明天 12:00\"]"
+    },
+    {
+      "name": "S7_01_truthy_float_zero_false",
+      "ok": true,
+      "detail": "false"
+    },
+    {
+      "name": "S7_02_truthy_str_zero_float_false",
+      "ok": true,
+      "detail": "false"
+    },
+    {
+      "name": "S7_03_truthy_garbage_default_false",
+      "ok": true,
+      "detail": "false"
+    },
+    {
+      "name": "S7_04_truthy_none_default_true",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "S7_05_norm_kind_strip_lower",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "S7_06_norm_kind_invalid",
+      "ok": true,
+      "detail": "ValueError('kind must be water or stand')"
+    },
+    {
+      "name": "S7_07_interval_default_60",
+      "ok": true,
+      "detail": "60"
+    },
+    {
+      "name": "S7_08_interval_clamped",
+      "ok": true,
+      "detail": "[30, 240]"
+    },
+    {
+      "name": "S7_09_quiet_reason_noon_empty",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "S7_10_quiet_reason_focus",
+      "ok": true,
+      "detail": "focus"
+    },
+    {
+      "name": "S7_11_quiet_reason_focus_boundary",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "S7_12_quiet_reason_focus_auto_float_zero",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "S7_13_quiet_reason_fullscreen",
+      "ok": true,
+      "detail": "fullscreen"
+    },
+    {
+      "name": "S7_14_quiet_reason_night",
+      "ok": true,
+      "detail": "night"
+    },
+    {
+      "name": "S7_15_quiet_reason_night_float_zero",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "S7_16_tick_disabled_clears",
+      "ok": true,
+      "detail": "{\"d\": {\"kind\": \"water\", \"enabled\": false, \"minutes\": 60, \"pending\": false, \"due\": false, \"suppressed\": \"\", \"next_at\": 0, \"snooze_until\": 0, \"last_done_at\": 0}, \"vals\": [\"0\", \"0\", \"0\"]}"
+    },
+    {
+      "name": "S7_17_reminder_on_float_zero_disabled",
+      "ok": true,
+      "detail": "{\"water\": false, \"stand\": false}"
+    },
+    {
+      "name": "S7_18_status_first_enables_next",
+      "ok": true,
+      "detail": "{\"kind\": \"water\", \"enabled\": true, \"minutes\": 60, \"pending\": false, \"due\": false, \"suppressed\": \"\", \"next_at\": 1798002000000, \"snooze_until\": 0, \"last_done_at\": 0}"
+    },
+    {
+      "name": "S7_19_status_due_sets_pending",
+      "ok": true,
+      "detail": "{\"kind\": \"water\", \"enabled\": true, \"minutes\": 60, \"pending\": true, \"due\": true, \"suppressed\": \"\", \"next_at\": 1798005601000, \"snooze_until\": 0, \"last_done_at\": 0}"
+    },
+    {
+      "name": "S7_20_night_suppresses_due",
+      "ok": true,
+      "detail": "{\"kind\": \"water\", \"enabled\": true, \"minutes\": 60, \"pending\": true, \"due\": false, \"suppressed\": \"night\", \"next_at\": 1798043400000, \"snooze_until\": 0, \"last_done_at\": 0}"
+    },
+    {
+      "name": "S7_21_ack_resets",
+      "ok": true,
+      "detail": "{\"kind\": \"water\", \"enabled\": true, \"minutes\": 60, \"pending\": false, \"due\": false, \"suppressed\": \"\", \"next_at\": 1798043405000, \"snooze_until\": 0, \"last_done_at\": 1798039805000}"
+    },
+    {
+      "name": "S7_22_snooze_before_pending_noop",
+      "ok": true,
+      "detail": "{\"kind\": \"water\", \"enabled\": true, \"minutes\": 60, \"pending\": false, \"due\": false, \"suppressed\": \"\", \"next_at\": 1798043405000, \"snooze_until\": 0, \"last_done_at\": 1798039805000}"
+    },
+    {
+      "name": "S7_23_snooze_pending_suppressed",
+      "ok": true,
+      "detail": "{\"kind\": \"water\", \"enabled\": true, \"minutes\": 60, \"pending\": true, \"due\": false, \"suppressed\": \"snoozed\", \"next_at\": 1798039804000, \"snooze_until\": 1798040407000, \"last_done_at\": 1798039805000}"
+    },
+    {
+      "name": "S7_24_snooze_bool_defaults_10",
+      "ok": true,
+      "detail": "{\"kind\": \"water\", \"enabled\": true, \"minutes\": 60, \"pending\": true, \"due\": false, \"suppressed\": \"snoozed\", \"next_at\": 1798039804000, \"snooze_until\": 1798040408000, \"last_done_at\": 1798039805000}"
+    },
+    {
+      "name": "S7_25_corrupt_pending_ignored",
+      "ok": true,
+      "detail": "{\"kind\": \"water\", \"enabled\": true, \"minutes\": 60, \"pending\": false, \"due\": false, \"suppressed\": \"\", \"next_at\": 1798043405000, \"snooze_until\": 1798040408000, \"last_done_at\": 1798039805000}"
+    },
+    {
+      "name": "S8_01_valid_day",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "S8_02_valid_day_trim",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "S8_03_valid_day_invalid",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "S8_04_available_days_invalid_today",
+      "ok": true,
+      "detail": "[\"2026-12-23\", \"2026-12-22\", \"2026-12-21\", \"2026-12-20\"]"
+    },
+    {
+      "name": "S8_05_available_days_excludes_future",
+      "ok": true,
+      "detail": "[\"2026-12-23\", \"2026-12-22\", \"2026-12-21\", \"2026-12-20\"]"
+    },
+    {
+      "name": "S8_06_available_days_contains_records",
+      "ok": true,
+      "detail": "[\"2026-12-23\", \"2026-12-22\", \"2026-12-21\", \"2026-12-20\"]"
+    },
+    {
+      "name": "S8_07_goals_corrupt_numbers_safe",
+      "ok": true,
+      "detail": "[{\"id\": \"g22bad\", \"title\": \"坏数据\", \"action\": \"breathe\", \"status\": \"open\", \"status_text\": \"还在手边\", \"progress_ticks\": 0, \"target_ticks\": 0}]"
+    },
+    {
+      "name": "S8_08_rituals_corrupt_fired_safe",
+      "ok": true,
+      "detail": "[{\"id\": \"morning_peek\", \"label\": \"早上照个面\", \"hm\": \"\", \"fired_at\": 0}]"
+    },
+    {
+      "name": "S8_09_discoveries_corrupt_fields_safe",
+      "ok": true,
+      "detail": "[{\"id\": \"w22bad\", \"seq\": 0, \"title\": \"坏发现\", \"detail\": \"d\", \"action\": \"peek\", \"source\": \"桌边观察\", \"hm\": \"\", \"created_at\": 0}]"
+    },
+    {
+      "name": "S8_10_unknown_status_normalized_open",
+      "ok": true,
+      "detail": "{\"g\": {\"id\": \"g22bad\", \"title\": \"坏数据\", \"action\": \"breathe\", \"status\": \"open\", \"status_text\": \"还在手边\", \"progress_ticks\": 0, \"target_ticks\": 0}, \"sm\": {\"goals_total\": 1, \"goals_done\": 0, \"goals_abandoned\": 0, \"goals_open\": 1, \"rituals_done\": 1, \"walks_count\": 1, \"has_any\": true}}"
+    },
+    {
+      "name": "S8_11_snapshot_future_clamps_today",
+      "ok": true,
+      "detail": "2026-12-23"
+    },
+    {
+      "name": "S8_12_snapshot_bad_clamps_today",
+      "ok": true,
+      "detail": "2026-12-23"
+    },
+    {
+      "name": "S8_13_snapshot_prev_next_nav",
+      "ok": true,
+      "detail": "{\"prev\": \"2026-12-20\", \"next\": \"2026-12-22\", \"days\": [\"2026-12-23\", \"2026-12-22\", \"2026-12-21\", \"2026-12-20\"]}"
+    },
+    {
+      "name": "S8_14_snapshot_past_fields",
+      "ok": true,
+      "detail": "{\"weekday\": \"周一\", \"note\": \"那天它做完了 1 件小事，在桌边转了 1 圈，带回《慢半拍的光》，照面了 1 个小仪式。\"}"
+    },
+    {
+      "name": "S8_15_bookmark_idempotent",
+      "ok": true,
+      "detail": "[1797998400000, 1797998400000]"
+    },
+    {
+      "name": "S8_16_bookmark_string_false_unmarks",
+      "ok": true,
+      "detail": "false"
+    },
+    {
+      "name": "S8_17_bookmark_string_zero_unmarks",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "S8_18_bookmark_string_true_marks",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "S8_19_bookmark_bad_day_rejected",
+      "ok": true,
+      "detail": "[]"
+    },
+    {
+      "name": "S8_20_weekbook_future_clamps",
+      "ok": true,
+      "detail": "{\"start\": \"2026-12-17\", \"end\": \"2026-12-23\"}"
+    },
+    {
+      "name": "S8_21_weekbook_past_nav",
+      "ok": true,
+      "detail": "2026-12-23"
+    },
+    {
+      "name": "S8_22_weekbook_has_older_nav",
+      "ok": true,
+      "detail": "{\"start\": \"2026-12-11\", \"prev\": \"2026-12-10\", \"next\": \"2026-12-23\"}"
+    },
+    {
+      "name": "S8_23_weekbook_empty_week",
+      "ok": true,
+      "detail": "{\"totals\": {\"goals_total\": 0, \"goals_done\": 0, \"goals_abandoned\": 0, \"goals_open\": 0, \"rituals_done\": 0, \"walks_count\": 0, \"days_with_records\": 0, \"bookmarked_days\": 0, \"active_days\": 0}, \"highlight\": null, \"summary\": \"这一周的小本还是空白的，安安静静也算一周。\"}"
+    },
+    {
+      "name": "S8_24_daily_note_deterministic",
+      "ok": true,
+      "detail": "{\"ok\": true, \"day\": \"2026-12-23\", \"date_label\": \"12月23日 · 周三\", \"line\": \"被窝是冬天最诚实的地方，想多待一会儿也不丢人。\", \"ask\": \"今天有没有让自己多睡十分钟？\", \"season\": 4, \"total\": 54, \"source\": \"local\"}"
+    },
+    {
+      "name": "S8_25_daily_note_bad_day_raises",
+      "ok": true,
+      "detail": "ValueError('day is out of range for month')"
+    }
+  ]
+}

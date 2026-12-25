@@ -1,0 +1,257 @@
+{
+  "run_id": "run_20261218_local-040127de",
+  "stage": "engineering_validation",
+  "release_gate": false,
+  "code_rev": "local-040127de",
+  "created_at": 1797577597442,
+  "verdict": "pass",
+  "gates": {
+    "hard": {
+      "all_pass": true,
+      "failed_ids": []
+    }
+  },
+  "cases": [
+    {
+      "id": "F01-fsm-pure",
+      "suite": "EMO-FSM",
+      "passed": true,
+      "assertions": [
+        "八态闭环可达：任意两态最短路≤4（实测最大 4）: True",
+        "时间未到不瞬间切：1 秒后仍 calm、无过渡: True",
+        "按时间递进：calm→low 约 60 秒两拍后才切，且记录 curve_step: True",
+        "开心→伤心沿曲线经过中间态：joy→['joy', 'joy', 'warm', 'warm', 'calm', 'calm', 'low']: True",
+        "Catmull-Rom 曲线连续采样≥5个不同坐标点: True",
+        "开心→不安沿曲线经过 excited：['joy', 'joy', 'excited', 'excited', 'anxious']: True",
+        "下一句决定方向：上升=rising、回落=falling: True",
+        "刚进入低落 5 秒后又来开心：仍保持 low（最短停留 25 秒）: True",
+        "低于 0.45 的弱信号不建立目标不切状态: True",
+        "置信度 < 0.55 不切状态: True",
+        "3h 半衰期：3h 强度约减半，18h 回到底色: True",
+        "危机短路：立即回 calm 进保护态，30 分钟后退出: True",
+        "没有明确原因的高强度话仍走普通曲线，不瞬跳: True",
+        "有原因但置信度不足 0.80 也不走快车道: True",
+        "急性冲击快车道：明确大事让 joy 直接到 low，并进 90 秒缓冲: True",
+        "急性冲击后 5 秒说“没事了”不马上翻回：缓冲期内保持 low: True",
+        "缓冲结束后按普通曲线回落：['low', 'low', 'low', 'calm']: True",
+        "玩笑反转快车道：伤心→窝火→开心，reason=reappraisal: True",
+        "旧五类标签兼容映射齐全: True"
+      ],
+      "detail": {
+        "joy_to_low_trace": [
+          "joy",
+          "joy",
+          "warm",
+          "warm",
+          "calm",
+          "calm",
+          "low"
+        ],
+        "joy_to_anxious_trace": [
+          "joy",
+          "joy",
+          "excited",
+          "excited",
+          "anxious"
+        ],
+        "acute_route": [
+          "joy",
+          "warm",
+          "calm",
+          "low"
+        ],
+        "reappraisal_routes": [
+          [
+            "low",
+            "hurt",
+            "irritated"
+          ],
+          [
+            "irritated",
+            "anxious",
+            "excited",
+            "joy"
+          ]
+        ],
+        "post_shock_trace": [
+          "low",
+          "low",
+          "low",
+          "calm"
+        ]
+      },
+      "duration_ms": 9.9
+    },
+    {
+      "id": "F02-fsm-db",
+      "suite": "EMO-FSM",
+      "passed": true,
+      "assertions": [
+        "首句 low 不瞬间变脸：仍 calm、target=low、direction=rising: True",
+        "30 秒后第二句 low 才到低落: True",
+        "get_state 返回 fsm 摘要并落库曲线列: True",
+        "提示词含状态机当前基调、曲线/底色与旧 guide: True",
+        "恢复是曲线过程：一次 calm 仍低落，随后逐步回平静 ['low', 'calm']: True",
+        "DB 路径 anxious 沿曲线经过中间态：['calm', 'calm', 'warm', 'warm', 'joy', 'joy', 'excited', 'excited', 'excited', 'anxious']: True",
+        "低置信度不应用也不改状态机: True",
+        "24h 后读取自动衰减回底色 calm: True",
+        "危机进保护态：状态 calm、提示走安全保护: True",
+        "emotion_transitions 有审计记录（curve_step/crisis_override）: True",
+        "状态机迁移次数=切换记录数: True"
+      ],
+      "detail": {
+        "calm_trace": [
+          "low",
+          "calm"
+        ],
+        "anxious_trace": [
+          "calm",
+          "calm",
+          "warm",
+          "warm",
+          "joy",
+          "joy",
+          "excited",
+          "excited",
+          "excited",
+          "anxious"
+        ]
+      },
+      "duration_ms": 844.6
+    },
+    {
+      "id": "F03-fsm-migration",
+      "suite": "EMO-FSM",
+      "passed": true,
+      "assertions": [
+        "emotion_transitions 已建: True",
+        "affect_state 补全 17 个 FSM/曲线/缓冲列: True",
+        "重复迁移幂等 added==[]: True",
+        "旧表行数无丢失: True",
+        "迁移前确实缺 FSM 列（若真实库已迁移则只验证可重复）: True",
+        "副本完整性 ok: True"
+      ],
+      "detail": {},
+      "duration_ms": 896.3
+    },
+    {
+      "id": "F04-temperament",
+      "suite": "EMO-FSM",
+      "passed": true,
+      "assertions": [
+        "底色不同：活泼初始 warm/0.16，谨慎、胆小、平稳初始 calm: True",
+        "正向同句 joy：活泼 0.8781 > 平稳 0.74 > 谨慎 0.5874: True",
+        "负向同句 low：胆小 1.0 > 平稳 0.7 > 活泼 0.6515: True",
+        "胆小退得慢：3h 保留比例 0.61 > 平稳 0.50: True",
+        "活泼角色衰减回到底色 warm/0.16（不是回 calm）: True",
+        "提示词写入角色情绪底色（活泼 / 谨慎）: True",
+        "现有模式接入底色：silly→呆萌(warm)、witty→机灵、spicy→有脾气、balanced→平稳: True"
+      ],
+      "detail": {
+        "positive_joy_intensity": {
+          "lively": 0.8781,
+          "balanced": 0.74,
+          "cautious": 0.5874
+        },
+        "negative_low_intensity": {
+          "timid": 1.0,
+          "balanced": 0.7,
+          "lively": 0.6515
+        },
+        "decay_retention_3h": {
+          "timid": 0.61,
+          "balanced": 0.5
+        }
+      },
+      "duration_ms": 0.6
+    },
+    {
+      "id": "F05-reappraisal-db",
+      "suite": "EMO-FSM",
+      "passed": true,
+      "assertions": [
+        "两句 0.80 伤心先正常走到 low: True",
+        "玩笑反转：effect 校验补 shift=joke，low→irritated 走 reappraisal 快车道: True",
+        "反转缓冲落库且提示词声明急性冲击: True",
+        "反转后 5 秒内普通安抚仍保持 irritated（不翻烧饼）: True",
+        "明确 reveal 再次快车道：irritated→joy，审计有 2 条 reappraisal: True"
+      ],
+      "detail": {},
+      "duration_ms": 54.5
+    },
+    {
+      "id": "C01-character-prompt",
+      "suite": "PERSONA",
+      "passed": true,
+      "assertions": [
+        "平衡模式不加角色内核（默认体验不变）: True",
+        "witty: 头部角色内核存在且位于最前: True",
+        "witty: 尾部角色自检存在: True",
+        "witty: 明确优先级（安全底线/用户自定义优先）: True",
+        "witty: 至少 3 条硬规则 + 2 个对比例子 + 禁用项: True",
+        "silly: 头部角色内核存在且位于最前: True",
+        "silly: 尾部角色自检存在: True",
+        "silly: 明确优先级（安全底线/用户自定义优先）: True",
+        "silly: 至少 3 条硬规则 + 2 个对比例子 + 禁用项: True",
+        "spicy: 头部角色内核存在且位于最前: True",
+        "spicy: 尾部角色自检存在: True",
+        "spicy: 明确优先级（安全底线/用户自定义优先）: True",
+        "spicy: 至少 3 条硬规则 + 2 个对比例子 + 禁用项: True",
+        "用户自定义规矩仍排在角色自检之后（最高优先级）: True",
+        "角色内核差异度 witty/silly：Jaccard=0.06 < 0.35: True",
+        "角色内核差异度 witty/spicy：Jaccard=0.05 < 0.35: True",
+        "角色内核差异度 silly/spicy：Jaccard=0.05 < 0.35: True",
+        "witty: 角色块 598 字 ≤ 1800，总提示词 7986 字 ≤ 10000: True",
+        "silly: 角色块 629 字 ≤ 1800，总提示词 8030 字 ≤ 10000: True",
+        "spicy: 角色块 764 字 ≤ 1800，总提示词 8268 字 ≤ 10000: True",
+        "witty.md: 通用『优先级高于前面所有风格条款』已让位: True",
+        "silly.md: 通用『优先级高于前面所有风格条款』已让位: True",
+        "silly.md: 不再写『健谈、开朗』与呆萌对打: True"
+      ],
+      "detail": {
+        "lengths": {
+          "balanced": 7216,
+          "witty": 7986,
+          "silly": 8030,
+          "spicy": 8268
+        },
+        "kernel_lengths": {
+          "witty": 598,
+          "silly": 629,
+          "spicy": 764
+        }
+      },
+      "duration_ms": 40.1
+    },
+    {
+      "id": "C02-character-fingerprint",
+      "suite": "PERSONA",
+      "passed": true,
+      "assertions": [
+        "balanced 样例归为自身：got=balanced fp={'witty': 0, 'silly': 0, 'spicy': 0}: True",
+        "balanced 样例归为自身：got=balanced fp={'witty': 0, 'silly': 0, 'spicy': 0}: True",
+        "witty 样例归为自身：got=witty fp={'witty': 3, 'silly': 0, 'spicy': 0}: True",
+        "witty 样例归为自身：got=witty fp={'witty': 2, 'silly': 0, 'spicy': 0}: True",
+        "witty 样例归为自身：got=witty fp={'witty': 2, 'silly': 0, 'spicy': 0}: True",
+        "witty 指纹净胜其他角色 ≥1：[3, 2, 2]: True",
+        "silly 样例归为自身：got=silly fp={'witty': 1, 'silly': 2, 'spicy': 0}: True",
+        "silly 样例归为自身：got=silly fp={'witty': 1, 'silly': 2, 'spicy': 0}: True",
+        "silly 样例归为自身：got=silly fp={'witty': 0, 'silly': 2, 'spicy': 0}: True",
+        "silly 指纹净胜其他角色 ≥1：[1, 1, 2]: True",
+        "spicy 样例归为自身：got=spicy fp={'witty': 0, 'silly': 0, 'spicy': 1}: True",
+        "spicy 样例归为自身：got=spicy fp={'witty': 0, 'silly': 0, 'spicy': 2}: True",
+        "spicy 样例归为自身：got=spicy fp={'witty': 0, 'silly': 0, 'spicy': 2}: True",
+        "spicy 指纹净胜其他角色 ≥1：[1, 2, 2]: True"
+      ],
+      "detail": {},
+      "duration_ms": 0.2
+    }
+  ],
+  "reproduce": "E:\\2026-11-16-19-34-31\\.venv-build\\Scripts\\python.exe -X utf8 scripts\\test_emotion_character.py",
+  "scope_note": "本轮验证曲线情绪状态机（闭环/时间/反神经质/角色底色）与角色提示词/指纹；未接线上 reply.py 主链路、未跑真实模型盲评、未打包发布。",
+  "limitations": [
+    "未配置真实大模型 API Key（设置里没有密钥），因此没有跑真实模型 A/B 回复盲评；",
+    "角色指纹只验证规则可区分样例与提示词结构，不等于真实模型必然听话；",
+    "情绪曲线/底色目前接在 3.0 affect.py 链路，线上 2.1.23 仍走旧 emotion_state.py，切上线需接 reply.py/context.py 并做真机评测。"
+  ]
+}

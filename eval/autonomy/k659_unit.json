@@ -1,0 +1,118 @@
+{
+  "suite": "k659_unit",
+  "passed": 22,
+  "failed": 0,
+  "total": 22,
+  "results": [
+    {
+      "name": "随声开关默认关闭（不自动开麦克风）",
+      "ok": true,
+      "detail": "{\"ambientDefault\":false,\"masterDefault\":true}"
+    },
+    {
+      "name": "setAmbientEnabled 写 localStorage：开=on / 关=off，默认键独立于主灯光开关",
+      "ok": true,
+      "detail": "{\"onAfter\":true,\"storedOn\":\"on\",\"offAfter\":false,\"storedOff\":\"off\",\"keys\":[\"deskpet.voiceLight.ambient\"]}"
+    },
+    {
+      "name": "分频：低频合成谱 → bass 明显高于 mid/treble(≈0)、质心低",
+      "ok": true,
+      "detail": "{\"bass\":0.3451,\"mid\":0,\"treble\":0,\"centroid\":0.0293,\"flatness\":0.011,\"total\":1.7255}"
+    },
+    {
+      "name": "分频：中频合成谱 → mid 明显高于 bass、质心中等；高频合成谱 → treble 高、质心高",
+      "ok": true,
+      "detail": "{\"mid\":{\"bass\":0,\"mid\":0.4028,\"treble\":0,\"centroid\":0.1875,\"flatness\":0.0031,\"total\":14.902},\"treble\":{\"bass\":0,\"mid\":0,\"treble\":0.527,\"centroid\":1,\"flatness\":0.0235,\"total\":67.451}}"
+    },
+    {
+      "name": "分频：空谱全 0 且无 NaN；非法采样率回退 48000",
+      "ok": true,
+      "detail": "{\"bass\":0,\"mid\":0,\"treble\":0,\"centroid\":0,\"flatness\":0,\"total\":0}"
+    },
+    {
+      "name": "分类：静音电平(<0.035) → silence（即使有低音）",
+      "ok": true,
+      "detail": "{\"kind\":\"silence\"}"
+    },
+    {
+      "name": "分类：强低音 + 高节拍规律 + 低质心 → music",
+      "ok": true,
+      "detail": "{\"score\":1.7194}"
+    },
+    {
+      "name": "分类：中频人声 + 低音弱 + 节拍不规律 + 中高质心 → voice",
+      "ok": true,
+      "detail": "{\"score\":-1.5414}"
+    },
+    {
+      "name": "分类边界：基频落入低音区的说话声（低音/中音同强、质心偏高）仍判 voice，不误判成音乐",
+      "ok": true,
+      "detail": "{\"score\":-0.0127}"
+    },
+    {
+      "name": "BPM：120 BPM 规则节拍 → bpm=120±2、规律度>=0.95",
+      "ok": true,
+      "detail": "{\"bpm\":120,\"regularity\":1,\"intervals\":5,\"median\":0.5}"
+    },
+    {
+      "name": "BPM：90 BPM ±15ms 抖动 → bpm 85–95、规律度>=0.6",
+      "ok": true,
+      "detail": "{\"bpm\":89,\"regularity\":0.9399,\"intervals\":6,\"median\":0.6761}"
+    },
+    {
+      "name": "BPM：不规则人声间隔 → 规律度明显低于规则节拍；不足 3 个点回 0 不炸",
+      "ok": true,
+      "detail": "{\"irreg\":{\"bpm\":194,\"regularity\":0.6452,\"intervals\":5,\"median\":0.31},\"few\":{\"bpm\":0,\"regularity\":0,\"intervals\":0,\"median\":0}}"
+    },
+    {
+      "name": "音乐帧：BPM 还没测出来时不编造 96（bpm=0），内部仍按 100 兜底给出 ≈1.67Hz 脉动与紫粉色相",
+      "ok": true,
+      "detail": "{\"unknownBpm\":0,\"hz\":1.667,\"hue\":264.5,\"knownBpm\":120}"
+    },
+    {
+      "name": "音乐帧：mode=ambient/kind=music/active、脉动≈120/60=2.0Hz、紫粉色相(250–340°)",
+      "ok": true,
+      "detail": "{\"hz\":2,\"hue\":271.5,\"b\":0.8805}"
+    },
+    {
+      "name": "音乐帧：节拍包络/响度更大 → 亮度、波峰、缩放更高；opacity 跟亮度一致",
+      "ok": true,
+      "detail": "{\"quiet\":0.5287,\"beat\":0.8805,\"wq\":0.388,\"wb\":0.966}"
+    },
+    {
+      "name": "人声帧：kind=voice、青蓝色相(188–216°)、频率 0.8–2.6Hz、亮度随音量升高",
+      "ok": true,
+      "detail": "{\"soft\":{\"b\":0.4473,\"hz\":1.428,\"hue\":197.772},\"loud\":{\"b\":0.7314,\"hz\":2.128,\"hue\":208.664}}"
+    },
+    {
+      "name": "静音帧：active=false 但 listening=true、ambientKind=silence、亮度/不透明度=0",
+      "ok": true,
+      "detail": "{\"active\":false,\"listening\":true,\"kind\":\"silence\"}"
+    },
+    {
+      "name": "所有环境声帧字段完整、无 NaN，可被 applyCss 正常消费",
+      "ok": true,
+      "detail": "{\"keys\":[\"active\",\"listening\",\"mode\",\"source\",\"ambientKind\",\"t\",\"urgency\",\"pulseHz\",\"brightness\",\"opacity\",\"wave\",\"hue\",\"hue2\",\"sat\",\"scale\",\"level\",\"bass\",\"mid\",\"treble\",\"centroid\",\"bpm\",\"beat\",\"regularity\",\"onsetRate\",\"audioAttached\"]}"
+    },
+    {
+      "name": "麦克风错误文案：5 类常见错误都有大白话说明，未知错误有兜底",
+      "ok": true,
+      "detail": "[\"麦克风权限没开：点一下浏览器或系统弹窗里的「允许」后再开随声灯光。\",\"没找到可用的麦克风，插好麦克风后再试。\",\"麦克风被别的程序占用了，先关掉占用它的程序再试。\",\"当前页面不允许用麦克风（需要本机地址或 https）。\",\"当前浏览器或页面不支持麦克风。\",\"麦克风没开成，稍后再试一次。\"]"
+    },
+    {
+      "name": "Node 无 AudioContext 时 createDemoStream 安全返回 null；stopStream 对 null/空流不抛",
+      "ok": true,
+      "detail": "{\"demo\":null}"
+    },
+    {
+      "name": "K658 语气分析定稿值保持不变（慢 0.02/0.603/0.372，急 1.0/3.2/0.96）",
+      "ok": true,
+      "detail": "{\"slow\":0.02,\"urgent\":1}"
+    },
+    {
+      "name": "导出面完整：K658 原有 API 仍在 + K659 新增 API 齐全",
+      "ok": true,
+      "detail": "[\"function\",\"function\",\"function\",\"function\"]"
+    }
+  ]
+}

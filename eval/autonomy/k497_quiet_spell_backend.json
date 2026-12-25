@@ -101,12 +101,12 @@
     {
       "name": "B20_presence_quiet_spell_priority_no_greet",
       "ok": true,
-      "detail": "{\"on\": {\"state\": \"quiet_spell\", \"label\": \"你说先安静一会儿 · 到 12:00 再出声\", \"greet\": false, \"since_sec\": 0, \"idle_sec\": 0, \"fullscreen\": false, \"manual_quiet\": false, \"hour\": 12, \"grace_away\": false, \"grace_until_text\": \"\", \"quiet_spell\": true, \"quiet_until_text\": \"12:00\"}, \"manual\": \"quiet_spell\", \"focus\": \"focus\", \"back\": \"active\", \"until\": \"14:15\"}"
+      "detail": "{\"on\": {\"state\": \"quiet_spell\", \"label\": \"你说先安静一会儿 · 到 12:00 再出声\", \"greet\": false, \"since_sec\": 0, \"idle_sec\": 0, \"fullscreen\": false, \"manual_quiet\": false, \"hour\": 12, \"grace_away\": false, \"grace_until_text\": \"\", \"quiet_spell\": true, \"quiet_until_text\": \"12:00\"}, \"manual\": \"quiet_spell\", \"focus\": \"focus\", \"back\": \"active\", \"until\": \"09:33\"}"
     },
     {
       "name": "B21_pet_action_quiet_spell_and_back",
       "ok": true,
-      "detail": "{\"on\": {\"id\": \"quiet_spell\", \"name\": \"先安静一会儿\", \"why\": \"到 14:45 再出声；不冒泡、不提醒，急事点它还在\", \"asset\": \"\", \"emotion\": \"calm\", \"temp_emotion\": {}, \"state\": \"idle\"}, \"off\": {\"id\": \"game\", \"name\": \"玩游戏\", \"why\": \"空闲，自己找点事做\", \"asset\": \"\", \"emotion\": \"happy\", \"temp_emotion\": {\"name\": \"\", \"seconds_left\": 0}}}"
+      "detail": "{\"on\": {\"id\": \"quiet_spell\", \"name\": \"先安静一会儿\", \"why\": \"到 10:03 再出声；不冒泡、不提醒，急事点它还在\", \"asset\": \"\", \"emotion\": \"calm\", \"temp_emotion\": {}, \"state\": \"idle\"}, \"off\": {\"id\": \"web\", \"name\": \"浏览网页\", \"why\": \"空闲，自己找点事做\", \"asset\": \"\", \"emotion\": \"calm\", \"state\": \"free_day\", \"default_id\": \"web\", \"overridden\": false, \"temp_emotion\": {\"name\": \"\", \"seconds_left\": 0}}}"
     },
     {
       "name": "B22_api_get_start_400_stop",

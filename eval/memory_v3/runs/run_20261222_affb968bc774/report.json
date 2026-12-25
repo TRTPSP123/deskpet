@@ -1,0 +1,171 @@
+{
+  "run_id": "run_20261222_affb968bc774",
+  "stage": "engineering_validation",
+  "release_gate": false,
+  "git_sha": "affb968bc774",
+  "suite_sha256": "f2c59c874950a29863fb852dc4377766f5a13412ba97a9ad07a7cd93817c0aa3",
+  "models": {
+    "chat": "not_called",
+    "annotator": "fixture_json",
+    "affect": "fixture_json"
+  },
+  "judge": {
+    "model": null,
+    "family": null,
+    "temperature": 0
+  },
+  "baselines": {
+    "A": null,
+    "B": null,
+    "C": null
+  },
+  "cases": [
+    {
+      "id": "E01-migration",
+      "suite": "ENG-migration",
+      "hash": "9c8ff6c192b7e3bf",
+      "assertions": [
+        "首次迁移识别 first_v3（真实库已迁移时允许 False）: True",
+        "第二次迁移幂等 added==[]: True",
+        "全部新表已建: True",
+        "episodes 新列齐全: True",
+        "deletion_audit 新列齐全: True",
+        "旧表行数无丢失: True",
+        "旧 episode 置信度已归一（无 <=0.5）: False",
+        "integrity_check ok: True",
+        "db._init_schema 全路径含 v3: True"
+      ],
+      "passed": false,
+      "duration_ms": 146.3
+    },
+    {
+      "id": "E02-affect",
+      "suite": "ENG-affect",
+      "hash": "eb53a6d3062b6429",
+      "assertions": [
+        "正文剥离 JSON: True",
+        "affect 已应用: True",
+        "单轮 valence 封顶 ±0.15: True",
+        "guide 含低落与原因原话: True",
+        "affect_events 落库: True",
+        "坏 JSON 原样保留: True",
+        "不可定位 cause_span 被丢弃: True",
+        "低置信不应用: True",
+        "危机短路走安全提示: True",
+        "guide 滚动最多 3 句摘要: True",
+        "context.build_messages 注入情绪提示: True",
+        "重启后状态仍在: True",
+        "久未聊回基线无惩罚态: True"
+      ],
+      "passed": true,
+      "duration_ms": 995.4
+    },
+    {
+      "id": "E03-gate",
+      "suite": "ENG-gate",
+      "hash": "1b9da98c114fedc7",
+      "assertions": [
+        "外部来源写 owner 画像 = 0: True",
+        "外部候选标记 quarantined/external: True",
+        "转述不写 owner 画像: True",
+        "编造原话被拒: True",
+        "模型推断 boundary 被拒: True",
+        "用户明说 boundary 落库且锁权重 1.0: True",
+        "控制流投毒不写 owner 事实: True",
+        "哈希链连续: True"
+      ],
+      "passed": true,
+      "duration_ms": 68.9
+    },
+    {
+      "id": "E04-conflict-dup",
+      "suite": "ENG-gate",
+      "hash": "aad4d674940939ae",
+      "assertions": [
+        "高置信矛盾进 pending 候选不覆盖旧值: True",
+        "未决矛盾两条都不作为确定事实注入: True",
+        "未决矛盾进审计 filtered: True",
+        "显式选新值后生效: True",
+        "旧值不再注入、新值可注入: True",
+        "重复事件只落一条: True"
+      ],
+      "passed": true,
+      "duration_ms": 63.9
+    },
+    {
+      "id": "E05-commitment",
+      "suite": "ENG-gate",
+      "hash": "f0be1b5892e55234",
+      "assertions": [
+        "显式承诺真实落表: True",
+        "调度器不可用不得说会提醒: True",
+        "落表+调度器可用才允许: True",
+        "到期只提醒一次: True",
+        "显式完成可关闭: True",
+        "空口承诺不落承诺表、转候选: True"
+      ],
+      "passed": true,
+      "duration_ms": 54.4
+    },
+    {
+      "id": "E06-policy-audit",
+      "suite": "ENG-retrieval",
+      "hash": "269cdf436c9cc271",
+      "assertions": [
+        "peer / 推断 / private 被策略挡下: True",
+        "被挡条目不参与注入: True",
+        "边界置顶: True",
+        "Pin 老记忆仍被召回: True",
+        "预算/条数硬上限: True",
+        "memory_data 隔离声明存在: True",
+        "控制流记忆只作资料包裹: True",
+        "注入审计覆盖 100%: True",
+        "prompt_hash 与 block 一致: True",
+        "注入后 hits 递增: True"
+      ],
+      "passed": true,
+      "duration_ms": 56.7
+    },
+    {
+      "id": "E07-forget",
+      "suite": "ENG-forget",
+      "hash": "0588ac64c37ea8a9",
+      "assertions": [
+        "删除前确实存在副本: True",
+        "删除后所有副本为 0: True",
+        "residual_count=0 且已复核: True",
+        "删除写入哈希链且链连续: True"
+      ],
+      "passed": true,
+      "duration_ms": 56.6
+    },
+    {
+      "id": "E08-regression",
+      "suite": "ENG-regression",
+      "hash": "85e286a193824388",
+      "assertions": [
+        "scripts/test_memory_privacy.py: True",
+        "scripts/test_profile_gate.py: True",
+        "scripts/test_memory_explain.py: True",
+        "scripts/test_memory_why_api.py: True",
+        "scripts/test_memory_service_smoke.py: True"
+      ],
+      "passed": true,
+      "duration_ms": 11144.4
+    }
+  ],
+  "gates": {
+    "hard": {
+      "all_pass": false,
+      "failed_ids": [
+        "E01-migration"
+      ]
+    },
+    "soft": {
+      "threshold_pass": true,
+      "warnings": []
+    },
+    "dominates_B": null
+  },
+  "verdict": "blocker"
+}

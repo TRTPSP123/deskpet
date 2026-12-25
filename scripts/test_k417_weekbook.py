@@ -281,7 +281,8 @@ def main() -> int:
        {"same": a == b, "rows": after})
 
     # A20 路由包装：正常返回与异常安全回退
-    good = feat.pet_weekbook("")
+    with mock.patch.object(wb, "_now_ms", return_value=t0):
+        good = feat.pet_weekbook("")
     with mock.patch.object(wb, "snapshot", side_effect=RuntimeError("boom")):
         bad = feat.pet_weekbook("")
     ck("A20_route_wrapper_ok_and_safe_fallback",

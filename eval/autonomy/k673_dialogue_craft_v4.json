@@ -1,0 +1,48 @@
+{
+  "passed": 8,
+  "total": 8,
+  "block_len": 1300,
+  "prompt_len_balanced": 8835,
+  "results": [
+    {
+      "name": "v4 块长仍在 1200~1350 字（仅提示词预算）",
+      "ok": true,
+      "detail": "1300"
+    },
+    {
+      "name": "先看关系/场景/情绪，稳定特征只是轻底色",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "明确不按字数打分（短不等于有力，长也不等于用心）",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "保留 v3 核心（动作/具体/少追问/不写影评科普/万能收尾禁用）",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "客服/作文腔仍判不通过",
+      "ok": true,
+      "detail": "{'chars': 20, 'sentences': 1, 'canned': ['心理咨询腔收尾', '泛泛共情', '空泛鼓励'], 'has_question': False, 'emoji': 0, 'over_chat_budget': False, 'ok': False}"
+    },
+    {
+      "name": "有内容的长回复不因字数被一票否决，只标记超预算",
+      "ok": true,
+      "detail": "{'chars': 164, 'sentences': 9, 'canned': [], 'has_question': True, 'emoji': 0, 'over_chat_budget': True, 'ok': True}"
+    },
+    {
+      "name": "空回复判不通过",
+      "ok": true,
+      "detail": "{'chars': 0, 'sentences': 0, 'canned': [], 'has_question': False, 'emoji': 0, 'over_chat_budget': False, 'ok': False}"
+    },
+    {
+      "name": "平衡模式含 v4 块一次且总长 ≤10000",
+      "ok": true,
+      "detail": "8835"
+    }
+  ]
+}

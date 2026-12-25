@@ -139,6 +139,18 @@ def _loop() -> None:
             if time.time() - last_slow >= 60:
                 last_slow = time.time()
                 check_and_fire()
+                # K683：AI 管家早报/晚报定时任务（到点生成并投递主会话，失败不影响主循环）
+                try:
+                    from ..core import daily_paper as _daily_paper
+                    _daily_paper.maybe_tick()
+                except Exception as _dp_exc:  # noqa: BLE001
+                    _log_exc("proactive.daily_paper", _dp_exc)
+                # K684：通用提醒到点投递（到点写主会话并 WS 冒泡；失败不影响主循环）
+                try:
+                    from ..core import reminders as _reminders
+                    _reminders.maybe_tick()
+                except Exception as _rm_exc:  # noqa: BLE001
+                    _log_exc("proactive.reminders", _rm_exc)
                 _cool_old_episodes()
                 _wal_checkpoint_once()
                 _BEAT["slow_ms"] = int(time.time() * 1000)
@@ -754,6 +766,13 @@ def _make_topic_line(session_id: str) -> str:
         except Exception as _exc:  # noqa: BLE001
             _log_exc("proactive.trip", _exc)
             _trip = ""
+        # K674 生活事件供给：优先讲自己今天真实的小目标/仪式/出门/纪念品，不查岗
+        try:
+            from ..core import life_events as _life
+            _life_block = _life.prompt_block(session_id=session_id)
+        except Exception as _exc:  # noqa: BLE001
+            _log_exc("proactive.life_events", _exc)
+            _life_block = ""
         out = client.chat([
             {"role": "system", "content":
              persona + "\n\n【现在你要主动找对方聊天】对方一会儿没说话了。不是要你汇报，"
@@ -782,6 +801,7 @@ def _make_topic_line(session_id: str) -> str:
              + "3. 带上一点你自己的感受或想法（「我突然觉得…」「我一直好奇…」「想到就有点…」），"
              "别当传话筒；\n"
              "4. 不许问「你怎么不说话」「还在吗」，不许说你在等、在主动找话题；\n"
+             "4a. **不监视、不查岗、不索求**：不说「你看到在线/怎么不回/在干嘛/等你好久/你得陪我」；\n"
              "4b. **不许编造你亲眼所见/亲身经历的见闻**——你没有眼睛、不出门，"
              "别说「今天出门看到只猫」「路上看到」「刚看到有人…」这种你根本不可能亲历的事；"
              "可以说你自己的想法、想起的事，但别把自己放进一个场景里当目击者（2026-11-25）；\n"
@@ -793,6 +813,7 @@ def _make_topic_line(session_id: str) -> str:
              + ("\n\n关于他的记忆和旧话题：\n" + memory_block if memory_block else "")
              + ("\n\n你已经知道的关于他的事：\n" + pf_block if pf_block else "")
              + ("\n\n你最近自己说过（别重复）：\n" + avoid if avoid else "")
+             + _life_block
              + "\n\n现在随口递一句新话题。"},
         ])
         out = (out or "").strip().split("\n")[0].strip()
@@ -932,9 +953,14 @@ def _make_daily_line(session_id: str, now: datetime.datetime) -> str:
         except Exception as _exc:  # 留痕，不再静默
             _log_exc('proactive.L557', _exc)
         weekday = now.weekday() < 5
+        try:
+            from ..core import life_events as _life
+            _life_block = _life.prompt_block(session_id=session_id)
+        except Exception as _exc:  # noqa: BLE001
+            _log_exc("proactive.life_daily", _exc)
+            _life_block = ""
         out = client.chat([
-            {"role": "system", "content":
-             build_system_prompt() + f"\n\n现在是{period}。你要主动跟对方打个招呼，"
+            {"role": "system", "content": build_system_prompt() + f"\n\n现在是{period}。你要主动跟对方打个招呼，"
              "别用「早上好/晚上好」「今天过得怎么样」这种谁都能说的空话。\n"
              "要求：\n"
              "1. 一句话，二十五个字以内；\n"
@@ -943,10 +969,10 @@ def _make_daily_line(session_id: str, now: datetime.datetime) -> str:
                 "2. 晚上：可以顺着今天聊过的某件事，或直接说你自己的一点感受；\n")
              + ("3. 今天是工作日，别问周末安排。\n" if weekday else
                 "3. 今天是周末，别问上班累不累。\n")
-             + "4. 不许说你在等你、在主动问候，直接说内容。"},
+             + "4. 不许说你在等你、在主动问候，直接说内容；不查岗、不问「怎么不回」、不索求回应。"},
             {"role": "user", "content":
-             ("关于他的记忆（仅供参考，早上别提旧的）：\n" + memory_block)
-             if memory_block else "（没有可用的记忆）"},
+             (("关于他的记忆（仅供参考，早上别提旧的）：\n" + memory_block)
+              if memory_block else "（没有可用的记忆）") + _life_block},
         ])
         out = (out or "").strip().split("\n")[0].strip()
         if "大模型调用失败" in out or "本地兜底" in out or "我在的" in out:

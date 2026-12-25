@@ -1,0 +1,92 @@
+[
+  {
+    "file": "app/core/micro_goals.py",
+    "old_lines": 315,
+    "new_lines": 341,
+    "added": 43,
+    "removed": 17,
+    "old_sha256": "50bd55a2a616f5f66e5f2b074cdca862d0e4cdab52593e2acc0167d6e5aa833f",
+    "new_sha256": "92434346aecccbfc704e894167ff2b9627f599db422a4c3a2dfb41aec6a0d522",
+    "changed": true
+  },
+  {
+    "file": "app/core/micro_life.py",
+    "old_lines": 133,
+    "new_lines": 137,
+    "added": 5,
+    "removed": 1,
+    "old_sha256": "840dd854650ec38ca8c112239e1aaa542a8f1d3f4d8d3e2814a2cc95d488f46f",
+    "new_sha256": "ca2a37bda31f6227bd232bff0af951f4aad6452e9c28de1f6f35e88714a8a127",
+    "changed": true
+  },
+  {
+    "file": "app/core/rituals.py",
+    "old_lines": 175,
+    "new_lines": 226,
+    "added": 63,
+    "removed": 12,
+    "old_sha256": "a2e675d1c2d4bb77b51dd0a48b52beb576f2ce4df1afe65042e58e702ee5fe3a",
+    "new_sha256": "ca991d7b38a101e6a6568bba4f3913240df61209e7e247eb5da78df8c001138b",
+    "changed": true
+  },
+  {
+    "file": "app/core/souvenirs.py",
+    "old_lines": 239,
+    "new_lines": 251,
+    "added": 21,
+    "removed": 9,
+    "old_sha256": "42fb5105c31f78be2335dffa785873acc9515aea9589319bf35ba6a1dee21a4c",
+    "new_sha256": "7cb79ca334efca9fb1610c60fdb072b26fc942d5b222c51eb700f26f624cb044",
+    "changed": true
+  },
+  {
+    "file": "app/core/reaction_map.py",
+    "old_lines": 275,
+    "new_lines": 303,
+    "added": 36,
+    "removed": 8,
+    "old_sha256": "90f2a03d4a60d559ecd1c5ca563a3a301cea3386af6c5afb274e47faea4001cd",
+    "new_sha256": "7a9599c71fbef103018d9cabe9cd891f503fc9448a297d938c1d27036e177655",
+    "changed": true
+  },
+  {
+    "file": "app/core/forgiving_absence.py",
+    "old_lines": 282,
+    "new_lines": 302,
+    "added": 22,
+    "removed": 2,
+    "old_sha256": "5e8823e6893db5e140ac23ce65f283a111bd989aec733c1db9ed812bf21ce76f",
+    "new_sha256": "c2afe89e4fee044ca77ff97e4291d8797d8d4e227cd065efc85478adfd30479e",
+    "changed": true
+  },
+  {
+    "file": "app/core/quiet_spell.py",
+    "old_lines": 281,
+    "new_lines": 297,
+    "added": 18,
+    "removed": 2,
+    "old_sha256": "942bfbbacf1b04ff406debf5b2f09403bb64148bccf813bc9d8550e3310cb024",
+    "new_sha256": "0e36f454e58a1890e283bcd29f9c4ebbf94b70623bc8d26a45f2c2e930526774",
+    "changed": true
+  },
+  {
+    "file": "app/core/gentle_reminders.py",
+    "old_lines": 234,
+    "new_lines": 252,
+    "added": 23,
+    "removed": 5,
+    "old_sha256": "086f255291682f011e2295f130d8c4dcfc8c12bba61b47ec5177ddb9a81aa46d",
+    "new_sha256": "0238252357a5fe8c8b9ebb3e7b5123177ad4019bc2e50ef18b278d4f0909c838",
+    "changed": true
+  },
+  {
+    "file": "app/core/daybook.py",
+    "old_lines": 318,
+    "new_lines": 353,
+    "added": 47,
+    "removed": 12,
+    "old_sha256": "5a7676acd83da4fdbfcdf36cb92e8ebe0ae0590cbbeb1077db50cfded1bb2a18",
+    "new_sha256": "b32fb55a2cc58ca38bea80dabcbfae6e000ce5492525b7a70f2ebb7ea4f810ef",
+    "changed": true
+  }
+]

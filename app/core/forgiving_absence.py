@@ -11,6 +11,7 @@
 from __future__ import annotations
 
 import json
+import math
 import threading
 import time
 
@@ -41,10 +42,22 @@ def _empty() -> dict:
 
 
 def _int(v, default: int = 0) -> int:
+    if isinstance(v, bool):
+        return int(default)
     try:
         return int(v)
     except Exception:
         return int(default)
+
+
+def _valid_nonneg_number(v) -> bool:
+    if isinstance(v, bool) or not isinstance(v, (int, float)):
+        return False
+    try:
+        f = float(v)
+    except (TypeError, ValueError, OverflowError):
+        return False
+    return math.isfinite(f) and f >= 0
 
 
 def _load() -> dict:
@@ -58,18 +71,25 @@ def _load() -> dict:
         if not isinstance(data, dict):
             return _empty()
         out = _empty()
+        started_ok = (_valid_nonneg_number(data.get("started_at"))
+                      and _int(data.get("started_at"), 0) > 0)
         for k in out:
             out[k] = max(0, _int(data.get(k), 0))
         if out["days"] not in AWAY_DAYS:
             out["days"] = 0
         if out["returned_days"] not in AWAY_DAYS:
             out["returned_days"] = 0
-        # 损坏/半截状态按日常处理：缺开始时间、天数非法、到期<=开始 都不算有效假期
-        if out["until"] > 0 and (out["days"] <= 0 or out["started_at"] <= 0
+        # 损坏/半截状态按日常处理：缺开始时间、天数非法、到期<=开始 都不算有效假期；
+        # K649/B14：缺失或 0 开始时间（半截写入）仍按损坏处理；bool/负数/NaN 也拒绝。
+        if out["until"] > 0 and (out["days"] <= 0 or not started_ok
                                  or out["until"] <= out["started_at"]):
             out["until"] = 0
             out["days"] = 0
             out["started_at"] = 0
+        # 正在假期中时清掉上一轮遗留的欢迎字段，保持状态单一
+        if out["until"] > 0:
+            out["returned_at"] = 0
+            out["returned_days"] = 0
         if out["returned_at"] > 0 and out["returned_days"] <= 0:
             out["returned_at"] = 0
         return out

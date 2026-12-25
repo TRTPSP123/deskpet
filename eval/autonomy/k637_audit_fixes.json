@@ -97,7 +97,7 @@
     {
       "name": "R19_persona_core_corrupt_recovery",
       "ok": true,
-      "detail": "{\"bad_json\": \"dict\", \"invalid_base\": {\"base\": \"talky\", \"base_text\": \"爱调侃，话密，容易跑题\", \"fears\": [\"原来的怕\"]}}"
+      "detail": "{\"bad_json\": \"dict\", \"invalid_base\": {\"base\": \"stubborn\", \"base_text\": \"有点轴，认死理，嘴上不服气\", \"fears\": [\"原来的怕\"]}}"
     },
     {
       "name": "R20_discover_persists_effective_base_url",

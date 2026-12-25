@@ -1294,6 +1294,28 @@ def compression_sources(summary_id: str) -> dict:
         raise HTTPException(status_code=404, detail="找不到这条摘要") from exc
 
 
+@router.get("/api/memory/export-bundle")
+def memory_export_bundle(request: Request) -> Response:
+    """K679 关系数据离场包：只读导出 JSON（经历/画像/记下来的事/日记/承诺）。
+
+    来自 2026-12-25 热点策划 `relationship-departure-bundle`（QClaw 停运留 3 个月备份窗口）。
+    默认强制脱敏，不含配置/API key/原始聊天消息；manifest 带 counts 与可离线复算的 checksum。
+    """
+    _local_only(request, "导出关系数据离场包")
+    from ..memory import portability as _portability
+    try:
+        bundle = _portability.build_bundle(db.get_conn())
+        text = json.dumps(bundle, ensure_ascii=False, indent=2)
+    except Exception as exc:
+        _log_exc("memory.export_bundle", exc)
+        raise HTTPException(status_code=500, detail=f"离场包生成失败：{type(exc).__name__}") from exc
+    return Response(
+        content=text,
+        media_type="application/json; charset=utf-8",
+        headers={"Content-Disposition": f"attachment; filename={_portability.BUNDLE_FILENAME}"},
+    )
+
+
 @router.get("/api/memory/export.md")
 def memory_export_markdown(request: Request, session_id: str = "", include_sources: bool = True) -> Response:
     """导出可带走的 Markdown 记忆（画像/情节/压缩摘要/日记/纪念品）。"""
@@ -1305,3 +1327,85 @@ def memory_export_markdown(request: Request, session_id: str = "", include_sourc
         media_type="text/markdown; charset=utf-8",
         headers={"Content-Disposition": "attachment; filename=deskpet-memory.md"},
     )
+
+
+@router.get("/api/memory/data-card")
+def memory_data_card() -> dict:
+    """K667 关系数据透明卡（只读）：记得什么 / 改过什么 / 会不会传出去 / 怎么删。
+
+    只读汇总，不改任何表；任何一张表缺失都只记 0，不报 500。
+    """
+    from ..memory import data_card as _dc
+    try:
+        return _dc.build(db.get_conn())
+    except Exception as exc:
+        log_exc("memory.data_card", exc)
+        raise HTTPException(status_code=500, detail=f"透明卡生成失败：{type(exc).__name__}")
+
+
+@router.get("/api/memory/about-me")
+def memory_about_me() -> dict:
+    """K668「小桌对你的认识」可读视图（只读 JSON，含 markdown）。
+
+    画像 = user_profile active、记下来的事 = memory_claims active，条数与 /api/memory/data-card 的
+    counts.profiles / counts.claims 一一对应；每条带来源与更新时间。
+    """
+    from ..memory import knowledge_view as _kv
+    try:
+        return _kv.build(db.get_conn())
+    except Exception as exc:
+        log_exc("memory.about_me", exc)
+        raise HTTPException(status_code=500, detail=f"「小桌对你的认识」生成失败：{type(exc).__name__}")
+
+
+@router.get("/api/memory/about-me.md")
+def memory_about_me_markdown() -> Response:
+    """K668「小桌对你的认识」可读 Markdown（两节：画像 / 记下来的事；只读）。"""
+    from ..memory import knowledge_view as _kv
+    try:
+        md = _kv.render_markdown(db.get_conn())
+    except Exception as exc:
+        log_exc("memory.about_me_md", exc)
+        raise HTTPException(status_code=500, detail=f"「小桌对你的认识」生成失败：{type(exc).__name__}")
+    return Response(
+        content=md,
+        media_type="text/markdown; charset=utf-8",
+        headers={"Content-Disposition": "attachment; filename=deskpet-about-me.md"},
+    )
+
+
+# ---- K674 记忆出处（按回复查“为什么提这个”） ---------------------------------
+
+@router.get("/api/memory/provenance")
+def memory_provenance(request: Request, message_id: str = "") -> dict:
+    """查某条助手回复当时真的用了哪些记忆；查不到返回空，不编。"""
+    _local_only(request, "查看记忆出处")
+    mid = str(message_id or "").strip()
+    if not mid:
+        return {"ok": False, "error": "missing message_id", "items": [], "count": 0}
+    try:
+        from ..memory import provenance as _prov
+        rec = _prov.get(db.get_conn(), mid)
+    except Exception as exc:
+        _log_exc("memory.provenance", exc)
+        rec = None
+    if not rec:
+        return {"ok": True, "message_id": mid, "items": [], "count": 0,
+                "note": "这条回复当时没有用到记忆，或记录已清理。"}
+    return {"ok": True, "message_id": mid, "session_id": rec.get("session_id", ""),
+            "audit_id": rec.get("audit_id", ""), "count": rec.get("count", 0),
+            "items": rec.get("items") or [], "created_at": rec.get("created_at", 0),
+            "note": "这是当时真的塞进提示词的记忆；来源分开标，可去“它记得的你”里改或删。"}
+
+
+@router.get("/api/memory/provenance/recent")
+def memory_provenance_recent(request: Request, session_id: str = "", limit: int = 10) -> dict:
+    """最近几条用过记忆的回复（记忆页“最近想起”用）。"""
+    _local_only(request, "查看记忆出处")
+    try:
+        from ..memory import provenance as _prov
+        rows = _prov.recent(db.get_conn(), session_id=session_id, limit=limit)
+    except Exception as exc:
+        _log_exc("memory.provenance_recent", exc)
+        rows = []
+    return {"ok": True, "count": len(rows), "items": rows}

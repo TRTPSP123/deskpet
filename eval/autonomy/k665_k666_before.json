@@ -1,0 +1,80 @@
+{
+  "tag": "before",
+  "at": "2026-12-24 07:52:17",
+  "observations": [
+    {
+      "name": "M11.mod_repair",
+      "value": false,
+      "detail": ""
+    },
+    {
+      "name": "M11.mod_self_ref",
+      "value": false,
+      "detail": ""
+    },
+    {
+      "name": "server_ready",
+      "value": true,
+      "detail": "http://127.0.0.1:52304"
+    },
+    {
+      "name": "M10.schema_repair_ladder",
+      "value": false,
+      "detail": ""
+    },
+    {
+      "name": "M10.schema_self_ref",
+      "value": false,
+      "detail": ""
+    },
+    {
+      "name": "M4.normal_no_repair",
+      "value": true,
+      "detail": "{\"content\": \"我在的，你刚说「今天天气真不错呀，出去走走」，我记下啦。（现在还是本地兜底回复，我还没接上大脑——右上角设置里点「接上大脑」，粘一个自己的 key 就行。）\", \"repair\": null}"
+    },
+    {
+      "name": "M1.misunderstood_has_repair",
+      "value": false,
+      "detail": "{\"content\": \"我在的，你刚说「我在的，你刚说「你刚才不是这么说的吧，我记得不是…」，我记下啦。（现在还是本地兜底回复，我还没接上大脑——右上角设置里点「接上大脑」，粘一个自己的 key 就行。）\", \"repair\": null}"
+    },
+    {
+      "name": "M2.broken_promise_has_repair",
+      "value": false,
+      "detail": "{\"content\": \"我在的，你刚说「我在的，你刚说「你答应过我要提醒我的，怎么没动静…」，我记下啦。（现在还是本地兜底回复，我还没接上大脑——右上角设置里点「接上大脑」，粘一个自己的 key 就行。）\", \"repair\": null}"
+    },
+    {
+      "name": "M3.failed_exec_has_repair",
+      "value": false,
+      "detail": "{\"content\": \"我在的，你刚说「我在的，你刚说「你根本没帮我查天气，白说了」，我…」，我记下啦。（现在还是本地兜底回复，我还没接上大脑——右上角设置里点「接上大脑」，粘一个自己的 key 就行。）\", \"repair\": null}"
+    },
+    {
+      "name": "M5.ladder_levels",
+      "value": [
+        null,
+        null,
+        null
+      ],
+      "detail": "[\"我在的，你刚说「你刚才不是这么说的，第1次了」，我记下啦。（现在还是本地兜底回复，我还没接上大脑——右上角设置里点「接上\", \"我在的，你刚说「我在的，你刚说「你刚才不是这么说的，第2次了」，…」，我记下啦。（现在还是本地兜底回复，我还没接上大脑—\", \"我在的，你刚说「我在的，你刚说「你刚才不是这么说的，第3次了」，…」，我记下啦。（现在还是本地兜底回复，我还没接上大脑—\"]"
+    },
+    {
+      "name": "M6.self_ref_injected",
+      "value": false,
+      "detail": "[null, null]"
+    },
+    {
+      "name": "M7.self_ref_count_5rounds",
+      "value": 0,
+      "detail": "[null, null, null, null, null]"
+    },
+    {
+      "name": "M8.self_ref_repeat",
+      "value": false,
+      "detail": "[]"
+    },
+    {
+      "name": "M9.new_session_self_ref",
+      "value": false,
+      "detail": "null"
+    }
+  ]
+}

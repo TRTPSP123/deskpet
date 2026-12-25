@@ -946,6 +946,7 @@ def collect_moments(limit: int = 40) -> list[dict]:
                     "id": int(r["id"]), "owner_id": cid,
                     "owner_name": str(it.get("name") or cid),
                     "owner_avatar_url": str(it.get("avatar_url") or ""),
+                    "owner_display_avatar_url": str(it.get("display_avatar_url") or it.get("avatar_url") or ""),
                     "content": content, "mood": str(r["mood"] or ""),
                     "created_at": int(r["created_at"] or 0),
                 })
@@ -1490,6 +1491,7 @@ def summary() -> dict:
         chars_out.append({
             "id": it["id"], "name": names[it["id"]],
             "avatar_url": it.get("avatar_url") or "",
+            "display_avatar_url": it.get("display_avatar_url") or it.get("avatar_url") or "",
             "nickname": it.get("nickname") or "",
             "age_stage": it.get("age_stage") or "",
             "gender": it.get("gender") or "",

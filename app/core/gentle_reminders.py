@@ -9,6 +9,7 @@
 """
 from __future__ import annotations
 
+import math
 import threading
 import time
 
@@ -43,10 +44,25 @@ def _now_ms() -> int:
     return int(time.time() * 1000)
 
 
-def _truthy(v) -> bool:
+def _truthy(v, default: bool = False) -> bool:
+    """容错布尔：数值 0/0.0 与明确 false 词为假；坏值/None 回退 default。"""
     if isinstance(v, bool):
         return v
-    return str(v if v is not None else "").strip().lower() not in ("", "0", "false", "off", "no", "none")
+    if v is None:
+        return bool(default)
+    if isinstance(v, (int, float)):
+        f = float(v)
+        return math.isfinite(f) and f != 0 if math.isfinite(f) else bool(default)
+    s = str(v).strip().lower()
+    if s in ("", "0", "false", "off", "no", "none"):
+        return False
+    if s in ("1", "true", "on", "yes"):
+        return True
+    try:
+        f = float(s)
+    except ValueError:
+        return bool(default)
+    return math.isfinite(f) and f != 0 if math.isfinite(f) else bool(default)
 
 
 def _int(v, default: int = 0) -> int:
@@ -82,8 +98,8 @@ def _quiet_reason(now_ms: int) -> str:
     except Exception:
         pass
     try:
-        auto = str(settings_store.get("ui.focus_auto", True)).strip().lower()
-        if auto not in ("0", "false", "off", "no", "none", ""):
+        auto = _truthy(settings_store.get("ui.focus_auto", True), default=True)
+        if auto:
             from ..safety.foreground import fullscreen_active
             if fullscreen_active():
                 return "fullscreen"
@@ -114,7 +130,7 @@ def _quiet_reason(now_ms: int) -> str:
     except Exception:
         pass
     try:
-        if _truthy(settings_store.get("proactive.quiet_respect", True)):
+        if _truthy(settings_store.get("proactive.quiet_respect", True), default=True):
             hour = time.localtime(now_ms / 1000.0).tm_hour
             if hour >= 23 or hour < 6:
                 return "night"
@@ -207,6 +223,8 @@ def snooze(kind: str, minutes: int = SNOOZE_DEFAULT_MIN, now_ms: int | None = No
     k = _norm_kind(kind)
     now = int(now_ms if now_ms is not None else _now_ms())
     try:
+        if isinstance(minutes, bool):
+            raise ValueError("bool")
         mins = int(minutes)
     except Exception:
         mins = SNOOZE_DEFAULT_MIN

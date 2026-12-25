@@ -1,0 +1,996 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>专注舱</title>
+<style>
+  :root {
+    --bg:#f3f7f4; --card:#ffffff; --ink:#213a32; --muted:#7b8f87; --line:#e1ebe5;
+    --teal:#2f8f7b; --teal-dark:#24705f; --teal-soft:#eaf5f1; --amber:#d98b3f; --amber-soft:#fdf3e7;
+    --blue:#4f79b8; --blue-soft:#edf3fb; --red:#c24949; --soft:#f8fbf9;
+  }
+  * { box-sizing: border-box; }
+  [hidden] { display: none !important; }
+  html, body { margin:0; padding:0; background:var(--bg); color:var(--ink); font-family:"PingFang SC","Microsoft YaHei",system-ui,sans-serif; font-size:13px; line-height:1.55; }
+  button, input, textarea { font-family: inherit; }
+  button { cursor:pointer; }
+  .wrap { max-width: 820px; margin:0 auto; padding: 14px 14px 34px; }
+  header { display:flex; align-items:flex-start; justify-content:space-between; gap:10px; margin-bottom: 10px; }
+  .brand { display:flex; align-items:center; gap:10px; min-width:0; }
+  .brand-mark { width:40px; height:40px; flex:none; border-radius:13px; background:linear-gradient(145deg,#dff1ea,#fff6e8); border:1px solid #d5e8e0; display:flex; align-items:center; justify-content:center; }
+  .brand-mark svg { width:28px; height:28px; display:block; }
+  .kicker { font-size:10px; letter-spacing:.15em; color:#92a69e; font-weight:700; }
+  h1 { font-size:22px; margin:0; letter-spacing:.01em; }
+  .sub { color:var(--muted); font-size:11.5px; margin-top:1px; }
+  #closeBtn { border:1px solid var(--line); background:#fff; color:#6d8179; width:30px; height:30px; border-radius:10px; font-size:17px; flex:none; }
+  .card { background:var(--card); border:1px solid var(--line); border-radius:18px; padding:14px 15px; margin-top:10px; box-shadow:0 6px 20px rgba(30,74,58,.045); }
+  .muted { color:var(--muted); font-size:11.5px; }
+  h2 { font-size:14px; margin:0 0 9px; }
+  .hrow { display:flex; align-items:baseline; justify-content:space-between; gap:8px; flex-wrap:wrap; margin-bottom:8px; }
+  .hrow h2 { margin:0; }
+  #err { display:none; align-items:center; justify-content:space-between; gap:8px; margin-top:8px; padding:9px 11px; border-radius:12px; background:#fff0f0; border:1px solid #f2c8c8; color:#a83d3d; font-size:12px; }
+  #err.on { display:flex; }
+  #err button { border:1px solid #e6b6b6; background:#fff; color:#a83d3d; border-radius:8px; padding:3px 9px; }
+
+  /* 计时主卡 */
+  .timer-card { display:grid; grid-template-columns: 210px minmax(0,1fr); gap:16px; align-items:center; }
+  .timer-card[data-phase="short_break"] { --ring:#d98b3f; }
+  .timer-card[data-phase="long_break"] { --ring:#4f79b8; }
+  .timer-card { --ring:var(--teal); }
+  .ring-wrap { position:relative; width:200px; height:200px; margin:0 auto; }
+  .ring-wrap svg { width:100%; height:100%; display:block; transform:rotate(-90deg); }
+  .ring-bg { fill:none; stroke:#edf3ef; stroke-width:11; }
+  .ring-fg { fill:none; stroke:var(--ring); stroke-width:11; stroke-linecap:round; transition: stroke-dashoffset .35s linear, stroke .3s ease; }
+  .ring-center { position:absolute; inset:0; display:flex; flex-direction:column; align-items:center; justify-content:center; text-align:center; padding:0 12px; }
+  #phaseBadge { display:inline-flex; align-items:center; gap:5px; font-size:11px; font-weight:700; border-radius:999px; padding:2px 9px; background:var(--teal-soft); color:var(--teal-dark); }
+  .timer-card[data-phase="short_break"] #phaseBadge { background:var(--amber-soft); color:#9a5a17; }
+  .timer-card[data-phase="long_break"] #phaseBadge { background:var(--blue-soft); color:#345d99; }
+  #clock { font-size:36px; font-weight:800; letter-spacing:.01em; line-height:1.15; margin-top:4px; font-variant-numeric: tabular-nums; }
+  #clockSub { font-size:11px; color:var(--muted); }
+  .timer-info { min-width:0; }
+  #stateTitle { font-size:17px; font-weight:800; margin:2px 0 2px; }
+  #taskShow { color:#51675f; font-size:12.5px; min-height:19px; overflow-wrap:anywhere; }
+  .cycleline { display:flex; align-items:center; gap:7px; margin-top:9px; flex-wrap:wrap; }
+  #cycleDots { display:inline-flex; gap:5px; align-items:center; }
+  .cdot { width:9px; height:9px; border-radius:50%; background:#e1ebe5; border:1px solid #d3e1da; }
+  .cdot.on { background:var(--teal); border-color:var(--teal); }
+  .timer-card[data-phase="short_break"] .cdot.on { background:var(--amber); border-color:var(--amber); }
+  .timer-card[data-phase="long_break"] .cdot.on { background:var(--blue); border-color:var(--blue); }
+
+  /* 设置区 / 按钮 */
+  .fieldrow { display:flex; align-items:center; gap:8px; flex-wrap:wrap; margin-top:8px; }
+  .fieldrow label { font-size:12px; color:#4d655c; }
+  .chip { border:1px solid #d8e5de; background:#fbfdfc; color:#4a6158; border-radius:999px; padding:5px 11px; font-size:12px; }
+  .chip:hover { border-color:#9fc8ba; background:#f0f8f5; }
+  .chip.on { background:var(--teal); border-color:var(--teal); color:#fff; font-weight:700; }
+  input[type=number], input[type=text], textarea {
+    border:1px solid #d8e5de; border-radius:10px; padding:7px 9px; font-size:12.5px; color:var(--ink); background:#fff; outline:none;
+  }
+  input[type=number]:focus, input[type=text]:focus, textarea:focus { border-color:#86bcaa; box-shadow:0 0 0 3px rgba(47,143,123,.10); }
+  #customMin { width:68px; }
+  #taskInput { flex:1; min-width:160px; }
+  .btn { border:0; border-radius:11px; padding:9px 15px; font-weight:700; font-size:13px; background:var(--teal); color:#fff; }
+  .btn:hover { background:var(--teal-dark); }
+  .btn.ghost { background:#f4f8f6; color:#3d594f; border:1px solid #d8e5de; }
+  .btn.ghost:hover { background:#eaf3ef; }
+  .btn.warn { background:#fff4e8; color:#95561a; border:1px solid #f0d5b5; }
+  .btn.warn:hover { background:#fbe9d4; }
+  .btn.small { padding:5px 10px; font-size:11.5px; border-radius:9px; }
+  .btn:disabled { opacity:.55; cursor:default; }
+  .checkline { display:inline-flex; align-items:center; gap:5px; font-size:12px; color:#50665e; }
+  #startMain { min-width:150px; }
+  #activePanel[hidden], #setupPanel[hidden], #breathOverlay[hidden], #celebrate[hidden], #recentNoteBox[hidden], #celReward[hidden], #celNotes[hidden], #celReflect[hidden] { display:none !important; }
+  .active-actions { display:flex; gap:8px; flex-wrap:wrap; margin-top:12px; }
+  #pauseBtn { min-width:94px; }
+  #endBtn { min-width:96px; }
+
+  /* 今日目标 */
+  .goal-top { display:flex; align-items:baseline; justify-content:space-between; gap:10px; flex-wrap:wrap; }
+  #goalText { font-weight:800; font-size:14px; }
+  #goalSub { color:var(--muted); font-size:11.5px; margin-top:1px; }
+  .goalbar { height:9px; border-radius:99px; background:#e9f1ed; overflow:hidden; margin-top:8px; }
+  .goalbar i { display:block; height:100%; width:0; border-radius:99px; background:linear-gradient(90deg,#63b9a3,#2f8f7b); transition:width .4s ease; }
+  .goal-meta { display:flex; justify-content:space-between; gap:8px; margin-top:5px; color:var(--muted); font-size:11px; }
+  .goal-meta b { color:#3b5a50; font-variant-numeric: tabular-nums; }
+
+  /* 小纸条 / 休息 */
+  .break-tips { display:flex; flex-wrap:wrap; gap:6px; margin:0 0 9px; }
+  .btip { background:var(--amber-soft); border:1px solid #f1ddc4; color:#80501b; border-radius:999px; padding:4px 10px; font-size:11.5px; }
+  .noterow { display:flex; align-items:flex-start; gap:8px; padding:7px 0; border-top:1px dashed #e5ede9; }
+  .noterow:first-child { border-top:0; }
+  .noterow .ntext { flex:1; min-width:0; overflow-wrap:anywhere; font-size:12.5px; }
+  .noterow .nmeta { color:var(--muted); font-size:10.5px; }
+  .noterow button { flex:none; border:1px solid #d6e4dd; background:#f7fbf9; color:#3e6256; border-radius:8px; padding:3px 8px; font-size:11px; }
+  .noterow button:hover { background:#e9f5f0; }
+  #noteInput { flex:1; min-width:160px; }
+  .notes-hint { color:#688078; font-size:12px; padding:8px 10px; background:#f5faf7; border:1px dashed #d9e8e1; border-radius:11px; }
+  #notesList:empty { display:none; }
+
+  /* 周柱状图 */
+  .week-bars { display:grid; grid-template-columns:repeat(7, minmax(0,1fr)); gap:6px; align-items:end; height:128px; padding:8px 4px 0; }
+  .wb { display:flex; flex-direction:column; align-items:center; justify-content:flex-end; height:100%; min-width:0; }
+  .wb-val { font-size:10px; color:#6f857c; font-variant-numeric: tabular-nums; min-height:14px; }
+  .wb-track { width:100%; flex:1; display:flex; align-items:flex-end; justify-content:center; }
+  .wb-fill { width:min(26px, 70%); border-radius:7px 7px 3px 3px; background:#cfe5dc; transition:height .35s ease; min-height:3px; }
+  .wb.goal .wb-fill { background:linear-gradient(180deg,#62b7a1,#2f8f7b); }
+  .wb.today .wb-fill { box-shadow:0 0 0 2px #ffffff, 0 0 0 3.5px #8dc5b5; }
+  .wb-day { font-size:10.5px; color:#7f938a; margin-top:4px; white-space:nowrap; }
+  .wb.today .wb-day { color:#285f51; font-weight:700; }
+  #weekSummary { margin:0 0 4px; color:#51685f; font-size:12px; }
+
+  /* 近期记录 */
+  .rrow { display:flex; align-items:flex-start; gap:8px; padding:7px 0; border-top:1px dashed #e5ede9; }
+  .rrow:first-child { border-top:0; }
+  .rkind { flex:none; font-size:10.5px; font-weight:700; border-radius:7px; padding:2px 6px; background:var(--teal-soft); color:var(--teal-dark); margin-top:1px; }
+  .rkind.break { background:var(--amber-soft); color:#8b5318; }
+  .rmain { flex:1; min-width:0; }
+  .rtitle { font-size:12.5px; font-weight:600; overflow-wrap:anywhere; }
+  .rmeta { color:var(--muted); font-size:10.5px; margin-top:1px; }
+  .rnote { color:#48675c; font-size:11.5px; margin-top:2px; background:#f4faf7; border-radius:8px; padding:4px 7px; overflow-wrap:anywhere; }
+  .rbtn { flex:none; border:1px solid #d6e4dd; background:#f8fbfa; color:#3e6256; border-radius:8px; padding:3px 8px; font-size:11px; }
+  #recentNoteBox { margin-top:9px; padding:9px; border:1px solid #dbe9e2; border-radius:12px; background:#f8fbfa; }
+  #recentNoteInput { width:100%; min-height:54px; resize:vertical; margin-top:5px; }
+  .recent-actions { display:flex; gap:6px; margin-top:6px; }
+
+  /* 设置 & 说明 */
+  details.card summary { cursor:pointer; font-weight:700; font-size:13px; }
+  .prefs-grid { display:grid; grid-template-columns:repeat(3, minmax(0,1fr)); gap:9px 10px; margin-top:10px; }
+  .prefs-grid label { display:flex; flex-direction:column; gap:3px; font-size:11.5px; color:#5b7168; min-width:0; }
+  .prefs-grid input[type=number] { width:100%; }
+  .prefs-checks { display:flex; gap:14px; flex-wrap:wrap; margin-top:9px; }
+  #prefsMsg { margin-left:8px; font-size:11.5px; color:var(--teal-dark); }
+  details.intro p { margin:8px 0 0; color:#5f766d; font-size:12px; line-height:1.75; }
+
+  /* 呼吸引导 */
+  #breathOverlay, #celebrate { position:fixed; inset:0; z-index:50; background:rgba(24,48,40,.42); display:flex; align-items:center; justify-content:center; padding:16px; }
+  .breath-card { width:min(360px, 100%); background:#f7fbf9; border:1px solid #d7e8e0; border-radius:22px; padding:22px 20px 18px; text-align:center; box-shadow:0 18px 48px rgba(18,50,40,.25); }
+  .breath-kicker { font-size:10px; letter-spacing:.16em; color:#86a096; font-weight:700; }
+  .breath-title { font-size:16px; font-weight:800; margin:4px 0 12px; }
+  .breath-stage { height:176px; display:flex; align-items:center; justify-content:center; }
+  .breath-circle { width:112px; height:112px; border-radius:50%; background:radial-gradient(circle at 35% 30%, #c9ede2, #72bfa9 65%, #3b9682); box-shadow:0 10px 28px rgba(47,143,123,.28); transform:scale(.9); transition:transform 1s ease; }
+  .breath-circle.inhale { transform:scale(1.26); transition:transform 4s ease-in-out; }
+  .breath-circle.hold { transform:scale(1.26); transition:transform .25s ease; }
+  .breath-circle.exhale { transform:scale(.86); transition:transform 6s ease-in-out; }
+  #breathText { font-size:14px; font-weight:700; color:#2a6253; min-height:22px; }
+  #breathLeft { font-size:11.5px; color:#7a9188; margin:2px 0 12px; }
+  .breath-actions { display:flex; gap:8px; justify-content:center; flex-wrap:wrap; }
+
+  /* 完成庆祝 */
+  .cel-card { width:min(430px, 100%); background:#fff; border:1px solid #dcebe4; border-radius:22px; padding:20px 20px 16px; box-shadow:0 18px 48px rgba(18,50,40,.24); }
+  .cel-kicker { font-size:10px; letter-spacing:.16em; color:#8ba298; font-weight:700; }
+  #celTitle { font-size:19px; margin:3px 0 7px; }
+  #celMsg { margin:0 0 9px; color:#415d53; font-size:13px; line-height:1.7; white-space:pre-wrap; }
+  #celReward { display:flex; flex-wrap:wrap; gap:6px; margin-bottom:8px; }
+  .reward-chip { background:#f1faf6; border:1px solid #cfe8de; color:#236555; border-radius:999px; padding:4px 10px; font-size:11.5px; font-weight:700; }
+  .reward-chip.ach { background:#fff8ea; border-color:#f0dfbd; color:#81561a; }
+  #celNotes { background:#f6faf8; border:1px dashed #d5e6de; color:#546d63; border-radius:11px; padding:7px 9px; font-size:11.5px; margin-bottom:8px; }
+  #celReflect { border-top:1px dashed #e2ece7; padding-top:10px; margin-top:4px; }
+  #celReflect label { display:block; font-size:12px; font-weight:700; color:#3f5b51; margin-bottom:5px; }
+  #reflectInput { width:100%; min-height:64px; resize:vertical; }
+  .cel-actions { display:flex; align-items:center; justify-content:space-between; gap:8px; margin-top:10px; flex-wrap:wrap; }
+  #reflectSave { margin-top:6px; }
+  #celebrateClose { min-width:96px; }
+
+  #toast { position:fixed; left:50%; bottom:18px; transform:translateX(-50%); background:rgba(27,56,46,.94); color:#fff; padding:8px 15px; border-radius:999px; font-size:12px; max-width:88vw; text-align:center; z-index:70; opacity:0; pointer-events:none; transition:opacity .2s ease; }
+  #toast.on { opacity:1; }
+
+  @media (max-width: 620px) {
+    .wrap { padding:10px 10px 28px; }
+    .timer-card { grid-template-columns:1fr; gap:8px; }
+    .ring-wrap { width:176px; height:176px; }
+    #clock { font-size:32px; }
+    .prefs-grid { grid-template-columns:repeat(2, minmax(0,1fr)); }
+    .week-bars { gap:3px; padding:6px 0 0; }
+    .wb-fill { width:min(20px, 72%); }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .breath-circle, .ring-fg, .goalbar i, .wb-fill { transition:none !important; }
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="brand">
+      <div class="brand-mark" aria-hidden="true">
+        <svg viewBox="0 0 32 32" fill="none">
+          <circle cx="16" cy="18" r="10.5" fill="#eaf6f1" stroke="#2f8f7b" stroke-width="2"></circle>
+          <path d="M16 12.5V18l3.4 2.2" stroke="#2f8f7b" stroke-width="2" stroke-linecap="round"></path>
+          <path d="M10.5 7.5l2.2 2.2M21.5 7.5l-2.2 2.2" stroke="#2f8f7b" stroke-width="2" stroke-linecap="round"></path>
+          <circle cx="16" cy="4.6" r="1.5" fill="#d98b3f"></circle>
+        </svg>
+      </div>
+      <div>
+        <div class="kicker">DESKPET · FOCUS</div>
+        <h1>专注舱</h1>
+        <div class="sub">番茄钟循环、专注小纸条、一句心得和一周统计，全在本机。</div>
+      </div>
+    </div>
+    <button id="closeBtn" type="button" title="关闭" aria-label="关闭" hidden>×</button>
+  </header>
+
+  <div id="err" role="alert"><span id="errText">读取失败</span><button id="retryBtn" type="button">重试</button></div>
+
+  <main id="app" aria-live="polite">
+    <section class="card timer-card" id="timerCard" data-phase="focus">
+      <div class="ring-wrap">
+        <svg viewBox="0 0 200 200" aria-hidden="true">
+          <circle class="ring-bg" cx="100" cy="100" r="84"></circle>
+          <circle class="ring-fg" id="ringProgress" cx="100" cy="100" r="84"></circle>
+        </svg>
+        <div class="ring-center">
+          <span id="phaseBadge">专注</span>
+          <div id="clock" aria-live="off">25:00</div>
+          <div id="clockSub">准备好了就开始</div>
+        </div>
+      </div>
+      <div class="timer-info">
+        <div class="cycleline">
+          <span id="cycleDots" aria-hidden="true"></span>
+          <span id="cycleText" class="muted">本轮循环 0/4</span>
+        </div>
+        <div id="stateTitle">先定一个时长，小桌安静陪你</div>
+        <div id="taskShow">专注中它不主动开口；到点会提醒你起来走两步。</div>
+
+        <!-- 空闲：选择时长和任务 -->
+        <div id="setupPanel">
+          <div id="focusSetup">
+            <div class="fieldrow" id="presetRow">
+              <button type="button" class="chip" data-min="15">15 分钟</button>
+              <button type="button" class="chip" data-min="25">25 分钟</button>
+              <button type="button" class="chip" data-min="45">45 分钟</button>
+              <button type="button" class="chip" data-min="60">60 分钟</button>
+              <span class="muted">或</span>
+              <input id="customMin" type="number" min="1" max="180" step="1" value="25" aria-label="自定义专注分钟数">
+              <span class="muted">分钟</span>
+            </div>
+          </div>
+          <div class="fieldrow" id="taskRow">
+            <input id="taskInput" type="text" maxlength="60" placeholder="这一轮要做什么？（可不填）" autocomplete="off" aria-label="本轮任务">
+          </div>
+          <div class="fieldrow">
+            <label class="checkline" id="breathLine"><input id="breathOn" type="checkbox" checked> 开始前先做 1 分钟呼吸（可选）</label>
+            <button type="button" id="startMain" class="btn">开始专注 25 分钟</button>
+            <button type="button" id="startFocusNow" class="btn ghost" hidden>不休息，直接开下一轮专注</button>
+          </div>
+        </div>
+
+        <!-- 进行中 / 暂停 -->
+        <div id="activePanel" hidden>
+          <div class="active-actions">
+            <button type="button" id="pauseBtn" class="btn">暂停</button>
+            <button type="button" id="endBtn" class="btn warn">提前收尾</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 今日目标 -->
+    <section class="card" id="goalCard">
+      <div class="goal-top">
+        <div>
+          <div id="goalText">今天已专注 0 / 100 分钟</div>
+          <div id="goalSub">目标按你自己的节奏来，没到也不批评你。</div>
+        </div>
+        <span id="goalState" class="reward-chip">进行中</span>
+      </div>
+      <div class="goalbar" role="progressbar" id="goalBar" aria-label="今日专注目标" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><i id="goalBarFill"></i></div>
+      <div class="goal-meta"><span id="goalLeft">还差 100 分钟</span><span>累计完成 <b id="allSessions">0</b> 轮 · <b id="allMinutes">0</b> 分钟</span></div>
+    </section>
+
+    <!-- 小纸条 / 休息 -->
+    <section class="card" id="notesCard">
+      <div class="hrow"><h2 id="notesTitle">小纸条</h2><span id="notesCount" class="muted">0 张待看</span></div>
+      <div id="breakTips" class="break-tips" hidden>
+        <span class="btip">喝口水</span>
+        <span class="btip">站起来伸个懒腰</span>
+        <span class="btip">看看远处 20 秒</span>
+        <span class="btip">走两步，别急着坐下</span>
+      </div>
+      <div id="noteRow" class="fieldrow" hidden style="margin-top:0;margin-bottom:8px">
+        <input id="noteInput" type="text" maxlength="200" placeholder="想到别的事？先记下来，休息时再看" autocomplete="off" aria-label="专注小纸条">
+        <button type="button" id="noteAddBtn" class="btn small">收起来</button>
+      </div>
+      <div id="notesHint" class="notes-hint">专注时想到别的事，先记成小纸条；休息时再一张张拿给你看。</div>
+      <div id="notesList" aria-live="polite"></div>
+    </section>
+
+    <!-- 一周统计 -->
+    <section class="card" id="weekCard">
+      <div class="hrow"><h2>近 7 天专注</h2><span id="weekGoal" class="muted">每日目标 100 分钟</span></div>
+      <p id="weekSummary">还没有记录，今天开一轮就有了。</p>
+      <div id="weekBars" class="week-bars" role="img" aria-label="近 7 天每日专注分钟数"></div>
+    </section>
+
+    <!-- 近期记录 -->
+    <section class="card" id="recentCard">
+      <div class="hrow"><h2>最近几轮</h2><span class="muted">完整专注与提前收尾都会记下</span></div>
+      <div id="recentList"></div>
+      <div id="recentNoteBox" hidden>
+        <div id="recentNoteFor" class="muted"></div>
+        <textarea id="recentNoteInput" maxlength="200" placeholder="给这次专注补一句心得"></textarea>
+        <div class="recent-actions">
+          <button type="button" id="recentNoteSave" class="btn small">保存心得</button>
+          <button type="button" id="recentNoteCancel" class="btn ghost small">取消</button>
+        </div>
+      </div>
+      <div id="recentEmpty" class="muted">还没有记录。先开一轮 25 分钟试试？</div>
+    </section>
+
+    <!-- 设置 -->
+    <details class="card" id="prefsBox">
+      <summary>番茄钟设置</summary>
+      <div class="prefs-grid">
+        <label>专注时长（分钟）<input id="prefsFocus" type="number" min="1" max="180" step="1"></label>
+        <label>短休息（分钟）<input id="prefsShort" type="number" min="1" max="60" step="1"></label>
+        <label>长休息（分钟）<input id="prefsLong" type="number" min="1" max="120" step="1"></label>
+        <label>每几轮一次长休息<input id="prefsEvery" type="number" min="2" max="8" step="1"></label>
+        <label>每日目标（分钟）<input id="prefsGoal" type="number" min="10" max="600" step="5"></label>
+      </div>
+      <div class="prefs-checks">
+        <label class="checkline"><input id="prefsAuto" type="checkbox"> 到点自动开始下一段</label>
+        <label class="checkline"><input id="prefsSound" type="checkbox"> 到点提示音</label>
+        <button type="button" id="prefsSave" class="btn small">保存设置</button>
+        <span id="prefsMsg" role="status"></span>
+      </div>
+      <div class="muted" style="margin-top:7px">设置从下一段开始生效；正在走的那一段不会被改时长。</div>
+    </details>
+
+    <details class="card intro">
+      <summary>怎么用？</summary>
+      <p>选好时长和任务，点开始就行；想先静下来，会带你做 1 分钟慢呼吸。专注时它安静陪着、不主动开口；想到别的事先写成小纸条，休息时再翻。到点会结算：完整走完按整段发养成金币和经验，提前收尾只要真专注满 5 分钟也按一半折算，不扣任何东西。休息会提醒你喝水、看远处；每 4 轮自动换成一次长休息（轮数可在设置里改）。所有记录只存在你本机当前角色的数据库里，不联网、不上传；没有断签惩罚，也不会因为少做一天就催你。</p>
+    </details>
+  </main>
+</div>
+
+<!-- 专注前 1 分钟呼吸引导 -->
+<div id="breathOverlay" hidden>
+  <div class="breath-card" role="dialog" aria-modal="true" aria-labelledby="breathTitle">
+    <div class="breath-kicker">1 MINUTE BREATH</div>
+    <div class="breath-title" id="breathTitle">先慢下来，再开始</div>
+    <div class="breath-stage"><div class="breath-circle" id="breathCircle"></div></div>
+    <div id="breathText">吸气 4 秒</div>
+    <div id="breathLeft">还剩 60 秒</div>
+    <div class="breath-actions">
+      <button type="button" id="breathSkip" class="btn">跳过呼吸，直接开始</button>
+      <button type="button" id="breathCancel" class="btn ghost">先不开始</button>
+    </div>
+  </div>
+</div>
+
+<!-- 到点 / 提前收尾 / 休息结束庆祝 -->
+<div id="celebrate" hidden>
+  <div class="cel-card" role="dialog" aria-modal="true" aria-labelledby="celTitle">
+    <div class="cel-kicker">DESKPET · FOCUS</div>
+    <h2 id="celTitle">这一轮专注完了</h2>
+    <p id="celMsg"></p>
+    <div id="celReward" hidden></div>
+    <div id="celNotes" hidden></div>
+    <div id="celReflect" hidden>
+      <label for="reflectInput">给这次专注留一句（可选）</label>
+      <textarea id="reflectInput" maxlength="200" placeholder="刚才顺不顺？下次想怎么改？"></textarea>
+      <div><button type="button" id="reflectSave" class="btn small">存下这句</button></div>
+    </div>
+    <div class="cel-actions">
+      <span class="muted">不写也没关系，不打卡。</span>
+      <button type="button" id="celebrateClose" class="btn">知道了</button>
+    </div>
+  </div>
+</div>
+
+<div id="toast" role="status" aria-live="polite"></div>
+
+<script>
+(function () {
+  "use strict";
+  var $ = function (id) { return document.getElementById(id); };
+  var embedded = !!(window.parent && window.parent !== window);
+  var S = null;
+  var clockOffset = 0;
+  var pollTimer = 0, tickTimer = 0, toastTimer = 0;
+  var firstPayload = true;
+  var seenEvent = 0;
+  var selectedFocusMin = 25;
+  var setupDirty = false;
+  var prefsFilled = false;
+  var reqSeq = 0;
+  var acting = false;
+  var celSessionId = 0;
+  var recentNoteTarget = 0;
+  var sigs = { notes: "", week: "", recent: "" };
+  var RING_C = 2 * Math.PI * 84;
+  var breath = { on: false, left: 60, timer: 0, next: null };
+
+  if (embedded) $("closeBtn").hidden = false;
+  $("closeBtn").onclick = function () { sendParent("focus-close"); };
+  document.addEventListener("keydown", function (e) {
+    if (e.key !== "Escape") return;
+    if (!$("breathOverlay").hidden) { finishBreath(false); return; }
+    if (!$("celebrate").hidden) { $("celebrate").hidden = true; return; }
+    if (embedded) sendParent("focus-close");
+  });
+
+  function sendParent(type) {
+    try { if (embedded) window.parent.postMessage({ type: type }, "*"); } catch (e) {}
+  }
+  function toast(text) {
+    var t = $("toast");
+    t.textContent = String(text || "");
+    t.classList.add("on");
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(function () { t.classList.remove("on"); }, 3200);
+  }
+  function showErr(text) {
+    $("errText").textContent = text || "读取失败";
+    $("err").classList.add("on");
+  }
+  function hideErr() { $("err").classList.remove("on"); }
+  function pad2(n) { return ("0" + n).slice(-2); }
+  function fmtClock(sec) {
+    sec = Math.max(0, Math.ceil(Number(sec) || 0));
+    return Math.floor(sec / 60) + ":" + pad2(sec % 60);
+  }
+  function clockTime(ms) {
+    try { return new Date(ms).toLocaleTimeString("zh-CN", { hour: "2-digit", minute: "2-digit", hour12: false }); }
+    catch (e) { return ""; }
+  }
+  function dateTime(ms) {
+    try {
+      var d = new Date(ms);
+      return (d.getMonth() + 1) + "月" + d.getDate() + "日 " + pad2(d.getHours()) + ":" + pad2(d.getMinutes());
+    } catch (e) { return ""; }
+  }
+  function el(tag, cls, text) {
+    var n = document.createElement(tag);
+    if (cls) n.className = cls;
+    if (text !== undefined && text !== null) n.textContent = String(text);
+    return n;
+  }
+  function apiGet(path) {
+    return fetch(path, { cache: "no-store" }).then(function (r) { return r.json(); });
+  }
+  function apiPost(path, body) {
+    return fetch(path, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body || {}) })
+      .then(function (r) { return r.json(); });
+  }
+  function currentLeft() {
+    if (!S || !S.state) return 0;
+    var st = S.state;
+    if (st.status === "running") {
+      var leftMs = Number(st.ends_at || 0) - (Date.now() + clockOffset);
+      return Math.max(0, Math.min(Number(st.planned_sec) || 0, Math.ceil(leftMs / 1000)));
+    }
+    return Math.max(0, Number(st.left_sec) || 0);
+  }
+
+  // ── 接收后端数据 ──
+  function applyPayload(d, fromMutation) {
+    if (!d || typeof d !== "object" || !d.state) {
+      if (!fromMutation) showErr((d && d.error) || "读取专注舱失败");
+      return;
+    }
+    hideErr();
+    S = d;
+    clockOffset = Number(d.server_now || Date.now()) - Date.now();
+    var ev = d.last_event || null;
+    if (firstPayload) {
+      firstPayload = false;
+      seenEvent = ev ? Number(ev.id || 0) : 0;
+      if (!prefsFilled) fillPrefsOnce();
+      if (d.settled && ev) showCelebrate(ev);
+    } else if (ev && Number(ev.id || 0) > seenEvent) {
+      seenEvent = Number(ev.id || 0);
+      showCelebrate(ev);
+    } else if (ev && Number(ev.id || 0) < seenEvent) {
+      // 切换角色/重置库后事件序号回退，避免下次误当新事件
+      seenEvent = Number(ev.id || 0);
+    }
+    render();
+  }
+  function fillPrefsOnce() {
+    if (!S || !S.prefs) return;
+    prefsFilled = true;
+    var p = S.prefs;
+    $("prefsFocus").value = p.focus_min;
+    $("prefsShort").value = p.short_break_min;
+    $("prefsLong").value = p.long_break_min;
+    $("prefsEvery").value = p.long_break_every;
+    $("prefsGoal").value = p.daily_goal_min;
+    $("prefsAuto").checked = !!p.auto_next;
+    $("prefsSound").checked = !!p.sound_on;
+    if (!setupDirty) {
+      selectedFocusMin = Number(p.focus_min) || 25;
+      $("customMin").value = selectedFocusMin;
+      paintPresets();
+    }
+  }
+  function refresh(silent) {
+    var my = ++reqSeq;
+    return apiGet("/api/focus/timer").then(function (d) {
+      if (my !== reqSeq) return d;
+      applyPayload(d, false);
+      return d;
+    }).catch(function (e) {
+      if (!silent) showErr("连不上本地服务，点重试再读一次。");
+      return null;
+    });
+  }
+  function mutate(path, body, okMsg) {
+    if (acting) return Promise.resolve(null);
+    acting = true;
+    paintActing();
+    var my = ++reqSeq;
+    return apiPost(path, body).then(function (d) {
+      acting = false;
+      if (my === reqSeq) {
+        if (d && d.state) { applyPayload(d, true); }
+        if (!d || d.ok === false) { toast((d && d.error) || "没成功，再试一次。"); }
+        else if (okMsg || (d && d.message)) { toast(okMsg || d.message); }
+      }
+      paintActing();
+      sendParent("focus-updated");
+      return d;
+    }).catch(function () {
+      acting = false;
+      paintActing();
+      toast("连不上本地服务，没做成。");
+      return null;
+    });
+  }
+  function paintActing() {
+    var ids = ["startMain", "startFocusNow", "pauseBtn", "endBtn", "noteAddBtn", "prefsSave", "reflectSave"];
+    ids.forEach(function (id) { var b = $(id); if (b) b.disabled = !!acting; });
+  }
+
+  // ── 渲染 ──
+  function render() {
+    if (!S || !S.state) return;
+    var st = S.state, p = S.prefs, today = S.today || {}, wk = S.week || {};
+    $("timerCard").setAttribute("data-phase", st.phase);
+    $("phaseBadge").textContent = st.phase_label || "专注";
+    var target = st.status === "idle" ? st.next_phase : st.phase;
+    var targetLabel = st.phase_label || "专注";
+    if (st.status === "idle") targetLabel = (st.next_phase_label || "专注");
+
+    // 循环点
+    var dots = $("cycleDots");
+    dots.innerHTML = "";
+    var every = Math.max(2, Number(st.cycle_target) || 4);
+    var cyc = Math.min(every, Math.max(0, Number(st.cycle) || 0));
+    for (var i = 0; i < every; i++) {
+      var dot = el("span", "cdot" + (i < cyc ? " on" : ""));
+      dots.appendChild(dot);
+    }
+    $("cycleText").textContent = "本轮循环 " + cyc + "/" + every;
+
+    // 标题 / 任务
+    var title = "", sub = "", showTask = "";
+    if (st.status === "running") {
+      title = (st.phase === "focus" ? "专注中" : (st.phase_label + "中")) + "，它安静陪着你";
+      sub = st.phase === "focus" ? "它不主动开口，到点会提醒" : "喝口水，动一动";
+      showTask = st.phase === "focus" ? (st.task ? "这一轮：" + st.task : "没写任务也没关系，先做起来。") : "刚忙完：" + (st.task || "上一轮专注");
+    } else if (st.status === "paused") {
+      title = "已暂停，回来再接着走";
+      sub = "暂停期间不计时";
+      showTask = st.task ? "这一轮：" + st.task : "慢慢来，准备好了再继续。";
+    } else {
+      if (target === "focus") {
+        title = "先定一个时长，小桌安静陪你";
+        sub = "准备好了就开始";
+        showTask = "专注中它不主动开口；想到别的事可以先写成小纸条。";
+      } else {
+        title = "刚专注完，先歇一歇";
+        sub = "休息不计入专注时长";
+        showTask = target === "long_break" ? "这一轮循环够了，奖励自己一次长休息。" : "喝口水、站起来走两步，再回来。";
+      }
+    }
+    $("stateTitle").textContent = title;
+    $("clockSub").textContent = sub;
+    $("taskShow").textContent = showTask;
+
+    var isIdle = st.status === "idle";
+    $("setupPanel").hidden = !isIdle;
+    $("activePanel").hidden = isIdle;
+    $("focusSetup").hidden = !(isIdle && st.next_phase === "focus");
+    $("breathLine").style.display = (isIdle && st.next_phase === "focus") ? "" : "none";
+    if (isIdle) {
+      var nextMin = Number(st.next_minutes) || 25;
+      if (st.next_phase === "focus") {
+        $("startMain").textContent = "开始专注 " + selectedFocusMin + " 分钟";
+        $("startMain").setAttribute("data-target", "focus");
+        $("startFocusNow").hidden = true;
+      } else {
+        $("startMain").textContent = "开始" + (st.next_phase_label || "短休息") + " " + nextMin + " 分钟";
+        $("startMain").setAttribute("data-target", st.next_phase);
+        $("startFocusNow").hidden = false;
+        $("startFocusNow").textContent = "不休息，直接开下一轮专注";
+      }
+      $("taskInput").placeholder = st.next_phase === "focus" ? "这一轮要做什么？（可不填）" : "下一轮要做什么？（可不填）";
+    } else {
+      $("pauseBtn").textContent = st.status === "paused" ? "继续" : "暂停";
+      $("endBtn").textContent = st.phase === "focus" ? "提前收尾" : "跳过休息";
+    }
+    paintClock();
+
+    // 今日目标
+    var focusMin = Number(today.focus_min) || 0;
+    var goalMin = Number(today.goal_min) || 100;
+    var pct = Math.max(0, Math.min(100, Number(today.goal_pct) || 0));
+    $("goalText").textContent = "今天已专注 " + focusMin + " / " + goalMin + " 分钟";
+    $("goalBarFill").style.width = pct + "%";
+    $("goalBar").setAttribute("aria-valuenow", String(pct));
+    $("goalBar").setAttribute("aria-valuemax", "100");
+    $("goalLeft").textContent = today.goal_met ? "今天目标已经够了，剩下的都是赚的。" : ("还差 " + Number(today.goal_left_min || 0) + " 分钟，慢慢来。");
+    var gs = $("goalState");
+    gs.textContent = today.goal_met ? "今日已达标" : ("完成 " + pct + "%");
+    gs.className = "reward-chip" + (today.goal_met ? "" : " ach");
+    var subGoal = "目标按你自己的节奏来，没到也不批评你。";
+    if (today.goal_met) subGoal = "不错，今天已经达成自己的目标了。";
+    $("goalSub").textContent = subGoal;
+    var at = S.all_time || {};
+    $("allSessions").textContent = String(Number(at.sessions) || 0);
+    $("allMinutes").textContent = String(Number(at.minutes) || 0);
+
+    renderNotes(st);
+    renderWeek(wk, p);
+    renderRecent(st);
+  }
+  function paintClock() {
+    if (!S || !S.state) return;
+    var st = S.state;
+    var left = currentLeft();
+    var total = Math.max(1, Number(st.planned_sec) || 1);
+    $("clock").textContent = fmtClock(left);
+    var frac = Math.max(0, Math.min(1, left / total));
+    try { $("ringProgress").style.strokeDashoffset = String(RING_C * (1 - frac)); } catch (e) {}
+    try { document.title = (st.status === "idle" ? "" : fmtClock(left) + " · ") + "专注舱"; } catch (e) {}
+  }
+  function paintPresets() {
+    Array.prototype.forEach.call(document.querySelectorAll("#presetRow .chip"), function (c) {
+      c.classList.toggle("on", Number(c.dataset.min) === Number(selectedFocusMin));
+    });
+  }
+  function renderNotes(st) {
+    var notes = S.notes || [];
+    var isFocusActive = st.status !== "idle" && st.phase === "focus";
+    // 休息中，或专注刚结束正建议休息时，都把喝水/伸展提醒和纸条列表拿给用户
+    var isBreak = (st.status !== "idle" && st.phase !== "focus")
+      || (st.status === "idle" && st.next_phase !== "focus");
+    $("notesTitle").textContent = isFocusActive ? "专注小纸条" : (isBreak ? "休息一下：小纸条和喝水提醒" : "小纸条");
+    $("notesCount").textContent = notes.length + " 张待看";
+    $("breakTips").hidden = !isBreak;
+    $("noteRow").hidden = !isFocusActive;
+    var hint = $("notesHint");
+    if (isFocusActive) {
+      hint.hidden = false;
+      hint.textContent = notes.length ? ("专注中先不看，已经攒了 " + notes.length + " 张，休息时拿给你。") : "专注时想到别的事，先记这儿；休息时再一张张看。";
+    } else if (isBreak) {
+      hint.hidden = notes.length > 0;
+      hint.textContent = "手头没有小纸条。起来喝口水、看看远处吧。";
+    } else {
+      hint.hidden = notes.length > 0;
+      hint.textContent = "还没有小纸条。专注时想到别的事，可以先记一下，休息时再看。";
+    }
+    $("notesList").hidden = isFocusActive;
+    if (isFocusActive) { sigs.notes = ""; $("notesList").innerHTML = ""; return; }
+    var sig = JSON.stringify(notes.map(function (n) { return [n.id, n.text, n.task]; }));
+    if (sig === sigs.notes) return;
+    sigs.notes = sig;
+    var box = $("notesList");
+    box.innerHTML = "";
+    notes.forEach(function (n) {
+      var row = el("div", "noterow");
+      var main = el("div", "ntext");
+      main.appendChild(el("div", "", n.text));
+      var meta = [n.task ? "专注：" + n.task : "", n.created_day || ""].filter(Boolean).join(" · ");
+      if (meta) main.appendChild(el("div", "nmeta", meta));
+      var btn = el("button", "", "看过了");
+      btn.type = "button";
+      btn.setAttribute("data-note-id", String(n.id));
+      btn.onclick = function () {
+        mutate("/api/focus/notes/" + encodeURIComponent(n.id) + "/done", {}, "划掉了。");
+      };
+      row.appendChild(main); row.appendChild(btn); box.appendChild(row);
+    });
+  }
+  function renderWeek(wk, p) {
+    var days = wk.days || [];
+    var goal = Number(wk.goal_min) || Number(p.daily_goal_min) || 100;
+    $("weekGoal").textContent = "每日目标 " + goal + " 分钟";
+    var summary;
+    if (!wk.total_min) summary = "这 7 天还没有记录，今天开一轮就有了。";
+    else {
+      summary = "近 7 天共 " + Number(wk.total_min) + " 分钟，活跃 " + Number(wk.active_days) + " 天，达标 " + Number(wk.goal_days) + " 天。";
+      if (wk.best_day && wk.best_day.focus_min > 0) summary += "最好的一天是" + wk.best_day.weekday + "（" + wk.best_day.focus_min + " 分钟）。";
+    }
+    $("weekSummary").textContent = summary;
+    var sig = JSON.stringify([days.map(function (d) { return [d.day, d.focus_min, d.goal_met, d.is_today]; }), goal]);
+    if (sig === sigs.week) return;
+    sigs.week = sig;
+    var box = $("weekBars");
+    box.innerHTML = "";
+    var maxVal = Math.max(goal, 1);
+    days.forEach(function (d) { maxVal = Math.max(maxVal, Number(d.focus_min) || 0); });
+    days.forEach(function (d) {
+      var mins = Number(d.focus_min) || 0;
+      var wb = el("div", "wb" + (d.goal_met ? " goal" : "") + (d.is_today ? " today" : ""));
+      wb.setAttribute("title", d.weekday + "（" + d.day + "）专注 " + mins + " 分钟" + (d.goal_met ? "，已达标" : ""));
+      wb.setAttribute("data-day", d.day);
+      wb.appendChild(el("div", "wb-val", mins ? String(mins) : ""));
+      var track = el("div", "wb-track");
+      var fill = el("div", "wb-fill");
+      var h = mins > 0 ? Math.max(4, Math.round(mins * 100 / maxVal)) : 2;
+      fill.style.height = h + "%";
+      track.appendChild(fill); wb.appendChild(track);
+      wb.appendChild(el("div", "wb-day", d.weekday.replace("周", "")));
+      box.appendChild(wb);
+    });
+  }
+  function renderRecent(st) {
+    var recent = S.recent || [];
+    var sig = JSON.stringify(recent.map(function (r) { return [r.id, r.status, r.minutes, r.actual_min, r.task, r.note, r.coins, r.exp, r.day]; }));
+    if (sig === sigs.recent) return;
+    sigs.recent = sig;
+    var box = $("recentList");
+    box.innerHTML = "";
+    $("recentEmpty").hidden = recent.length > 0;
+    recent.forEach(function (r) {
+      var row = el("div", "rrow");
+      var isBreak = r.kind !== "focus";
+      row.appendChild(el("span", "rkind" + (isBreak ? " break" : ""), isBreak ? (r.kind === "long_break" ? "长休" : "短休") : "专注"));
+      var main = el("div", "rmain");
+      var title = isBreak ? (r.status_label || "休息") : (r.task || "没写任务的专注");
+      main.appendChild(el("div", "rtitle", title));
+      var bits = [];
+      if (r.day) bits.push(r.day);
+      if (!isBreak) {
+        bits.push("记 " + Number(r.minutes || 0) + " 分钟");
+        if (r.status === "ended_early") bits.push("实际 " + Number(r.actual_min || 0) + " 分钟");
+        if (r.coins || r.exp) bits.push("+" + Number(r.coins || 0) + " 金币 / +" + Number(r.exp || 0) + " 经验");
+      } else {
+        bits.push("休息 " + Number(r.actual_min || 0) + " 分钟");
+      }
+      bits.push(r.status_label || "");
+      main.appendChild(el("div", "rmeta", bits.filter(Boolean).join(" · ")));
+      if (r.note) main.appendChild(el("div", "rnote", "心得：" + r.note));
+      row.appendChild(main);
+      if (!isBreak && !r.note && Number(r.id) > 0) {
+        var b = el("button", "rbtn", "补心得");
+        b.type = "button";
+        b.onclick = function () { openRecentNote(r); };
+        row.appendChild(b);
+      }
+      box.appendChild(row);
+    });
+  }
+
+  // ── 操作 ──
+  var presetBtns = document.querySelectorAll("#presetRow .chip");
+  Array.prototype.forEach.call(presetBtns, function (c) {
+    c.onclick = function () {
+      selectedFocusMin = Number(c.dataset.min) || 25;
+      setupDirty = true;
+      $("customMin").value = selectedFocusMin;
+      paintPresets();
+      if (S && S.state && S.state.status === "idle") render();
+    };
+  });
+  $("customMin").oninput = function () {
+    setupDirty = true;
+    var v = parseInt(this.value, 10);
+    if (isFinite(v) && v >= 1 && v <= 180) {
+      selectedFocusMin = v;
+      // 与预设重合就高亮预设，否则不高亮
+      var match = 0;
+      Array.prototype.forEach.call(presetBtns, function (c) { if (Number(c.dataset.min) === v) match = v; });
+      Array.prototype.forEach.call(presetBtns, function (c) { c.classList.toggle("on", Number(c.dataset.min) === match && v === match); });
+      if (S && S.state && S.state.status === "idle") $("startMain").textContent = "开始专注 " + selectedFocusMin + " 分钟";
+    }
+  };
+  $("taskInput").oninput = function () { setupDirty = true; };
+  $("startMain").onclick = function () {
+    if (!S || acting) return;
+    var target = this.getAttribute("data-target") || "focus";
+    if (target === "focus") beginFocusFlow();
+    else mutate("/api/focus/timer/start", { phase: target }, null);
+  };
+  $("startFocusNow").onclick = function () { if (!acting) beginFocusFlow(); };
+  function beginFocusFlow() {
+    var raw = $("customMin").value;
+    var mins = parseInt(raw, 10);
+    if (!isFinite(mins) || mins < 1 || mins > 180) { toast("专注时长要在 1 到 180 分钟之间。"); return; }
+    selectedFocusMin = mins;
+    var task = $("taskInput").value || "";
+    if ($("breathOn").checked) {
+      openBreath(function () { doStartFocus(mins, task); });
+    } else {
+      doStartFocus(mins, task);
+    }
+  }
+  function doStartFocus(mins, task) {
+    mutate("/api/focus/timer/start", { phase: "focus", minutes: mins, task: task }, null).then(function (d) {
+      if (d && d.ok) { setupDirty = false; $("taskInput").value = ""; }
+    });
+  }
+  $("pauseBtn").onclick = function () {
+    if (!S || !S.state || acting) return;
+    if (S.state.status === "paused") mutate("/api/focus/timer/resume", {}, null);
+    else mutate("/api/focus/timer/pause", {}, null);
+  };
+  $("endBtn").onclick = function () { if (!acting) mutate("/api/focus/timer/end", {}, null); };
+  $("noteAddBtn").onclick = function () {
+    if (acting) return;
+    var text = $("noteInput").value || "";
+    if (!text.trim()) { toast("写点什么再收起来吧。"); return; }
+    mutate("/api/focus/notes", { text: text }, null).then(function (d) {
+      if (d && d.ok) $("noteInput").value = "";
+    });
+  };
+  $("noteInput").addEventListener("keydown", function (e) {
+    if (e.key === "Enter") { e.preventDefault(); $("noteAddBtn").click(); }
+  });
+  $("prefsSave").onclick = function () {
+    var patch = {
+      focus_min: parseInt($("prefsFocus").value, 10),
+      short_break_min: parseInt($("prefsShort").value, 10),
+      long_break_min: parseInt($("prefsLong").value, 10),
+      long_break_every: parseInt($("prefsEvery").value, 10),
+      daily_goal_min: parseInt($("prefsGoal").value, 10),
+      auto_next: $("prefsAuto").checked,
+      sound_on: $("prefsSound").checked
+    };
+    var m = $("prefsMsg");
+    m.textContent = "保存中…";
+    mutate("/api/focus/prefs", patch, null).then(function (d) {
+      if (d && d.ok) {
+        m.textContent = "已保存";
+        selectedFocusMin = Number(d.prefs.focus_min) || selectedFocusMin;
+        if (!setupDirty) $("customMin").value = selectedFocusMin;
+        paintPresets();
+        if (S && S.state && S.state.status === "idle") render();
+      } else {
+        m.textContent = "没保存上：" + ((d && d.error) || "再试一次");
+      }
+    });
+  };
+
+  // 近期记录补心得
+  function openRecentNote(r) {
+    recentNoteTarget = Number(r.id) || 0;
+    $("recentNoteFor").textContent = "给「" + (r.task || "这次专注") + "」补一句心得（可选）";
+    $("recentNoteInput").value = "";
+    $("recentNoteBox").hidden = false;
+    try { $("recentNoteInput").focus(); } catch (e) {}
+  }
+  $("recentNoteCancel").onclick = function () { $("recentNoteBox").hidden = true; recentNoteTarget = 0; };
+  $("recentNoteSave").onclick = function () {
+    if (!recentNoteTarget || acting) return;
+    var text = $("recentNoteInput").value || "";
+    if (!text.trim()) { toast("写一句再保存吧。"); return; }
+    mutate("/api/focus/sessions/note", { text: text, session_id: recentNoteTarget }, "这句心得存好了。").then(function (d) {
+      if (d && d.ok) { $("recentNoteBox").hidden = true; recentNoteTarget = 0; }
+    });
+  };
+
+  // ── 呼吸引导 ──
+  function openBreath(next) {
+    breath.next = next;
+    breath.left = 60;
+    breath.on = true;
+    $("breathOverlay").hidden = false;
+    renderBreath();
+    clearInterval(breath.timer);
+    breath.timer = setInterval(function () {
+      if (!breath.on) return;
+      breath.left -= 1;
+      if (breath.left <= 0) { finishBreath(true); return; }
+      renderBreath();
+    }, 1000);
+  }
+  function renderBreath() {
+    var elapsed = 60 - breath.left;
+    var inCycle = elapsed % 14;
+    var phase = inCycle < 4 ? 0 : (inCycle < 8 ? 1 : 2);
+    var c = $("breathCircle");
+    c.className = "breath-circle " + (phase === 0 ? "inhale" : (phase === 1 ? "hold" : "exhale"));
+    $("breathText").textContent = phase === 0 ? "慢慢吸气，数 4 秒" : (phase === 1 ? "轻轻屏住，数 4 秒" : "慢慢呼气，数 6 秒");
+    $("breathLeft").textContent = "还剩 " + Math.max(0, breath.left) + " 秒";
+  }
+  function finishBreath(go) {
+    if (!breath.on && !breath.next) return;
+    breath.on = false;
+    clearInterval(breath.timer);
+    breath.timer = 0;
+    $("breathOverlay").hidden = true;
+    $("breathCircle").className = "breath-circle";
+    var fn = breath.next;
+    breath.next = null;
+    if (go && typeof fn === "function") fn();
+  }
+  $("breathSkip").onclick = function () { finishBreath(true); };
+  $("breathCancel").onclick = function () { finishBreath(false); };
+
+  // ── 庆祝 / 心得 ──
+  function showCelebrate(ev) {
+    var title = "这一轮专注完了";
+    if (ev.type === "early_end") title = "提前收尾，也记下了";
+    else if (ev.type === "break_ended") title = "休息先到这儿";
+    else if (ev.phase === "short_break" || ev.phase === "long_break") title = "休息结束";
+    $("celTitle").textContent = title;
+    $("celMsg").textContent = ev.message || "";
+    var rw = $("celReward");
+    rw.innerHTML = "";
+    var chips = 0;
+    if (Number(ev.coins) > 0 || Number(ev.exp) > 0) {
+      if (Number(ev.coins) > 0) rw.appendChild(el("span", "reward-chip", "🪙 +" + Number(ev.coins) + " 金币"));
+      if (Number(ev.exp) > 0) rw.appendChild(el("span", "reward-chip", "✨ +" + Number(ev.exp) + " 经验"));
+      chips++;
+    }
+    (ev.unlocked || []).forEach(function (a) {
+      rw.appendChild(el("span", "reward-chip ach", "解锁成就：" + (a.name || a.id || "成就")));
+      chips++;
+    });
+    rw.hidden = chips === 0;
+    var cn = $("celNotes");
+    if (Number(ev.notes_open) > 0) {
+      cn.textContent = "专注时攒了 " + Number(ev.notes_open) + " 张小纸条，休息时在下面翻翻看。";
+      cn.hidden = false;
+    } else { cn.hidden = true; }
+    var cr = $("celReflect");
+    celSessionId = 0;
+    if (ev.phase === "focus" && Number(ev.session_id) > 0) {
+      celSessionId = Number(ev.session_id);
+      cr.hidden = false;
+      $("reflectInput").value = "";
+      $("reflectInput").disabled = false;
+      $("reflectSave").disabled = false;
+      $("reflectSave").textContent = "存下这句";
+      $("reflectInput").placeholder = ev.task ? ("「" + ev.task + "」这轮，顺不顺？下次想怎么改？") : "刚才顺不顺？下次想怎么改？";
+    } else {
+      cr.hidden = true;
+    }
+    $("celebrate").hidden = false;
+  }
+  $("celebrateClose").onclick = function () { $("celebrate").hidden = true; };
+  $("celebrate").onclick = function (e) { if (e.target === this) this.hidden = true; };
+  $("reflectSave").onclick = function () {
+    if (acting || !celSessionId) return;
+    var text = $("reflectInput").value || "";
+    if (!text.trim()) { toast("写一句再保存吧，不写也没关系。"); return; }
+    mutate("/api/focus/sessions/note", { text: text, session_id: celSessionId }, "这句心得存好了。").then(function (d) {
+      if (d && d.ok) {
+        $("reflectSave").textContent = "存好了";
+        $("reflectSave").disabled = true;
+        $("reflectInput").disabled = true;
+      }
+    });
+  };
+
+  // ── 轮询 / 时钟 ──
+  $("retryBtn").onclick = function () { refresh(false); };
+  function startPoll() {
+    clearInterval(pollTimer);
+    pollTimer = setInterval(function () {
+      if (document.hidden) return;
+      if (acting) return;
+      refresh(true);
+    }, 1000);
+  }
+  function startTick() {
+    clearInterval(tickTimer);
+    tickTimer = setInterval(function () { paintClock(); }, 200);
+  }
+  document.addEventListener("visibilitychange", function () { if (!document.hidden) refresh(true); });
+
+  paintPresets();
+  try { $("ringProgress").style.strokeDasharray = RING_C + " " + RING_C; } catch (e) {}
+  refresh(false).then(function () {
+    if (S) { prefsFilled = true; }
+  });
+  startPoll();
+  startTick();
+})();
+</script>
+</body>
+</html>

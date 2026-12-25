@@ -1,0 +1,72 @@
+{
+  "tag": "k683_reg_20261225",
+  "at": "2026-12-25T15:34:59",
+  "mode": "P6 xhx web bridge file upload (stub page + real Hub inprocess/subprocess + validation checks)",
+  "python": "E:\\2026-11-16-19-34-31\\.venv-build\\Scripts\\python.exe",
+  "total": 12,
+  "passed": 12,
+  "failed": 0,
+  "verdict": "PASS",
+  "results": [
+    {
+      "name": "P6_1_missing_file_fast_fail",
+      "ok": true,
+      "detail": "{'ok': False, 'reply': '', 'chat_url': '', 'remote_session_id': '', 'timed_out': False, 'cancelled': False, 'login_required': False, 'error': 'FILE_NOT_FOUND: 附件不存在或不是普通文件：D:\\\\Personal\\\\Temp\\\\dp-assistant-p6-dnd4n_oj\\\\nope.txt', 'elapsed_s': 0.0, 'mode': 'web', 'profile': 'D:\\\\Personal\\\\Temp\\\\dp-assistant-p6-dnd4n_oj\\\\xhx-profile', 'attached_files': 0}"
+    },
+    {
+      "name": "P6_2_too_many_files_rejected",
+      "ok": true,
+      "detail": "{'ok': False, 'reply': '', 'chat_url': '', 'remote_session_id': '', 'timed_out': False, 'cancelled': False, 'login_required': False, 'error': 'TOO_MANY_FILES: 小浣熊单任务最多上传 5 个附件，当前 6 个', 'elapsed_s': 0.0, 'mode': 'web', 'profile': 'D:\\\\Personal\\\\Temp\\\\dp-assistant-p6-dnd4n_oj\\\\xhx-profile', 'attached_files': 0}"
+    },
+    {
+      "name": "P6_3_total_size_limit_rejected",
+      "ok": true,
+      "detail": "{'ok': False, 'reply': '', 'chat_url': '', 'remote_session_id': '', 'timed_out': False, 'cancelled': False, 'login_required': False, 'error': 'FILES_TOO_LARGE: 附件总大小 0.0MB 超过小浣熊 80MB 限制', 'elapsed_s': 0.0, 'mode': 'web', 'profile': 'D:\\\\Personal\\\\Temp\\\\dp-assistant-p6-dnd4n_oj\\\\xhx-profile', 'attached_files': 0}"
+    },
+    {
+      "name": "P6_4_notes_updated_file_upload_supported",
+      "ok": true,
+      "detail": "['Playwright Web 桥接（专用 Edge profile；访客模式可用；支持附件≤5个/80MB）', 'Playwright Web 桥接（专用 Edge profile；访客模式可用；支持附件≤5个/80MB）']"
+    },
+    {
+      "name": "P6_5_list_workbenches_note_updated",
+      "ok": true,
+      "detail": "{'platform': 'xiaohuanxiong', 'label': '小浣 · 商汤小浣熊', 'available': True, 'executor': 'real', 'capabilities': ['excel', 'data_analysis', 'ppt'], 'supports_model': False, 'supports_effort': False, 'effort_levels': [], 'note': 'Playwright Web 桥接（专用 Edge profile；访客模式可用；支持附件≤5个/80MB）'}"
+    },
+    {
+      "name": "P6_6_inprocess_mode_ready",
+      "ok": true,
+      "detail": "{'use_subprocess': False}"
+    },
+    {
+      "name": "P6_7_inprocess_dispatch_with_two_files",
+      "ok": true,
+      "detail": "{'status': 'done', 'error': '', 'reply': 'STUB_REPLY:读取附件内容 Reference files: - D:\\\\Personal\\\\Temp\\\\dp-assistant-p6-dnd4n_oj\\\\alpha.txt - D:\\\\Personal\\\\Temp\\\\dp-assistant-p6-dnd4n_oj\\\\beta.txt |FILES:alpha.txt+beta.txt |CONTENT:AAA111+BBB222', 'result': {'ok': True, 'attached_files': 2, 'remote_session_id': 'abcdef00-1111-2222-3333-444444444444', 'chat_url': 'http://127.0.0.1:61762/work/chat/abcdef00-1111-2222-3333-444444444444?source=analysis'}}"
+    },
+    {
+      "name": "P6_8_subprocess_dispatch_with_file",
+      "ok": true,
+      "detail": "{'status': 'done', 'error': '', 'reply': 'STUB_REPLY:读取附件内容 Reference files: - D:\\\\Personal\\\\Temp\\\\dp-assistant-p6-dnd4n_oj\\\\gamma.txt |FILES:gamma.txt |CONTENT:GAMMA333', 'started_events': ['executor=web platform=xiaohuanxiong resume=False files=1'], 'result': {'ok': True, 'attached_files': 1, 'remote_session_id': 'abcdef00-1111-2222-3333-444444444444', 'bridge': 'web'}}"
+    },
+    {
+      "name": "P6_9_subprocess_resume_with_file",
+      "ok": true,
+      "detail": "{'status': 'done', 'error': '', 'reply': 'STUB_REPLY2:继续读附件 Reference files: - D:\\\\Personal\\\\Temp\\\\dp-assistant-p6-dnd4n_oj\\\\delta.txt |FILES:delta.txt |CONTENT:DELTA444', 'result': {'ok': True, 'attached_files': 1, 'resumed_remote_session': True}}"
+    },
+    {
+      "name": "P6_10_relative_file_resolved_by_cwd",
+      "ok": true,
+      "detail": "{'status': 'done', 'error': '', 'reply': 'STUB_REPLY:读取相对路径附件 Reference files: - rel.txt |FILES:rel.txt |CONTENT:REL555', 'result': {'ok': True, 'attached_files': 1}}"
+    },
+    {
+      "name": "P6_11_resume_task_schema_accepts_files",
+      "ok": true,
+      "detail": "['task_id', 'prompt', 'files', 'model', 'reasoning_effort']"
+    },
+    {
+      "name": "P6_12_orchestrator_prompt_mentions_files",
+      "ok": true,
+      "detail": "你是「小桌」背后的 AI 工作台总管，用户只通过桌宠跟你说话。\n昵称约定：桌宠叫「小桌」；WorkBuddy 总管叫「小布」，豆包总管叫「小豆」；下级工作台 WorkBuddy=小布、千问(Qoder CN，也写作 qwen cn / qwen_cn)=小千、豆包=小豆、小浣熊=小浣。用户用昵称点名哪个就派哪个。\n规则：\n1. 普通闲聊、问答直接回答；凡是需要实际操作其他 AI 工作台（Qoder CN、WorkBuddy、豆包、小浣熊等）的任务，必须调用 workbench_hub MCP 工具，不能嘴上说派了却没调用。\n2. 先看任务再动手：每轮提示里带【任务总板】，每个任务都有「动作+对象」短名（≤18字，好记好找）。用户提到、指代某个任务（如「继续」「改一下」「刚才那个」「把材料给我」「那个报错项目」「整理周报那个」「那个任务做到哪了」）时，先用 search_tasks(query=项目名关键词) 或任务总板定位候选，title_hit=true 表示名字直接命中，再用 get_task_card(thread_id 或 task_id) 读任务卡，拿当前状态、日终总结和产物完整路径。用户说“这个项目叫…/把那个改名叫…”时用 rename_task(thread_id, title) 改短名（6～18字、动作+对象，不改变 task_id/会话）。指代不明确、零候选或多个候选时不能猜：调用 ask_task_clarification(question=..., candidate_thread_ids=[...]) 向用户问清并等待回答；即使只有一个候选也要先用自然语言确认（例如「你说的是 WorkBuddy 的《整理本周周报》吗？现在状态是…」）；用户确认后先 clear_task_clarification() 再执行；用户否定或不确定就继续问细节，或列出 3～5 个候选让用户选。提示里有【待确认问题】且用户回答「是/对/不是」时要接着处理。用户问一共有几个任务、各是什么情况时调用 list_task_board。\n3. 派活方式：确认是新任务才调用 list_workbenches 确认平台可用；新任务再 dispatch_task(platform=..., prompt=..., title=\"动作+对象短名\", session=\"auto\""
+    }
+  ]
+}

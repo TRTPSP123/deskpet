@@ -12,6 +12,7 @@
 from __future__ import annotations
 
 import json
+import os
 import threading
 import time
 
@@ -48,31 +49,55 @@ def _load() -> dict:
         raw = json.loads(p.read_text(encoding="utf-8"))
         if not isinstance(raw, dict):
             return _empty()
-        counts = raw.get("counts") if isinstance(raw.get("counts"), dict) else {}
-        last = int(raw.get("last") or 0)
-        if last and (int(time.time() * 1000) - last) > MAX_AGE_MS:
+        if not isinstance(raw.get("counts"), dict):
+            return _empty()
+        counts = raw["counts"]
+        raw_last = raw.get("last", 0)
+        if isinstance(raw_last, bool) or raw_last is None or raw_last == "":
+            return _empty()
+        try:
+            last = int(raw_last)
+        except (TypeError, ValueError, OverflowError):
+            return _empty()
+        now = int(time.time() * 1000)
+        if last <= 0:
+            return _empty()
+        if last > now + 60 * 1000:
+            return _empty()
+        if (now - last) > MAX_AGE_MS:
             return _empty()
         clean = {}
         for k, v in counts.items():
             if k in KINDS:
+                if isinstance(v, bool):
+                    continue
                 try:
                     n = int(v)
                 except Exception:
                     n = 0
                 if n > 0:
                     clean[k] = min(MAX_PER_KIND, n)
+        if not clean:
+            return _empty()
         return {"counts": clean, "last": last}
     except Exception:
         return _empty()
 
 
 def _save(data: dict) -> None:
+    tmp = None
     try:
         p = _path()
         p.parent.mkdir(parents=True, exist_ok=True)
-        p.write_text(json.dumps(data, ensure_ascii=False), encoding="utf-8")
+        tmp = p.with_name(p.name + ".tmp")
+        tmp.write_text(json.dumps(data, ensure_ascii=False), encoding="utf-8")
+        os.replace(tmp, p)
     except Exception:
-        pass
+        try:
+            if tmp is not None and tmp.exists():
+                tmp.unlink()
+        except Exception:
+            pass
 
 
 def record(kind: str, n: int = 1) -> dict:

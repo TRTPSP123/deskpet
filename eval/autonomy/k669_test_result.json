@@ -1,0 +1,353 @@
+{
+  "passed": 69,
+  "failed": 0,
+  "total": 69,
+  "checks": [
+    {
+      "name": "identity.user.display_avatar == U",
+      "ok": true,
+      "detail": "uploaded"
+    },
+    {
+      "name": "identity.pet.display_avatar == B",
+      "ok": true,
+      "detail": "uploaded"
+    },
+    {
+      "name": "identity.pet.nickname == 小明",
+      "ok": true,
+      "detail": "小明"
+    },
+    {
+      "name": "identity.pet.gender == female",
+      "ok": true,
+      "detail": "female"
+    },
+    {
+      "name": "identity.background.gender == female",
+      "ok": true,
+      "detail": "female"
+    },
+    {
+      "name": "identity.background.default_url == female bg",
+      "ok": true,
+      "detail": "/img/empty-chat-f.webp"
+    },
+    {
+      "name": "identity bg effective chat/moments == female default",
+      "ok": true,
+      "detail": "{\"background.chat\": \"/img/empty-chat-f.webp\", \"background.moments\": \"/img/empty-chat-f.webp\"}"
+    },
+    {
+      "name": "identity bg sources == default",
+      "ok": true,
+      "detail": "{\"background.chat\": \"default\", \"background.moments\": \"default\"}"
+    },
+    {
+      "name": "backgrounds catalog has gender/default/effective",
+      "ok": true,
+      "detail": "{\"gender\": \"female\", \"default_url\": \"/img/empty-chat-f.webp\"}"
+    },
+    {
+      "name": "identity.pet_window.source == pack_animation",
+      "ok": true,
+      "detail": "pack_animation"
+    },
+    {
+      "name": "identity.pet_window.animation_url has chroma_bride",
+      "ok": true,
+      "detail": "/petpacks/pack_0f891642/animations/chroma_bride_turn.webm"
+    },
+    {
+      "name": "characters default display_avatar_url == B",
+      "ok": true,
+      "detail": "data:image/jpeg;base64,/9j/4AAQSkZJRgABA"
+    },
+    {
+      "name": "second character created",
+      "ok": true,
+      "detail": "c_0408575b"
+    },
+    {
+      "name": "group created",
+      "ok": true,
+      "detail": "g_af0f0558"
+    },
+    {
+      "name": "group default member display_avatar_url == B",
+      "ok": true,
+      "detail": "data:image/jpeg;base64,/9j/4AAQSkZJRgABA"
+    },
+    {
+      "name": "group all members have image display_avatar_url",
+      "ok": true,
+      "detail": "[\"data:image/jpeg;base64,/\", \"/icons/avatar-bot-f-2.pn\"]"
+    },
+    {
+      "name": "upload background returns effective chat == upload",
+      "ok": true,
+      "detail": "/backgrounds/bg_82e6a002.png"
+    },
+    {
+      "name": "upload background effective moments == shared upload",
+      "ok": true,
+      "detail": "{\"background.chat\": \"upload\", \"background.moments\": \"shared_upload\"}"
+    },
+    {
+      "name": "delete background -> back to female default",
+      "ok": true,
+      "detail": "{\"background.chat\": \"default\", \"background.moments\": \"default\"}"
+    },
+    {
+      "name": "p1 shell chip img == B",
+      "ok": true,
+      "detail": "len=7023 text="
+    },
+    {
+      "name": "p1 shell #face fallback == B (pack has no cover)",
+      "ok": true,
+      "detail": "face=data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAQDA len=7023"
+    },
+    {
+      "name": "p1 shell role window pack video present",
+      "ok": true,
+      "detail": "[{\"src\": \"http://127.0.0.1:52460/petpacks/pack_0f891642/animations/chroma_bride.webm\", \"cls\": \"\", \"w\": 264}]"
+    },
+    {
+      "name": "p1 shell PET.data loaded",
+      "ok": true,
+      "detail": "小明"
+    },
+    {
+      "name": "p1 chat bg source == default",
+      "ok": true,
+      "detail": "default"
+    },
+    {
+      "name": "p1 chat bg url == female default",
+      "ok": true,
+      "detail": "/img/empty-chat-f.webp"
+    },
+    {
+      "name": "p1 chat empty illustration hidden (no duplicate)",
+      "ok": true,
+      "detail": "none"
+    },
+    {
+      "name": "p1 chat user bubbles == U",
+      "ok": true,
+      "detail": "n=1"
+    },
+    {
+      "name": "p1 chat pet bubbles == B",
+      "ok": true,
+      "detail": "n=1"
+    },
+    {
+      "name": "p1 group member chips use image avatars (default=B)",
+      "ok": true,
+      "detail": "[\"data:image/jpeg;base64,/9j/4AAQSkZ\", \"/icons/avatar-bot-f-2.png\"]"
+    },
+    {
+      "name": "p1 group stage actors use image avatars (default=B)",
+      "ok": true,
+      "detail": "[\"data:image/jpeg;base64,/9j/4AAQSkZ\", \"/icons/avatar-bot-f-2.png\"]"
+    },
+    {
+      "name": "p1 group user bubble == U",
+      "ok": true,
+      "detail": "n=1"
+    },
+    {
+      "name": "p1 group pet bubble == B (default char; 2nd char own avatar is image)",
+      "ok": true,
+      "detail": "n=2"
+    },
+    {
+      "name": "p1 social char cards use image avatars (default=B, no letter avatars)",
+      "ok": true,
+      "detail": "{\"cards\": [\"data:image/jpeg;base64,/9j/4AAQSkZ\", \"/icons/avatar-bot-f-2.png\"], \"text\": []}"
+    },
+    {
+      "name": "p1 social moment owners == B",
+      "ok": true,
+      "detail": "n=4"
+    },
+    {
+      "name": "p1 moments bg == female default",
+      "ok": true,
+      "detail": "default /img/empty-chat-f.webp"
+    },
+    {
+      "name": "p1 moments .ava uses uploaded B",
+      "ok": true,
+      "detail": "n=2"
+    },
+    {
+      "name": "p1 moments title uses pet name 小明",
+      "ok": true,
+      "detail": "小明的朋友圈"
+    },
+    {
+      "name": "p1 care #petImg == B",
+      "ok": true,
+      "detail": "data:image/jpeg;base64,/9j/4AAQSkZJRgABA"
+    },
+    {
+      "name": "p1 mini role window plays pack animation",
+      "ok": true,
+      "detail": "{\"pet\": \"data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAQDAwMDAgQDAwMEBAQFBgoGBgUFBgwICQcKDgwPDg4MDQ0PERYTDxAVEQ0NExoTFRcYGRkZDxIbHRsYHRYYGRj/2wBDAQQE"
+    },
+    {
+      "name": "p1 voice-light role window (pack or uploaded) not hardcoded male default",
+      "ok": true,
+      "detail": "{\"img\": \"data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAQDAwMDAgQDAwMEBAQFBgoGBgUFBgwICQcKDgwPDg4MDQ0PERYTDxAVEQ0NExoTFRcYGRkZDxIbHRsYHRYYGRj/2wBDAQQEBAYFBgsGBgsYEA0QGBgYGBgYGBgYGBgYGBgYGBgY"
+    },
+    {
+      "name": "p2 shell chip img == B2 after avatar change",
+      "ok": true,
+      "detail": "len=6855"
+    },
+    {
+      "name": "p2 shell #face == B2",
+      "ok": true,
+      "detail": "len=6855"
+    },
+    {
+      "name": "p2 chat user bubbles == U2",
+      "ok": true,
+      "detail": "n=2"
+    },
+    {
+      "name": "p2 chat pet bubbles == B2",
+      "ok": true,
+      "detail": "n=2"
+    },
+    {
+      "name": "p2 chat bg == uploaded & source upload",
+      "ok": true,
+      "detail": "upload /backgrounds/bg_0ac2fb17.png"
+    },
+    {
+      "name": "p2 moments bg == same uploaded background",
+      "ok": true,
+      "detail": "shared_upload /backgrounds/bg_0ac2fb17.png"
+    },
+    {
+      "name": "p2 moments ava == B2",
+      "ok": true,
+      "detail": "n=2"
+    },
+    {
+      "name": "p2 care #petImg == B2",
+      "ok": true,
+      "detail": "data:image/jpeg;base64,/9j/4AAQSkZJRgABA"
+    },
+    {
+      "name": "p2 group chips/actors use image avatars (default=B2)",
+      "ok": true,
+      "detail": "[\"data:image/jpeg;base64,/9j/4AAQSkZ\", \"/icons/avatar-bot-f-2.png\"]"
+    },
+    {
+      "name": "p2 social cards follow new avatar (default=B2)",
+      "ok": true,
+      "detail": "[\"data:image/jpeg;base64,/9j/4AAQSkZ\", \"/icons/avatar-bot-f-2.png\"]"
+    },
+    {
+      "name": "p3 shell chip == system male avatar",
+      "ok": true,
+      "detail": "http://127.0.0.1:52460/icons/avatar-bot.png"
+    },
+    {
+      "name": "p3 shell #face == system male avatar",
+      "ok": true,
+      "detail": "http://127.0.0.1:52460/icons/avatar-bot.png?t=1798095161845"
+    },
+    {
+      "name": "p3 chat user bubbles == system user avatar",
+      "ok": true,
+      "detail": "n=2"
+    },
+    {
+      "name": "p3 chat pet bubbles == system male avatar",
+      "ok": true,
+      "detail": "n=2"
+    },
+    {
+      "name": "p3 chat bg == male default",
+      "ok": true,
+      "detail": "default /img/empty-chat.png"
+    },
+    {
+      "name": "p3 moments bg == male default",
+      "ok": true,
+      "detail": "default /img/empty-chat.png"
+    },
+    {
+      "name": "p3 moments ava == system male avatar",
+      "ok": true,
+      "detail": "['url(\"http://127.0.0.1:52460/icons/avatar-bot.png\")', 'url(\"http://127.0.0.1:52460/icons/avatar-bot.png\")']"
+    },
+    {
+      "name": "p3 care #petImg == system male avatar",
+      "ok": true,
+      "detail": "http://127.0.0.1:52460/icons/avatar-bot.png"
+    },
+    {
+      "name": "p3 group chips/actors == system avatars by gender (no letters)",
+      "ok": true,
+      "detail": "[\"/icons/avatar-bot.png\", \"/icons/avatar-bot-f-2.png\"]"
+    },
+    {
+      "name": "p3 social cards == system avatars by gender (no letters)",
+      "ok": true,
+      "detail": "{\"cards\": [\"/icons/avatar-bot.png\", \"/icons/avatar-bot-f-2.png\"], \"text\": []}"
+    },
+    {
+      "name": "p4 shell chip == system female look2 avatar",
+      "ok": true,
+      "detail": "http://127.0.0.1:52460/icons/avatar-bot-f-2.png"
+    },
+    {
+      "name": "p4 shell #face == system female look2 avatar",
+      "ok": true,
+      "detail": "http://127.0.0.1:52460/icons/avatar-bot-f-2.png?t=1798095173112"
+    },
+    {
+      "name": "p4 chat pet bubbles == system female look2 avatar",
+      "ok": true,
+      "detail": "n=2"
+    },
+    {
+      "name": "p4 chat bg == female default",
+      "ok": true,
+      "detail": "default /img/empty-chat-f.webp"
+    },
+    {
+      "name": "p4 moments bg == female default",
+      "ok": true,
+      "detail": "default /img/empty-chat-f.webp"
+    },
+    {
+      "name": "p4 care #petImg == system female look2 avatar",
+      "ok": true,
+      "detail": "http://127.0.0.1:52460/icons/avatar-bot-f-2.png"
+    },
+    {
+      "name": "p4 group chips/actors use female look2 (default) + image avatars",
+      "ok": true,
+      "detail": "[\"/icons/avatar-bot-f-2.png\", \"/icons/avatar-bot-f-2.png\"]"
+    },
+    {
+      "name": "p4 social cards == system female look2 avatar (no letters)",
+      "ok": true,
+      "detail": "{\"cards\": [\"/icons/avatar-bot-f-2.png\", \"/icons/avatar-bot-f-2.png\"], \"text\": []}"
+    },
+    {
+      "name": "no page JS errors in shell pages",
+      "ok": true,
+      "detail": ""
+    }
+  ],
+  "errors": []
+}

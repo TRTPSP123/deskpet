@@ -1,0 +1,214 @@
+{
+  "tag": "k685_reg_20261225",
+  "at": "2026-12-25T17:27:07",
+  "passed": 41,
+  "total": 41,
+  "failed": 0,
+  "results": [
+    {
+      "name": "A1_auto_title_cleans_shell_keeps_action_object",
+      "ok": true,
+      "detail": "{\"mismatch\": []}"
+    },
+    {
+      "name": "A2_multiline_uses_first_line_and_strips_list_markdown",
+      "ok": true,
+      "detail": "{\"ml\": \"整理本周周报\", \"ml2\": \"生成早报\", \"ml3\": \"修复登录接口\"}"
+    },
+    {
+      "name": "A3_empty_or_meaningless_falls_back_to_unnamed",
+      "ok": true,
+      "detail": "[[\"\", \"未命名任务\"], [\"   \", \"未命名任务\"], [\"\\n\\n\", \"未命名任务\"], [\"？？？\", \"未命名任务\"], [\"！\", \"未命名任务\"], [\"请\", \"未命名任务\"], [\"那个\", \"未命名任务\"], [\"一下\", \"未命名任务\"], [\"。。。\", \"未命名任务\"]]"
+    },
+    {
+      "name": "A4_auto_title_never_exceeds_18_chars_and_no_ugly_tail",
+      "ok": true,
+      "detail": "[[\"那个桌宠热点站每天 10:37 的日更闭环还可以再优化一下\", \"桌宠热点站每天 10:37\"], [\"把《猜猜我有多爱你》做成抖音竖屏绘本视频并发布到抖音和小红书两个平台\", \"把《猜猜我有多爱你》做成抖音竖屏绘本\"], [\"调研13万星开源AI配音工具，评估方言、克隆、情绪控制、商用协议与接入成本，判断是否可接入绘本/漫剧配音管线\", \"调研13万星开源AI配音工具\"], [\"帮我把 F 盘桌宠热点站每天的简报和策划整理成一份可以发给团队看的周报文档并附上全部证据截图\", \"把 F 盘桌宠热点站每天的简报和策划\"]]"
+    },
+    {
+      "name": "A5_auto_title_is_idempotent",
+      "ok": true,
+      "detail": "[]"
+    },
+    {
+      "name": "A6_manual_title_trims_wrappers_keeps_content_and_caps_24",
+      "ok": true,
+      "detail": "{\"mout\": [[\"  《整理本周周报》  \", \"整理本周周报\"], [\"“修复登录接口报错”。\", \"修复登录接口报错\"], [\"日报：早报与晚报\", \"日报：早报与晚报\"], [\"### 桌宠AI管家\", \"桌宠AI管家\"]], \"mlong\": \"一个特别特别特别长的项目名字一个特别特别特别长的\", \"mlen\": 24}"
+    },
+    {
+      "name": "A7_term_match_quality_exact_fuzzy_and_miss",
+      "ok": true,
+      "detail": "{\"zhengli\": 0.45, \"miss\": 0.0}"
+    },
+    {
+      "name": "B1_dispatch_auto_short_title_sync_session_and_card",
+      "ok": true,
+      "detail": "{\"r1\": {\"task_title\": \"整理本周周报\", \"title_source\": \"auto\", \"thread_id\": \"task_2ee8a9b5c4d1\", \"session_id\": \"sess_bc5ce881ef\"}, \"card\": {\"title\": \"整理本周周报\", \"goal\": \"帮我整理本周周报并生成周报.md\\n详细要求：汇总本周所有任务和产物\"}, \"sess\": \"整理本周周报\"}"
+    },
+    {
+      "name": "B2_duplicate_auto_title_gets_numeric_suffix_and_new_thread_session",
+      "ok": true,
+      "detail": "{\"r2_title\": \"整理本周周报·2\", \"th\": \"task_d0a877912fbe\", \"sid\": \"sess_603b81b7ad\"}"
+    },
+    {
+      "name": "B3_continuation_keeps_original_short_title_and_reuses_session",
+      "ok": true,
+      "detail": "{\"task_title\": \"整理本周周报\", \"reused\": true}"
+    },
+    {
+      "name": "B4_explicit_title_is_manual_and_keeps_full_prompt",
+      "ok": true,
+      "detail": "{\"r4\": {\"task_title\": \"修复登录接口超时\", \"title_source\": \"manual\", \"thread_id\": \"task_1524f7884e66\", \"session_id\": \"sess_13e56afa6a\"}, \"goal\": \"修复登录接口鉴权超时问题，并补上回归测试\"}"
+    },
+    {
+      "name": "B5_continuation_with_title_renames_thread_and_all_bound_sessions",
+      "ok": true,
+      "detail": "{\"r5\": {\"task_title\": \"登录鉴权修复\", \"title_source\": \"manual\", \"session_reused\": true}, \"sessions\": [{\"session_id\": \"sess_13e56afa6a\", \"platform\": \"workbuddy\", \"alias\": \"\", \"title\": \"修复登录接口超时\", \"cwd\": \"D:\\\\Personal\\\\Temp\\\\dp-k682-v7tfsjc1\\\\hub-workspaces\\\\workbuddy\", \"remote_session_id\": \"\", \"created_at\": 1798190827029, \"updated_at\": 1798190827048, \"thread_id\": \"task_1524f7884e66\", \"task_title\": \"登录鉴权修复\", \"opened_task_id\": \"task_1524f7884e66\", \"last_task_id\": \"task_17d9ceda2c2a\", \"reuse_count\": 1}]}"
+    },
+    {
+      "name": "B6_continuation_without_title_keeps_manual_rename",
+      "ok": true,
+      "detail": "{\"task_title\": \"登录鉴权修复\", \"source\": \"manual\"}"
+    },
+    {
+      "name": "B7_duplicate_manual_title_also_gets_unique_suffix",
+      "ok": true,
+      "detail": "{\"title\": \"整理本周周报·3\", \"th\": \"task_fcebc227515f\"}"
+    },
+    {
+      "name": "B8_overlong_manual_title_capped_at_24_and_card_matches",
+      "ok": true,
+      "detail": "{\"len\": 24, \"title\": \"超长项目名超长项目名超长项目名超长项目名超长项目\"}"
+    },
+    {
+      "name": "B9_mixed_latin_number_title_preserved",
+      "ok": true,
+      "detail": "{\"title\": \"修复 v2.3 API 鉴权超时\"}"
+    },
+    {
+      "name": "C1_rename_task_by_thread_syncs_card_sessions_doc",
+      "ok": true,
+      "detail": "{\"rn1\": {\"ok\": true, \"thread_id\": \"task_2ee8a9b5c4d1\", \"title\": \"改名后的周报项目\", \"title_source\": \"manual\", \"renamed_sessions\": 1, \"doc_path\": \"D:\\\\Personal\\\\Temp\\\\dp-k682-v7tfsjc1\\\\boards\\\\tasks\\\\task_2ee8a9b5c4d1.md\"}, \"card\": \"改名后的周报项目\", \"sess_task_title\": \"改名后的周报项目\"}"
+    },
+    {
+      "name": "C2_rename_task_by_task_id_resolves_same_thread_and_updates_all_sessions",
+      "ok": true,
+      "detail": "{\"rn2\": {\"ok\": true, \"thread_id\": \"task_2ee8a9b5c4d1\", \"title\": \"周报导出与分发\", \"title_source\": \"manual\", \"renamed_sessions\": 1, \"doc_path\": \"D:\\\\Personal\\\\Temp\\\\dp-k682-v7tfsjc1\\\\boards\\\\tasks\\\\task_2ee8a9b5c4d1.md\"}, \"titles\": [\"周报导出与分发\"]}"
+    },
+    {
+      "name": "C3_rename_task_rejects_empty_unknown_and_missing_refs_cleanly",
+      "ok": true,
+      "detail": "{\"e1\": \"ValueError: EMPTY_TITLE\", \"e2\": \"ValueError: TASK_CARD_NOT_FOUND: th_k682_not_exist\", \"e3\": \"ValueError: MISSING_THREAD_OR_TASK_ID\", \"e4\": \"ValueError: TASK_CARD_NOT_FOUND: th_k682_not_exist\"}"
+    },
+    {
+      "name": "C4_rename_task_duplicate_name_gets_suffix_without_touching_other_card",
+      "ok": true,
+      "detail": "{\"rn3\": {\"ok\": true, \"thread_id\": \"task_1524f7884e66\", \"title\": \"周报导出与分发·2\", \"title_source\": \"manual\", \"renamed_sessions\": 1, \"doc_path\": \"D:\\\\Personal\\\\Temp\\\\dp-k682-v7tfsjc1\\\\boards\\\\tasks\\\\task_1524f7884e66.md\"}}"
+    },
+    {
+      "name": "C5_rename_task_manual_title_trimmed_and_capped_24",
+      "ok": true,
+      "detail": "{\"title\": \"（超长名字）很长的项目名称很长的项目名称很长的项\", \"len\": 24}"
+    },
+    {
+      "name": "C6_rename_does_not_create_tasks_or_sessions",
+      "ok": true,
+      "detail": "{\"tasks\": [9, 9], \"sessions\": [6, 6]}"
+    },
+    {
+      "name": "C7_manual_title_survives_refresh_and_card_sync",
+      "ok": true,
+      "detail": "{\"card\": \"周报导出与分发\", \"source\": \"manual\"}"
+    },
+    {
+      "name": "D1_search_by_exact_project_name_ranks_first_with_title_hit",
+      "ok": true,
+      "detail": "{\"top\": {\"thread_id\": \"task_2ee8a9b5c4d1\", \"platform\": \"workbuddy\", \"title\": \"周报导出与分发\", \"title_source\": \"manual\", \"title_hit\": true, \"status\": \"done\", \"status_label\": \"已完成\", \"summary\": \"帮我整理本周周报并生成周报.md\\n详细要求：汇总本周所有任务和产物\", \"latest_task_id\": \"task_87e7b48ca9f6\", \"updated_at\": 1798190826957, \"artifacts\": [], \"artifact_count\": 0, \"score\": 35.0, \"snippet\": \"周报导出与分发\", \"doc_path\": \"D:\\\\Personal\\\\Temp\\\\dp-k682-v7tfsjc1\\\\boards\\\\tasks\\\\task_2ee8a9b5c4d1.md\"}}"
+    },
+    {
+      "name": "D2_search_by_thread_id_finds_task",
+      "ok": true,
+      "detail": "{\"top\": {\"thread_id\": \"task_2ee8a9b5c4d1\", \"title\": \"周报导出与分发\", \"score\": 16.0}}"
+    },
+    {
+      "name": "D3_search_by_keyword_finds_title_matches_and_suffix_variants",
+      "ok": true,
+      "detail": "{\"titles\": [\"整理本周周报·3\", \"周报导出与分发\", \"整理本周周报·2\"]}"
+    },
+    {
+      "name": "D4_search_tolerates_reordered_chinese_query_words",
+      "ok": true,
+      "detail": "{\"titles\": [\"整理本周周报·3\", \"整理本周周报·2\", \"周报导出与分发\"]}"
+    },
+    {
+      "name": "D5_search_multi_terms_and_mixed_case_latin",
+      "ok": true,
+      "detail": "{\"login\": [\"（超长名字）很长的项目名称很长的项目名称很长的项\"], \"api\": [\"修复 v2.3 API 鉴权超时\"]}"
+    },
+    {
+      "name": "D6_search_no_match_returns_zero_and_empty_query_lists_all",
+      "ok": true,
+      "detail": "{\"none\": 0, \"all\": 6}"
+    },
+    {
+      "name": "D7_search_results_include_title_source_and_note_contract",
+      "ok": true,
+      "detail": "{\"note\": \"项目名已规范成“动作+对象”短名（≤18字）；同名项目自动带 ·2/·3 后缀；改名字用 rename_task(thread_id,title)。先用 title_hit 候选向用户确认；不确定时调用 ask_task_clarification 并列出候选。\"}"
+    },
+    {
+      "name": "D8_search_phrase_with_space_and_english_ranks_exact_title_first",
+      "ok": true,
+      "detail": "{\"top\": {\"thread_id\": \"task_2dbfb89a39dd\", \"title\": \"Weekly Report 整理\", \"score\": 60.0, \"title_hit\": true}}"
+    },
+    {
+      "name": "E1_legacy_db_without_title_source_column_migrates_and_shortens_auto_title",
+      "ok": true,
+      "detail": "{\"cols\": [\"artifacts_json\", \"created_at\", \"cwd\", \"day_key\", \"doc_path\", \"goal\", \"latest_task_id\", \"platform\", \"root_task_id\", \"session_id\", \"status\", \"summary\", \"thread_id\", \"title\", \"title_source\", \"updated_at\"], \"title\": \"整理本周的周报\"}"
+    },
+    {
+      "name": "E2_normalizer_keeps_manual_title_untouched",
+      "ok": true,
+      "detail": "{\"changed\": 0, \"title\": \"用户亲手起的长名字——不能随便改掉\"}"
+    },
+    {
+      "name": "E3_legacy_auto_title_rewrite_syncs_sessions_task_title",
+      "ok": true,
+      "detail": "{\"card\": \"整理本周周报\", \"sessions\": [\"整理本周周报\"], \"changed\": 1}"
+    },
+    {
+      "name": "F1_get_task_card_exposes_title_source_and_renders_short_name",
+      "ok": true,
+      "detail": "{\"title\": \"周报导出与分发\", \"source\": \"manual\"}"
+    },
+    {
+      "name": "F2_task_board_rows_expose_short_titles_and_title_source",
+      "ok": true,
+      "detail": "{\"titles\": [\"Weekly Report 整理\", \"修复 v2.3 API 鉴权超时\", \"超长项目名超长项目名超长项目名超长项目名超长项目\", \"整理本周周报·3\", \"（超长名字）很长的项目名称很长的项目名称很长的项\", \"周报导出与分发\", \"整理本周周报·2\"]}"
+    },
+    {
+      "name": "F3_list_sessions_query_finds_renamed_project_sessions",
+      "ok": true,
+      "detail": "{\"sessions\": [[\"sess_bc5ce881ef\", \"周报导出与分发\"]]}"
+    },
+    {
+      "name": "F4_rename_task_is_audited",
+      "ok": true,
+      "detail": "{\"n\": 5}"
+    },
+    {
+      "name": "F5_tool_defs_add_title_and_rename_task_with_clear_contract",
+      "ok": true,
+      "detail": "{\"dispatch_title_desc\": \"可选：给这个任务/项目起一个具体、简洁、好懂的名字（建议 6～18 字，动作+对象，如“整理本周周报”“修复登录接口报错”）。不传由 Hub 从首句自动裁剪；续派时传 title 可改名（同步会话title），不传沿用原名\"}"
+    },
+    {
+      "name": "F6_lead_prompt_reminder_and_board_injection_teach_short_names",
+      "ok": true,
+      "detail": "{\"prompt_len\": 2809, \"rem_len\": 347, \"board_len\": 1045}"
+    },
+    {
+      "name": "F7_board_prompt_keeps_short_name_rule_under_many_tasks",
+      "ok": true,
+      "detail": "{\"len\": 1479, \"tail\": \"用 rename_task(thread_id,title)；同一任务续派必须 resume_task(task_id, prompt) 或 dispatch_task(task_ref=thread_id, session 留空)，Hub 会复用该任务已开的会话，禁止每句话 session=new 新开窗口；只有明确另开才 force_new=true；新任务才 dispatch_task（session 留空/auto）；不确定是哪个任务时调用 ask_task_clarification 向用户确认，不能猜。\"}"
+    }
+  ]
+}

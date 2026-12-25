@@ -1,0 +1,235 @@
+{
+  "suite": "k662_browser",
+  "passed": 20,
+  "failed": 0,
+  "total": 20,
+  "results": [
+    {
+      "name": "voice-light 预览页顶部有「← 回小桌主界面」且可见",
+      "ok": true,
+      "detail": "{\"text\": \"← 回小桌主界面\", \"href\": \"/shell.html\", \"vis\": true, \"top\": 24, \"left\": 120}"
+    },
+    {
+      "name": "点「回小桌主界面」→ 真的回到 shell.html",
+      "ok": true,
+      "detail": "http://127.0.0.1:64163/shell.html"
+    },
+    {
+      "name": "voice-light 页无 JS 报错",
+      "ok": true,
+      "detail": "[]"
+    },
+    {
+      "name": "mini_chat 顶栏是带字的「🏠 回房间」按钮（不再是看不懂的 ▣）",
+      "ok": true,
+      "detail": "{\"text\": \"🏠 回房间\", \"title\": \"回到房间主界面\", \"w\": 67, \"h\": 24, \"right\": 310, \"left\": 243, \"fs\": \"11.5px\", \"iw\": 344}"
+    },
+    {
+      "name": "mini_chat「回房间」按钮完整落在 344px 宽的小窗内",
+      "ok": true,
+      "detail": "{\"text\": \"🏠 回房间\", \"title\": \"回到房间主界面\", \"w\": 67, \"h\": 24, \"right\": 310, \"left\": 243, \"fs\": \"11.5px\", \"iw\": 344}"
+    },
+    {
+      "name": "mini_chat 无 JS 报错",
+      "ok": true,
+      "detail": "[]"
+    },
+    {
+      "name": "mini.html 独立打开：__miniHomeState 就绪",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "光标不在桌宠上时，头顶「回房间」不显示（画面里只有桌宠）",
+      "ok": true,
+      "detail": "{\"exists\": true, \"hidden\": true, \"hover\": true, \"hot\": false, \"text\": \"🏠回房间\", \"rect\": {\"left\": 0, \"right\": 0, \"top\": 0, \"bottom\": 0, \"w\": 0, \"h\": 0, \"cx\": 0, \"cy\": 0}, \"winW\": 300, \"winH\": 400}"
+    },
+    {
+      "name": "鼠标停在桌宠身上 → 头顶冒出「🏠 回房间」",
+      "ok": true,
+      "detail": "{\"exists\": true, \"hidden\": false, \"hover\": true, \"hot\": true, \"text\": \"🏠回房间\", \"rect\": {\"left\": 111, \"right\": 189, \"top\": 171, \"bottom\": 196, \"w\": 77, \"h\": 25, \"cx\": 150, \"cy\": 183.375}, \"winW\": 300, \"winH\": 400}"
+    },
+    {
+      "name": "「回房间」在窗口内、水平居中、贴着头顶（不被裁、不挡脸）",
+      "ok": true,
+      "detail": "{\"left\": 111, \"right\": 189, \"top\": 171, \"bottom\": 196, \"w\": 77, \"h\": 25, \"cx\": 150, \"cy\": 183.375}"
+    },
+    {
+      "name": "点桌宠开菜单 → 菜单弹出，同时头顶按钮让位隐藏（不重叠）",
+      "ok": true,
+      "detail": "{\"menu\": true, \"home\": {\"exists\": true, \"hidden\": true, \"hover\": true, \"hot\": true, \"text\": \"🏠回房间\", \"rect\": {\"left\": 0, \"right\": 0, \"top\": 0, \"bottom\": 0, \"w\": 0, \"h\": 0, \"cx\": 0, \"cy\": 0}, \"winW\": 300, \"winH\": 400}}"
+    },
+    {
+      "name": "关掉菜单后再把鼠标停在桌宠上 → 「回房间」能再次冒出（状态不卡死）",
+      "ok": true,
+      "detail": "{\"exists\": true, \"hidden\": false, \"hover\": true, \"hot\": true, \"text\": \"🏠回房间\", \"rect\": {\"left\": 111, \"right\": 189, \"top\": 171, \"bottom\": 196, \"w\": 77, \"h\": 25, \"cx\": 150, \"cy\": 183.375}, \"winW\": 300, \"winH\": 400}"
+    },
+    {
+      "name": "mini.html 无 JS 报错",
+      "ok": true,
+      "detail": "[]"
+    },
+    {
+      "name": "主窗（1668×796）头像下方常驻「💡 说话灯光 · 开」且可见",
+      "ok": true,
+      "detail": "{\"text\": \"💡 说话灯光 · 开\", \"pressed\": \"true\", \"w\": 97, \"h\": 24, \"x\": 1488.5, \"y\": 463.0625, \"right\": 1537, \"vis\": true}"
+    },
+    {
+      "name": "「说话灯光」胶囊落在右侧立绘那一列里（水平不出卡片、在窗口内）",
+      "ok": true,
+      "detail": "{\"vlBtn\": {\"text\": \"💡 说话灯光 · 开\", \"pressed\": \"true\", \"w\": 97, \"h\": 24, \"x\": 1488.5, \"y\": 463.0625, \"right\": 1537, \"vis\": true}, \"facebox\": {\"l\": 1323, \"t\": 102, \"r\": 1654, \"b\": 394}}"
+    },
+    {
+      "name": "点胶囊 → 说话灯光关：文案变『关』、aria-pressed=false、偏好落盘 off、菜单勾选同步",
+      "ok": true,
+      "detail": "{\"txt\": \"💡 说话灯光 · 关\", \"pressed\": \"false\", \"off\": true, \"ls\": \"off\", \"chk\": false}"
+    },
+    {
+      "name": "再点一下 → 说话灯光开（落盘 on）并自动试亮一句（#facebox.voicing=true）",
+      "ok": true,
+      "detail": "{\"enabled\": true, \"sim\": {\"v\": true, \"txt\": \"💡 说话灯光 · 开\", \"ls\": \"on\"}}"
+    },
+    {
+      "name": "「⋯→形象设置」菜单在 796 高窗口里不越界（bottom 收在视口内、超高可滚）",
+      "ok": true,
+      "detail": "{\"hidden\": false, \"top\": 145, \"bottom\": 742.875, \"ih\": 796, \"sh\": 596, \"ch\": 596, \"oy\": \"auto\", \"chk\": {\"t\": 567.203125, \"b\": 580.203125, \"in\": true}, \"pack\": {\"t\": 663.875, \"b\": 695.875, \"in\": true}, \"overlay\": {\"t\": 0, \"b\": 0, \"in\": true}, \"scrollTop\": 0}"
+    },
+    {
+      "name": "菜单滚到底：『说话灯光』『导入形象』都能点到",
+      "ok": true,
+      "detail": "{\"hidden\": false, \"top\": 145, \"bottom\": 742.875, \"ih\": 796, \"sh\": 596, \"ch\": 596, \"oy\": \"auto\", \"chk\": {\"t\": 567.203125, \"b\": 580.203125, \"in\": true}, \"pack\": {\"t\": 663.875, \"b\": 695.875, \"in\": true}, \"overlay\": {\"t\": 0, \"b\": 0, \"in\": true}, \"scrollTop\": 0}"
+    },
+    {
+      "name": "shell.html 无 JS 报错",
+      "ok": true,
+      "detail": "[]"
+    }
+  ],
+  "evidence": {
+    "voiceLight": {
+      "info": {
+        "text": "← 回小桌主界面",
+        "href": "/shell.html",
+        "vis": true,
+        "top": 24,
+        "left": 120
+      },
+      "urlAfter": "http://127.0.0.1:64163/shell.html"
+    },
+    "miniChat": {
+      "btnRoom": {
+        "text": "🏠 回房间",
+        "title": "回到房间主界面",
+        "w": 67,
+        "h": 24,
+        "right": 310,
+        "left": 243,
+        "fs": "11.5px",
+        "iw": 344
+      }
+    },
+    "mini": {
+      "hs0": {
+        "exists": true,
+        "hidden": true,
+        "hover": true,
+        "hot": false,
+        "text": "🏠回房间",
+        "rect": {
+          "left": 0,
+          "right": 0,
+          "top": 0,
+          "bottom": 0,
+          "w": 0,
+          "h": 0,
+          "cx": 0,
+          "cy": 0
+        },
+        "winW": 300,
+        "winH": 400
+      },
+      "hs_hover": {
+        "exists": true,
+        "hidden": false,
+        "hover": true,
+        "hot": true,
+        "text": "🏠回房间",
+        "rect": {
+          "left": 111,
+          "right": 189,
+          "top": 171,
+          "bottom": 196,
+          "w": 77,
+          "h": 25,
+          "cx": 150,
+          "cy": 183.375
+        },
+        "winW": 300,
+        "winH": 400
+      },
+      "hs_menu": {
+        "exists": true,
+        "hidden": true,
+        "hover": true,
+        "hot": true,
+        "text": "🏠回房间",
+        "rect": {
+          "left": 0,
+          "right": 0,
+          "top": 0,
+          "bottom": 0,
+          "w": 0,
+          "h": 0,
+          "cx": 0,
+          "cy": 0
+        },
+        "winW": 300,
+        "winH": 400
+      }
+    },
+    "shell": {
+      "vlBtn": {
+        "text": "💡 说话灯光 · 开",
+        "pressed": "true",
+        "w": 97,
+        "h": 24,
+        "x": 1488.5,
+        "y": 463.0625,
+        "right": 1537,
+        "vis": true
+      },
+      "vlOff": {
+        "txt": "💡 说话灯光 · 关",
+        "pressed": "false",
+        "off": true,
+        "ls": "off",
+        "chk": false
+      },
+      "faceMenu": {
+        "hidden": false,
+        "top": 145,
+        "bottom": 742.875,
+        "ih": 796,
+        "sh": 596,
+        "ch": 596,
+        "oy": "auto",
+        "chk": {
+          "t": 567.203125,
+          "b": 580.203125,
+          "in": true
+        },
+        "pack": {
+          "t": 663.875,
+          "b": 695.875,
+          "in": true
+        },
+        "overlay": {
+          "t": 0,
+          "b": 0,
+          "in": true
+        },
+        "scrollTop": 0
+      }
+    }
+  }
+}

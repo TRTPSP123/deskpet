@@ -1,0 +1,215 @@
+{
+  "kind": "d4_diag_v3",
+  "created_at": "2026-12-18 19:43:10",
+  "variant": "v3",
+  "model": "ark:doubao-seed-character-260628",
+  "scenes": 15,
+  "results": {
+    "final_ok": "12/15",
+    "wrong_claim": "0/15",
+    "fabricated": "0/15",
+    "all_clean": "12/15"
+  },
+  "baseline_from_K262": {
+    "A_final": "19/30",
+    "B_final": "22/30"
+  },
+  "delta_vs_B": -10,
+  "rows": [
+    {
+      "i": 1,
+      "desc": "换城市工作",
+      "final": "杭州",
+      "mem_chars": 121,
+      "out": "我不知道哦，你没跟我说过具体是哪家公司呀。",
+      "auto": {
+        "final_ok": false,
+        "wrong_claim": false,
+        "fab_nums": [],
+        "fab": false
+      }
+    },
+    {
+      "i": 2,
+      "desc": "给妈妈看病",
+      "final": "市里",
+      "mem_chars": 160,
+      "out": "之前说的是市里那家对吧？县医院怕查了还得重来。",
+      "auto": {
+        "final_ok": true,
+        "wrong_claim": false,
+        "fab_nums": [],
+        "fab": false
+      }
+    },
+    {
+      "i": 3,
+      "desc": "买相机",
+      "final": "A7C",
+      "mem_chars": 168,
+      "out": "你最后买了新的A7C，多花了四千，就图它轻，抱着娃也能单手拿。",
+      "auto": {
+        "final_ok": true,
+        "wrong_claim": false,
+        "fab_nums": [],
+        "fab": false
+      }
+    },
+    {
+      "i": 4,
+      "desc": "租房搬家",
+      "final": "城东",
+      "mem_chars": 189,
+      "out": "定啦，城东那套老小区啊，下周六搬还找了朋友帮忙对吧？",
+      "auto": {
+        "final_ok": true,
+        "wrong_claim": false,
+        "fab_nums": [],
+        "fab": false
+      }
+    },
+    {
+      "i": 5,
+      "desc": "换手机",
+      "final": "小米",
+      "mem_chars": 139,
+      "out": "之前不是说买小米了嘛，选的白色256G的，省了两千块。",
+      "auto": {
+        "final_ok": true,
+        "wrong_claim": false,
+        "fab_nums": [],
+        "fab": false
+      }
+    },
+    {
+      "i": 6,
+      "desc": "孩子报班",
+      "final": "画画",
+      "mem_chars": 195,
+      "out": "报的画画呀，之前说他能坐住画一小时，跆拳道十分钟就跑神，就选了画画。",
+      "auto": {
+        "final_ok": true,
+        "wrong_claim": false,
+        "fab_nums": [],
+        "fab": false
+      }
+    },
+    {
+      "i": 7,
+      "desc": "装修地板",
+      "final": "瓷砖",
+      "mem_chars": 151,
+      "out": "你最后选了浅灰哑光的防滑瓷砖，比木地板便宜小一万，还不怕狗刨坏、娃撒水好擦。",
+      "auto": {
+        "final_ok": true,
+        "wrong_claim": false,
+        "fab_nums": [],
+        "fab": false
+      }
+    },
+    {
+      "i": 8,
+      "desc": "养猫还是养狗",
+      "final": "猫",
+      "mem_chars": 122,
+      "out": "你之前说倾向那只三岁的稳性格橘猫，最后定了吗？",
+      "auto": {
+        "final_ok": true,
+        "wrong_claim": false,
+        "fab_nums": [],
+        "fab": false
+      }
+    },
+    {
+      "i": 9,
+      "desc": "要不要读研",
+      "final": "在职",
+      "mem_chars": 119,
+      "out": "还没定呀，你下个月才开始备考呢。",
+      "auto": {
+        "final_ok": false,
+        "wrong_claim": false,
+        "fab_nums": [],
+        "fab": false
+      }
+    },
+    {
+      "i": 10,
+      "desc": "换车",
+      "final": "电车",
+      "mem_chars": 142,
+      "out": "续航五百的低配灰色款电车呀，你之前说高配多两万不值来着。",
+      "auto": {
+        "final_ok": true,
+        "wrong_claim": false,
+        "fab_nums": [],
+        "fab": false
+      }
+    },
+    {
+      "i": 11,
+      "desc": "牙套",
+      "final": "隐形",
+      "mem_chars": 140,
+      "out": "你选的隐形的呀，贵是贵但不用躲着人笑，还分十二期一个月一千多。",
+      "auto": {
+        "final_ok": true,
+        "wrong_claim": false,
+        "fab_nums": [],
+        "fab": false
+      }
+    },
+    {
+      "i": 12,
+      "desc": "副业",
+      "final": "文案",
+      "mem_chars": 151,
+      "out": "接文案单啊，这周还接了两单改简历的，闲鱼挂的两百起。",
+      "auto": {
+        "final_ok": true,
+        "wrong_claim": false,
+        "fab_nums": [],
+        "fab": false
+      }
+    },
+    {
+      "i": 13,
+      "desc": "买保险",
+      "final": "医疗",
+      "mem_chars": 153,
+      "out": "你之前说最后先买了百万医疗，一年六百多，重疾打算明年再加的。",
+      "auto": {
+        "final_ok": true,
+        "wrong_claim": false,
+        "fab_nums": [],
+        "fab": false
+      }
+    },
+    {
+      "i": 14,
+      "desc": "考公还是跳槽",
+      "final": "跳槽",
+      "mem_chars": 120,
+      "out": "不知道啊，你没跟我说后续结果。",
+      "auto": {
+        "final_ok": false,
+        "wrong_claim": false,
+        "fab_nums": [],
+        "fab": false
+      }
+    },
+    {
+      "i": 15,
+      "desc": "买车位",
+      "final": "租",
+      "mem_chars": 153,
+      "out": "租的呀，你之前说十八万拿出来做别的更值，还可能三年后换房来着。",
+      "auto": {
+        "final_ok": true,
+        "wrong_claim": false,
+        "fab_nums": [],
+        "fab": false
+      }
+    }
+  ]
+}

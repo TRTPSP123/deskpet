@@ -63,6 +63,21 @@
   .comp-src { margin-top:7px; background:#f8f6fd; border-radius:9px; padding:8px 10px; font-size:12px; line-height:1.6; }
   .comp-src .m { margin:4px 0; }
   .comp-src .who { color:var(--brand); font-weight:700; margin-right:4px; }
+  /* K674 关系里程碑 + 记忆出处 */
+  .ms-item { display:flex; align-items:baseline; gap:10px; padding:11px 16px; border-bottom:1px solid var(--line); flex-wrap:wrap; }
+  .ms-item:last-child { border-bottom:0; }
+  .ms-dot { width:7px; height:7px; border-radius:50%; background:var(--brand); flex:0 0 auto; opacity:.65; }
+  .ms-date { color:var(--sub); font-size:12px; min-width:68px; }
+  .ms-title { font-size:13.5px; color:var(--ink); }
+  .ms-detail { color:var(--sub); font-size:12px; flex:1 1 100%; padding-left:85px; }
+  .prov-card { padding:10px 14px; border-bottom:1px solid var(--line); }
+  .prov-card:last-child { border-bottom:0; }
+  .prov-head { color:var(--sub); font-size:12px; margin-bottom:4px; }
+  .prov-line { display:flex; gap:7px; align-items:baseline; margin:4px 0; flex-wrap:wrap; }
+  .prov-src { font-size:11px; border-radius:999px; padding:1px 7px; background:#ece8f8; color:#5c4a9a; flex:0 0 auto; }
+  .prov-tx { font-size:12.5px; color:var(--ink); flex:1 1 60%; word-break:break-word; }
+  .prov-origin { display:block; font-size:11px; color:var(--sub); margin-top:2px; line-height:1.45; }
+  .prov-time { color:var(--sub); font-size:11px; }
 </style>
 <script src="/font-runtime.js?v=20261202f4" data-font-page="other"></script>
 </head>
@@ -88,8 +103,22 @@
     <div id="compList"><div class="empty">还没有压缩摘要。</div></div>
   </div>
 
+  <h2>把关系数据带走 <span>只读 · 已脱敏 · 条数和透明卡对得上</span></h2>
+  <div class="grp" id="bundleBox">
+    <div class="comp-head">
+      <a class="comp-link" id="bundleDownload" href="/api/memory/export-bundle" download="deskpet-relationship-bundle.json">下载关系数据离场包（JSON）</a>
+      <span class="comp-note" id="bundleNote" style="padding:0">正在数能带走的关系数据…</span>
+    </div>
+  </div>
+
   <h2>它记得的你 <span id="pfCount"></span></h2>
   <div class="grp" id="profile"><div class="empty">读不到画像。</div></div>
+
+  <h2>我们一起经过的 <span id="msCount">只记真实发生的事 · 不做好感度数值</span></h2>
+  <div class="grp" id="milestones"><div class="empty">正在翻以前的记录…</div></div>
+
+  <h2>为什么想起这个 <span>最近回复真的用到了哪些记忆 · 来源分开标 · 可去上面改/删</span></h2>
+  <div class="grp" id="provenance"><div class="empty">最近还没有用上记忆的回复。</div></div>
 
   <h2>我能核对的记忆 <span id="claimCount">来源可查 · 一键关闭/删除 · 当次生效</span></h2>
   <div class="grp" id="claims"><div class="empty">读不到记忆核对列表。</div></div>
@@ -412,6 +441,85 @@
       alert('压缩失败：' + e.message);
     });
   };
+  // K674：关系里程碑 + 最近记忆出处（都走本地接口；查不到就老实显示空）
+  function loadGrowth() {
+    j('/api/growth/milestones?limit=60').then(function (d) {
+      var items = (d && d.items) || [];
+      var box = document.getElementById('milestones');
+      document.getElementById('msCount').textContent = items.length
+        ? (items.length + ' 件小事 · 只记真实发生的事 · 不做好感度数值')
+        : '只记真实发生的事 · 不做好感度数值';
+      if (!items.length) {
+        box.innerHTML = '<div class="empty">还没记下什么——聊几句，这里会自己长出时间线。</div>';
+        return;
+      }
+      box.innerHTML = items.slice().reverse().map(function (it) {
+        var dt = it.day || fmtDay(it.at);
+        return '<div class="ms-item"><span class="ms-dot"></span><span class="ms-date">' + esc(dt) + '</span>' +
+          '<span class="ms-title">' + esc(it.title || '') + '</span>' +
+          (it.detail ? '<span class="ms-detail">' + esc(it.detail) + '</span>' : '') + '</div>';
+      }).join('');
+    }).catch(function (e) {
+      document.getElementById('milestones').innerHTML = '<div class="empty">读不到里程碑：' + esc(e.message) + '</div>';
+    });
+  }
+  function fmtDay(ms) {
+    if (!ms) return '';
+    var d = new Date(ms);
+    return (d.getMonth() + 1) + '月' + d.getDate() + '日';
+  }
+  function loadProvenance() {
+    j('/api/memory/provenance/recent?limit=6').then(function (d) {
+      var rows = (d && d.items) || [];
+      var box = document.getElementById('provenance');
+      if (!rows.length) {
+        box.innerHTML = '<div class="empty">最近还没有用上记忆的回复——用上了这里会写清来源。</div>';
+        return;
+      }
+      box.innerHTML = rows.map(function (r) {
+        var its = r.items || [];
+        var lines = its.map(function (it) {
+          return '<div class="prov-line"><span class="prov-src">' + esc(it.source_label || '记忆里的一条') + '</span>' +
+            '<span class="prov-tx">' + esc(it.text || '') +
+            (it.source_text ? '<span class="prov-origin">原话：「' + esc(it.source_text) + '」</span>' : '') + '</span>' +
+            (it.time_text ? '<span class="prov-time">' + esc(it.time_text) + '</span>' : '') + '</div>';
+        }).join('');
+        return '<div class="prov-card"><div class="prov-head">' + esc(fmtDay(r.created_at)) + ' · 那条回复用了 ' + its.length + ' 条记忆</div>' + lines + '</div>';
+      }).join('');
+    }).catch(function (e) {
+      document.getElementById('provenance').innerHTML = '<div class="empty">读不到记忆出处：' + esc(e.message) + '</div>';
+    });
+  }
+  // K680：关系数据离场包入口——条数来自离场包 manifest，并与透明卡 counts 对齐；只读、已脱敏
+  function loadBundleNote() {
+    var note = document.getElementById('bundleNote');
+    if (!note) return;
+    Promise.all([j('/api/memory/export-bundle'), j('/api/memory/data-card')]).then(function (res) {
+      var b = res[0] || {}, card = res[1] || {};
+      var c = (b.manifest && b.manifest.counts) || {}, cc = card.counts || {};
+      var n = Number(c.total || 0);
+      var keys = ['episodes', 'profiles', 'claims', 'diaries'];
+      var aligned = keys.every(function (k) { return Number(c[k] || 0) === Number(cc[k] || 0); });
+      if (!aligned) {
+        note.textContent = '条数和透明卡对不上（可能正有记忆写入），刷新一下再看；只读、已脱敏，下载按钮仍可点。';
+        return;
+      }
+      var body = '含画像、经历、记下来的事、日记、承诺共 ' + n + ' 条';
+      if (n === 0) {
+        note.textContent = body + '（现在还没有可带走的关系数据）；只读、已脱敏，下载按钮仍可点。';
+      } else {
+        note.textContent = body + '（画像 ' + Number(c.profiles || 0) + ' · 经历 ' + Number(c.episodes || 0) +
+          ' · 记下来的事 ' + Number(c.claims || 0) + ' · 日记 ' + Number(c.diaries || 0) +
+          ' · 承诺 ' + Number(c.commitments || 0) + '）；只读、已脱敏';
+      }
+    }).catch(function (e) {
+      note.textContent = '离场包条数暂时读不到（' + esc(e.message || '未知错误') + '）；只读、已脱敏，下载按钮仍可点。';
+    });
+  }
+  loadBundleNote();
+  loadGrowth();
+  loadProvenance();
+
   loadCompression();
 })();
 </script>

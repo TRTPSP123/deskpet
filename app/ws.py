@@ -368,16 +368,33 @@ async def _handle_user_message(
             _log_exc('ws.L289', _exc)
 
     # 4. 异步生成回复，按 client_id 路由回发起端
+    # user_ts（K664）：用户消息落库时间，拟人节奏按「从用户发出算起」扣耗时。
     asyncio.create_task(
-        _generate_reply(session_id, client_id, content, (content_type or "text") == "voice", origin)
+        _generate_reply(session_id, client_id, content, (content_type or "text") == "voice", origin,
+                        int(user_msg.get("time") or 0))
     )
 
 
 async def _generate_reply(session_id: str, client_id: str, user_content: str,
-                          voice_reply: bool = False, origin: str = "self") -> None:
+                          voice_reply: bool = False, origin: str = "self",
+                          user_ts: int = 0) -> None:
     try:
+        import time as _pace_time
+        _pace_t0 = _pace_time.time()
+        # 3.2 自我参照召回（K666）：偶尔想起一周前对方说过的话（带频控）
+        self_ref_info = None
+        self_ref_hint = ""
+        if origin == "self":
+            try:
+                from .persona import self_ref as _self_ref
+                self_ref_info = await asyncio.to_thread(_self_ref.build_hint, session_id)
+                if self_ref_info:
+                    self_ref_hint = self_ref_info.get("hint") or ""
+            except Exception as _exc:  # 留痕，不影响回复
+                _log_exc("ws.self_ref", _exc)
         # 安全闸门 + 情绪 + 生成 + 多样性，均在线程池跑同步逻辑
-        result = await asyncio.to_thread(reply_mod.generate_reply, session_id, user_content, "", origin)
+        result = await asyncio.to_thread(reply_mod.generate_reply, session_id, user_content,
+                                         self_ref_hint, origin)
         reply = result["reply"]
         # 危机：记录安全事件（高风险进入关怀窗口期）+ 广播 system_warning
         # 只认 high / legal——之前用真值判断，字符串 "none" 也会进这里，每句都弹提示
@@ -410,8 +427,63 @@ async def _generate_reply(session_id: str, client_id: str, user_content: str,
                     )
             except Exception as _exc:  # 留痕，不再静默
                 _log_exc('ws.L322', _exc)
+        # 3.6 出错修复阶梯（K665）：WS 路径与 HTTP 同口径（认错三阶梯前缀修补）
+        repair_info = None
+        if reply and result.get("crisis") not in ("high", "legal"):
+            try:
+                from .persona import repair as _repair
+
+                reply, repair_info = await asyncio.to_thread(
+                    _repair.apply, session_id, user_content, reply
+                )
+            except Exception as _exc:  # 留痕，不影响回复
+                _log_exc("ws.repair", _exc)
+        # 3.9 拟人节奏（K664）：WS 路径与 HTTP 同口径——想一下再开口。
+        # 放线程里睡，别卡住事件循环（这条连接还要收别的消息/心跳）。
+        pace_ms = 0
+        if reply and result.get("crisis") not in ("high", "legal"):
+            try:
+                from .persona import pacing as _pacing
+
+                # 从「用户发出」算起（user_ts 是落库毫秒时间戳），不是从生成开始算
+                _sent_ms = float(user_ts) if user_ts else _pace_t0 * 1000.0
+                _elapsed_ms = max(0.0, _pace_time.time() * 1000.0 - _sent_ms)
+                pace_ms = await asyncio.to_thread(
+                    _pacing.apply_pace, user_content, reply,
+                    _elapsed_ms, session_id,
+                    result.get("source") == "assistant_lead",
+                )
+            except Exception as _exc:  # 留痕，不影响回复
+                _log_exc("ws.pacing", _exc)
         source = result.get("source", "")
         asst_msg = store.save_message(session_id, "assistant", reply, source=source, bracket=result.get("bracket") or "")
+        # K674 记忆出处 + 关系里程碑（WS 路径与 HTTP 同口径；失败不影响回复）
+        mem_why = None
+        try:
+            from . import db as _db
+            from .memory import provenance as _prov
+            _inj = result.get("memory_injected") or {}
+            _items = _prov.enrich(
+                _db.get_conn(), session_id, _inj.get("items") or [],
+                audit_id=str(_inj.get("audit_id") or result.get("memory_v3_audit_id") or ""),
+                default_ts=asst_msg.get("time"),
+            )
+            if _items:
+                _aid = str(_inj.get("audit_id") or result.get("memory_v3_audit_id") or "")
+                _prov.save(_db.get_conn(), asst_msg["message_id"], session_id, _items,
+                           audit_id=_aid, now_ms=asst_msg.get("time"))
+                mem_why = {"count": len(_items), "items": _items, "audit_id": _aid,
+                           "note": "这是这一轮真的塞进提示词的记忆；点开可核对来源，去“它记得的你”能改能删。"}
+                from .core import milestones as _ms
+                _ms.on_memory_used(session_id, len(_items), now_ms=asst_msg.get("time"))
+        except Exception as _exc:  # noqa: BLE001
+            _log_exc("ws.provenance", _exc)
+        try:
+            from .core import milestones as _ms
+            await asyncio.to_thread(_ms.observe_round, session_id, user_content, reply,
+                                    now_ms=asst_msg.get("time"))
+        except Exception as _exc:  # noqa: BLE001
+            _log_exc("ws.milestones", _exc)
         # 对方发的是语音，它就回语音（2026-12-01 主人定）；合成失败就还是文字气泡
         voice_clip = ""
         voice_ms = 0
@@ -425,6 +497,19 @@ async def _generate_reply(session_id: str, client_id: str, user_content: str,
                 )
             except Exception as _exc:  # noqa: BLE001
                 _log_exc("ws.voice", _exc)
+        # K674 交付层：1~3 个气泡 + 每段停顿/动作/表情归属
+        _ct_out = "voice" if voice_clip else "text"
+        _bubbles = []
+        try:
+            from .core import delivery as _delivery
+            _plan = _delivery.plan(
+                reply, bracket=result.get("bracket") or "",
+                emotion=str(result.get("emotion") or ""),
+                audio=voice_clip, is_voice=(_ct_out == "voice"),
+            )
+            _bubbles = _plan.get("bubbles") or []
+        except Exception as _exc:  # noqa: BLE001
+            _log_exc("ws.delivery", _exc)
         await _broadcast(
             session_id,
             {
@@ -436,13 +521,19 @@ async def _generate_reply(session_id: str, client_id: str, user_content: str,
                 "message_id": asst_msg["message_id"],
                 "role": "assistant",
                 "content": reply,
-                "content_type": "voice" if voice_clip else "text",
+                "content_type": _ct_out,
                 "audio": voice_clip,
                 "audio_ms": voice_ms,
                 "time": asst_msg["time"],
                 "source": source,
                 # 气泡上方"可选栏"（细节层 ⑤）：WS 这条路也要带上，否则界面里永远看不到
                 "bracket": result.get("bracket") or "",
+                "pace_ms": pace_ms,
+                "repair": repair_info,
+                "bubbles": _bubbles,
+                "memory_why": mem_why,
+                "self_ref": ({"text": self_ref_info.get("text"), "age_days": self_ref_info.get("age_days")}
+                             if self_ref_info else None),
             },
             client_id=client_id,
         )

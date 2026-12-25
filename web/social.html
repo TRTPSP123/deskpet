@@ -41,6 +41,7 @@
   .charcard:last-child{margin-bottom:0}
   .chead{display:flex;gap:9px;align-items:flex-start}
   .av{width:34px;height:34px;border-radius:50%;flex:0 0 34px;display:inline-flex;align-items:center;justify-content:center;color:#fff;font-weight:800;font-size:13px;overflow:hidden}
+  .av img{width:100%;height:100%;object-fit:cover;border-radius:50%;display:block}
   .cname{display:flex;align-items:center;gap:6px;flex-wrap:wrap;font-size:13.5px;font-weight:800}
   .mini{font-size:10.5px;font-weight:600;color:#6a55a8;background:#f1edfb;border:1px solid #e3dbf5;border-radius:999px;padding:1px 6px}
   .mood{display:inline-flex;align-items:center;gap:4px;font-size:10.5px;border-radius:999px;padding:1px 7px;margin-top:4px;font-weight:700;background:#eef7f3;color:#257b5f;border:1px solid #d4ece3}
@@ -156,6 +157,7 @@
   </div>
 </div>
 <div class="toast" id="toast"></div>
+<script src="/petid.js?v=20261224k669"></script>
 <script>
 (function(){
   var $ = function(id){ return document.getElementById(id); };
@@ -176,6 +178,8 @@
     return PALETTE[h % PALETTE.length];
   }
   function initial(name){ return String(name || '?').trim().charAt(0) || '?'; }
+  // K669：角色头像统一（上传 bot_avatar / 形象包封面 / 按性别的系统默认），不再画粉色首字圆
+  function avInner(url, letter){ return url ? '<img src="' + esc(url) + '" alt="">' : esc(letter); }
   function pct(v){ return Math.max(0, Math.min(100, Math.round(Number(v || 0) * 100))) + '%'; }
   function fmtTime(ms){
     if (!ms) return '';
@@ -223,7 +227,7 @@
       var moodLine = '心情：' + esc(m.label || '平静') + (m.active && m.intensity ? '（' + Math.round(Number(m.intensity) * 10) + '/10）' : '');
       var cause = m.active && m.cause ? '<div class="mcause">原因：' + esc(m.cause) + '</div>' : '';
       return '<div class="charcard" data-cid="' + esc(c.id) + '">' +
-        '<div class="chead"><span class="av" style="background:' + hashColor(c.id) + '">' + esc(initial(c.name)) + '</span>' +
+        '<div class="chead"><span class="av" style="background:' + hashColor(c.id) + '">' + avInner(c.display_avatar_url || c.avatar_url || '', initial(c.name)) + '</span>' +
           '<div style="min-width:0;flex:1"><div class="cname"><span>' + esc(c.name) + '</span>' + badges + '</div>' +
           '<div><span class="mood' + neg + '">' + moodLine + '</span></div>' +
           (c.description ? '<div class="cdesc">' + esc(c.description) + '</div>' : '') + cause + '</div></div>' +
@@ -299,7 +303,7 @@
         acts = '<div class="macts" style="color:#a8a0b8">还没有伙伴来互动</div>';
       }
       return '<div class="moment" data-owner="' + esc(m.owner_id) + '" data-mid="' + esc(m.id) + '">' +
-        '<div class="mhead"><span class="av" style="background:' + hashColor(m.owner_id) + '">' + esc(initial(m.owner_name)) + '</span><span>' + esc(m.owner_name) + '</span><span class="mtime">' + esc(fmtTime(m.created_at)) + '</span></div>' +
+        '<div class="mhead"><span class="av" style="background:' + hashColor(m.owner_id) + '">' + avInner(m.owner_display_avatar_url || m.owner_avatar_url || '', initial(m.owner_name)) + '</span><span>' + esc(m.owner_name) + '</span><span class="mtime">' + esc(fmtTime(m.created_at)) + '</span></div>' +
         '<div class="mtext">' + esc(m.content) + '</div>' + acts +
       '</div>';
     }).join('');
@@ -430,6 +434,8 @@
     }).catch(function(e){ toast(e.message || '重置失败'); }).then(function(){ setBusy(false); });
   };
 
+  // K669：全站换了头像 → 社交页角色卡 / 朋友圈头像跟着换
+  document.addEventListener('petid', function(){ try { if (state.data) render(); } catch (e) {} });
   load().then(function(ok){ setBusy(false); if (!ok) $('btnTick').disabled = true; });
 })();
 </script>

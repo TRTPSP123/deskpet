@@ -7,7 +7,7 @@
     {
       "name": "R01_chatlog_search_cursor_order_has_more",
       "ok": true,
-      "detail": "{\"page1\": [\"24cfb5b60f384eaebaa1fe565489ecb5\", \"6b372beb779d43539f9526df34a8981f\"], \"more1\": true, \"page2\": [\"3591dc1e6f884848ad07ce90ae490e5a\"], \"more2\": false, \"normal_more\": true, \"expect\": [\"3591dc1e6f884848ad07ce90ae490e5a\", \"24cfb5b60f384eaebaa1fe565489ecb5\", \"6b372beb779d43539f9526df34a8981f\"]}"
+      "detail": "{\"page1\": [\"b08375fca48f4928b7871553be67bdd6\", \"6e77f7f0370c4b5e9d7c7a156079b6bb\"], \"more1\": true, \"page2\": [\"744c1725f3014cac9d3bb62e9140f1ff\"], \"more2\": false, \"normal_more\": true, \"expect\": [\"744c1725f3014cac9d3bb62e9140f1ff\", \"b08375fca48f4928b7871553be67bdd6\", \"6e77f7f0370c4b5e9d7c7a156079b6bb\"]}"
     },
     {
       "name": "R02_clear_memory_aborts_on_snapshot_failure",
@@ -22,7 +22,7 @@
     {
       "name": "R04_focus_session_truthful_and_expired_until_zero",
       "ok": true,
-      "detail": "{\"failed_start\": {\"ok\": false, \"error\": \"保存专注设置失败\", \"on\": false, \"minutes\": 0, \"until\": 0, \"left_sec\": 0, \"left_min\": 0, \"done_pending\": false}, \"get_after_fail\": {\"on\": false, \"minutes\": 0, \"until\": 0, \"left_sec\": 0, \"left_min\": 0, \"done_pending\": false}, \"ok_start\": {\"ok\": true, \"on\": true, \"minutes\": 25, \"until\": 1797868238975, \"left_sec\": 1500, \"left_min\": 25, \"done_pending\": false}, \"expired_until\": 0}"
+      "detail": "{\"failed_start\": {\"ok\": false, \"error\": \"保存专注设置失败\", \"on\": false, \"minutes\": 0, \"until\": 0, \"left_sec\": 0, \"left_min\": 0, \"done_pending\": false}, \"get_after_fail\": {\"on\": false, \"minutes\": 0, \"until\": 0, \"left_sec\": 0, \"left_min\": 0, \"done_pending\": false}, \"ok_start\": {\"ok\": true, \"on\": true, \"minutes\": 25, \"until\": 1798168312241, \"left_sec\": 1500, \"left_min\": 25, \"done_pending\": false}, \"expired_until\": 0}"
     },
     {
       "name": "R05_face_enabled_parses_string_switch",
@@ -32,12 +32,12 @@
     {
       "name": "R06_caps_mark_used_upserts_missing_row_and_revokes_once",
       "ok": true,
-      "detail": "{\"row\": {\"key\": \"web_search\", \"state\": \"on\", \"updated_at\": 1797866738983, \"last_used_at\": 1797866738983, \"uses\": 1}, \"state\": {\"key\": \"web_search\", \"name\": \"联网搜索\", \"desc\": \"去公开网页搜一下（必应/百度），走你自己的网络\", \"state\": \"on\", \"uses\": 1, \"last_used_at\": 1797866738983}, \"once_after\": \"off\", \"audit_actions\": [\"grant\", \"use\", \"revoke\"]}"
+      "detail": "{\"row\": {\"key\": \"web_search\", \"state\": \"on\", \"updated_at\": 1798166812253, \"last_used_at\": 1798166812253, \"uses\": 1}, \"state\": {\"key\": \"web_search\", \"name\": \"联网搜索\", \"desc\": \"去公开网页搜一下（必应/百度），走你自己的网络\", \"state\": \"on\", \"uses\": 1, \"last_used_at\": 1798166812253}, \"once_after\": \"off\", \"audit_actions\": [\"grant\", \"use\", \"revoke\"]}"
     },
     {
       "name": "R07_pairing_claim_locked_and_none_safe",
       "ok": true,
-      "detail": "{\"none\": \"mismatch\", \"wrong_reasons\": [\"mismatch\", \"mismatch\", \"mismatch\", \"too_many\", \"no_code\", \"mismatch\", \"no_code\", \"mismatch\"], \"wins\": 1, \"devices\": 1}"
+      "detail": "{\"none\": \"mismatch\", \"wrong_reasons\": [\"mismatch\", \"mismatch\", \"mismatch\", \"too_many\", \"mismatch\", \"no_code\", \"no_code\", \"mismatch\"], \"wins\": 1, \"devices\": 1}"
     },
     {
       "name": "R08_voice_clip_preserves_webm_m4a_format",
@@ -47,7 +47,7 @@
     {
       "name": "R09_memory_export_consistent_with_wal_no_tmp",
       "ok": true,
-      "detail": "{\"status\": 200, \"size\": 43172, \"integrity\": \"ok\", \"hit\": true, \"leftovers\": []}"
+      "detail": "{\"status\": 200, \"size\": 44334, \"integrity\": \"ok\", \"hit\": true, \"leftovers\": []}"
     },
     {
       "name": "R10_memory_import_validates_zip_and_preserves_pending",
@@ -72,7 +72,7 @@
     {
       "name": "R14_autocatalog_stamp_ts_and_legacy_skip",
       "ok": true,
-      "detail": "{\"has_ts\": true, \"stamp\": {\"at\": \"2026-12-21 23:25:39\", \"ts\": 1797866739.6955447, \"ok\": true, \"detail\": \"k630\"}, \"refresh\": {\"skipped\": true}}"
+      "detail": "{\"has_ts\": true, \"stamp\": {\"at\": \"2026-12-25 10:46:53\", \"ts\": 1798166813.055384, \"ok\": true, \"detail\": \"k630\"}, \"refresh\": {\"skipped\": true}}"
     },
     {
       "name": "R15_billing_warning_only_highest_once_no_late_low_tier",
@@ -102,7 +102,7 @@
     {
       "name": "R20_fonts_delete_only_returns_font_ref_values",
       "ok": true,
-      "detail": "{\"status\": 200, \"fid\": \"custom_638ffb1a\", \"secret_key\": \"channel.feishu_secret\", \"value_keys\": [\"font.postcard\", \"font.diary\", \"font.chat\", \"font.moments\"], \"leaked\": false}"
+      "detail": "{\"status\": 200, \"fid\": \"custom_882a46d5\", \"secret_key\": \"channel.feishu_secret\", \"value_keys\": [\"font.postcard\", \"font.diary\", \"font.chat\", \"font.moments\"], \"leaked\": false}"
     }
   ]
 }

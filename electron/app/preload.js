@@ -16,10 +16,19 @@ contextBridge.exposeInMainWorld("deskpetWin", {
   miniShowChat: () => ipcRenderer.send("mini:show-chat"),
   miniHideChat: () => ipcRenderer.send("mini:hide-chat"),
   miniOpenRoom: () => ipcRenderer.send("mini:open-room"),
+  openCare: () => ipcRenderer.send("win:open-care"),
+  onOpenCare: (cb) => { if (typeof cb === "function") ipcRenderer.on("win:open-care", () => cb()); },
+  // K657：打开专注舱面板（迷你窗菜单 / 托盘 / 到点通知点击）
+  openFocus: () => ipcRenderer.send("win:open-focus"),
+  onOpenFocus: (cb) => { if (typeof cb === "function") ipcRenderer.on("win:open-focus", () => cb()); },
   // K335：主进程在对话窗收起后通知桌宠窗清掉气泡/说话点/卡片，只留桌宠
   onMiniQuiet: (cb) => { if (typeof cb === "function") ipcRenderer.on("mini:quiet", () => cb()); },
   // K477：主进程把贴边躲一躲的状态（左/右、躲/出）同步给迷你窗
   onMiniEdge: (cb) => { if (typeof cb === "function") ipcRenderer.on("mini:edge", (_e, msg) => cb(msg || {})); },
+  // K656：窗口最小化/隐藏/恢复的显式可见性事件（Electron 下 document.hidden 不一定跟着变）
+  onWindowVisibility: (cb) => { if (typeof cb === "function") ipcRenderer.on("win:visibility", (_e, msg) => cb(msg || {})); },
+  // K656：主进程只读本机光标方向，发给桌宠做轻微转头/注意（不保存、不联网）
+  onPetCursor: (cb) => { if (typeof cb === "function") ipcRenderer.on("pet:cursor", (_e, msg) => cb(msg || {})); },
   miniIgnore: (ignore) => ipcRenderer.send("mini:ignore", !!ignore),
   miniDragStart: () => ipcRenderer.send("mini:drag-start"),
   miniDragMove: () => ipcRenderer.send("mini:drag-move"),

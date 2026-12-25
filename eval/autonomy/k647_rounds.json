@@ -732,7 +732,7 @@
     {
       "name": "S9_01_create_group_ok",
       "ok": true,
-      "detail": "{\"id\": \"g_f9f51c91\", \"members\": 3}"
+      "detail": "{\"id\": \"g_6c7215eb\", \"members\": 3}"
     },
     {
       "name": "S9_03_name_31_raises",

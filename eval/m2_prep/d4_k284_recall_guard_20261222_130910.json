@@ -1,0 +1,39 @@
+{
+ "checks": {
+  "unit": {
+   "ok": true,
+   "n": 17,
+   "bad": []
+  },
+  "fab_rewritten": {
+   "ok": true,
+   "reply": "我记不得了，你跟我说说？",
+   "guard": true
+  },
+  "honest_untouched": {
+   "ok": true,
+   "reply": "我这边没记到关于王莽的相关内容，你跟我说说？",
+   "guard": false
+  },
+  "plain_untouched": {
+   "ok": true,
+   "reply": "嗯，我在，你说。",
+   "guard": false
+  }
+ },
+ "verdict": "pass",
+ "results": {
+  "fab": {
+   "reply": "我记不得了，你跟我说说？",
+   "recall_guard": true
+  },
+  "honest": {
+   "reply": "我这边没记到关于王莽的相关内容，你跟我说说？",
+   "recall_guard": false
+  },
+  "plain": {
+   "reply": "嗯，我在，你说。",
+   "recall_guard": false
+  }
+ }
+}

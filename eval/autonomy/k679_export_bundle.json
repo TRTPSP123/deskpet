@@ -1,0 +1,98 @@
+{
+  "suite": "k679_export_bundle",
+  "passed": 18,
+  "total": 18,
+  "ok": true,
+  "results": [
+    {
+      "name": "A1 模块 app.memory.portability 存在",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "A0 临时服务就绪",
+      "ok": true,
+      "detail": "http://127.0.0.1:62642"
+    },
+    {
+      "name": "A2 HTTP 200 + JSON 附件头 + 文件名",
+      "ok": true,
+      "detail": "{\"status\": 200, \"ctype\": \"application/json; charset=utf-8\", \"cdisp\": \"attachment; filename=deskpet-relationship-bundle.json\"}"
+    },
+    {
+      "name": "A3 顶层结构完整且 schema_version=1",
+      "ok": true,
+      "detail": "[\"exported_at\", \"manifest\", \"ok\", \"schema_version\", \"sections\"]"
+    },
+    {
+      "name": "A4 空库先验：五节与 total 全 0、无缺失表",
+      "ok": true,
+      "detail": "{\"counts\": {\"episodes\": 0, \"profiles\": 0, \"claims\": 0, \"diaries\": 0, \"commitments\": 0, \"total\": 0}, \"missing\": []}"
+    },
+    {
+      "name": "A5 埋数据后 HTTP 200 且五节 counts 精确（2/2/2/1/2，总 9）",
+      "ok": true,
+      "detail": "{\"episodes\": 2, \"profiles\": 2, \"claims\": 2, \"diaries\": 1, \"commitments\": 2, \"total\": 9}"
+    },
+    {
+      "name": "A6 仅导出 active 经历，deleted 行不出现",
+      "ok": true,
+      "detail": "[\"ep-a\", \"ep-b\"]"
+    },
+    {
+      "name": "A7 手机号/邮箱已脱敏（原文与占位符）",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "A8 密钥样文本已强制脱敏（原文不出现）",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "A9 仅 active 画像，source_text 已脱敏且不含归档项",
+      "ok": true,
+      "detail": "[[\"1\", \"我说过手机 [REDACTED:phone]\"], [\"2\", \"聊天里提到\"]]"
+    },
+    {
+      "name": "A10 仅 active 记下来的事，superseded 不出现",
+      "ok": true,
+      "detail": "[\"cl-1\", \"cl-2\"]"
+    },
+    {
+      "name": "A11 日记 title/text 带出且文本已脱敏",
+      "ok": true,
+      "detail": "[{\"day\": \"2026-12-24\", \"title\": \"平安夜日记\", \"text\": \"今天收到 api_key=[REDACTED:secret] 和 [REDACTED:api_key] 的测试消息，没真发。\", \"created_at\": 1766630000000}]"
+    },
+    {
+      "name": "A12 承诺 open/resolved 均带出，due_at/status/resolved_at 完整",
+      "ok": true,
+      "detail": "[[\"cm-1\", \"open\", 1766716400000], [\"cm-2\", \"resolved\", 1766543600000]]"
+    },
+    {
+      "name": "A13 checksum 与 sections 重算一致，改动任意条目后校验和变化",
+      "ok": true,
+      "detail": "{\"manifest\": \"c6d949c852811257d29592cdd6bbcb62ab4ca571dac3f764d43d05010c75f9ae\", \"recomputed\": \"c6d949c852811257d29592cdd6bbcb62ab4ca571dac3f764d43d05010c75f9ae\"}"
+    },
+    {
+      "name": "A14 连续两次导出 sections/counts/checksum 不变且数据库行数不变（只读）",
+      "ok": true,
+      "detail": "{\"before\": {\"episodes\": 3, \"user_profile\": 3, \"memory_claims\": 3, \"diaries\": 1, \"commitments\": 2}, \"after\": {\"episodes\": 3, \"user_profile\": 3, \"memory_claims\": 3, \"diaries\": 1, \"commitments\": 2}}"
+    },
+    {
+      "name": "A15 不含原始聊天/配置/密钥字段与明文值",
+      "ok": true,
+      "detail": "[\"claims\", \"commitments\", \"diaries\", \"episodes\", \"profiles\"]"
+    },
+    {
+      "name": "A16 空内存库：ok=True、counts 全 0、缺 5 表、校验和为 64 位 hex",
+      "ok": true,
+      "detail": "[\"episodes\", \"profiles\", \"claims\", \"diaries\", \"commitments\"]"
+    },
+    {
+      "name": "A17 坏值容错：坏 salience/confidence 归 0.0、坏时间归 0，缺表不崩",
+      "ok": true,
+      "detail": "{\"counts\": {\"episodes\": 1, \"profiles\": 0, \"claims\": 0, \"diaries\": 0, \"commitments\": 0, \"total\": 1}, \"ep\": {\"id\": \"\", \"what\": \"\", \"when_time\": 0, \"salience\": 0.0, \"confidence\": 0.0, \"tag\": \"\", \"zone\": \"\", \"created_at\": 0}}"
+    }
+  ]
+}

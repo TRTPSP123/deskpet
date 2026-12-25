@@ -1,0 +1,10 @@
+{
+  "feature": "K653 home.html idle 2.5s rAF sleep + wake",
+  "browser": "msedge headless via Playwright",
+  "viewport": "1000x700",
+  "run_after_wave_300ms": {"sleeping": false, "rafActive": true, "idleMs": 302, "sleepAfterMs": 2500},
+  "after_3_5s_no_input": {"sleeping": true, "rafActive": false, "idleMs": 3505, "sleepAfterMs": 2500},
+  "after_pointermove_400ms": {"sleeping": false, "rafActive": true, "idleMs": 402, "sleepAfterMs": 2500},
+  "pageerrors": [],
+  "verdict": "PASS"
+}

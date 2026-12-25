@@ -19,11 +19,17 @@ from .api import support as support_api, pairing as _pairing_api  # noqa: E402
 from .api import memory_source as memory_source_api  # noqa: E402
 from .api import migrate as migrate_api  # noqa: E402
 from .api import moments as moments_api  # noqa: E402
+from .api import hot_topics as hot_topics_api  # noqa: E402
+from .api import proactive_audit as proactive_audit_api  # noqa: E402
+from .api import pet_care as pet_care_api  # noqa: E402
+from .api import focus_timer as focus_timer_api  # noqa: E402
 from .api import persona as persona_api  # noqa: E402
 from .api import share as share_api  # noqa: E402
+from .api import butler as butler_api  # noqa: E402
 from .api import postcard as postcard_api  # noqa: E402
 from .api import fonts as fonts_api  # noqa: E402
 from .api import backgrounds as backgrounds_api  # noqa: E402
+from .api import identity as identity_api  # noqa: E402
 from .api import channel as channel_api  # noqa: E402
 from .api import chatlog as chatlog_api  # noqa: E402
 from .api import petpack as petpack_api  # noqa: E402
@@ -32,6 +38,7 @@ from .api import groups as groups_api  # noqa: E402
 from .api import social as social_api  # noqa: E402
 from .api import assistant as assistant_api  # noqa: E402
 from .api import autonomy as autonomy_api  # noqa: E402
+from .api import growth as growth_api  # noqa: E402
 from .api import (admin as admin_api,
     activity,
     caps, safety,
@@ -555,6 +562,7 @@ app.include_router(session.router)
 app.include_router(characters_api.router)
 app.include_router(groups_api.router)
 app.include_router(social_api.router)
+app.include_router(growth_api.router)
 app.include_router(message.router)
 app.include_router(activity.router)
 app.include_router(health.router)
@@ -570,6 +578,7 @@ app.include_router(onboarding.router)
 app.include_router(postcard_api.router)
 app.include_router(fonts_api.router)
 app.include_router(backgrounds_api.router)
+app.include_router(identity_api.router)
 app.include_router(channel_api.router)
 app.include_router(chatlog_api.router)
 app.include_router(petpack_api.router)
@@ -578,8 +587,13 @@ app.include_router(autonomy_api.router)
 app.include_router(_pairing_api.router)
 app.include_router(ws_router)
 app.include_router(moments_api.router)
+app.include_router(hot_topics_api.router)
+app.include_router(proactive_audit_api.router)
+app.include_router(pet_care_api.router)
+app.include_router(focus_timer_api.router)
 app.include_router(persona_api.router)
 app.include_router(share_api.router)
+app.include_router(butler_api.router)
 
 
 # 朋友圈语音条：本地音频目录（必须在 catch-all 的 "/" 之前挂载）

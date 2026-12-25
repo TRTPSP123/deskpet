@@ -1,0 +1,103 @@
+{
+  "suite": "k658_unit",
+  "passed": 19,
+  "failed": 0,
+  "total": 19,
+  "results": [
+    {
+      "name": "慢/正常/急 三档紧迫度单调递增",
+      "ok": true,
+      "detail": "{\"slow\":0.02,\"normal\":0.3513,\"urgent\":1}"
+    },
+    {
+      "name": "慢句脉动频率 <= 0.7Hz，急句 >= 3.0Hz",
+      "ok": true,
+      "detail": "{\"slowHz\":0.603,\"urgentHz\":3.2}"
+    },
+    {
+      "name": "慢句亮度 <= 0.45，急句亮度 >= 0.9",
+      "ok": true,
+      "detail": "{\"slowB\":0.372,\"urgentB\":0.96}"
+    },
+    {
+      "name": "正常句落在慢/急中间（频率与亮度）",
+      "ok": true,
+      "detail": "{\"normalHz\":1.481,\"normalB\":0.571}"
+    },
+    {
+      "name": "慢句起落时间常数比急句长（更平缓）",
+      "ok": true,
+      "detail": "{\"slowAtk\":0.54,\"slowRel\":0.934,\"urgentAtk\":0.07,\"urgentRel\":0.16}"
+    },
+    {
+      "name": "慢词/省略号/催促词/感叹号都进入识别信号",
+      "ok": true,
+      "detail": "{\"slow\":[\"短句多\",\"慢词\",\"省略号\",\"情绪 calm\"],\"urgent\":[\"短句多\",\"感叹/反问多\",\"催促词\",\"情绪 angry\"]}"
+    },
+    {
+      "name": "语速参数 rate 影响紧迫度：0.65 < 1.0 < 1.35",
+      "ok": true,
+      "detail": "{\"r065\":0.3153,\"r100\":0.3513,\"r135\":0.4053}"
+    },
+    {
+      "name": "情绪色相按情绪区分：急=暖红(<40)，开心=暖橙(20-60)，平静=青蓝(180-210)，低落=冷蓝(205-250)，疑问=青绿(140-180)",
+      "ok": true,
+      "detail": "{\"urgent\":8.5,\"happy\":23.7,\"calm\":194.4,\"sad\":222.8,\"curious\":160.2}"
+    },
+    {
+      "name": "10 种情绪都有色相/紧迫度定义，且 hue2 与 hue 错开",
+      "ok": true,
+      "detail": "{\"hues\":{\"calm\":194,\"happy\":38,\"excited\":24,\"angry\":4,\"low\":228,\"sad\":228,\"tired\":218,\"think\":266,\"curious\":164,\"surprised\":320},\"hue2\":230.4,\"hue\":194.4}"
+    },
+    {
+      "name": "未知情绪回退为 calm，空文本/纯标点不出 NaN",
+      "ok": true,
+      "detail": "{\"fallback\":\"calm\",\"empty\":1.909}"
+    },
+    {
+      "name": "2 秒内 0.5 亮度阈穿越次数：急句明显多于慢句",
+      "ok": true,
+      "detail": "{\"slowCross\":2,\"urgentCross\":13,\"slowHz\":0.603,\"urgentHz\":3.2}"
+    },
+    {
+      "name": "急句上升沿比慢句更陡（同相位处斜率/占比更高）",
+      "ok": true,
+      "detail": "{\"urgentAtQuarter\":0.1435872943746294,\"slowAtQuarter\":0.4876777307638209}"
+    },
+    {
+      "name": "1.6 秒内最高亮度：急句 >= 0.9，慢句 <= 0.5",
+      "ok": true,
+      "detail": "{\"slowMax\":0.372,\"urgentMax\":0.962}"
+    },
+    {
+      "name": "1.6 秒内最高不透明度：急句 >= 0.85，慢句 <= 0.5",
+      "ok": true,
+      "detail": "{\"slowMaxOp\":0.394,\"urgentMaxOp\":1}"
+    },
+    {
+      "name": "急句波峰数量多于慢句（帧序列局部峰计数）",
+      "ok": true,
+      "detail": "{\"slowPeaks\":0,\"urgentPeaks\":5}"
+    },
+    {
+      "name": "急句单帧平均亮度变化幅度大于慢句（起落更利落）",
+      "ok": true,
+      "detail": "{\"slowMae\":0.0027,\"urgentMae\":0.0375}"
+    },
+    {
+      "name": "急句灯圈/光晕缩放大于慢句，且帧状态带 active/hue/wave",
+      "ok": true,
+      "detail": "{\"slowScale\":1.0032,\"urgentScale\":1.02}"
+    },
+    {
+      "name": "inactiveState 归零：active=false、opacity=0、brightness=0，保留上一帧色相",
+      "ok": true,
+      "detail": "{\"active\":false,\"op\":0,\"b\":0,\"hue\":9}"
+    },
+    {
+      "name": "analyzeText 估算时长随字数增长并落在合理区间",
+      "ok": true,
+      "detail": "{\"normal\":3.01,\"urgent\":2.33,\"doubleSlow\":10.43}"
+    }
+  ]
+}

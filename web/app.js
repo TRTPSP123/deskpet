@@ -38,7 +38,13 @@
     accessToken: localStorage.getItem(LS.token) || "",
     outbox: JSON.parse(localStorage.getItem(LS.outbox) || "[]"),
     autoPlay: localStorage.getItem(LS.autoplay) !== "0",   // 默认开，可一键关
+    charId: "", _roleLoaded: false,
+    _keys: { session: LS.session, seq: LS.seq, outbox: LS.outbox },
   };
+
+  /* K670：每个角色是一套独立界面 —— 各记各的会话/待发队列，切换角色不会接错会话、
+     也不会把上一个角色没发出去的消息发到新角色这边。默认角色兼容旧的单键。 */
+  function roleKey(base, cid) { return (cid && cid !== "default") ? (base + "::" + cid) : base; }
 
   function newClientId() {
     var id = "c-" + Date.now().toString(36) + "-" + Math.random().toString(36).slice(2, 8);
@@ -47,11 +53,17 @@
   }
 
   function saveState() {
-    localStorage.setItem(LS.session, state.sessionId || "");
-    localStorage.setItem(LS.seq, String(state.lastAckedSeq));
+    var keys = state._keys || { session: LS.session, seq: LS.seq, outbox: LS.outbox };
+    localStorage.setItem(keys.session, state.sessionId || "");
+    localStorage.setItem(keys.seq, String(state.lastAckedSeq));
     localStorage.setItem(LS.token, state.accessToken);
-    localStorage.setItem(LS.outbox, JSON.stringify(state.outbox));
+    localStorage.setItem(keys.outbox, JSON.stringify(state.outbox));
     localStorage.setItem(LS.autoplay, state.autoPlay ? "1" : "0");
+    // 默认角色继续写旧键，兼容旧脚本/旧版本读 deskpet_session_id
+    if (!state.charId || state.charId === "default") {
+      if (keys.session !== LS.session) localStorage.setItem(LS.session, state.sessionId || "");
+      if (keys.outbox !== LS.outbox) localStorage.setItem(LS.outbox, JSON.stringify(state.outbox));
+    }
   }
 
   function reqHeaders() {
@@ -212,14 +224,45 @@
      他插话的瞬间，后面还没露面的段落全部作废——已经生成了也不发了。 */
   var replyQueue = [];
   var queueBusy = false;
+  var enqueuedReplySeq = {};
+
+  /* 真·语音消息（用户发语音/电话录音，或 bubble.py 明确标成 voice 的回复）才按语音气泡画。
+     文字聊天的回复即使为了「自动播报/点播放」缓存了 mp3，content_type 仍是 text，
+     不能因为挂过 audio 就把文字气泡变成语音气泡（2026-12-23 修）。 */
+  function isVoiceMessage(m) {
+    if (!m) return false;
+    if (m.content_type === "voice") return true;
+    if (m.role === "user" && (m.input_mode === "voice" || m.input_mode === "call")) return true;
+    return false;
+  }
+  function voiceCanAutoPlayMain() {
+    if (window.__mainWinHidden) return false;
+    if (window.VoiceBus && typeof window.VoiceBus.canAutoPlay === "function") {
+      return window.VoiceBus.canAutoPlay("main", !window.__mainWinHidden);
+    }
+    return true;
+  }
+  function voicePlayBegin() {
+    if (window.VoiceBus) { try { window.VoiceBus.begin("main"); } catch (e) {} }
+  }
+  function voicePlayEnd() {
+    if (window.VoiceBus) { try { window.VoiceBus.end(); } catch (e) {} }
+  }
 
   function splitSegments(m) {
-    var parts = String(m.content || "").split(/\n{2,}/).filter(function (x) { return x.trim(); });
-    if (m.role !== "assistant" || m.audio || parts.length <= 1
-        || !pref("chat.split_bubbles", true)) {
-      parts = [String(m.content || "")];
+    var raw = String(m.content || "");
+    if (m.role !== "assistant" || isVoiceMessage(m) || !pref("chat.split_bubbles", true)) {
+      return [raw];
     }
-    return parts;
+    // K674 交付层：后端按句拆好的气泡优先（含历史补算）；保留旧的双换行拆法兜底
+    if (Array.isArray(m.bubbles) && m.bubbles.length) {
+      var bs = m.bubbles.map(function (b) {
+        return typeof b === "string" ? b : String((b && b.text) || "");
+      }).filter(function (x) { return String(x || "").trim(); });
+      if (bs.length > 1) return bs;
+    }
+    var parts = raw.split(/\n{2,}/).filter(function (x) { return x.trim(); });
+    return parts.length > 1 ? parts : [raw];
   }
 
   function cancelReplyQueue() {
@@ -227,11 +270,20 @@
     queueBusy = false;
     try { audioEl.pause(); } catch (e) {}
     if (typeof stopSystemSpeech === "function") stopSystemSpeech();
+    if (typeof voiceLightStop === "function") voiceLightStop();
+    voicePlayEnd();
     playingSeq = null;
     updatePlayBtns();
   }
 
   function enqueueReply(m) {
+    var seqKey = (m && m.role !== "user" && m.seq) ? String(m.seq) : "";
+    if (seqKey) {
+      // WS 推送 / 重连补发 / HTTP 兜底都走这里：同一条只入队一次，绝不重复合成、重复出声。
+      if (enqueuedReplySeq[seqKey]) return;
+      if (document.querySelector('[data-seq="' + seqKey + '-0"]')) return;
+      enqueuedReplySeq[seqKey] = Date.now();
+    }
     var parts = splitSegments(m);
     parts.forEach(function (text, i) {
       replyQueue.push({ m: m, text: text, idx: i, total: parts.length });
@@ -244,48 +296,77 @@
     var seg = replyQueue.shift();
     if (!seg) return;
     queueBusy = true;
-    appendSegment(seg.m, seg.text, seg.idx, seg.total);
+    var node = appendSegment(seg.m, seg.text, seg.idx, seg.total);
+    if (!node) { queueBusy = false; pumpReplyQueue(); return; }
     scrollBottom();
     var next = function () { queueBusy = false; pumpReplyQueue(); };
 
     if (!state.autoPlay || suppressAutoPlay || window.__focusOn || !seg.text.trim()) {
-      // 不播报：按"读一段"的节奏往下走
-      setTimeout(next, Math.min(2500, Math.max(700, String(seg.text || "").length * 150)));
+      // 不播报：按"读一段"的节奏往下走；K674 起优先用后端交付层算好的停顿
+      var _bd = (seg.m.bubbles && seg.m.bubbles[seg.idx] && typeof seg.m.bubbles[seg.idx] === "object") ? seg.m.bubbles[seg.idx] : null;
+      var _wait = (_bd && Number(_bd.delay_ms) > 0) ? Number(_bd.delay_ms)
+        : Math.min(2500, Math.max(700, String(seg.text || "").length * 150));
+      setTimeout(next, Math.min(4000, Math.max(400, _wait)));
       return;
     }
     // 语音消息不自动播（微信也不自动放）：等主人点气泡自己按播放，免得两条一起响
-    if (seg.m.audio) {
+    if (isVoiceMessage(seg.m)) {
       setTimeout(next, 400);
+      return;
+    }
+    if (!voiceCanAutoPlayMain()) {
+      // 另一个窗口正在用（或主窗收起来了）：这里只显示文字，不抢着念。
+      setTimeout(next, 400);
+      return;
+    }
+
+    var finished = false;
+    function done() {
+      if (finished) return;
+      finished = true;
+      voicePlayEnd();
+      playingSeq = null; updatePlayBtns();
+      if (window.robotSentenceEnd) window.robotSentenceEnd();
+      next();
+    }
+    var storedClip = seg.m.audio ? String(seg.m.audio) : "";
+    if (storedClip) {
+      voicePlayBegin();
+      audioEl.src = "/api/voice/clip/" + encodeURIComponent(storedClip);
+      audioEl.currentTime = 0;
+      audioEl.onended = done;
+      audioEl.onerror = done;
+      voiceLightArm(seg.text, seg.m.emotion || lastReplyEmotion);
+      var pcl = (window.DeskPetPan ? window.DeskPetPan.play(audioEl) : audioEl.play());
+      playingSeq = seg.m.seq;
+      updatePlayBtns();
+      if (pcl && pcl.catch) pcl.catch(done);
       return;
     }
     fetchAudioUrl(seg.text, seg.m.source, seg.m.emotion,
                   (seg.idx === seg.total - 1 && seg.m.role !== "user")
                     ? { session_id: state.sessionId, seq: seg.m.seq } : null).then(function (url) {
-      if (!url) { next(); return; }
+      if (!url) { done(); return; }
+      if (!voiceCanAutoPlayMain()) { done(); return; }
+      voicePlayBegin();
       audioEl.src = url;
-      audioEl.onended = function () {
-        playingSeq = null; updatePlayBtns(); next();
-        // 机器人形态：一句话说完，眨个眼、轻点一下头
-        if (window.robotSentenceEnd) window.robotSentenceEnd();
-      };
-      audioEl.onerror = function () { next(); };
+      audioEl.onended = done;
+      audioEl.onerror = done;
+      voiceLightArm(seg.text, seg.m.emotion || lastReplyEmotion);
       var pr = (window.DeskPetPan ? window.DeskPetPan.play(audioEl) : audioEl.play());
       playingSeq = seg.m.seq;
       updatePlayBtns();
-      if (pr && pr.catch) pr.catch(function () { next(); });
+      if (pr && pr.catch) pr.catch(done);
     }).catch(function (err) {
       if (err && err.system) {
+        if (!voiceCanAutoPlayMain()) { done(); return; }
+        voicePlayBegin();
         playingSeq = seg.m.seq;
         updatePlayBtns();
-        speakBySystem(seg.text, function () {
-          playingSeq = null;
-          updatePlayBtns();
-          next();
-          if (window.robotSentenceEnd) window.robotSentenceEnd();
-        });
+        speakBySystem(seg.text, done, seg.m.emotion);
         return;
       }
-      next();
+      done();
     });
   }
 
@@ -335,6 +416,122 @@
     else messagesEl.appendChild(label);
   }
 
+  // K674「为什么提这个」：点开看这轮真的用了哪些记忆、来源是哪、怎么改/删
+  var _WHY_SRC_CLASS = {
+    "你告诉我的": "told", "我猜的": "guess", "聊过的一件事": "episode",
+    "我记下的你的情况": "profile", "以前的聊天": "summary"
+  };
+  function _whyBuild(box, data) {
+    var items = (data && data.items) || [];
+    box.innerHTML = "";
+    if (!items.length) {
+      var empty = document.createElement("div");
+      empty.className = "why-empty";
+      empty.textContent = (data && data.note) || "这条回复当时没用到记忆。";
+      box.appendChild(empty);
+      return;
+    }
+    items.forEach(function (it) {
+      var row = document.createElement("div");
+      row.className = "why-item";
+      var head = document.createElement("div");
+      head.className = "why-head";
+      var tag = document.createElement("span");
+      var label = it.source_label || "记忆里的一条";
+      tag.className = "why-src " + (_WHY_SRC_CLASS[label] || "memory");
+      tag.textContent = label;
+      head.appendChild(tag);
+      if (it.time_text) {
+        var tm = document.createElement("span");
+        tm.className = "why-time";
+        tm.textContent = it.time_text;
+        head.appendChild(tm);
+      }
+      if (it.permission) {
+        var pm = document.createElement("span");
+        pm.className = "why-perm";
+        pm.textContent = it.permission;
+        head.appendChild(pm);
+      }
+      row.appendChild(head);
+      var tx = document.createElement("div");
+      tx.className = "why-text";
+      tx.textContent = it.text || "";
+      row.appendChild(tx);
+      if (it.source_text) {
+        var org = document.createElement("div");
+        org.className = "why-origin";
+        org.textContent = (it.source_kind === "user_stated" ? "你当时说：" : "当时的原话：") + "「" + it.source_text + "」";
+        row.appendChild(org);
+      }
+      if (it.editable_hint) {
+        var hint = document.createElement("div");
+        hint.className = "why-hint";
+        hint.textContent = it.editable_hint;
+        row.appendChild(hint);
+      }
+      box.appendChild(row);
+    });
+    var foot = document.createElement("div");
+    foot.className = "why-foot";
+    var note = document.createElement("span");
+    note.textContent = "来源分开标，不混着算“我记得”。";
+    foot.appendChild(note);
+    var link = document.createElement("a");
+    link.href = "memory.html";
+    link.target = "_blank";
+    link.textContent = "去“它记得的你”核对 / 改 / 删 →";
+    foot.appendChild(link);
+    box.appendChild(foot);
+  }
+  function attachWhyButton(bd, m) {
+    var wrap = document.createElement("div");
+    wrap.className = "msg-why";
+    var btn = document.createElement("button");
+    btn.type = "button";
+    btn.className = "why-btn";
+    btn.textContent = "为什么提这个";
+    btn.title = "看看这轮回复用了哪些记忆、来源是哪";
+    var panel = null;
+    var loading = false;
+    btn.addEventListener("click", function (ev) {
+      ev.stopPropagation();
+      if (panel) {
+        panel.style.display = panel.style.display === "none" ? "block" : "none";
+        return;
+      }
+      if (loading) return;
+      var mid = m.id || m.message_id || "";
+      if (m.memory_why && m.memory_why.items) {
+        panel = document.createElement("div");
+        panel.className = "why-panel";
+        _whyBuild(panel, m.memory_why);
+        wrap.appendChild(panel);
+        return;
+      }
+      if (!mid) return;
+      loading = true;
+      btn.disabled = true;
+      fetch("/api/memory/provenance?message_id=" + encodeURIComponent(mid))
+        .then(function (r) { return r.json(); })
+        .then(function (d) {
+          panel = document.createElement("div");
+          panel.className = "why-panel";
+          _whyBuild(panel, d || {});
+          wrap.appendChild(panel);
+        })
+        .catch(function () {
+          panel = document.createElement("div");
+          panel.className = "why-panel";
+          _whyBuild(panel, { items: [], note: "没查到这条的记忆出处。" });
+          wrap.appendChild(panel);
+        })
+        .then(function () { loading = false; btn.disabled = false; });
+    });
+    wrap.appendChild(btn);
+    bd.appendChild(wrap);
+  }
+
   // 单段渲染：一个头像 + 一个气泡（最后一段挂来源角标和播放按钮）
   function appendSegment(m, text, i, total, anchor) {
     // 2026-11-19：去重。WS 推送走队列、恒定轮询走 immediate 两条路，
@@ -368,8 +565,8 @@
       bd.appendChild(nameEl);
     }
 
-    // 气泡上方"状态栏"（细节层 ⑤）：每条回复都要有一笔；没有存 bracket 时用情绪兜底
-    var _bracket = autoBracketFor(m);
+    // 气泡上方"状态栏"（细节层 ⑤）：动作/表情只跟第一口气泡走，后面不重复贴（K674）
+    var _bracket = (i === 0) ? autoBracketFor(m) : "";
     if (!isUser && _bracket) {
       var br = document.createElement("div");
       br.className = "msg-bracket";
@@ -383,9 +580,9 @@
     var bubble = document.createElement("div");
     bubble.className = "bubble";
     var voiceTextEl = null;
-    // 只要这条消息存着音频，就当语音消息画（2026-12-01 主人定）：
-    // 历史里的语音也别再变回文字气泡，点气泡就是放存下来的那段。
-    var isVoiceMsg = !!m.audio;
+    // 只有真正的语音消息（content_type=voice / 用户发语音）才画语音气泡；
+    // 文字回复为了自动播报/回放挂过 mp3 也只算文字消息，重开页面仍是文字 + 播放按钮。
+    var isVoiceMsg = isVoiceMessage(m) && !!m.audio;
     if (isVoiceMsg) {
       // 语音消息：气泡里只有录音本身（学微信），文字收在下面，长按→「转文字」才露出来
       bubble.classList.add("bubble-voice");
@@ -436,7 +633,7 @@
       playBtn.className = "play-btn";
       playBtn.setAttribute("data-play", m.seq);
       playBtn.textContent = "播放";
-      playBtn.addEventListener("click", function () { toggleTTS(m.seq, m.content, m.source, m.emotion); });
+      playBtn.addEventListener("click", function () { toggleTTS(m.seq, m.content, m.source, m.emotion, m.audio || ""); });
       meta.appendChild(playBtn);
       // K640：情绪闭环反馈——👍/👎/纠正会同时调整当前情绪与关联记忆权重（不硬删）
       if (m.id) {
@@ -473,6 +670,12 @@
       // 2026-12-01 主人说：文字气泡只留一个「播放」，别再跟一个「语音」——两个按钮说的是同一件事，看着像 bug。
       // （语音消息走上面的语音气泡，本来就不进这块 meta）
       bd.appendChild(meta);
+    }
+
+    // K674：这条回复真的用过记忆才挂“为什么提这个”，没用到就不加按钮
+    if (m.role === "assistant" && i === total - 1
+        && ((m.memory_why && m.memory_why.count) || m.has_memory_why || (m.memory_why && m.memory_why.items && m.memory_why.items.length))) {
+      attachWhyButton(bd, m);
     }
 
     // 2026-12-16：每条已落库的消息挂「⋯」（复制 / 删掉这一条）；没落库的临时气泡没有 id，不挂
@@ -1123,9 +1326,15 @@ function linkify(text) {
   function asstBubbleStatusLabel(st) {
     return ({ queued: "进行中", running: "进行中", waiting_approval: "待审批", done: "完成", failed: "失败", cancelled: "搁置" })[st] || st || "进行中";
   }
+  function asstProjectName(p) {
+    var s = String(p || "").replace(/\\/g, "/").replace(/\/+$/, "").trim();
+    if (!s) return "";
+    var i = s.lastIndexOf("/");
+    return (i >= 0 ? s.slice(i + 1) : s).slice(0, 60);
+  }
   function asstUpsertBubble(tid, patch) {
     if (!tid) return;
-    var old = asst.bubbles[tid] || { task_id: tid, platform: "", title: "", status: "queued", created_at: Date.now(), updated_at: Date.now(), elapsed_ms: 0 };
+    var old = asst.bubbles[tid] || { task_id: tid, platform: "", title: "", status: "queued", tier: "quiet", celebrate: "", created_at: Date.now(), updated_at: Date.now(), elapsed_ms: 0 };
     var b = Object.assign({}, old, patch || {});
     b.task_id = tid;
     b.nickname = asstNickname(b.platform) || "工作台";
@@ -1165,8 +1374,12 @@ function linkify(text) {
     if (!list.length) return;
     list.forEach(function (b) {
       var row = document.createElement("div");
-      row.className = "asst-bubble st-" + (b.status || "queued");
+      var tier = b.tier || "quiet";
+      row.className = "asst-bubble st-" + (b.status || "queued") + " tier-" + tier +
+        (b.celebrate === "confetti" ? " fx-confetti" : "");
       row.setAttribute("data-task-id", b.task_id);
+      row.setAttribute("data-tier", tier);
+      if (b.celebrate) row.setAttribute("data-celebrate", b.celebrate);
       var dot = document.createElement("span");
       dot.className = "asub-dot";
       var who = document.createElement("b");
@@ -1175,8 +1388,8 @@ function linkify(text) {
       who.title = b.platform_label || "";
       var title = document.createElement("span");
       title.className = "asub-title";
-      title.textContent = b.title || ("任务 " + b.task_id);
-      title.title = b.title || "";
+      title.textContent = b.title || b.project_name || ("任务 " + b.task_id);
+      title.title = b.title || b.project_name || "";
       var chip = document.createElement("span");
       chip.className = "asub-chip";
       chip.textContent = b.status_label || asstBubbleStatusLabel(b.status);
@@ -1554,8 +1767,11 @@ function linkify(text) {
     var tid = d.task_id || "";
     var p = asstPlatformName(d.platform);
     if (ev === "approval.required") {
-      asst.approvals[tid] = { task_id: tid, platform: d.platform || "", prompt: d.prompt || "", cwd: d.cwd || "",
+      // K680：实时事件里不直接展示 prompt 原文（可能含密钥）；先用项目名占位，马上拉一次脱敏后的状态
+      var pjA = asstProjectName(d.cwd);
+      asst.approvals[tid] = { task_id: tid, platform: d.platform || "", prompt: pjA ? ("项目：" + pjA) : ("任务 " + tid), cwd: "",
         model: d.model || "", reasoning_effort: d.reasoning_effort || "" };
+      setTimeout(asstRefreshStatus, 150);
     } else if (ev === "task.approved" || ev === "task.rejected" || ev === "task.cancelled" || ev === "task.completed" || ev === "task.failed") {
       delete asst.approvals[tid];
     }
@@ -1565,13 +1781,21 @@ function linkify(text) {
         model: d.model || "", reasoning_effort: d.reasoning_effort || "", updated_at: Number(d.at || 0) || Date.now() };
       if (ev === "created") { bpatch.status = "queued"; bpatch.status_label = "已派活"; }
       else if (ev === "session.started" || ev === "task.started") { bpatch.status = "running"; bpatch.status_label = "进行中"; }
-      else if (ev === "approval.required") { bpatch.status = "waiting_approval"; bpatch.status_label = "待审批"; if (d.prompt) bpatch.title = String(d.prompt).slice(0, 36); }
+      else if (ev === "approval.required") { bpatch.status = "waiting_approval"; bpatch.status_label = "待审批"; }
       else if (ev === "task.approved") { bpatch.status = "running"; bpatch.status_label = "进行中"; }
       else if (ev === "task.completed") { bpatch.status = "done"; bpatch.status_label = "完成"; }
       else if (ev === "task.failed") { bpatch.status = "failed"; bpatch.status_label = "失败"; }
       else if (ev === "task.rejected" || ev === "task.cancelled") { bpatch.status = "cancelled"; bpatch.status_label = "搁置"; }
       if (bpatch.status) {
-        if (!asst.bubbles[tid] || !asst.bubbles[tid].title) bpatch.title = d.prompt ? String(d.prompt).slice(0, 36) : ("任务 " + tid);
+        // K680：气泡只用脱敏后的标题/项目文件夹名，不把 prompt 原文（可能是密钥）塞进气泡
+        if (bpatch.status === "waiting_approval") { bpatch.tier = "needs_you"; bpatch.celebrate = "wave"; }
+        else if (bpatch.status === "done") { bpatch.tier = "sparkle"; bpatch.celebrate = "sparkle"; }
+        else { bpatch.tier = "quiet"; bpatch.celebrate = ""; }
+        var pj = asstProjectName(d.cwd);
+        if (pj) bpatch.project_name = pj;
+        if (!asst.bubbles[tid] || !asst.bubbles[tid].title) {
+          bpatch.title = pj ? ("项目：" + pj) : ("任务 " + tid);
+        }
         asstUpsertBubble(tid, bpatch);
         if (ev === "task.completed" || ev === "task.failed" || ev === "task.rejected" || ev === "task.cancelled" || ev === "approval.required") {
           asstScheduleBubbleRefresh();
@@ -1583,7 +1807,7 @@ function linkify(text) {
     if (ev === "created") asstPushProgress(p + " 任务已创建：" + tid + mtag + nsuf);
     else if (ev === "session.started") asstPushProgress(p + " 已接单，正在处理…" + mtag + nsuf);
     else if (ev === "task.started") asstPushProgress(p + " 正在执行：" + tid + mtag + nsuf);
-    else if (ev === "approval.required") asstPushProgress("⚠ " + p + " 任务需要你在上方确认：" + (d.prompt || tid).slice(0, 80) + mtag + nsuf);
+    else if (ev === "approval.required") asstPushProgress("⚠ " + p + " 有一个任务需要你在上方确认：" + (asstProjectName(d.cwd) || ("任务 " + tid)) + mtag + nsuf);
     else if (ev === "task.approved") asstPushProgress(p + " 已获批准，开始执行：" + tid + nsuf);
     else if (ev === "task.rejected") asstPushProgress(p + " 已拒绝执行：" + tid + nsuf);
     else if (ev === "task.completed") asstPushProgress(p + " 任务完成：" + tid + nsuf);
@@ -1596,7 +1820,7 @@ function linkify(text) {
 
   function asstRefreshStatus() {
     if (!state.sessionId) return;
-    api("/api/assistant/status?session_id=" + encodeURIComponent(state.sessionId))
+    api("/api/assistant/status?session_id=" + encodeURIComponent(state.sessionId) + (document.hidden ? "&quiet=1" : ""))
       .then(function (d) {
         var list = (d && d.pending_approvals) || [];
         var next = {};
@@ -1623,6 +1847,8 @@ function linkify(text) {
     var qs = [];
     if (state.accessToken) qs.push("token=" + encodeURIComponent(state.accessToken));
     if (asst.lastEventId > 0) qs.push("after=" + encodeURIComponent(String(asst.lastEventId)));
+    // K680：页面隐藏时让服务端把气泡统一降为 quiet（不闪不招手，仍列任务）
+    if (document.hidden) qs.push("quiet=1");
     var url = "/api/assistant/events" + (qs.length ? "?" + qs.join("&") : "");
     try { asst.es = new EventSource(url); } catch (e) { asst.es = null; return; }
     asst.es.onmessage = function (ev) {
@@ -1651,6 +1877,13 @@ function linkify(text) {
     asstRefreshStatus();
     asstConnectSSE();
     if (!asst.statusTimer) asst.statusTimer = setInterval(asstRefreshStatus, 12000);
+    // K680：回到前台立刻重算一次分级（隐藏期间 quiet，回来恢复 sparkle/cheer/needs_you）
+    if (!asst._visBound) {
+      asst._visBound = true;
+      document.addEventListener("visibilitychange", function () {
+        if (!document.hidden && asst.started) asstRefreshStatus();
+      });
+    }
   }
   window.startAssistantTelemetry = startAssistantTelemetry;
   window.refreshAssistantStatus = asstRefreshStatus;
@@ -1664,6 +1897,10 @@ function linkify(text) {
       asst.uploadErr = "附件还在上传，稍等一下再发";
       asstRenderPending();
       return;
+    }
+    // 用户在主窗发消息：由主窗接管喇叭，另一扇对话窗即使轮询到同一条也不许抢着念。
+    if (window.VoiceBus && typeof window.VoiceBus.claim === "function") {
+      try { window.VoiceBus.claim("main"); } catch (e) {}
     }
     // 他一开口，后面没露面的段落就作废（2026-11-19 用户定）：
     // 已经显示的留着，没发的全丢，包括已经生成好但还排队的
@@ -1731,7 +1968,7 @@ function linkify(text) {
       .then(function (data) {
         resolveAck(data.ack.client_msg_id, data.ack.seq, data.ack.message_id);
         updateLastAcked(data.ack.seq);
-        renderMessage({ id: data.reply.message_id || "", seq: data.reply.seq, role: "assistant", content: data.reply.content, content_type: (data.reply.content_type || "text"), audio: (data.reply.audio || ""), audio_ms: (data.reply.audio_ms || 0), time: data.reply.time, source: data.reply.source || "", emotion: data.reply.emotion || "", emotion_intensity: data.reply.emotion_intensity || 0, bracket: data.reply.bracket || "" });
+        renderMessage({ id: data.reply.message_id || "", seq: data.reply.seq, role: "assistant", content: data.reply.content, content_type: (data.reply.content_type || "text"), audio: (data.reply.audio || ""), audio_ms: (data.reply.audio_ms || 0), time: data.reply.time, source: data.reply.source || "", emotion: data.reply.emotion || "", emotion_intensity: data.reply.emotion_intensity || 0, bracket: data.reply.bracket || "", bubbles: data.reply.bubbles || [], memory_why: data.reply.memory_why || null, performance: data.reply.performance || null, pace_ms: data.reply.pace_ms || 0, repair: data.reply.repair || null });
         applyBracket(data.reply.seq, data.reply.bracket || "");
         updateLastAcked(data.reply.seq);
         if (data.system_warning) {
@@ -2096,6 +2333,44 @@ function linkify(text) {
     if (pollTimer) { clearInterval(pollTimer); pollTimer = null; }
   }
 
+  /* K670：先问清当前是哪个角色，再按角色取自己的会话/待发队列（app.js 比 petid.js 先跑，
+     此时 window.PET 可能还没就绪，就直接问 /api/identity）。 */
+  function loadRoleStorage() {
+    if (state._roleLoaded) return Promise.resolve(state.charId);
+    if (state._roleLoading) return state._roleLoading;
+    var getCid = function () {
+      if (window.PET && window.PET.charId) return Promise.resolve(String(window.PET.charId));
+      return fetch("/api/identity", { cache: "no-store" })
+        .then(function (r) { return r.ok ? r.json() : null; })
+        .then(function (d) {
+          var cid = d && d.character && d.character.id ? String(d.character.id) : "";
+          if (window.PET && !window.PET.charId && cid) {
+            try { window.PET.charId = cid; } catch (e) {}
+          }
+          return cid;
+        }).catch(function () { return ""; });
+    };
+    state._roleLoading = getCid().then(function (cid) {
+      cid = cid ? String(cid) : "";
+      state.charId = cid;
+      state._keys = {
+        session: roleKey(LS.session, cid),
+        seq: roleKey(LS.seq, cid),
+        outbox: roleKey(LS.outbox, cid),
+      };
+      var savedSession = localStorage.getItem(state._keys.session);
+      if (savedSession === null && (!cid || cid === "default")) savedSession = localStorage.getItem(LS.session) || null;
+      state.sessionId = savedSession || null;
+      var savedSeq = localStorage.getItem(state._keys.seq);
+      state.lastAckedSeq = savedSeq ? parseInt(savedSeq, 10) : 0;
+      var savedOutbox = localStorage.getItem(state._keys.outbox);
+      try { state.outbox = savedOutbox ? JSON.parse(savedOutbox) : []; } catch (e) { state.outbox = []; }
+      state._roleLoaded = true;
+      return cid;
+    });
+    return state._roleLoading;
+  }
+
   function boot() {
     loadPrefs();
     loadDeskSwitch();
@@ -2127,7 +2402,7 @@ function linkify(text) {
           else { startPolling(); }
         });
     }
-    attempt();
+    loadRoleStorage().then(function () { attempt(); }, function () { attempt(); });
   }
 
   /* ---------- 事件 ---------- */
@@ -2189,6 +2464,419 @@ function linkify(text) {
       }
     } catch (e) {}
   }
+
+  /* ---------- K658 说话语气氛围灯（机器人形态 + 主窗同步） ----------
+     同一套引擎 VoiceLight：说话文本先做语气/节奏分析，TTS 播放时再叠加真实音频
+     分析（音量 RMS、频谱质心、起音密度）。语气越急 → 脉动越快、越亮、起落越利落；
+     语气越缓 → 变化越慢、亮度越柔。引擎跑在 index.html 里，状态节流发给外层 shell，
+     这样桌面端右栏头像和机器人全屏形态是同一盏灯。 */
+  var VL_PENDING = null;
+  var VL_ENGINE = null;
+  var VL_LAST_POST = 0;
+  var VL_LAST_ACTIVE = null;
+  var VL_LAST_STATE = null;
+  // K659 随声灯光：麦克风只由本页统一持有；迷你窗通过 localStorage 读主窗状态
+  var VL_AMBIENT = {
+    mode: null, listening: false, stream: null, demo: null, engine: null, last: null,
+    error: "", lastInfoSig: "", pendingSeq: 0
+  };
+  var VL_MAIN_WRITE_LAST = 0;
+  var VL_MAIN_WRITE_ACTIVE = null;
+
+  function voiceLightEnabled() {
+    return !!(window.VoiceLight && window.VoiceLight.enabled());
+  }
+  function voiceLightCompactState(st) {
+    return {
+      active: !!st.active, mode: st.mode || "", source: st.source || "", ambientKind: st.ambientKind || "",
+      urgency: st.urgency || 0, pulseHz: st.pulseHz || 0, brightness: st.brightness || 0, opacity: st.opacity || 0,
+      wave: st.wave || 0, hue: st.hue || 0, hue2: st.hue2 || 0, sat: st.sat || 0, scale: st.scale || 1,
+      level: st.level || 0, bpm: st.bpm || 0, beat: st.beat || 0, bass: st.bass || 0, mid: st.mid || 0, treble: st.treble || 0
+    };
+  }
+  function writeVoiceLightStateMain(st) {
+    if (!window.VoiceLight) return;
+    var active = !!(st && st.active) && voiceLightEnabled();
+    var now = Date.now();
+    if (active === VL_MAIN_WRITE_ACTIVE && now - VL_MAIN_WRITE_LAST < 55) return;
+    VL_MAIN_WRITE_LAST = now;
+    VL_MAIN_WRITE_ACTIVE = active;
+    try {
+      var payload = {
+        at: now, active: active, mode: st && st.mode || "", source: st && st.source || "",
+        ambientKind: st && st.ambientKind || "", bpm: st && st.bpm || 0,
+        state: active ? voiceLightCompactState(st) : { active: false, hue: st && st.hue, hue2: st && st.hue2, pulseHz: st && st.pulseHz }
+      };
+      localStorage.setItem(window.VoiceLight.AMBIENT_STATE_KEY_MAIN, JSON.stringify(payload));
+    } catch (e) {}
+  }
+  function publishVoiceLightState(st) {
+    applyRobotVoiceLight(st);
+    postVoiceLightToShell(st);
+    writeVoiceLightStateMain(st);
+  }
+  function ensureVoiceLightEngine() {
+    if (!window.VoiceLight) return null;
+    if (VL_ENGINE) return VL_ENGINE;
+    VL_ENGINE = window.VoiceLight.createEngine({
+      audioEl: audioEl,
+      minInterval: 45,
+      onState: function (st) {
+        VL_LAST_STATE = st;
+        if (st && st.active) { publishVoiceLightState(st); return; }
+        // 说话结束：如果随声灯光还在听，把灯交还给环境声；否则回待机
+        if (voiceLightEnabled() && VL_AMBIENT.engine && VL_AMBIENT.last) { publishVoiceLightState(VL_AMBIENT.last); return; }
+        publishVoiceLightState(st);
+      }
+    });
+    return VL_ENGINE;
+  }
+  function applyRobotVoiceLight(st) {
+    var rm = document.getElementById("robotMode");
+    var rl = document.getElementById("robotLight");
+    if (!rm || !window.VoiceLight) return;
+    var isAmb = !!(st && st.mode === "ambient" && st.active);
+    if (!window.VoiceLight.enabled()) {
+      window.VoiceLight.applyCss(rm, { active: false });
+      if (rl) { rl.classList.remove("active", "idle", "ambient"); rl.classList.add("off"); }
+      return;
+    }
+    if (rl) { rl.classList.remove("off"); rl.classList.toggle("ambient", isAmb); }
+    if (st && st.active) {
+      if (rl) { rl.classList.remove("idle"); rl.classList.add("active"); }
+      window.VoiceLight.applyCss(rm, st);
+    } else {
+      if (rl) { rl.classList.remove("active"); rl.classList.add("idle"); rl.classList.remove("ambient"); }
+      rm.style.setProperty("--vl-op", "0");
+      rm.style.setProperty("--vl-b", "0");
+    }
+  }
+  function postVoiceLightToShell(st) {
+    try {
+      if (!window.parent || window.parent === window) return;
+      var en = voiceLightEnabled();
+      var active = !!(st && st.active) && en;
+      var now = performance.now();
+      if (!active && VL_LAST_ACTIVE !== true) return;
+      if (now - VL_LAST_POST < 45 && VL_LAST_ACTIVE === active) return;
+      VL_LAST_POST = now;
+      VL_LAST_ACTIVE = active;
+      var out;
+      if (active) {
+        out = {
+          active: true, mode: st.mode, source: st.source, emotion: st.emotion,
+          urgency: st.urgency, pulseHz: st.pulseHz, brightness: st.brightness,
+          opacity: st.opacity, wave: st.wave, hue: st.hue, hue2: st.hue2,
+          sat: st.sat, scale: st.scale, level: st.level, onsetRate: st.onsetRate,
+          audioAttached: !!st.audioAttached, t: st.t,
+          ambientKind: st.ambientKind || "", bpm: st.bpm || 0, beat: st.beat || 0,
+          bass: st.bass || 0, treble: st.treble || 0, centroid: st.centroid || 0
+        };
+      } else {
+        out = { active: false, hue: st && st.hue, hue2: st && st.hue2, pulseHz: st && st.pulseHz, ambientKind: st && st.ambientKind || "" };
+      }
+      window.parent.postMessage({ voiceLight: out }, "*");
+    } catch (e) {}
+  }
+  function voiceLightArm(text, emotion) {
+    var t = "";
+    try { t = cleanForSpeech(text); } catch (e) { t = String(text || ""); }
+    if (!t) { VL_PENDING = null; return; }
+    VL_PENDING = { text: t, emotion: String(emotion || lastReplyEmotion || "calm") };
+  }
+  function voiceLightStartAudio() {
+    if (!VL_PENDING) return;
+    var eng = ensureVoiceLightEngine();
+    if (!eng) return;
+    eng.start({ text: VL_PENDING.text, emotion: VL_PENDING.emotion, source: "tts", mode: "audio", autoStop: false });
+  }
+  function voiceLightStart(text, emotion, mode) {
+    var eng = ensureVoiceLightEngine();
+    if (!eng) return;
+    var t = String(text || "");
+    try { t = cleanForSpeech(t) || t; } catch (e) {}
+    eng.start({
+      text: t, emotion: String(emotion || lastReplyEmotion || "calm"),
+      source: mode === "cadence" ? "system" : "tts",
+      mode: mode === "cadence" ? "cadence" : "audio",
+      autoStop: mode === "cadence"
+    });
+  }
+  function voiceLightStop() {
+    if (VL_ENGINE) { try { VL_ENGINE.stop(); } catch (e) {} }
+  }
+  function voiceLightRefreshToggle() {
+    var en = voiceLightEnabled();
+    var b = document.getElementById("robotLightBtn");
+    if (b) {
+      b.classList.toggle("on", en);
+      b.setAttribute("aria-pressed", en ? "true" : "false");
+      b.textContent = en ? "灯光" : "灯光关";
+    }
+    if (!VL_LAST_STATE || !VL_LAST_STATE.active) {
+      if (en && VL_AMBIENT.last && VL_AMBIENT.engine && VL_AMBIENT.last.active) applyRobotVoiceLight(VL_AMBIENT.last);
+      else applyRobotVoiceLight(null);
+    }
+    voiceLightAmbientSyncMaster();
+  }
+  window.addEventListener("voicelight-change", voiceLightRefreshToggle);
+  window.addEventListener("voicelight-ambient-change", function () {
+    ambientUpdateRobotUI();
+    ambientPostInfo(false);
+  });
+  window.addEventListener("storage", function (ev) {
+    if (!ev || ev.key === (window.VoiceLight && window.VoiceLight.STORAGE_KEY)) voiceLightRefreshToggle();
+  });
+  // 内层调试/验收接口：不打开机器人形态也能核对引擎数值与 DOM 变量
+  window.__voiceLightDebug = function () {
+    var rm = document.getElementById("robotMode");
+    var rl = document.getElementById("robotLight");
+    var ambInfo = ambientInfoSnapshot();
+    var displayState = (VL_LAST_STATE && VL_LAST_STATE.active) ? VL_LAST_STATE
+      : ((VL_AMBIENT.last && VL_AMBIENT.last.active && voiceLightEnabled()) ? VL_AMBIENT.last : null);
+    return {
+      available: !!window.VoiceLight,
+      enabled: voiceLightEnabled(),
+      active: !!(VL_LAST_STATE && VL_LAST_STATE.active),
+      state: VL_LAST_STATE,
+      displayState: displayState,
+      ambient: ambInfo,
+      ambientMode: VL_AMBIENT.mode,
+      ambientState: VL_AMBIENT.last,
+      engine: VL_ENGINE ? VL_ENGINE.debug() : null,
+      ambientEngine: VL_AMBIENT.engine ? VL_AMBIENT.engine.debug() : null,
+      css: rm ? {
+        hue: rm.style.getPropertyValue("--vl-hue"),
+        b: rm.style.getPropertyValue("--vl-b"),
+        op: rm.style.getPropertyValue("--vl-op"),
+        hz: rm.style.getPropertyValue("--vl-hz"),
+        pulse: rm.style.getPropertyValue("--vl-pulse"),
+        scale: rm.style.getPropertyValue("--vl-scale")
+      } : null,
+      lightClass: rl ? rl.className : ""
+    };
+  };
+  window.__voiceLightSim = function (text, emotion, mode) {
+    voiceLightStart(text, emotion || "calm", mode || "cadence");
+    return window.__voiceLightDebug();
+  };
+  window.__voiceLightStop = function () {
+    voiceLightStop();
+    return window.__voiceLightDebug();
+  };
+
+  /* ---------- K659 随声灯光（主内页统一持有麦克风） ----------
+     默认关闭；只有用户勾选/点机器人「随声」才请求麦克风。麦克风/本地演示流只在
+     本页内存里做频谱与节拍分析，不录音、不保存、不上传；关闭或页面卸载立即释放音轨。
+     显示优先级：桌宠自己说话 > 随声（声音有效） > 待机。 */
+  function ambientKindLabel(k, bpm) {
+    if (k === "music") return "音乐" + (bpm ? " " + bpm + " BPM" : "");
+    if (k === "voice") return "人声";
+    return "安静";
+  }
+  function ambientInfoSnapshot() {
+    var en = voiceLightEnabled();
+    var pref = !!(window.VoiceLight && window.VoiceLight.ambientEnabled());
+    var listening = !!VL_AMBIENT.listening && en;
+    var last = VL_AMBIENT.last;
+    var kind = "silence", bpm = 0;
+    if (listening && last) { kind = last.ambientKind || "silence"; bpm = last.bpm || 0; }
+    return {
+      enabled: en, listening: listening, kind: kind, bpm: bpm,
+      error: VL_AMBIENT.error || "", pref: pref
+    };
+  }
+  function ambientUpdateRobotUI() {
+    var info = ambientInfoSnapshot();
+    var b = document.getElementById("robotMicBtn");
+    if (b) {
+      var pending = VL_AMBIENT.mode === "mic-pending";
+      var on = !!info.pref || !!VL_AMBIENT.listening;
+      b.classList.toggle("on", on);
+      b.setAttribute("aria-pressed", on ? "true" : "false");
+      b.textContent = pending ? "随声…" : (on ? "随声" : "随声关");
+    }
+    var listen = document.getElementById("robotListen");
+    if (listen) {
+      if (info.enabled && info.listening) {
+        listen.textContent = "正在听 · " + ambientKindLabel(info.kind, info.bpm);
+        listen.hidden = false;
+      } else if (info.enabled && VL_AMBIENT.mode === "mic-pending") {
+        listen.textContent = "正在听 · 请求麦克风…";
+        listen.hidden = false;
+      } else {
+        listen.hidden = true;
+        listen.textContent = "正在听";
+      }
+    }
+  }
+  function ambientPostInfo(force) {
+    ambientUpdateRobotUI();
+    var info = ambientInfoSnapshot();
+    var sig = JSON.stringify(info);
+    if (!force && sig === VL_AMBIENT.lastInfoSig) return info;
+    VL_AMBIENT.lastInfoSig = sig;
+    try {
+      if (window.parent && window.parent !== window) window.parent.postMessage({ voiceLightInfo: info }, "*");
+    } catch (e) {}
+    return info;
+  }
+  function stopAmbientInternal(keepPref, keepError) {
+    VL_AMBIENT.pendingSeq++;
+    if (VL_AMBIENT.engine) { try { VL_AMBIENT.engine.dispose(); } catch (e) {} VL_AMBIENT.engine = null; }
+    if (VL_AMBIENT.demo) { try { VL_AMBIENT.demo.stop(); } catch (e2) {} VL_AMBIENT.demo = null; }
+    if (VL_AMBIENT.stream && window.VoiceLight) {
+      try { window.VoiceLight.stopStream(VL_AMBIENT.stream); } catch (e3) {}
+    }
+    VL_AMBIENT.stream = null;
+    VL_AMBIENT.mode = null;
+    VL_AMBIENT.listening = false;
+    VL_AMBIENT.last = null;
+    if (!keepError) VL_AMBIENT.error = "";
+    if (!keepPref && window.VoiceLight) window.VoiceLight.setAmbientEnabled(false);
+    if (!(VL_LAST_STATE && VL_LAST_STATE.active && voiceLightEnabled())) {
+      publishVoiceLightState({ active: false, mode: "ambient" });
+    }
+    ambientPostInfo(true);
+  }
+  function onAmbientState(st) {
+    VL_AMBIENT.last = st;
+    if (!voiceLightEnabled()) return;
+    if (VL_LAST_STATE && VL_LAST_STATE.active) return; // 说话优先，灯不抢
+    publishVoiceLightState(st);
+    ambientPostInfo(false);
+  }
+  function startAmbientEngine(stream, source, audioContext) {
+    if (!window.VoiceLight) return false;
+    VL_AMBIENT.last = null;
+    try {
+      VL_AMBIENT.engine = window.VoiceLight.createAmbientEngine({
+        stream: stream, audioContext: audioContext || null, source: source || "mic",
+        minInterval: 45, onState: onAmbientState
+      });
+    } catch (e) { VL_AMBIENT.engine = null; return false; }
+    VL_AMBIENT.listening = true;
+    var ok = false;
+    try { ok = VL_AMBIENT.engine.start(); } catch (e2) { ok = false; }
+    if (!ok) {
+      try { VL_AMBIENT.engine.dispose(); } catch (e3) {}
+      VL_AMBIENT.engine = null; VL_AMBIENT.listening = false;
+      return false;
+    }
+    return true;
+  }
+  function voiceLightAmbientSet(on) {
+    return new Promise(function (resolve) {
+      if (!window.VoiceLight) { resolve(false); return; }
+      if (!on) {
+        stopAmbientInternal(false, false);
+        resolve(true);
+        return;
+      }
+      if (!voiceLightEnabled()) {
+        VL_AMBIENT.error = "";
+        ambientPostInfo(true);
+        resolve(false);
+        return;
+      }
+      if (VL_AMBIENT.listening && VL_AMBIENT.mode === "mic") { resolve(true); return; }
+      stopAmbientInternal(true, true);
+      window.VoiceLight.setAmbientEnabled(true);
+      VL_AMBIENT.error = "";
+      VL_AMBIENT.pendingSeq++;
+      var seq = VL_AMBIENT.pendingSeq;
+      VL_AMBIENT.mode = "mic-pending";
+      ambientPostInfo(true);
+      window.VoiceLight.requestMicStream().then(function (stream) {
+        if (seq !== VL_AMBIENT.pendingSeq || !window.VoiceLight.ambientEnabled() || !voiceLightEnabled()) {
+          try { window.VoiceLight.stopStream(stream); } catch (e) {}
+          resolve(false);
+          return;
+        }
+        VL_AMBIENT.stream = stream;
+        VL_AMBIENT.mode = "mic";
+        if (!startAmbientEngine(stream, "mic", null)) {
+          try { window.VoiceLight.stopStream(stream); } catch (e2) {}
+          VL_AMBIENT.stream = null; VL_AMBIENT.mode = null; VL_AMBIENT.listening = false;
+          VL_AMBIENT.error = "麦克风分析没启动成功，稍后再试一次。";
+          window.VoiceLight.setAmbientEnabled(false);
+          ambientPostInfo(true);
+          resolve(false);
+          return;
+        }
+        ambientPostInfo(true);
+        resolve(true);
+      }).catch(function (err) {
+        if (seq !== VL_AMBIENT.pendingSeq) { resolve(false); return; }
+        VL_AMBIENT.mode = null;
+        VL_AMBIENT.listening = false;
+        VL_AMBIENT.error = window.VoiceLight.micErrorText(err);
+        window.VoiceLight.setAmbientEnabled(false);
+        ambientPostInfo(true);
+        resolve(false);
+      });
+    });
+  }
+  function voiceLightAmbientDemo(kind) {
+    if (!window.VoiceLight || !voiceLightEnabled()) return false;
+    stopAmbientInternal(true, true);
+    window.VoiceLight.setAmbientEnabled(true);
+    VL_AMBIENT.error = "";
+    kind = kind === "voice" ? "voice" : "beat";
+    var demo = null;
+    try { demo = window.VoiceLight.createDemoStream(kind, kind === "beat" ? { bpm: 120 } : {}); } catch (e) { demo = null; }
+    if (!demo) {
+      VL_AMBIENT.error = "当前环境不支持本地演示流。";
+      window.VoiceLight.setAmbientEnabled(false);
+      ambientPostInfo(true);
+      return false;
+    }
+    VL_AMBIENT.demo = demo;
+    VL_AMBIENT.mode = "demo-" + kind;
+    if (!startAmbientEngine(demo.stream, "demo", demo.ctx)) {
+      try { demo.stop(); } catch (e2) {}
+      VL_AMBIENT.demo = null; VL_AMBIENT.mode = null; VL_AMBIENT.listening = false;
+      VL_AMBIENT.error = "本地演示流没启动成功。";
+      window.VoiceLight.setAmbientEnabled(false);
+      ambientPostInfo(true);
+      return false;
+    }
+    ambientPostInfo(true);
+    return true;
+  }
+  function voiceLightAmbientStop() {
+    stopAmbientInternal(false, false);
+    return ambientInfoSnapshot();
+  }
+  function voiceLightAmbientSyncMaster() {
+    if (!window.VoiceLight) return;
+    if (!voiceLightEnabled()) {
+      if (VL_AMBIENT.mode || VL_AMBIENT.listening) stopAmbientInternal(true, true);
+      else ambientPostInfo(true);
+    } else if (window.VoiceLight.ambientEnabled() && !VL_AMBIENT.listening && !VL_AMBIENT.mode) {
+      voiceLightAmbientSet(true);
+    } else {
+      ambientPostInfo(true);
+    }
+  }
+  window.__voiceLightAmbientSet = function (on) { return voiceLightAmbientSet(!!on); };
+  window.__voiceLightAmbientDemo = function (kind) { return voiceLightAmbientDemo(kind || "beat"); };
+  window.__voiceLightAmbientStop = function () { return voiceLightAmbientStop(); };
+  window.__voiceLightAmbientDebug = function () {
+    return {
+      info: ambientInfoSnapshot(), mode: VL_AMBIENT.mode, error: VL_AMBIENT.error,
+      listening: VL_AMBIENT.listening, last: VL_AMBIENT.last,
+      engine: VL_AMBIENT.engine ? VL_AMBIENT.engine.debug() : null,
+      mainState: (function () { try { return JSON.parse(localStorage.getItem(window.VoiceLight.AMBIENT_STATE_KEY_MAIN) || "null"); } catch (e) { return null; } })()
+    };
+  };
+  window.addEventListener("message", function (e) {
+    var d = e && e.data;
+    if (!d) return;
+    if (d.type === "voiceLightAmbientSet") { try { voiceLightAmbientSet(!!d.on); } catch (err) {} }
+    else if (d.type === "voiceLightAmbientQuery") { try { ambientPostInfo(true); } catch (err2) {} }
+  });
+  window.addEventListener("beforeunload", function () { try { stopAmbientInternal(true, true); } catch (e) {} });
 
   /* 手机浏览器（尤其 iOS Safari）有个规矩：音频必须在用户手势的同一个调用栈里启动，
      异步 fetch 之后再去 play() 会被拒。对策：第一次触摸/点击时先放一个 1 帧的静音，
@@ -2633,15 +3321,18 @@ function linkify(text) {
      但前端从来没有调用 speechSynthesis，等于挂了个假开关；空壳用户还会
      在迷你窗看到一条“豆包语音合成失败”。这里把兜底补上。 */
   var systemSpeaking = false;
-  function speakBySystem(text, onend) {
+  function speakBySystem(text, onend, emotion) {
     var finished = false;
+    var emo = String(emotion || lastReplyEmotion || "calm");
     systemSpeaking = true;
-    shellPostTalk(true, lastReplyEmotion);
+    shellPostTalk(true, emo);
+    voiceLightStart(text, emo, "cadence");
     function finish() {
       if (finished) return;
       finished = true;
       systemSpeaking = false;
-      shellPostTalk(false, lastReplyEmotion);
+      voiceLightStop();
+      shellPostTalk(false, emo);
       if (onend) { try { onend(); } catch (e) {} }
     }
     try {
@@ -2665,8 +3356,10 @@ function linkify(text) {
   }
 
   function stopSystemSpeech() {
+    var was = systemSpeaking;
     systemSpeaking = false;
     try { if (window.speechSynthesis) window.speechSynthesis.cancel(); } catch (e) {}
+    if (was) voiceLightStop();
   }
 
   // 只取音频不播，供"字音同步"预加载用
@@ -2762,34 +3455,61 @@ function linkify(text) {
     if (!silent) showPlayError(seq, "播放失败：" + name);
   }
 
-  function playTTS(seq, text, silent, source, emotion) {
+  function playTTS(seq, text, silent, source, emotion, clip) {
     var speakText0 = cleanForSpeech(text);
     var ck = ttsKey(seq, speakText0, emotion);
+    var clipSrc = clip ? ("/api/voice/clip/" + encodeURIComponent(String(clip))) : "";
+    var sameSrc = false;
+    try {
+      sameSrc = clipSrc ? (audioEl.src.indexOf(clipSrc) >= 0) : (ttsCache.get(ck) === audioEl.src);
+    } catch (e) { sameSrc = false; }
     // 同一段话停过一半 → 接着念，不重新合成
-    if (ttsPausedSeq === String(seq) && audioEl.src && audioEl.currentTime > 0.2
-        && (ttsCache.get(ck) === audioEl.src)) {
+    if (ttsPausedSeq === String(seq) && audioEl.src && audioEl.currentTime > 0.2 && sameSrc) {
+      voicePlayBegin();
+      voiceLightArm(speakText0, emotion || lastReplyEmotion);
       var prResume = (window.DeskPetPan ? window.DeskPetPan.play(audioEl) : audioEl.play());
       if (prResume && prResume.then) prResume.then(function () {
         ttsPausedSeq = null;
         playingSeq = seq;
         updatePlayBtns();
-      }).catch(function (err) { onPlayBlocked(seq, err, silent); });
+      }).catch(function (err) { voicePlayEnd(); onPlayBlocked(seq, err, silent); });
       return;
     }
     audioEl.pause();
+    if (systemSpeaking) { try { stopSystemSpeech(); } catch (e) {} }
     var speakText = speakText0;
     // 不再自动补"我刚查了一下"——每句都报来源，听着像客服
     if (!speakText) {           // 整条只有符号／emoji：没得念，直接不播
       if (!silent) { playingSeq = null; updatePlayBtns(); }
       return;
     }
+    function attachEnded() {
+      audioEl.onended = function () { voicePlayEnd(); playingSeq = null; ttsPausedSeq = null; updatePlayBtns(); };
+      audioEl.onerror = function () { voicePlayEnd(); playingSeq = null; ttsPausedSeq = null; updatePlayBtns(); };
+    }
+    if (clipSrc) {
+      // 文字回复已缓存过 mp3：直接放存下来的那段，不重新合成、也不改气泡类型
+      voicePlayBegin();
+      audioEl.src = clipSrc;
+      audioEl.currentTime = 0;
+      attachEnded();
+      voiceLightArm(speakText, emotion || lastReplyEmotion);
+      var pl = (window.DeskPetPan ? window.DeskPetPan.play(audioEl) : audioEl.play());
+      if (pl && pl.catch) pl.catch(function (err) { voicePlayEnd(); onPlayBlocked(seq, err, silent); });
+      playingSeq = seq;
+      ttsPausedSeq = null;
+      updatePlayBtns();
+      return;
+    }
     var cached = ttsCache.get(ck);
     if (cached) {
+      voicePlayBegin();
       audioEl.src = cached;
       audioEl.currentTime = 0;
-      audioEl.onended = function () { playingSeq = null; ttsPausedSeq = null; updatePlayBtns(); };
+      attachEnded();
+      voiceLightArm(speakText, emotion || lastReplyEmotion);
       var pc = (window.DeskPetPan ? window.DeskPetPan.play(audioEl) : audioEl.play());
-      if (pc && pc.catch) pc.catch(function (err) { onPlayBlocked(seq, err, silent); });
+      if (pc && pc.catch) pc.catch(function (err) { voicePlayEnd(); onPlayBlocked(seq, err, silent); });
       playingSeq = seq;
       updatePlayBtns();
       return;
@@ -2800,13 +3520,15 @@ function linkify(text) {
       .then(function (data) {
         if (!data.ok) {
           if (data.system) {
+            voicePlayBegin();
             playingSeq = seq;
             updatePlayBtns();
             speakBySystem(speakText, function () {
+              voicePlayEnd();
               playingSeq = null;
               ttsPausedSeq = null;
               updatePlayBtns();
-            });
+            }, emotion);
             return;
           }
           if (!silent) alert(data.error);
@@ -2814,11 +3536,14 @@ function linkify(text) {
         }
         var url = URL.createObjectURL(base64ToBlob(data.audio, "audio/mp3"));
         cachePut(ck, url);
+        voicePlayBegin();
         audioEl.src = url;
-        audioEl.onended = function () { playingSeq = null; ttsPausedSeq = null; updatePlayBtns(); };
+        attachEnded();
+        voiceLightArm(speakText, emotion || lastReplyEmotion);
         var p = (window.DeskPetPan ? window.DeskPetPan.play(audioEl) : audioEl.play());
-        if (p && p.catch) p.catch(function (err) { onPlayBlocked(seq, err, silent); });
+        if (p && p.catch) p.catch(function (err) { voicePlayEnd(); onPlayBlocked(seq, err, silent); });
         playingSeq = seq;
+        ttsPausedSeq = null;
         updatePlayBtns();
       })
       .catch(function (err) {
@@ -2844,23 +3569,29 @@ function linkify(text) {
     setTimeout(function () { if (el && el.parentNode) el.textContent = ""; }, 8000);
   }
 
-  function toggleTTS(seq, text, source, emotion) {
+  function toggleTTS(seq, text, source, emotion, clip) {
     unlockAudio();
+    // 手动点播放：这个窗口接管喇叭（会通知另一个聊天窗停声，避免叠音）
+    if (window.VoiceBus && typeof window.VoiceBus.claim === "function") {
+      try { window.VoiceBus.claim("main"); } catch (e) {}
+    }
     if (systemSpeaking && playingSeq === seq) {
       stopSystemSpeech();
+      voicePlayEnd();
       playingSeq = null;
       updatePlayBtns();
       return;
     }
     if (playingSeq === seq && !audioEl.paused) {
       audioEl.pause();                 // 暂停而不是清零：再点一次是"接着念"
+      voicePlayEnd();
       ttsPausedSeq = String(seq);
       ttsPausedAt = audioEl.currentTime;
       playingSeq = null;
       updatePlayBtns();
       return;
     }
-    playTTS(seq, text, false, source, emotion);
+    playTTS(seq, text, false, source, emotion, clip || "");
   }
 
   /* ---------- 顶端喇叭：一键开/关自动播放 ---------- */
@@ -2962,6 +3693,10 @@ function linkify(text) {
       if (window.refreshBotAvatar) window.refreshBotAvatar();
       if (window.repaintBotAvatars) window.repaintBotAvatars();
       if (window.updateEmptyState) window.updateEmptyState();
+      // K669：性别定背景（女→女背景 / 男→男背景），并同步全站
+      if (window.PET && window.PET.refresh) window.PET.refresh(true);
+      if (window.DeskPetBackgroundRuntime) window.DeskPetBackgroundRuntime.refresh();
+      if (window.PET && window.PET.notifyChanged) window.PET.notifyChanged();
     } catch (e) { /* 画不动不影响设置落库 */ }
   };
 
@@ -3544,6 +4279,45 @@ function linkify(text) {
       robotSetOrient(!ROBOT_ORIENT_LAND);
     });
   }
+  /* K658 机器人形态的说话灯开关：独立于皮肤/方向按钮，单独绑定 */
+  var robotLightBtn = document.getElementById('robotLightBtn');
+  if (robotLightBtn) {
+    robotLightBtn.addEventListener('click', function (e) {
+      e.stopPropagation();
+      if (!window.VoiceLight) return;
+      var nextOn = !window.VoiceLight.enabled();
+      window.VoiceLight.setEnabled(nextOn);
+      voiceLightRefreshToggle();
+      if (window.robotShowBracket) window.robotShowBracket(nextOn ? '（说话灯光开）' : '（说话灯光关）', 1500);
+    });
+    voiceLightRefreshToggle();
+  }
+  /* K659 机器人形态的随声灯光开关：点一下申请麦克风/开始听，再点一下关闭并释放 */
+  var robotMicBtn = document.getElementById('robotMicBtn');
+  if (robotMicBtn) {
+    robotMicBtn.addEventListener('click', function (e) {
+      e.stopPropagation();
+      if (!window.VoiceLight) return;
+      if (!voiceLightEnabled()) {
+        if (window.robotShowBracket) window.robotShowBracket('（先开说话灯光）', 1600);
+        return;
+      }
+      var nextOn = !(VL_AMBIENT.listening || VL_AMBIENT.mode === 'mic-pending');
+      if (nextOn) {
+        if (window.robotShowBracket) window.robotShowBracket('（正在开随声，请允许麦克风）', 1800);
+        voiceLightAmbientSet(true).then(function (ok) {
+          if (window.robotShowBracket) {
+            window.robotShowBracket(ok ? '（随声灯光开）' : ('（' + (VL_AMBIENT.error || '随声没开成') + '）'), ok ? 1500 : 2400);
+          }
+        });
+      } else {
+        voiceLightAmbientSet(false).then(function () {
+          if (window.robotShowBracket) window.robotShowBracket('（随声灯光关）', 1500);
+        });
+      }
+    });
+    ambientUpdateRobotUI();
+  }
   function robotRenderVisual() {
     if (!robotMode) return;
     var hasPack = !!robotPackCover();
@@ -3753,9 +4527,10 @@ function linkify(text) {
     CALL.stateTimer = setInterval(function () { if (CALL.active) callStatePost("heartbeat"); }, 5000);
     document.body.classList.add("call-active");
     if (callChrome) callChrome.hidden = false;
-    // 头像：跟着当前选的形象走——用形象包就显示那个包的封面，没包才用系统头像
+    // 头像：上传的 bot_avatar 优先（全站同一张，K669）；没传才用形象包封面/系统默认
     function _callAvatarSrc() {
       try {
+        if (botProfile && botProfile.avatar) return botProfile.avatar;
         if (typeof ROBOT_PACK !== "undefined" && ROBOT_PACK) {
           var u = ROBOT_PACK.cover_url || (typeof robotPackUrl === "function" ? robotPackUrl("idle") : "");
           if (u) return u;
@@ -4184,7 +4959,8 @@ function linkify(text) {
     var head = document.querySelector(".pet-avatar");
     if (head) paintBotAvatar(head);
     document.querySelectorAll("[data-bot-avatar]").forEach(function (img) {
-      img.src = botAvatarPath(faceExpr);
+      // K669：上传了 bot_avatar 就全站用这一张，别再退回系统默认
+      img.src = (botProfile.avatar || botAvatarPath(faceExpr));
     });
     // 顶栏那个 #topAvatar 也得跟着换（2026-11-22：只改 pet.look 时它一直是旧图）
     try { paintTopAvatar(); } catch (e) { /* 顶栏可能还没建出来 */ }
@@ -4433,7 +5209,8 @@ function linkify(text) {
         bgCatalog.loaded = true;
         bgCatalog._failed = false;
         if (window.DeskPetBackgroundRuntime) {
-          window.DeskPetBackgroundRuntime.setData(bgCatalog.values, bgCatalog.urls);
+          if (window.DeskPetBackgroundRuntime.setPayload) window.DeskPetBackgroundRuntime.setPayload(d);
+          else window.DeskPetBackgroundRuntime.setData(bgCatalog.values, bgCatalog.urls);
         }
       }
       return bgCatalog;
@@ -4517,7 +5294,10 @@ function linkify(text) {
 
     function applyResponse(d, fallbackMsg) {
       if (d && d.values) {
-        prefs = d.values;
+        // K669 修：以前直接 prefs = d.values，可背景接口的 values 只有 background.* 两项，
+        // 会把内存里的 pet.gender / pet.look 全冲掉 → 头像和背景当场换回男生。这里改成只合并背景键。
+        if (!prefs) prefs = {};
+        Object.keys(d.values).forEach(function (k) { prefs[k] = d.values[k]; });
         savePrefsCache(prefs);
       }
       if (d) {
@@ -4526,9 +5306,13 @@ function linkify(text) {
         bgCatalog.backgrounds = d.backgrounds || bgCatalog.backgrounds || [];
         bgCatalog.loaded = true;
         if (window.DeskPetBackgroundRuntime) {
-          window.DeskPetBackgroundRuntime.setData(bgCatalog.values, bgCatalog.urls);
+          if (window.DeskPetBackgroundRuntime.setPayload) window.DeskPetBackgroundRuntime.setPayload(d);
+          else window.DeskPetBackgroundRuntime.setData(bgCatalog.values, bgCatalog.urls);
         }
       }
+      // K669：背景是全站一张——通知壳、另一个 iframe 和其它窗口立刻跟着换
+      try { localStorage.setItem("deskpet.identity.ping", String(Date.now()) + ":" + Math.random().toString(36).slice(2, 7)); } catch (e) {}
+      try { if (window.PET && window.PET.refresh) window.PET.refresh(true); } catch (e) {}
       paint();
       parts.status.textContent = fallbackMsg || "背景换好了。";
     }
@@ -4668,6 +5452,9 @@ function linkify(text) {
     var msg = { type: "deskpet:profile", at: Date.now() };
     try { if (window.parent && window.parent !== window) window.parent.postMessage(msg, "*"); } catch (e) {}
     try { if (window.top && window.top !== window) window.top.postMessage(msg, "*"); } catch (e) {}
+    // K669：同源其它窗口（迷你窗/桌宠窗/手机页）靠 storage 事件同步
+    try { localStorage.setItem("deskpet.identity.ping", String(Date.now()) + ":" + Math.random().toString(36).slice(2, 7)); } catch (e) {}
+    try { if (window.PET && window.PET.refresh) window.PET.refresh(true); } catch (e) {}
   }
   window.addEventListener("message", function (e) {
     var d = e && e.data;
@@ -4922,6 +5709,16 @@ function linkify(text) {
         if (window.refreshBotAvatar) window.refreshBotAvatar();
         if (window.repaintBotAvatars) window.repaintBotAvatars();
         if (window.updateEmptyState) window.updateEmptyState();
+        // K669：背景跟着性别走（女→女背景、男→男背景），全站同步
+        if (window.PET && window.PET.refresh) window.PET.refresh(true);
+        if (window.DeskPetBackgroundRuntime) window.DeskPetBackgroundRuntime.refresh();
+        if (window.PET && window.PET.notifyChanged) window.PET.notifyChanged();
+      } catch (e) {}
+    }
+    if (key === "chat.avatar_face" || key === "pet.look") {
+      try {
+        if (window.PET && window.PET.refresh) window.PET.refresh(true);
+        if (window.PET && window.PET.notifyChanged) window.PET.notifyChanged();
       } catch (e) {}
     }
     // 开机自启：库里存着，真正写注册表的是 Electron 外壳（后端不碰注册表）。
@@ -6772,15 +7569,23 @@ function linkify(text) {
   // 2026-11-27：TTS 播放直接驱动机器人说话表情（不依赖免提麦克风）
   audioEl.addEventListener("play", function () {
     if (window.robotTalkVisual) window.robotTalkVisual(true);
-    shellPostTalk(true, lastReplyEmotion);
+    shellPostTalk(true, (VL_PENDING && VL_PENDING.emotion) || lastReplyEmotion);
+    voiceLightStartAudio();
   });
   audioEl.addEventListener("pause", function () {
     if (window.robotTalkVisual) window.robotTalkVisual(false);
     shellPostTalk(false, lastReplyEmotion);
+    voiceLightStop();
   });
   audioEl.addEventListener("ended", function () {
     if (window.robotTalkVisual) window.robotTalkVisual(false);
     shellPostTalk(false, lastReplyEmotion);
+    voiceLightStop();
+    VL_PENDING = null;
+  });
+  audioEl.addEventListener("error", function () {
+    voiceLightStop();
+    VL_PENDING = null;
   });
 
   /* 调试：只读地看一眼播放状态（排障用，不影响逻辑） */
@@ -7406,6 +8211,33 @@ function linkify(text) {
     });
   })();
 
+  /* ---------- K661 跨窗口语音仲裁 + 主窗显隐 ----------
+     主窗 index.html、独立对话窗 mini_chat.html 同源共享 localStorage。
+     同一时刻只有一个窗口能出声；一个窗口开始播，另一个立即停声。 */
+  window.__mainWinHidden = false;
+  window.addEventListener("message", function (ev) {
+    var d = ev && ev.data;
+    if (!d || d.type !== "deskpet:win-vis") return;
+    window.__mainWinHidden = d.visible === false;
+    if (window.__mainWinHidden) {
+      cancelReplyQueue();
+      if (typeof voiceLightStop === "function") voiceLightStop();
+    }
+  });
+  if (window.VoiceBus && typeof window.VoiceBus.onStop === "function") {
+    window.VoiceBus.onStop(function (info) {
+      if (info && info.role === "main") return;
+      // 另一扇窗开始说话/被用户启用：本窗立刻停声，绝不叠音。
+      if (playingSeq !== null || systemSpeaking) {
+        cancelReplyQueue();
+      } else {
+        try { audioEl.pause(); } catch (e) {}
+        if (typeof voiceLightStop === "function") voiceLightStop();
+        voicePlayEnd();
+      }
+    });
+  }
+
   boot();
 
   /* 外层壳（shell.html）导航栏图标 → 点这里对应的按钮。
@@ -7663,6 +8495,7 @@ function linkify(text) {
     }).then(function () {
       // 存盘成功后通知另一个 iframe（聊天页 / 设置抽屉）一起重画
       notifyProfileChange();
+      try { window.DeskPetBackgroundRuntime && window.DeskPetBackgroundRuntime.refresh(); } catch (e) {}
     }).catch(function () {});
   }
 
@@ -8370,8 +9203,9 @@ function linkify(text) {
         body: JSON.stringify({ patch: { "pet.gender": v, "app.gender_chosen": 1 } })
       }).then(function () {
         sel.disabled = false;
-        // 头像立刻跟着换（自定义头像优先，不覆盖用户自己传的）
-        if (window.refreshBotAvatar) window.refreshBotAvatar();
+        // K669：选完形象 → 本地 prefs / 头像 / 空白背景（男女两张）/ 其它页面一起换
+        if (window.applyGenderLocal) window.applyGenderLocal(v);
+        else if (window.refreshBotAvatar) window.refreshBotAvatar();
       }).catch(function () { sel.disabled = false; });
     });
   })();

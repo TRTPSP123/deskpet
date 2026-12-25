@@ -1,0 +1,17 @@
+{
+  "run_id": "seed_20261218_125843",
+  "tag": "eval-wm-20261218",
+  "created_at": 1797569923309,
+  "model": "ark:doubao-seed-character-260628",
+  "sessions": {},
+  "checks": [],
+  "backup": "F:\\DeskPetPacks\\backups\\deskpet_before_eval_seed_20261218_125843.db",
+  "error": "AttributeError: module 'app.persona.affect' has no attribute 'affect_instruction'",
+  "traceback": "Traceback (most recent call last):\n  File \"E:\\2026-11-16-19-34-31\\deskpet-server\\scripts\\seed_world_model_eval_data.py\", line 214, in main\n    + affect.affect_instruction()\n      ^^^^^^^^^^^^^^^^^^^^^^^^^\nAttributeError: module 'app.persona.affect' has no attribute 'affect_instruction'\n",
+  "pass": false,
+  "code_hashes": {
+    "app/persona/affect.py": "60c1d76208bf071136c3634f6e344078e615f12a976e842d5675abead7a6734f",
+    "app/core/user_state.py": "1add8bbdc7d46c456168e075d79da83af8e27f093a9af27b06983e1344f4751b",
+    "scripts/seed_world_model_eval_data.py": "8dc04d006456c15b2a3e23b6b2eaea2f66187cf2a4fb7fdb56500fb8c97384be"
+  }
+}

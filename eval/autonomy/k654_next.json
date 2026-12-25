@@ -1,0 +1,223 @@
+{
+  "feature": "K654 proactive audit panel + score parts + image roam/power hardening",
+  "total": 43,
+  "passed": 43,
+  "failed": 0,
+  "results": [
+    {
+      "name": "分值拆解基础值",
+      "ok": true,
+      "detail": "{\"importance\": 28.0, \"memory_recency\": 24.0, \"confidence\": 27.0, \"total\": 79.0}"
+    },
+    {
+      "name": "分值拆解合计等于 score_of",
+      "ok": true,
+      "detail": "{\"parts\": {\"importance\": 28.0, \"memory_recency\": 24.0, \"confidence\": 27.0, \"total\": 79.0}, \"score\": 79.0}"
+    },
+    {
+      "name": "分值拆解负值夹紧",
+      "ok": true,
+      "detail": "{\"importance\": 0.0, \"memory_recency\": 0.0, \"confidence\": 0.0, \"total\": 0.0}"
+    },
+    {
+      "name": "分值拆解上限 100",
+      "ok": true,
+      "detail": "{\"importance\": 40.0, \"memory_recency\": 30.0, \"confidence\": 30.0, \"total\": 100.0}"
+    },
+    {
+      "name": "分值拆解坏值走默认",
+      "ok": true,
+      "detail": "{\"importance\": 20.0, \"memory_recency\": 15.0, \"confidence\": 24.0, \"total\": 59.0}"
+    },
+    {
+      "name": "重要度不夹紧与旧评分一致",
+      "ok": true,
+      "detail": "{\"importance\": 48.0, \"memory_recency\": 30.0, \"confidence\": 30.0, \"total\": 108.0}"
+    },
+    {
+      "name": "evaluate 放行带分值拆解",
+      "ok": true,
+      "detail": "{\"importance\": 28.0, \"memory_recency\": 24.0, \"confidence\": 27.0, \"total\": 79.0}"
+    },
+    {
+      "name": "evaluate 拦截也带分值拆解",
+      "ok": true,
+      "detail": "{\"importance\": 28.0, \"memory_recency\": 24.0, \"confidence\": 27.0, \"total\": 79.0}"
+    },
+    {
+      "name": "安全拦截路径也带分值拆解",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "空特征评估仍有默认拆解",
+      "ok": true,
+      "detail": "{\"importance\": 20.0, \"memory_recency\": 15.0, \"confidence\": 24.0, \"total\": 59.0}"
+    },
+    {
+      "name": "record 返回分值拆解",
+      "ok": true,
+      "detail": "{\"importance\": 28.0, \"memory_recency\": 24.0, \"confidence\": 27.0, \"total\": 79.0}"
+    },
+    {
+      "name": "record 拦截/放行结果未被拆解改变",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "explain 返回分值拆解",
+      "ok": true,
+      "detail": "{\"importance\": 28.0, \"memory_recency\": 24.0, \"confidence\": 27.0, \"total\": 79.0}"
+    },
+    {
+      "name": "explain 旧行/新行都带拆解",
+      "ok": true,
+      "detail": "[{\"importance\": 28.0, \"memory_recency\": 24.0, \"confidence\": 27.0, \"total\": 79.0}, {\"importance\": 36.0, \"memory_recency\": 24.0, \"confidence\": 27.0, \"total\": 87.0}, {\"importance\": 28.0, \"memory_recency\": 24.0, \"confidence\": 27.0, \"total\": 79.0}]"
+    },
+    {
+      "name": "拆解不写进人话解释句",
+      "ok": true,
+      "detail": "场景：用户边界静默（用户说过别提或已叫停）；结论：沉默；原因：用户叫停过，不主动开口；分数 79.0；姿态：安静陪着（影子评估，未影响真实发送）"
+    },
+    {
+      "name": "坏 JSON 不炸且不伪造拆解",
+      "ok": true,
+      "detail": "null"
+    },
+    {
+      "name": "缺特征字段不伪造拆解",
+      "ok": true,
+      "detail": "null"
+    },
+    {
+      "name": "summary 计数",
+      "ok": true,
+      "detail": "{\"total\": 3, \"allow\": 2, \"deny\": 1, \"shadow\": 2, \"scenes\": [{\"id\": \"active_chat\", \"label\": \"正在聊\", \"count\": 1}, {\"id\": \"boundary_quiet\", \"label\": \"用户边界静默\", \"count\": 1}, {\"id\": \"due_followup\", \"label\": \"到期/纪念跟进\", \"count\": 1}], \"last_at\": 1798001002000}"
+    },
+    {
+      "name": "summary 场景分布",
+      "ok": true,
+      "detail": "[{\"id\": \"active_chat\", \"label\": \"正在聊\", \"count\": 1}, {\"id\": \"boundary_quiet\", \"label\": \"用户边界静默\", \"count\": 1}, {\"id\": \"due_followup\", \"label\": \"到期/纪念跟进\", \"count\": 1}]"
+    },
+    {
+      "name": "summary 场景按数量降序/名字兜底",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "summary 空列表",
+      "ok": true,
+      "detail": "{\"total\": 0, \"allow\": 0, \"deny\": 0, \"shadow\": 0, \"scenes\": [], \"last_at\": 0}"
+    },
+    {
+      "name": "summary 最近时间",
+      "ok": true,
+      "detail": "1798001002000"
+    },
+    {
+      "name": "API 带 summary 与范围说明",
+      "ok": true,
+      "detail": "{\"total\": 2, \"allow\": 1, \"deny\": 1, \"shadow\": 1, \"scenes\": [{\"id\": \"boundary_quiet\", \"label\": \"用户边界静默\", \"count\": 1}, {\"id\": \"due_followup\", \"label\": \"到期/纪念跟进\", \"count\": 1}], \"last_at\": 1798001002000}"
+    },
+    {
+      "name": "API 无记录时 summary 归零",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "API 异常带空 summary",
+      "ok": true,
+      "detail": "{\"ok\": false, \"items\": [], \"count\": 0, \"limit\": 5, \"offset\": 0, \"has_more\": false, \"error\": \"db down\", \"summary\": {\"total\": 0, \"allow\": 0, \"deny\": 0, \"shadow\": 0, \"scenes\": [], \"last_at\": 0}, \"summary_scope\": \"items\", \"budget\": {\"ok\": false, \"day\": \"\", \"calls\": 0, \"limit_calls\": 0, \"remaining_calls\": 0, \"tokens\": 0, \"limit_tokens\": 0, \"remaining_tokens\": 0, \"enabled\": false}}"
+    },
+    {
+      "name": "回看页存在且标题正确",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "回看页只读请求审计 API",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "回看页不发送写请求",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "回看页不拼 innerHTML（防注入）",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "回看页分值拆解三因子",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "回看页解释与细节",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "回看页空状态/错误重试",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "回看页限制 1..200 与刷新型保护",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "回看页不引用外部脚本/样式",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "体检页加入口",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "设置页数据区加入口",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "纯图片动作跳过视频时长探测",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "隐藏期新视频统一延迟播放",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "隐藏期 MutationObserver 补暂停",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "建视频时隐藏不自动播",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "播放入口统一守卫",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "只恢复自己标记暂停的视频",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "四页内联 JS 语法通过 node --check",
+      "ok": true,
+      "detail": "web/proactive.html#0 rc=0; web/shell.html#4 rc=0; web/shell.html#5 rc=0; web/home.html#1 rc=0; web/health.html#0 rc=0"
+    }
+  ]
+}

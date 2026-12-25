@@ -253,7 +253,7 @@ def _submit_feedback_locked(kind: str, *, session_id: str, message_id: str,
         ).fetchone()
         if row:
             return {"ok": True, "duplicate": True, "kind": kind, "message_id": message_id,
-                    "effect": _safe_json(row["effect_json"]),
+                    "effect": _public_effect(row["effect_json"]),
                     "emotion": _current_emotion(now=ts)}
 
     if kind == "up":
@@ -301,7 +301,7 @@ def _submit_feedback_locked(kind: str, *, session_id: str, message_id: str,
             ).fetchone()
             if row:
                 return {"ok": True, "duplicate": True, "kind": kind, "message_id": message_id,
-                        "effect": _safe_json(row["effect_json"]), "emotion": _current_emotion(now=ts)}
+                        "effect": _public_effect(row["effect_json"]), "emotion": _current_emotion(now=ts)}
             raise
         except Exception:
             try:
@@ -317,7 +317,16 @@ def record_experience(kind: str, ref_id: str, summary: str, *,
                       emotion: str = "warm", intensity: float = 0.35,
                       now: int | None = None) -> dict:
     """具体经历小幅回写情绪；同 (kind, ref_id) 幂等。"""
-    kind = str(kind or "event").strip()[:32]
+    # K648：纯空白 kind 不能落成空串；超过 32 字的长 kind 截前 32 字会撞车，
+    # 改为保留可读前缀 + 稳定哈希后缀，既不超过列宽约定又能区分不同长 kind。
+    raw_kind = str(kind).strip() if kind is not None else ""
+    if not raw_kind:
+        kind = "event"
+    elif len(raw_kind) <= 32:
+        kind = raw_kind
+    else:
+        digest = hashlib.sha256(raw_kind.encode("utf-8")).hexdigest()[:8]
+        kind = raw_kind[:23] + "#" + digest
     raw_ref = str(ref_id or "").strip()
     # K647：长 ref_id 不再按前 80 字截断（不同后缀会撞成重复），改用稳定哈希
     ref_id = raw_ref if len(raw_ref) <= 80 else hashlib.sha256(raw_ref.encode("utf-8")).hexdigest()
@@ -402,6 +411,25 @@ def _safe_json(raw):
         return {}
 
 
+def _redact_obj(value):
+    """K648：effect 里可能嵌着旧版本落库的原话/触发片段，递归脱敏后再对外返回。"""
+    if isinstance(value, dict):
+        return {str(k): _redact_obj(v) for k, v in value.items()}
+    if isinstance(value, list):
+        return [_redact_obj(v) for v in value]
+    if isinstance(value, str):
+        return privacy.redact(value)
+    return value
+
+
+def _public_effect(raw) -> dict:
+    """对外返回 effect：坏 JSON / 非对象统一回 {}，对象内所有字符串递归脱敏。"""
+    eff = _safe_json(raw)
+    if not isinstance(eff, dict):
+        return {}
+    return _redact_obj(eff)
+
+
 def _current_emotion(now: int | None = None) -> dict:
     try:
         from . import affect as _affect
@@ -428,9 +456,7 @@ def history(limit: int = 20) -> dict:
             "FROM emotion_feedback ORDER BY created_at DESC LIMIT ?", (limit,)
         ).fetchall()
         for r in frows:
-            eff = _safe_json(r["effect_json"])
-            if isinstance(eff, dict) and isinstance(eff.get("note"), str):
-                eff["note"] = privacy.redact(eff["note"])
+            eff = _public_effect(r["effect_json"])
             items.append({"type": "feedback", "id": r["id"], "session_id": r["session_id"],
                           "message_id": r["message_id"], "kind": r["kind"],
                           "note": privacy.redact(r["note"] or ""),

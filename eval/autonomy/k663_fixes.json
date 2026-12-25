@@ -1,0 +1,145 @@
+{
+  "suite": "k663_fixes",
+  "passed": 16,
+  "failed": 0,
+  "total": 16,
+  "results": [
+    {
+      "name": "A2b API 层：读取后 states 已自愈（不单一）",
+      "ok": true,
+      "detail": "{\"distinct\": 4, \"idle\": \"/petpacks/pack_k663/animations/chroma_fan.webm\"}"
+    },
+    {
+      "name": "A3b API 层：idle→fan / angry→angry / happy→dance / chat→point",
+      "ok": true,
+      "detail": "{\"idle\": \"/petpacks/pack_k663/animations/chroma_fan.webm\", \"angry\": \"/petpacks/pack_k663/animations/chroma_angry.webm\", \"happy\": \"/petpacks/pack_k663/animations/chroma_gf_dance.webm\", \"chat\": \"/petpacks/pack_k663/animations/chroma_gf_point.webm\"}"
+    },
+    {
+      "name": "A1 造包成功：状态完全退化（所有状态同一文件）",
+      "ok": true,
+      "detail": "{\"distinct\": 1}"
+    },
+    {
+      "name": "A2 读激活形象 → 退化包自愈，states 不再单一",
+      "ok": true,
+      "detail": "\"{'animations/chroma_gf_point.webm', 'animations/chroma_gf_dance.webm', 'animations/chroma_angry.webm', 'animations/chroma_fan.webm'}\""
+    },
+    {
+      "name": "A3 自愈结果：angry→angry、happy→dance、chat→point、idle→最长(fan)",
+      "ok": true,
+      "detail": "{\"idle\": \"animations/chroma_fan.webm\", \"angry\": \"animations/chroma_angry.webm\", \"happy\": \"animations/chroma_gf_dance.webm\", \"chat\": \"animations/chroma_gf_point.webm\"}"
+    },
+    {
+      "name": "A4 自愈后再次读取不再改写（幂等）",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "A5 自愈动作在 warnings 里告诉用户去哪改",
+      "ok": true,
+      "detail": "[\"这个形象以前所有状态都指向同一段动画，已按动画名字重新分配；不对的话去「形象设置 → 动作管理」改。\"]"
+    },
+    {
+      "name": "A6 非退化包（states 不单一）读时不被改写",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "B0 点击模式开启（绑定生效），不靠 wave 兜底",
+      "ok": true,
+      "detail": "true"
+    },
+    {
+      "name": "B1 真实鼠标点头热区 → 播 head 绑定 chroma_fan",
+      "ok": true,
+      "detail": "chroma_fan.webm"
+    },
+    {
+      "name": "B2 真实鼠标点身体热区 → 播 body 绑定 chroma_gf_dance",
+      "ok": true,
+      "detail": "chroma_gf_dance.webm"
+    },
+    {
+      "name": "B3 真实鼠标点脚部热区 → 播 tail 绑定 chroma_gf_point",
+      "ok": true,
+      "detail": "chroma_gf_point.webm"
+    },
+    {
+      "name": "B4 点在画面左缘（热区外）→ 按纵带兜底播 body 绑定",
+      "ok": true,
+      "detail": "chroma_gf_dance.webm"
+    },
+    {
+      "name": "B5 双击头部热区 → 播 dbl 绑定 chroma_angry",
+      "ok": true,
+      "detail": "chroma_angry.webm"
+    },
+    {
+      "name": "B6 按住拖拽仍然生效（拖行中 facebox.dragging=true）",
+      "ok": true,
+      "detail": "{\"dragging\": true, \"tagAfter\": \"chroma_fan\"}"
+    },
+    {
+      "name": "B7 页面无 JS 报错",
+      "ok": true,
+      "detail": "[]"
+    }
+  ],
+  "evidence": {
+    "backend": {
+      "after": {
+        "happy": "animations/chroma_gf_dance.webm",
+        "angry": "animations/chroma_angry.webm",
+        "chat": "animations/chroma_gf_point.webm",
+        "calm": "animations/chroma_fan.webm",
+        "idle": "animations/chroma_fan.webm",
+        "listen": "animations/chroma_fan.webm",
+        "bubble": "animations/chroma_fan.webm",
+        "think": "animations/chroma_fan.webm",
+        "work": "animations/chroma_fan.webm",
+        "write": "animations/chroma_fan.webm",
+        "desk": "animations/chroma_fan.webm",
+        "read": "animations/chroma_fan.webm",
+        "web": "animations/chroma_fan.webm",
+        "phone": "animations/chroma_fan.webm",
+        "tv": "animations/chroma_fan.webm",
+        "game": "animations/chroma_fan.webm",
+        "bored": "animations/chroma_fan.webm",
+        "travel": "animations/chroma_fan.webm",
+        "sleep": "animations/chroma_fan.webm",
+        "tired": "animations/chroma_fan.webm",
+        "low": "animations/chroma_fan.webm",
+        "sad": "animations/chroma_fan.webm",
+        "wake": "animations/chroma_fan.webm",
+        "stretch": "animations/chroma_fan.webm",
+        "greet": "animations/chroma_fan.webm",
+        "wave": "animations/chroma_fan.webm",
+        "excited": "animations/chroma_fan.webm",
+        "laugh": "animations/chroma_fan.webm",
+        "shy": "animations/chroma_fan.webm",
+        "surprised": "animations/chroma_fan.webm",
+        "drag": "animations/chroma_fan.webm",
+        "drop": "animations/chroma_fan.webm",
+        "eat": "animations/chroma_fan.webm",
+        "food": "animations/chroma_fan.webm",
+        "pet": "animations/chroma_fan.webm",
+        "music": "animations/chroma_fan.webm",
+        "magic": "animations/chroma_fan.webm",
+        "festival": "animations/chroma_fan.webm",
+        "poke": "animations/chroma_fan.webm",
+        "celebrate": "animations/chroma_fan.webm"
+      },
+      "warnings": [
+        "这个形象以前所有状态都指向同一段动画，已按动画名字重新分配；不对的话去「形象设置 → 动作管理」改。"
+      ]
+    },
+    "browser": {
+      "b1": "chroma_fan.webm",
+      "b2": "chroma_gf_dance.webm",
+      "b3": "chroma_gf_point.webm",
+      "b4": "chroma_gf_dance.webm",
+      "b5": "chroma_angry.webm",
+      "lifted": "chroma_fan"
+    }
+  }
+}
