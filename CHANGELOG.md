@@ -21,6 +21,7 @@
 - **测试与回归**：K694 `test_k694_core.py` 61/61、`test_k694_hub_resilience.py` 30/30、`test_k694_frontend_pw.py` 16/16；旧回归 K683 120/120、K684 206/206、K692 29/29、K681 33/33、K682 41/41、K690 单元 74/74、K690 浏览器 22/22、K691 22/22、p8 前端上传/产物 PW 11/11（按 K694 默认折叠先展开 + 产物区只看进行中改写）。
 - **文档**：更新 `README.md`、`web/manual.html`、`docs/小桌使用说明书.html`（2.1.39 / K694 第 17 节）、`docs/k694-自主探索调研与设计.md`、`docs/k694-媒体与电脑管家.md`、`eval/autonomy/K694-自主探索与工作台升级-20261226.md`。
 - **打包发布**：重新生成 `web.pak`（909 文件，SHA256 `18d10223…66434feb`）后重打安装包 `DeskPet-Setup-2.1.39.exe`（168,867,379 B，SHA256 `7494EF0A1644BAAC10EB93A687AA816787A321AD04A7D65AF19321AA1C266CF4`）。旧版 2.1.38 静默卸载、清空 `D:\DeskPet` 后静默重装到 `D:\DeskPet`；安装态 `/api/health` 返回 `version=2.1.39 build=20261226-0448 status=ok db=ok`，安装态 UI 8/8、MCP Hub 脚本含 `reconcile_all/_finalize_recovered/delete_task_thread`。旧安装包与临时构建已清理，仅保留最新包（`F:\DeskPetPacks\DeskPet-Setup-2.1.39.exe` 与 `dist\installer\` 同名副本）。
+- **Git/Release**：commit `42c7758` 与 tag `v2.1.39` 已推送 GitHub；Release 上传未完成（本机无 GitHub token、gh 未登录且本地 gh zip 损坏），安装包留存待补传。
 - **已知边界**：腾讯视频点击播放后 QQLive 主进程自行退出未确认播放；爱奇艺纯“搜索不播放” WebView2 合成输入不生效，auto_play 走官方 qips 深链可用；QQ 音乐排序可能命中 Live/翻唱但客观确认播放；自主探索必应中文结果噪声大已以 OpenAlex/arXiv 兜底（学术覆盖强、消费级热点弱）；`F:\书` 当前不存在。
 
 ---
