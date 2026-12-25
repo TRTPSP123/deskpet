@@ -6,9 +6,57 @@
 
 ---
 
+## v2.1.39 — 2026-12-26
+
+### K694 工作台总管可靠化、自主探索重做与电脑管家（功能新增 / 体验完善 / Bug修复 / 文档 / 打包发布；已发版）
+
+- **新闻早报/晚报**：`app/core/daily_paper.py` 改为桌宠自己的秘书式口语汇报（按用户称呼开头、要事多说、不逐条罗列，保留旧小节词兼容 K683/K684），只有用户明确要文件/文档时才走豆包/WorkBuddy 生成；模型不可用时回退本地排版，不编造新闻。
+- **AI 工作台 UI**：状态栏默认折叠只留第一行总管动态，点下拉展开；已完成/长期任务与工作区记忆折叠保留，可展开看日期/员工/未汇报标记，可单条删除；产物区只展示进行中任务文件。真实前端 PW 16/16、安装态 UI 8/8。
+- **总管/员工与路径**：默认总管小布（WorkBuddy），可切小豆（豆包 ACP）；接入向导只保留小布/小豆并本机探测自动填接入指令；支持小布/小豆/小千等简称与“换总管”持久化。AI 工作台设置新增「存储位置」区：Hub MCP 配置 / Hub 账本数据库 / 总管工作目录 / Hub 脚本路径均可改到 D/F 盘任意可写目录，带选择目录/打开目录/恢复默认；保存校验目录、必要时提供迁移复制，重建 MCP 配置并以 `DESKPET_ASSISTANT_*` 环境变量立即生效（`app/assistant/storage.py`）。无下级可用工作台时总管自己完成。
+- **Hub 断链修复（最高优先）**：`scripts/workbench_hub_mcp.py` 子任务改由桌宠侧常驻 `app/assistant/hub_executor.py` 独立 detached worker 托管，记 `worker_pid`/心跳/日志；开关 AI 或总管轮次结束不杀已开始任务。启动/重开自动对账：`_salvage_payload` / `_finalize_recovered` 从工作区文件找回结果补写 `done+artifact`；失联且未明确取消的任务按原 task_id/会话续跑；`wait_task` 失联立即返回真实状态；`reported_at` 保证已完成未汇报只补一次；明确取消不复活；`pending_unreported`/工作区记忆跨重启保留并按“今天/昨天/日期”口语补报。专项 `test_k694_hub_resilience.py` 30/30、core 61/61。
+- **真实卡住任务处理**：`task_470a96d8fb36`（2026-12-25 每日汇总国内外新闻）已由续跑找回豆包写入的 `2026-12-25_国内外重要新闻简报.md`（8058 B，国内 7 条/国际 8 条）并补录 `done/recovered=1/resume_count=1`；安装态启动时自动补报一次到主会话 `source=hub_report`（“补报一条昨天（2026-12-25）的任务…小豆…之前中断过…接着跑完了”），重启后 `HUB_REPORT_COUNT=1` 不重复。
+- **自主探索重做**：`app/assistant/self_explore.py` 改为缺口/问题/兴趣/热点/自我驱动选题（有理由、去重冷却、每日限次、免打扰 23:00–07:00），真实联网检索从必应相关性过滤兜底到 OpenAlex/arXiv，记录来源/DOI/年份/被引与可信依据；前端「今天探了什么」记录卡展示原因/来源/上次时间/反馈按钮（有用/没用）；调研与边界见 `docs/k694-自主探索调研与设计.md`。
+- **媒体客户端**：`pc_control.py` 多盘/注册表/URI 协议探测腾讯视频/QQ 音乐/爱奇艺；明确点名客户端时直接启动/激活客户端，不在已装客户端时偷开夸克网页；腾讯视频/爱奇艺深链与 UI 自动化搜索、自动点第一条匹配播放，SMTC/进度/帧差客观确认；媒体上下文记忆延续“刚才搜的/点第二个”。实机：QQ 音乐「周杰伦 晴天」播放确认、爱奇艺「狂飙」qips 深链确认；腾讯视频可搜索停结果页但点播放后 QQLive 主进程退出，未能确认播放（如实披露）。见 `docs/k694-媒体与电脑管家.md`。
+- **电脑管家**：本地书库 `app/core/book_library.py` 可配置根目录（默认收存在的 `G:\书`/`F:\书`）、增量缓存限速扫描、书名/作者/繁简/标点/模糊检索、同名多版本分别列出；实测 `G:\书` 抽样索引 1710 条（txt 658/epub 635/pdf 414/docx 2，35s 预算），查《三国谍影》命中真实路径、查「诡舍」列 2.0/2.1、推荐「推理」有结果、查不存在书 0 条如实、不可用根降级报错；`F:\书` 当前不存在自动跳过。电脑体检沿用 K684 `butler_system.health_report()`（CPU/内存/各盘/占资源进程/启动项，只读）并实测正常；`butler_files` 清理先 dry-run。
+- **测试与回归**：K694 `test_k694_core.py` 61/61、`test_k694_hub_resilience.py` 30/30、`test_k694_frontend_pw.py` 16/16；旧回归 K683 120/120、K684 206/206、K692 29/29、K681 33/33、K682 41/41、K690 单元 74/74、K690 浏览器 22/22、K691 22/22、p8 前端上传/产物 PW 11/11（按 K694 默认折叠先展开 + 产物区只看进行中改写）。
+- **文档**：更新 `README.md`、`web/manual.html`、`docs/小桌使用说明书.html`（2.1.39 / K694 第 17 节）、`docs/k694-自主探索调研与设计.md`、`docs/k694-媒体与电脑管家.md`、`eval/autonomy/K694-自主探索与工作台升级-20261226.md`。
+- **打包发布**：重新生成 `web.pak`（909 文件，SHA256 `18d10223…66434feb`）后重打安装包 `DeskPet-Setup-2.1.39.exe`（168,867,379 B，SHA256 `7494EF0A1644BAAC10EB93A687AA816787A321AD04A7D65AF19321AA1C266CF4`）。旧版 2.1.38 静默卸载、清空 `D:\DeskPet` 后静默重装到 `D:\DeskPet`；安装态 `/api/health` 返回 `version=2.1.39 build=20261226-0448 status=ok db=ok`，安装态 UI 8/8、MCP Hub 脚本含 `reconcile_all/_finalize_recovered/delete_task_thread`。旧安装包与临时构建已清理，仅保留最新包（`F:\DeskPetPacks\DeskPet-Setup-2.1.39.exe` 与 `dist\installer\` 同名副本）。
+- **已知边界**：腾讯视频点击播放后 QQLive 主进程自行退出未确认播放；爱奇艺纯“搜索不播放” WebView2 合成输入不生效，auto_play 走官方 qips 深链可用；QQ 音乐排序可能命中 Live/翻唱但客观确认播放；自主探索必应中文结果噪声大已以 OpenAlex/arXiv 兜底（学术覆盖强、消费级热点弱）；`F:\书` 当前不存在。
+
+---
+
 ## 未发布
 
-（暂无）
+### K695（2026-12-25）宣传视频第七期《明信片 + 集邮册》与第八期《手机扫码就能聊》交付（体验完善 / 验证 / 文档；未打包）
+
+- **第七期《明信片 + 集邮册》**（功能系列 03，`POSTCARD · 03`）：按 12-16 逐项脚本 7 句口播做成 1080×1920 / 30fps 竖屏，正片 34.233s / 1027 帧（4,885,998 B）、15s 短版 15.700s / 471 帧（2,492,098 B）、封面 1080×1440（51,101 B）。真机素材用临时隔离 APPDATA + 临时 SQLite + 进程内 uvicorn，seed 8 张明信片/8 枚票（图片从本机 postcards 素材只读复制），Playwright 采信箱、正面、背面手写、邮票高清层、集邮册、文字背面等 7 张截图。
+- **第八期《手机扫码就能聊》**（功能系列 05，`PHONE · 05`）：6 句口播，正片 25.968s / 779 帧（3,188,248 B）、15s 短版 16.074s / 482 帧（2,057,637 B）、封面 1080×1440（53,095 B）。`record_phone.py` 在隔离库起 uvicorn，桌面 1440×900 采 `/pair.html` 局域网卡/隧道卡/配对码卡，手机 390×844 DPR2 采配对码页与聊天页/输入态（4 条同会话 seed 演示消息；配对码 119690）；局域网地址与隧道域名为演示态，二维码走真实 `/api/pair/qr`。
+- **验收**：`check_bind.py` / `check_bind_short.py` 全 PASS——第七期正片 7/7、短版 4/4（句首偏差均 0 帧）；第八期正片 6/6、短版 4/4（句首偏差均 0 帧）；实测响度 7 期 −16.3 / −16.1 LUFS，8 期 −15.4 / −15.4 LUFS；均用火宝女孩 +8；成片 mp4 抽帧联系表目检通过。
+- **文档与发布稿**：两期均补《策划与脚本》（逐句、素材采集、口播、实现、验收、抽帧、产物、边界）与《多平台简介》（B 站/小红书/酷安/抖音发布稿与口径核对），落 F 盘对应期目录；F 盘变更总账追加 HOST-36-0~4。
+- **边界**：未改产品代码、未重打 `web.pak`/安装包、未上传 GitHub Release，仅视频与文档交付；两期片中的明信片/聊天记录均为隔离演示库种子数据，隧道/局域网地址为演示态，对外文案已注明。
+
+
+### K696（2026-12-25）宣传视频策划追加第 11 集《QQ 和飞书也能找到它》（文档 / 讨论决策；未打包）
+
+- **背景**：用户要求把「桌宠接入 QQ 和飞书」补进宣传视频策划，放到下一期制作。
+- **策划更新**：`F:\DeskPetPacks\宣传视频\功能系列_逐项脚本_20261216.md` 新增第 11 集《QQ 和飞书也能找到它》（7 句 / ≈31s，屏幕标记暂定 `CHANNEL · 11`），补逐句口播、画面对应、说明书依据（6.5、7.5、10.1、10.2）与边界；表头状态与文末排期同步更新为「01–05 已做、11 下一期优先、之后 06→10」。策划文档 22,375 B / SHA256 `0CFA38E8A3C680CC6A7D6BA104E24B304FC4FB70A4704EB41B2AF0616325656B`。
+- **口径**：飞书 / QQ 为单选框，同一时间只能连一个；私聊视为主人本人、进主会话与主记忆，群聊只留通道自己的会话、不污染主人记忆；搭建需在开放平台建机器人并按 10.1 / 10.2 配权限、事件订阅、WebSocket 长连接与白名单，片中不承诺「一键接入」；电脑关机或断网即不可用；主片不演示语音（QQ 语音依赖官方转写）。
+- **边界**：仅更新策划文档与记录（CHANGELOG、F 盘变更总账、《视频管道总总结》），未改产品代码、未制作视频、未打包、未上传安装包。
+
+### K697（2026-12-26）桌宠宣传视频第九～十四期六集一次性交付：QQ/飞书、记忆在硬盘、不记什么·脱敏·忘多快、事件树、朋友圈、它的家（体验完善 / 验证 / 文档；未打包）
+
+- **范围**：按 `功能系列_逐项脚本_20261216.md` 第 11、06、07、08、09、10 集，一次性做完全部剩余六集（账号第九～第十四期），补全「01–11 共 11 集」功能系列；1080×1920 / 30fps / PIL 逐帧 + ffmpeg，火宝女孩 `ICL_uranus_zh_female_huoponvhai_tob` +8，每集含正片 + 约 15s 短版（独立重拼口播，不从头片裁）+ 1080×1440 封面 + 机器卡点 JSON + 《策划与脚本》《多平台简介》。
+- **成片实测（正片 / 15s 短版）**：
+  - 第九期《QQ 和飞书也能找到它》（`CHANNEL · 11`）38.000s / 1140 帧 / 2,855,286 B / SHA256 `956D3055698372A6E334BA74D252834EB6F1B9CA60608EE2CC5FDF8E872A3576`；短版 15.900s / 477 帧 / 1,402,683 B / `3C8E109AC78085E9FB6AFC14CB5232D92A633172A9CEB8514C9288C50F2D5950`；封面 48,991 B / `09D56A17D3D743F538A86C7A78B501B9B37646065B0F6543FDF07DA0AABFF8A2`（picks 1/3/4/7）；响度正片 −16.6 LUFS / 真峰 −1.4 dBFS / LRA 2.9，短版 −16.1 / −1.4 / 2.8。
+  - 第十期《记忆在自己硬盘里》（`MEMORY · 06`）30.200s / 906 帧 / 2,297,893 B / `3B3CCD5E29B1034A65B2F68276298D53B63E86D68DBC1B7280FFDD26ECFC6FA6`；短版 14.033s / 421 帧 / 1,232,808 B / `279A970B828369AD6B91DDAA2510DF914AFD6594D8960C0F1AFE92F18445105B`；封面 53,000 B / `D246AFC0F22DEF65227F72E91BA7F1CE7A3ACD6D0348758B3FAC8661726684A5`（picks 1/2/6）；响度 −16.4 / −1.2 / 2.9，短版 −16.3 / −1.3 / 2.7。
+  - 第十一期《不记什么 · 脱敏 · 忘多快》（`PRIVACY · 07`）33.000s / 990 帧 / 2,403,319 B / `63AAB8BA5DC7B1248F0530189BFC8FE0DC66C7C99B92EE3D7F78A92161C066F7`；短版 14.233s / 427 帧 / 1,341,404 B / `006D717B92E3E2ED5334A836B299F0E0C5C91BF741EB042982DA9A286E0078EF`；封面 58,268 B / `A1012B0D21DCC19BC7F91E35875E39F65D269F3FA851209BC521C7EF7795FCD4`（picks 1/3/7）；响度 −16.1 / −1.3 / 2.4，短版 −16.3 / −1.4 / 2.9。
+  - 第十二期《事件树》（`EVENTS · 08`）26.333s / 790 帧 / 2,232,238 B / `371FAE39A5B6799280D7DC370F27BCB557C13A9A69C5D4AE28C68771F6CAFC9E`；短版 17.200s / 516 帧 / 1,475,837 B / `BB3CF9AF1675B7D2B30982F80214EA9A6E00B8B836B5EB15E92A582FEF8961CF`；封面 46,863 B / `22FE3C6B2979E14D26E7411D5C524C59D9F5599D76D8FA62431B3836A17AB53F`（picks 1/3/4/6）；响度 −15.7 / −1.2 / 2.7，短版 −15.8 / −1.4 / 2.6。
+  - 第十三期《小桌的朋友圈》（`MOMENTS · 09`）20.200s / 606 帧 / 1,905,849 B / `53725644863770544BBA5B6C1A648ABEFEFD3E776E779A946D6CD7E96F86CD3B`；短版 15.433s / 463 帧 / 1,591,390 B / `C994F65850AF2A59F1F69FFD90AA3B468AAE6BF24CD03A4C93298BBB699BE80D`；封面 42,281 B / `CE47111AFB6CE3E58965A14C4075C4479EECB1B13FD890D008F71B37525ADB42`（picks 1/2/3/4/6）；响度 −16.1 / −1.3 / 3.7，短版 −16.4 / −1.4 / 3.0。
+  - 第十四期《它的家》（`HOME · 10`）17.033s / 511 帧 / 2,007,123 B / `4A0CC1E0304FB7F09481095B28B8BBE9A92D265E8A79CB77E190F95F4601A6E5`；短版 15.900s / 477 帧 / 1,991,355 B / `923B1E2CE2C2FBA4DB49B05A8A51C0F2D823F1075E6FC8783C673EE8ECE4E4B4`；封面 47,666 B / `FE235DE2CF35B8260B0F2D13C430148336E43CEDF11E71E3FDA3FB9B698C929F`（picks 1/2/3/4）；响度 −15.8 / −1.3 / 2.0，短版 −15.8 / −1.3 / 1.6。
+- **机器验收**：六集 `check_bind.py` / `check_bind_short.py` **全部 PASS**——正片 36/36 段、短版 23/23 段，每段首帧均为切镜帧、句首偏差均 **0 帧**（±2 帧口径）；ffprobe 全部 1080×1920 / 30fps / H.264 High L5.0 yuv420p / AAC 48k 单声道 192k / faststart；实抽 MP4 联系表 `work\final_peek\contact_full.png` / `contact_short.png` 目检通过（无遮挡、豆腐字、出框，片尾无字幕 / 进度点）。
+- **工程与素材**：新增 `_六集共用\panel_kit.py`（真机截图裁切 + 纸卡 / 手机 / 气泡面板）、`make_panels_all.py`（43 张 1000×625 面板生成）、`engine.py`（六集共用渲染引擎：墨蓝星点底 + 90 格线 + chrome / 标题 / 胶囊 / 注释 / 标点优先均衡折行 + 长句最多 3 行字幕 / 短版重拼 / 片尾卡）、`voice_kit.py`、`cover_kit.py`、`check_kit.py`、`peek_sheet.py`、`collect_metrics.py`、`make_contacts.py`、`make_docs.py`；素材用 `_六集共用\capture_all.py` 在隔离演示库 `D:\DeskPetData_demo` 采集真机页面 1440×900 截图（聊天通道、记忆与隐私、事件树、朋友圈、房间；演示聊天面板标注「演示 · 非真实聊天记录」），不碰生产库。13 项预览期修正：EP11 第 2 句字幕 3 行截断与气泡坐标、EP06 第 4 句标题右溢出、EP07 末尾片尾抢画面、EP08 / EP10 字幕断词（标点均衡折行）、EP09 / EP10 短版片尾停留。
+- **文档与记账**：六集各补《策划与脚本》（11.3–13.5 KB）与《多平台简介》（4.2–5.4 KB），B 站带固定三链接，小红书 / 酷安 / 抖音零链接；`功能系列_逐项脚本_20261216.md` 状态更新为 11/11 已完成；本段 K697；F 盘变更总账追加 HOST-36-6~11；《视频管道总总结》追加第 16 节。
+- **边界**：未改产品代码、未重打 `web.pak` / 安装包、未上传 GitHub Release；六集出镜页面与数据均为隔离演示库（`D:\DeskPetData_demo`）真机截图 / 种子数据，演示聊天标注「演示 · 非真实聊天记录」；11 主片不演示语音，06 不说完全离线 / 加密，07 脱敏不改聊天原文，10 巡游只在房间窗口内不跨桌面。
 
 ---
 
@@ -47,7 +95,8 @@
 ### K693（2026-12-25）桌宠 2.1.38 批量发版：版本同步、回归、打包、安装与 GitHub Release（打包发布 / 验证 / 文档）
 
 - **版本与文档**：`app/version.py` 2.1.37→**2.1.38**；`packaging/installer.iss` `MyAppVersion` → 2.1.38；`README.md` 当前版本更新为 2.1.38 并新增「媒体感知、随声灯光与窗口修复（2.1.38）」条目；`web/manual.html` 与 `docs/小桌使用说明书.html` 同步更新标题/说明书版本/页脚并在版本表新增 2.1.38 行（两文件 SHA256 均为 `09C390C65C32BFAC91F4631983B3EA8A195FA0B634EAD2688F68087D3AB7D0D5`）。
-- **打包**：重打 `web.pak`（909 文件 / 32,373,346 B / SHA256 `B98EA408C2F6870A98DDC6F4CB22FBBF5841297447FD5177F4BE9748C1267FA9`）；PyInstaller 构建 `dist_r12252114`（`build=20261225-2116`）；`hub_mcp.spec` 构建 `DeskPetHub.exe`（9,494,741 B）放入 `_internal`；合并 `electronuntime` 与 `electronpp`，语言包只留 `zh-CN.pak`/`en-US.pak`，清掉 `debug.log`；Inno Setup 编译 `dist\installer\DeskPet-Setup-2.1.38.exe`（168,652,009 B / SHA256 `404E1EB4492B59B7641B79069BA946B04B70B7FD1C15BB257D31652E33585D79`），同步到 `F:\DeskPetPacks\DeskPet-Setup-2.1.38.exe`（哈希一致）；删除旧 2.1.37 安装包（F 盘与 dist\installer 各一份）、旧 `dist\DeskPet`/`dist\hub`/`build`、临时 `dist_r12252114`/`build_r12252114`/`dist_hub_r12252114`/`build_hub_r12252114` 与冒烟临时目录，只保留最新 2.1.38 安装包。
+- **打包**：重打 `web.pak`（909 文件 / 32,373,346 B / SHA256 `B98EA408C2F6870A98DDC6F4CB22FBBF5841297447FD5177F4BE9748C1267FA9`）；PyInstaller 构建 `dist_r12252114`（`build=20261225-2116`）；`hub_mcp.spec` 构建 `DeskPetHub.exe`（9,494,741 B）放入 `_internal`；合并 `electron
+untime` 与 `electronpp`，语言包只留 `zh-CN.pak`/`en-US.pak`，清掉 `debug.log`；Inno Setup 编译 `dist\installer\DeskPet-Setup-2.1.38.exe`（168,652,009 B / SHA256 `404E1EB4492B59B7641B79069BA946B04B70B7FD1C15BB257D31652E33585D79`），同步到 `F:\DeskPetPacks\DeskPet-Setup-2.1.38.exe`（哈希一致）；删除旧 2.1.37 安装包（F 盘与 dist\installer 各一份）、旧 `dist\DeskPet`/`dist\hub`/`build`、临时 `dist_r12252114`/`build_r12252114`/`dist_hub_r12252114`/`build_hub_r12252114` 与冒烟临时目录，只保留最新 2.1.38 安装包。
 - **隔离冒烟**：`APPDATA` 指向临时目录、`server.port=8699`、`DESKPET_NO_BROWSER=1` 启动打包态 `DeskPet.exe`，`GET /api/health` 返回 `version=2.1.38, build=20261225-2116, db=ok`；`/api/butler/status`、`/api/assistant/status`、`/api/petpack`、`/api/butler/daily/summary`、`/api/butler/papers` 全部 **200**；停止后 8699 端口已关闭；安装日志归档 `eval/autonomy/k693_install_2.1.38.log`。
 - **本机升级**：先 `POST /api/admin/quit` 并结束 `D:\DeskPet` 的 Electron 进程，再 `/VERYSILENT /SUPPRESSMSGBOXES /NORESTART` 安装（exit=0），启动 `D:\DeskPet\electron\electron.exe D:\DeskPet\electron\app`；`GET /api/health` 返回 `version=2.1.38, build=20261225-2116, upgraded_from=2.1.37, db=ok`。
 - **真数据复核**：本机 8600 `/api/petpack` 的当前「老婆」包已由后端自愈：`state_urls` distinct=8，idle=empress、happy=bride、greet=bride_turn、eat=cake、excited=sparkler、magic=magic、celebrate=firework、calm=petals；用 Edge 打开本机 `http://127.0.0.1:8600/shell.html`（安装态 web.pak）读 `window.__packK692.snapshot()`：clickMode=true、hasHit=true、auto=10、四槽为 bride/bride_turn/sparkler/magic，0 JS 报错。

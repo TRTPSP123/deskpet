@@ -193,7 +193,15 @@ CREATE TABLE IF NOT EXISTS tasks (
   exit_code INTEGER DEFAULT 0,
   remote_session_id TEXT DEFAULT '',
   created_at INTEGER NOT NULL,
-  updated_at INTEGER NOT NULL
+  updated_at INTEGER NOT NULL,
+  thread_id TEXT DEFAULT '',
+  worker_pid INTEGER DEFAULT 0,
+  worker_started_at INTEGER DEFAULT 0,
+  heartbeat_at INTEGER DEFAULT 0,
+  resume_count INTEGER DEFAULT 0,
+  reported_at INTEGER DEFAULT 0,
+  day_key TEXT DEFAULT '',
+  recovered INTEGER DEFAULT 0
 );
 CREATE TABLE IF NOT EXISTS events (
   id INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -976,6 +984,179 @@ def _kill_proc_tree(proc: subprocess.Popen):
             pass
 
 
+def _pid_alive(pid: int) -> bool:
+    """只读查询进程是否还活着；Windows 下绝不用 os.kill(pid, 0)（会误杀进程）。"""
+    try:
+        pid = int(pid or 0)
+    except Exception:
+        return False
+    if pid <= 0:
+        return False
+    if os.name == "nt":
+        try:
+            import ctypes
+            k32 = ctypes.WinDLL("kernel32", use_last_error=True)
+            k32.OpenProcess.argtypes = [ctypes.c_ulong, ctypes.c_int, ctypes.c_ulong]
+            k32.OpenProcess.restype = ctypes.c_void_p
+            k32.GetExitCodeProcess.argtypes = [ctypes.c_void_p, ctypes.POINTER(ctypes.c_ulong)]
+            k32.GetExitCodeProcess.restype = ctypes.c_int
+            k32.CloseHandle.argtypes = [ctypes.c_void_p]
+            k32.CloseHandle.restype = ctypes.c_int
+            h = k32.OpenProcess(0x1000, 0, pid)  # PROCESS_QUERY_LIMITED_INFORMATION
+            if not h:
+                return False
+            try:
+                code = ctypes.c_ulong(0)
+                if not k32.GetExitCodeProcess(h, ctypes.byref(code)):
+                    return False
+                return int(code.value) == 259  # STILL_ACTIVE
+            finally:
+                k32.CloseHandle(h)
+        except Exception:
+            return False
+    try:
+        os.kill(pid, 0)
+        return True
+    except Exception:
+        return False
+
+
+def _kill_pid_tree(pid: int):
+    try:
+        pid = int(pid or 0)
+        if pid <= 0 or not _pid_alive(pid):
+            return
+        if os.name == "nt":
+            subprocess.run(["taskkill", "/T", "/F", "/PID", str(pid)], capture_output=True, timeout=10)
+        else:
+            os.kill(pid, 15)
+    except Exception:
+        pass
+
+
+def hub_log_dir(db_path) -> Path:
+    d = Path(db_path).parent / "hub-logs"
+    try:
+        d.mkdir(parents=True, exist_ok=True)
+    except OSError:
+        pass
+    return d
+
+
+def task_log_paths(db_path, task_id: str) -> dict:
+    root = hub_log_dir(db_path)
+    return {
+        "worker": root / f"worker_{task_id}.log",
+        "stdout": root / f"task_{task_id}.stdout.log",
+        "stderr": root / f"task_{task_id}.stderr.log",
+        "meta": root / f"task_{task_id}.json",
+    }
+
+
+def _worker_command(db_path, task_id: str) -> list[str]:
+    """独立执行器进程命令：开发态 = 当前 Python + Hub 脚本；打包态 = DeskPetHub.exe 自身。"""
+    args = ["--run-task", "--db", str(db_path), str(task_id)]
+    if getattr(sys, "frozen", False):
+        return [str(Path(sys.executable).resolve())] + args
+    return [str(Path(sys.executable).resolve()), str(Path(__file__).resolve())] + args
+
+
+def spawn_task_worker(db_path, task_id: str) -> int:
+    """拉起脱离父进程的独立 worker 进程执行任务；父 MCP/总管轮次退出都不影响它。"""
+    db_path = str(db_path)
+    conn = sqlite3.connect(db_path, timeout=30)
+    conn.row_factory = sqlite3.Row
+    try:
+        conn.execute("PRAGMA busy_timeout=8000")
+        row = conn.execute("SELECT * FROM tasks WHERE id=?", (task_id,)).fetchone()
+        if not row:
+            raise ValueError(f"TASK_NOT_FOUND: {task_id}")
+        if row["status"] not in ("running", "queued"):
+            return 0
+        alive_pid = int(_row_get(row, "worker_pid", 0) or 0)
+        hb = int(_row_get(row, "heartbeat_at", 0) or 0)
+        if alive_pid and _pid_alive(alive_pid) and (not hb or now_ms() - hb < 180000):
+            return alive_pid
+        paths = task_log_paths(db_path, task_id)
+        worker_log = open(paths["worker"], "ab")
+        cmd = _worker_command(db_path, task_id)
+        env = dict(os.environ)
+        env.setdefault("WORKBENCH_HUB_DB", db_path)
+        env.setdefault("WORKBENCH_HUB_WORKSPACE", str(WORKSPACE_ROOT))
+        env["PYTHONUTF8"] = "1"
+        kwargs = dict(cwd=str(Path(db_path).parent), env=env, stdin=subprocess.DEVNULL,
+                      stdout=worker_log, stderr=subprocess.STDOUT, close_fds=True)
+        if os.name == "nt":
+            base = (getattr(subprocess, "DETACHED_PROCESS", 0x8) |
+                    getattr(subprocess, "CREATE_NEW_PROCESS_GROUP", 0x200))
+            breakaway = getattr(subprocess, "CREATE_BREAKAWAY_FROM_JOB", 0x01000000)
+            try:
+                proc = subprocess.Popen(cmd, creationflags=base | breakaway, **kwargs)
+            except OSError:
+                proc = subprocess.Popen(cmd, creationflags=base, **kwargs)
+        else:
+            proc = subprocess.Popen(cmd, start_new_session=True, **kwargs)
+        try:
+            worker_log.close()
+        except Exception:
+            pass
+        now = now_ms()
+        conn.execute(
+            "UPDATE tasks SET worker_pid=?, worker_started_at=?, heartbeat_at=?, updated_at=? WHERE id=?",
+            (int(proc.pid), now, now, now, task_id))
+        try:
+            paths["meta"].write_text(json.dumps({
+                "task_id": task_id, "worker_pid": int(proc.pid), "db": db_path,
+                "started_at": now, "cmd": cmd}, ensure_ascii=False), encoding="utf-8")
+        except OSError:
+            pass
+        conn.execute("INSERT INTO events(task_id,type,detail,at) VALUES(?,?,?,?)",
+                     (task_id, "worker.spawned", f"pid={proc.pid} detached=1", now))
+        conn.commit()
+        return int(proc.pid)
+    finally:
+        conn.close()
+
+
+def task_worker_alive(task) -> bool:
+    """任务是否仍有活着的执行器（pid 存活 + 心跳不超时）。"""
+    pid = int(_row_get(task, "worker_pid", 0) or 0)
+    if pid <= 0:
+        return False
+    if not _pid_alive(pid):
+        return False
+    hb = int(_row_get(task, "heartbeat_at", 0) or 0)
+    stale_ms = int(os.environ.get("WORKBENCH_HUB_WORKER_STALE_MS", "180000") or 180000)
+    if hb and now_ms() - hb > stale_ms:
+        return False
+    return True
+
+
+def _heartbeat_loop(db_path: str, task_id: str, stop_ev: threading.Event):
+    conn = None
+    try:
+        conn = sqlite3.connect(db_path, timeout=5)
+        conn.execute("PRAGMA busy_timeout=3000")
+        while not stop_ev.wait(3.0):
+            try:
+                conn.execute("UPDATE tasks SET heartbeat_at=?, updated_at=? WHERE id=? AND status IN ('running','queued')",
+                             (now_ms(), now_ms(), task_id))
+                conn.commit()
+            except Exception:
+                try:
+                    conn.rollback()
+                except Exception:
+                    pass
+    except Exception:
+        pass
+    finally:
+        if conn is not None:
+            try:
+                conn.close()
+            except Exception:
+                pass
+
+
 def _row_get(row, key: str, default=""):
     try:
         return row[key] if key in row.keys() else default
@@ -1334,6 +1515,25 @@ def _finalize_real_task(conn, task_id: str, row, cwd: str, before: dict, parsed:
         else:
             err = (parsed.get("reply") or parsed.get("error") or parsed.get("stderr_tail")
                    or f"exit_code={returncode}")[:1000]
+    # K694：超时/异常退出前已经把真实文件写进工作区的，不能只留 failed 把成果扔掉。
+    # 先看工作区增量产物，有非空文件就补录为完成（recovered=1）并如实说明来源。
+    after = scan_files(cwd)
+    changed = [rel for rel in after if rel not in before or before[rel] != after[rel]]
+    salvaged = False
+    if not ok and changed:
+        nonempty = [rel for rel in changed if int((after.get(rel) or [0])[0] or 0) > 0]
+        if nonempty:
+            salvaged = True
+            ok = True
+            status = "done"
+            err = ""
+            reply_salvage = (
+                f"执行器在超时/异常退出前已在工作区产出 {len(nonempty)} 个文件：{'、'.join(nonempty[:8])}。"
+                "已按工作区产物自动找回并补录为完成，具体内容以文件为准。")
+            parsed = dict(parsed)
+            parsed["reply"] = reply_salvage
+            parsed["subtype"] = "recovered_files_after_exit"
+            parsed["is_error"] = False
     result_obj = {
         "ok": ok,
         "platform": row["platform"],
@@ -1353,20 +1553,31 @@ def _finalize_real_task(conn, task_id: str, row, cwd: str, before: dict, parsed:
         "raw_tail": parsed.get("raw_tail", ""),
         "stderr_tail": parsed.get("stderr_tail", ""),
         "timed_out": timed_out,
+        "recovered": salvaged,
+        "recovered_from": "workspace_files" if salvaged else "",
     }
     conn.execute(
-        "UPDATE tasks SET status=?, result=?, error=?, exit_code=?, remote_session_id=?, updated_at=? WHERE id=?",
+        "UPDATE tasks SET status=?, result=?, error=?, exit_code=?, remote_session_id=?, updated_at=?, recovered=? WHERE id=?",
         (status, json.dumps(result_obj, ensure_ascii=False), err, returncode,
-         parsed.get("session_id", ""), now_ms(), task_id))
+         parsed.get("session_id", ""), now_ms(), 1 if salvaged else 0, task_id))
     if parsed.get("session_id"):
         conn.execute("UPDATE sessions SET remote_session_id=?, updated_at=? WHERE session_id=?",
                      (parsed["session_id"], now_ms(), row["session_id"]))
-    conn.execute("INSERT INTO events(task_id,type,detail,at) VALUES(?,?,?,?)",
-                 (task_id, "task.completed" if ok else "task.failed",
-                  redact_text(f"exit={returncode} session={parsed.get('session_id','')}"
-                              + (f" error={err[:200]}" if err else ""))[:300], now_ms()))
-    after = scan_files(cwd)
-    changed = [rel for rel in after if rel not in before or before[rel] != after[rel]]
+    if salvaged:
+        conn.execute("INSERT INTO events(task_id,type,detail,at) VALUES(?,?,?,?)",
+                     (task_id, "task.recovered",
+                      f"source=workspace_files_after_timeout artifacts={len(changed)} recovered=1", now_ms()))
+    if not ok:
+        conn.execute("INSERT INTO events(task_id,type,detail,at) VALUES(?,?,?,?)",
+                     (task_id, "task.failed",
+                      redact_text(f"exit={returncode} session={parsed.get('session_id','')}"
+                                  + (f" error={err[:200]}" if err else ""))[:300], now_ms()))
+    else:
+        conn.execute("INSERT INTO events(task_id,type,detail,at) VALUES(?,?,?,?)",
+                     (task_id, "task.completed",
+                      "recovered_without_worker" if salvaged else
+                      redact_text(f"exit={returncode} session={parsed.get('session_id','')}"
+                                  + (f" error={err[:200]}" if err else ""))[:300], now_ms()))
     for rel in changed[:50]:
         full = os.path.join(cwd, rel)
         ext = Path(rel).suffix.lstrip(".").lower() or "file"
@@ -1386,7 +1597,7 @@ def _finalize_real_task(conn, task_id: str, row, cwd: str, before: dict, parsed:
 
 
 def _run_xhx_web_subprocess(task_id: str, prompt: str, cwd: str, remote_id: str, br,
-                            files: list | None = None) -> dict:
+                            files: list | None = None, db_path: str = "") -> dict:
     """打包态/缺少 playwright：用外部 Python 子进程跑 Web 桥接脚本，输出 JSON 回传。"""
     py = br.bridge_python()
     script = str(Path(br.__file__).resolve())
@@ -1398,9 +1609,24 @@ def _run_xhx_web_subprocess(task_id: str, prompt: str, cwd: str, remote_id: str,
     env = dict(os.environ)
     env["PYTHONUTF8"] = "1"
     creationflags = getattr(subprocess, "CREATE_NO_WINDOW", 0)
-    proc = subprocess.Popen(cmd, cwd=cwd or None, env=env, stdin=subprocess.DEVNULL,
-                            stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True,
-                            encoding="utf-8", errors="replace", creationflags=creationflags)
+    out_f = err_f = None
+    paths = task_log_paths(db_path, task_id) if db_path else {}
+    try:
+        if paths:
+            out_f = open(paths["stdout"], "w", encoding="utf-8", errors="replace")
+            err_f = open(paths["stderr"], "w", encoding="utf-8", errors="replace")
+        proc = subprocess.Popen(cmd, cwd=cwd or None, env=env, stdin=subprocess.DEVNULL,
+                                stdout=out_f if out_f else subprocess.PIPE,
+                                stderr=err_f if err_f else subprocess.PIPE, text=True,
+                                encoding="utf-8", errors="replace", creationflags=creationflags)
+    except Exception:
+        for f in (out_f, err_f):
+            try:
+                if f:
+                    f.close()
+            except Exception:
+                pass
+        raise
     with RUNNING_LOCK:
         RUNNING[task_id] = proc
     timed_out = False
@@ -1417,6 +1643,18 @@ def _run_xhx_web_subprocess(task_id: str, prompt: str, cwd: str, remote_id: str,
     finally:
         with RUNNING_LOCK:
             RUNNING.pop(task_id, None)
+        for f in (out_f, err_f):
+            try:
+                if f:
+                    f.close()
+            except Exception:
+                pass
+    if paths:
+        try:
+            stdout = paths["stdout"].read_text(encoding="utf-8", errors="replace")
+            stderr = paths["stderr"].read_text(encoding="utf-8", errors="replace")
+        except OSError:
+            stdout, stderr = "", ""
     raw = (stdout or "").strip()
     res: dict = {}
     try:
@@ -1441,7 +1679,7 @@ def _run_xhx_web_subprocess(task_id: str, prompt: str, cwd: str, remote_id: str,
     return res
 
 
-def _run_xhx_web_task(conn, task_id: str, row, cwd: str, before: dict, remote_id: str):
+def _run_xhx_web_task(conn, task_id: str, row, cwd: str, before: dict, remote_id: str, db_path: str = ""):
     """小浣熊：走 Playwright Web 桥接（专用 Edge profile）；打包态/缺 playwright 时走外部 Python 子进程。"""
     br = _xhx_bridge()
     try:
@@ -1459,7 +1697,8 @@ def _run_xhx_web_task(conn, task_id: str, row, cwd: str, before: dict, remote_id
         files.append(str(p))
     if br.use_subprocess():
         try:
-            res = _run_xhx_web_subprocess(task_id, row["prompt"], cwd, remote_id, br, files=files) or {}
+            res = _run_xhx_web_subprocess(task_id, row["prompt"], cwd, remote_id, br, files=files,
+                                          db_path=db_path or "") or {}
         except Exception as exc:  # noqa: BLE001
             res = {"ok": False, "error": f"{type(exc).__name__}: {exc}"}
     else:
@@ -1504,15 +1743,30 @@ def _run_xhx_web_task(conn, task_id: str, row, cwd: str, before: dict, remote_id
                         0 if ok else 1, err_override=(res.get("error") or ""))
 
 
-def _run_real_task(db_path: str, task_id: str):
-    """后台线程：真实调用下级 CLI（或小浣熊 Web 桥接）并回写任务状态/事件/产物。"""
+def _run_real_task(db_path: str, task_id: str, worker_pid: int = 0):
+    """独立 worker 进程/线程：真实调用下级 CLI（或小浣熊 Web 桥接）并回写任务状态/事件/产物。
+
+    输出直接落到 hub-logs/task_<id>.stdout.log/.stderr.log：即使 worker 在中途被外部结束，
+    子进程已经写出的结果仍可在对账时解析回来，不会只留一个永远 running 的空壳。
+    """
     conn = sqlite3.connect(db_path, timeout=30)
     conn.row_factory = sqlite3.Row
+    stop_hb = threading.Event()
+    hb_thread = None
     try:
-        conn.execute("PRAGMA busy_timeout=5000")
+        conn.execute("PRAGMA busy_timeout=8000")
         row = conn.execute("SELECT * FROM tasks WHERE id=?", (task_id,)).fetchone()
         if not row or row["status"] == "cancelled":
             return
+        if row["status"] in TERMINAL:
+            return
+        if row["status"] != "running":
+            conn.execute("UPDATE tasks SET status='running', updated_at=? WHERE id=?", (now_ms(), task_id))
+        conn.execute("UPDATE tasks SET worker_pid=?, heartbeat_at=?, updated_at=? WHERE id=?",
+                     (int(worker_pid or os.getpid()), now_ms(), now_ms(), task_id))
+        conn.commit()
+        hb_thread = threading.Thread(target=_heartbeat_loop, args=(db_path, task_id, stop_hb), daemon=True)
+        hb_thread.start()
         sess = conn.execute("SELECT * FROM sessions WHERE session_id=?", (row["session_id"],)).fetchone()
         remote_id = (sess["remote_session_id"] if sess else "") or ""
         cwd = row["cwd"] or str(WORKSPACE_ROOT / row["platform"])
@@ -1527,7 +1781,7 @@ def _run_real_task(db_path: str, task_id: str):
                          (task_id, "task.started",
                           f"executor=web platform=xiaohuanxiong resume={bool(remote_id)} files={_nfiles}", now_ms()))
             conn.commit()
-            _run_xhx_web_task(conn, task_id, row, cwd, before, remote_id)
+            _run_xhx_web_task(conn, task_id, row, cwd, before, remote_id, db_path=db_path)
             return
         model = (_row_get(row, "model", "") or "").strip()
         effort = (_row_get(row, "reasoning_effort", "") or "").strip()
@@ -1538,25 +1792,45 @@ def _run_real_task(db_path: str, task_id: str):
                       f"executor=real platform={row['platform']} resume={bool(remote_id)} files={_nfiles} "
                       f"model={model or 'default'} effort={effort or 'default'}", now_ms()))
         conn.commit()
-        creationflags = getattr(subprocess, "CREATE_NO_WINDOW", 0)
-        proc = subprocess.Popen(cmd, cwd=cwd, env=build_cli_env(), stdin=subprocess.DEVNULL,
-                                stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True,
-                                encoding="utf-8", errors="replace", creationflags=creationflags)
+        creationflags = getattr(subprocess, "CREATE_NO_WINDOW", 0) | getattr(subprocess, "CREATE_NEW_PROCESS_GROUP", 0)
+        paths = task_log_paths(db_path, task_id)
+        out_f = open(paths["stdout"], "w", encoding="utf-8", errors="replace")
+        err_f = open(paths["stderr"], "w", encoding="utf-8", errors="replace")
+        try:
+            proc = subprocess.Popen(cmd, cwd=cwd, env=build_cli_env(), stdin=subprocess.DEVNULL,
+                                    stdout=out_f, stderr=err_f, creationflags=creationflags)
+        except Exception:
+            out_f.close()
+            err_f.close()
+            raise
         with RUNNING_LOCK:
             RUNNING[task_id] = proc
         timed_out = False
         try:
-            stdout, stderr = proc.communicate(timeout=TASK_TIMEOUT_S)
-        except subprocess.TimeoutExpired:
-            timed_out = True
-            _kill_proc_tree(proc)
             try:
-                stdout, stderr = proc.communicate(timeout=10)
-            except Exception:
-                stdout, stderr = "", "timeout"
+                proc.wait(timeout=TASK_TIMEOUT_S)
+            except subprocess.TimeoutExpired:
+                timed_out = True
+                _kill_proc_tree(proc)
+                try:
+                    proc.wait(timeout=10)
+                except Exception:
+                    pass
         finally:
             with RUNNING_LOCK:
                 RUNNING.pop(task_id, None)
+            for f in (out_f, err_f):
+                try:
+                    f.close()
+                except Exception:
+                    pass
+        try:
+            stdout = paths["stdout"].read_text(encoding="utf-8", errors="replace")
+            stderr = paths["stderr"].read_text(encoding="utf-8", errors="replace")
+        except OSError:
+            stdout, stderr = "", ""
+        if timed_out and not stderr:
+            stderr = "timeout"
         cur = conn.execute("SELECT status FROM tasks WHERE id=?", (task_id,)).fetchone()
         if cur and cur["status"] == "cancelled":
             conn.execute("INSERT INTO events(task_id,type,detail,at) VALUES(?,?,?,?)",
@@ -1579,7 +1853,11 @@ def _run_real_task(db_path: str, task_id: str):
         except Exception:
             pass
     finally:
-        conn.close()
+        stop_hb.set()
+        try:
+            conn.close()
+        except Exception:
+            pass
 
 
 class Hub:
@@ -1603,6 +1881,26 @@ class Hub:
         _ensure_column(self.conn, "tasks", "model", "TEXT DEFAULT ''")
         _ensure_column(self.conn, "tasks", "reasoning_effort", "TEXT DEFAULT ''")
         _ensure_column(self.conn, "tasks", "thread_id", "TEXT DEFAULT ''")
+        # K694：独立执行器托管/心跳/补报/工作区记忆字段
+        _task_cols_before = {str(r[1]) for r in self.conn.execute("PRAGMA table_info(tasks)").fetchall()}
+        _had_reported_col = "reported_at" in _task_cols_before
+        for col, decl in (
+            ("worker_pid", "INTEGER DEFAULT 0"), ("worker_started_at", "INTEGER DEFAULT 0"),
+            ("heartbeat_at", "INTEGER DEFAULT 0"), ("resume_count", "INTEGER DEFAULT 0"),
+            ("reported_at", "INTEGER DEFAULT 0"), ("day_key", "TEXT DEFAULT ''"),
+            ("recovered", "INTEGER DEFAULT 0"),
+        ):
+            _ensure_column(self.conn, "tasks", col, decl)
+        # 老库升级：升级前已经结束的历史任务视为“已汇报过”，避免首次升级把几百条旧结果全当未汇报补报一遍；
+        # 当时还 running/queued 的（例如真实卡住的任务）保持 reported_at=0，修复/续跑完成后会补报一次。
+        if not _had_reported_col:
+            self.conn.execute(
+                "UPDATE tasks SET reported_at=CASE WHEN updated_at>0 THEN updated_at ELSE 1 END "
+                "WHERE reported_at=0 AND status IN ('done','failed','cancelled')")
+        for _r in self.conn.execute(
+                "SELECT id, created_at FROM tasks WHERE (day_key IS NULL OR day_key='') AND created_at>0").fetchall():
+            self.conn.execute("UPDATE tasks SET day_key=? WHERE id=?",
+                              (local_day_key(_r["created_at"]), _r["id"]))
         # K682：项目名来源（auto=规则自动裁剪，manual=用户/总管指定）；只规范化 auto，旧库自动加列
         _ensure_column(self.conn, "task_cards", "title_source", "TEXT DEFAULT 'auto'")
         self.conn.commit()
@@ -2458,11 +2756,11 @@ class Hub:
             status = "running"
         self.conn.execute(
             "INSERT INTO tasks(id,platform,session_id,parent_task_id,prompt,cwd,files_json,status,requires_approval,"
-            "executor,model,reasoning_effort,result,error,exit_code,remote_session_id,created_at,updated_at,thread_id) "
-            "VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)",
+            "executor,model,reasoning_effort,result,error,exit_code,remote_session_id,created_at,updated_at,thread_id,day_key) "
+            "VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)",
             (tid, platform, sid, parent_task_id, full_prompt, effective_cwd,
              json.dumps(files_used, ensure_ascii=False), status, approval, mode,
-             model_v, effort_v, "", "", 0, "", now, now, thread_id))
+             model_v, effort_v, "", "", 0, "", now, now, thread_id, today_key()))
         self.conn.execute(
             "UPDATE sessions SET updated_at=?, cwd=CASE WHEN cwd='' THEN ? ELSE cwd END, "
             "title=CASE WHEN title='' THEN ? ELSE title END WHERE session_id=?",
@@ -2495,7 +2793,21 @@ class Hub:
             self.conn.commit()
         else:
             self.conn.commit()
-            threading.Thread(target=_run_real_task, args=(str(self.db_path), tid), daemon=True).start()
+            # K694：不再用 MCP 进程内 daemon 线程（总管一轮结束/MCP 退出会被一起带走）。
+            # 改为拉起脱离父进程的独立 worker，跨总管轮次和 AI 开关存活。
+            try:
+                spawn_task_worker(str(self.db_path), tid)
+            except Exception as _spawn_exc:  # noqa: BLE001
+                self.conn.execute(
+                    "UPDATE tasks SET status='failed', error=?, updated_at=? WHERE id=? AND status!='cancelled'",
+                    (f"WORKER_SPAWN_FAILED: {type(_spawn_exc).__name__}: {_spawn_exc}"[:1000], now_ms(), tid))
+                self._event(tid, "task.failed", f"worker spawn failed: {type(_spawn_exc).__name__}: {_spawn_exc}"[:300])
+                self.conn.commit()
+                try:
+                    _after_task_finalized(self.conn, tid)
+                    self.conn.commit()
+                except Exception:
+                    pass
         try:
             self._render_boards()
         except Exception:
@@ -2520,6 +2832,311 @@ class Hub:
                                       "risk": risk, "model": model_v, "reasoning_effort": effort_v}, res)
         return res
 
+    # ---------- K694：执行器对账 / 找回结果 / 自动续跑 ----------
+    def _task_artifacts_since(self, row) -> list[dict]:
+        """工作区里在任务创建之后新增/修改的文件（用于执行器死亡后找回真实产物）。"""
+        cwd = row["cwd"] or str(WORKSPACE_ROOT / row["platform"])
+        try:
+            after = scan_files(cwd)
+        except Exception:
+            return []
+        cutoff_ns = (int(row["created_at"] or 0) - 1500) * 1_000_000
+        out = []
+        for rel, (size, mtime_ns) in after.items():
+            if mtime_ns and mtime_ns >= cutoff_ns:
+                full = os.path.join(cwd, rel)
+                if os.path.abspath(full) == os.path.abspath(str(self.db_path)):
+                    continue
+                out.append({"rel": rel, "path": full, "size": size, "mtime_ns": mtime_ns})
+        out.sort(key=lambda x: x["mtime_ns"])
+        return out[:50]
+
+    def _salvage_payload(self, row, db_path: str) -> dict | None:
+        """按 结果字段 → 日志 → 工作区产物 顺序找回任务真正完成的结果。"""
+        # 1) tasks.result 里已经有可读结果（worker 写完结果但没来得及改状态等极端情况）
+        raw_result = (row["result"] or "").strip()
+        if raw_result:
+            try:
+                obj = json.loads(raw_result)
+                if isinstance(obj, dict) and (str(obj.get("reply") or "").strip() or obj.get("ok") is True):
+                    return {"parsed": {
+                        "reply": str(obj.get("reply") or ""),
+                        "session_id": str(obj.get("remote_session_id") or obj.get("session_id") or ""),
+                        "chat_url": str(obj.get("chat_url") or ""),
+                        "subtype": str(obj.get("subtype") or ""),
+                        "is_error": False, "parse_failed": False,
+                        "raw_tail": raw_result[-2000:], "stderr_tail": "",
+                        "bridge": str(obj.get("bridge") or ""),
+                    }, "ok": True, "source": "result_field", "artifacts": self._task_artifacts_since(row)}
+            except Exception:
+                pass
+        # 2) 执行日志（CLI 输出在 worker 死亡时也由子进程直接写进了日志文件）
+        paths = task_log_paths(db_path, row["id"])
+        stdout = stderr = ""
+        try:
+            stdout = paths["stdout"].read_text(encoding="utf-8", errors="replace") if paths["stdout"].exists() else ""
+            stderr = paths["stderr"].read_text(encoding="utf-8", errors="replace") if paths["stderr"].exists() else ""
+        except OSError:
+            pass
+        if stdout.strip() or stderr.strip():
+            try:
+                if row["platform"] == "xiaohuanxiong":
+                    raw = stdout.strip()
+                    res = {}
+                    try:
+                        res = json.loads(raw) if raw.startswith("{") else {}
+                    except Exception:
+                        res = {}
+                    if not res:
+                        m = re.search(r"\{[\s\S]*\}\s*$", raw)
+                        if m:
+                            try:
+                                res = json.loads(m.group(0))
+                            except Exception:
+                                res = {}
+                    if isinstance(res, dict) and res.get("ok") and (res.get("reply") or res.get("chat_url")):
+                        return {"parsed": {
+                            "reply": str(res.get("reply") or ""), "session_id": str(res.get("remote_session_id") or ""),
+                            "chat_url": str(res.get("chat_url") or ""), "subtype": "web_chat",
+                            "is_error": False, "parse_failed": False, "raw_tail": raw[-2000:],
+                            "stderr_tail": stderr[-1000:], "bridge": "web",
+                        }, "ok": True, "source": "task_log", "artifacts": self._task_artifacts_since(row)}
+                else:
+                    parsed = extract_cli_result(row["platform"], stdout, stderr, 0)
+                    if not parsed.get("is_error") and (str(parsed.get("reply") or "").strip() or parsed.get("session_id")):
+                        return {"parsed": parsed, "ok": True, "source": "task_log",
+                                "artifacts": self._task_artifacts_since(row)}
+            except Exception:
+                pass
+        # 3) 工作区里确实产出了文件：即便没有回复文本，也把产物补录并如实说明是找回的结果
+        arts = self._task_artifacts_since(row)
+        if arts:
+            names = "、".join(a["rel"] for a in arts[:8])
+            reply = f"任务执行器中断前已在工作区产出 {len(arts)} 个文件：{names}。已自动找回并补录产物，结果内容请以文件为准。"
+            return {"parsed": {"reply": reply, "session_id": "", "chat_url": "", "subtype": "recovered_files",
+                               "is_error": False, "parse_failed": False, "raw_tail": "", "stderr_tail": "",
+                               "bridge": ""}, "ok": True, "source": "workspace_files", "artifacts": arts}
+        return None
+
+    def _finalize_recovered(self, row, payload: dict) -> dict:
+        task_id = row["id"]
+        parsed = payload["parsed"]
+        arts = payload.get("artifacts") or []
+        reply = str(parsed.get("reply") or "").strip()
+        if not reply:
+            reply = f"已从 {payload.get('source', '工作区')} 找回任务结果。"
+        result_obj = {
+            "ok": True, "platform": row["platform"], "executor": "real",
+            "bridge": parsed.get("bridge", ""), "reply": reply[:12000],
+            "remote_session_id": parsed.get("session_id", ""), "chat_url": parsed.get("chat_url", ""),
+            "login_required": False, "resumed_remote_session": False, "attached_files": 0,
+            "model": _row_get(row, "model", "") or "", "reasoning_effort": _row_get(row, "reasoning_effort", "") or "",
+            "exit_code": 0, "subtype": parsed.get("subtype", ""), "parse_failed": False,
+            "raw_tail": parsed.get("raw_tail", ""), "stderr_tail": parsed.get("stderr_tail", ""),
+            "timed_out": False, "recovered": True, "recovered_from": payload.get("source", ""),
+        }
+        now = now_ms()
+        self.conn.execute(
+            "UPDATE tasks SET status='done', result=?, error='', exit_code=0, recovered=1, "
+            "remote_session_id=CASE WHEN ?!='' THEN ? ELSE remote_session_id END, updated_at=? WHERE id=?",
+            (json.dumps(result_obj, ensure_ascii=False), parsed.get("session_id", ""),
+             parsed.get("session_id", ""), now, task_id))
+        for a in arts:
+            ext = Path(a["rel"]).suffix.lstrip(".").lower() or "file"
+            aid = "art_" + short_hash(f"{task_id}|{a['rel']}", 12)
+            self.conn.execute(
+                "INSERT OR REPLACE INTO artifacts(id,task_id,path,kind,title,created_at) VALUES(?,?,?,?,?,?)",
+                (aid, task_id, a["path"], ext, os.path.basename(a["rel"]), now))
+        self._event(task_id, "task.recovered",
+                    f"source={payload.get('source','')} artifacts={len(arts)} recovered=1")
+        if arts:
+            self._event(task_id, "artifact.created", f"{len(arts)} file(s) (recovered)")
+        self._event(task_id, "task.completed", "recovered_without_worker")
+        self.conn.commit()
+        try:
+            _after_task_finalized(self.conn, task_id)
+            self.conn.commit()
+        except Exception:
+            pass
+        return {"task_id": task_id, "action": "recovered", "status": "done",
+                "source": payload.get("source", ""), "artifacts": len(arts),
+                "reply": reply[:500]}
+
+    def reconcile_task(self, task_id: str, auto_resume: bool = True) -> dict:
+        """对账一条 running/queued 任务：执行器还活着跳过；死了先找回结果，找不到自动续跑原 task_id。"""
+        row = self.conn.execute("SELECT * FROM tasks WHERE id=?", (task_id,)).fetchone()
+        if not row:
+            return {"task_id": task_id, "action": "missing", "status": ""}
+        status = row["status"]
+        if status in TERMINAL:
+            return {"task_id": task_id, "action": "none", "status": status}
+        if task_worker_alive(row):
+            return {"task_id": task_id, "action": "alive", "status": status,
+                    "worker_pid": int(_row_get(row, "worker_pid", 0) or 0)}
+        # 记录失联（同一次失联只记一次：worker_pid 先清 0 避免重复刷事件）
+        old_pid = int(_row_get(row, "worker_pid", 0) or 0)
+        self.conn.execute("UPDATE tasks SET worker_pid=0, heartbeat_at=0, updated_at=? WHERE id=?", (now_ms(), task_id))
+        self.conn.commit()
+        self._event(task_id, "worker.lost",
+                    f"pid={old_pid} alive=0 status={status} action={'reconcile' if auto_resume else 'observe'}")
+        self.conn.commit()
+        if status == "queued":
+            if not auto_resume:
+                return {"task_id": task_id, "action": "lost", "status": status}
+            try:
+                pid = spawn_task_worker(str(self.db_path), task_id)
+                return {"task_id": task_id, "action": "queued_spawned", "status": "queued", "worker_pid": pid}
+            except Exception as exc:  # noqa: BLE001
+                self.conn.execute("UPDATE tasks SET status='failed', error=?, updated_at=? WHERE id=?",
+                                  (f"INTERRUPTED: queued worker spawn failed: {type(exc).__name__}: {exc}"[:1000],
+                                   now_ms(), task_id))
+                self._event(task_id, "task.interrupted", f"queued spawn failed: {type(exc).__name__}: {exc}"[:300])
+                self.conn.commit()
+                try:
+                    _after_task_finalized(self.conn, task_id, reply_text="任务排队后执行器失联，自动续跑失败，已标为中断。")
+                    self.conn.commit()
+                except Exception:
+                    pass
+                return {"task_id": task_id, "action": "interrupted", "status": "failed", "error": str(exc)}
+        payload = self._salvage_payload(row, str(self.db_path))
+        if payload is not None:
+            return self._finalize_recovered(row, payload)
+        if not auto_resume:
+            return {"task_id": task_id, "action": "lost", "status": status}
+        max_resume = int(os.environ.get("WORKBENCH_HUB_MAX_AUTO_RESUME", "2") or 2)
+        try:
+            resume_count = int(_row_get(row, "resume_count", 0) or 0)
+        except Exception:
+            resume_count = 0
+        if resume_count >= max_resume:
+            err = f"INTERRUPTED: 执行器已退出，自动续跑 {resume_count} 次仍未完成，结果无法找回"
+            self.conn.execute("UPDATE tasks SET status='failed', error=?, updated_at=? WHERE id=? AND status NOT IN ('cancelled','done','failed')",
+                              (err, now_ms(), task_id))
+            self._event(task_id, "task.interrupted", err[:300])
+            self.conn.commit()
+            try:
+                _after_task_finalized(self.conn, task_id, reply_text="任务执行中断，自动续跑多次仍未成功，结果无法找回。")
+                self.conn.commit()
+            except Exception:
+                pass
+            return {"task_id": task_id, "action": "interrupted", "status": "failed", "error": err}
+        now = now_ms()
+        self.conn.execute(
+            "UPDATE tasks SET status='running', error='', exit_code=0, result='', resume_count=?, updated_at=? WHERE id=?",
+            (resume_count + 1, now, task_id))
+        self._event(task_id, "task.reconciled",
+                    f"worker_lost action=auto_resume attempt={resume_count + 1} keep_task_id={task_id}")
+        self.conn.commit()
+        try:
+            _sync_card_from_tasks(self.conn, (_row_get(row, "thread_id", "") or task_id))
+            self.conn.commit()
+        except Exception:
+            pass
+        try:
+            pid = spawn_task_worker(str(self.db_path), task_id)
+            return {"task_id": task_id, "action": "resumed", "status": "running",
+                    "attempt": resume_count + 1, "worker_pid": pid}
+        except Exception as exc:  # noqa: BLE001
+            err = f"INTERRUPTED: 自动续跑拉起执行器失败：{type(exc).__name__}: {exc}"
+            self.conn.execute("UPDATE tasks SET status='failed', error=?, updated_at=? WHERE id=?", (err[:1000], now_ms(), task_id))
+            self._event(task_id, "task.interrupted", err[:300])
+            self.conn.commit()
+            try:
+                _after_task_finalized(self.conn, task_id, reply_text="任务执行中断，自动续跑未能启动，结果无法找回。")
+                self.conn.commit()
+            except Exception:
+                pass
+            return {"task_id": task_id, "action": "interrupted", "status": "failed", "error": err}
+
+    def reconcile_all(self, auto_resume: bool = True) -> dict:
+        rows = self.conn.execute(
+            "SELECT id FROM tasks WHERE status IN ('running','queued') ORDER BY created_at ASC").fetchall()
+        results = []
+        for r in rows:
+            try:
+                results.append(self.reconcile_task(r["id"], auto_resume=auto_resume))
+            except Exception as exc:  # noqa: BLE001
+                results.append({"task_id": r["id"], "action": "error", "error": f"{type(exc).__name__}: {exc}"})
+        return {"reconciled": results, "count": len(results)}
+
+    def delete_task_thread(self, thread_id: str = "", task_id: str = "") -> dict:
+        """K694：把一条任务线程整体删除（运行中的先停掉执行器），像删 AI 对话一样干净。"""
+        thread_id = (thread_id or "").strip()
+        task_id = (task_id or "").strip()
+        if not thread_id and task_id:
+            r = self.conn.execute("SELECT thread_id FROM tasks WHERE id=?", (task_id,)).fetchone()
+            if not r:
+                raise ValueError(f"TASK_NOT_FOUND: {task_id}")
+            thread_id = (r["thread_id"] or task_id).strip() or task_id
+        if not thread_id:
+            raise ValueError("EMPTY_THREAD_ID")
+        rows = self.conn.execute("SELECT id, status, worker_pid FROM tasks WHERE thread_id=?", (thread_id,)).fetchall()
+        ids = [r["id"] for r in rows]
+        stopped = []
+        for r in rows:
+            if r["status"] in ("running", "queued"):
+                pid = int(_row_get(r, "worker_pid", 0) or 0)
+                if pid:
+                    _kill_pid_tree(pid)
+                    stopped.append(pid)
+                self.conn.execute("UPDATE tasks SET status='cancelled', error='deleted_by_user', updated_at=? WHERE id=?",
+                                  (now_ms(), r["id"]))
+        if not ids and task_id:
+            ids = [task_id]
+        for tid in ids:
+            for table in ("artifacts", "events"):
+                try:
+                    self.conn.execute(f"DELETE FROM {table} WHERE task_id=?", (tid,))
+                except Exception:
+                    pass
+            try:
+                self.conn.execute("DELETE FROM tasks WHERE id=?", (tid,))
+            except Exception:
+                pass
+        for table, col, val in (
+            ("task_turns", "thread_id", thread_id), ("task_day_summaries", "thread_id", thread_id),
+            ("task_cards", "thread_id", thread_id), ("sessions", "thread_id", thread_id),
+        ):
+            try:
+                self.conn.execute(f"DELETE FROM {table} WHERE {col}=?", (val,))
+            except Exception:
+                pass
+        self.conn.commit()
+        try:
+            self._render_boards()
+        except Exception:
+            pass
+        return {"ok": True, "thread_id": thread_id, "deleted_tasks": len(ids), "stopped_workers": stopped}
+
+    def mark_reported(self, task_id: str) -> dict:
+        self.conn.execute("UPDATE tasks SET reported_at=? WHERE id=?", (now_ms(), task_id))
+        self.conn.commit()
+        return {"ok": True, "task_id": task_id, "reported_at": now_ms()}
+
+    def pending_unreported(self, limit: int = 20) -> dict:
+        rows = self.conn.execute(
+            "SELECT * FROM tasks WHERE reported_at=0 AND status IN ('done','failed') "
+            "ORDER BY updated_at ASC LIMIT ?", (max(1, min(int(limit), 50)),)).fetchall()
+        cards = {}
+        try:
+            if _has_table(self.conn, "task_cards"):
+                for c in self.conn.execute("SELECT thread_id, title FROM task_cards").fetchall():
+                    cards[c["thread_id"]] = c["title"] or ""
+        except Exception:
+            cards = {}
+        out = []
+        for r in rows:
+            d = dict(r)
+            try:
+                res = json.loads(d.get("result") or "{}")
+            except Exception:
+                res = {}
+            d["reply"] = str(res.get("reply") or "") if isinstance(res, dict) else ""
+            d["result_json"] = res if isinstance(res, dict) else {}
+            d["title"] = cards.get(d.get("thread_id") or "", "")
+            out.append(d)
+        return {"tasks": out}
+
     def get_task(self, task_id: str) -> dict:
         task = self._row_task(task_id)
         if not task:
@@ -2534,16 +3151,42 @@ class Hub:
         timeout_s = max(0.0, min(float(timeout_s), 300.0))
         deadline = time.time() + timeout_s
         task = None
+        lost = False
+        reconcile = None
         while True:
             task = self._row_task(task_id)
             if task and task["status"] in TERMINAL:
                 break
+            if task and task["status"] in ("running", "queued"):
+                alive = task_worker_alive(task)
+                if not alive:
+                    # K694：执行器失联不再空等到超时——立刻对账（找回结果/自动续跑原 task_id）并返回真实状态。
+                    lost = True
+                    reconcile = self.reconcile_task(task_id, auto_resume=True)
+                    task = self._row_task(task_id)
+                    break
             if time.time() >= deadline:
                 break
             time.sleep(0.25)
-        res = {"task": task, "timed_out": bool(task and task["status"] not in TERMINAL)}
+        status = task["status"] if task else ""
+        timed_out = bool(task and task["status"] not in TERMINAL and not lost and
+                         not (reconcile and reconcile.get("action") == "resumed"))
+        res = {"task": task, "timed_out": timed_out, "status": status,
+               "worker_lost": lost, "worker_alive": bool(task and task["status"] not in TERMINAL and task_worker_alive(task)),
+               "reconcile": reconcile or {}}
+        if lost and reconcile:
+            action = reconcile.get("action")
+            if action == "recovered":
+                res["message"] = "原执行器已失联；已从结果字段/日志/工作区找回真实结果并补写完成，无需重跑。"
+            elif action == "resumed":
+                res["message"] = ("原执行器已失联且未找到可恢复结果；已按原 task_id 自动续跑（同一会话绑定），"
+                                  "请稍后再 wait_task 查看结果，不要重复派活。")
+            elif action == "interrupted":
+                res["message"] = "原执行器已失联，自动续跑失败，任务已如实标为中断。"
+            elif action == "queued_spawned":
+                res["message"] = "排队的任务执行器未启动，已重新拉起执行器。"
         self._audit("wait_task", {"task_id": task_id, "timeout_s": timeout_s},
-                    {"status": task["status"] if task else "", "timed_out": res["timed_out"]})
+                    {"status": status, "timed_out": res["timed_out"], "worker_lost": lost})
         return res
 
     def resume_task(self, task_id: str, prompt: str, files: list | None = None,
@@ -2612,10 +3255,21 @@ class Hub:
             with RUNNING_LOCK:
                 proc = RUNNING.get(task_id)
                 cancel_ev = RUNNING_CANCEL.get(task_id)
+            wpid = int(_row_get(task, "worker_pid", 0) or 0)
+            stopped = False
             if proc:
                 _kill_proc_tree(proc)
+                stopped = True
+            if wpid and _pid_alive(wpid):
+                _kill_pid_tree(wpid)
+                stopped = True
             if cancel_ev:
                 cancel_ev.set()
+                stopped = True
+            if stopped:
+                self._event(task_id, "task.cancelled", "worker_stopped_after_cancel")
+                self.conn.execute("UPDATE tasks SET worker_pid=0, heartbeat_at=0 WHERE id=?", (task_id,))
+                self.conn.commit()
             res = {"task_id": task_id, "status": "cancelled", "changed": True}
         self._audit("cancel_task", {"task_id": task_id}, res)
         return res
@@ -2982,9 +3636,99 @@ def execute_queued_task(db_path: str, task_id: str) -> dict:
     return {"ok": True, "task_id": task_id, "executor": "real"}
 
 
+def run_task_worker_cli(db_path: str, task_id: str) -> dict:
+    """独立 worker 进程入口（--run-task）：只执行这一条任务并回写终态。"""
+    db_path = str(db_path)
+    conn = sqlite3.connect(db_path, timeout=30)
+    conn.row_factory = sqlite3.Row
+    try:
+        conn.execute("PRAGMA busy_timeout=8000")
+        row = conn.execute("SELECT * FROM tasks WHERE id=?", (task_id,)).fetchone()
+        if not row:
+            return {"ok": False, "error": "TASK_NOT_FOUND", "task_id": task_id}
+        if row["status"] in TERMINAL:
+            return {"ok": True, "skipped": True, "task_id": task_id, "status": row["status"]}
+        if (row["prompt"] or "").strip() == "":
+            conn.execute("UPDATE tasks SET status='failed', error='EMPTY_PROMPT', updated_at=? WHERE id=?",
+                         (now_ms(), task_id))
+            conn.execute("INSERT INTO events(task_id,type,detail,at) VALUES(?,?,?,?)",
+                         (task_id, "task.failed", "EMPTY_PROMPT", now_ms()))
+            conn.commit()
+            return {"ok": False, "task_id": task_id, "error": "EMPTY_PROMPT"}
+        conn.execute("UPDATE tasks SET status='running', worker_pid=?, worker_started_at=?, heartbeat_at=?, updated_at=? WHERE id=?",
+                     (os.getpid(), now_ms(), now_ms(), now_ms(), task_id))
+        conn.execute("INSERT INTO events(task_id,type,detail,at) VALUES(?,?,?,?)",
+                     (task_id, "worker.started", f"pid={os.getpid()}", now_ms()))
+        conn.commit()
+    except Exception as exc:  # noqa: BLE001
+        try:
+            conn.close()
+        except Exception:
+            pass
+        return {"ok": False, "task_id": task_id, "error": f"{type(exc).__name__}: {exc}"}
+    if hub_mode() == "mock":
+        try:
+            conn = sqlite3.connect(db_path, timeout=20)
+            conn.row_factory = sqlite3.Row
+            r = conn.execute("SELECT * FROM tasks WHERE id=?", (task_id,)).fetchone()
+            if r is not None and r["status"] not in TERMINAL:
+                platform = r["platform"]
+                result = json.dumps({
+                    "mock": True, "platform": platform, "session_id": r["session_id"],
+                    "reply": f"[MOCK:{platform}] 审批已放行，mock 模式执行完成：{(r['prompt'] or '')[:200]}",
+                }, ensure_ascii=False)
+                conn.execute("UPDATE tasks SET status='done', result=?, error='', updated_at=? WHERE id=?",
+                             (result, now_ms(), task_id))
+                conn.execute("INSERT INTO events(task_id,type,detail,at) VALUES(?,?,?,?)",
+                             (task_id, "task.started", "executor=mock", now_ms()))
+                conn.execute("INSERT INTO events(task_id,type,detail,at) VALUES(?,?,?,?)",
+                             (task_id, "task.completed", "mock", now_ms()))
+                conn.commit()
+                try:
+                    _after_task_finalized(conn, task_id)
+                    conn.commit()
+                except Exception:
+                    pass
+                conn.close()
+                return {"ok": True, "task_id": task_id, "status": "done", "executor": "mock"}
+            conn.close()
+        except Exception as exc:  # noqa: BLE001
+            return {"ok": False, "task_id": task_id, "error": f"{type(exc).__name__}: {exc}"}
+    conn.close()
+    _run_real_task(db_path, task_id, worker_pid=os.getpid())
+    try:
+        conn = sqlite3.connect(db_path, timeout=10)
+        conn.row_factory = sqlite3.Row
+        r = conn.execute("SELECT status, error FROM tasks WHERE id=?", (task_id,)).fetchone()
+        conn.close()
+        return {"ok": bool(r and r["status"] == "done"), "task_id": task_id,
+                "status": (r["status"] if r else ""), "error": (r["error"] if r else "")}
+    except Exception as exc:  # noqa: BLE001
+        return {"ok": False, "task_id": task_id, "error": f"{type(exc).__name__}: {exc}"}
+
+
 if __name__ == "__main__":
-    if len(sys.argv) >= 3 and sys.argv[1] == "--execute-task":
-        _res = execute_queued_task(str(DEFAULT_DB), sys.argv[2])
+    _argv = list(sys.argv[1:])
+    if _argv and _argv[0] == "--execute-task":
+        _res = execute_queued_task(str(DEFAULT_DB), _argv[1])
         print(json.dumps(_res, ensure_ascii=False))
         sys.exit(0 if _res.get("ok") else 2)
+    if "--run-task" in _argv or (len(_argv) >= 2 and _argv[0] == "--task"):
+        _db = str(DEFAULT_DB)
+        _rest = []
+        _i = 0
+        while _i < len(_argv):
+            if _argv[_i] == "--db" and _i + 1 < len(_argv):
+                _db = _argv[_i + 1]
+                _i += 2
+                continue
+            if _argv[_i] in ("--run-task", "--task"):
+                _i += 1
+                continue
+            _rest.append(_argv[_i])
+            _i += 1
+        _tid = _rest[-1] if _rest else ""
+        _res = run_task_worker_cli(_db, _tid)
+        print(json.dumps(_res, ensure_ascii=False))
+        sys.exit(0 if _res.get("ok") or _res.get("skipped") else 3)
     serve()

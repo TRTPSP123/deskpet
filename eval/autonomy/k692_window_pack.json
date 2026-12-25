@@ -87,7 +87,7 @@
     {
       "name": "点身体后进入一次性互动并播放 body 对应动作",
       "ok": true,
-      "detail": "{\"hit_samples\": 6, \"pre\": {\"playing\": \"sleep\", \"oneshot\": false, \"src\": \"http://127.0.0.1:64546/petpacks/pack_0f891642/animations/chroma_yb_empress.webm\", \"t\": 1213.8999998569489}, \"last\": [{\"t\": 1743, \"playing\": \"__hit\", \"oneshot\": true, \"src\": \"chroma_bride_turn.webm\", \"tag\": \"chroma_bride_turn\"}, {\"t\": 1794, \"playing\": \"__hit\", \"oneshot\": true, \"src\": \"chroma_bride_turn.webm\", \"tag\": \"chroma_bride_turn\"}, {\"t\": 1822, \"playing\": \"__hit\", \"oneshot\": true, \"src\": \"chroma_bride_turn.webm\", \"tag\": \"chroma_bride_turn\"}, {\"t\": 2102, \"playing\": \"__hit\", \"oneshot\": true, \"src\": \"chroma_bride_turn.webm\", \"tag\": \"chroma_bride_turn\"}]}"
+      "detail": "{\"hit_samples\": 17, \"pre\": {\"playing\": \"sleep\", \"oneshot\": false, \"src\": \"http://127.0.0.1:61099/petpacks/pack_0f891642/animations/chroma_yb_empress.webm\", \"t\": 1103.7999999523163}, \"last\": [{\"t\": 1874, \"playing\": \"__hit\", \"oneshot\": true, \"src\": \"chroma_bride_turn.webm\", \"tag\": \"chroma_bride_turn\"}, {\"t\": 1908, \"playing\": \"__hit\", \"oneshot\": true, \"src\": \"chroma_bride_turn.webm\", \"tag\": \"chroma_bride_turn\"}, {\"t\": 1951, \"playing\": \"__hit\", \"oneshot\": true, \"src\": \"chroma_bride_turn.webm\", \"tag\": \"chroma_bride_turn\"}, {\"t\": 1986, \"playing\": \"__hit\", \"oneshot\": true, \"src\": \"chroma_bride_turn.webm\", \"tag\": \"chroma_bride_turn\"}]}"
     },
     {
       "name": "点身体后头顶提示有变化",
@@ -142,7 +142,7 @@
     {
       "name": "待机轮播能换播 non-idle 动作",
       "ok": true,
-      "detail": "{\"ret\": true, \"src\": \"http://127.0.0.1:64546/petpacks/pack_0f891642/animations/chroma_bride.webm\", \"playing\": \"idle\", \"tag\": \"chroma_bride\"}"
+      "detail": "{\"ret\": true, \"src\": \"http://127.0.0.1:61099/petpacks/pack_0f891642/animations/chroma_bride.webm\", \"playing\": \"idle\", \"tag\": \"chroma_bride\"}"
     },
     {
       "name": "全流程无页面 JS 报错",
@@ -287,54 +287,159 @@
       "pre_body_click": {
         "playing": "sleep",
         "oneshot": false,
-        "src": "http://127.0.0.1:64546/petpacks/pack_0f891642/animations/chroma_yb_empress.webm",
-        "t": 1213.8999998569489
+        "src": "http://127.0.0.1:61099/petpacks/pack_0f891642/animations/chroma_yb_empress.webm",
+        "t": 1103.7999999523163
       },
       "body_click_trace": [
         {
-          "t": 1638,
+          "t": 1160,
           "playing": "sleep",
           "oneshot": false,
           "src": "chroma_yb_empress.webm",
-          "tag": "平静地说"
+          "tag": "睡觉"
         },
         {
-          "t": 1679,
+          "t": 1185,
+          "playing": "sleep",
+          "oneshot": false,
+          "src": "chroma_yb_empress.webm",
+          "tag": "睡觉"
+        },
+        {
+          "t": 1226,
+          "playing": "sleep",
+          "oneshot": false,
+          "src": "chroma_yb_empress.webm",
+          "tag": "睡觉"
+        },
+        {
+          "t": 1266,
+          "playing": "sleep",
+          "oneshot": false,
+          "src": "chroma_yb_empress.webm",
+          "tag": "睡觉"
+        },
+        {
+          "t": 1317,
+          "playing": "sleep",
+          "oneshot": false,
+          "src": "chroma_yb_empress.webm",
+          "tag": "睡觉"
+        },
+        {
+          "t": 1349,
           "playing": "__hit",
           "oneshot": true,
           "src": "chroma_bride_turn.webm",
           "tag": "chroma_bride_turn"
         },
         {
-          "t": 1706,
+          "t": 1391,
           "playing": "__hit",
           "oneshot": true,
           "src": "chroma_bride_turn.webm",
           "tag": "chroma_bride_turn"
         },
         {
-          "t": 1743,
+          "t": 1429,
           "playing": "__hit",
           "oneshot": true,
           "src": "chroma_bride_turn.webm",
           "tag": "chroma_bride_turn"
         },
         {
-          "t": 1794,
+          "t": 1471,
           "playing": "__hit",
           "oneshot": true,
           "src": "chroma_bride_turn.webm",
           "tag": "chroma_bride_turn"
         },
         {
-          "t": 1822,
+          "t": 1506,
           "playing": "__hit",
           "oneshot": true,
           "src": "chroma_bride_turn.webm",
           "tag": "chroma_bride_turn"
         },
         {
-          "t": 2102,
+          "t": 1552,
+          "playing": "__hit",
+          "oneshot": true,
+          "src": "chroma_bride_turn.webm",
+          "tag": "chroma_bride_turn"
+        },
+        {
+          "t": 1596,
+          "playing": "__hit",
+          "oneshot": true,
+          "src": "chroma_bride_turn.webm",
+          "tag": "chroma_bride_turn"
+        },
+        {
+          "t": 1627,
+          "playing": "__hit",
+          "oneshot": true,
+          "src": "chroma_bride_turn.webm",
+          "tag": "chroma_bride_turn"
+        },
+        {
+          "t": 1665,
+          "playing": "__hit",
+          "oneshot": true,
+          "src": "chroma_bride_turn.webm",
+          "tag": "chroma_bride_turn"
+        },
+        {
+          "t": 1709,
+          "playing": "__hit",
+          "oneshot": true,
+          "src": "chroma_bride_turn.webm",
+          "tag": "chroma_bride_turn"
+        },
+        {
+          "t": 1756,
+          "playing": "__hit",
+          "oneshot": true,
+          "src": "chroma_bride_turn.webm",
+          "tag": "chroma_bride_turn"
+        },
+        {
+          "t": 1787,
+          "playing": "__hit",
+          "oneshot": true,
+          "src": "chroma_bride_turn.webm",
+          "tag": "chroma_bride_turn"
+        },
+        {
+          "t": 1826,
+          "playing": "__hit",
+          "oneshot": true,
+          "src": "chroma_bride_turn.webm",
+          "tag": "chroma_bride_turn"
+        },
+        {
+          "t": 1874,
+          "playing": "__hit",
+          "oneshot": true,
+          "src": "chroma_bride_turn.webm",
+          "tag": "chroma_bride_turn"
+        },
+        {
+          "t": 1908,
+          "playing": "__hit",
+          "oneshot": true,
+          "src": "chroma_bride_turn.webm",
+          "tag": "chroma_bride_turn"
+        },
+        {
+          "t": 1951,
+          "playing": "__hit",
+          "oneshot": true,
+          "src": "chroma_bride_turn.webm",
+          "tag": "chroma_bride_turn"
+        },
+        {
+          "t": 1986,
           "playing": "__hit",
           "oneshot": true,
           "src": "chroma_bride_turn.webm",
@@ -342,54 +447,61 @@
         }
       ],
       "after_body_click": {
-        "hit_samples": 6,
-        "src": "http://127.0.0.1:64546/petpacks/pack_0f891642/animations/chroma_bride_turn.webm",
+        "hit_samples": 17,
+        "src": "http://127.0.0.1:61099/petpacks/pack_0f891642/animations/chroma_bride_turn.webm",
         "tag": "chroma_bride_turn",
         "trace": [
           {
-            "t": 1638,
-            "playing": "sleep",
-            "oneshot": false,
-            "src": "chroma_yb_empress.webm",
-            "tag": "平静地说"
-          },
-          {
-            "t": 1679,
+            "t": 1709,
             "playing": "__hit",
             "oneshot": true,
             "src": "chroma_bride_turn.webm",
             "tag": "chroma_bride_turn"
           },
           {
-            "t": 1706,
+            "t": 1756,
             "playing": "__hit",
             "oneshot": true,
             "src": "chroma_bride_turn.webm",
             "tag": "chroma_bride_turn"
           },
           {
-            "t": 1743,
+            "t": 1787,
             "playing": "__hit",
             "oneshot": true,
             "src": "chroma_bride_turn.webm",
             "tag": "chroma_bride_turn"
           },
           {
-            "t": 1794,
+            "t": 1826,
             "playing": "__hit",
             "oneshot": true,
             "src": "chroma_bride_turn.webm",
             "tag": "chroma_bride_turn"
           },
           {
-            "t": 1822,
+            "t": 1874,
             "playing": "__hit",
             "oneshot": true,
             "src": "chroma_bride_turn.webm",
             "tag": "chroma_bride_turn"
           },
           {
-            "t": 2102,
+            "t": 1908,
+            "playing": "__hit",
+            "oneshot": true,
+            "src": "chroma_bride_turn.webm",
+            "tag": "chroma_bride_turn"
+          },
+          {
+            "t": 1951,
+            "playing": "__hit",
+            "oneshot": true,
+            "src": "chroma_bride_turn.webm",
+            "tag": "chroma_bride_turn"
+          },
+          {
+            "t": 1986,
             "playing": "__hit",
             "oneshot": true,
             "src": "chroma_bride_turn.webm",
@@ -399,7 +511,7 @@
       },
       "after_rotate": {
         "ret": true,
-        "src": "http://127.0.0.1:64546/petpacks/pack_0f891642/animations/chroma_bride.webm",
+        "src": "http://127.0.0.1:61099/petpacks/pack_0f891642/animations/chroma_bride.webm",
         "playing": "idle",
         "tag": "chroma_bride"
       },

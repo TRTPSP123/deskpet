@@ -13,7 +13,7 @@ import re
 from pathlib import Path
 
 from .. import settings_store
-from . import (butler_files, butler_system, daily_paper, daily_planner, money_book,
+from . import (book_library, butler_files, butler_system, daily_paper, daily_planner, money_book,
                pc_control, reminders, screen_assist)
 
 SRC = "deskpet_butler"
@@ -141,7 +141,115 @@ def _assistant_looks_like_question(t: str) -> bool:
     ))
 
 
+_LEAD_TARGETS = {
+    "workbuddy": "workbuddy", "work buddy": "workbuddy", "work_buddy": "workbuddy",
+    "小布": "workbuddy", "布": "workbuddy", "codebuddy": "workbuddy",
+    "doubao": "doubao", "豆包": "doubao", "小豆": "doubao", "豆包acp": "doubao", "豆包 acp": "doubao",
+    "qoder_cn": "qoder_cn", "qoder": "qoder_cn", "qwen": "qoder_cn", "qwen_cn": "qoder_cn",
+    "小千": "qoder_cn", "千问": "qoder_cn", "千问 qoder cn": "qoder_cn",
+}
+_LEAD_LABELS = {
+    "workbuddy": "小布（WorkBuddy）",
+    "doubao": "小豆（豆包 ACP）",
+}
+_LEAD_SWITCH_PATTERNS = [
+    re.compile(r"(?:把|将)?\s*(?:你的|我的|这个|现在的|当前的)?\s*(?:AI\s*)?(?:总管|大管家)\s*"
+               r"(?:换成|改成|改由|切换成|切换到|切到|设为|设置成|设置为|变成|用|让)\s*([^\s，,。.!！?？]{1,16})", re.I),
+    re.compile(r"(?:换|改|切换|切|让|叫)\s*(小布|小豆|小千|千问|豆包|work\s*buddy|workbuddy|doubao|qwen|qoder)\s*"
+               r"(?:来|去)?\s*(?:当|做|干|接任|接)\s*(?:AI\s*)?(?:总管|大管家)", re.I),
+]
+_LEAD_SWITCH_NEG_RE = re.compile(r"(?:不要|别|不用|先别|暂时别)\s*(?:把|将|让|换|改)?.*?(?:总管|大管家)")
+_LEAD_ASK_RE = re.compile(
+    r"(?:现在|目前|当前|如今)?\s*(?:的|我的|你的)?\s*(?:AI\s*)?(?:总管|大管家)\s*(?:现在|目前)?\s*"
+    r"(?:是|叫|由|是谁|是哪个|是哪位|是谁啊|是哪一个|叫什么)|"
+    r"(?:谁|哪个|哪一位|哪位)\s*(?:是|当|做|担任)\s*(?:我的|你的)?\s*(?:AI\s*)?(?:总管|大管家)|"
+    r"(?:我|你)(?:的)?(?:现在)?(?:用的)?(?:哪个|什么|谁是)?\s*(?:总管|大管家)\s*(?:是谁|是哪个)?[?？]?$", re.I)
+_STAFF_ASK_RE = re.compile(
+    r"(?:谁是|哪个是|哪位是|介绍一下|认识一下|你认识|你知道|说说|讲讲|介绍)\s*(小布|小豆|小千|小浣|小浣熊|你的?员工|AI\s*员工)|"
+    r"(小布|小豆|小千|小浣|小浣熊)\s*(?:是谁|是干嘛的|是做什么的|负责什么|干什么的|是什么|分别是谁|都是谁)|"
+    r"(?:员工|小布|小豆|小千|小浣).{0,12}(?:分别是谁|都是谁|各是谁|什么职位|什么角色|分工)", re.I)
+
+
+def _lead_target(raw: str) -> str:
+    s = re.sub(r"[“”\"'「」『』（）()]", "", str(raw or "")).strip().lower()
+    s = re.sub(r"(?:吧|呀|啊|了|呗|呢|好不好|行吗|可以吗)+$", "", s).strip()
+    if s in _LEAD_TARGETS:
+        return _LEAD_TARGETS[s]
+    for k in sorted(_LEAD_TARGETS, key=len, reverse=True):
+        if k and k in s:
+            return _LEAD_TARGETS[k]
+    return ""
+
+
+def _staff_intro() -> str:
+    from ..assistant import lead as _lead
+    cur = _lead.lead_name()
+    cur_nick = "小豆" if cur == "doubao" else "小布"
+    return (
+        "我认识的 AI 员工：小布是 WorkBuddy（默认总管，办公文档/调研都行）；小豆是豆包 ACP（也可以当总管）；"
+        "小千是千问/Qoder CN（写代码强，现在只当员工，不当总管）；小浣是商汤小浣熊（表格/数据分析/PPT）。"
+        "现在总管是%s。要换总管就说「把总管换成小豆」或「把总管换成小布」。" % cur_nick)
+
+
+def _lead_handle(t: str) -> dict | None:
+    """K694：总管身份/切换/员工昵称确定性路由（不经过 LLM，零延迟并持久化）。"""
+    from ..assistant import lead as _lead
+    text = (t or "").strip()
+    if not text:
+        return None
+    if _LEAD_SWITCH_NEG_RE.search(text):
+        cur = _lead.lead_name()
+        return _res("好，不换。总管现在还是%s。" % _LEAD_LABELS.get(cur, cur), "assistant_lead_status")
+    m = None
+    for pat in _LEAD_SWITCH_PATTERNS:
+        m = pat.search(text)
+        if m:
+            break
+    if m:
+        target = _lead_target(m.group(1) or "")
+        if target == "qoder_cn":
+            return _res(
+                "小千（千问）现在不当总管了，总管只保留两种：小布（WorkBuddy）和小豆（豆包 ACP）。"
+                "小千还可以作为下级员工点名派活。要换总管可以说「把总管换成小豆」或「把总管换成小布」。",
+                "assistant_lead_rejected")
+        if target in ("workbuddy", "doubao"):
+            cur = _lead.lead_name()
+            if cur == target:
+                on = pc_control.assistant_enabled()
+                return _res("现在总管就是%s。%s" % (
+                    _LEAD_LABELS[target], "AI 开关开着，直接说任务就行。" if on else "AI 总管开关现在关着，说「打开 AI 管家」就能启用。"),
+                    "assistant_lead_status")
+            settings_store.set("assistant.lead", target)
+            on = pc_control.assistant_enabled()
+            return _res(
+                "好，已经把总管换成%s，之后的新任务都会通过%s来安排；原来的总管还保留为下级员工，需要时可以点名派活。%s"
+                % (_LEAD_LABELS[target], "小豆" if target == "doubao" else "小布",
+                   "AI 开关开着，直接说任务就行。" if on else "AI 总管开关现在关着，说「打开 AI 管家」即可启用。"),
+                "assistant_lead_switched", lead=target)
+        # 识别到换总管意图但目标不认识：说明只支持两种，不乱改
+        return _res("总管只能从小布（WorkBuddy）和小豆（豆包 ACP）里选，现在没有改动。", "assistant_lead_status")
+    if _LEAD_ASK_RE.search(text):
+        cur = _lead.lead_name()
+        if cur not in ("workbuddy", "doubao"):
+            cur = "workbuddy"
+        on = pc_control.assistant_enabled()
+        return _res(
+            "现在总管是%s，默认是小布（WorkBuddy）；另一种可选小豆（豆包 ACP）。小千（千问）现在只能作为下级员工点名，不当总管。"
+            "AI 总管开关现在是「%s」。" % (_LEAD_LABELS[cur], "开着" if on else "关着"),
+            "assistant_lead_status", lead=cur)
+    if _STAFF_ASK_RE.search(text) and re.search(r"(?:小布|小豆|小千|小浣|员工|总管)", text):
+        return _res(_staff_intro(), "assistant_staff_intro")
+    return None
+
+
 def _assistant_handle(t: str) -> dict | None:
+    # 0) K694：总管是谁/换总管/员工昵称介绍（先于开关与外部 AI 规则，避免“把总管换成小豆”被误判）
+    try:
+        _lr = _lead_handle(t)
+        if _lr is not None:
+            return _lr
+    except Exception:
+        pass
     # 1) 明确问当前状态（开着吗 / 状态 / 开了没）：先答状态，别被“打开了吗”里的“打开”带动去重复开。
     if _ASST_STATUS_RE.search(t):
         on = pc_control.assistant_enabled()
@@ -471,17 +579,37 @@ def _handle_reminders(t: str, now: datetime.datetime | None = None, session_id: 
 
 
 # ---------- 媒体 ----------
-def _media_home(kind: str) -> dict:
-    url = "https://y.qq.com/" if kind == "music" else "https://www.bilibili.com/"
-    r = pc_control.open_target(url)
-    label = "音乐" if kind == "music" else "视频"
+_CN_NUM = {"一": 1, "二": 2, "两": 2, "三": 3, "四": 4, "五": 5, "六": 6, "七": 7, "八": 8, "九": 9, "十": 10}
+
+
+def _cn_index(raw: str) -> int:
+    s = str(raw or "").strip()
+    if not s:
+        return 0
+    if s.isdigit():
+        return max(0, int(s) - 1)
+    if s in _CN_NUM:
+        return max(0, _CN_NUM[s] - 1)
+    if len(s) == 2 and s[0] == "十" and s[1] in _CN_NUM:
+        return _CN_NUM[s[1]]
+    return 0
+
+
+def _media_home(kind: str, service: str = "", force_web: bool = False) -> dict:
+    r = pc_control.open_media_app(kind, service, force_web=force_web)
     if r.get("ok"):
-        return _res("%s软件已打开（默认网页版入口）。想听/看什么，把名字告诉我，我直接搜。" % label, "media_open")
-    return _res("没打开成功%s软件：%s" % (label, r.get("error", "系统没响应")), "media_open")
+        msg = r.get("note") or ("已打开%s。" % ("音乐软件" if kind == "music" else "视频软件"))
+        if r.get("mode") == "client":
+            msg += "想听/看什么直接告诉我，我在客户端里搜并播放。"
+        else:
+            msg += "（网页版）想听/看什么告诉我，我帮你搜。"
+        return _res(msg, "media_open", data=r)
+    return _res("没打开成功%s软件：%s" % ("音乐" if kind == "music" else "视频", r.get("error", "系统没响应")),
+                "media_open", data=r)
 
 
 def _handle_media(t: str) -> dict | None:
-    # 纯播放控制
+    # 纯播放控制（SMTC）
     m = re.fullmatch(r"(?:帮我|给我|请)?\s*(暂停|继续播放|继续|播放|下一首|下一曲|上一首|上一曲)\s*(?:音乐|歌曲|视频)?\s*(?:一下|吧)?[。.!！]?", t)
     if m:
         act = m.group(1)
@@ -491,83 +619,145 @@ def _handle_media(t: str) -> dict | None:
         if r.get("ok"):
             return _res("好，%s。" % name, "media_control", data=r)
         return _res("没控制成功：%s" % r.get("error", "系统没响应"), "media_control", data=r)
-    if re.fullmatch(r"(?:帮我|给我|请)?\s*(?:打开|开启|启动)\s*(?:音乐软件|视频软件|音乐播放器|视频播放器)[。.!！]?", t):
-        return _media_home("music" if ("音乐" in t or "播放器" in t and "视频" not in t) else "video")
-    # 指定平台 + 搜索/播放
+    # K694：追问上一条搜索结果——点播放 / 第一个 / 第二个 / 换一个 / 刚才搜的
+    m = re.fullmatch(r"(?:帮我|给我|请)?\s*(?:点|点击|开始|直接)\s*(?:播放|播|放)?\s*(?:第?([一二两三四五六七八九十\d]+)(?:个|条|首|集)?)?\s*(?:一下|吧)?[。.!！?？]*", t)
+    if m and re.search(r"点|点击|开始|直接", t):
+        idx = _cn_index(m.group(1)) if m.group(1) else None
+        r = pc_control.play_from_context(index=idx)
+        return _reply_followup(r)
+    m = re.fullmatch(r"(?:帮我|给我|请)?\s*(?:播放|点|选|放)\s*(?:第)?\s*([一二两三四五六七八九十\d]+)\s*(?:个|条|首|集)?\s*(?:吧|一下)?[。.!！?？]*", t)
+    if m:
+        r = pc_control.play_from_context(index=_cn_index(m.group(1)))
+        return _reply_followup(r)
+    if re.search(r"^(?:帮我|给我|请)?\s*(?:换一个|换一条|换一首|换一个结果|再换一个|下一个结果|下一条)(?:吧|看看)?[。.!！?？]*$", t):
+        ctx = pc_control.load_media_context()
+        idx = int(ctx.get("index") or 0) + 1
+        r = pc_control.play_from_context(index=idx)
+        if r.get("status") == "no_context":
+            return _res("还没搜过东西，先告诉我搜什么；比如「在腾讯视频搜庆余年并播放」。", "media_followup", data=r)
+        return _reply_followup(r)
+    if re.fullmatch(r"(?:帮我|给我|请)?\s*(?:把)?刚才(?:搜的|搜到的|那个|那个结果|查的)?(?:那?个)?(?:播放|播|放|点开)?(?:一下|吧)?[。.!！?？]*", t) \
+            or re.fullmatch(r"(?:继续|接着)\s*(?:播放|播|放)?\s*刚才(?:搜的|那个)?[。.!！?？]*", t):
+        r = pc_control.play_from_context(index=None)
+        return _reply_followup(r)
+    # 「腾讯 + QQ」同时出现且没说视频/音乐：先问清楚，不乱猜
+    if re.search(r"腾讯", t, re.I) and re.search(r"(?<![A-Za-z])qq(?![A-Za-z])", t, re.I) \
+            and not re.search(r"腾讯视频|QQ音乐|qq音乐|视频|音乐", t, re.I):
+        return _res("你说的「腾讯 / QQ」是指腾讯视频还是 QQ 音乐？告诉我具体哪个，我再打开。", "media_clarify")
+    if re.fullmatch(r"(?:帮我|给我|请)?\s*(?:打开|开启|启动)\s*(?:音乐软件|视频软件|音乐播放器|视频播放器)[。.!！?？]*", t):
+        return _media_home("music" if ("音乐" in t or ("播放器" in t and "视频" not in t)) else "video")
+    # 指定平台 + 搜索/播放/看/听
     svc_aliases = "|".join(sorted((re.escape(k) for k in pc_control.SERVICE_ALIASES), key=len, reverse=True))
     m = re.search(
         r"(?:(?P<open>打开|启动|用|在)\s*)?(?P<svc>%s)\s*(?:软件|客户端|里|上)?\s*[，,]?\s*"
-        r"(?:帮我|给我)?\s*(?P<verb>搜索|搜一下|搜|查找|找|播放|放)\s*(?P<q>.+)$" % svc_aliases, t, re.I)
+        r"(?:帮我|给我)?\s*(?P<verb>搜索|搜一下|搜|查找|找|播放|放|看|听)\s*(?P<q>.+)$" % svc_aliases, t, re.I)
     if m:
         svc = pc_control.SERVICE_ALIASES.get(m.group("svc").lower(), m.group("svc").lower())
-        q = m.group("q").strip().strip("《》\"“”'")
-        q = re.sub(r"^(?:一下|播放|放|搜索|搜|歌曲|音乐|视频|电影|电视剧)+", "", q).strip()
-        q = re.sub(r"(?:这首歌|这首|歌曲|音乐|视频|电影)$", "", q).strip()
+        raw_q = m.group("q").strip()
+        play_tail = bool(re.search(r"(?:并|然后|直接|马上|顺手)?\s*(?:点|开始)?\s*(?:播放|放|看片|看正片)", raw_q))
+        q = re.sub(r"^(?:一下|播放|放|搜索|搜|歌曲|音乐|视频|电影|电视剧|看看|看|听)+", "", raw_q).strip()
+        q = re.sub(r"(?:这首歌|这首|歌曲|音乐|视频|电影|电视剧)$", "", q).strip()
+        q = re.sub(r"[，,]?\s*(?:并|然后|直接|马上|顺手)?\s*(?:点|开始)?\s*(?:播放|放|看片|看正片).*$", "", q).strip()
+        q = q.strip("《》\"“”'")
         if not q:
             kind = "video" if svc in ("bilibili", "youtube", "tencentvideo", "youku", "iqiyi") else "music"
-            return _media_home(kind)
+            return _media_home(kind, svc)
         kind = "video" if svc in ("bilibili", "youtube", "tencentvideo", "youku", "iqiyi") else "music"
         if "视频" in m.group("verb") or "视频" in t[:m.start("q")]:
             kind = "video"
-        r = pc_control.search_media(kind, q, svc, prefer_app=True)
+        verb = m.group("verb")
+        auto_play = verb in ("播放", "放", "看", "听") or play_tail
+        force_web = bool(re.search(r"网页版|网页|浏览器|夸克", t))
+        r = pc_control.search_media(kind, q, svc, prefer_app=True, auto_play=auto_play, force_web=force_web)
         return _reply_media(r, kind)
-    # 指定平台打开主页 / 客户端
-    m = re.fullmatch(r"(?:帮我|给我)?\s*(?:打开|启动|用)\s*(?P<svc>%s)(?:软件|客户端)?[。.!！]?" % svc_aliases, t, re.I)
+    # 指定平台打开主页 / 客户端（装了客户端就直接开客户端，不偷偷开网页）
+    m = re.fullmatch(r"(?:帮我|给我)?\s*(?:打开|启动|用)\s*(?P<svc>%s)(?:软件|客户端)?[。.!！?？]*" % svc_aliases, t, re.I)
     if m:
         svc = pc_control.SERVICE_ALIASES.get(m.group("svc").lower(), m.group("svc").lower())
         kind = "video" if svc in ("bilibili", "youtube", "tencentvideo", "youku", "iqiyi") else "music"
-        svc_info = pc_control.MEDIA_SERVICES[kind].get(svc, {})
-        homepage = {"qqmusic": "https://y.qq.com/", "netease": "https://music.163.com/",
-                    "kugou": "https://www.kugou.com/", "bilibili": "https://www.bilibili.com/",
-                    "tencentvideo": "https://v.qq.com/", "youku": "https://www.youku.com/",
-                    "iqiyi": "https://www.iqiyi.com/", "youtube": "https://www.youtube.com/"}.get(svc)
-        if homepage:
-            r = pc_control.open_target(homepage)
-            return _res("已打开%s。想搜什么直接说「在%s搜…」。" % (svc_info.get("name", svc), svc_info.get("name", svc)),
-                        "media_open", data=r)
+        force_web = bool(re.search(r"网页版|网页|浏览器|夸克", t))
+        return _media_home(kind, svc, force_web=force_web)
     # 打开音乐/视频软件 + 搜索/播放 + 关键词
-    m = re.search(r"(?:打开|用|在)\s*(?:音乐软件|音乐播放器|视频软件|视频播放器|音乐|视频)\s*(?:里|上)?\s*[，,]?\s*(?:帮我|给我)?\s*(搜索|搜一下|搜|查找|找|播放|放)\s*(.+)$", t)
+    m = re.search(r"(?:打开|用|在)\s*(?:音乐软件|音乐播放器|视频软件|视频播放器|音乐|视频)\s*(?:里|上)?\s*[，,]?\s*(?:帮我|给我)?\s*(搜索|搜一下|搜|查找|找|播放|放|看|听)\s*(.+)$", t)
     if m:
         kind = "video" if re.search(r"视频", t[:m.start(1)]) else "music"
-        q = m.group(2).strip(" 《》\"“”'")
-        q = re.sub(r"^(?:一下|播放|放|歌曲|音乐|视频|电影|电视剧)+", "", q).strip()
-        q = re.sub(r"(?:这首歌|这首|歌曲|音乐|视频|电影)$", "", q).strip()
+        raw_q = m.group(2).strip()
+        play_tail = bool(re.search(r"(?:并|然后|直接|马上)?\s*(?:点|开始)?\s*(?:播放|放)", raw_q))
+        q = raw_q.strip(" 《》\"“”'")
+        q = re.sub(r"^(?:一下|播放|放|歌曲|音乐|视频|电影|电视剧|看看|看|听)+", "", q).strip()
+        q = re.sub(r"(?:这首歌|这首|歌曲|音乐|视频|电影|电视剧)$", "", q).strip()
+        q = re.sub(r"[，,]?\s*(?:并|然后|直接|马上)?\s*(?:点|开始)?\s*(?:播放|放).*$", "", q).strip()
         if not q:
             return _media_home(kind)
-        r = pc_control.search_media(kind, q, "", prefer_app=True)
+        auto_play = m.group(1) in ("播放", "放", "看", "听") or play_tail
+        force_web = bool(re.search(r"网页版|网页|浏览器|夸克", t))
+        r = pc_control.search_media(kind, q, "", prefer_app=True, auto_play=auto_play, force_web=force_web)
         return _reply_media(r, kind)
     # 泛搜：搜索音乐/视频 XXX、播放某首歌
-    m = re.search(r"(?:帮我|给我)?\s*(搜索|搜一下|搜|查找|找|播放|放)\s*(音乐|歌曲|视频|电影|电视剧|番剧)\s*[：:]?\s*(.+)$", t)
+    m = re.search(r"(?:帮我|给我)?\s*(搜索|搜一下|搜|查找|找|播放|放|看|听)\s*(音乐|歌曲|视频|电影|电视剧|番剧)\s*[：:]?\s*(.+)$", t)
     if m:
         kind = "video" if m.group(2) in ("视频", "电影", "电视剧", "番剧") else "music"
-        q = m.group(3).strip().strip("《》\"“”'")
+        raw_q = m.group(3).strip()
+        play_tail = bool(re.search(r"(?:并|然后|直接|马上)?\s*(?:点|开始)?\s*(?:播放|放)", raw_q))
+        q = raw_q.strip().strip("《》\"“”'")
         q = re.sub(r"(?:这首歌|这首|歌曲|音乐|视频|电影|电视剧)$", "", q).strip()
+        q = re.sub(r"[，,]?\s*(?:并|然后|直接|马上)?\s*(?:点|开始)?\s*(?:播放|放).*$", "", q).strip()
         if not q:
             return _media_home(kind)
-        r = pc_control.search_media(kind, q, "", prefer_app=True)
+        auto_play = m.group(1) in ("播放", "放", "看", "听") or play_tail
+        force_web = bool(re.search(r"网页版|网页|浏览器|夸克", t))
+        r = pc_control.search_media(kind, q, "", prefer_app=True, auto_play=auto_play, force_web=force_web)
         return _reply_media(r, kind)
     # 「在电脑上播放/打开音乐软件播放音乐」无关键词
     if re.search(r"打开.*(?:音乐|视频).*(?:播放|搜索)(?:音乐|视频)?$", t):
         return _media_home("video" if "视频" in t else "music")
     # 播放《歌名》/播放某首歌（不是控制词）
-    m = re.fullmatch(r"(?:帮我|给我)?\s*(?:播放|放)\s*[《“\"']?(.+?)[》”\"']?(?:这首歌|这首)?[。.!！]?", t)
+    m = re.fullmatch(r"(?:帮我|给我)?\s*(?:播放|放)\s*[《“\"']?(.+?)[》”\"']?(?:并|然后|直接)?(?:点)?(?:播放)?(?:这首歌|这首)?[。.!！?？]?", t)
     if m and len(m.group(1)) >= 2 and not re.search(r"(?:音乐|视频|歌曲|电影)$", m.group(1)):
         q = m.group(1).strip()
-        r = pc_control.search_media("music", q, "", prefer_app=True)
-        return _reply_media(r, "music")
+        ctx = pc_control.load_media_context()
+        kind = "video" if re.search(r"电视剧|电影|综艺|动漫|番剧|剧集|第.{1,3}集|纪录片", q) or (ctx.get("kind") == "video" and ctx.get("mode") == "client") else "music"
+        force_web = bool(re.search(r"网页版|网页|浏览器|夸克", t))
+        r = pc_control.search_media(kind, q, "", prefer_app=True, auto_play=True, force_web=force_web)
+        return _reply_media(r, kind)
     return None
+
+
+def _reply_followup(r: dict) -> dict:
+    st = str(r.get("status") or "")
+    if st == "no_context":
+        return _res("还没搜过东西，先告诉我搜什么；比如「在腾讯视频搜庆余年并播放」。", "media_followup", data=r)
+    if st == "web_context":
+        return _res("上次打开的是网页版，我没法在网页里替你点播放；要我改用客户端重新搜一遍就说「在腾讯视频（或QQ音乐）搜…并播放」。",
+                    "media_followup", data=r)
+    if not r.get("ok"):
+        return _res(str(r.get("error") or "没播放成功"), "media_followup", data=r)
+    return _res(str(r.get("note") or "已接着上次搜索操作。"), "media_followup", data=r)
 
 
 def _reply_media(r: dict, kind: str) -> dict:
     if not r.get("ok"):
-        return _res("没搜成：%s" % r.get("error", "打开浏览器失败"), "media_search", data=r)
-    return _res("已打开%s搜索「%s」%s。结果页里点一下就能播；要暂停/下一首直接跟我说。" % (
-        r.get("service_name", "网页"), r.get("query", ""),
-        ("，另外拉起了%s客户端" % r["launched_app"]) if r.get("launched_app") else ""),
-        "media_search", data=r)
-
-
-# ---------- 文件 ----------
+        return _res("没搜成：%s" % (r.get("error") or "客户端/浏览器没响应"), "media_search", data=r)
+    mode = r.get("mode") or ("client" if r.get("client") else "web")
+    svc = r.get("service_name") or "该服务"
+    q = r.get("query") or ""
+    if mode == "web":
+        if r.get("fallback"):
+            why = r.get("fallback_reason") or "客户端未安装"
+            msg = "本机没检测到能用的%s客户端（%s），已明确回退网页版（默认浏览器）打开搜索页「%s」。装好客户端后我就能直接在客户端里搜并点播放。" % (svc, why, q)
+        else:
+            msg = "按你的要求用网页版打开了%s搜索页「%s」。" % (svc, q)
+        return _res(msg, "media_search", data=r)
+    note = str(r.get("note") or "")
+    if not note:
+        st = r.get("status")
+        if st == "playing":
+            note = "已在%s客户端搜索「%s」并开始播放。" % (svc, q)
+        elif st == "results":
+            note = "已在%s客户端搜索「%s」，停在结果页；要播就说「点播放」「第二个」或「换一个」。" % (svc, q)
+        else:
+            note = "已在%s客户端操作「%s」：%s" % (svc, q, st or "")
+    return _res(note, "media_search", data=r)# ---------- 文件 ----------
 def _handle_files(t: str) -> dict | None:
     # 撤销
     m = re.fullmatch(r"(?:撤销|撤回|还原)\s*(?:上一次|刚才|刚才的)?\s*(?:文件)?(?:操作|整理|清理|移动)?\s*([0-9A-Za-z_]+)?[。.!！]?", t)
@@ -714,13 +904,44 @@ def _handle_paper(t: str) -> dict | None:
     kind = "evening" if re.search(r"晚报|大事件|今天的大事|今日大事|今日大事件", t) else "morning"
     force = bool(re.search(r"生成|写|出|重做|重新", t))
     day = _day_with_offset(t)
+    # K694：只有用户明确要文件/文档时才走工作台生成并取回文档；默认只做口语汇报，不生成文档
+    want_doc = bool(re.search(
+        r"(?:文档|文件版|写成文档|整理成(?:一份|个)?(?:文档|文件)|做成(?:一份|个)?(?:文档|文件)|"
+        r"要(?:一份|个)?(?:文档|文件)|生成(?:一份|个)?(?:文档|文件)|word|Word|docx)", t))
     existing = daily_paper.get_paper(kind, day)
     if existing and not force:
-        return _res(existing["text"], "paper_%s" % kind, data={"paper": existing})
-    p = daily_paper.generate_paper(kind, day, force=force, use_llm=True)
-    if not p.get("ok"):
-        return _res("没生成成：%s" % p.get("error"), "paper_%s" % kind)
-    return _res(p["text"], "paper_%s" % kind, data={"paper": p})
+        p = {**existing, "ok": True}
+        text = existing["text"]
+    else:
+        p = daily_paper.generate_paper(kind, day, force=force, use_llm=True)
+        if not p.get("ok"):
+            return _res("没生成成：%s" % p.get("error"), "paper_%s" % kind)
+        text = p["text"]
+    data = {"paper": p}
+    action = "paper_%s" % kind
+    if force and not existing and not want_doc and re.search(r"生成|写|出|重做|重新", t):
+        # 兼容旧的显式“生成早报/晚报”命令：保留标题头；普通“看早报”仍是纯口语稿，以称呼开头
+        text = "【%s】\n\n%s" % (p.get("title") or ("桌宠早报" if kind == "morning" else "桌宠晚报"), text)
+    if want_doc:
+        pref = "doubao" if re.search(r"小豆|豆包", t) else ("workbuddy" if re.search(r"小布|workbuddy|WorkBuddy", t) else "")
+        doc = daily_paper.request_document(p, platform=pref)
+        data["document"] = doc
+        action = "paper_%s_doc" % kind
+        if doc.get("ok"):
+            who = {"doubao": "小豆", "workbuddy": "小布"}.get(str(doc.get("platform") or ""), "本地")
+            arts = doc.get("artifacts") or []
+            paths = []
+            for a in arts:
+                if isinstance(a, dict) and a.get("path"):
+                    paths.append(str(a.get("path")))
+            if doc.get("platform") == "local":
+                text = text + "\n\n（你明确要了文档：%s）" % (doc.get("note") or ("已存到本地：" + "；".join(paths)))
+            else:
+                text = text + "\n\n（你明确要了文档，已经让%s整理好并取回%s）" % (
+                    who, ("：" + "；".join(paths)) if paths else ("：" + str(doc.get("reply") or "")[:160]))
+        else:
+            text = text + "\n\n（文档这次没生成成：%s）" % (doc.get("error") or "工作台不可用")
+    return _res(text, action, data=data)
 
 
 # ---------- 记账 ----------
@@ -820,6 +1041,146 @@ def _handle_schedule(t: str, now: datetime.datetime | None = None) -> dict | Non
     return None
 
 
+_LAST_BOOK_QUERY = ""
+
+
+def _book_title_from(t: str) -> str:
+    m = re.search(r"《([^》]{1,80})》", t)
+    if m:
+        return m.group(1).strip()
+    return ""
+
+
+def _handle_self_explore(t: str, session_id: str = "") -> dict | None:
+    if re.search(r"(?:你|桌宠)?(?:今天|今日|刚才|最近)?(?:都)?(?:自主)?探索(?:了|到)?(?:什么|啥|哪些)|(?:说说|讲讲|汇报).{0,6}(?:你(?:的)?)?(?:自主)?探索|为什么探(?:这|那)个|自主探索.*(?:记录|结果|依据|来源)", t):
+        try:
+            from ..assistant import self_explore as _se
+            sid = session_id or "default"
+            r = _se.today_brief(sid)
+        except Exception as exc:  # noqa: BLE001
+            return _res("自主探索记录暂时没读到：%s" % exc, "self_explore_brief")
+        return _res(r.get("text") or "今天还没有自主探索记录。", "self_explore_brief", data=r)
+    m = re.search(r"^(?:你)?(?:帮我|给我)?(?:去)?(?:查|探|探索)(?:一下|一探)?\s*[：:]?\s*(.{1,40})$", t)
+    if m and not re.search(r"文件|电脑|磁盘|目录|书", m.group(1)) and re.search(r"探索|autonomy", t):
+        try:
+            from ..assistant import self_explore as _se
+            sid = session_id or "default"
+            r = _se.explore(sid, manual=True, topic_hint=m.group(1).strip(), force=True)
+            return _res(str(r.get("text") or ("没探成：%s" % r.get("skipped"))), "self_explore_run", data=r)
+        except Exception as exc:  # noqa: BLE001
+            return _res("这次探索没跑起来：%s" % exc, "self_explore_run")
+    return None
+
+
+def _handle_library(t: str) -> dict | None:
+    global _LAST_BOOK_QUERY
+    # 书库索引/扫描状态、根目录配置
+    if re.search(r"书库(?:索引|扫描)?(?:状态|进度|怎么样|好了没|在哪)", t):
+        st = book_library.scan_status()
+        roots = "、".join(book_library.get_roots()) or "（还没配置）"
+        msg = "书库现在索引了 %d 本，根目录：%s；索引库在 %s。" % (st.get("indexed", 0), roots, book_library.db_path())
+        if st.get("thread_alive") or st.get("running"):
+            msg += "后台正在扫（%s），已扫 %d 个文件，新增 %d 本，可以继续做别的事，扫完再问我就行。" % (
+                st.get("current_root") or "", st.get("scanned", 0), st.get("added", 0))
+        else:
+            msg += "现在没在扫；说「扫描书库」可以增量更新。"
+        return _res(msg, "library_status", data={"scan": st, "roots": book_library.get_roots()})
+    if re.search(r"(?:扫描|更新|刷新|重建|索引)(?:一下)?(?:我的)?书库", t):
+        st = book_library.start_background_scan()
+        roots = "、".join(st.get("roots") or [])
+        if st.get("already_running"):
+            return _res("书库已经在后台扫了（%s），不重复开。" % (st.get("current_root") or "准备中"), "library_scan", data=st)
+        return _res("好，书库后台增量扫描已经开跑（范围：%s）。只读文件名/大小/时间，不动书；扫的时候你照常聊，不影响响应。" % roots,
+                    "library_scan", data=st)
+    if re.search(r"书库(?:有哪|有哪些|根目录|目录|在哪些|路径)", t) and not re.search(r"有没有《", t):
+        roots = book_library.get_roots()
+        st = book_library.scan_status()
+        return _res("书库根目录（%d 个）：%s；已索引 %d 本。要加目录就说「把 D:\电子书 加入书库」，要移除说「把 <目录> 从书库移除」。" % (
+            len(roots), "、".join(roots) or "（空）", st.get("indexed", 0)), "library_roots", data={"roots": roots})
+    m = re.search(r"(?:把\s*)?(.+?)\s*(?:加入|加到|添加到|加进)\s*(?:我的)?书库(?:目录|根目录)?|(?:添加|新增|增加)\s*书库(?:目录|根目录)?\s*[:：]?\s*(.+)$", t)
+    if m:
+        p = (m.group(1) or m.group(2) or "").strip().strip('"“”\'')
+        if not p:
+            return _res("要加到书库的目录路径没听清，比如「把 D:\\电子书 加入书库」。", "library_root_add")
+        r = book_library.add_root(p)
+        if not r.get("ok"):
+            return _res("没加成：%s" % r.get("error"), "library_root_add", data=r)
+        book_library.start_background_scan()
+        return _res("已把 %s 加入书库根目录，并开始后台增量扫描；以后查书、推荐都会覆盖这里。" % p, "library_root_add", data=r)
+    m = re.search(r"(?:把\s*)?(.+?)\s*(?:从|移出|移除出|移出)\s*(?:我的)?书库(?:目录|根目录)?(?:移除|删掉|去掉)?|(?:移除|删除|去掉)\s*书库(?:目录|根目录)?\s*[:：]?\s*(.+)$", t)
+    if m and re.search(r"书库", t):
+        p = (m.group(1) or m.group(2) or "").strip().strip('"“”\'')
+        r = book_library.remove_root(p)
+        if not r.get("removed"):
+            return _res("书库根目录里没有 %s（当前：%s）。" % (p, "、".join(r.get("roots") or [])), "library_root_remove", data=r)
+        return _res("已把 %s 从书库根目录移除；索引里的旧条目下次扫描会清理，不会删你的书文件。" % p, "library_root_remove", data=r)
+    # 版本/格式查询
+    if re.search(r"有(?:哪些|什么|几个)(?:版本|格式)|版本(?:有哪些|列表)|有几种格式", t):
+        title = _book_title_from(t) or _LAST_BOOK_QUERY
+        if not title:
+            return _res("你想查哪本书的版本？说「《书名》有哪些版本」就行。", "library_versions")
+        res = book_library.find_versions(title)
+        _LAST_BOOK_QUERY = title
+        return _res(book_library.format_versions_reply(res), "library_versions", data=res)
+    # 明确打开某本书 / 找出来看看（沿用上一句查询）
+    m = re.search(r"(?:打开|打开看看|给我打开)\s*(?:我的?书库(?:里|中)?的?)?《([^》]{1,80})》", t) \
+        or re.search(r"(?:打开|打开看看)\s+(.{2,50}?)(?:这本书|这本|吧|看看)$", t)
+    if m and ("书" in t or "《" in t or _LAST_BOOK_QUERY):
+        title = m.group(1).strip()
+        if title and not re.search(r"^(?:文件|文件夹|目录|资源管理器|电脑|设置|微信|qq|音乐|视频)", title, re.I):
+            r = book_library.open_book(query=title)
+            if r.get("ok"):
+                _LAST_BOOK_QUERY = title
+                return _res("找到了：%s\n%s" % (r.get("path"), r.get("note", "已打开。")), "library_open", data=r)
+            if re.search(r"《", t) or "书" in t:
+                return _res("没在书库里找到并打开《%s》（已索引 %d 本，范围：%s）。要我再扫一遍就说「扫描书库」。" % (
+                    title, book_library.stats().get("books", 0), "、".join(book_library.get_roots())),
+                    "library_open", data=r)
+    if re.search(r"(?:帮我)?(?:把(?:它|这本书|刚才那本)?)?找出来(?:给我)?(?:看看|看)?|打开(?:这本|它|刚才那本)(?:书)?(?:看看)?", t):
+        if _LAST_BOOK_QUERY:
+            r = book_library.open_book(query=_LAST_BOOK_QUERY)
+            if r.get("ok"):
+                return _res("找到了：%s\n%s" % (r.get("path"), r.get("note", "已打开。")), "library_open", data=r)
+            return _res("刚才那本《%s》现在没打开成功：%s。可以再说一次书名，我重新查。" % (
+                _LAST_BOOK_QUERY, r.get("error") or "未知原因"), "library_open", data=r)
+        return _res("要打开哪本？说「打开《书名》」或者先问我书库里有没有。", "library_open")
+    # 推荐
+    m = re.search(r"(?:帮我|给我)?\s*推荐(?:一本|几本|本|点|一些)?\s*(?:书|读物)?\s*[：:]?\s*(.*)$", t) \
+        or re.search(r"(?:我)?想看\s*(?:点|些|一本|几本)?\s*([^\s，,。]{1,20}?)\s*(?:类型|类|题材|方面)?的?(?:书|小说|读物)", t) \
+        or re.search(r"(?:书库|书)(?:里)?(?:有)?(?:什么|哪些|啥)(?:好看|值得看|推荐)的?书", t)
+    if m and re.search(r"书|读物|小说|想看|推荐", t):
+        topic = ""
+        if m.lastindex:
+            topic = re.sub(r"^(?:一本|几本|本|点|一些|的|书|读物|好看|值得看的?)", "", (m.group(1) or "").strip())
+            topic = re.sub(r"(?:的?书|的?小说|类型|类|题材)$", "", topic).strip("《》\"“”' ")
+        if topic in ("书", "读物", "点", "一下", "什么", "啥"):
+            topic = ""
+        res = book_library.recommend_books(topic=topic, limit=5)
+        return _res(book_library.format_recommend_reply(res), "library_recommend", data=res)
+    # 有没有 / 找书
+    title = ""
+    m = re.search(r"(?:我)?(?:的)?(?:电脑|本机|书库)(?:里|上|中)?(?:有没有|有)\s*《([^》]{1,80})》", t) \
+        or re.search(r"有没有\s*《([^》]{1,80})》", t) \
+        or re.search(r"《([^》]{1,80})》\s*(?:这本书)?(?:有没有|有吗|有么|在哪|在不在|找一下|帮我找)", t) \
+        or re.search(r"(?:书库|电脑|本机)(?:里|上|中)?(?:有没有|有)\s*(?:这本书|这本)?\s*[：:]?\s*([^\s，,。?？]{2,60}?)(?:这本书|书)?(?:吗|嘛|么|[?？])?$", t) \
+        or re.search(r"(?:找书|搜书|查书|找一下|帮我找|搜一下)\s*[：:]?\s*《([^》]{1,80})》", t) \
+        or re.search(r"(?:找书|搜书|查书)\s*[：:]?\s*(.{2,50})$", t)
+    if m:
+        title = (m.group(1) or "").strip().strip("《》\"“”' ")
+        # 防误触：纯泛问「有没有文件」交给文件/系统
+        if re.search(r"(?:文件|目录|文件夹|软件|驱动|程序)$", title):
+            return None
+    m2 = re.search(r"(?:我)?(?:的)?(?:电脑|本机|书库)(?:里|上|中)?有没有\s*[：:]?\s*《?([^《》?？]{2,60}?)》?\s*(?:这本书|书)?[?？吗么]?$", t)
+    if not title and m2:
+        title = m2.group(1).strip()
+    if title and re.search(r"书|《|找书|搜书|查书|绘本|小说|全集|文集", t):
+        res = book_library.search_books(title, limit=5)
+        if res.get("matches"):
+            _LAST_BOOK_QUERY = title
+        return _res(book_library.format_search_reply(res), "library_search", data=res)
+    return None
+
+
 def handle(text: str, session_id: str = "", now: datetime.datetime | None = None) -> dict | None:
     t = _strip_wake(text)
     if not t or len(t) > 500:
@@ -838,9 +1199,14 @@ def handle(text: str, session_id: str = "", now: datetime.datetime | None = None
                 r = None
         if r:
             return r
-    for fn in (_handle_files, _handle_media, _handle_paper, _handle_money):
+    for fn in (_handle_files, _handle_media, _handle_paper, _handle_self_explore, _handle_library, _handle_money):
         try:
-            r = fn(t)
+            r = fn(t, session_id=session_id) if fn is _handle_self_explore else fn(t)
+        except TypeError:
+            try:
+                r = fn(t)
+            except Exception:
+                r = None
         except Exception:
             r = None
         if r:

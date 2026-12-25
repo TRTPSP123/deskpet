@@ -147,16 +147,22 @@
   <div class="ai-disclosure"><span data-petname>小桌</span>是 AI 数字桌宠，不是真人，请别把它当成真人朋友 · 本产品不面向未成年人</div>
 
   <!-- AI 工作台总管：只读遥测条 + 确定性审批卡（K305） -->
-  <section id="assistantBar" class="assistant-bar" hidden>
-    <div class="asst-head">
+  <section id="assistantBar" class="assistant-bar collapsed" hidden>
+    <div class="asst-head" id="asstHead">
       <span class="asst-dot"></span>
       <span class="asst-title" id="asstTitle">AI 工作台总管</span>
       <span class="asst-sub" id="asstSub"></span>
+      <span class="asst-summary" id="asstSummary"></span>
+      <button id="asstBarToggle" class="asst-toggle" type="button" title="展开/收起 AI 工作台详情" aria-expanded="false" aria-label="展开或收起 AI 工作台详情">▾</button>
     </div>
-    <div id="asstBubbles" class="asst-bubbles" hidden></div>
     <div id="asstApprovals"></div>
-    <div id="asstProgress" class="asst-progress"></div>
-    <div id="asstArtifacts" class="asst-artifacts" hidden></div>
+    <div id="asstBarBody" class="asst-body" hidden>
+      <div class="asst-sec-title">正在进行的任务</div>
+      <div id="asstBubbles" class="asst-bubbles" hidden></div>
+      <div id="asstArtifacts" class="asst-artifacts" hidden></div>
+      <div id="asstProgress" class="asst-progress"></div>
+      <div id="asstFolds" class="asst-folds"></div>
+    </div>
   </section>
 
   <main id="messages" class="messages"></main>

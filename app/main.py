@@ -404,6 +404,14 @@ async def lifespan(app: FastAPI):
         from .core.safe import log_exc as _log_exc
         _log_exc('autocatalog.start', _exc)
 
+    # K694：Hub 子任务后台托管/对账 + 未汇报结果补报（跨总管轮次与 AI 开关存活）
+    try:
+        from .assistant import hub_executor as _hub_exec
+        _hub_exec.start()
+    except Exception as _exc:  # noqa: BLE001
+        from .core.safe import log_exc as _log_exc
+        _log_exc("assistant.hub_executor.start", _exc)
+
     # 「关掉就彻底关掉」（2026-11-22）：页面每 20 秒 ping 一次，
     # 120 秒没心跳就自己退出——否则用户关了网页，进程还在后台挂着。
     import threading as _th
@@ -427,6 +435,11 @@ async def lifespan(app: FastAPI):
     except Exception:
         pass
     _channel.stop()
+    try:
+        from .assistant import hub_executor as _hub_exec
+        _hub_exec.stop()
+    except Exception:
+        pass
     memwatch.stop()
     db.close_conn()
 

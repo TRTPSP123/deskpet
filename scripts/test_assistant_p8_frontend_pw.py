@@ -90,6 +90,10 @@ def main() -> int:
     conn = sqlite3.connect(str(HUB_DB), timeout=10)
     conn.execute("INSERT INTO artifacts(id, task_id, path, kind, title, created_at) VALUES(?,?,?,?,?,?)",
                  ("art_pw_1", t_low["task_id"], str(ART_FILE), "file", "report.md", int(time.time() * 1000)))
+    # K694：产物区只展示“进行中任务”的文件，已完成任务的产物折叠在任务列表里；
+    # 这里把测试任务置为进行中，继续覆盖产物卡片打开位置/下载。
+    conn.execute("UPDATE tasks SET status='running', worker_pid=0, updated_at=? WHERE id=?",
+                 (int(time.time() * 1000), t_low["task_id"]))
     conn.commit()
     conn.close()
 
@@ -161,6 +165,18 @@ def main() -> int:
                 }, ensure_ascii=False))
 
             pg.route("**/api/message", handle_message)
+
+            # K694：产物区只展示“进行中任务”的文件；测试任务 dispatch 后为 done，
+            # 这里用状态接口把它标成进行中，仍走真实 artifacts 接口和真实打开/下载。
+            def handle_status(route):
+                now_ms = int(time.time() * 1000)
+                route.fulfill(status=200, content_type="application/json", body=json.dumps({
+                    "enabled": True, "lead": "workbuddy", "available": {"ok": True}, "pending_approvals": [],
+                    "bubbles": [{"task_id": t_low["task_id"], "platform": "workbuddy", "title": "生成前端产物测试文件",
+                                 "status": "running", "status_label": "进行中", "created_at": now_ms - 1000, "updated_at": now_ms}],
+                    "tasks": [], "workspace_memory": [], "work_status": {},
+                }, ensure_ascii=False))
+            pg.route("**/api/assistant/status*", handle_status)
             open_calls: list[str] = []
 
             def handle_open(route):
@@ -184,11 +200,14 @@ def main() -> int:
                pg.locator("#asstAttachBtn").is_visible() and pg.locator("#assistantBar").is_visible(),
                {"compact_layout": compact})
 
-            # 1) 产物卡片从 /api/assistant/artifacts 首屏加载
+            # 1) 产物卡片从 /api/assistant/artifacts 首屏加载（K694：状态栏默认折叠，先点开）
+            if pg.locator("#asstBarBody").is_hidden():
+                pg.click("#asstBarToggle")
+                pg.wait_for_timeout(250)
             pg.wait_for_selector("#asstArtifacts:not([hidden]) .asst-art-item", timeout=15000)
             art_txt = pg.inner_text("#asstArtifacts")
             ck("PW2_recent_artifact_card_rendered",
-               "最近产出文件（1）" in art_txt and "report.md" in art_txt and "WorkBuddy" in art_txt
+               "进行中任务的产出文件（1）" in art_txt and "report.md" in art_txt and "WorkBuddy" in art_txt
                and pg.locator("#asstArtifacts .asst-art-item").count() == 1,
                art_txt.replace("\n", " | "))
 
@@ -271,6 +290,9 @@ def main() -> int:
             pg.reload(wait_until="domcontentloaded", timeout=30000)
             pg.wait_for_timeout(900)
             dismiss(pg)
+            if pg.locator("#asstBarBody").is_hidden():
+                pg.click("#asstBarToggle")
+                pg.wait_for_timeout(250)
             pg.wait_for_selector("#asstArtifacts:not([hidden]) .asst-art-item", timeout=15000)
             ck("PW10_artifact_card_restored_after_reload",
                pg.locator("#asstArtifacts .asst-art-item").count() == 1

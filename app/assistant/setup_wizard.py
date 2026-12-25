@@ -215,43 +215,121 @@ def _ps_quote(text: str) -> str:
     return "'" + str(text).replace("'", "''") + "'"
 
 
+def detect_runtime(which: str) -> dict:
+    """K694：先看本机到底装没装对应 CLI/运行时 + Hub 配置，有就填真实路径，没有就明确说“未检测到”。"""
+    which = _clean_lead(which)
+    node = Path(str(lead_mod.node_exe()))
+    entry = Path(str(lead_mod.workbuddy_entry()))
+    doubao = Path(str(lead_mod.doubao_exe()))
+    cfg = lead_mod.hub_config_path()
+    script = lead_mod.hub_script_path()
+    hub_ok = bool(cfg.is_file() and script.is_file())
+    if which == "doubao":
+        cli_ok = doubao.is_file()
+        runtime_ok = cli_ok
+        cli_path = str(doubao)
+        runtime_path = ""
+        install_guide = (
+            "未检测到豆包 CLI（小豆）。安装步骤：\n"
+            "1) 先装 Node.js（https://nodejs.org/ 下载 LTS 版）；\n"
+            "2) 打开 PowerShell 执行：npm install -g @bytedance/doubao-cli（安装时会自动下载豆包运行时）；\n"
+            "3) 登录：doubao login --qr=full（用豆包/飞书 App 扫码）；\n"
+            "4) 回到这里点「刷新状态」或重新打开 AI 工作台设置即可自动填好接入指令。"
+        )
+    else:
+        runtime_ok = node.is_file()
+        cli_ok = entry.is_file() and runtime_ok
+        cli_path = str(entry)
+        runtime_path = str(node)
+        install_guide = (
+            "未检测到 WorkBuddy CLI（小布）。安装步骤：\n"
+            "1) 安装腾讯 WorkBuddy 桌面端（通常会自带 Node/CLI），或先装 Node.js LTS（https://nodejs.org/）；\n"
+            "2) 打开 PowerShell 执行：npm install -g @tencent-ai/codebuddy-code；\n"
+            "3) 运行 codebuddy 并输入 /login 扫码登录；\n"
+            "4) 回到这里点「刷新状态」或重新打开 AI 工作台设置即可自动填好接入指令。"
+        )
+    detected = bool(cli_ok and runtime_ok and hub_ok)
+    missing_parts = []
+    if which == "doubao" and not cli_ok:
+        missing_parts.append("豆包 CLI 运行时未检测到")
+    if which == "workbuddy":
+        if not runtime_ok:
+            missing_parts.append("Node.js 未检测到")
+        if not entry.is_file():
+            missing_parts.append("WorkBuddy 入口未检测到")
+    if not hub_ok:
+        missing_parts.append("Hub 配置/脚本尚未生成")
+    return {
+        "lead": which, "detected": detected, "state": "detected" if detected else "not_detected",
+        "state_label": "已检测到本机 CLI/运行时" if detected else "未检测到",
+        "cli_ok": bool(cli_ok), "runtime_ok": bool(runtime_ok), "hub_ok": hub_ok,
+        "cli_path": cli_path if cli_ok else "", "runtime_path": runtime_path if runtime_ok else "",
+        "hub_config": str(cfg) if cfg.is_file() else "", "hub_config_path": str(cfg),
+        "missing": missing_parts,
+        "install_guide": "" if detected else install_guide,
+    }
+
+
 def _build_prompt(which: str, nonce: str, avail: dict) -> str:
     label = LEADS[which]
-    node = lead_mod.node_exe()
-    entry = lead_mod.workbuddy_entry()
-    cli_root = lead_mod.cli_root()
-    doubao = lead_mod.doubao_exe()
-    cfg = lead_mod.hub_config_path()
+    det = detect_runtime(which)
+    node = str(lead_mod.node_exe())
+    entry = str(lead_mod.workbuddy_entry())
+    cli_root = str(lead_mod.cli_root())
+    doubao = str(lead_mod.doubao_exe())
+    cfg = str(lead_mod.hub_config_path())
     notify = _ps_complete_command(which, nonce)
     common_tail = (
         f"4. 自检/登录通过后，务必执行下面这条 PowerShell 命令通知桌宠（不要省略，也不要把 token/密钥发到聊天里）：\n"
         f"   {notify}\n"
         f"   返回里 verified 为 True 就回复我「小桌已接入」；如果不是 True，把返回的 detail、missing 原样告诉我。\n\n"
-        f"补充：Hub MCP 配置已经由桌宠自动生成在 {cfg}，你不需要手改它；如果缺少 CLI，请尽量用本机已有 Node/npm 自动装好，"
+        f"补充：Hub MCP 配置由桌宠在 {cfg} 自动生成，你不需要手改它；如果缺少 CLI，请尽量用本机已有 Node/npm 自动装好，"
         f"需要管理员权限或扫码时停下来让我操作。"
     )
     if which == "workbuddy":
+        if det["cli_ok"]:
+            step1 = (
+                "1. 本机已检测到 WorkBuddy CLI，先检查版本：\n"
+                f"   & {_ps_quote(node)} {_ps_quote(entry)} --version\n"
+            )
+            login_cmd = f"& {_ps_quote(node)} {_ps_quote(entry)}"
+            self_cmd = f"& {_ps_quote(node)} {_ps_quote(entry)} -p \"只回复 OK\" --output-format json --max-turns 1"
+        else:
+            step1 = (
+                "1. 本机尚未检测到 WorkBuddy CLI。请先检查本机有没有 node/npm（没有就安装 Node.js LTS 或 WorkBuddy 桌面端自带运行时），"
+                f"再执行 npm install --prefix {_ps_quote(cli_root)} @tencent-ai/codebuddy-code；"
+                "装完后用 where codebuddy 或 npm 全局目录找到真实入口并告诉我实际路径。\n"
+            )
+            login_cmd = "codebuddy"
+            self_cmd = "codebuddy -p \"只回复 OK\" --output-format json --max-turns 1"
         return (
             f"你是我的桌面宠物「小桌」的 WorkBuddy 总管接入助手（总管昵称「小布」）。请直接在本机按顺序完成，不要只解释：\n"
-            f"1. 检查 WorkBuddy CLI 是否可用：\n"
-            f"   & {_ps_quote(str(node))} {_ps_quote(str(entry))} --version\n"
-            f"   如果提示文件不存在：先确认本机有 node/npm（WorkBuddy 桌面端通常自带 Node）；"
-            f"再执行 npm install --prefix {_ps_quote(str(cli_root))} @tencent-ai/codebuddy-code，"
-            f"装完后再在正确位置找 codebuddy 入口并告诉我实际路径。\n"
-            f"2. 如果尚未登录：运行 & {_ps_quote(str(node))} {_ps_quote(str(entry))}，"
-            f"在交互界面输入 /login，把二维码或登录链接展示给我扫码；登录完成后退出交互界面。\n"
-            f"3. 做一次最小自检：& {_ps_quote(str(node))} {_ps_quote(str(entry))} -p \"只回复 OK\" "
-            f"--output-format json --max-turns 1。返回 OK 算通过；如果提示 429/频率限制也算登录有效，记下来即可。\n"
+            + step1 +
+            f"2. 如果尚未登录：运行 {login_cmd}，在交互界面输入 /login，把二维码或登录链接展示给我扫码；登录完成后退出交互界面。\n"
+            f"3. 做一次最小自检：{self_cmd}。返回 OK 算通过；如果提示 429/频率限制也算登录有效，记下来即可。\n"
             + common_tail
         )
+    if det["cli_ok"]:
+        step1 = (
+            "1. 本机已检测到豆包 CLI，先检查版本：\n"
+            f"   & {_ps_quote(doubao)} --version\n"
+        )
+        login_cmd = f"& {_ps_quote(doubao)} login --qr=full"
+        verify_cmd = f"& {_ps_quote(doubao)} auth status --verify"
+    else:
+        step1 = (
+            "1. 本机尚未检测到豆包 CLI。请先确认本机有 Node.js/npm（没有就安装 Node.js LTS），"
+            f"再执行 npm install --prefix {_ps_quote(cli_root)} @bytedance/doubao-cli（postinstall 会下载豆包运行时）；"
+            "装完后运行 doubao --version 并把实际路径告诉我。\n"
+        )
+        login_cmd = "doubao login --qr=full"
+        verify_cmd = "doubao auth status --verify"
     return (
         f"你是我的桌面宠物「小桌」的豆包 ACP 总管接入助手。请直接在本机按顺序完成，不要只解释：\n"
-        f"1. 检查豆包 CLI 是否可用：& {_ps_quote(str(doubao))} --version\n"
-        f"   如果文件不存在：用本机已有 Node/npm 执行 npm install --prefix {_ps_quote(str(cli_root))} "
-        f"@bytedance/doubao-cli（postinstall 会下载豆包运行时）；装完后再运行一次 --version 并把实际路径告诉我。\n"
-        f"2. 运行登录：& {_ps_quote(str(doubao))} login --qr=full（或 login --qr=png 生成二维码图片），"
-        f"把二维码/链接展示给我用手机豆包或飞书 App 扫码确认。\n"
-        f"3. 运行登录校验：& {_ps_quote(str(doubao))} auth status --verify，确认返回「登录成功，账号已通过验证」。\n"
+        + step1 +
+        f"2. 运行登录：{login_cmd}（或 login --qr=png 生成二维码图片），"
+        "把二维码/链接展示给我用手机豆包或飞书 App 扫码确认。\n"
+        f"3. 运行登录校验：{verify_cmd}，确认返回「登录成功，账号已通过验证」。\n"
         + common_tail
     )
 
@@ -438,6 +516,7 @@ def status(which: str | None = None, probe: bool = False) -> dict:
     armed = _get_internal(_ARMED_KEY, "") == which
     nonce = _get_internal(_NONCE_PREFIX + which, "") or _ensure_nonce(which)
     cfg = lead_mod.hub_config_path()
+    det = detect_runtime(which)
     payload = {
         "ok": True,
         "lead": which,
@@ -447,6 +526,11 @@ def status(which: str | None = None, probe: bool = False) -> dict:
         "available": bool(avail.get("ok")),
         "missing": list(avail.get("missing") or []),
         "avail": avail,
+        "detection": det,
+        "detected": det["detected"],
+        "detect_state": det["state"],
+        "detect_state_label": det["state_label"],
+        "install_guide": det["install_guide"],
         "login_ok": login_ok,
         "login_state": login_state,
         "login_detail": entry.get("detail") or "",

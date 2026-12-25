@@ -1,0 +1,97 @@
+{
+  "tag": "20261226_031413",
+  "at": "2026-12-26T03:14:31",
+  "mode": "playwright(msedge headless) + real uvicorn + mock Hub + intercepted /api/message",
+  "total": 11,
+  "passed": 11,
+  "failed": 0,
+  "verdict": "PASS",
+  "results": [
+    {
+      "name": "PW1_assistant_bar_and_attach_button_reachable",
+      "ok": true,
+      "detail": "{\"compact_layout\": true}"
+    },
+    {
+      "name": "PW2_recent_artifact_card_rendered",
+      "ok": true,
+      "detail": "进行中任务的产出文件（1） | report.md | 27 B · 小布 · WorkBuddy | 打开位置 | 下载"
+    },
+    {
+      "name": "PW3_attach_button_uploads_to_managed_dir_and_shows_chip",
+      "ok": true,
+      "detail": "{\"pending\": \"前端上传 测试.txt\\n23 B\\n×\", \"uploaded\": [\"D:\\\\Personal\\\\Temp\\\\dp-assistant-p8pw-ziyqpjbc\\\\uploads\\\\20261226\\\\64f873842a_前端上传 测试.txt\"]}"
+    },
+    {
+      "name": "PW4_send_message_payload_includes_attachments",
+      "ok": true,
+      "detail": "{\"body\": {\"session_id\": \"2590ac3a1c194276ba8fd0edb52ad4dd\", \"content\": \"请整理这份附件\", \"client_msg_id\": \"m-my3ddf1i-esrv8w\", \"client_id\": \"c-my3dd5kn-c5muk3\", \"client_ts\": 1798226069094, \"input_mode\": \"text\", \"content_type\": \"text\", \"attachments\": [{\"name\": \"前端上传 测试.txt\", \"path\": \"D:\\\\Personal\\\\Temp\\\\dp-assistant-p8pw-ziyqpjbc\\\\uploads\\\\20261226\\\\64f873842a_前端上传 测试.txt\", \"size\": 23}]}}"
+    },
+    {
+      "name": "PW5_sent_bubble_shows_file_chip_and_pending_cleared",
+      "ok": true,
+      "detail": "{\"chips\": 1, \"pending_hidden\": true}"
+    },
+    {
+      "name": "PW6_assistant_reply_rendered",
+      "ok": true,
+      "detail": "] 已收到任务（mock 模式）：生成前端产物测试文件产物：D:\\Personal\\Temp\\dp-assistant-p8pw-ziyqpjbc\\artifacts\\report.md | ⋯ | 请整理这份附件 | 前端上传 测试.txt | 23 B | ⋯ | 今天 | （平静） | 已收到附件，正在派给总管。 | 刚查的 | 停止 | 👍 | 👎 | 纠正 | ⋯"
+    },
+    {
+      "name": "PW7_artifact_item_has_two_action_buttons",
+      "ok": true,
+      "detail": "[\"打开位置\", \"下载\"]"
+    },
+    {
+      "name": "PW8_artifact_open_button_calls_api",
+      "ok": true,
+      "detail": "[\"http://127.0.0.1:62433/api/assistant/artifacts/art_pw_1/open\"]"
+    },
+    {
+      "name": "PW9_artifact_download_button_saves_file",
+      "ok": true,
+      "detail": "{\"name\": \"report.md\", \"bytes\": 27}"
+    },
+    {
+      "name": "PW10_artifact_card_restored_after_reload",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "PW11_no_page_js_errors",
+      "ok": true,
+      "detail": "[]"
+    }
+  ],
+  "info": {
+    "url": "http://127.0.0.1:62433/",
+    "port": 62433,
+    "page_errors": [],
+    "screenshot": "E:\\2026-11-16-19-34-31\\deskpet-server\\eval\\assistant_hub\\k314_frontend_upload_artifacts_20261226_031413.png",
+    "sent_bodies": [
+      {
+        "session_id": "2590ac3a1c194276ba8fd0edb52ad4dd",
+        "content": "请整理这份附件",
+        "client_msg_id": "m-my3ddf1i-esrv8w",
+        "client_id": "c-my3dd5kn-c5muk3",
+        "client_ts": 1798226069094,
+        "input_mode": "text",
+        "content_type": "text",
+        "attachments": [
+          {
+            "name": "前端上传 测试.txt",
+            "path": "D:\\Personal\\Temp\\dp-assistant-p8pw-ziyqpjbc\\uploads\\20261226\\64f873842a_前端上传 测试.txt",
+            "size": 23
+          }
+        ]
+      }
+    ],
+    "open_calls": [
+      "http://127.0.0.1:62433/api/assistant/artifacts/art_pw_1/open"
+    ],
+    "download": {
+      "name": "report.md",
+      "bytes": 27
+    }
+  }
+}

@@ -17,7 +17,7 @@
     {
       "name": "点顶栏专注 → 内嵌打开 /focus.html?embed=1 面板",
       "ok": true,
-      "detail": "{\"hidden\": false, \"src\": \"/focus.html?embed=1&t=1798204155855\", \"expanded\": \"true\"}"
+      "detail": "{\"hidden\": false, \"src\": \"/focus.html?embed=1&t=1798228576014\", \"expanded\": \"true\"}"
     },
     {
       "name": "专注面板 iframe 加载出开始按钮",
@@ -27,27 +27,27 @@
     {
       "name": "面板点开始后 /api/focus/timer 进入 running+focus",
       "ok": true,
-      "detail": "{\"ok\": true, \"status\": \"running\", \"phase\": \"focus\", \"phase_label\": \"专注\", \"left_sec\": 900, \"planned_sec\": 900, \"ends_at\": 1798205056264, \"task\": \"\", \"event_seq\": 0, \"last_event\": null, \"today_focus_min\": 0, \"today_goal_min\": 100, \"sound_on\": 1, \"server_now\": 1798204156269, \"settled\": false}"
+      "detail": "{\"ok\": true, \"status\": \"running\", \"phase\": \"focus\", \"phase_label\": \"专注\", \"left_sec\": 898, \"planned_sec\": 900, \"ends_at\": 1798229476359, \"task\": \"\", \"event_seq\": 0, \"last_event\": null, \"today_focus_min\": 0, \"today_goal_min\": 100, \"sound_on\": 1, \"server_now\": 1798228578364, \"settled\": false}"
     },
     {
       "name": "关面板后底部专注状态条出现且有倒计时",
       "ok": true,
-      "detail": "{\"hidden\": false, \"phase\": \"专注\", \"clock\": \"15:00\", \"title\": \"打开专注舱：专注 · 还剩 15:00\"}"
+      "detail": "{\"hidden\": false, \"phase\": \"专注\", \"clock\": \"14:58\", \"title\": \"打开专注舱：专注 · 还剩 14:58\"}"
     },
     {
       "name": "专注中 /api/presence/state 为 focus，label 含专注中/还剩",
       "ok": true,
-      "detail": "{\"state\": \"focus\", \"label\": \"专注中 · 还剩 15 分钟\", \"greet\": false, \"since_sec\": 0, \"idle_sec\": 789, \"fullscreen\": false, \"manual_quiet\": false, \"hour\": 21, \"grace_away\": false, \"grace_until_text\": \"\", \"quiet_spell\": false, \"quiet_until_text\": \"\", \"pomodoro\": {\"minutes\": 1, \"until\": 1798205056878, \"left_sec\": 900, \"left_min\": null}}"
+      "detail": "{\"state\": \"focus\", \"label\": \"专注中 · 还剩 15 分钟\", \"greet\": false, \"since_sec\": 0, \"idle_sec\": 4798, \"fullscreen\": false, \"manual_quiet\": false, \"hour\": 3, \"grace_away\": false, \"grace_until_text\": \"\", \"quiet_spell\": false, \"quiet_until_text\": \"\", \"pomodoro\": {\"minutes\": 1, \"until\": 1798229477328, \"left_sec\": 898, \"left_min\": null}}"
     },
     {
       "name": "shell 的 FOCUS_ST.on 跟随番茄钟变 true",
       "ok": true,
-      "detail": "{\"on\": true, \"minutes\": 15, \"left_sec\": 900, \"until\": 1798205056503}"
+      "detail": "{\"on\": true, \"minutes\": 15, \"left_sec\": 898, \"until\": 1798229476956}"
     },
     {
       "name": "面板点提前收尾 → 计时回到 idle",
       "ok": true,
-      "detail": "{\"ok\": true, \"status\": \"idle\", \"phase\": \"focus\", \"phase_label\": \"专注\", \"left_sec\": 1500, \"planned_sec\": 1500, \"ends_at\": 0, \"task\": \"\", \"event_seq\": 1, \"last_event\": {\"id\": 1, \"type\": \"early_end\", \"phase\": \"focus\", \"phase_label\": \"专注\", \"at\": 1798204157837, \"session_id\": 1, \"task\": \"\", \"minutes\": 0, \"credited_minutes\": 0, \"actual_sec\": 1, \"coins\": 0, \"exp\": 0, \"unlocked\": [], \"next_phase\": \"focus\", \"next_minutes\": 25, \"auto_started\": false, \"notes_open\": 0, \"message\": \"这次不到 5 分钟，不记时长，也不扣任何东西。\"}, \"today_focus_min\": 0, \"today_goal_min\": 100, \"sound_on\": 1, \"server_now\": 1798204157970, \"settled\": false}"
+      "detail": "{\"ok\": true, \"status\": \"idle\", \"phase\": \"focus\", \"phase_label\": \"专注\", \"left_sec\": 1500, \"planned_sec\": 1500, \"ends_at\": 0, \"task\": \"\", \"event_seq\": 1, \"last_event\": {\"id\": 1, \"type\": \"early_end\", \"phase\": \"focus\", \"phase_label\": \"专注\", \"at\": 1798228580214, \"session_id\": 1, \"task\": \"\", \"minutes\": 0, \"credited_minutes\": 0, \"actual_sec\": 3, \"coins\": 0, \"exp\": 0, \"unlocked\": [], \"next_phase\": \"focus\", \"next_minutes\": 25, \"auto_started\": false, \"notes_open\": 0, \"message\": \"这次不到 5 分钟，不记时长，也不扣任何东西。\"}, \"today_focus_min\": 0, \"today_goal_min\": 100, \"sound_on\": 1, \"server_now\": 1798228580214, \"settled\": false}"
     },
     {
       "name": "收尾后底部状态条隐藏",
@@ -57,7 +57,7 @@
     {
       "name": "收尾后 /api/presence/state 不再是 focus",
       "ok": true,
-      "detail": "{\"state\": \"away\", \"label\": \"你离开了，它打个盹\", \"greet\": false, \"since_sec\": 0, \"idle_sec\": 789, \"fullscreen\": false, \"manual_quiet\": false, \"hour\": 21, \"grace_away\": false, \"grace_until_text\": \"\", \"quiet_spell\": false, \"quiet_until_text\": \"\"}"
+      "detail": "{\"state\": \"sleep\", \"label\": \"深夜了，它先睡\", \"greet\": false, \"since_sec\": 0, \"idle_sec\": 4798, \"fullscreen\": false, \"manual_quiet\": false, \"hour\": 3, \"grace_away\": false, \"grace_until_text\": \"\", \"quiet_spell\": false, \"quiet_until_text\": \"\"}"
     },
     {
       "name": "收尾后 shell 的 FOCUS_ST.on 复位 false",
@@ -77,27 +77,27 @@
     {
       "name": "说话试灯：facebox.voicing 且状态 active",
       "ok": true,
-      "detail": "{\"active\": true, \"mode\": \"cadence\", \"source\": \"shell\", \"emotion\": \"calm\", \"t\": 0.403, \"urgency\": 0.4666, \"pulseHz\": 1.787, \"brightness\": 0.4025, \"opacity\": 0.4266, \"wave\": 0.1888, \"hue\": 194, \"hue2\": 230, \"sat\": 90, \"scale\": 0.9965, \"level\": 0, \"onsetRate\": 0, \"audioAttached\": false, \"estDuration\": 2.6}"
+      "detail": "{\"active\": true, \"mode\": \"cadence\", \"source\": \"shell\", \"emotion\": \"calm\", \"t\": 0.577, \"urgency\": 0.4666, \"pulseHz\": 1.787, \"brightness\": 0.5868, \"opacity\": 0.622, \"wave\": 0.9835, \"hue\": 194, \"hue2\": 230, \"sat\": 90, \"scale\": 1.0323, \"level\": 0, \"onsetRate\": 0, \"audioAttached\": false, \"estDuration\": 2.6}"
     },
     {
       "name": "说话试灯：voiceWave 可见且有亮像素",
       "ok": true,
-      "detail": "{\"dbg\": {\"exists\": true, \"on\": true, \"opacity\": \"1\", \"width\": 424, \"height\": 424, \"litPixels\": 31433}, \"sig\": {\"ok\": true, \"lit\": 31433, \"sig\": 1457287402, \"w\": 424, \"h\": 424}}"
+      "detail": "{\"dbg\": {\"exists\": true, \"on\": true, \"opacity\": \"1\", \"width\": 424, \"height\": 424, \"litPixels\": 39116}, \"sig\": {\"ok\": true, \"lit\": 36624, \"sig\": 775190725, \"w\": 424, \"h\": 424}}"
     },
     {
       "name": "说话试灯：halo/ring/edge 至少两层明显亮起",
       "ok": true,
-      "detail": "{\"haloOpacity\": \"0.427\", \"ringOpacity\": \"0.40992\", \"edgeOpacity\": \"0.40565\"}"
+      "detail": "{\"haloOpacity\": \"0.622\", \"ringOpacity\": \"0.59712\", \"edgeOpacity\": \"0.5909\"}"
     },
     {
       "name": "说话试灯：facebox 有强光晕 box-shadow（非 none，多层）",
       "ok": true,
-      "detail": "rgba(61, 210, 255, 0.42) 0px 0px 35.808px 0px, rgba(71, 102, 255, 0.24) 0px 0px 62.8px 0px, rgba(54, 36, 104, 0.1) 0px 10px 30px 0px"
+      "detail": "rgba(61, 210, 255, 0.42) 0px 0px 37.442px 0px, rgba(71, 102, 255, 0.24) 0px 0px 64.95px 0px, rgba(54, 36, 104, 0.1) 0px 10px 30px 0px"
     },
     {
       "name": "说话试灯：两帧波形容貌变化（真的在跳动）",
       "ok": true,
-      "detail": "{\"s1\": {\"ok\": true, \"lit\": 31433, \"sig\": 1457287402, \"w\": 424, \"h\": 424}, \"s2\": {\"ok\": true, \"lit\": 30137, \"sig\": 1788277755, \"w\": 424, \"h\": 424}}"
+      "detail": "{\"s1\": {\"ok\": true, \"lit\": 36624, \"sig\": 775190725, \"w\": 424, \"h\": 424}, \"s2\": {\"ok\": true, \"lit\": 35068, \"sig\": 559784986, \"w\": 424, \"h\": 424}}"
     },
     {
       "name": "随声试灯：voiceWave 可见且有亮像素",
@@ -130,41 +130,41 @@
         "status": "running",
         "phase": "focus",
         "phase_label": "专注",
-        "left_sec": 900,
+        "left_sec": 898,
         "planned_sec": 900,
-        "ends_at": 1798205056264,
+        "ends_at": 1798229476359,
         "task": "",
         "event_seq": 0,
         "last_event": null,
         "today_focus_min": 0,
         "today_goal_min": 100,
         "sound_on": 1,
-        "server_now": 1798204156269,
+        "server_now": 1798228578364,
         "settled": false
       },
       "strip": {
         "hidden": false,
         "phase": "专注",
-        "clock": "15:00",
-        "title": "打开专注舱：专注 · 还剩 15:00"
+        "clock": "14:58",
+        "title": "打开专注舱：专注 · 还剩 14:58"
       },
       "presence": {
         "state": "focus",
         "label": "专注中 · 还剩 15 分钟",
         "greet": false,
         "since_sec": 0,
-        "idle_sec": 789,
+        "idle_sec": 4798,
         "fullscreen": false,
         "manual_quiet": false,
-        "hour": 21,
+        "hour": 3,
         "grace_away": false,
         "grace_until_text": "",
         "quiet_spell": false,
         "quiet_until_text": "",
         "pomodoro": {
           "minutes": 1,
-          "until": 1798205056878,
-          "left_sec": 900,
+          "until": 1798229477328,
+          "left_sec": 898,
           "left_min": null
         }
       },
@@ -183,12 +183,12 @@
           "type": "early_end",
           "phase": "focus",
           "phase_label": "专注",
-          "at": 1798204157837,
+          "at": 1798228580214,
           "session_id": 1,
           "task": "",
           "minutes": 0,
           "credited_minutes": 0,
-          "actual_sec": 1,
+          "actual_sec": 3,
           "coins": 0,
           "exp": 0,
           "unlocked": [],
@@ -201,18 +201,18 @@
         "today_focus_min": 0,
         "today_goal_min": 100,
         "sound_on": 1,
-        "server_now": 1798204157970,
+        "server_now": 1798228580214,
         "settled": false
       },
       "presenceEnd": {
-        "state": "away",
-        "label": "你离开了，它打个盹",
+        "state": "sleep",
+        "label": "深夜了，它先睡",
         "greet": false,
         "since_sec": 0,
-        "idle_sec": 789,
+        "idle_sec": 4798,
         "fullscreen": false,
         "manual_quiet": false,
-        "hour": 21,
+        "hour": 3,
         "grace_away": false,
         "grace_until_text": "",
         "quiet_spell": false,
@@ -261,16 +261,16 @@
           "mode": "cadence",
           "source": "shell",
           "emotion": "calm",
-          "t": 0.403,
+          "t": 0.577,
           "urgency": 0.4666,
           "pulseHz": 1.787,
-          "brightness": 0.4025,
-          "opacity": 0.4266,
-          "wave": 0.1888,
+          "brightness": 0.5868,
+          "opacity": 0.622,
+          "wave": 0.9835,
           "hue": 194,
           "hue2": 230,
           "sat": 90,
-          "scale": 0.9965,
+          "scale": 1.0323,
           "level": 0,
           "onsetRate": 0,
           "audioAttached": false,
@@ -278,30 +278,30 @@
         },
         "css": {
           "hue": "194",
-          "b": "0.403",
-          "op": "0.427",
-          "pulse": "0.189",
+          "b": "0.587",
+          "op": "0.622",
+          "pulse": "0.984",
           "hz": "1.79",
-          "scale": "0.997"
+          "scale": "1.032"
         },
         "speakingClass": true,
         "voicing": true,
-        "edgeOpacity": "0.40565",
-        "haloOpacity": "0.427",
-        "ringOpacity": "0.40992",
+        "edgeOpacity": "0.5909",
+        "haloOpacity": "0.622",
+        "ringOpacity": "0.59712",
         "waveCanvas": {
           "exists": true,
           "on": true,
           "opacity": "1",
           "width": 424,
           "height": 424,
-          "litPixels": 31433
+          "litPixels": 39116
         }
       },
       "talkSig": {
         "ok": true,
-        "lit": 31433,
-        "sig": 1457287402,
+        "lit": 36624,
+        "sig": 775190725,
         "w": 424,
         "h": 424
       },
@@ -361,7 +361,7 @@
         "w": 424,
         "h": 424
       },
-      "shadow": "rgba(61, 210, 255, 0.42) 0px 0px 35.808px 0px, rgba(71, 102, 255, 0.24) 0px 0px 62.8px 0px, rgba(54, 36, 104, 0.1) 0px 10px 30px 0px"
+      "shadow": "rgba(61, 210, 255, 0.42) 0px 0px 37.442px 0px, rgba(71, 102, 255, 0.24) 0px 0px 64.95px 0px, rgba(54, 36, 104, 0.1) 0px 10px 30px 0px"
     }
   }
 }

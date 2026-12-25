@@ -1290,7 +1290,19 @@ function linkify(text) {
   /* ---------- AI 工作台总管（K305）：只读 SSE 遥测 + 确定性审批卡 ----------
      子任务进度与审批直接来自本地 Workbench Hub，不经过总管 LLM；
      审批必须在这里由人点按钮，总管没有任何批准工具。 */
-  var asst = { started: false, enabled: false, lead: "workbuddy", leadModel: "", leadEffort: "", avail: null, approvals: {}, progress: [], es: null, statusTimer: null, lastEventId: 0, pendingFiles: [], uploading: 0, uploadErr: "", artifacts: {}, artifactsLoaded: false, bubbles: {}, dismissed: {}, bubbleRefreshTimer: null };
+  var asst = { started: false, enabled: false, lead: "workbuddy", leadModel: "", leadEffort: "", avail: null, approvals: {}, progress: [], es: null, statusTimer: null, lastEventId: 0, pendingFiles: [], uploading: 0, uploadErr: "", artifacts: {}, artifactsLoaded: false, bubbles: {}, dismissed: {}, bubbleRefreshTimer: null, tasks: [], memory: [], workStatus: {}, barExpanded: false, pendingReports: [] };
+  var ASST_ACTIVE_STATES = { queued: 1, running: 1, waiting_approval: 1, working: 1, pending: 1, in_progress: 1, paused: 1 };
+  function asstIsActiveStatus(st) { return !!ASST_ACTIVE_STATES[String(st || "").toLowerCase()]; }
+  function asstTaskStatus(r) { return String((r && (r.status || r.task_status || r.card_status)) || "").toLowerCase(); }
+  function asstTaskThread(r) { return String((r && (r.thread_id || r.task_id)) || ""); }
+  function asstFmtClock(ms) {
+    if (!ms) return "";
+    try {
+      var d = new Date(Number(ms));
+      return ("0" + d.getHours()).slice(-2) + ":" + ("0" + d.getMinutes()).slice(-2);
+    } catch (e) { return ""; }
+  }
+  function asstNowMs() { return Date.now(); }
 
   function asstPlatformName(p) {
     var k = String(p || "").toLowerCase();
@@ -1362,16 +1374,56 @@ function linkify(text) {
       asstRefreshStatus();
     }, 700);
   }
+  function asstMemoryFor(taskId, threadId) {
+    var rows = asst.memory || [];
+    for (var i = 0; i < rows.length; i++) {
+      var m = rows[i] || {};
+      if ((taskId && m.task_id === taskId) || (threadId && m.thread_id === threadId)) return m;
+    }
+    return null;
+  }
+  function asstActiveRows() {
+    var out = [], seen = {};
+    (asst.tasks || []).forEach(function (r) {
+      if (!r || !asstIsActiveStatus(asstTaskStatus(r))) return;
+      var tid = asstTaskThread(r);
+      if (!tid || seen[tid]) return;
+      seen[tid] = 1;
+      out.push({
+        thread_id: tid, task_id: r.latest_task_id || r.task_id || tid,
+        platform: r.platform || "", title: r.title || "", status: asstTaskStatus(r),
+        created_at: Number(r.created_at || 0), updated_at: Number(r.updated_at || 0),
+        status_label: r.status_label || asstBubbleStatusLabel(asstTaskStatus(r))
+      });
+    });
+    if (!out.length) {
+      Object.keys(asst.bubbles).forEach(function (k) {
+        var b = asst.bubbles[k] || {};
+        if (!asstIsActiveStatus(b.status)) return;
+        out.push({
+          thread_id: b.thread_id || b.task_id || k, task_id: b.task_id || k,
+          platform: b.platform || "", title: b.title || b.project_name || ("任务 " + k),
+          status: b.status || "running", created_at: Number(b.created_at || 0),
+          updated_at: Number(b.updated_at || 0), status_label: b.status_label || asstBubbleStatusLabel(b.status)
+        });
+      });
+    }
+    return out;
+  }
   function asstRenderBubbles() {
     var box = document.getElementById("asstBubbles");
     if (!box) return;
-    var list = Object.keys(asst.bubbles).filter(function (k) { return !asst.dismissed[k]; })
-      .map(function (k) { return asst.bubbles[k]; });
-    list.sort(function (a, b) { return Number(b.updated_at || 0) - Number(a.updated_at || 0); });
-    list = list.slice(0, 3);
+    var list = asstActiveRows();
     box.hidden = !list.length;
     box.innerHTML = "";
-    if (!list.length) return;
+    if (!list.length) {
+      var tip = document.createElement("div");
+      tip.className = "asst-empty-tip";
+      tip.textContent = "现在没有正在进行的任务。已完成的任务折叠在下面，点开就能看或删除。";
+      box.appendChild(tip);
+      box.hidden = false;
+      return;
+    }
     list.forEach(function (b) {
       var row = document.createElement("div");
       var tier = b.tier || "quiet";
@@ -1379,35 +1431,198 @@ function linkify(text) {
         (b.celebrate === "confetti" ? " fx-confetti" : "");
       row.setAttribute("data-task-id", b.task_id);
       row.setAttribute("data-tier", tier);
-      if (b.celebrate) row.setAttribute("data-celebrate", b.celebrate);
       var dot = document.createElement("span");
       dot.className = "asub-dot";
       var who = document.createElement("b");
       who.className = "asub-who";
-      who.textContent = b.nickname || asstNickname(b.platform) || "工作台";
-      who.title = b.platform_label || "";
+      who.textContent = asstNickname(b.platform) || "工作台";
+      who.title = asstPlatLabel(b.platform) || "";
       var title = document.createElement("span");
       title.className = "asub-title";
       title.textContent = b.title || b.project_name || ("任务 " + b.task_id);
-      title.title = b.title || b.project_name || "";
+      title.title = b.title || "";
       var chip = document.createElement("span");
       chip.className = "asub-chip";
       chip.textContent = b.status_label || asstBubbleStatusLabel(b.status);
       var time = document.createElement("span");
       time.className = "asub-time";
-      time.textContent = asstFmtElapsed(b.elapsed_ms);
-      time.title = b.status === "done" || b.status === "failed" || b.status === "cancelled" ? "耗时" : "已用时";
-      var x = document.createElement("button");
-      x.type = "button";
-      x.className = "asub-x";
-      x.title = "收起这条气泡（任务本身不受影响）";
-      x.setAttribute("aria-label", "收起任务状态气泡");
-      x.textContent = "×";
-      x.onclick = function () { asst.dismissed[b.task_id] = 1; asstRenderBubbles(); };
+      time.textContent = asstFmtElapsed(Math.max(0, asstNowMs() - Number(b.created_at || b.updated_at || asstNowMs())));
+      time.title = "已用时";
+      var del = document.createElement("button");
+      del.type = "button";
+      del.className = "asst-task-del";
+      del.title = "整条删除这条任务（进行中的会先停掉执行器）";
+      del.textContent = "删除";
+      del.onclick = function () { asstDeleteTask(b.thread_id, b.task_id, b.title || "", true); };
       row.appendChild(dot); row.appendChild(who); row.appendChild(title);
-      row.appendChild(chip); row.appendChild(time); row.appendChild(x);
+      row.appendChild(chip); row.appendChild(time); row.appendChild(del);
       box.appendChild(row);
     });
+  }
+  function asstDeleteTask(threadId, taskId, title, active) {
+    if (!threadId && !taskId) return;
+    var msg = "确定删除任务「" + (title || taskId) + "」？\n" +
+      (active ? "这个任务还在进行中，删除会先停掉执行器，再清掉它的记录。\n" : "") +
+      "删除后这条任务的对话/产物记录也会一起清掉，不能恢复。";
+    if (!confirm(msg)) return;
+    api("/api/assistant/tasks/delete", {
+      method: "POST", headers: reqHeaders(),
+      body: JSON.stringify({ thread_id: threadId || "", task_id: taskId || "" })
+    }).then(function () {
+      if (taskId) { delete asst.bubbles[taskId]; delete asst.dismissed[taskId]; }
+      asst.tasks = (asst.tasks || []).filter(function (r) {
+        return asstTaskThread(r) !== threadId && (!taskId || (r.latest_task_id || r.task_id) !== taskId);
+      });
+      asst.memory = (asst.memory || []).filter(function (m) {
+        return (!taskId || m.task_id !== taskId) && (!threadId || m.thread_id !== threadId);
+      });
+      Object.keys(asst.artifacts).forEach(function (k) {
+        var a = asst.artifacts[k] || {};
+        if ((taskId && a.task_id === taskId) || (threadId && a.thread_id === threadId)) delete asst.artifacts[k];
+      });
+      asstRender();
+      asstRefreshStatus();
+    }).catch(function (e) {
+      alert("删除任务失败：" + ((e && e.message) || "网络错误"));
+    });
+  }
+  function asstToggleBar(force) {
+    asst.barExpanded = typeof force === "boolean" ? force : !asst.barExpanded;
+    asstRender();
+  }
+  function asstRenderSummary() {
+    var sum = document.getElementById("asstSummary");
+    if (!sum) return;
+    var leadN = ASST_LEAD_NICK[asst.lead] || "总管";
+    if (!asst.enabled) { sum.textContent = leadN + "总管已关闭，点顶栏 AI 开关可开启"; return; }
+    if (asst.avail && asst.avail.ok === false) { sum.textContent = leadN + "总管启动条件不满足：" + ((asst.avail.missing || []).join("；") || "请检查配置"); return; }
+    var ws = asst.workStatus || {};
+    if (Number(ws.waiting_count || 0) > 0) {
+      sum.textContent = leadN + "总管等你确认：" + (ws.title || "有个任务需要点一下");
+      return;
+    }
+    var act = asstActiveRows();
+    if (act.length) {
+      var a = act[0];
+      var emp = asstNickname(a.platform) || asstPlatformName(a.platform) || "下级";
+      var more = act.length > 1 ? "（另有 " + (act.length - 1) + " 个）" : "";
+      sum.textContent = leadN + "总管正让 " + emp + " " + (a.status_label || "干活") + "：" + (a.title || "任务") + more;
+      return;
+    }
+    if (ws.state === "done" && ws.title) { sum.textContent = leadN + "总管刚忙完：" + ws.title; return; }
+    sum.textContent = leadN + "总管在线，暂时没在干活";
+  }
+  function asstTaskMetaLine(r, mem) {
+    var parts = [];
+    var nick = asstNickname(r.platform);
+    if (nick) parts.push(nick);
+    if (mem && mem.day_word) parts.push(mem.day_word);
+    if (r.status_label) parts.push(r.status_label);
+    if (mem && mem.resume_count) parts.push("中断后续跑 " + mem.resume_count + " 次");
+    else if (mem && mem.recovered) parts.push("中断后找回结果");
+    if (mem && mem.reported) parts.push("已汇报");
+    else if (r.status === "done" || r.status === "completed") parts.push("未汇报/待补报");
+    var st = asstFmtClock(r.created_at), en = asstFmtClock(r.updated_at);
+    if (st || en) parts.push((st || "--:--") + (en && en !== st ? "→" + en : ""));
+    return parts.join(" · ");
+  }
+  function asstTaskRowEl(r, mem, active) {
+    var rec = document.createElement("div");
+    rec.className = "asst-task-row";
+    rec.setAttribute("data-thread-id", asstTaskThread(r));
+    var main = document.createElement("div");
+    main.className = "asst-task-main";
+    var t = document.createElement("div");
+    t.className = "asst-task-title";
+    t.textContent = r.title || r.session_task_title || ("任务 " + asstTaskThread(r));
+    t.title = t.textContent;
+    var meta = document.createElement("div");
+    meta.className = "asst-task-meta";
+    meta.textContent = asstTaskMetaLine(r, mem || asstMemoryFor(r.latest_task_id || r.task_id || "", asstTaskThread(r)));
+    main.appendChild(t); main.appendChild(meta);
+    if (r.summary || (mem && mem.summary)) {
+      var sm = document.createElement("div");
+      sm.className = "asst-task-meta";
+      sm.textContent = "摘要：" + String(r.summary || mem.summary).slice(0, 160);
+      main.appendChild(sm);
+    }
+    var del = document.createElement("button");
+    del.type = "button";
+    del.className = "asst-task-del";
+    del.textContent = "删除";
+    del.title = "整条删除这条任务";
+    del.onclick = function () { asstDeleteTask(asstTaskThread(r), r.latest_task_id || r.task_id || "", r.title || "", !!active); };
+    rec.appendChild(main); rec.appendChild(del);
+    return rec;
+  }
+  function asstFoldEl(title, rows, active, emptyText) {
+    var d = document.createElement("details");
+    d.className = "asst-fold";
+    var s = document.createElement("summary");
+    s.textContent = title + "（" + rows.length + "）";
+    d.appendChild(s);
+    var list = document.createElement("div");
+    list.className = "asst-fold-list";
+    if (!rows.length) {
+      var e = document.createElement("div");
+      e.className = "asst-empty-tip";
+      e.textContent = emptyText || "暂无";
+      list.appendChild(e);
+    } else {
+      rows.forEach(function (r) { list.appendChild(asstTaskRowEl(r, null, active)); });
+    }
+    d.appendChild(list);
+    return d;
+  }
+  function asstRenderFolds() {
+    var box = document.getElementById("asstFolds");
+    if (!box) return;
+    box.innerHTML = "";
+    var now = asstNowMs();
+    var active = [], longterm = [], done = [];
+    (asst.tasks || []).forEach(function (r) {
+      if (!r) return;
+      var st = asstTaskStatus(r);
+      var tid = asstTaskThread(r);
+      var mem = asstMemoryFor(r.latest_task_id || r.task_id || "", tid);
+      var age = now - Number(r.created_at || r.updated_at || now);
+      if (asstIsActiveStatus(st)) {
+        if ((mem && (mem.resume_count > 0 || mem.recovered)) || age > 24 * 3600 * 1000) longterm.push(r);
+        else active.push(r);
+      } else {
+        done.push(r);
+      }
+    });
+    box.appendChild(asstFoldEl("已完成 / 已收尾的任务（折叠保留）", done, false, "还没有已完成的任务"));
+    box.appendChild(asstFoldEl("长期任务（继续保留，可折叠）", longterm, true, "暂无长期任务"));
+    var memRows = asst.memory || [];
+    var md = document.createElement("details");
+    md.className = "asst-fold";
+    var ms = document.createElement("summary");
+    ms.textContent = "工作区记忆（跨开关/重启，共 " + memRows.length + " 条）";
+    md.appendChild(ms);
+    var ml = document.createElement("div");
+    ml.className = "asst-fold-list";
+    if (!memRows.length) {
+      var me = document.createElement("div");
+      me.className = "asst-empty-tip";
+      me.textContent = "还没有任务记忆";
+      ml.appendChild(me);
+    } else {
+      memRows.slice(0, 20).forEach(function (m) {
+        var row = document.createElement("div");
+        row.className = "asst-mem-row";
+        var bits = [m.day_word || "", m.nickname || "", m.title || "", m.status_label || ""];
+        if (m.resume_count) bits.push("中断续跑" + m.resume_count + "次");
+        else if (m.recovered) bits.push("中断后找回");
+        bits.push(m.reported ? "已汇报" : "没汇报");
+        if (m.created_at) bits.push("开始 " + asstFmtClock(m.created_at));
+        row.textContent = bits.filter(Boolean).join(" · ");
+        ml.appendChild(row);
+      });
+    }
+    md.appendChild(ml);
+    box.appendChild(md);
   }
 
   function asstModelTag(d) {
@@ -1595,7 +1810,14 @@ function linkify(text) {
   function asstRenderArtifacts() {
     var box = document.getElementById("asstArtifacts");
     if (!box) return;
-    var list = Object.keys(asst.artifacts).map(function (k) { return asst.artifacts[k]; });
+    // K694：产物区只显示“当前正在进行任务”的文件；已完成任务的产物折叠在任务列表里
+    var activeIds = {};
+    asstActiveRows().forEach(function (r) { if (r.task_id) activeIds[r.task_id] = 1; if (r.thread_id) activeIds[r.thread_id] = 1; });
+    var list = Object.keys(asst.artifacts).map(function (k) { return asst.artifacts[k]; }).filter(function (a) {
+      if (!a) return false;
+      if (a.task_status && asstIsActiveStatus(a.task_status)) return true;
+      return !!(a.task_id && activeIds[a.task_id]);
+    });
     list.sort(function (a, b) { return Number(b.created_at || 0) - Number(a.created_at || 0); });
     list = list.slice(0, 12);
     box.hidden = !list.length;
@@ -1603,7 +1825,7 @@ function linkify(text) {
     if (!list.length) return;
     var title = document.createElement("div");
     title.className = "asst-art-title";
-    title.textContent = "最近产出文件（" + list.length + "）";
+    title.textContent = "进行中任务的产出文件（" + list.length + "）";
     box.appendChild(title);
     list.forEach(function (a) {
       var item = document.createElement("div");
@@ -1660,13 +1882,36 @@ function linkify(text) {
       }
     } catch (e) {}
     asstRenderPending();
-    asstRenderArtifacts();
     asstRenderBubbles();
+    asstRenderArtifacts();
+    asstRenderSummary();
+    asstRenderFolds();
     var bar = document.getElementById("assistantBar");
     if (!bar) return;
     var ids = Object.keys(asst.approvals);
     bar.hidden = !(asst.enabled || ids.length > 0);
     if (bar.hidden) return;
+    bar.classList.toggle("collapsed", !asst.barExpanded);
+    var bodyEl = document.getElementById("asstBarBody");
+    if (bodyEl) bodyEl.hidden = !asst.barExpanded;
+    var tog = document.getElementById("asstBarToggle");
+    if (tog) {
+      tog.textContent = asst.barExpanded ? "▴" : "▾";
+      tog.setAttribute("aria-expanded", asst.barExpanded ? "true" : "false");
+      if (!tog._bound) {
+        tog._bound = true;
+        tog.onclick = function (ev) { if (ev && ev.stopPropagation) ev.stopPropagation(); asstToggleBar(); };
+      }
+    }
+    var head = document.getElementById("asstHead");
+    if (head && !head._bound) {
+      head._bound = true;
+      head.style.cursor = "pointer";
+      head.onclick = function (ev) {
+        if (ev && ev.target && ev.target.id === "asstBarToggle") return;
+        asstToggleBar();
+      };
+    }
     var offline = !asst.enabled || !!(asst.avail && asst.avail.ok === false);
     bar.classList.toggle("offline", offline);
     var title = document.getElementById("asstTitle");
@@ -1757,6 +2002,9 @@ function linkify(text) {
     list.forEach(function (a) { if (a && a.task_id) next[a.task_id] = a; });
     asst.approvals = next;
     if (d && Array.isArray(d.bubbles)) asstMergeBubbleStatus(d.bubbles);
+    if (d && Array.isArray(d.tasks)) asst.tasks = d.tasks;
+    if (d && Array.isArray(d.workspace_memory)) asst.memory = d.workspace_memory;
+    if (d && d.work_status) asst.workStatus = d.work_status;
     asstLoadRecentArtifacts();   // 每次连上/重连都刷新一次，补齐断线期间的新产物
     asstRender();
   }
@@ -1797,7 +2045,7 @@ function linkify(text) {
           bpatch.title = pj ? ("项目：" + pj) : ("任务 " + tid);
         }
         asstUpsertBubble(tid, bpatch);
-        if (ev === "task.completed" || ev === "task.failed" || ev === "task.rejected" || ev === "task.cancelled" || ev === "approval.required") {
+        if (ev === "task.completed" || ev === "task.failed" || ev === "task.rejected" || ev === "task.cancelled" || ev === "approval.required" || ev === "created" || ev === "task.started" || ev === "worker.lost" || ev === "task.recovered" || ev === "task.interrupted") {
           asstScheduleBubbleRefresh();
         }
       }
@@ -1838,6 +2086,9 @@ function linkify(text) {
         asst.leadEffort = (d && d.lead_effort) || "";
         asst.avail = (d && d.available) || null;
         if (d && Array.isArray(d.bubbles)) asstMergeBubbleStatus(d.bubbles);
+        if (d && Array.isArray(d.tasks)) asst.tasks = d.tasks;
+        if (d && Array.isArray(d.workspace_memory)) asst.memory = d.workspace_memory;
+        if (d && d.work_status) asst.workStatus = d.work_status;
         asstRender();
       }).catch(function () {});
   }
@@ -6046,24 +6297,33 @@ function linkify(text) {
       ? '<div id="asstSetupMissing" class="asst-setup-missing"><b>还差一步：</b>' +
         missing.map(function (m) { return esc(m); }).join("；") + "</div>"
       : "";
+    var det = d && d.detection;
+    var detHtml = det ? '<div id="asstSetupDetect" class="asst-setup-notice ' + (det.detected ? "ok" : "warn") + ' asst-setup-detect">' +
+      (det.detected
+        ? "✅ 已检测到本机运行时：" + esc(det.state_label || "已检测到") + (det.cli_path ? "（" + esc(det.cli_path) + "）" : "") + "；接入指令已自动填好，直接复制粘贴即可。"
+        : "⚠ 未检测到本机 " + esc((lead === "doubao" ? "豆包 CLI" : "WorkBuddy CLI/Node") ) +
+          (det.missing && det.missing.length ? "（" + esc(det.missing.join("；")) + "）" : "") +
+          "，下面接入指令会给出安装步骤。\n" + esc(det.install_guide || "")) +
+      "</div>" : "";
     box.innerHTML =
       '<div class="asst-wizard-head">' +
-        '<div><div class="asst-wizard-title">总管接入向导</div>' +
-        '<div class="asst-wizard-sub">选一个总管 → 复制指令粘贴给它 → 扫码登录后自动接上</div></div>' +
+        '<div><div class="asst-wizard-title">总管接入向导（只支持小布 / 小豆）</div>' +
+        '<div class="asst-wizard-sub">选一个总管 → 复制指令粘贴给它 → 扫码登录后自动接上；没装 CLI 会显示未检测到和安装指引</div></div>' +
         '<span id="asstSetupState" class="asst-wizard-state ' + stateCls + '">' + esc(stateText) + "</span>" +
       "</div>" +
       '<div class="asst-wizard-leads" role="tablist">' +
         '<button type="button" class="asst-lead-chip' + (lead === "workbuddy" ? " on" : "") +
-          '" data-asst-lead="workbuddy"><b>小布 · WorkBuddy</b><span>腾讯 WorkBuddy CLI</span></button>' +
+          '" data-asst-lead="workbuddy"><b>小布 · WorkBuddy</b><span>腾讯 WorkBuddy CLI（默认总管）</span></button>' +
         '<button type="button" class="asst-lead-chip' + (lead === "doubao" ? " on" : "") +
           '" data-asst-lead="doubao"><b>小豆 · 豆包（ACP）</b><span>豆包 CLI 扫码登录</span></button>' +
       "</div>" +
       '<div class="asst-wizard-steps">1. 点下面「复制接入指令」　2. 粘贴给选中的工作台对话框　3. 跟着它扫码登录，完成后自动启用</div>' +
+      detHtml +
       '<textarea id="asstSetupPrompt" class="asst-setup-prompt" readonly spellcheck="false">' + esc(promptText) + "</textarea>" +
       '<div class="asst-wizard-actions">' +
         '<button type="button" class="primary-btn" id="asstSetupCopyBtn"' + (pending ? " disabled" : "") + ">复制接入指令</button>" +
         '<button type="button" class="ghost-btn" id="asstSetupRefreshBtn"' + (pending ? " disabled" : "") + ">刷新状态</button>" +
-        '<span class="asst-setup-hint">Hub 配置自动生成，无需手改 JSON</span>' +
+        '<span class="asst-setup-hint">没有其它可用工作台时，总管会自己把活干完，不会硬派给下级</span>' +
       "</div>" +
       enabledNote + noticeHtml + missingHtml;
 
@@ -6199,6 +6459,206 @@ function linkify(text) {
     if (asstSetup.data && asstSetup.data.armed && !asstSetup.data.enabled) asstSetupStartPoll();
   }
 
+  /* K694：AI 工作台存储位置（MCP 配置 / 账本数据库 / 总管工作目录 / Hub 脚本）可改并真实生效 */
+  var asstStorage = { data: null, loading: false, notice: "", kind: "", pending: null };
+  var ASST_STORAGE_FIELDS = [
+    { key: "hub_config", label: "Hub MCP 配置文件", kind: "file", tip: "总管接入用的 MCP 配置文件，例如 D:\\DeskPetData\\workbench-hub.mcp.json" },
+    { key: "hub_db", label: "Hub 账本数据库", kind: "file", tip: "任务、审批、工作区记忆都存在这个 SQLite 文件里" },
+    { key: "workspace", label: "总管工作目录（工作区）", kind: "dir", tip: "总管和下级 AI 干活时放文件和临时产物的目录，可指到 D 盘或 F 盘" },
+    { key: "hub_script", label: "Hub 脚本路径（一般留空）", kind: "file", tip: "留空就用随桌宠安装的脚本；只有想指定别的脚本时才填" }
+  ];
+  function asstStorageEnsure() {
+    if (settingsMode !== "assistant" || asstStorage.loading) return;
+    var box = document.getElementById("asstStorageBox");
+    if (!box) return;
+    if (asstStorage.data) { asstStorageRender(); return; }
+    asstStorage.loading = true;
+    asstStorageRender();
+    api("/api/assistant/storage").then(function (d) {
+      asstStorage.loading = false;
+      asstStorage.data = d || null;
+      if (d && d.raw) asstStorage.form = Object.assign({}, d.raw);
+      asstStorageRender();
+    }).catch(function (e) {
+      asstStorage.loading = false;
+      asstStorage.notice = "读取存储位置失败：" + ((e && e.message) || "网络错误");
+      asstStorage.kind = "warn";
+      asstStorageRender();
+    });
+  }
+  function asstStorageSave(migrate, keepOld, payloadOverride) {
+    var form = payloadOverride || {};
+    if (!payloadOverride) {
+      ASST_STORAGE_FIELDS.forEach(function (f) {
+        var el = document.getElementById("asstStor_" + f.key);
+        if (el) form[f.key] = el.value.trim();
+      });
+    }
+    var body = Object.assign({ migrate: !!migrate, keep_old: !!keepOld }, form);
+    asstStorage.notice = migrate ? "正在迁移旧数据并保存…" : "正在保存并重建 Hub 配置…";
+    asstStorage.kind = "";
+    asstStorageRender();
+    api("/api/assistant/storage", { method: "POST", headers: reqHeaders(), body: JSON.stringify(body) }).then(function (d) {
+      if (d && d.need_migration) {
+        asstStorage.pending = { payload: form, migration: d.migration };
+        asstStorage.kind = "warn";
+        asstStorage.notice = d.error || "新目录里还没有旧数据，请选择是否迁移。";
+        asstStorageRender();
+        return;
+      }
+      if (!d || d.ok === false) {
+        asstStorage.kind = "warn";
+        asstStorage.notice = (d && (d.error || (d.errors || []).join("；"))) || "保存失败";
+        asstStorageRender();
+        return;
+      }
+      asstStorage.pending = null;
+      asstStorage.kind = "ok";
+      asstStorage.notice = d.note || "已保存并生效。";
+      asstStorage.data = null;
+      asstStorage.loading = true;
+      asstStorageRender();
+      api("/api/assistant/storage").then(function (nd) {
+        asstStorage.loading = false;
+        asstStorage.data = nd || null;
+        if (nd && nd.raw) asstStorage.form = Object.assign({}, nd.raw);
+        asstStorageRender();
+        try { loadPrefs(); } catch (e) {}
+        try { asstRefreshStatus(); } catch (e) {}
+      }).catch(function () { asstStorage.loading = false; asstStorageRender(); });
+    }).catch(function (e) {
+      asstStorage.kind = "warn";
+      asstStorage.notice = "保存失败：" + ((e && e.message) || "网络错误");
+      asstStorageRender();
+    });
+  }
+  function asstStorageRender() {
+    var box = document.getElementById("asstStorageBox");
+    if (!box || settingsMode !== "assistant") return;
+    var d = asstStorage.data;
+    var esc = function (s) {
+      return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) {
+        return {"&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"}[c];
+      });
+    };
+    if (!d && asstStorage.loading) {
+      box.innerHTML = '<div class="asst-wizard-title">存储位置</div><div class="asst-stor-sub">正在读取当前路径…</div>';
+      return;
+    }
+    if (!d) {
+      box.innerHTML = '<div class="asst-wizard-title">存储位置</div><div class="asst-stor-sub">' +
+        esc(asstStorage.notice || "暂时没读到存储位置，可点下面按钮重试") +
+        '</div><button type="button" class="ghost-btn" id="asstStorRetry">重试</button>';
+      var rb = document.getElementById("asstStorRetry");
+      if (rb) rb.onclick = function () { asstStorage.data = null; asstStorage.loading = false; asstStorageEnsure(); };
+      return;
+    }
+    var raw = d.raw || {};
+    var eff = d.effective || {};
+    var defs = d.defaults || {};
+    var rows = ASST_STORAGE_FIELDS.map(function (f) {
+      var val = raw[f.key] != null ? raw[f.key] : "";
+      var effVal = eff[f.key] || "";
+      var defVal = defs[f.key] || "";
+      var browse = f.key === "hub_script" ? "" :
+        '<button type="button" class="ghost-btn asst-stor-mini" data-stor-browse="' + f.key + '" data-kind="' + f.kind + '">选择…</button>';
+      var open = f.key === "hub_script" ? "" :
+        '<button type="button" class="ghost-btn asst-stor-mini" data-stor-open="' + f.key + '">打开目录</button>';
+      return '<div class="asst-stor-row">' +
+        '<div class="asst-stor-label"><b>' + esc(f.label) + '</b><span>' + esc(f.tip) + '</span></div>' +
+        '<div class="asst-stor-edit"><input type="text" id="asstStor_' + f.key + '" class="asst-stor-input" value="' + esc(val) + '" placeholder="' + esc(defVal || "留空使用默认路径") + '">' +
+        browse + open + '</div>' +
+        '<div class="asst-stor-eff">当前实际生效：<code>' + esc(effVal || "（未设置）") + '</code>' +
+        (defVal ? '　默认：<code>' + esc(defVal) + '</code>' : '') + '</div>' +
+      '</div>';
+    }).join("");
+    var migHtml = "";
+    if (asstStorage.pending && asstStorage.pending.migration) {
+      var items = asstStorage.pending.migration.items || [];
+      migHtml = '<div class="asst-stor-mig"><b>新位置是空的，旧位置还有这些数据：</b>' +
+        items.map(function (it) {
+          return '<div class="asst-stor-mig-item">' + esc(it.label || it.kind) + '：<code>' + esc(it.from || "") +
+            '</code> → <code>' + esc(it.to || "") + '</code></div>';
+        }).join("") +
+        '<div class="asst-stor-mig-actions">' +
+          '<button type="button" class="primary-btn" id="asstStorMigrate">把旧数据复制过去并保存</button>' +
+          '<button type="button" class="ghost-btn" id="asstStorKeepOld">不迁移，直接切到新目录（旧数据保留原处）</button>' +
+          '<button type="button" class="ghost-btn" id="asstStorCancel">取消</button>' +
+        '</div></div>';
+    }
+    var notice = asstStorage.notice
+      ? '<div class="asst-stor-notice ' + esc(asstStorage.kind) + '">' + esc(asstStorage.notice) + '</div>' : "";
+    box.innerHTML =
+      '<div class="asst-wizard-head"><div><div class="asst-wizard-title">存储位置（可改到 D 盘 / F 盘）</div>' +
+      '<div class="asst-stor-sub">默认路径可以保留，也可以把账本数据库、总管工作目录、MCP 配置改到任意可写目录；保存后会校验目录并重建 Hub MCP 配置，总管新会话立即使用新路径。</div></div></div>' +
+      rows + migHtml + notice +
+      '<div class="asst-wizard-actions">' +
+        '<button type="button" class="primary-btn" id="asstStorSave">保存并生效</button>' +
+        '<button type="button" class="ghost-btn" id="asstStorDefaults">恢复默认路径</button>' +
+        '<button type="button" class="ghost-btn" id="asstStorReload">刷新</button>' +
+        '<span class="asst-setup-hint">路径支持绝对路径；目录不存在会自动创建</span>' +
+      '</div>';
+    var save = document.getElementById("asstStorSave");
+    if (save) save.onclick = function () { asstStorage.pending = null; asstStorageSave(false, false); };
+    var defBtn = document.getElementById("asstStorDefaults");
+    if (defBtn) defBtn.onclick = function () {
+      if (!confirm("恢复默认存储位置？默认位置可能回到 C 盘用户数据目录，确认后仍会校验并重建配置。")) return;
+      asstStorage.notice = "正在恢复默认路径…";
+      asstStorageRender();
+      api("/api/assistant/storage/defaults", { method: "POST", headers: reqHeaders(), body: "{}" }).then(function (r2) {
+        if (r2 && r2.need_migration) {
+          asstStorage.pending = { payload: defs, migration: r2.migration };
+          asstStorage.kind = "warn"; asstStorage.notice = r2.error || "需要确认是否迁移旧数据";
+        } else if (r2 && r2.ok === false) {
+          asstStorage.kind = "warn"; asstStorage.notice = r2.error || "恢复默认失败";
+        } else {
+          asstStorage.data = null; asstStorage.loading = true; asstStorage.kind = "ok";
+          asstStorage.notice = (r2 && r2.note) || "已恢复默认路径并生效。";
+        }
+        asstStorageRender(); asstStorageEnsure();
+      }).catch(function (e) { asstStorage.kind = "warn"; asstStorage.notice = "恢复默认失败：" + ((e && e.message) || "网络错误"); asstStorageRender(); });
+    };
+    var reload = document.getElementById("asstStorReload");
+    if (reload) reload.onclick = function () { asstStorage.data = null; asstStorage.loading = false; asstStorageEnsure(); };
+    Array.prototype.forEach.call(box.querySelectorAll("[data-stor-browse]"), function (btn) {
+      btn.onclick = function () {
+        var key = btn.getAttribute("data-stor-browse");
+        var cur = (document.getElementById("asstStor_" + key) || {}).value || "";
+        api("/api/assistant/storage/pick", { method: "POST", headers: reqHeaders(), body: JSON.stringify({ initial: cur }) }).then(function (r2) {
+          if (!r2 || !r2.path) return;
+          var target = document.getElementById("asstStor_" + key);
+          var kind = btn.getAttribute("data-kind");
+          var p = String(r2.path || "");
+          if (kind === "file") {
+            var base = p.split(/[\\/]/).pop() || "workbench";
+            if (key === "hub_config") p = p.replace(/[\\/]$/, "") + (/\.json$/i.test(p) ? "" : "\\workbench-hub.mcp.json");
+            else if (key === "hub_db") p = p.replace(/[\\/]$/, "") + (/\.(sqlite3?|db)$/i.test(p) ? "" : "\\hub.sqlite3");
+          }
+          if (target) target.value = p;
+        }).catch(function (e) { asstStorage.kind = "warn"; asstStorage.notice = "选择目录失败：" + ((e && e.message) || "网络错误"); asstStorageRender(); });
+      };
+    });
+    Array.prototype.forEach.call(box.querySelectorAll("[data-stor-open]"), function (btn) {
+      btn.onclick = function () {
+        var key = btn.getAttribute("data-stor-open");
+        api("/api/assistant/storage/open", { method: "POST", headers: reqHeaders(), body: JSON.stringify({ which: key, path: (eff && eff[key]) || "" }) })
+          .catch(function (e) { asstStorage.kind = "warn"; asstStorage.notice = "打开目录失败：" + ((e && e.message) || "网络错误"); asstStorageRender(); });
+      };
+    });
+    var migBtn = document.getElementById("asstStorMigrate");
+    if (migBtn) migBtn.onclick = function () {
+      var p = asstStorage.pending; if (!p) return;
+      asstStorage.pending = null; asstStorageSave(true, false, p.payload || {});
+    };
+    var keepBtn = document.getElementById("asstStorKeepOld");
+    if (keepBtn) keepBtn.onclick = function () {
+      var p = asstStorage.pending; if (!p) return;
+      asstStorage.pending = null; asstStorageSave(false, true, p.payload || {});
+    };
+    var cancelBtn = document.getElementById("asstStorCancel");
+    if (cancelBtn) cancelBtn.onclick = function () { asstStorage.pending = null; asstStorage.notice = ""; asstStorageRender(); };
+  }
+
   function renderPrefs(data) {
     var root = document.getElementById("prefsRoot");
     if (!root) return;
@@ -6210,6 +6670,10 @@ function linkify(text) {
       wiz.id = "asstSetupWizard";
       wiz.className = "asst-wizard";
       root.appendChild(wiz);
+      var stor = document.createElement("div");
+      stor.id = "asstStorageBox";
+      stor.className = "asst-wizard asst-storage";
+      root.appendChild(stor);
     }
     (data.groups || []).forEach(function (g) {
       var isAssistantGroup = !!(g.group && g.group.indexOf("AI 工作台") >= 0);
@@ -6271,7 +6735,7 @@ function linkify(text) {
 
     wirePrefSearch();
     refreshFontPreviews();
-    if (settingsMode === "assistant") asstSetupEnsure();
+    if (settingsMode === "assistant") { asstSetupEnsure(); asstStorageEnsure(); }
 
     // 运行时信息：数据在哪、搜索通道通不通（C11 + C10，2026-11-18）
     if (settingsMode !== "assistant" && data.runtime) {
@@ -8832,6 +9296,28 @@ function linkify(text) {
       psp.busy = ""; psp.flash = "这次没接通，等会儿再试。"; pspRender();
     });
   }
+  function pspExploreRun(topic) {
+    if (psp.busy) return;
+    psp.busy = "explore";
+    psp.flash = "正在按主题真联网查资料，最多两次搜索…";
+    pspRender();
+    api("/api/autonomy/explore/run", { method: "POST", headers: reqHeaders(), body: JSON.stringify({ session_id: state.sessionId, topic: topic || "", manual: true }) })
+      .then(function (res) {
+        psp.busy = "";
+        psp.flash = (res && res.run) ? ("探完了：" + (res.run.topic || "") + (res.run.online ? "（真实联网，有来源）" : "（这次没查到/没联网，已如实记录）")) : "这次没探成：" + ((res && (res.skipped || res.error)) || "未知原因");
+        return pspRefresh(false).then(function () { if (psp.open) pspRender(); });
+      }).catch(function () { psp.busy = ""; psp.flash = "探索请求没发出去，稍后再试。"; pspRender(); });
+  }
+  function pspExploreFeedback(runId, value) {
+    if (!runId || psp.busy) return;
+    psp.busy = "explore-fb";
+    api("/api/autonomy/explore/feedback", { method: "POST", headers: reqHeaders(), body: JSON.stringify({ run_id: runId, feedback: value, session_id: state.sessionId }) })
+      .then(function (res) {
+        psp.busy = "";
+        psp.flash = (res && res.ok) ? ("反馈记下了：" + (res.feedback_label || value) + "，下一轮选题会据此调整。") : ((res && res.error) || "反馈没记上");
+        return pspRefresh(false).then(function () { if (psp.open) pspRender(); });
+      }).catch(function () { psp.busy = ""; psp.flash = "反馈没发出去，稍后再试。"; pspRender(); });
+  }
   function pspRender() {
     var body = document.getElementById("pspBody");
     if (!body) return;
@@ -8934,6 +9420,49 @@ function linkify(text) {
     }
     html += '</section>';
 
+    // 2.5) K694 自主探索 v2：今天探了什么 / 为什么 / 依据 / 反馈
+    var se = d.self_explore || {};
+    html += '<section class="psp-sec" id="pspExploreSec">' +
+      '<div class="psp-sec-head"><h4>今天探了什么</h4><span class="psp-muted">' +
+      (se.enabled ? '自动' + Number(se.auto_today || 0) + '/' + Number(se.daily_cap || 1) + (Number(se.manual_today || 0) ? ' · 手动' + Number(se.manual_today) : '') : '已关闭') +
+      (se.web_enabled === false ? ' · 联网关' : '') + '</span></div>';
+    html += '<div class="psp-note">' + pspEsc(se.cost_boundary || '每次最多 2 次搜索，带来源；只发通用查询词，不上传本机私密数据。') + '</div>';
+    html += '<div class="psp-decide-row">' +
+      '<button type="button" class="psp-btn psp-btn-primary" id="pspExploreBtn"' + (psp.busy ? ' disabled' : '') + '>' + pspEsc(psp.busy === 'explore' ? '正在查…' : '让它自己探一条') + '</button>' +
+      '<button type="button" class="psp-btn psp-btn-soft" id="pspExploreTopicBtn"' + (psp.busy ? ' disabled' : '') + '>查指定主题</button>' +
+      '</div>';
+    var seToday = se.today || [];
+    if (!seToday.length) {
+      html += '<div class="psp-empty">今天还没探索。它会按「挂心的问题 → 兴趣 → 热点 → 自我」挑一条去查；联网失败会如实说没查到。</div>';
+    } else {
+      seToday.slice(0, 3).forEach(function (r) {
+        html += '<div class="psp-explore-run">' +
+          '<div class="psp-jhead"><span class="psp-jkind">' + pspEsc((r.origin_label || '') + ' · ' + (r.trigger_label || '')) + '</span><b>' + pspEsc(r.topic || '') + '</b><time>' + pspEsc(pspTime(r.created_at)) + '</time></div>' +
+          '<div class="psp-jbody"><b>问题：</b>' + pspEsc(r.question || '') + '</div>' +
+          '<div class="psp-jbody"><b>为什么挑这个：</b>' + pspEsc(r.why || '') + '</div>' +
+          '<div class="psp-jbody"><b>' + (r.online ? '查到（真实联网）：' : '没联网/没查到：') + '</b>' + pspEsc(r.findings || '') + '</div>' +
+          '<div class="psp-jbody"><b>结论：</b>' + pspEsc(r.conclusion || '') + '</div>' +
+          '<div class="psp-jbody"><b>建议：</b>' + pspEsc(r.suggestion || '') + '</div>';
+        var evv = r.evidence || [];
+        if (evv.length) {
+          html += '<div class="psp-jbody"><b>来源：</b>' + evv.slice(0, 4).map(function (e) {
+            if (e.url) return '<a href="' + pspEsc(e.url) + '" target="_blank" rel="noopener noreferrer">' + pspEsc(e.title || e.url) + '</a>';
+            return pspEsc(e.title || '');
+          }).join('；') + '</div>';
+        }
+        if (r.open_question) html += '<div class="psp-jbody"><b>还拿不准：</b>' + pspEsc(r.open_question) + '</div>';
+        html += '<div class="psp-decide-row">' + ['helpful', 'more', 'not_helpful', 'ignored'].map(function (v) {
+          var lb = { helpful: '有用', more: '想深入', not_helpful: '没用', ignored: '不感兴趣' }[v];
+          var on = r.feedback === v ? ' psp-btn-primary' : '';
+          return '<button type="button" class="psp-btn' + on + '" data-ex-fb="' + v + '" data-ex-id="' + pspEsc(r.id || '') + '"' + (psp.busy ? ' disabled' : '') + '>' + lb + '</button>';
+        }).join('') + '</div>';
+        if (r.feedback_label) html += '<div class="psp-note">你的反馈：' + pspEsc(r.feedback_label) + '（会影响下一轮选题）</div>';
+        html += '</div>';
+      });
+    }
+    if (se.last_run_at) html += '<div class="psp-note">上次探索：' + pspEsc(se.last_run_day || '') + ' ' + pspEsc(pspTime(se.last_run_at)) + '；自动间隔 ' + Number(se.interval_min || 180) + ' 分钟，免打扰 ' + (se.quiet_hours || [23, 7]).map(function (h) { return (h < 10 ? '0' : '') + h; }).join(':00-') + ':00</div>';
+    html += '</section>';
+
     // 3) 和总管聊两句
     html += '<section class="psp-sec">' +
       '<div class="psp-sec-head"><h4>和' + pspEsc(leadNick) + '聊两句</h4>' +
@@ -8992,6 +9521,18 @@ function linkify(text) {
     });
     Array.prototype.forEach.call(body.querySelectorAll("[data-psp-go]"), function (btn) {
       btn.addEventListener("click", function () { pspGo(btn.getAttribute("data-psp-go")); });
+    });
+    var exBtn = document.getElementById("pspExploreBtn");
+    if (exBtn) exBtn.addEventListener("click", function () { pspExploreRun(""); });
+    var exTopicBtn = document.getElementById("pspExploreTopicBtn");
+    if (exTopicBtn) exTopicBtn.addEventListener("click", function () {
+      var topic = window.prompt("想让我查什么主题？（会真联网查并带来源）", "");
+      if (topic && topic.trim()) pspExploreRun(topic.trim());
+    });
+    Array.prototype.forEach.call(body.querySelectorAll("[data-ex-fb]"), function (btn) {
+      btn.addEventListener("click", function () {
+        pspExploreFeedback(btn.getAttribute("data-ex-id"), btn.getAttribute("data-ex-fb"));
+      });
     });
     var chatBtn = document.getElementById("pspChatBtn");
     if (chatBtn) chatBtn.addEventListener("click", pspChat);

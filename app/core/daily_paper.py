@@ -70,6 +70,36 @@ def _sched_cfg() -> dict:
     return {"auto": auto, "morning_time": m, "evening_time": e}
 
 
+def user_title() -> str:
+    """K694：秘书汇报开头称呼——优先用户自定义称呼（如“以后叫我老板/李总”），否则“老板”。"""
+    alias = ""
+    try:
+        conn = db.get_conn()
+        row = conn.execute(
+            "SELECT value FROM constraints WHERE kind='alias' AND status='active' ORDER BY updated_at DESC LIMIT 1"
+        ).fetchone()
+        if row:
+            alias = str(row["value"] if hasattr(row, "keys") else row[0] or "").strip()
+    except Exception:
+        alias = ""
+    if not alias:
+        for key in ("user.alias", "user_nickname", "call_user", "user.name"):
+            try:
+                v = str(settings_store.get(key, "") or "").strip()
+                if v:
+                    alias = v
+                    break
+            except Exception:
+                continue
+    alias = alias[:12].strip()
+    return alias or "老板"
+
+
+def _report_addr() -> str:
+    a = user_title()
+    return a if a.startswith("报告") else ("报告" + a)
+
+
 def collect_news(limit: int = 6) -> dict:
     """收当天资讯。优先本地热点包（离线可用），没有时尝试公开热榜；失败就如实说没有。"""
     items = []
@@ -129,38 +159,51 @@ def _morning_content(day: str, news: dict) -> tuple[str, dict]:
         y_open = [p["title"] for p in ys["plan_items"] if p["effective_status"] == "planned"]
         y_open += [a["title"] for a in ys["actual_items"] if a["status"] in ("ongoing", "pending")]
     title = "桌宠早报 · %s %s" % (day, _weekday(day))
-    lines = ["【%s】" % title, ""]
-    lines.append("一、今日要闻")
+    addr = _report_addr()
+    # 本地回退稿也按秘书口语汇报来写：先说汇报什么，重要多说，不逐条罗列
+    paras = ["%s，今天是%s，我给你口头汇报一下今天的桌宠早报：先把值得你知道的国内外要闻挑重点说几句，再顺带说下你的计划和账上情况。" % (
+        addr, day)]
     if news.get("items"):
-        for i, it in enumerate(news["items"][:6], 1):
-            line = "%d. %s" % (i, it["title"])
-            if it.get("detail"):
-                line += " —— %s" % it["detail"]
-            lines.append(line)
+        items = news["items"][:6]
+        lead_items = items[:2]
+        parts = []
+        for i, it in enumerate(lead_items):
+            t = str(it.get("title") or "").strip()
+            d = str(it.get("detail") or "").strip()
+            if not t:
+                continue
+            if d and i == 0:
+                parts.append("最值得留意的是「%s」，%s" % (t, d[:90]))
+            elif d:
+                parts.append("另外「%s」，%s" % (t, d[:70]))
+            else:
+                parts.append("「%s」" % t)
+        if parts:
+            paras.append("一、今日要闻：" + "；".join(parts) + "。")
+        rest = [str(it.get("title") or "").strip() for it in items[2:5] if it.get("title")]
+        if rest:
+            paras.append("剩下几条热度没那么高，我一句带过：" + "、".join(rest) + "。")
         if news.get("source"):
-            lines.append("（来源：%s）" % news["source"])
+            paras.append("这些来自%s，都是公开渠道抓到的，我没瞎编。" % news["source"])
     else:
-        lines.append("今天暂时没抓到达标的外部资讯，先不硬凑。")
-    lines.append("")
-    lines.append("二、今日计划")
+        paras.append("今天暂时没抓到达标的外部资讯，我就不硬凑了，免得给你瞎报；等抓到靠谱来源再补。")
     if sched["plan_items"]:
-        for p in sched["plan_items"]:
-            lines.append("- %s%s" % (p["title"], "（已完成）" if p["effective_status"] == "done" else ""))
-        lines.append("共 %d 项，已完成 %d 项。" % (c["planned_total"], c["planned_done"]))
+        done_names = [p["title"] for p in sched["plan_items"] if p["effective_status"] == "done"]
+        todo_names = [p["title"] for p in sched["plan_items"] if p["effective_status"] != "done"]
+        seg = "二、今日计划：今天一共 %d 项，已经完成 %d 项" % (c["planned_total"], c["planned_done"])
+        if todo_names:
+            seg += "，还没动的有：" + "、".join(todo_names[:5])
+        if done_names:
+            seg += "；已经收尾的是：" + "、".join(done_names[:5])
+        paras.append(seg + "。")
     else:
-        lines.append("今天还没写计划，不写也没关系；想安排就说「今天计划：…」。")
+        paras.append("二、今日计划：今天你还没写计划，不写也没关系，想安排就跟我说「今天计划：…」。")
     if y_open:
-        lines.append("")
-        lines.append("三、昨日未收尾")
-        for t in y_open[:8]:
-            lines.append("- %s" % t)
-    idx = "四" if y_open else "三"
-    lines.append("")
-    lines.append("%s、小账本" % idx)
+        paras.append("昨日未收尾：还有 %d 件没收尾，我给你记着：%s。" % (len(y_open), "、".join(y_open[:6])))
     if money["entry_count"]:
-        lines.append("今日支出 %.2f 元，收入 %.2f 元。" % (money["expense"], money["income"]))
+        paras.append("三、小账本：账上今天支出 %.2f 元，收入 %.2f 元。" % (money["expense"], money["income"]))
     else:
-        lines.append("今日还没记账。")
+        paras.append("三、小账本：今天还没记账。")
     agenda_lines = []
     agenda_info = {}
     try:
@@ -168,19 +211,18 @@ def _morning_content(day: str, news: dict) -> tuple[str, dict]:
         agenda_info = _reminders.agenda_for_day(day)
         if agenda_info.get("events") or agenda_info.get("reminders"):
             ag_text = _reminders.agenda_text(day)
-            agenda_lines = ag_text.splitlines()[1:] if ag_text else []
+            agenda_lines = [x.strip() for x in (ag_text.splitlines()[1:] if ag_text else []) if x.strip()]
             if agenda_lines:
-                lines.append("")
-                lines.append("另、日历与提醒")
-                lines.extend(agenda_lines)
+                paras.append("另、日历与提醒：今天有：" + "；".join(agenda_lines[:5]) + "。")
     except Exception:
         agenda_lines = []
         agenda_info = {}
+    paras.append("就这些，有需要我细讲的我再展开。")
     content = {"day": day, "kind": "morning", "news": news, "schedule": sched,
-               "yesterday_open": y_open, "money": money}
+               "yesterday_open": y_open, "money": money, "address": addr}
     if agenda_lines:
         content["agenda"] = agenda_info
-    return title, "\n".join(lines), content
+    return title, "\n\n".join(paras), content
 
 
 def _evening_content(day: str, news: dict) -> tuple[str, dict, str]:
@@ -195,65 +237,73 @@ def _evening_content(day: str, news: dict) -> tuple[str, dict, str]:
         "unexpected": [a["title"] for a in acts if a["status"] == "unexpected"],
     }
     title = "桌宠晚报 · %s %s" % (day, _weekday(day))
-    lines = ["【%s】" % title, "", "一、今天的大事件"]
-    any_act = bool(acts)
-    if any_act:
-        for key, label in (("done", "已完成"), ("ongoing", "进行中"), ("pending", "未完成"), ("unexpected", "突发")):
-            if groups[key]:
-                lines.append("%s（%d）：" % (label, len(groups[key])))
-                for t in groups[key]:
-                    lines.append("  - %s" % t)
+    addr = _report_addr()
+    paras = ["%s，今天%s，我给你口头汇报一下今天的桌宠晚报：主要说今天实际干了什么、计划完成得怎么样，再说账和明天要留意的事。" % (
+        addr, day)]
+    if acts:
+        seg_parts = []
+        if groups["done"]:
+            seg_parts.append("已完成（%d）的重点是：%s" % (len(groups["done"]), "、".join(groups["done"][:6])))
+        if groups["ongoing"]:
+            seg_parts.append("进行中（%d）的是：%s" % (len(groups["ongoing"]), "、".join(groups["ongoing"][:5])))
+        if groups["pending"]:
+            seg_parts.append("未完成（%d）的有：%s" % (len(groups["pending"]), "、".join(groups["pending"][:5])))
+        if groups["unexpected"]:
+            seg_parts.append("突发（%d）插进来的是：%s" % (len(groups["unexpected"]), "、".join(groups["unexpected"][:5])))
+        paras.append("一、今天的大事件：今天一共记了 %d 件事。" % len(acts) + "；".join(seg_parts) + "。")
     else:
-        lines.append("今天还没记到实际发生的事。跟我说一句「今天完成了…」我就能补进晚报。")
-    lines.append("")
-    lines.append("二、计划对照")
+        paras.append("今天还没记到实际发生的事，你要是现在补一句「今天完成了…」，我就能补进晚报里。")
     if sched["plan_items"]:
-        lines.append("计划 %d 项，完成 %d 项，还开着 %d 项。" % (c["planned_total"], c["planned_done"], c["planned_open"]))
-        for p in sched["plan_items"]:
-            mark = "✓" if p["effective_status"] == "done" else ("✗" if p["effective_status"] == "cancelled" else "○")
-            lines.append("  %s %s" % (mark, p["title"]))
+        seg = "二、计划对照：今天计划 %d 项，完成 %d 项，还开着 %d 项。" % (
+            c["planned_total"], c["planned_done"], c["planned_open"])
+        open_names = [p["title"] for p in sched["plan_items"]
+                      if p["effective_status"] not in ("done", "cancelled")]
+        if open_names:
+            seg += "没结束的是：" + "、".join(open_names[:6]) + "。"
+        paras.append(seg)
     else:
-        lines.append("今天没有预先写计划。")
-    lines.append("")
-    lines.append("三、今日账目")
+        paras.append("二、计划对照：今天没有预先写计划，就按实际发生的事来。")
     if money["entry_count"]:
-        lines.append("支出 %.2f 元，收入 %.2f 元，结余 %.2f 元。" % (money["expense"], money["income"], money["net"]))
-        for cat in money["by_category"][:5]:
-            lines.append("  - %s %.2f 元" % (cat["category"], cat["amount"]))
+        seg = "三、今日账目：账上今天支出 %.2f 元，收入 %.2f 元，结余 %.2f 元。" % (
+            money["expense"], money["income"], money["net"])
+        cats = ["%s %.2f 元" % (cat["category"], cat["amount"]) for cat in money["by_category"][:4]]
+        if cats:
+            seg += "花得比较多的是：" + "、".join(cats) + "。"
+        paras.append(seg)
     else:
-        lines.append("今天还没记账。")
-    lines.append("")
-    lines.append("四、明天留意")
+        paras.append("三、今日账目：账本今天还没记账。")
     carry = groups["ongoing"] + groups["pending"] + [
-        p["title"] for p in sched["plan_items"] if p["effective_status"] == "planned"
-    ]
+        p["title"] for p in sched["plan_items"] if p["effective_status"] == "planned"]
     seen = []
     for t in carry:
         if t not in seen:
             seen.append(t)
     if seen:
-        for t in seen[:8]:
-            lines.append("- %s" % t)
+        paras.append("四、明天留意：明天要留意的是：" + "、".join(seen[:8]) + "。")
     else:
-        lines.append("没有挂着的未收尾事项。")
+        paras.append("四、明天留意：明天没什么挂着的未收尾事项。")
     if news.get("items"):
-        lines.append("")
-        lines.append("五、今天值得记住的外部大事")
-        for i, it in enumerate(news["items"][:3], 1):
-            lines.append("%d. %s" % (i, it["title"]))
+        tops = [str(it.get("title") or "").strip() for it in news["items"][:2] if it.get("title")]
+        if tops:
+            paras.append("外部大事挑两条值得记住的：" + "；".join(tops) + "。")
+    paras.append("今天的晚报就汇报到这儿。")
     content = {"day": day, "kind": "evening", "news": news, "schedule": sched, "money": money,
-               "groups": groups, "carry_over": seen[:8]}
+               "groups": groups, "carry_over": seen[:8], "address": addr}
     summary = "完成 %d · 进行中 %d · 未完成 %d · 突发 %d" % (
         c["actual_done"], c["actual_ongoing"], c["actual_pending"], c["actual_unexpected"])
-    return title, "\n".join(lines), content | {"headline": summary}
+    return title, "\n\n".join(paras), content | {"headline": summary}
 
 
-def _llm_polish(kind: str, title: str, draft: str, llm_writer=None) -> str:
+def _llm_polish(kind: str, title: str, draft: str, llm_writer=None, address: str = "") -> str:
+    addr = address or _report_addr()
     if llm_writer:
         try:
             out = llm_writer(kind, title, draft)
             if out and len(out.strip()) >= 20:
-                return out.strip()
+                out = out.strip()
+                if addr and not out.startswith(addr):
+                    out = addr + "，" + out
+                return out
         except Exception:
             return draft
         return draft
@@ -262,19 +312,25 @@ def _llm_polish(kind: str, title: str, draft: str, llm_writer=None) -> str:
         if not client.has_llm():
             return draft
         prompt = (
-            "你是桌面宠物小桌。请把下面这份%s素材整理成一份像报纸一样干净、易读的中文%s。\n"
-            "硬规则：只使用素材里已有的事实、数字和链接，不许编造；外部资讯不能写成你的亲身经历；"
-            "保留【%s】标题；分节清楚，用短句；总长不超过 900 字。\n\n%s"
-        ) % (KIND_LABELS.get(kind, "简报"), KIND_LABELS.get(kind, "简报"), title, draft)
+            "你是桌面宠物小桌，现在用秘书向领导当面汇报的口吻，把下面这份%s素材串成一段自然口语的中文%s。\n"
+            "硬规则：\n"
+            "1) 开口第一句必须用「%s」开头，并说清今天汇报什么；\n"
+            "2) 像秘书向领导汇报：重要的事多说两句、不重要的少说或删掉，删繁就简；\n"
+            "3) 直接说成连贯的一段话（最多分 2~3 个自然段），不要用「一、二、三」「1. 2. 3.」逐条罗列，不要用 Markdown 标题和项目符号；\n"
+            "4) 只使用素材里已有的事实、数字和来源，不许编造或脑补；没抓到新闻就如实说没抓到，不能硬凑；\n"
+            "5) 这是要念出来给用户听的，总长控制在 450 字以内，口语、短句、像平时说话。\n\n%s"
+        ) % (KIND_LABELS.get(kind, "简报"), KIND_LABELS.get(kind, "简报"), addr, draft)
         out = client.chat([
-            {"role": "system", "content": "你是务实、克制的中文简报编辑，不编造、不煽情。"},
+            {"role": "system", "content": "你是说话自然、务实克制的秘书，只依据给定素材汇报，不编造、不列清单、不煽情。"},
             {"role": "user", "content": prompt},
         ], max_tokens=900)
         out = (out or "").strip()
         if len(out) >= 30:
+            if not out.startswith(addr):
+                out = addr + "，" + out
             return out
     except Exception:
-        pass
+        return draft
     return draft
 
 
@@ -298,7 +354,11 @@ def generate_paper(kind: str, day: str = "", force: bool = False, use_llm: bool 
         title, draft, content = _morning_content(day, news)
     else:
         title, draft, content = _evening_content(day, news)
+    address = str(content.get("address") or _report_addr())
+    # 兼容旧测试/旧接入的 4 参 llm_writer 签名；称呼由 _llm_polish 内部按当前设置计算
     text = _llm_polish(kind, title, draft, llm_writer) if use_llm or llm_writer else draft
+    content["address"] = address
+    content["document_requested"] = False
     source = "llm+local" if text != draft else "local"
     ts = int(time.time() * 1000)
     with db._lock:
@@ -374,6 +434,64 @@ def deliver_paper(paper: dict, session_id: str = "") -> dict:
         return {"ok": True, "skipped": False, "session_id": sid, "seq": saved.get("seq"), "day": day, "kind": kind}
     except Exception as exc:  # noqa: BLE001
         return {"ok": False, "error": str(exc), "day": day, "kind": kind}
+
+
+def request_document(paper: dict, platform: str = "", timeout_s: int = 150) -> dict:
+    """K694：只有用户明确要文件/文档时才走豆包或 WorkBuddy 工作台生成并取回文档。
+    优先交给可用工作台；没有可用工作台时落到本地 Markdown 并如实说明，不假装工作台生成。"""
+    if not paper or not paper.get("ok", True):
+        return {"ok": False, "error": "没有可整理的简报内容"}
+    day = paper.get("day") or datetime.date.today().isoformat()
+    kind = paper.get("kind") or "morning"
+    label = KIND_LABELS.get(kind, "简报")
+    title = "%s_%s" % (label, day)
+    body = paper.get("text") or paper.get("content") or ""
+    if isinstance(body, dict):
+        body = str(body.get("headline") or "") or json.dumps(body, ensure_ascii=False)
+    prompt = (
+        "请把下面这份 %s %s 的桌宠秘书式汇报稿整理成一份正式文档（Word 或 Markdown 均可），保存到当前工作目录，文件名用「%s」。\n"
+        "要求：保留全部事实和来源，不要编造新内容；文档结构清晰、方便存档；完成后把文档保存的绝对路径告诉我。\n\n"
+        "===== 汇报稿原文 =====\n%s"
+    ) % (day, label, title, body)
+    task_id = ""
+    used = ""
+    reply_text = ""
+    artifacts: list[dict] = []
+    try:
+        from ..assistant import hub_bridge
+        res = hub_bridge.dispatch_document_task(prompt, title="整理%s文档 %s" % (label, day), preferred=platform)
+        if res and res.get("ok") and res.get("task_id"):
+            task_id = str(res.get("task_id") or "")
+            used = str(res.get("platform") or "")
+            deadline = time.time() + max(10, int(timeout_s or 150))
+            while time.time() < deadline and task_id:
+                row = hub_bridge.task_by_id(task_id)
+                st = str((row or {}).get("status") or "")
+                if st in ("done", "failed", "cancelled"):
+                    reply_text = str((row or {}).get("reply_text") or (row or {}).get("result") or "")
+                    artifacts = hub_bridge.list_task_artifacts(task_id) or []
+                    if st == "done":
+                        return {"ok": True, "platform": used, "task_id": task_id, "status": st,
+                                "artifacts": artifacts, "reply": reply_text, "title": title}
+                    break
+                time.sleep(2.0)
+    except Exception as exc:  # noqa: BLE001
+        reply_text = "工作台派活失败：%s" % exc
+    # 工作台不可用/失败/超时：本地落一份 Markdown，明确标注不是工作台生成
+    try:
+        from ..assistant import lead as _lead
+        out_dir = _lead.hub_db_path().parent / "documents"
+        out_dir.mkdir(parents=True, exist_ok=True)
+        fp = out_dir / ("%s.md" % title)
+        fp.write_text("# %s\n\n%s\n" % (title, body), encoding="utf-8")
+        return {"ok": True, "platform": "local", "task_id": task_id,
+                "status": "local_fallback" if not task_id else "failed_or_timeout",
+                "artifacts": artifacts or [{"title": fp.name, "path": str(fp)}],
+                "reply": reply_text, "local_path": str(fp), "title": title,
+                "note": ("工作台没能按时生成文档，我先把这份内容存成了本地 Markdown（不是工作台生成的）：%s" % fp)
+                        if task_id else ("当前没有可用的 AI 工作台，我把内容先存成了本地 Markdown（不是工作台生成的）：%s" % fp)}
+    except Exception as exc:  # noqa: BLE001
+        return {"ok": False, "error": "生成文档失败：%s" % exc, "task_id": task_id, "reply": reply_text}
 
 
 def maybe_tick(now: datetime.datetime | None = None) -> dict:

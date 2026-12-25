@@ -261,6 +261,12 @@ def main() -> int:
         time.sleep(3.0)  # 等子进程启动浏览器进入轮询
         with hubm.RUNNING_LOCK:
             has_proc = tid in hubm.RUNNING
+        if not has_proc:
+            try:
+                _wp = int((_task_row(tid) or {}).get("worker_pid") or 0)
+                has_proc = hubm._pid_alive(_wp) if _wp else False
+            except Exception:
+                has_proc = False
         cancel_res = hub.cancel_task(tid)
         deadline = time.time() + 35
         row_h = {}

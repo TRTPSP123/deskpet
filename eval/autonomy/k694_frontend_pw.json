@@ -1,0 +1,107 @@
+{
+  "suite": "k694_frontend_pw",
+  "passed": 16,
+  "failed": 0,
+  "total": 16,
+  "results": [
+    {
+      "name": "K694-PW1 状态栏默认折叠且第一行显示总管正在干什么",
+      "ok": true,
+      "detail": "{\"cls\": \"assistant-bar collapsed\", \"body_hidden\": true, \"aria\": \"false\", \"summary\": \"小布总管正让 小豆 进行中：整理国内外新闻（另有 1 个）\"}"
+    },
+    {
+      "name": "K694-PW2 点下拉展开可见任务/折叠区",
+      "ok": true,
+      "detail": "{\"cls\": \"assistant-bar\", \"aria\": \"true\", \"visible\": true}"
+    },
+    {
+      "name": "K694-PW3 已完成/长期任务/工作区记忆默认折叠",
+      "ok": true,
+      "detail": "{\"count\": 3, \"open\": null, \"text\": \"已完成 / 已收尾的任务（折叠保留）（1）\\n长期任务（继续保留，可折叠）（1）\\n工作区记忆（跨开关/重启，共 2 条）\"}"
+    },
+    {
+      "name": "K694-PW4 展开已完成任务可见日期/员工/未汇报标记",
+      "ok": true,
+      "detail": "写周报\n小豆 · 昨天 · 未汇报/待补报 · 03:09→02:09\n删除"
+    },
+    {
+      "name": "K694-PW5 产物区只显示进行中任务的文件，已完成任务文件不展示",
+      "ok": true,
+      "detail": "进行中任务的产出文件（1）\nactive.md\n12 B · 小豆 · 豆包\n打开位置\n下载"
+    },
+    {
+      "name": "K694-PW6 点删除发出删除请求并移除任务",
+      "ok": true,
+      "detail": "{\"deleted\": [{\"thread_id\": \"th_done\", \"task_id\": \"task_done\"}], \"folds\": \"已完成 / 已收尾的任务（折叠保留）（0）\\n长期任务（继续保留，可折叠）（1）\\n工作区记忆（跨开关/重启，共 2 条）\"}"
+    },
+    {
+      "name": "K694-PW7 总管接入向导只展示小布/小豆，不出现千问候选",
+      "ok": true,
+      "detail": "{\"count\": 2, \"labels\": [\"小布 · WorkBuddy\\n腾讯 WorkBuddy CLI（默认总管）\", \"小豆 · 豆包（ACP）\\n豆包 CLI 扫码登录\"]}"
+    },
+    {
+      "name": "K694-PW8 未检测到 CLI 时显示未检测到和安装指引并填充指令",
+      "ok": true,
+      "detail": "{\"det\": \"⚠ 未检测到本机 WorkBuddy CLI/Node（未检测到 WorkBuddy CLI），下面接入指令会给出安装步骤。\\n先安装 WorkBuddy CLI 和 Node 后再回来复制指令\", \"prompt\": \"WorkBuddy 接入指令：把这段粘贴给小布\"}"
+    },
+    {
+      "name": "K694-PW9 切到小豆后检测到本机 CLI 并自动填充对应指令",
+      "ok": true,
+      "detail": "{\"det\": \"✅ 已检测到本机运行时：豆包 ACP CLI 已就绪（C:\\\\fake\\\\doubao.cmd）；接入指令已自动填好，直接复制粘贴即可。\", \"prompt\": \"豆包接入指令：把这段粘贴给豆包\"}"
+    },
+    {
+      "name": "K694-PW10 存储位置区列出 MCP 配置/账本/工作目录/脚本且可编辑",
+      "ok": true,
+      "detail": "{\"rows\": 4, \"fields\": true, \"text\": \"存储位置（可改到 D 盘 / F 盘）\\n默认路径可以保留，也可以把账本数据库、总管工作目录、MCP 配置改到任意可写目录；保存后会校验目录并重建 Hub MCP 配置，总管新会话立即使用新路径。\\nHub MCP 配置文件\\n总管接入用的 MCP 配置文件，例如 D:\\\\DeskPetData\\\\workbench-hub.mcp.json\\n选择…\\n打开目录\\n当前实际生效：D:\\\\Personal\\\\Temp\\\\dp-k694-pw-yt7sm3eg\"}"
+    },
+    {
+      "name": "K694-PW11 新目录为空且旧目录有数据时提示迁移选项，不静默丢数据",
+      "ok": true,
+      "detail": "存储位置（可改到 D 盘 / F 盘）\n默认路径可以保留，也可以把账本数据库、总管工作目录、MCP 配置改到任意可写目录；保存后会校验目录并重建 Hub MCP 配置，总管新会话立即使用新路径。\nHub MCP 配置文件\n总管接入用的 MCP 配置文件，例如 D:\\DeskPetData\\workbench-hub.mcp.json\n选择…\n打开目录\n当前实际生效：D:\\Personal\\Temp\\dp-k694-pw-yt7sm3eg\\old-hub\\workbench-hub.mcp.json　默认：E:\\20"
+    },
+    {
+      "name": "K694-PW12 点迁移后旧工作区数据复制到新目录并保存生效",
+      "ok": true,
+      "detail": "{\"copied\": true, \"ws_exists\": true, \"input\": \"D:\\\\Personal\\\\Temp\\\\dp-k694-pw-yt7sm3eg\\\\D_drive_like\\\\DeskPetData\\\\hub-workspaces\\\\deskpet\", \"notice\": \"存储位置（可改到 D 盘 / F 盘）\\n默认路径可以保留，也可以把账本数据库、总管工作目录、MCP 配置改到任意可写目录；保存后会校验目录并重建 Hub MCP 配置，总管新会话立即使用新路径。\\nHub MCP 配置文件\\n总管接入用的 MCP 配置文件，例如 D:\\\\DeskPetData\\\\workbench-hub.mcp.json\\n选择…\\n打开目录\\n当前实际生效：D:\\\\Personal\\\\Temp\\\\dp-k694-pw-yt7sm3eg\"}"
+    },
+    {
+      "name": "K694-PW13 保存后 MCP 配置重建为新的 DB/工作区路径",
+      "ok": true,
+      "detail": "{\"cfg\": \"D:\\\\Personal\\\\Temp\\\\dp-k694-pw-yt7sm3eg\\\\old-hub\\\\workbench-hub.mcp.json\", \"want_ws_root\": \"D:\\\\Personal\\\\Temp\\\\dp-k694-pw-yt7sm3eg\\\\D_drive_like\\\\DeskPetData\\\\hub-workspaces\", \"want_db\": \"D:\\\\Personal\\\\Temp\\\\dp-k694-pw-yt7sm3eg\\\\old-hub\\\\hub.sqlite3\", \"env_ws\": \"D:\\\\Personal\\\\Temp\\\\dp-k694-pw-yt7sm3eg\\\\D_drive_like\\\\DeskPetData\\\\hub-workspaces\", \"env_db\": \"D:\\\\Personal\\\\Temp\\\\dp-k694-pw-yt7sm3eg\\\\old-hub\\\\hub.sqlite3\"}"
+    },
+    {
+      "name": "K694-PW14 自主探索区展示今日记录/选题原因/依据/来源/上次时间",
+      "ok": true,
+      "detail": "今天探了什么\n自动1/1\n每次最多 2 次搜索，带来源；只发通用查询词，不上传本机私密数据。\n让它自己探一条\n查指定主题\n自动 · 挂心的问题\n长篇任务中断后如何恢复\n问题：子任务跨轮次中断后怎样避免丢结果？\n为什么挑这个：昨天有任务卡在 running，它想找更稳的做法。\n查到（真实联网）：OpenAlex 返回了关于 agent memory 的论文。\n结论：先落盘再汇报，并用心跳对账。\n建议：把恢复流程写进工作区记忆。\n来源：Paper A\n还拿不准：消费级热点覆盖仍弱\n有用\n想深入\n没用\n不感兴趣\n上次探索：2026-12-26 02:39；自动间隔 180 分钟，免打扰 23:00-07:00"
+    },
+    {
+      "name": "K694-PW15 点探索反馈发出 feedback=helpful 请求",
+      "ok": true,
+      "detail": "[{\"run_id\": \"ex1\", \"feedback\": \"helpful\", \"session_id\": \"9a975efc9799409dac47ac9d57b63f01\"}]"
+    },
+    {
+      "name": "K694-PW16 前端全程无页面 JS 报错",
+      "ok": true,
+      "detail": "[]"
+    }
+  ],
+  "info": {
+    "url": "http://127.0.0.1:61985/",
+    "port": 61985,
+    "deleted_bodies": [
+      {
+        "thread_id": "th_done",
+        "task_id": "task_done"
+      }
+    ],
+    "feedback_bodies": [
+      {
+        "run_id": "ex1",
+        "feedback": "helpful",
+        "session_id": "9a975efc9799409dac47ac9d57b63f01"
+      }
+    ],
+    "page_errors": [],
+    "screenshot": "E:\\2026-11-16-19-34-31\\deskpet-server\\eval\\autonomy\\k694_frontend.png"
+  }
+}

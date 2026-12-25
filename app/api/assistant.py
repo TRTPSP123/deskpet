@@ -14,7 +14,7 @@ from fastapi import APIRouter, File, HTTPException, Request, UploadFile
 from fastapi.responses import FileResponse, StreamingResponse
 from pydantic import BaseModel
 
-from ..assistant import hub_bridge, lead, nicknames, setup_wizard
+from ..assistant import hub_bridge, hub_executor, lead, nicknames, setup_wizard, storage
 from ..core.safe import log_exc as _log_exc
 
 router = APIRouter()
@@ -104,6 +104,98 @@ class SetupCompleteIn(BaseModel):
     note: str = ""
 
 
+class StorageIn(BaseModel):
+    hub_config: str | None = None
+    hub_db: str | None = None
+    workspace: str | None = None
+    hub_script: str | None = None
+    migrate: bool = False
+    keep_old: bool = False
+
+
+class OpenFolderIn(BaseModel):
+    which: str = "workspace"
+    path: str = ""
+
+
+class PickFolderIn(BaseModel):
+    initial: str = ""
+
+
+class DeleteTaskIn(BaseModel):
+    thread_id: str = ""
+    task_id: str = ""
+
+
+@router.get("/api/assistant/storage")
+def assistant_storage_get() -> dict:
+    """K694：存储位置状态（可改、默认值、当前实际生效路径）。"""
+    return storage.get_state()
+
+
+@router.post("/api/assistant/storage")
+def assistant_storage_save(req: StorageIn) -> dict:
+    payload = {k: getattr(req, k) for k in ("hub_config", "hub_db", "workspace", "hub_script")}
+    return storage.apply(payload, migrate=bool(req.migrate), keep_old=bool(req.keep_old))
+
+
+@router.post("/api/assistant/storage/defaults")
+def assistant_storage_defaults() -> dict:
+    return storage.restore_defaults()
+
+
+@router.post("/api/assistant/storage/open")
+def assistant_storage_open(req: OpenFolderIn) -> dict:
+    return storage.open_folder(req.which or "workspace", req.path or "")
+
+
+@router.post("/api/assistant/storage/pick")
+def assistant_storage_pick(req: PickFolderIn) -> dict:
+    return storage.pick_folder(req.initial or "")
+
+
+@router.get("/api/assistant/memory")
+def assistant_workspace_memory(limit: int = 20) -> dict:
+    """K694：持久工作区记忆（日期口径/员工/状态/是否已汇报/是否中断续跑）+ 未汇报清单。"""
+    try:
+        rows = hub_bridge.workspace_memory_rows(limit)
+    except Exception as exc:  # noqa: BLE001
+        _log_exc("assistant.api.memory", exc)
+        rows = []
+    try:
+        pending = hub_executor.pending_tasks(limit)
+        pending_reports = [hub_executor.task_report(r) for r in pending]
+    except Exception as exc:  # noqa: BLE001
+        _log_exc("assistant.api.pending_reports", exc)
+        pending_reports = []
+    return {"ok": True, "memory": rows, "pending_reports": pending_reports,
+            "executor": hub_executor.state()}
+
+
+@router.post("/api/assistant/tasks/delete")
+def assistant_task_delete(req: DeleteTaskIn) -> dict:
+    """K694：整条任务线程删除（运行中的先停执行器；历史/产物/事件一并清掉）。"""
+    try:
+        mod = hub_bridge._load_hub_module()
+        hub = mod.Hub(lead.hub_db_path())
+        try:
+            res = hub.delete_task_thread(req.thread_id or "", req.task_id or "")
+        finally:
+            try:
+                hub.conn.close()
+            except Exception:
+                pass
+        return res
+    except Exception as exc:  # noqa: BLE001
+        raise HTTPException(status_code=400, detail={"code": "delete_failed", "message": str(exc)}) from exc
+
+
+@router.post("/api/assistant/reconcile")
+def assistant_reconcile_now() -> dict:
+    """手动触发一次对账（调试/验收用；后台线程本来也会自动跑）。"""
+    return hub_executor.reconcile_now(auto_resume=True)
+
+
 @router.get("/api/assistant/setup")
 def assistant_setup_status(lead: str = "", probe: bool = False) -> dict:
     """K319：AI 工作台接入向导状态（不传 lead 时用当前设置里的总管）。"""
@@ -151,6 +243,30 @@ def assistant_status(session_id: str = "", quiet: bool = False) -> dict:
     # K680：quiet=1（窗口隐藏/共享屏幕/演示）时全部气泡 tier=quiet；默认附四阈值分级
     st["bubbles"] = hub_bridge.recent_task_bubbles(6, silent=bool(quiet))
     st["platform_nicknames"] = nicknames.public_map()
+    # K694：状态栏可收起所需数据（当前在干什么、任务列表、工作区记忆、执行器状态、存储位置）
+    try:
+        st["work_status"] = hub_bridge.work_status()
+    except Exception as exc:  # noqa: BLE001
+        _log_exc("assistant.api.work_status", exc)
+        st["work_status"] = {}
+    try:
+        st["tasks"] = hub_bridge.task_board_rows(40)
+    except Exception as exc:  # noqa: BLE001
+        _log_exc("assistant.api.tasks", exc)
+        st["tasks"] = []
+    try:
+        st["workspace_memory"] = hub_bridge.workspace_memory_rows(12)
+    except Exception as exc:  # noqa: BLE001
+        _log_exc("assistant.api.workspace_memory", exc)
+        st["workspace_memory"] = []
+    try:
+        st["executor"] = hub_executor.state()
+    except Exception:
+        st["executor"] = {}
+    try:
+        st["storage_effective"] = storage.effective()
+    except Exception:
+        st["storage_effective"] = {}
     return st
 
 

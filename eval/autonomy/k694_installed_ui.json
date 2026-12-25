@@ -1,0 +1,38 @@
+{
+  "checks": {
+    "status_bar_default_collapsed": true,
+    "status_bar_expands": true,
+    "workspace_memory_shown_with_day": true,
+    "memory_says_resume_and_reported": true,
+    "lead_candidates_only_workbuddy_doubao": true,
+    "storage_editable_4_fields": true,
+    "self_explore_visible": true,
+    "no_js_errors": true
+  },
+  "errors": [],
+  "summary": "小布总管在线，暂时没在干活",
+  "folds_head": "已完成 / 已收尾的任务（折叠保留）（6）\n长期任务（继续保留，可折叠）（0）\n工作区记忆（跨开关/重启，共 1 条）",
+  "memory_text": "工作区记忆（跨开关/重启，共 1 条）\n昨天 · 小豆 · 每日汇总国内外新闻 · 已完成 · 中断续跑1次 · 已汇报 · 开始 21:56",
+  "lead_chips": [
+    "小布 · WorkBuddy\n腾讯 WorkBuddy CLI（默认总管）",
+    "小豆 · 豆包（ACP）\n豆包 CLI 扫码登录"
+  ],
+  "detect_text": "✅ 已检测到本机运行时：已检测到本机 CLI/运行时（F:\\AITools\\cli\\node_modules\\@tencent-ai\\codebuddy-code\\bin\\codebuddy）；接入指令已自动填好，直接复制粘贴即可。",
+  "storage_rows": 4,
+  "storage_fields": {
+    "hub_config": "",
+    "hub_db": "",
+    "workspace": "",
+    "hub_script": ""
+  },
+  "storage_placeholders": {
+    "hub_config": "C:\\Users\\Zz\\AppData\\Roaming\\DeskPet\\assistant\\hub-data\\workbench-hub.mcp.json",
+    "hub_db": "C:\\Users\\Zz\\AppData\\Roaming\\DeskPet\\assistant\\hub-data\\hub.sqlite3",
+    "workspace": "C:\\Users\\Zz\\AppData\\Roaming\\DeskPet\\assistant\\hub-workspaces\\deskpet",
+    "hub_script": "留空使用默认路径"
+  },
+  "storage_tail": "存储位置（可改到 D 盘 / F 盘）\n默认路径可以保留，也可以把账本数据库、总管工作目录、MCP 配置改到任意可写目录；保存后会校验目录并重建 Hub MCP 配置，总管新会话立即使用新路径。\nHub MCP 配置文件\n总管接入用的 MCP 配置文件，例如 D:\\DeskPetData\\workbench-hub.mcp.json\n选择…\n打开目录\n当前实际生效：F:\\AITools\\hub-data\\workbench-hub.mcp.json　默认：C:\\Users\\Zz\\AppData\\Roaming\\DeskPet\\assistant\\hub-data\\workbench-hub.mcp.json\nHub 账本数据库\n任务、审批、工作区记忆都存在这个 SQLite 文件里\n选择…\n打开目录\n当前实际生效：F:\\AITools\\hub-data\\hub.sqlite3　默认：C:\\Users\\Zz\\AppData\\Roa",
+  "explore_text": "今天探了什么\n自动0/1\n每次最多 2 次必应搜索、取前 6 条来源；不调用付费模型二次生成；同主题 7 天冷却；每天自动最多 1 次，间隔≥180 分钟，免打扰 23:00-07:00；只发通用查询词，不上传文件/路径/私聊。\n让它自己探一条\n查指定主题\n今天还没探索。它会按「挂心的问题 → 兴趣 → 热点 → 自我」挑一条去查；联网失败会如实说没查到。",
+  "passed": 8,
+  "total": 8
+}

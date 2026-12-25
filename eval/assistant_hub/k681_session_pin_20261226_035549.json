@@ -1,0 +1,174 @@
+{
+  "tag": "20261226_035549",
+  "at": "2026-12-26T03:55:50",
+  "passed": 33,
+  "total": 33,
+  "failed": 0,
+  "results": [
+    {
+      "name": "A1_tool_schema_new_params",
+      "ok": true,
+      "detail": "{\"dispatch_props\": [\"cwd\", \"files\", \"force_new\", \"model\", \"platform\", \"prompt\", \"reasoning_effort\", \"risk\", \"session\", \"task_ref\", \"title\"]}"
+    },
+    {
+      "name": "A2_old_sessions_table_migrates_with_new_columns",
+      "ok": true,
+      "detail": "{\"scols\": [\"alias\", \"created_at\", \"cwd\", \"last_task_id\", \"opened_task_id\", \"platform\", \"remote_session_id\", \"reuse_count\", \"session_id\", \"task_title\", \"thread_id\", \"title\", \"updated_at\"], \"rows\": [{\"session_id\": \"sess_old_pre\", \"platform\": \"workbuddy\", \"alias\": \"\", \"title\": \"旧版会话\", \"task_title\": \"\", \"thread_id\": \"\", \"opened_task_id\": \"\", \"last_task_id\": \"\", \"cwd\": \"\", \"remote_session_id\": \"\", \"remote_ready\": false, \"reuse_count\": 0, \"task_count\": 0, \"created_at\": 1700000000000, \"updated_at\": 1700000000000}]}"
+    },
+    {
+      "name": "A3_fresh_sessions_schema_has_binding_columns",
+      "ok": true,
+      "detail": "[\"alias\", \"created_at\", \"cwd\", \"last_task_id\", \"opened_task_id\", \"platform\", \"remote_session_id\", \"reuse_count\", \"session_id\", \"task_title\", \"thread_id\", \"title\", \"updated_at\"]"
+    },
+    {
+      "name": "B1_new_task_creates_session_bound_to_task",
+      "ok": true,
+      "detail": "{\"r1\": {\"task_id\": \"task_b60114cca1d5\", \"status\": \"done\", \"platform\": \"workbuddy\", \"session_id\": \"sess_bb3482b994\", \"requires_approval\": false, \"executor\": \"mock\", \"mock\": true, \"model\": \"\", \"reasoning_effort\": \"\", \"thread_id\": \"task_b60114cca1d5\", \"files\": 0, \"session_reused\": false, \"session_opened_for_task_id\": \"task_b60114cca1d5\", \"session_reused_from_task_id\": \"\", \"session_task_title\": \"整理本周周报\", \"task_title\": \"整理本周周报\", \"title_source\": \"auto\"}, \"s1\": {\"session_id\": \"sess_bb3482b994\", \"platform\": \"workbuddy\", \"alias\": \"\", \"title\": \"整理本周周报\", \"cwd\": \"D:\\\\Personal\\\\Temp\\\\dp-k681-p5ucgvuz\\\\hub-workspaces\\\\workbuddy\", \"remote_session_id\": \"\", \"created_at\": 1798228549605, \"updated_at\": 1798228549602, \"thread_id\": \"task_b60114cca1d5\", \"task_title\": \"整理本周周报\", \"opened_task_id\": \"task_b60114cca1d5\", \"last_task_id\": \"task_b60114cca1d5\", \"reuse_count\": 0}}"
+    },
+    {
+      "name": "B2_first_dispatch_auto_renders_card_binding",
+      "ok": true,
+      "detail": "# 任务卡：整理本周周报\n\n- 线程 ID：task_b60114cca1d5\n- 平台：workbuddy\n- 状态：已完成（done）\n- 最近 task_id：task_b60114cca1d5\n- 最近 session_id：sess_bb3482b994\n- 会话绑定任务：《整理本周周报》（为任务 task_b60114cca1d5 而开；已复用 0 次；本线程同平台共 1 个会话；远程会话 未建立）\n- 工作目录：D:\\Personal\\Temp\\dp-k681-p5ucgvuz\\hub-workspaces\\workbuddy\n- 创建时间：2026-12-26\n- 最近更新：2026-12-26 03:55:49\n\n## 任务目标\n整理本周周报并生成周报.md\n\n## 最新日终总结\n（当日进行中"
+    },
+    {
+      "name": "B3_card_doc_shows_opened_task_and_session",
+      "ok": true,
+      "detail": "# 任务卡：整理本周周报\n\n- 线程 ID：task_b60114cca1d5\n- 平台：workbuddy\n- 状态：已完成（done）\n- 最近 task_id：task_b60114cca1d5\n- 最近 session_id：sess_bb3482b994\n- 会话绑定任务：《整理本周周报》（为任务 task_b60114cca1d5 而开；已复用 0 次；本线程同平台共 1 个会话；远程会话 未建立）\n- 工作目录：D:\\Personal\\Temp\\dp-k681-p5ucgvuz\\hub-workspaces\\workbuddy\n- 创建时间：2026-12-26\n- 最近更新：2026-12-26 03:55:49\n\n## 任务目标\n整理本周周报并生成周报.md\n\n## 最新日终总结\n（当日进行中，尚未归档；下面保留今天的原始传话记录，跨天会自动压缩并清理）\n\n## 日终总结归档\n（暂无归档）\n\n## 产物（完整路"
+    },
+    {
+      "name": "C1_task_ref_by_thread_reuses_session",
+      "ok": true,
+      "detail": "{\"r2\": {\"task_id\": \"task_2f362a1e271f\", \"status\": \"done\", \"platform\": \"workbuddy\", \"session_id\": \"sess_bb3482b994\", \"requires_approval\": false, \"executor\": \"mock\", \"mock\": true, \"model\": \"\", \"reasoning_effort\": \"\", \"thread_id\": \"task_b60114cca1d5\", \"files\": 0, \"session_reused\": true, \"session_opened_for_task_id\": \"task_b60114cca1d5\", \"session_reused_from_task_id\": \"task_b60114cca1d5\", \"session_task_title\": \"整理本周周报\", \"task_title\": \"整理本周周报\", \"title_source\": \"auto\"}, \"s\": {\"session_id\": \"sess_bb3482b994\", \"platform\": \"workbuddy\", \"alias\": \"\", \"title\": \"整理本周周报\", \"cwd\": \"D:\\\\Personal\\\\Temp\\\\dp-k681-p5ucgvuz\\\\hub-workspaces\\\\workbuddy\", \"remote_session_id\": \"\", \"created_at\": 1798228549605, \"updated_at\": 1798228549629, \"thread_id\": \"task_b60114cca1d5\", \"task_title\": \"整理本周周报\", \"opened_task_id\": \"task_b60114cca1d5\", \"last_task_id\": \"task_2f362a1e271f\", \"reuse_count\": 1}}"
+    },
+    {
+      "name": "C2_session_new_habit_still_reuses_when_task_ref_given",
+      "ok": true,
+      "detail": "{\"r3\": {\"task_id\": \"task_401b2d66eba8\", \"status\": \"done\", \"platform\": \"workbuddy\", \"session_id\": \"sess_bb3482b994\", \"requires_approval\": false, \"executor\": \"mock\", \"mock\": true, \"model\": \"\", \"reasoning_effort\": \"\", \"thread_id\": \"task_b60114cca1d5\", \"files\": 0, \"session_reused\": true, \"session_opened_for_task_id\": \"task_b60114cca1d5\", \"session_reused_from_task_id\": \"task_2f362a1e271f\", \"session_task_title\": \"整理本周周报\", \"task_title\": \"整理本周周报\", \"title_source\": \"auto\"}, \"s\": {\"session_id\": \"sess_bb3482b994\", \"platform\": \"workbuddy\", \"alias\": \"\", \"title\": \"整理本周周报\", \"cwd\": \"D:\\\\Personal\\\\Temp\\\\dp-k681-p5ucgvuz\\\\hub-workspaces\\\\workbuddy\", \"remote_session_id\": \"\", \"created_at\": 1798228549605, \"updated_at\": 1798228549645, \"thread_id\": \"task_b60114cca1d5\", \"task_title\": \"整理本周周报\", \"opened_task_id\": \"task_b60114cca1d5\", \"last_task_id\": \"task_401b2d66eba8\", \"reuse_count\": 2}}"
+    },
+    {
+      "name": "C3_force_new_rotates_session_but_keeps_thread",
+      "ok": true,
+      "detail": "{\"r4\": {\"task_id\": \"task_fdf53f5658c0\", \"status\": \"done\", \"platform\": \"workbuddy\", \"session_id\": \"sess_49ff88014c\", \"requires_approval\": false, \"executor\": \"mock\", \"mock\": true, \"model\": \"\", \"reasoning_effort\": \"\", \"thread_id\": \"task_b60114cca1d5\", \"files\": 0, \"session_reused\": false, \"session_opened_for_task_id\": \"task_fdf53f5658c0\", \"session_reused_from_task_id\": \"\", \"session_task_title\": \"整理本周周报\", \"task_title\": \"整理本周周报\", \"title_source\": \"auto\"}, \"s4\": {\"session_id\": \"sess_49ff88014c\", \"platform\": \"workbuddy\", \"alias\": \"\", \"title\": \"整理本周周报\", \"cwd\": \"D:\\\\Personal\\\\Temp\\\\dp-k681-p5ucgvuz\\\\hub-workspaces\\\\workbuddy\", \"remote_session_id\": \"\", \"created_at\": 1798228549661, \"updated_at\": 1798228549661, \"thread_id\": \"task_b60114cca1d5\", \"task_title\": \"整理本周周报\", \"opened_task_id\": \"task_fdf53f5658c0\", \"last_task_id\": \"task_fdf53f5658c0\", \"reuse_count\": 0}}"
+    },
+    {
+      "name": "C4_after_rotation_auto_picks_new_session",
+      "ok": true,
+      "detail": "{\"r5\": {\"task_id\": \"task_2d72a91d6344\", \"status\": \"done\", \"platform\": \"workbuddy\", \"session_id\": \"sess_49ff88014c\", \"requires_approval\": false, \"executor\": \"mock\", \"mock\": true, \"model\": \"\", \"reasoning_effort\": \"\", \"thread_id\": \"task_b60114cca1d5\", \"files\": 0, \"session_reused\": true, \"session_opened_for_task_id\": \"task_fdf53f5658c0\", \"session_reused_from_task_id\": \"task_fdf53f5658c0\", \"session_task_title\": \"整理本周周报\", \"task_title\": \"整理本周周报\", \"title_source\": \"auto\"}, \"s4\": {\"session_id\": \"sess_49ff88014c\", \"platform\": \"workbuddy\", \"alias\": \"\", \"title\": \"整理本周周报\", \"cwd\": \"D:\\\\Personal\\\\Temp\\\\dp-k681-p5ucgvuz\\\\hub-workspaces\\\\workbuddy\", \"remote_session_id\": \"\", \"created_at\": 1798228549661, \"updated_at\": 1798228549677, \"thread_id\": \"task_b60114cca1d5\", \"task_title\": \"整理本周周报\", \"opened_task_id\": \"task_fdf53f5658c0\", \"last_task_id\": \"task_2d72a91d6344\", \"reuse_count\": 1}}"
+    },
+    {
+      "name": "C5_call_tool_passes_task_ref_and_force_new",
+      "ok": true,
+      "detail": "{\"r6\": {\"task_id\": \"task_5e6817cc7fa4\", \"status\": \"done\", \"platform\": \"workbuddy\", \"session_id\": \"sess_b37c2f4108\", \"requires_approval\": false, \"executor\": \"mock\", \"mock\": true, \"model\": \"\", \"reasoning_effort\": \"\", \"thread_id\": \"task_b60114cca1d5\", \"files\": 0, \"session_reused\": false, \"session_opened_for_task_id\": \"task_5e6817cc7fa4\", \"session_reused_from_task_id\": \"\", \"session_task_title\": \"整理本周周报\", \"task_title\": \"整理本周周报\", \"title_source\": \"auto\"}, \"r7\": {\"task_id\": \"task_a83d9f457b70\", \"status\": \"done\", \"platform\": \"workbuddy\", \"session_id\": \"sess_b37c2f4108\", \"requires_approval\": false, \"executor\": \"mock\", \"mock\": true, \"model\": \"\", \"reasoning_effort\": \"\", \"thread_id\": \"task_b60114cca1d5\", \"files\": 0, \"session_reused\": true, \"session_opened_for_task_id\": \"task_5e6817cc7fa4\", \"session_reused_from_task_id\": \"task_5e6817cc7fa4\", \"session_task_title\": \"整理本周周报\", \"task_title\": \"整理本周周报\", \"title_source\": \"auto\"}}"
+    },
+    {
+      "name": "D1_independent_task_gets_own_session",
+      "ok": true,
+      "detail": "{\"d1\": {\"task_id\": \"task_e02b51f70271\", \"status\": \"done\", \"platform\": \"workbuddy\", \"session_id\": \"sess_698f04ec58\", \"requires_approval\": false, \"executor\": \"mock\", \"mock\": true, \"model\": \"\", \"reasoning_effort\": \"\", \"thread_id\": \"task_e02b51f70271\", \"files\": 0, \"session_reused\": false, \"session_opened_for_task_id\": \"task_e02b51f70271\", \"session_reused_from_task_id\": \"\", \"session_task_title\": \"独立任务：整理报销单\", \"task_title\": \"独立任务：整理报销单\", \"title_source\": \"auto\"}}"
+    },
+    {
+      "name": "D2_task_ref_conflict_rejected_without_side_effects",
+      "ok": true,
+      "detail": "{\"m1\": \"TASK_REF_MISMATCH: task_ref=task_b60114cca1d5 属于任务线程 task_b60114cca1d5，与 _thread_id=task_e02b51f70271 冲突\", \"m2\": \"TASK_REF_MISMATCH: task_ref=task_b60114cca1d5 属于任务线程 task_b60114cca1d5，与 parent_task_id 所在线程 task_e02b51f70271 冲突\"}"
+    },
+    {
+      "name": "D3_unknown_or_session_task_ref_rejected",
+      "ok": true,
+      "detail": "{\"u1\": \"TASK_NOT_FOUND: task_ref=task_does_not_exist_k681\", \"u2\": \"TASK_REF_NOT_TASK: task_ref=sess_bb3482b994 是会话 ID；请传 thread_id 或 task_id\"}"
+    },
+    {
+      "name": "D4_foreign_session_id_rejected_same_thread_explicit_allowed",
+      "ok": true,
+      "detail": "{\"x1\": \"SESSION_TASK_MISMATCH: session=sess_bb3482b994 是为任务线程 task_b60114cca1d5 开的，不能用于 task_b9dd58452070；续派请用 resume_task 或 dispatch_task(task_ref=...)\", \"x2\": \"SESSION_TASK_MISMATCH: session=sess_bb3482b994 是为任务线程 task_b60114cca1d5 开的，不能用于 task_e02b51f70271；续派请用 resume_task 或 dispatch_task(task_ref=...)\", \"rA\": {\"task_id\": \"task_10124355e6b9\", \"status\": \"done\", \"platform\": \"workbuddy\", \"session_id\": \"sess_bb3482b994\", \"requires_approval\": false, \"executor\": \"mock\", \"mock\": true, \"model\": \"\", \"reasoning_effort\": \"\", \"thread_id\": \"task_b60114cca1d5\", \"files\": 0, \"session_reused\": true, \"session_opened_for_task_id\": \"task_b60114cca1d5\", \"session_reused_from_task_id\": \"task_401b2d66eba8\", \"session_task_title\": \"整理本周周报\", \"task_title\": \"整理本周周报\", \"title_source\": \"auto\"}}"
+    },
+    {
+      "name": "D5_same_thread_other_platform_opens_own_session",
+      "ok": true,
+      "detail": "{\"q1\": {\"task_id\": \"task_40270d7f9693\", \"status\": \"done\", \"platform\": \"qoder_cn\", \"session_id\": \"sess_faf2397d33\", \"requires_approval\": false, \"executor\": \"mock\", \"mock\": true, \"model\": \"\", \"reasoning_effort\": \"\", \"thread_id\": \"task_b60114cca1d5\", \"files\": 0, \"session_reused\": false, \"session_opened_for_task_id\": \"task_40270d7f9693\", \"session_reused_from_task_id\": \"\", \"session_task_title\": \"整理本周周报\", \"task_title\": \"整理本周周报\", \"title_source\": \"auto\"}, \"sQ\": {\"session_id\": \"sess_faf2397d33\", \"platform\": \"qoder_cn\", \"alias\": \"\", \"title\": \"整理本周周报\", \"cwd\": \"D:\\\\Personal\\\\Temp\\\\dp-k681-p5ucgvuz\\\\hub-workspaces\\\\qoder_cn\", \"remote_session_id\": \"\", \"created_at\": 1798228549776, \"updated_at\": 1798228549776, \"thread_id\": \"task_b60114cca1d5\", \"task_title\": \"整理本周周报\", \"opened_task_id\": \"task_40270d7f9693\", \"last_task_id\": \"task_40270d7f9693\", \"reuse_count\": 0}}"
+    },
+    {
+      "name": "D6_switch_back_to_platform_reuses_its_own_session",
+      "ok": true,
+      "detail": "{\"w8\": {\"task_id\": \"task_0d62e0fdac1b\", \"status\": \"done\", \"platform\": \"workbuddy\", \"session_id\": \"sess_bb3482b994\", \"requires_approval\": false, \"executor\": \"mock\", \"mock\": true, \"model\": \"\", \"reasoning_effort\": \"\", \"thread_id\": \"task_b60114cca1d5\", \"files\": 0, \"session_reused\": true, \"session_opened_for_task_id\": \"task_b60114cca1d5\", \"session_reused_from_task_id\": \"task_10124355e6b9\", \"session_task_title\": \"整理本周周报\", \"task_title\": \"整理本周周报\", \"title_source\": \"auto\"}, \"q2\": {\"task_id\": \"task_d9ebc40c64fa\", \"status\": \"done\", \"platform\": \"qoder_cn\", \"session_id\": \"sess_faf2397d33\", \"requires_approval\": false, \"executor\": \"mock\", \"mock\": true, \"model\": \"\", \"reasoning_effort\": \"\", \"thread_id\": \"task_b60114cca1d5\", \"files\": 0, \"session_reused\": true, \"session_opened_for_task_id\": \"task_40270d7f9693\", \"session_reused_from_task_id\": \"task_40270d7f9693\", \"session_task_title\": \"整理本周周报\", \"task_title\": \"整理本周周报\", \"title_source\": \"auto\"}}"
+    },
+    {
+      "name": "E1_same_day_resume_reuses_bound_session",
+      "ok": true,
+      "detail": "{\"e1\": {\"task_id\": \"task_8a5b2e7612dd\", \"status\": \"done\", \"platform\": \"workbuddy\", \"session_id\": \"sess_bb3482b994\", \"requires_approval\": false, \"executor\": \"mock\", \"mock\": true, \"model\": \"\", \"reasoning_effort\": \"\", \"thread_id\": \"task_b60114cca1d5\", \"files\": 0, \"session_reused\": true, \"session_opened_for_task_id\": \"task_b60114cca1d5\", \"session_reused_from_task_id\": \"task_0d62e0fdac1b\", \"session_task_title\": \"整理本周周报\", \"task_title\": \"整理本周周报\", \"title_source\": \"auto\", \"session_rotated\": false, \"resumed_from\": \"task_0d62e0fdac1b\"}, \"s1\": {\"session_id\": \"sess_bb3482b994\", \"platform\": \"workbuddy\", \"alias\": \"\", \"title\": \"整理本周周报\", \"cwd\": \"D:\\\\Personal\\\\Temp\\\\dp-k681-p5ucgvuz\\\\hub-workspaces\\\\workbuddy\", \"remote_session_id\": \"\", \"created_at\": 1798228549605, \"updated_at\": 1798228549821, \"thread_id\": \"task_b60114cca1d5\", \"task_title\": \"整理本周周报\", \"opened_task_id\": \"task_b60114cca1d5\", \"last_task_id\": \"task_8a5b2e7612dd\", \"reuse_count\": 5}}"
+    },
+    {
+      "name": "E2_cross_day_resume_rotates_once_and_binds_new_session",
+      "ok": true,
+      "detail": "{\"e2\": {\"task_id\": \"task_a6430f6102f4\", \"status\": \"done\", \"platform\": \"workbuddy\", \"session_id\": \"sess_4312ea9a08\", \"requires_approval\": false, \"executor\": \"mock\", \"mock\": true, \"model\": \"\", \"reasoning_effort\": \"\", \"thread_id\": \"task_b60114cca1d5\", \"files\": 0, \"session_reused\": false, \"session_opened_for_task_id\": \"task_a6430f6102f4\", \"session_reused_from_task_id\": \"\", \"session_task_title\": \"整理本周周报\", \"task_title\": \"整理本周周报\", \"title_source\": \"auto\", \"session_rotated\": true, \"handoff_from_day\": \"2026-12-26\", \"resumed_from\": \"task_8a5b2e7612dd\"}, \"s9\": {\"session_id\": \"sess_4312ea9a08\", \"platform\": \"workbuddy\", \"alias\": \"\", \"title\": \"整理本周周报\", \"cwd\": \"D:\\\\Personal\\\\Temp\\\\dp-k681-p5ucgvuz\\\\hub-workspaces\\\\workbuddy\", \"remote_session_id\": \"\", \"created_at\": 1798228549845, \"updated_at\": 1798228549845, \"thread_id\": \"task_b60114cca1d5\", \"task_title\": \"整理本周周报\", \"opened_task_id\": \"task_a6430f6102f4\", \"last_task_id\": \"task_a6430f6102f4\", \"reuse_count\": 0}, \"n_sessions\": 6}"
+    },
+    {
+      "name": "E3_same_day_after_rotation_reuses_new_session",
+      "ok": true,
+      "detail": "{\"e3\": {\"task_id\": \"task_903a256329a2\", \"status\": \"done\", \"platform\": \"workbuddy\", \"session_id\": \"sess_4312ea9a08\", \"requires_approval\": false, \"executor\": \"mock\", \"mock\": true, \"model\": \"\", \"reasoning_effort\": \"\", \"thread_id\": \"task_b60114cca1d5\", \"files\": 0, \"session_reused\": true, \"session_opened_for_task_id\": \"task_a6430f6102f4\", \"session_reused_from_task_id\": \"task_a6430f6102f4\", \"session_task_title\": \"整理本周周报\", \"task_title\": \"整理本周周报\", \"title_source\": \"auto\", \"session_rotated\": false, \"resumed_from\": \"task_a6430f6102f4\"}, \"s9\": {\"session_id\": \"sess_4312ea9a08\", \"platform\": \"workbuddy\", \"alias\": \"\", \"title\": \"整理本周周报\", \"cwd\": \"D:\\\\Personal\\\\Temp\\\\dp-k681-p5ucgvuz\\\\hub-workspaces\\\\workbuddy\", \"remote_session_id\": \"\", \"created_at\": 1798228549845, \"updated_at\": 1798228549863, \"thread_id\": \"task_b60114cca1d5\", \"task_title\": \"整理本周周报\", \"opened_task_id\": \"task_a6430f6102f4\", \"last_task_id\": \"task_903a256329a2\", \"reuse_count\": 1}}"
+    },
+    {
+      "name": "E4_legacy_unbound_session_adopted_by_task",
+      "ok": true,
+      "detail": "{\"L1\": {\"task_id\": \"task_31e8f681eb13\", \"status\": \"done\", \"platform\": \"workbuddy\", \"session_id\": \"sess_k681legacy\", \"requires_approval\": false, \"executor\": \"mock\", \"mock\": true, \"model\": \"\", \"reasoning_effort\": \"\", \"thread_id\": \"task_31e8f681eb13\", \"files\": 0, \"session_reused\": true, \"session_opened_for_task_id\": \"task_31e8f681eb13\", \"session_reused_from_task_id\": \"\", \"session_task_title\": \"旧会话接手续写周报\", \"task_title\": \"旧会话接手续写周报\", \"title_source\": \"auto\"}, \"sL\": {\"session_id\": \"sess_k681legacy\", \"platform\": \"workbuddy\", \"alias\": \"\", \"title\": \"旧版留下的会话\", \"cwd\": \"D:\\\\Personal\\\\Temp\\\\dp-k681-p5ucgvuz\\\\ws-legacy\", \"remote_session_id\": \"\", \"created_at\": 1798228549880, \"updated_at\": 1798228549881, \"thread_id\": \"task_31e8f681eb13\", \"task_title\": \"旧会话接手续写周报\", \"opened_task_id\": \"task_31e8f681eb13\", \"last_task_id\": \"task_31e8f681eb13\", \"reuse_count\": 1}}"
+    },
+    {
+      "name": "E5_adopted_legacy_session_reused_automatically",
+      "ok": true,
+      "detail": "{\"L2\": {\"task_id\": \"task_798820ebf91e\", \"status\": \"done\", \"platform\": \"workbuddy\", \"session_id\": \"sess_k681legacy\", \"requires_approval\": false, \"executor\": \"mock\", \"mock\": true, \"model\": \"\", \"reasoning_effort\": \"\", \"thread_id\": \"task_31e8f681eb13\", \"files\": 0, \"session_reused\": true, \"session_opened_for_task_id\": \"task_31e8f681eb13\", \"session_reused_from_task_id\": \"task_31e8f681eb13\", \"session_task_title\": \"旧会话接手续写周报\", \"task_title\": \"旧会话接手续写周报\", \"title_source\": \"auto\"}, \"sL2\": {\"session_id\": \"sess_k681legacy\", \"platform\": \"workbuddy\", \"alias\": \"\", \"title\": \"旧版留下的会话\", \"cwd\": \"D:\\\\Personal\\\\Temp\\\\dp-k681-p5ucgvuz\\\\ws-legacy\", \"remote_session_id\": \"\", \"created_at\": 1798228549880, \"updated_at\": 1798228549899, \"thread_id\": \"task_31e8f681eb13\", \"task_title\": \"旧会话接手续写周报\", \"opened_task_id\": \"task_31e8f681eb13\", \"last_task_id\": \"task_798820ebf91e\", \"reuse_count\": 2}}"
+    },
+    {
+      "name": "F1_list_sessions_exposes_task_binding_fields",
+      "ok": true,
+      "detail": "{\"sid9\": {\"session_id\": \"sess_4312ea9a08\", \"platform\": \"workbuddy\", \"alias\": \"\", \"title\": \"整理本周周报\", \"task_title\": \"整理本周周报\", \"thread_id\": \"task_b60114cca1d5\", \"opened_task_id\": \"task_a6430f6102f4\", \"last_task_id\": \"task_903a256329a2\", \"cwd\": \"D:\\\\Personal\\\\Temp\\\\dp-k681-p5ucgvuz\\\\hub-workspaces\\\\workbuddy\", \"remote_session_id\": \"\", \"remote_ready\": false, \"reuse_count\": 1, \"task_count\": 2, \"created_at\": 1798228549845, \"updated_at\": 1798228549863}, \"sidQ\": {\"session_id\": \"sess_faf2397d33\", \"platform\": \"qoder_cn\", \"alias\": \"\", \"title\": \"整理本周周报\", \"task_title\": \"整理本周周报\", \"thread_id\": \"task_b60114cca1d5\", \"opened_task_id\": \"task_40270d7f9693\", \"last_task_id\": \"task_d9ebc40c64fa\", \"cwd\": \"D:\\\\Personal\\\\Temp\\\\dp-k681-p5ucgvuz\\\\hub-workspaces\\\\qoder_cn\", \"remote_session_id\": \"\", \"remote_ready\": false, \"reuse_count\": 1, \"task_count\": 2, \"created_at\": 1798228549776, \"updated_at\": 1798228549804}}"
+    },
+    {
+      "name": "F2_list_sessions_query_by_title_thread_and_task",
+      "ok": true,
+      "detail": "{\"q_title\": [\"sess_4312ea9a08\", \"sess_bb3482b994\", \"sess_b37c2f4108\", \"sess_49ff88014c\"], \"q_thread\": [\"sess_4312ea9a08\", \"sess_bb3482b994\", \"sess_b37c2f4108\", \"sess_49ff88014c\"], \"q_task\": [\"sess_4312ea9a08\"]}"
+    },
+    {
+      "name": "F3_get_task_card_session_and_history",
+      "ok": true,
+      "detail": "{\"cur\": {\"session_id\": \"sess_4312ea9a08\", \"platform\": \"workbuddy\", \"alias\": \"\", \"title\": \"整理本周周报\", \"task_title\": \"整理本周周报\", \"thread_id\": \"task_b60114cca1d5\", \"opened_task_id\": \"task_a6430f6102f4\", \"last_task_id\": \"task_903a256329a2\", \"cwd\": \"D:\\\\Personal\\\\Temp\\\\dp-k681-p5ucgvuz\\\\hub-workspaces\\\\workbuddy\", \"remote_session_id\": \"\", \"remote_ready\": false, \"reuse_count\": 1, \"task_count\": 2, \"created_at\": 1798228549845, \"updated_at\": 1798228549863}, \"hist_ids\": [\"sess_4312ea9a08\", \"sess_49ff88014c\", \"sess_b37c2f4108\", \"sess_bb3482b994\", \"sess_faf2397d33\"], \"n\": 5}"
+    },
+    {
+      "name": "F4_task_card_doc_shows_session_binding",
+      "ok": true,
+      "detail": "# 任务卡：整理本周周报\n\n- 线程 ID：task_b60114cca1d5\n- 平台：workbuddy\n- 状态：已完成（done）\n- 最近 task_id：task_903a256329a2\n- 最近 session_id：sess_4312ea9a08\n- 会话绑定任务：《整理本周周报》（为任务 task_a6430f6102f4 而开；已复用 1 次；本线程同平台共 4 个会话；远程会话 未建立）\n- 工作目录：D:\\Personal\\Temp\\dp-k681-p5ucgvuz\\hub-workspaces\\workbuddy\n- 创建时间：2026-12-26\n- 最近更新：2026-12-26 03:55:49\n\n## 任务目标\n整理本周周报并生成周报.md\n\n## 最新日终总结\n共 12 次指令，日终状态：已完成。\n最近指令：这轮再补一句\n工作台反馈：[MOCK:workbuddy] 已收到任务（mock 模式）：这轮再补一句\n当日产物：无\n\n## 日终总结归档\n### 2026-12-26\n共 12 次指令，日终状态：已完成。\n最近指令：这轮再补一句\n工作台反馈：[MOCK:workbuddy] 已收到"
+    },
+    {
+      "name": "F5_get_task_card_tolerates_missing_or_orphan_session",
+      "ok": true,
+      "detail": "{\"orphan_session\": null, \"doc\": \"# 任务卡：孤儿卡片\\n\\n- 线程 ID：th_orphan_k681\\n- 平台：workbuddy\\n- 状态：已完成（done）\\n- 最近 task_id：\\n- 最近 session_id：sess_missing_k681\\n- 会话绑定任务：（会话记录缺失；续派由 Hub 自动复用本线程会话）\\n- 工作目录：（默认工作区）\\n- 创建时间：2026-12-26\\n- 最近更新：2026-12-26 \"}"
+    },
+    {
+      "name": "F6_list_task_board_rows_include_session_fields",
+      "ok": true,
+      "detail": "{\"A\": {\"thread_id\": \"task_b60114cca1d5\", \"platform\": \"workbuddy\", \"title\": \"整理本周周报\", \"title_source\": \"auto\", \"goal\": \"整理本周周报并生成周报.md\", \"summary\": \"共 12 次指令，日终状态：已完成。\\n最近指令：这轮再补一句\\n工作台反馈：[MOCK:workbuddy] 已收到任务（mock 模式）：这轮再补一句\\n当日产物：无\", \"status\": \"done\", \"status_label\": \"已完成\", \"latest_task_id\": \"task_903a256329a2\", \"session_id\": \"sess_4312ea9a08\", \"cwd\": \"D:\\\\Personal\\\\Temp\\\\dp-k681-p5ucgvuz\\\\hub-workspaces\\\\workbuddy\", \"session_task_title\": \"整理本周周报\", \"session_thread_id\": \"task_b60114cca1d5\", \"session_reuse_count\": 1, \"session_count\": 4, \"created_at\": 1798228549605, \"updated_at\": 1798228549864, \"artifacts\": [], \"artifact_count\": 0, \"doc_path\": \"D:\\\\Personal\\\\Temp\\\\dp-k681-p5ucgvuz\\\\boards\\\\tasks\\\\task_b60114cca1d5.md\"}, \"B\": {\"thread_id\": \"task_e02b51f70271\", \"platform\": \"workbuddy\", \"title\": \"独立任务：整理报销单\", \"title_source\": \"auto\", \"goal\": \"独立任务：整理报销单\", \"summary\": \"共 2 次指令，日终状态：已完成。\\n最近指令：B 线程第二步\\n工作台反馈：[MOCK:workbuddy] 已收到任务（mock 模式）：B 线程第二步\\n当日产物：无\", \"status\": \"done\", \"status_label\": \"已完成\", \"latest_task_id\": \"task_9ad61503d681\", \"session_id\": \"sess_698f04ec58\", \"cwd\": \"D:\\\\Personal\\\\Temp\\\\dp-k681-p5ucgvuz\\\\hub-workspaces\\\\workbuddy\", \"session_task_title\": \"独立任务：整理报销单\", \"session_thread_id\": \"task_e02b51f70271\", \"session_reuse_count\": 1, \"session_count\": 1, \"created_at\": 1798228549720, \"updated_at\": 1798228549739, \"artifacts\": [], \"artifact_count\": 0, \"doc_path\": \"D:\\\\Personal\\\\Temp\\\\dp-k681-p5ucgvuz\\\\boards\\\\tasks\\\\task_e02b51f70271.md\"}}"
+    },
+    {
+      "name": "G1_lead_prompt_and_reminder_pin_session_to_task",
+      "ok": true,
+      "detail": "{\"op_len\": 3426, \"hr\": \"（提醒：需要工作台干活必须调用 workbench_hub MCP 工具；新任务 dispatch_task 传 title=动作+对象短名（≤18字），按名字找任务先用 search_tasks，改名用 rename_task；指代任务先用 search_tasks/get_task_card，不确定先问清并确认；同一任务续派用 resume_task 或 dispatch_task(task_ref=thread_id, session 留空) 复用原会话，禁止每句话 session=\\\"new\\\" 新开窗口，只有明确另开才 force_new=true；高风险走 waiting_approval；用户点名模型/强度要传 model/reasoning_effort；不能编造完成。）\\n\"}"
+    },
+    {
+      "name": "G2_hub_bridge_rows_include_session_binding",
+      "ok": true,
+      "detail": "{\"rowA\": {\"thread_id\": \"task_b60114cca1d5\", \"platform\": \"workbuddy\", \"title\": \"整理本周周报\", \"goal\": \"整理本周周报并生成周报.md\", \"summary\": \"共 12 次指令，日终状态：已完成。\\n最近指令：这轮再补一句\\n工作台反馈：[MOCK:workbuddy] 已收到任务（mock 模式）：这轮再补一句\\n当日产物：无\", \"status\": \"done\", \"status_label\": \"已完成\", \"latest_task_id\": \"task_903a256329a2\", \"updated_at\": 1798228549864, \"created_at\": 1798228549605, \"session_id\": \"sess_4312ea9a08\", \"session_task_title\": \"整理本周周报\", \"session_reuse_count\": 1}, \"rowB\": {\"thread_id\": \"task_e02b51f70271\", \"platform\": \"workbuddy\", \"title\": \"独立任务：整理报销单\", \"goal\": \"独立任务：整理报销单\", \"summary\": \"共 2 次指令，日终状态：已完成。\\n最近指令：B 线程第二步\\n工作台反馈：[MOCK:workbuddy] 已收到任务（mock 模式）：B 线程第二步\\n当日产物：无\", \"status\": \"done\", \"status_label\": \"已完成\", \"latest_task_id\": \"task_9ad61503d681\", \"updated_at\": 1798228549739, \"created_at\": 1798228549720, \"session_id\": \"sess_698f04ec58\", \"session_task_title\": \"独立任务：整理报销单\", \"session_reuse_count\": 1}}"
+    },
+    {
+      "name": "G3_board_prompt_text_shows_session_and_new_usage",
+      "ok": true,
+      "detail": "{\"len\": 1103, \"text\": \"【任务总板】共 3 个任务（进行中 0 / 待审批 0 / 已完成 3 / 搁置·失败 0）\\n- task_31e8f681eb13｜小布 · WorkBuddy｜旧会话接手续写周报｜已完成｜12-26 03:55｜会话 sess_k681legacy\\n- task_b60114cca1d5｜小布 · WorkBuddy｜整理本周周报｜已完成｜12-26 03:55｜会话 sess_4312ea9a08\\n- task_e02b51f70271｜小布 · WorkBuddy｜独立任务：整理报销单｜已完成｜12-26 03:55｜会话 sess_698f04ec58\\n用法：用户提到/指代某个任务时用 search_tasks(query) 或 get_task_card(thread_id) 查看任务卡；项目名=动作+对象短名（≤18字，重名自动带·2），派新任务时在 dispatch_task 传 title（如“整理本周周报”），改名用 rename_task(thread_id,title)；同一任务续派必须 resume_task(task_id, prompt) 或 dispatch_task(task_ref=thread_id, session 留空)，Hub 会复用该任务已开的会话，禁止每句话 session=new 新开窗口；只有明确另开才 force_new=true；新任务才 dispatch_task（session 留空/auto）；不确定是哪个任务时调用 ask_task_clarification 向用户确认，不能猜。\\n【工作区记忆】下面是跨开关/重启\"}"
+    },
+    {
+      "name": "G4_hub_bridge_reads_old_db_without_binding_columns",
+      "ok": true,
+      "detail": "[{\"thread_id\": \"th_old_bridge\", \"platform\": \"workbuddy\", \"title\": \"旧库任务\", \"goal\": \"\", \"summary\": \"\", \"status\": \"done\", \"status_label\": \"已完成\", \"latest_task_id\": \"\", \"updated_at\": 1700000000000, \"created_at\": 0, \"session_id\": \"\", \"session_task_title\": \"\", \"session_reuse_count\": 0}]"
+    },
+    {
+      "name": "G5_board_prompt_text_keeps_usage_within_budget_under_many_tasks",
+      "ok": true,
+      "detail": "{\"len\": 1515, \"tail\": \"\\n【工作区记忆】下面是跨开关/重启保留的真实任务记录（日期词已按今天换算）：\\n- 今天（12-26 03:55→12-26 03:55）｜小布｜旧会话接手续写周报｜已完成｜task_id=task_798820ebf91e\\n- 今天（12-26 03:55→12-26 03:55）｜小布｜旧会话接手续写周报｜已完成｜task_id=task_31e8f681eb13\\n- 今天（12-26 03:55→12-26 03:55）｜小布｜整理本周周报｜已完成｜task_id=task_903a256329a2\\n- 2026-12-27（12-26 03:55→12-26 03:55）｜小布｜整理本周周报｜已完成｜task_id=task_a6430f6102f4\\n- 今天（12-26 03:55→12-26 03:55）｜小布｜整理本周周报｜已完成｜task_id=task_8a5b2e7612dd\\n- 今天（12-26 03:55…\"}"
+    }
+  ]
+}

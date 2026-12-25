@@ -32,6 +32,7 @@ KIND_LABELS = {
     "observe": "观察",
     "lead_chat": "找总管",
     "lead_note": "给总管的小票",
+    "explore": "自主探索",
 }
 TICKET_STATUS_LABELS = {
     "pending": "等你看",
@@ -692,7 +693,17 @@ def tick(session_id: str = "", now_ms: int | None = None, force: bool = False,
         else:
             # 手动「让它转转」记 manual，不占自动探索的每日名额（K326）。
             observed = _observe_inner(conn, sid, day, now, origin="manual" if force else "auto")
+        from . import self_explore
+        explore_res = {"ok": True, "skipped": "disabled", "run": None}
+        if not skip_reason or skip_reason in ("cooldown", "daily_cap"):
+            try:
+                explore_res = self_explore.explore(sid, manual=bool(force), now_ms=now)
+            except Exception as _exc:  # noqa: BLE001
+                _log_exc("autonomy.tick.explore", _exc)
+                explore_res = {"ok": False, "error": "exception", "run": None}
         created = observed.get("created")
+        if not created and explore_res.get("run"):
+            created = explore_res["run"]
         ticket = ensure_ticket(sid, now, force=bool(created)) if created else _ticket_for_day(conn, sid, day)
         chat = None
         if allow_lead:
@@ -702,7 +713,7 @@ def tick(session_id: str = "", now_ms: int | None = None, force: bool = False,
                 _log_exc("autonomy.tick.chat", _exc)
                 chat = {"ok": False, "error": "exception"}
         return {"ok": True, "skipped": skip_reason or ("" if created else (observed.get("skipped") or "no_new")),
-                "created": created, "ticket": ticket, "chat": chat}
+                "created": created, "explore": explore_res, "ticket": ticket, "chat": chat}
 
 
 def _chat_row_to_dict(row) -> dict | None:
@@ -1143,8 +1154,15 @@ def overview(session_id: str = "", now_ms: int | None = None) -> dict:
     chat_list = [_chat_row_to_dict(r) for r in chats]
     gate = _gate_state(conn, now)
     lead_on = bool(lead.is_enabled())
+    try:
+        from . import self_explore as _se
+        se_overview = _se.overview(sid, now)
+    except Exception as _exc:  # noqa: BLE001
+        _log_exc("autonomy.overview.self_explore", _exc)
+        se_overview = {"ok": False}
     return {
         "ok": True,
+        "self_explore": se_overview,
         "session_id": sid,
         "day": day,
         "enabled": _flag(cfg, "assistant.autonomy_enabled", True),

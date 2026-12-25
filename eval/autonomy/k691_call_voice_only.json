@@ -65,7 +65,7 @@
     {
       "name": "POST /api/call/session 建临时通话会话",
       "ok": true,
-      "detail": "{\"ok\": true, \"session_id\": \"call_74c745feaf25447a9ecb\"}"
+      "detail": "{\"ok\": true, \"session_id\": \"call_8422ca2c4cb6429ca018\"}"
     },
     {
       "name": "普通主会话不能冒充通话会话",
@@ -90,7 +90,7 @@
     {
       "name": "临时会话保留两轮上下文且用户这句按语音口径",
       "ok": true,
-      "detail": "[{\"id\": \"a1344421403148a195dc6b7a2e1126f8\", \"seq\": 1, \"role\": \"user\", \"content\": \"今天晚上吃什么\", \"content_type\": \"voice\", \"input_mode\": \"voice\", \"time\": 1798204175436, \"source\": \"\", \"audio\": \"\", \"audio_ms\": 0, \"speaker\": \"\", \"bracket\": \"\", \"attachments\": []}, {\"id\": \"9b1dedcc4384430d8171ec91a2776e07\", \"seq\": 2, \"role\": \"assistant\", \"content\": \"嗯，我在听。\", \"content_type\": \"text\", \"input_mode\": \"text\", \"time\": 1798204176148, \"source\": \"k691-test\", \"audio\": \"\", \"audio_ms\": 0, \"speaker\": \"\", \"bracket\": \"\", \"attachments\": [], \"bubbles\": [\"嗯，我在听。\"]}]"
+      "detail": "[{\"id\": \"b8ed84cd40274a7e90a397861e47b066\", \"seq\": 1, \"role\": \"user\", \"content\": \"今天晚上吃什么\", \"content_type\": \"voice\", \"input_mode\": \"voice\", \"time\": 1798228594441, \"source\": \"\", \"audio\": \"\", \"audio_ms\": 0, \"speaker\": \"\", \"bracket\": \"\", \"attachments\": []}, {\"id\": \"aea4c520c57d4c9abb46fe7e702b4d3f\", \"seq\": 2, \"role\": \"assistant\", \"content\": \"嗯，我在听。\", \"content_type\": \"text\", \"input_mode\": \"text\", \"time\": 1798228595081, \"source\": \"k691-test\", \"audio\": \"\", \"audio_ms\": 0, \"speaker\": \"\", \"bracket\": \"\", \"attachments\": [], \"bubbles\": [\"嗯，我在听。\"]}]"
     },
     {
       "name": "DELETE /api/call/session 清理临时会话",
@@ -100,12 +100,12 @@
     {
       "name": "POST /api/call/save 落一条电话录音",
       "ok": true,
-      "detail": "{\"ok\": true, \"clip\": \"886a667be18d4b77.wav\", \"ms\": 42000, \"text\": \"今天聊了晚饭吃面\", \"seq\": 1, \"message_id\": \"dd4f6e262cc841c6932eba7ae3f083c0\", \"time\": 1798204176190}"
+      "detail": "{\"ok\": true, \"clip\": \"9cc697a7863b44da.wav\", \"ms\": 42000, \"text\": \"今天聊了晚饭吃面\", \"seq\": 1, \"message_id\": \"d5eb1cee388e4e00a3f36a48b16fdfa8\", \"time\": 1798228595120}"
     },
     {
       "name": "挂断后主聊天记录只有一条电话录音",
       "ok": true,
-      "detail": "[{\"id\": \"dd4f6e262cc841c6932eba7ae3f083c0\", \"seq\": 1, \"role\": \"user\", \"content\": \"今天聊了晚饭吃面\", \"content_type\": \"voice\", \"input_mode\": \"call\", \"time\": 1798204176190, \"source\": \"\", \"audio\": \"886a667be18d4b77.wav\", \"audio_ms\": 42000, \"speaker\": \"\", \"bracket\": \"\", \"attachments\": []}]"
+      "detail": "[{\"id\": \"d5eb1cee388e4e00a3f36a48b16fdfa8\", \"seq\": 1, \"role\": \"user\", \"content\": \"今天聊了晚饭吃面\", \"content_type\": \"voice\", \"input_mode\": \"call\", \"time\": 1798228595120, \"source\": \"\", \"audio\": \"9cc697a7863b44da.wav\", \"audio_ms\": 42000, \"speaker\": \"\", \"bracket\": \"\", \"attachments\": []}]"
     },
     {
       "name": "主会话其它消息数仍为 0（通话每轮未污染）",

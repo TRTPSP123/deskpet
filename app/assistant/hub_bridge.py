@@ -18,6 +18,7 @@ from ..core.safe import log_exc as _log_exc
 from . import lead, nicknames as _nick
 
 _HUB_MOD = None
+_HUB_MOD_KEY = None
 _HUB_MOD_LOCK = threading.Lock()
 
 
@@ -31,6 +32,14 @@ def _db_path() -> Path:
     return lead.hub_db_path()
 
 
+def reset_hub_module() -> None:
+    """K694：存储位置改了之后强制重载 Hub 模块，避免模块里旧 DEFAULT_DB 还指着 C 盘旧路径。"""
+    global _HUB_MOD, _HUB_MOD_KEY
+    with _HUB_MOD_LOCK:
+        _HUB_MOD = None
+        _HUB_MOD_KEY = None
+
+
 def _connect() -> sqlite3.Connection:
     dbp = _db_path()
     if not dbp.exists():
@@ -41,12 +50,23 @@ def _connect() -> sqlite3.Connection:
     return conn
 
 
+def sync_hub_env() -> None:
+    """把当前生效的 Hub 路径写进环境变量（不是 setdefault：路径切换后必须覆盖旧值）。"""
+    os.environ["WORKBENCH_HUB_DB"] = str(lead.hub_db_path())
+    os.environ["WORKBENCH_HUB_WORKSPACE"] = str(lead.hub_workspace_root())
+    os.environ["WORKBENCH_HUB_CLI_ROOT"] = str(lead.cli_root())
+    os.environ["WORKBENCH_HUB_NODE"] = str(lead.node_exe())
+
+
 def _load_hub_module():
-    global _HUB_MOD
+    global _HUB_MOD, _HUB_MOD_KEY
     with _HUB_MOD_LOCK:
-        if _HUB_MOD is not None:
-            return _HUB_MOD
         script = lead.hub_script_path()
+        key = (str(script), str(lead.hub_db_path()), str(lead.hub_workspace_root()),
+               str(lead.cli_root()), str(lead.node_exe()))
+        if _HUB_MOD is not None and _HUB_MOD_KEY == key:
+            sync_hub_env()
+            return _HUB_MOD
         if not script.exists():
             raise ApprovalError(f"Hub 脚本不存在：{script}", "hub_script_missing")
         spec = importlib.util.spec_from_file_location("deskpet_workbench_hub", str(script))
@@ -55,12 +75,17 @@ def _load_hub_module():
         mod = importlib.util.module_from_spec(spec)
         # Hub 脚本在导入时读取这些环境变量；桌宠进程内执行审批放行任务时也要和
         # 总管 MCP 用同一份路径，否则装到别的机器上会落回写死的 F 盘旧路径。
-        os.environ.setdefault("WORKBENCH_HUB_DB", str(lead.hub_db_path()))
-        os.environ.setdefault("WORKBENCH_HUB_WORKSPACE", str(lead.hub_workspace_root()))
-        os.environ.setdefault("WORKBENCH_HUB_CLI_ROOT", str(lead.cli_root()))
-        os.environ.setdefault("WORKBENCH_HUB_NODE", str(lead.node_exe()))
+        sync_hub_env()
+        os.environ.setdefault("WORKBENCH_HUB_XHX_PYTHON", "")
+        if not os.environ.get("WORKBENCH_HUB_XHX_PYTHON"):
+            for cand in (Path(r"F:\AITools\playwright-runtime\python.exe"),
+                         Path(r"F:\AITools\playwright-runtime\Scripts\python.exe")):
+                if cand.is_file():
+                    os.environ["WORKBENCH_HUB_XHX_PYTHON"] = str(cand)
+                    break
         spec.loader.exec_module(mod)
         _HUB_MOD = mod
+        _HUB_MOD_KEY = key
         return mod
 
 
@@ -192,7 +217,14 @@ def decide_approval(task_id: str, decision: str, note: str = "") -> dict:
     finally:
         conn.close()
 
-    threading.Thread(target=_run_worker, args=(str(_db_path()), task_id), daemon=True).start()
+    # K694：审批放行后拉起独立 worker 进程（跨总管轮次/AI 开关存活），不再用桌宠进程内 daemon 线程。
+    try:
+        mod = _load_hub_module()
+        mod.spawn_task_worker(str(_db_path()), task_id)
+    except Exception as exc:  # noqa: BLE001
+        _log_exc("assistant.hub_bridge.spawn_worker", exc)
+        _mark_worker_failed(str(_db_path()), task_id, f"WORKER_SPAWN_FAILED: {type(exc).__name__}: {exc}")
+        raise ApprovalError(f"任务已放行，但执行器启动失败：{type(exc).__name__}: {exc}", "worker_spawn_failed") from exc
     return {"ok": True, "task_id": task_id, "decision": "approve", "status": "queued"}
 
 
@@ -796,6 +828,116 @@ def task_board_snapshot(limit: int = 12) -> dict:
             "pending_clarification": pending_clarification()}
 
 
+def _day_word(ts_ms, day_key: str = "") -> str:
+    """K694：工作区记忆日期口径（今天/昨天/前天/N天前）。"""
+    import datetime as _dt
+    today = _dt.date.today()
+    d = None
+    raw = str(day_key or "").strip()
+    if len(raw) == 10:
+        try:
+            d = _dt.date.fromisoformat(raw)
+        except ValueError:
+            d = None
+    if d is None:
+        try:
+            ts = int(ts_ms or 0)
+            d = _dt.datetime.fromtimestamp(ts / 1000.0).date() if ts > 0 else today
+        except Exception:
+            d = today
+    delta = (today - d).days
+    if delta == 0:
+        return "今天"
+    if delta == 1:
+        return "昨天"
+    if delta == 2:
+        return "前天"
+    if delta > 2:
+        return f"{delta}天前"
+    return d.isoformat()
+
+
+def workspace_memory_rows(limit: int = 8) -> list[dict]:
+    """K694：持久工作区记忆（来自 Hub tasks + task_cards，只读）：日期口径/员工/状态/是否已汇报/起止。"""
+    try:
+        limit = max(1, min(int(limit), 30))
+    except Exception:
+        limit = 8
+    conn = None
+    try:
+        conn = _hub_read_conn()
+        if not conn or not _has_table(conn, "tasks"):
+            return []
+        cols = {r[1] for r in conn.execute("PRAGMA table_info(tasks)").fetchall()}
+        if not {"id", "platform", "status"}.issubset(cols):
+            return []
+        def col(name, default="''"):
+            return name if name in cols else default
+        cards = {}
+        try:
+            if _has_table(conn, "task_cards"):
+                for c in conn.execute("SELECT thread_id,title FROM task_cards").fetchall():
+                    cards[c["thread_id"]] = c["title"] or ""
+        except Exception:
+            cards = {}
+        rows = conn.execute(
+            f"SELECT id, platform, status, prompt, {col('thread_id')} AS thread_id, "
+            f"{col('day_key')} AS day_key, {col('created_at','0')} AS created_at, "
+            f"{col('updated_at','created_at')} AS updated_at, {col('reported_at','0')} AS reported_at, "
+            f"{col('resume_count','0')} AS resume_count, {col('recovered','0')} AS recovered "
+            f"FROM tasks ORDER BY {col('updated_at','created_at')} DESC LIMIT ?", (max(limit * 4, 30),)).fetchall()
+        out = []
+        for r in rows:
+            if len(out) >= limit:
+                break
+            if is_probe_task(r["prompt"]):
+                continue
+            platform = str(r["platform"] or "").lower()
+            title = (cards.get(r["thread_id"] or "", "") or _bubble_title(" ".join(str(r["prompt"] or "").split()))[:40])
+            st = str(r["status"] or "")
+            out.append({
+                "task_id": str(r["id"] or ""), "title": title, "platform": platform,
+                "nickname": _nick.nickname(platform), "platform_label": _nick.label(platform),
+                "status": st, "status_label": _STATUS_LABELS.get(st, st or "未知"),
+                "day_key": str(r["day_key"] or ""), "day_word": _day_word(r["created_at"], r["day_key"] or ""),
+                "created_at": int(r["created_at"] or 0), "updated_at": int(r["updated_at"] or 0),
+                "reported": bool(int(r["reported_at"] or 0)),
+                "reported_at": int(r["reported_at"] or 0),
+                "resume_count": int(r["resume_count"] or 0),
+                "recovered": bool(int(r["recovered"] or 0)),
+            })
+        return out
+    except Exception:
+        return []
+    finally:
+        if conn is not None:
+            conn.close()
+
+
+def workspace_memory_text(limit: int = 6) -> str:
+    rows = workspace_memory_rows(limit)
+    if not rows:
+        return ""
+    lines = ["【工作区记忆】下面是跨开关/重启保留的真实任务记录（日期词已按今天换算）："]
+    for r in rows:
+        try:
+            st = time.strftime("%m-%d %H:%M", time.localtime(float(r["created_at"] or 0) / 1000.0))
+            en = time.strftime("%m-%d %H:%M", time.localtime(float(r["updated_at"] or 0) / 1000.0))
+        except Exception:
+            st = en = ""
+        flags = []
+        if r["recovered"] or r["resume_count"]:
+            flags.append("中断后已续跑")
+        if r["reported"]:
+            flags.append("已汇报")
+        lines.append(
+            f"- {r['day_word']}（{st}→{en}）｜{r['nickname']}｜{r['title'][:28]}｜{r['status_label']}"
+            + ("｜" + "·".join(flags) if flags else "") + f"｜task_id={r['task_id']}")
+    lines.append("用法：用户问「昨天/今天/之前那个任务怎么样/怎么没返回来」，按上面日期词、员工昵称和任务卡真实状态回答；"
+                 "已完成但之前没汇报的，桌宠会自动补报一次，你别重复汇报；中断续跑中的别当成刚发生，也别说成已完成。")
+    return "\n".join(lines)
+
+
 def board_prompt_text(limit: int = 12) -> str:
     """总管每轮注入的紧凑任务总板（只含一行摘要 + 待确认问题，不含任务全文）。"""
     try:
@@ -832,8 +974,16 @@ def board_prompt_text(limit: int = 12) -> str:
         tail_lines.append(
             f"【待确认问题】还没得到用户回答：“{str(pc.get('question',''))[:160]}”。候选：{cand_txt}。"
             "若用户回答“是/对”→确认对应候选并先调用 clear_task_clarification；“不是/不知道”→继续问细节或重列候选；不要猜。")
-    # K681：先给用法与待确认问题留足预算；任务行放不下就截断并注明还有多少条，保证续派规则不被 1600 字上限切掉
-    budget = 1600 - len(head) - 1 - sum(len(t) + 1 for t in tail_lines)
+    # K694：工作区记忆也计入 1600 字上限，避免把总板规则挤出去
+    mem_tail = ""
+    try:
+        mem_tail = workspace_memory_text(6) or ""
+    except Exception:
+        mem_tail = ""
+    if len(mem_tail) > 420:
+        mem_tail = mem_tail[:418] + "…"
+    # K681：先给用法、待确认问题与工作区记忆留足预算；任务行放不下就截断并注明还有多少条
+    budget = 1600 - len(head) - 1 - sum(len(t) + 1 for t in tail_lines) - ((len(mem_tail) + 1) if mem_tail else 0)
     chosen: list[str] = []
     used = 0
     dropped = 0
@@ -853,6 +1003,84 @@ def board_prompt_text(limit: int = 12) -> str:
         chosen.append(f"- （还有 {rest} 个任务，调用 list_task_board 查看）")
     lines = [head] + chosen + tail_lines
     text = "\n".join(lines)
-    if len(text) > 1600:
-        text = text[:1590] + "…"
-    return text
+    allow = 1600 - ((len(mem_tail) + 1) if mem_tail else 0)
+    if len(text) > allow:
+        text = text[:max(0, allow - 1)] + "…"
+    if mem_tail:
+        text = text + "\n" + mem_tail
+    return text[:1600]
+
+
+# ---------- K694：工作台直派（按需生成文档用）与任务查询 ----------
+def task_by_id(task_id: str) -> dict:
+    """只读单条 task（状态/结果/回复/产物数），用于按需文档任务轮询。"""
+    tid = (task_id or "").strip()
+    if not tid:
+        return {}
+    conn = None
+    try:
+        conn = _hub_read_conn()
+        if not conn or not _has_table(conn, "tasks"):
+            return {}
+        cols = {r[1] for r in conn.execute("PRAGMA table_info(tasks)").fetchall()}
+        sel = ["id", "platform", "status", "result", "error", "updated_at", "created_at"]
+        for opt in ("reply_text", "thread_id", "day_key", "reported_at", "resume_count", "recovered"):
+            sel.append(opt if opt in cols else f"'' AS {opt}")
+        row = conn.execute(f"SELECT {', '.join(sel)} FROM tasks WHERE id=?", (tid,)).fetchone()
+        if not row:
+            return {}
+        out = {k: row[k] for k in row.keys()}
+        raw = out.get("result") or ""
+        reply = str(out.get("reply_text") or "")
+        if not reply and raw:
+            try:
+                parsed = json.loads(raw) if isinstance(raw, str) else raw
+                if isinstance(parsed, dict):
+                    reply = str(parsed.get("reply") or parsed.get("result") or parsed.get("text") or "")
+            except Exception:
+                reply = str(raw)[:800]
+        out["reply_text"] = reply
+        return out
+    except Exception:
+        return {}
+    finally:
+        if conn is not None:
+            try:
+                conn.close()
+            except Exception:
+                pass
+
+
+def dispatch_document_task(prompt: str, title: str = "", preferred: str = "") -> dict:
+    """按需文档：把「生成文档」任务直接交给可用的 AI 工作台并落盘为独立 worker 任务。
+    先看 list_workbenches 真实可用性；没有可用工作台就如实返回 ok=False，不硬派、不假装。"""
+    from . import lead as _lead
+    mod = _load_hub_module()
+    hub = mod.Hub(_lead.hub_db_path())
+    try:
+        info = hub.list_workbenches()
+        items = list(info.get("workbenches") or [])
+        by_platform = {str(it.get("platform") or ""): it for it in items if isinstance(it, dict)}
+        order: list[str] = []
+        pref = str(preferred or "").strip().lower()
+        # 总管候选只默认小布/小豆；其它下级工作台只在首选不可用时尝试
+        if pref and pref in by_platform:
+            order.append(pref)
+        for p in ("doubao", "workbuddy", "qoder_cn", "xiaohuanxiong"):
+            if p not in order and p in by_platform:
+                order.append(p)
+        pick = next((p for p in order if by_platform.get(p, {}).get("available")), "")
+        if not pick:
+            return {"ok": False, "error": "no_available_workbench", "workbenches": items}
+        res = hub.dispatch_task(platform=pick, prompt=prompt, title=title, risk="low")
+        if res.get("requires_approval") and res.get("task_id"):
+            try:
+                decide_approval(str(res["task_id"]), "approve", "用户明确要求生成文档")
+            except Exception:
+                pass
+        return {"ok": True, "platform": pick, **res}
+    finally:
+        try:
+            hub.conn.close()
+        except Exception:
+            pass
