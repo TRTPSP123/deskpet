@@ -1181,6 +1181,211 @@ def _handle_library(t: str) -> dict | None:
     return None
 
 
+# ---------- K697：工作记忆自然语言入口（普通聊天不依赖总管开关） ----------
+def _cn_small_int(raw: str):
+    s = str(raw or "").strip()
+    if s.isdigit():
+        try:
+            return int(s)
+        except Exception:
+            return None
+    digits = {"零": 0, "一": 1, "二": 2, "两": 2, "三": 3, "四": 4, "五": 5,
+              "六": 6, "七": 7, "八": 8, "九": 9}
+    if s == "十":
+        return 10
+    if "十" in s:
+        a, _, b = s.partition("十")
+        tens = digits.get(a, 1) if a else 1
+        ones = digits.get(b, 0) if b else 0
+        return tens * 10 + ones
+    if len(s) == 1 and s in digits:
+        return digits[s]
+    return None
+
+
+def _guess_note_kind(text: str) -> str:
+    t = str(text or "")
+    if re.search(r"待确认|还没定|回头确认|待定|不确定|要先问|问问", t):
+        return "question"
+    if re.search(r"教训|经验|下次要|下次别|踩坑|复盘|记住这个坑", t):
+        return "lesson"
+    if re.search(r"必须|不能|不允许|截止|期限|约束|红线|统一用|一律|(?:周|星期|礼拜)[一二三四五六日天]?前|明天前|今天前|月底前|下班前|之前交", t):
+        return "constraint"
+    if re.search(r"决定|就按|以后就|定为|确定用|方案定", t):
+        return "decision"
+    if re.search(r"喜欢|不喜欢|偏好|习惯|口味|称呼我|叫我|以后都|别再|不要用|希望", t):
+        return "preference"
+    return "fact"
+
+
+def _parse_note_payload(rest: str) -> tuple[str, str]:
+    raw = str(rest or "").strip().strip("，,。.!！；; ")
+    raw = raw.strip("“”\"\'")
+    for sep in ("——", "—", "｜", "|"):
+        if sep in raw:
+            a, b = raw.split(sep, 1)
+            if a.strip() and b.strip() and len(a.strip()) <= 32:
+                return a.strip()[:60], b.strip()
+    # 「记住：标题：内容」这种两段式；避免把 http:// 或时间 HH:MM 当分隔
+    m = re.match(r"^([^：:]{2,24})[：:]\s*(.{2,})$", raw)
+    if m and not re.match(r"^https?$", m.group(1).strip(), re.I) and "://" not in raw:
+        return m.group(1).strip(), m.group(2).strip()
+    title = " ".join(raw.split())[:26] or "工作记忆"
+    return title, raw
+
+
+def _handle_workspace_memory(t: str, session_id: str = "", now: datetime.datetime | None = None) -> dict | None:
+    """「记住… / 工作记忆里有什么 / 查工作记忆… / 忘掉工作记忆里… / 今天工作简报」。"""
+    raw = (t or "").strip()
+    if not raw:
+        return None
+    try:
+        from ..assistant import work_memory as wm
+    except Exception:
+        return None
+    # A) 记住：只认明确前缀，避免把「记住了吗」「没记住」当写入
+    m = re.match(r"^(?:请|麻烦|帮我)?(?:你)?(?:记住|记一下|记下来|牢记|别忘了我说的)[：:，,\s]+(.{2,})$", raw)
+    if m and not re.match(r"^(?:吗|没|了|吧)", raw):
+        rest = m.group(1).strip()
+        if rest in ("吗", "了吗", "没有"):
+            return None
+        kind = _guess_note_kind(rest)
+        title, content = _parse_note_payload(rest)
+        try:
+            res = wm.remember({"kind": kind, "title": title, "content": content,
+                               "source": "user", "importance": 3})
+            note = res.get("note") or {}
+            label = note.get("kind_label") or "事实"
+            if res.get("duplicate"):
+                reply = f"这条我已经记着了：工作笔记《{note.get('title')}》[{label}]，不用重复记。"
+            elif res.get("superseded_id"):
+                reply = f"更新了工作笔记《{note.get('title')}》[{label}]，旧版我留着可追溯，以后按新版来。"
+            else:
+                reply = f"记下了，工作笔记《{note.get('title')}》[{label}]。以后做事我会按这个来。"
+            return _res(reply, "work_memory_remember",
+                        note_id=note.get("id", ""), note_kind=kind, duplicate=bool(res.get("duplicate")))
+        except wm.WorkMemoryError as exc:
+            if exc.code == "sensitive_blocked":
+                reply = "这类密码、密钥或银行卡信息我不写进工作记忆；真要记，建议你自己放进密码管理器。"
+            else:
+                reply = "这条没记下来：" + str(exc)
+            return _res(reply, "work_memory_remember_blocked", error_code=exc.code)
+        except Exception as exc:
+            return _res("工作记忆刚才没写进去：" + str(exc)[:80], "work_memory_error")
+
+    # B) 工作简报 / 交接班 / 工作回顾
+    if re.search(r"(工作简报|工作交接|交接班|交接一下|写.{0,6}工作简报|今天工作(?:总结|回顾))", raw) and len(raw) <= 30:
+        try:
+            day_m = re.search(r"(今天|今日|昨天|昨日)", raw)
+            day = ""
+            if day_m and day_m.group(1) in ("昨天", "昨日"):
+                day = (datetime.date.today() - datetime.timedelta(days=1)).isoformat()
+            res = wm.brief(day)
+            md = str(res.get("markdown") or "")
+            if len(md) > 1400:
+                md = md[:1390] + "\n…（完整简报可在工作区记忆面板查看/复制）"
+            return _res(md, "work_memory_brief", day=res.get("day", ""))
+        except Exception as exc:
+            return _res("工作简报生成失败：" + str(exc)[:80], "work_memory_error")
+    if re.search(r"(这周|本周|近一周|最近一周|近7天|最近七天).{0,6}(工作回顾|回顾|周报|总结)|(?:工作回顾|周报素材|周报).{0,4}(这周|本周|近一周)", raw):
+        try:
+            res = wm.review(7)
+            md = str(res.get("markdown") or "")
+            if len(md) > 1400:
+                md = md[:1390] + "\n…（完整回顾可在工作区记忆面板查看）"
+            return _res(md, "work_memory_review", days=7)
+        except Exception as exc:
+            return _res("工作回顾生成失败：" + str(exc)[:80], "work_memory_error")
+
+    # C) 忘掉工作记忆里的某条（必须带“工作记忆/工作笔记”字样，绝不误删个人记忆）
+    if any(w in raw for w in ("工作记忆", "工作笔记")) and re.search(r"忘掉|忘记|删掉|删除|去掉|清理", raw):
+        if re.search(r"别忘了|不要忘|别删|不要删|不能删", raw):
+            return None
+        try:
+            notes = wm.list_notes(limit=100)["notes"]
+            target = None
+            matches = []
+            idx_m = re.search(r"第\s*([0-9一二两三四五六七八九十]+)\s*条", raw)
+            if idx_m:
+                idx = _cn_small_int(idx_m.group(1))
+                if idx and 1 <= idx <= len(notes):
+                    target = notes[idx - 1]
+                elif idx:
+                    return _res(f"工作记忆里现在只有 {len(notes)} 条，没有第 {idx} 条。", "work_memory_forget_missing")
+            else:
+                q = raw
+                q = re.sub(r"^(?:请|麻烦|帮我)?(?:把)?(?:工作记忆|工作笔记)(?:里|中|里面)?(?:的)?", "", q)
+                q = re.sub(r"^(?:关于|有关)", "", q)
+                q = re.sub(r"^(?:请|麻烦|帮我)?(?:把)?(?:忘掉|忘记|删掉|删除|去掉|清理)(?:掉)?", "", q)
+                q = re.sub(r"^(?:工作记忆|工作笔记)(?:里|中|里面)?(?:的)?", "", q)
+                q = re.sub(r"^(?:关于|有关)", "", q)
+                q = re.sub(r"(?:的)?(?:那条|这一条|这条|记录|笔记|内容)?(?:给)?(?:我)?(?:忘掉|忘记|删掉|删除|去掉|清理)(?:掉)?(?:吧)?[。.!！]*$", "", q)
+                q = re.sub(r"的?(?:那条|这一条|这条|记录|笔记|内容)$", "", q)
+                q = re.sub(r"(?:的|吧)$", "", q).strip("，,。：: ")
+                if not q:
+                    return _res("要忘掉哪一条？可以说「忘掉工作记忆里第 2 条」或「忘掉工作记忆里关于周报的那条」。", "work_memory_forget_ask")
+                ql = q.lower()
+                for n in notes:
+                    hay = (str(n.get("title") or "") + " " + str(n.get("content") or "")).lower()
+                    if ql in hay:
+                        matches.append(n)
+                if len(matches) == 1:
+                    target = matches[0]
+                elif len(matches) > 1:
+                    cand = "；".join(f"《{n['title']}》" for n in matches[:4])
+                    return _res(f"关于「{q}」有 {len(matches)} 条工作记忆：{cand}。你要忘掉哪一条？可以说「忘掉工作记忆里第 N 条」，我先不动。",
+                                "work_memory_forget_ambiguous")
+                else:
+                    return _res(f"工作记忆里没找到关于「{q}」的笔记，没有删任何东西。", "work_memory_forget_missing")
+            if target:
+                wm.forget(target["id"])
+                return _res(f"已忘掉工作笔记《{target['title']}》（{target.get('kind_label','')}）。以后不会再拿它当背景。",
+                            "work_memory_forget", note_id=target["id"], title=target["title"])
+        except Exception as exc:
+            return _res("删除工作记忆失败：" + str(exc)[:80], "work_memory_error")
+
+    # D) 查工作记忆 / 列表
+    is_mem_word = any(w in raw for w in ("工作记忆", "工作笔记"))
+    search_m = re.match(r"^(?:请|帮我)?(?:查|找|搜|搜一下|检索)(?:一下)?(?:工作记忆|工作笔记)(?:里|中|里面)?(?:有没有|关于|有关|的)?[：:，,\s]*(.*)$", raw)
+    has_m = re.match(r"工作(?:记忆|笔记)(?:里|中|里面)?(?:有没有|有关于|关于)[：:，,\s]*(.+?)(?:的(?:记录|笔记|内容|那条))?[？?。]*$", raw)
+    if search_m or has_m:
+        q = (search_m.group(1) if search_m else has_m.group(1)).strip("，,。？?：: ")
+        if not q:
+            raw = "工作记忆里有什么"  # 落到列表
+        else:
+            try:
+                res = wm.search(q, limit=5)
+                lines = [f"工作记忆里关于「{q}」找到 {len(res['notes'])} 条笔记 / {len(res['tasks'])} 条任务："]
+                for n in res["notes"][:5]:
+                    pin = "📌" if n.get("pinned") else ""
+                    lines.append(f"- {pin}[{n.get('kind_label')}] {n['title']}：{str(n.get('content') or '')[:90]}（{n.get('day_full','')}）")
+                for tk in res["tasks"][:5]:
+                    lines.append(f"- 任务｜{tk['day_full']}｜{tk['nickname']}｜{tk['title']}｜{tk['status_label']}")
+                if len(lines) == 1:
+                    lines.append("没找到相关记录，我不会编；可以换个关键词，或在工作区记忆面板手动添加。")
+                return _res("\n".join(lines), "work_memory_search", query=q)
+            except Exception as exc:
+                return _res("查工作记忆失败：" + str(exc)[:80], "work_memory_error")
+    if is_mem_word and re.search(r"(有什么|有哪些|内容|列表|看看|查看|列出|打开|情况|多少条|记了什么|记住了什么)", raw) and not re.search(r"任务|新闻|早报|晚报|文件|提醒", raw):
+        try:
+            res = wm.list_notes(limit=10)
+            notes = res.get("notes") or []
+            if not notes:
+                return _res("工作记忆里还没有工作笔记。可以说「记住：周五前交周报」，或在 AI 工作台的工作区记忆面板添加。",
+                            "work_memory_list")
+            lines = [f"工作记忆里现在有 {res.get('count', len(notes))} 条工作笔记："]
+            for i, n in enumerate(notes[:10], 1):
+                pin = "📌" if n.get("pinned") else ""
+                lines.append(f"{i}. {pin}[{n.get('kind_label')}] {n['title']}（{n.get('day_full','')}）")
+            if res.get("total_matched", len(notes)) > 10:
+                lines.append(f"（还有 {res['total_matched'] - 10} 条，详细去工作区记忆面板看）")
+            lines.append("想找具体内容可以说「查工作记忆 关键词」；要删可以说「忘掉工作记忆里第 N 条」。")
+            return _res("\n".join(lines), "work_memory_list", count=res.get("count", len(notes)))
+        except Exception as exc:
+            return _res("读取工作记忆失败：" + str(exc)[:80], "work_memory_error")
+    return None
+
+
 def handle(text: str, session_id: str = "", now: datetime.datetime | None = None) -> dict | None:
     t = _strip_wake(text)
     if not t or len(t) > 500:
@@ -1199,9 +1404,9 @@ def handle(text: str, session_id: str = "", now: datetime.datetime | None = None
                 r = None
         if r:
             return r
-    for fn in (_handle_files, _handle_media, _handle_paper, _handle_self_explore, _handle_library, _handle_money):
+    for fn in (_handle_workspace_memory, _handle_files, _handle_media, _handle_paper, _handle_self_explore, _handle_library, _handle_money):
         try:
-            r = fn(t, session_id=session_id) if fn is _handle_self_explore else fn(t)
+            r = fn(t, session_id=session_id) if fn in (_handle_self_explore, _handle_workspace_memory) else fn(t)
         except TypeError:
             try:
                 r = fn(t)

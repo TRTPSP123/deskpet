@@ -104,7 +104,13 @@ def ledger_rows(limit: int = 20) -> list[dict]:
 def ledger_block(limit: int = 20) -> str:
     """普通聊天注入块：只给日期+任务名+状态，明确要求不编造详情。"""
     rows = ledger_rows(limit)
-    if not rows:
+    notes_block = ""
+    try:
+        from . import hub_bridge
+        notes_block = hub_bridge.workspace_notes_text(3) or ""
+    except Exception:
+        notes_block = ""
+    if not rows and not notes_block:
         return ""
     lines = ["\n\n【工作任务登记·只记状态】下面只知道日期、任务名和状态；具体做到哪、做了什么、材料在哪，"
              "你都不知道也不要编。对方问任务细节或要材料时，简短说明具体进展得问总管/让总管查任务卡，"
@@ -115,4 +121,7 @@ def ledger_block(limit: int = 20) -> str:
         title = " ".join(str(r.get("title") or "").split())[:36] or "未命名任务"
         st = str(r.get("status_label") or "未知")
         lines.append(f"- {day} {plat}《{title}》：{st}")
+    if notes_block:
+        lines.append("")
+        lines.append(notes_block)
     return "\n".join(lines)

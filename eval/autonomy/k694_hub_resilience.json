@@ -6,7 +6,7 @@
     {
       "name": "运行中关 AI：已开始子任务保持 running 不被杀",
       "ok": true,
-      "detail": "{'reconciled': [{'task_id': 't_live', 'action': 'alive', 'status': 'running', 'worker_pid': 2948}], 'count': 1, 'ok': True}"
+      "detail": "{'reconciled': [{'task_id': 't_live', 'action': 'alive', 'status': 'running', 'worker_pid': 13580}], 'count': 1, 'ok': True}"
     },
     {
       "name": "关 AI 期间完成的任务不主动汇报",
@@ -16,57 +16,57 @@
     {
       "name": "重开 AI 后自动补报完成未汇报任务一次，并带员工与结果",
       "ok": true,
-      "detail": "{'ok': True, 'reported': [{'task_id': 't_live', 'kind': 'late_done', 'day_word': '今天', 'title': '整理今天的新闻', 'seq': 2}]}"
+      "detail": "{'ok': True, 'reported': [{'task_id': 't_live', 'kind': 'late_done', 'day_word': '今天', 'title': '整理今天的新闻', 'seq': 2}], 'repaired': []}"
     },
     {
       "name": "补报只做一次，不重复汇报",
       "ok": true,
-      "detail": "{'ok': True, 'reported': []}"
+      "detail": "{'ok': True, 'reported': [], 'repaired': []}"
     },
     {
       "name": "总管轮次结束：子任务未完成时 wait_task 如实 timed_out，不报失联不重派",
       "ok": true,
-      "detail": "{'task': {'id': 't_long', 'platform': 'doubao', 'session_id': 'sess_test', 'parent_task_id': '', 'prompt': '整理今天的新闻', 'cwd': '', 'status': 'running', 'requires_approval': 0, 'executor': 'real', 'model': '', 'reasoning_effort': '', 'result': '', 'error': '', 'exit_code': 0, 'remote_session_id': '', 'created_at': 1798225809108, 'updated_at': 1798225809108, 'thread_id': 't_long', 'worker_pid': 2948, 'worker_started_at': 1798225809108, 'heartbeat_at': 1798225812108, 'resume_count': 0, 'reported_at': 0, 'day_key': '2026-12-26', 'recovered': 0, 'files': [], 'events': []}, 'timed_out': True, 'status': 'running', 'worker_lost': False, 'worker_alive': True, 'reconcile': {}}"
+      "detail": "{'task': {'id': 't_long', 'platform': 'doubao', 'session_id': 'sess_test', 'parent_task_id': '', 'prompt': '整理今天的新闻', 'cwd': '', 'status': 'running', 'requires_approval': 0, 'executor': 'real', 'model': '', 'reasoning_effort': '', 'result': '', 'error': '', 'exit_code': 0, 'remote_session_id': '', 'created_at': 1798252866284, 'updated_at': 1798252866284, 'thread_id': 't_long', 'worker_pid': 13580, 'worker_started_at': 1798252866284, 'heartbeat_at': 1798252869284, 'resume_count': 0, 'reported_at': 0, 'day_key': '2026-12-26', 'recovered': 0, 'files': [], 'events': []}, 'timed_out': True, 'status': 'running', 'worker_lost': False, 'worker_alive': True, 'reconcile': {}}"
     },
     {
       "name": "重开总管：执行器仍活着时继续等，不重复派活",
       "ok": true,
-      "detail": "{'task': {'id': 't_long', 'platform': 'doubao', 'session_id': 'sess_test', 'parent_task_id': '', 'prompt': '整理今天的新闻', 'cwd': '', 'status': 'running', 'requires_approval': 0, 'executor': 'real', 'model': '', 'reasoning_effort': '', 'result': '', 'error': '', 'exit_code': 0, 'remote_session_id': '', 'created_at': 1798225809108, 'updated_at': 1798225809108, 'thread_id': 't_long', 'worker_pid': 2948, 'worker_started_at': 1798225809108, 'heartbeat_at': 1798225812108, 'resume_count': 0, 'reported_at': 0, 'day_key': '2026-12-26', 'recovered': 0, 'files': [], 'events': []}, 'timed_out': True, 'status': 'running', 'worker_lost': False, 'worker_alive': True, 'reconcile': {}}"
+      "detail": "{'task': {'id': 't_long', 'platform': 'doubao', 'session_id': 'sess_test', 'parent_task_id': '', 'prompt': '整理今天的新闻', 'cwd': '', 'status': 'running', 'requires_approval': 0, 'executor': 'real', 'model': '', 'reasoning_effort': '', 'result': '', 'error': '', 'exit_code': 0, 'remote_session_id': '', 'created_at': 1798252866284, 'updated_at': 1798252866284, 'thread_id': 't_long', 'worker_pid': 13580, 'worker_started_at': 1798252866284, 'heartbeat_at': 1798252869284, 'resume_count': 0, 'reported_at': 0, 'day_key': '2026-12-26', 'recovered': 0, 'files': [], 'events': []}, 'timed_out': True, 'status': 'running', 'worker_lost': False, 'worker_alive': True, 'reconcile': {}}"
     },
     {
       "name": "子任务结束后 wait_task 拿到终态与结果",
       "ok": true,
-      "detail": "{'task': {'id': 't_long', 'platform': 'doubao', 'session_id': 'sess_test', 'parent_task_id': '', 'prompt': '整理今天的新闻', 'cwd': '', 'status': 'done', 'requires_approval': 0, 'executor': 'real', 'model': '', 'reasoning_effort': '', 'result': '{\"ok\": true, \"platform\": \"doubao\", \"reply\": \"新闻简报完成正文\"}', 'error': '', 'exit_code': 0, 'remote_session_id': '', 'created_at': 1798225809108, 'updated_at': 1798225812928, 'thread_id': 't_long', 'worker_pid': 2948, 'worker_started_at': 1798225809108, 'heartbeat_at': 1798225812108, 'resume_count': 0, 'reported_at': 0, 'day_key': '2026-12-26', 'recovered': 0, 'files': [], 'events': []}, 'timed_out': False, 'status': 'done', 'worker_lost': False, 'worker_alive': False, 'reconcile': {}}"
+      "detail": "{'task': {'id': 't_long', 'platform': 'doubao', 'session_id': 'sess_test', 'parent_task_id': '', 'prompt': '整理今天的新闻', 'cwd': '', 'status': 'done', 'requires_approval': 0, 'executor': 'real', 'model': '', 'reasoning_effort': '', 'result': '{\"ok\": true, \"platform\": \"doubao\", \"reply\": \"新闻简报完成正文\"}', 'error': '', 'exit_code': 0, 'remote_session_id': '', 'created_at': 1798252866284, 'updated_at': 1798252870124, 'thread_id': 't_long', 'worker_pid': 13580, 'worker_started_at': 1798252866284, 'heartbeat_at': 1798252869284, 'resume_count': 0, 'reported_at': 0, 'day_key': '2026-12-26', 'recovered': 0, 'files': [], 'events': []}, 'timed_out': False, 'status': 'done', 'worker_lost': False, 'worker_alive': False, 'reconcile': {}}"
     },
     {
       "name": "执行器死亡：自动续跑原 task_id 且拉起独立进程",
       "ok": true,
-      "detail": "{'task_id': 't_dead', 'action': 'resumed', 'status': 'running', 'attempt': 1, 'worker_pid': 2256}"
+      "detail": "{'task_id': 't_dead', 'action': 'resumed', 'status': 'running', 'attempt': 1, 'worker_pid': 15488}"
     },
     {
       "name": "续跑写入 task.reconciled / worker.spawned 事件",
       "ok": true,
-      "detail": "[{'type': 'worker.lost', 'detail': 'pid=999999 alive=0 status=running action=reconcile'}, {'type': 'task.reconciled', 'detail': 'worker_lost action=auto_resume attempt=1 keep_task_id=t_dead'}, {'type': 'worker.spawned', 'detail': 'pid=2256 detached=1'}]"
+      "detail": "[{'type': 'worker.lost', 'detail': 'pid=999999 alive=0 status=running action=reconcile'}, {'type': 'task.reconciled', 'detail': 'worker_lost action=auto_resume attempt=1 keep_task_id=t_dead'}, {'type': 'worker.spawned', 'detail': 'pid=15488 detached=1'}]"
     },
     {
       "name": "父进程/总管退出后 detached worker 仍把结果写回 done",
       "ok": true,
-      "detail": "{'id': 't_dead', 'platform': 'doubao', 'session_id': 'sess_test', 'parent_task_id': '', 'prompt': '整理今天的新闻', 'cwd': '', 'files_json': '[]', 'status': 'done', 'requires_approval': 0, 'executor': 'real', 'model': '', 'reasoning_effort': '', 'result': '{\"ok\": true, \"platform\": \"doubao\", \"reply\": \"昨晚新闻简报正文（来自独立执行器）\", \"recovered\": false}', 'error': '', 'exit_code': 0, 'remote_session_id': '', 'created_at': 1798225807951, 'updated_at': 1798225814131, 'thread_id': 't_dead', 'worker_pid': 2256, 'worker_started_at': 1798225812980, 'heartbeat_at': 1798225814131, 'resume_count': 1, 'reported_at': 0, 'day_key': '2026-12-26', 'recovered': 0}"
+      "detail": "{'id': 't_dead', 'platform': 'doubao', 'session_id': 'sess_test', 'parent_task_id': '', 'prompt': '整理今天的新闻', 'cwd': '', 'files_json': '[]', 'status': 'done', 'requires_approval': 0, 'executor': 'real', 'model': '', 'reasoning_effort': '', 'result': '{\"ok\": true, \"platform\": \"doubao\", \"reply\": \"昨晚新闻简报正文（来自独立执行器）\", \"recovered\": false}', 'error': '', 'exit_code': 0, 'remote_session_id': '', 'created_at': 1798252865148, 'updated_at': 1798252871369, 'thread_id': 't_dead', 'worker_pid': 15488, 'worker_started_at': 1798252870176, 'heartbeat_at': 1798252871369, 'resume_count': 1, 'reported_at': 0, 'day_key': '2026-12-26', 'recovered': 0}"
     },
     {
       "name": "续跑完成后 wait_task 直接返回 done，不重复执行",
       "ok": true,
-      "detail": "{'task': {'id': 't_dead', 'platform': 'doubao', 'session_id': 'sess_test', 'parent_task_id': '', 'prompt': '整理今天的新闻', 'cwd': '', 'status': 'done', 'requires_approval': 0, 'executor': 'real', 'model': '', 'reasoning_effort': '', 'result': '{\"ok\": true, \"platform\": \"doubao\", \"reply\": \"昨晚新闻简报正文（来自独立执行器）\", \"recovered\": false}', 'error': '', 'exit_code': 0, 'remote_session_id': '', 'created_at': 1798225807951, 'updated_at': 1798225814131, 'thread_id': 't_dead', 'worker_pid': 2256, 'worker_started_at': 1798225812980, 'heartbeat_at': 1798225814131, 'resume_count': 1, 'reported_at': 0, 'day_key': '2026-12-26', 'recovered': 0, 'files': [], 'events': [{'type': 'worker.lost', 'detail': 'pid=999999 alive=0 status=running action=reconcile', 'at': 1798225812963}, {'type': 'task.reconciled', 'detail': 'worker_lost action=auto_resume attempt=1 keep_task_id=t_dead', 'at': 1798225812964}, {'type': 'worker.spawned', 'detail': 'pid=2256 detached=1', 'at': 1798225812980}, {'type': 'task.completed', 'detail': 'fake_detached_worker', 'at': 1798225814131}]}, 'timed_out': False, 'status': 'done', 'worker_lost': False, 'worker_alive': False, 'reconcile': {}}"
+      "detail": "{'task': {'id': 't_dead', 'platform': 'doubao', 'session_id': 'sess_test', 'parent_task_id': '', 'prompt': '整理今天的新闻', 'cwd': '', 'status': 'done', 'requires_approval': 0, 'executor': 'real', 'model': '', 'reasoning_effort': '', 'result': '{\"ok\": true, \"platform\": \"doubao\", \"reply\": \"昨晚新闻简报正文（来自独立执行器）\", \"recovered\": false}', 'error': '', 'exit_code': 0, 'remote_session_id': '', 'created_at': 1798252865148, 'updated_at': 1798252871369, 'thread_id': 't_dead', 'worker_pid': 15488, 'worker_started_at': 1798252870176, 'heartbeat_at': 1798252871369, 'resume_count': 1, 'reported_at': 0, 'day_key': '2026-12-26', 'recovered': 0, 'files': [], 'events': [{'type': 'worker.lost', 'detail': 'pid=999999 alive=0 status=running action=reconcile', 'at': 1798252870160}, {'type': 'task.reconciled', 'detail': 'worker_lost action=auto_resume attempt=1 keep_task_id=t_dead', 'at': 1798252870161}, {'type': 'worker.spawned', 'detail': 'pid=15488 detached=1', 'at': 1798252870176}, {'type': 'task.completed', 'detail': 'fake_detached_worker', 'at': 1798252871369}]}, 'timed_out': False, 'status': 'done', 'worker_lost': False, 'worker_alive': False, 'reconcile': {}}"
     },
     {
       "name": "wait_task 遇失联任务立即对账返回（<2s），说明已续跑且不要重复派活",
       "ok": true,
-      "detail": "{'elapsed': 0.00458836555480957, 'w': {'task': {'id': 't_lost', 'platform': 'doubao', 'session_id': 'sess_test', 'parent_task_id': '', 'prompt': '整理今天的新闻', 'cwd': '', 'status': 'running', 'requires_approval': 0, 'executor': 'real', 'model': '', 'reasoning_effort': '', 'result': '', 'error': '', 'exit_code': 0, 'remote_session_id': '', 'created_at': 1798225804254, 'updated_at': 1798225814266, 'thread_id': 't_lost', 'worker_pid': 0, 'worker_started_at': 1798225804254, 'heartbeat_at': 0, 'resume_count': 1, 'reported_at': 0, 'day_key': '2026-12-26', 'recovered': 0, 'files': [], 'events': [{'type': 'worker.lost', 'detail': 'pid=999998 alive=0 status=running action=reconcile', 'at': 1798225814265}, {'type': 'task.reconciled', 'detail': 'worker_lost action=auto_resume attempt=1 keep_task_id=t_lost', 'at': 1798225814266}]}, 'timed_out': False, 'status': 'running', 'worker_lost': True, 'worker_alive': False, 'reconcile': {'task_id': 't_lost', 'action': 'resumed', 'status': 'running', 'attempt': 1, 'worker_pid': 77777}, 'message': '原执行器已失联且未找到可恢复结果；已按原 task_id 自动续跑（同一会话绑定），请稍后再 wait_task 查看结果，不要重复派活。'}}"
+      "detail": "{'elapsed': 0.004082679748535156, 'w': {'task': {'id': 't_lost', 'platform': 'doubao', 'session_id': 'sess_test', 'parent_task_id': '', 'prompt': '整理今天的新闻', 'cwd': '', 'status': 'running', 'requires_approval': 0, 'executor': 'real', 'model': '', 'reasoning_effort': '', 'result': '', 'error': '', 'exit_code': 0, 'remote_session_id': '', 'created_at': 1798252861453, 'updated_at': 1798252871464, 'thread_id': 't_lost', 'worker_pid': 0, 'worker_started_at': 1798252861453, 'heartbeat_at': 0, 'resume_count': 1, 'reported_at': 0, 'day_key': '2026-12-26', 'recovered': 0, 'files': [], 'events': [{'type': 'worker.lost', 'detail': 'pid=999998 alive=0 status=running action=reconcile', 'at': 1798252871464}, {'type': 'task.reconciled', 'detail': 'worker_lost action=auto_resume attempt=1 keep_task_id=t_lost', 'at': 1798252871465}]}, 'timed_out': False, 'status': 'running', 'worker_lost': True, 'worker_alive': False, 'reconcile': {'task_id': 't_lost', 'action': 'resumed', 'status': 'running', 'attempt': 1, 'worker_pid': 77777}, 'message': '原执行器已失联且未找到可恢复结果；已按原 task_id 自动续跑（同一会话绑定），请稍后再 wait_task 查看结果，不要重复派活。'}}"
     },
     {
       "name": "执行器死亡但日志已有结果：不用重跑，找回 done+result",
       "ok": true,
-      "detail": "{'rec': {'task_id': 't_log', 'action': 'recovered', 'status': 'done', 'source': 'task_log', 'artifacts': 0, 'reply': '从日志找回的完整结果'}, 'row': {'id': 't_log', 'platform': 'doubao', 'session_id': 'sess_test', 'parent_task_id': '', 'prompt': '整理今天的新闻', 'cwd': 'D:\\\\Personal\\\\Temp\\\\dp-k694-hub-up8xw_gx\\\\ws_log', 'files_json': '[]', 'status': 'done', 'requires_approval': 0, 'executor': 'real', 'model': '', 'reasoning_effort': '', 'result': '{\"ok\": true, \"platform\": \"doubao\", \"executor\": \"real\", \"bridge\": \"\", \"reply\": \"从日志找回的完整结果\", \"remote_session_id\": \"sess_recover1\", \"chat_url\": \"\", \"login_required\": false, \"resumed_remote_session\": false, \"attached_files\": 0, \"model\": \"\", \"reasoning_effort\": \"\", \"exit_code\": 0, \"subtype\": \"\", \"parse_failed\": false, \"raw_tail\": \"{\\\\\"type\\\\\": \\\\\"result\\\\\", \\\\\"result\\\\\": \\\\\"从日志找回的完整结果\\\\\", \\\\\"session_id\\\\\": \\\\\"sess_recover1\\\\\"}\", \"stderr_tail\": \"\", \"timed_out\": false, \"recovered\": true, \"recovered_from\": \"task_log\"}', 'error': '', 'exit_code': 0, 'remote_session_id': 'sess_recover1', 'created_at': 1798225813281, 'updated_at': 1798225814294, 'thread_id': 't_log', 'worker_pid': 0, 'worker_started_at': 1798225813281, 'heartbeat_at': 0, 'resume_count': 0, 'report"
+      "detail": "{'rec': {'task_id': 't_log', 'action': 'recovered', 'status': 'done', 'source': 'task_log', 'artifacts': 0, 'reply': '从日志找回的完整结果'}, 'row': {'id': 't_log', 'platform': 'doubao', 'session_id': 'sess_test', 'parent_task_id': '', 'prompt': '整理今天的新闻', 'cwd': 'D:\\\\Personal\\\\Temp\\\\dp-k694-hub-jhpb8_zx\\\\ws_log', 'files_json': '[]', 'status': 'done', 'requires_approval': 0, 'executor': 'real', 'model': '', 'reasoning_effort': '', 'result': '{\"ok\": true, \"platform\": \"doubao\", \"executor\": \"real\", \"bridge\": \"\", \"reply\": \"从日志找回的完整结果\", \"remote_session_id\": \"sess_recover1\", \"chat_url\": \"\", \"login_required\": false, \"resumed_remote_session\": false, \"attached_files\": 0, \"model\": \"\", \"reasoning_effort\": \"\", \"exit_code\": 0, \"subtype\": \"\", \"parse_failed\": false, \"raw_tail\": \"{\\\\\"type\\\\\": \\\\\"result\\\\\", \\\\\"result\\\\\": \\\\\"从日志找回的完整结果\\\\\", \\\\\"session_id\\\\\": \\\\\"sess_recover1\\\\\"}\", \"stderr_tail\": \"\", \"timed_out\": false, \"recovered\": true, \"recovered_from\": \"task_log\"}', 'error': '', 'exit_code': 0, 'remote_session_id': 'sess_recover1', 'created_at': 1798252870480, 'updated_at': 1798252871495, 'thread_id': 't_log', 'worker_pid': 0, 'worker_started_at': 1798252870480, 'heartbeat_at': 0, 'resume_count': 0, 'report"
     },
     {
       "name": "找回结果不覆盖 reported_at=0，留待重开自动补报",
@@ -76,7 +76,7 @@
     {
       "name": "执行器死亡但工作区有产物：找回并补录 done+artifact",
       "ok": true,
-      "detail": "{'rec': {'task_id': 't_files', 'action': 'recovered', 'status': 'done', 'source': 'workspace_files', 'artifacts': 1, 'reply': '任务执行器中断前已在工作区产出 1 个文件：2026-12-25_新闻简报.md。已自动找回并补录产物，结果内容请以文件为准。'}, 'arts': [{'id': 'art_bfc5005781a3', 'task_id': 't_files', 'path': 'D:\\\\Personal\\\\Temp\\\\dp-k694-hub-up8xw_gx\\\\ws_files\\\\2026-12-25_新闻简报.md', 'kind': 'md', 'title': '2026-12-25_新闻简报.md', 'created_at': 1798225814348}]}"
+      "detail": "{'rec': {'task_id': 't_files', 'action': 'recovered', 'status': 'done', 'source': 'workspace_files', 'artifacts': 1, 'reply': '任务执行器中断前已在工作区产出 1 个文件：2026-12-25_新闻简报.md。已自动找回并补录产物，结果内容请以文件为准。'}, 'arts': [{'id': 'art_bfc5005781a3', 'task_id': 't_files', 'path': 'D:\\\\Personal\\\\Temp\\\\dp-k694-hub-jhpb8_zx\\\\ws_files\\\\2026-12-25_新闻简报.md', 'kind': 'md', 'title': '2026-12-25_新闻简报.md', 'created_at': 1798252871550}]}"
     },
     {
       "name": "续跑达上限：如实标 failed/INTERRUPTED，不再硬拉 worker",
@@ -101,12 +101,12 @@
     {
       "name": "之前中断后续跑完成：明确说中断过并接着跑完，不把旧事说成刚发生",
       "ok": true,
-      "detail": "补报一条昨天（2026-12-25）的任务：小布（小布 · WorkBuddy）这条之前中断过，后来按原来的任务接着跑完了。任务名：整理今天的新闻·5。开始时间 2026-12-25 21:56，结束时间 2026-12-26 03:10。结果：续跑回来的文档内容"
+      "detail": "补报一条昨天（2026-12-25）的任务：小布（小布 · WorkBuddy）这条之前中断过，后来按原来的任务接着跑完了。任务名：整理今天的新闻·5。开始时间 2026-12-25 21:56，结束时间 2026-12-26 10:41。结果：续跑回来的文档内容"
     },
     {
       "name": "中断失败：如实说中断、没找回，不冒充完成",
       "ok": true,
-      "detail": "昨天（2026-12-25）派给小千（小千 · 千问（Qoder CN））的任务中断了，自动续跑也没能成功，结果没有找回来。任务名：整理今天的新闻·6。开始时间 2026-12-25 21:56，结束时间 2026-12-26 03:10。原因：执行器已退出，自动续跑 2 次仍未完成，结果无法找回"
+      "detail": "昨天（2026-12-25）派给小千（小千 · 千问（Qoder CN））的任务中断了，自动续跑也没能成功，结果没有找回来。任务名：整理今天的新闻·6。开始时间 2026-12-25 21:56，结束时间 2026-12-26 10:41。原因：执行器已退出，自动续跑 2 次仍未完成，结果无法找回"
     },
     {
       "name": "多天前任务用 N 天前+具体日期口径",
@@ -116,12 +116,12 @@
     {
       "name": "重开 AI 自动补报一批未汇报结果且日期/类型齐全",
       "ok": true,
-      "detail": "{'ok': True, 'reported': [{'task_id': 't_old', 'kind': 'late_done', 'day_word': '3天前', 'title': '整理今天的新闻·3', 'seq': 1}, {'task_id': 't_yday', 'kind': 'late_done', 'day_word': '昨天', 'title': '整理今天的新闻·4', 'seq': 2}, {'task_id': 't_max', 'kind': 'interrupted', 'day_word': '今天', 'title': '整理今天的新闻', 'seq': 3}, {'task_id': 't_resumed', 'kind': 'resumed_done', 'day_word': '昨天', 'title': '整理今天的新闻·5', 'seq': 4}, {'task_id': 't_interrupted', 'kind': 'interrupted', 'day_word': '昨天', 'title': '整理今天的新闻·6', 'seq': 5}]}"
+      "detail": "{'ok': True, 'reported': [{'task_id': 't_old', 'kind': 'late_done', 'day_word': '3天前', 'title': '整理今天的新闻·3', 'seq': 1}, {'task_id': 't_yday', 'kind': 'late_done', 'day_word': '昨天', 'title': '整理今天的新闻·4', 'seq': 2}, {'task_id': 't_max', 'kind': 'interrupted', 'day_word': '今天', 'title': '整理今天的新闻', 'seq': 3}, {'task_id': 't_resumed', 'kind': 'resumed_done', 'day_word': '昨天', 'title': '整理今天的新闻·5', 'seq': 4}, {'task_id': 't_interrupted', 'kind': 'interrupted', 'day_word': '昨天', 'title': '整理今天的新闻·6', 'seq': 5}], 'repaired': []}"
     },
     {
       "name": "同一批补报第二次为空，不重复汇报",
       "ok": true,
-      "detail": "{'ok': True, 'reported': []}"
+      "detail": "{'ok': True, 'reported': [], 'repaired': []}"
     },
     {
       "name": "删除任务线程：清任务/事件/产物，运行中的 worker 先杀",
@@ -131,17 +131,17 @@
     {
       "name": "旧库升级：自动补 worker_pid/worker_started_at/heartbeat_at/resume_count/reported_at/day_key/recovered 列",
       "ok": true,
-      "detail": "{'status', 'thread_id', 'prompt', 'worker_started_at', 'day_key', 'reasoning_effort', 'cwd', 'id', 'updated_at', 'heartbeat_at', 'result', 'exit_code', 'worker_pid', 'platform', 'executor', 'reported_at', 'created_at', 'error', 'remote_session_id', 'model', 'files_json', 'resume_count', 'recovered', 'session_id', 'parent_task_id', 'requires_approval'}"
+      "detail": "{'reported_at', 'reasoning_effort', 'id', 'worker_pid', 'parent_task_id', 'platform', 'recovered', 'result', 'executor', 'remote_session_id', 'error', 'day_key', 'prompt', 'heartbeat_at', 'requires_approval', 'status', 'exit_code', 'created_at', 'session_id', 'model', 'resume_count', 'files_json', 'updated_at', 'thread_id', 'worker_started_at', 'cwd'}"
     },
     {
       "name": "旧库升级：历史 done 回填为已汇报，旧 running 保持未汇报等待对账",
       "ok": true,
-      "detail": "{'done': {'id': 'old_done', 'platform': 'doubao', 'session_id': 's1', 'parent_task_id': '', 'prompt': 'p', 'cwd': '', 'files_json': '[]', 'status': 'done', 'requires_approval': 0, 'executor': 'real', 'result': '{}', 'error': '', 'created_at': 1798139414724, 'updated_at': 1798139414724, 'exit_code': 0, 'remote_session_id': '', 'model': '', 'reasoning_effort': '', 'thread_id': 'old_done', 'worker_pid': 0, 'worker_started_at': 0, 'heartbeat_at': 0, 'resume_count': 0, 'reported_at': 1798139414724, 'day_key': '2026-12-25', 'recovered': 0}, 'run': {'id': 'old_run', 'platform': 'doubao', 'session_id': 's2', 'parent_task_id': '', 'prompt': 'p', 'cwd': '', 'files_json': '[]', 'status': 'running', 'requires_approval': 0, 'executor': 'real', 'result': '', 'error': '', 'created_at': 1798139414724, 'updated_at': 1798139414724, 'exit_code': 0, 'remote_session_id': '', 'model': '', 'reasoning_effort': '', 'thread_id': 'old_run', 'worker_pid': 0, 'worker_started_at': 0, 'heartbeat_at': 0, 'resume_count': 0, 'reported_at': 0, 'day_key': '2026-12-25', 'recovered': 0}}"
+      "detail": "{'done': {'id': 'old_done', 'platform': 'doubao', 'session_id': 's1', 'parent_task_id': '', 'prompt': 'p', 'cwd': '', 'files_json': '[]', 'status': 'done', 'requires_approval': 0, 'executor': 'real', 'result': '{}', 'error': '', 'created_at': 1798166471931, 'updated_at': 1798166471931, 'exit_code': 0, 'remote_session_id': '', 'model': '', 'reasoning_effort': '', 'thread_id': 'old_done', 'worker_pid': 0, 'worker_started_at': 0, 'heartbeat_at': 0, 'resume_count': 0, 'reported_at': 1798166471931, 'day_key': '2026-12-25', 'recovered': 0}, 'run': {'id': 'old_run', 'platform': 'doubao', 'session_id': 's2', 'parent_task_id': '', 'prompt': 'p', 'cwd': '', 'files_json': '[]', 'status': 'running', 'requires_approval': 0, 'executor': 'real', 'result': '', 'error': '', 'created_at': 1798166471931, 'updated_at': 1798166471931, 'exit_code': 0, 'remote_session_id': '', 'model': '', 'reasoning_effort': '', 'thread_id': 'old_run', 'worker_pid': 0, 'worker_started_at': 0, 'heartbeat_at': 0, 'resume_count': 0, 'reported_at': 0, 'day_key': '2026-12-25', 'recovered': 0}}"
     },
     {
       "name": "后台执行器 hub-executor-watch 可启动并保持存活",
       "ok": true,
-      "detail": "{'st': {'ok': True, 'running': True, 'started': True}, 'st2': {'alive': True, 'enabled': True, 'last_reconcile': 1798225814.7940183, 'startup_done': True}}"
+      "detail": "{'st': {'ok': True, 'running': True, 'started': True}, 'st2': {'alive': True, 'enabled': True, 'last_reconcile': 1798252872.00631, 'startup_done': True}}"
     },
     {
       "name": "真实执行器超时但工作区有产出：自动找回 done+recovered+artifact，不丢成果",
@@ -154,5 +154,5 @@
       "detail": "{'status': 'failed', 'error': 'TIMEOUT: exceeded 300s', 'recovered': 0}"
     }
   ],
-  "tmp": "D:\\Personal\\Temp\\dp-k694-hub-up8xw_gx"
+  "tmp": "D:\\Personal\\Temp\\dp-k694-hub-jhpb8_zx"
 }

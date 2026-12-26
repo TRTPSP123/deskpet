@@ -21,6 +21,7 @@ from ..core.safe import log_exc as _log_exc
 from . import hub_bridge, lead, nicknames
 
 _LOCK = threading.RLock()
+_REPORT_LOCK = threading.RLock()
 _THREAD = None
 _STOP = threading.Event()
 _STATE = {"last_reconcile": 0.0, "enabled_prev": False, "startup_done": False}
@@ -79,6 +80,8 @@ def date_word(ts_ms, day_key: str = "", today: _dt.date | None = None) -> tuple[
         word = "前天"
     elif delta > 2:
         word = f"{delta}天前"
+    elif delta < 0:
+        word = f"{-delta}天后"
     else:
         word = str(d)
     return word, d.isoformat()
@@ -137,9 +140,13 @@ def task_report(task: dict, today: _dt.date | None = None) -> dict:
             pass
 
     if status == "done":
-        if recovered or resume_count > 0:
+        if resume_count > 0:
             head = f"补报一条{word}（{day_iso}）的任务：{emp}（{platform_label}）这条之前中断过，后来按原来的任务接着跑完了。"
             kind = "resumed_done"
+        elif recovered:
+            head = (f"补报一条{word}（{day_iso}）派给{emp}（{platform_label}）的任务："
+                    "它中途执行器失联过，后来从结果记录或工作区找回了当时的真实结果，没有重跑。")
+            kind = "recovered_done"
         else:
             head = (f"补报一条{word}（{day_iso}）派给{emp}（{platform_label}）的任务："
                     "它当时已经做完了，但结果一直没来得及汇报，现在补给你。")
@@ -255,47 +262,77 @@ def mark_reported(task_id: str) -> bool:
         return False
 
 
-def deliver_text(text: str, session_id: str = "", source: str = "hub_report") -> dict:
-    """写进主会话并走现有 ws 冒泡/语音播报链路（与每日早报晚报同一套）。"""
+def deliver_text(text: str, session_id: str = "", source: str = "hub_report", dedupe_tag: str = "") -> dict:
+    """写进主会话并走现有 ws 冒泡/语音播报链路（与每日早报晚报同一套）。
+
+    K697：dedupe_tag 落到 messages.context_tag，用于崩溃/并发下的补报去重：
+    已有同 tag 消息时只返回原消息（duplicate=True），调用方只补标记，不再重复播报。
+    """
     try:
         from ..core import main_session
         from ..memory import store
         from .. import ws as _ws
+        from .. import db as _db
         sid = session_id or main_session.current()
-        saved = store.save_message(sid, "assistant", text, source=source)
+        if dedupe_tag:
+            try:
+                conn = _db.get_conn()
+                row = conn.execute(
+                    "SELECT seq, id AS message_id, time FROM messages WHERE session_id=? AND context_tag=? "
+                    "AND role='assistant' ORDER BY seq DESC LIMIT 1", (sid, dedupe_tag)).fetchone()
+                if row:
+                    return {"ok": True, "duplicate": True, "session_id": sid, "seq": row["seq"],
+                            "message_id": row["message_id"], "time": row["time"]}
+            except Exception:
+                pass
+        saved = store.save_message(
+            sid, "assistant", text, source=source, context_tag=dedupe_tag or "")
         try:
-            _ws.push_message(sid, {
-                "type": "message", "seq": saved.get("seq"), "message_id": saved.get("message_id", ""),
-                "role": "assistant", "content": text, "content_type": "text",
-                "time": saved.get("time"), "source": source,
-            })
+            if not dedupe_tag or not saved.get("duplicate"):
+                _ws.push_message(sid, {
+                    "type": "message", "seq": saved.get("seq"), "message_id": saved.get("message_id", ""),
+                    "role": "assistant", "content": text, "content_type": "text",
+                    "time": saved.get("time"), "source": source,
+                })
         except Exception:
             pass
-        return {"ok": True, "session_id": sid, "seq": saved.get("seq"), "time": saved.get("time")}
+        return {"ok": True, "session_id": sid, "seq": saved.get("seq"), "time": saved.get("time"),
+                "message_id": saved.get("message_id", ""), "duplicate": False}
     except Exception as exc:  # noqa: BLE001
         _log_exc("assistant.hub_executor.deliver", exc)
         return {"ok": False, "error": f"{type(exc).__name__}: {exc}"}
 
 
 def report_pending(limit: int = 5, force: bool = False, session_id: str = "") -> dict:
-    """把已完成但未汇报的任务自动补报一次；明确取消的任务不会出现在这里。"""
+    """把已完成但未汇报的任务自动补报一次；明确取消的任务不会出现在这里。
+
+    K697：加进程内锁 + 消息 context_tag 去重，崩溃在“消息已写、reported_at 未写”之间时
+    下次只修标记不重复播报；并发调用同一任务只会有一条消息。
+    """
     if not force and not _enabled():
         return {"ok": True, "skipped": "assistant_disabled", "reported": []}
-    rows = pending_tasks(limit)
-    done = []
-    for r in rows:
-        try:
-            rep = task_report(r)
-            if not rep.get("text"):
-                continue
-            delivery = deliver_text(rep["text"], session_id=session_id)
-            if delivery.get("ok"):
-                mark_reported(r["id"])
-                done.append({"task_id": r["id"], "kind": rep["kind"], "day_word": rep["day_word"],
-                             "title": rep["title"], "seq": delivery.get("seq")})
-        except Exception as exc:  # noqa: BLE001
-            _log_exc("assistant.hub_executor.report_one", exc)
-    return {"ok": True, "reported": done}
+    with _REPORT_LOCK:
+        rows = pending_tasks(limit)
+        done = []
+        repaired = []
+        for r in rows:
+            try:
+                rep = task_report(r)
+                if not rep.get("text"):
+                    continue
+                tid = str(r.get("id") or "")
+                delivery = deliver_text(rep["text"], session_id=session_id,
+                                        dedupe_tag=f"hub_report:{tid}" if tid else "")
+                if delivery.get("ok"):
+                    mark_reported(r["id"])
+                    if delivery.get("duplicate"):
+                        repaired.append({"task_id": tid, "seq": delivery.get("seq")})
+                        continue
+                    done.append({"task_id": tid, "kind": rep["kind"], "day_word": rep["day_word"],
+                                 "title": rep["title"], "seq": delivery.get("seq")})
+            except Exception as exc:  # noqa: BLE001
+                _log_exc("assistant.hub_executor.report_one", exc)
+        return {"ok": True, "reported": done, "repaired": repaired}
 
 
 def _loop():

@@ -1290,7 +1290,7 @@ function linkify(text) {
   /* ---------- AI 工作台总管（K305）：只读 SSE 遥测 + 确定性审批卡 ----------
      子任务进度与审批直接来自本地 Workbench Hub，不经过总管 LLM；
      审批必须在这里由人点按钮，总管没有任何批准工具。 */
-  var asst = { started: false, enabled: false, lead: "workbuddy", leadModel: "", leadEffort: "", avail: null, approvals: {}, progress: [], es: null, statusTimer: null, lastEventId: 0, pendingFiles: [], uploading: 0, uploadErr: "", artifacts: {}, artifactsLoaded: false, bubbles: {}, dismissed: {}, bubbleRefreshTimer: null, tasks: [], memory: [], workStatus: {}, barExpanded: false, pendingReports: [] };
+  var asst = { started: false, enabled: false, lead: "workbuddy", leadModel: "", leadEffort: "", avail: null, approvals: {}, progress: [], es: null, statusTimer: null, lastEventId: 0, pendingFiles: [], uploading: 0, uploadErr: "", artifacts: {}, artifactsLoaded: false, bubbles: {}, dismissed: {}, bubbleRefreshTimer: null, tasks: [], memory: [], notes: [], memoryStats: {}, notesLoaded: false, wmQuery: "", wmKind: "", wmTaskHits: [], wmOut: "", wmOutTitle: "", wmFormOpen: false, wmEditId: "", wmBusy: false, wmToast: "", workStatus: {}, barExpanded: false, pendingReports: [] };
   var ASST_ACTIVE_STATES = { queued: 1, running: 1, waiting_approval: 1, working: 1, pending: 1, in_progress: 1, paused: 1 };
   function asstIsActiveStatus(st) { return !!ASST_ACTIVE_STATES[String(st || "").toLowerCase()]; }
   function asstTaskStatus(r) { return String((r && (r.status || r.task_status || r.card_status)) || "").toLowerCase(); }
@@ -1482,12 +1482,16 @@ function linkify(text) {
       });
       asstRender();
       asstRefreshStatus();
+      if (asst.notesLoaded) { try { wmLoadNotes(asst.wmQuery || "", asst.wmKind || ""); } catch (e) {} }
     }).catch(function (e) {
       alert("删除任务失败：" + ((e && e.message) || "网络错误"));
     });
   }
   function asstToggleBar(force) {
     asst.barExpanded = typeof force === "boolean" ? force : !asst.barExpanded;
+    if (asst.barExpanded && asst.enabled && !asst.notesLoaded) {
+      try { wmLoadNotes("", ""); } catch (e) {}
+    }
     asstRender();
   }
   function asstRenderSummary() {
@@ -1611,18 +1615,494 @@ function linkify(text) {
     } else {
       memRows.slice(0, 20).forEach(function (m) {
         var row = document.createElement("div");
-        row.className = "asst-mem-row";
-        var bits = [m.day_word || "", m.nickname || "", m.title || "", m.status_label || ""];
-        if (m.resume_count) bits.push("中断续跑" + m.resume_count + "次");
-        else if (m.recovered) bits.push("中断后找回");
-        bits.push(m.reported ? "已汇报" : "没汇报");
-        if (m.created_at) bits.push("开始 " + asstFmtClock(m.created_at));
-        row.textContent = bits.filter(Boolean).join(" · ");
+        row.className = "asst-mem-row asst-mem-card";
+        row.setAttribute("data-task-id", m.task_id || "");
+        var head = document.createElement("div");
+        head.className = "asst-mem-card-head";
+        var who = document.createElement("span");
+        who.className = "asst-mem-who";
+        who.textContent = m.nickname || "工作台";
+        var day = document.createElement("span");
+        day.className = "asst-mem-day";
+        day.textContent = m.day_full || m.day_word || "";
+        var st = document.createElement("span");
+        st.className = "asst-mem-status st-" + (m.status || "");
+        st.textContent = m.status_label || m.status || "";
+        head.appendChild(who); head.appendChild(day); head.appendChild(st);
+        var titleEl = document.createElement("div");
+        titleEl.className = "asst-mem-title";
+        titleEl.textContent = m.title || "未命名任务";
+        titleEl.title = titleEl.textContent;
+        var meta = document.createElement("div");
+        meta.className = "asst-mem-meta";
+        var bits = [];
+        if (m.resume_count) bits.push("中断后续跑 " + m.resume_count + " 次");
+        else if (m.recovered) bits.push("中断后找回结果");
+        if (m.flags && m.flags.length) {
+          (m.flags || []).forEach(function (f) { if (f && bits.indexOf(f) < 0) bits.push(f); });
+        } else {
+          bits.push(m.reported ? "已汇报" : "没汇报");
+        }
+        if (m.artifacts_count) bits.push("产物 " + m.artifacts_count + " 个");
+        if (m.created_at) {
+          var t0 = asstFmtClock(m.created_at), t1 = asstFmtClock(m.updated_at);
+          bits.push("开始 " + t0 + (t1 && t1 !== t0 ? "→" + t1 : ""));
+        }
+        meta.textContent = bits.filter(Boolean).join(" · ");
+        if (m.error_summary && m.status === "failed") meta.title = m.error_summary;
+        row.appendChild(head); row.appendChild(titleEl); row.appendChild(meta);
+        if (m.reply_summary) {
+          var rep = document.createElement("div");
+          rep.className = "asst-mem-reply";
+          rep.textContent = "结果：" + m.reply_summary;
+          row.appendChild(rep);
+        }
+        var act = document.createElement("div");
+        act.className = "asst-mem-actions";
+        var fu = document.createElement("button");
+        fu.type = "button";
+        fu.className = "asst-mem-followup";
+        fu.textContent = "继续追问";
+        fu.title = "把这条任务填进输入框，接着问它";
+        fu.onclick = function () { asstMemoryFollowup(m); };
+        act.appendChild(fu);
+        row.appendChild(act);
         ml.appendChild(row);
       });
     }
     md.appendChild(ml);
     box.appendChild(md);
+  }
+  function asstMemoryFollowup(m) {
+    var title = (m && m.title) || "这个任务";
+    var ta = document.getElementById("input");
+    if (!ta) return;
+    ta.value = "关于《" + title + "》继续：";
+    try { ta.dispatchEvent(new Event("input", { bubbles: true })); } catch (e) {}
+    try { ta.focus(); } catch (e) {}
+    try { ta.setSelectionRange(ta.value.length, ta.value.length); } catch (e) {}
+    try { ta.scrollIntoView({ block: "center", behavior: "smooth" }); } catch (e) {}
+  }
+
+  /* ===== K697：工作记忆 2.0 面板（笔记管理 / 今日简报 / 周回顾 / 体检 / 导出 / 统一检索） ===== */
+  var WM_KINDS = [
+    ["preference", "偏好"], ["fact", "事实"], ["decision", "决定"],
+    ["constraint", "约束"], ["question", "待确认"], ["lesson", "经验"]
+  ];
+  function wmFetchJson(path, opts) {
+    opts = opts || {};
+    var init = { method: opts.method || "GET", headers: reqHeaders() };
+    if (opts.body !== undefined) init.body = JSON.stringify(opts.body);
+    return fetch(path, init).then(function (res) {
+      if (res.status === 401) { try { openSettings(); } catch (e) {} throw new Error("请先解锁设置"); }
+      return res.json().catch(function () { return {}; }).then(function (data) {
+        if (!res.ok) {
+          var d = data && data.detail;
+          var msg = (d && d.message) || (typeof d === "string" ? d : "") || ("请求失败 HTTP " + res.status);
+          var err = new Error(msg);
+          err.code = (d && d.code) || "";
+          throw err;
+        }
+        return data || {};
+      });
+    });
+  }
+  function wmToast(msg) {
+    asst.wmToast = String(msg || "");
+    try { asstRenderWorkMem(); } catch (e) {}
+    if (asst._wmToastTimer) clearTimeout(asst._wmToastTimer);
+    asst._wmToastTimer = setTimeout(function () {
+      asst.wmToast = "";
+      try { asstRenderWorkMem(); } catch (e) {}
+    }, 3200);
+  }
+  function wmSpecOut(title, text) {
+    asst.wmOutTitle = String(title || "");
+    asst.wmOut = String(text || "");
+    asstRenderWorkMem();
+  }
+  function wmLoadNotes(query, kind) {
+    query = String(query || ""); kind = String(kind || "");
+    asst.wmQuery = query; asst.wmKind = kind;
+    var unified = !!query && !kind;
+    var url = unified
+      ? "/api/assistant/memory/search?q=" + encodeURIComponent(query) + "&limit=10"
+      : "/api/assistant/memory/notes?query=" + encodeURIComponent(query) + "&kind=" + encodeURIComponent(kind) + "&limit=50";
+    return wmFetchJson(url).then(function (d) {
+      asst.notes = d.notes || [];
+      asst.wmTaskHits = unified ? (d.tasks || []) : [];
+      asst.notesLoaded = true;
+      asstRenderWorkMem();
+    }).catch(function (e) {
+      asst.wmTaskHits = [];
+      wmToast("读取工作笔记失败：" + ((e && e.message) || "网络错误"));
+    });
+  }
+  function wmDoSearch() {
+    var qEl = document.getElementById("wmSearch");
+    var kEl = document.getElementById("wmKindFilter");
+    wmLoadNotes(qEl ? qEl.value.trim() : "", kEl ? kEl.value : "");
+  }
+  function wmPopulateForm(note) {
+    var setVal = function (id, v) { var el = document.getElementById(id); if (el) el.value = v; };
+    setVal("wmKind", note ? (note.kind || "fact") : "fact");
+    setVal("wmTitle", note ? (note.title || "") : "");
+    setVal("wmContent", note ? (note.content || "") : "");
+    setVal("wmTags", note && note.tags ? note.tags.join("，") : "");
+    setVal("wmImp", String(note ? (note.importance || 3) : 3));
+    var pin = document.getElementById("wmPinned");
+    if (pin) pin.checked = !!(note && note.pinned);
+    var ft = document.getElementById("wmFormTitle");
+    if (ft) ft.textContent = note ? ("编辑工作笔记 · " + (note.kind_label || "") + " · v" + (note.version || 1)) : "记一条工作笔记";
+    var fe = document.getElementById("wmFormErr");
+    if (fe) fe.textContent = "";
+  }
+  function wmOpenForm(note) {
+    asst.wmFormOpen = true;
+    asst.wmEditId = note ? note.id : "";
+    asstRenderWorkMem();
+    wmPopulateForm(note || null);
+  }
+  function wmCloseForm() {
+    asst.wmFormOpen = false;
+    asst.wmEditId = "";
+    asstRenderWorkMem();
+  }
+  function wmSaveNote() {
+    if (asst.wmBusy) return;
+    var kindEl = document.getElementById("wmKind");
+    var titleEl = document.getElementById("wmTitle");
+    var contentEl = document.getElementById("wmContent");
+    var tagsEl = document.getElementById("wmTags");
+    var impEl = document.getElementById("wmImp");
+    var pinEl = document.getElementById("wmPinned");
+    var errEl = document.getElementById("wmFormErr");
+    var content = contentEl ? contentEl.value.trim() : "";
+    if (!content) {
+      if (errEl) errEl.textContent = "内容不能为空。";
+      try { contentEl.focus(); } catch (e) {}
+      return;
+    }
+    var tags = (tagsEl ? tagsEl.value : "").split(/[,，;；\s]+/).map(function (x) { return x.trim(); }).filter(Boolean).slice(0, 8);
+    var payload = {
+      kind: kindEl ? kindEl.value : "fact",
+      title: titleEl ? titleEl.value.trim() : "",
+      content: content,
+      tags: tags,
+      importance: Number(impEl ? impEl.value : 3) || 3,
+      pinned: !!(pinEl && pinEl.checked)
+    };
+    var body = Object.assign({}, payload);
+    var url;
+    if (asst.wmEditId) { body.note_id = asst.wmEditId; url = "/api/assistant/memory/notes/update"; }
+    else { body.source = "manual"; url = "/api/assistant/memory/notes"; }
+    asst.wmBusy = true;
+    var btn = document.getElementById("wmSaveBtn");
+    if (btn) { btn.disabled = true; btn.textContent = "保存中…"; }
+    if (errEl) errEl.textContent = "";
+    wmFetchJson(url, { method: "POST", body: body }).then(function (d) {
+      asst.wmBusy = false;
+      if (btn) { btn.disabled = false; btn.textContent = "保存"; }
+      var note = (d && d.note) || {};
+      asst.wmFormOpen = false;
+      asst.wmEditId = "";
+      var tail = d && d.duplicate ? "（内容没变，已合并）" : (d && d.superseded_id ? "（已保留旧版）" : "");
+      wmToast("已保存工作笔记《" + (note.title || payload.title || "未命名") + "》" + tail);
+      asst.wmQuery = ""; asst.wmKind = "";
+      var kf = document.getElementById("wmKindFilter"); if (kf) kf.value = "";
+      var qs = document.getElementById("wmSearch"); if (qs) qs.value = "";
+      wmLoadNotes("", "");
+      try { asstRefreshStatus(); } catch (e) {}
+      asstRenderWorkMem();
+    }).catch(function (e) {
+      asst.wmBusy = false;
+      if (btn) { btn.disabled = false; btn.textContent = "保存"; }
+      if (errEl) errEl.textContent = "没保存成功：" + ((e && e.message) || "网络错误");
+      asstRenderWorkMem();
+    });
+  }
+  function wmTogglePin(note) {
+    if (!note || !note.id || asst.wmBusy) return;
+    asst.wmBusy = true;
+    wmFetchJson("/api/assistant/memory/notes/pin", { method: "POST", body: { note_id: note.id, pinned: !note.pinned } })
+      .then(function () {
+        asst.wmBusy = false;
+        wmToast(note.pinned ? "已取消置顶" : "已置顶");
+        wmLoadNotes(asst.wmQuery || "", asst.wmKind || "");
+        try { asstRefreshStatus(); } catch (e) {}
+      }).catch(function (e) {
+        asst.wmBusy = false;
+        wmToast("操作失败：" + ((e && e.message) || "网络错误"));
+      });
+  }
+  function wmDeleteNote(note) {
+    if (!note || !note.id || asst.wmBusy) return;
+    var msg = "确定删除工作笔记《" + (note.title || "未命名") + "》？\n删除后它不会再进入工作记忆；审计只保留操作类型，不留正文。";
+    if (!confirm(msg)) return;
+    asst.wmBusy = true;
+    wmFetchJson("/api/assistant/memory/notes/delete", { method: "POST", body: { note_id: note.id } })
+      .then(function () {
+        asst.wmBusy = false;
+        wmToast("已删除工作笔记《" + (note.title || "未命名") + "》");
+        wmLoadNotes(asst.wmQuery || "", asst.wmKind || "");
+        try { asstRefreshStatus(); } catch (e) {}
+      }).catch(function (e) {
+        asst.wmBusy = false;
+        wmToast("删除失败：" + ((e && e.message) || "网络错误"));
+      });
+  }
+  function wmRun(kind) {
+    if (asst.wmBusy) return;
+    var map = {
+      brief: { path: "/api/assistant/memory/brief", title: "今日工作简报" },
+      review: { path: "/api/assistant/memory/review?days=7", title: "近 7 天工作回顾" },
+      health: { path: "/api/assistant/memory/health", title: "工作记忆体检" },
+      export: { path: "/api/assistant/memory/export?include_tasks=1", title: "工作记忆导出" }
+    };
+    var cfg = map[kind];
+    if (!cfg) return;
+    asst.wmBusy = true;
+    asst.wmOutTitle = cfg.title;
+    asst.wmOut = "正在生成…";
+    asstRenderWorkMem();
+    wmFetchJson(cfg.path).then(function (d) {
+      asst.wmBusy = false;
+      if (kind === "health") {
+        var score = Number(d.score || 0);
+        var stMap = { ok: "正常", warn: "有提醒", attention: "建议处理" };
+        var lines = ["健康分：" + score + "/100（" + (stMap[d.status] || d.status || "未知") + "）"];
+        var cnt = d.counts || {};
+        lines.push("检查范围：工作笔记 " + Number(cnt.notes || 0) + " 条 · 任务记忆 " + Number(cnt.tasks || 0) + " 条（只读体检，不改数据）");
+        var issues = d.issues || [];
+        if (!issues.length) lines.push("没有发现需要处理的问题。");
+        issues.forEach(function (it, i) {
+          lines.push("");
+          lines.push((i + 1) + ". [" + (it.level === "warn" ? "警告" : "提示") + "] " + (it.title || it.code || "问题"));
+          lines.push("   " + (it.message || ""));
+        });
+        wmSpecOut("工作记忆体检 · " + score + "/100", lines.join("\n"));
+      } else if (kind === "export") {
+        wmSpecOut("工作记忆导出 · " + (d.filename || "工作记忆.md"), d.markdown || "");
+      } else if (kind === "review") {
+        wmSpecOut("近 " + Number(d.days || 7) + " 天工作回顾（" + (d.from || "") + " ~ " + (d.to || "") + "）", d.markdown || "");
+      } else {
+        wmSpecOut("今日工作简报 · " + (d.day || ""), d.markdown || "");
+      }
+    }).catch(function (e) {
+      asst.wmBusy = false;
+      wmSpecOut(cfg.title + "（失败）", "生成失败：" + ((e && e.message) || "网络错误"));
+    });
+  }
+  function wmCopyOut() {
+    var txt = asst.wmOut || "";
+    if (!txt) return;
+    var done = function () { wmToast("已复制到剪贴板"); };
+    var fallback = function () {
+      try {
+        var ta = document.createElement("textarea");
+        ta.value = txt; ta.style.position = "fixed"; ta.style.left = "-9999px";
+        document.body.appendChild(ta); ta.select(); document.execCommand("copy");
+        document.body.removeChild(ta); done();
+      } catch (e) { wmToast("复制失败，请手动选中文本复制"); }
+    };
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(txt).then(done).catch(fallback);
+    } else fallback();
+  }
+  function wmBuildPanel(box) {
+    var opts = WM_KINDS.map(function (k) { return '<option value="' + k[0] + '">' + k[1] + '</option>'; }).join("");
+    var impOpts = "";
+    for (var i = 1; i <= 5; i++) impOpts += '<option value="' + i + '">重要性 ' + i + '/5</option>';
+    box.innerHTML =
+      '<div class="wm-head"><b class="wm-title">工作记忆 2.0</b><span id="wmStats" class="wm-stats"></span><span id="wmToast" class="wm-toast"></span></div>' +
+      '<div class="wm-toolbar">' +
+        '<button type="button" id="wmBriefBtn" class="wm-btn wm-primary">今日简报</button>' +
+        '<button type="button" id="wmReviewBtn" class="wm-btn">近7天回顾</button>' +
+        '<button type="button" id="wmHealthBtn" class="wm-btn">记忆体检</button>' +
+        '<button type="button" id="wmExportBtn" class="wm-btn">导出</button>' +
+        '<button type="button" id="wmAddBtn" class="wm-btn wm-primary">＋ 记一条</button>' +
+      '</div>' +
+      '<div class="wm-search-row">' +
+        '<input id="wmSearch" class="wm-input" type="text" maxlength="80" placeholder="搜工作笔记/任务记忆（回车搜索）">' +
+        '<select id="wmKindFilter" class="wm-input wm-kind-sel"><option value="">全部类型</option>' + opts + '</select>' +
+        '<button type="button" id="wmSearchBtn" class="wm-btn">搜索</button>' +
+        '<button type="button" id="wmClearBtn" class="wm-btn">清空</button>' +
+      '</div>' +
+      '<div id="wmForm" class="wm-form" hidden>' +
+        '<div id="wmFormTitle" class="wm-form-title">记一条工作笔记</div>' +
+        '<div class="wm-form-row">' +
+          '<select id="wmKind" class="wm-input wm-kind-sel">' + opts + '</select>' +
+          '<input id="wmTitle" class="wm-input wm-grow" type="text" maxlength="80" placeholder="标题（可留空，自动取正文前 26 字）">' +
+        '</div>' +
+        '<textarea id="wmContent" class="wm-input wm-textarea" rows="3" maxlength="4000" placeholder="内容：偏好/事实/决定/约束/待确认/经验。密码、密钥、银行卡不会保存。"></textarea>' +
+        '<div class="wm-form-row">' +
+          '<input id="wmTags" class="wm-input wm-grow" type="text" maxlength="120" placeholder="标签（逗号分隔，最多 8 个）">' +
+          '<select id="wmImp" class="wm-input wm-imp-sel">' + impOpts + '</select>' +
+          '<label class="wm-check"><input type="checkbox" id="wmPinned"> 置顶</label>' +
+          '<button type="button" id="wmSaveBtn" class="wm-btn wm-primary">保存</button>' +
+          '<button type="button" id="wmCancelBtn" class="wm-btn">取消</button>' +
+        '</div>' +
+        '<div id="wmFormErr" class="wm-err"></div>' +
+      '</div>' +
+      '<div class="wm-sub"><span id="wmListTitle">工作笔记</span> <span id="wmListCount" class="wm-muted"></span></div>' +
+      '<div id="wmNoteList" class="wm-note-list"></div>' +
+      '<div id="wmTaskHits" class="wm-task-hits" hidden></div>' +
+      '<div id="wmOut" class="wm-out" hidden>' +
+        '<div class="wm-out-head"><b id="wmOutTitle"></b><span class="wm-out-btns">' +
+          '<button type="button" id="wmOutCopy" class="wm-btn">复制</button>' +
+          '<button type="button" id="wmOutClose" class="wm-btn">收起</button></span></div>' +
+        '<pre id="wmOutText" class="wm-out-text"></pre>' +
+      '</div>';
+    var on = function (id, ev, fn) { var el = document.getElementById(id); if (el) el.addEventListener(ev, fn); };
+    on("wmBriefBtn", "click", function () { wmRun("brief"); });
+    on("wmReviewBtn", "click", function () { wmRun("review"); });
+    on("wmHealthBtn", "click", function () { wmRun("health"); });
+    on("wmExportBtn", "click", function () { wmRun("export"); });
+    on("wmAddBtn", "click", function () { wmOpenForm(null); });
+    on("wmCancelBtn", "click", function () { wmCloseForm(); });
+    on("wmSaveBtn", "click", function () { wmSaveNote(); });
+    on("wmSearchBtn", "click", function () { wmDoSearch(); });
+    on("wmClearBtn", "click", function () {
+      var q = document.getElementById("wmSearch"); if (q) q.value = "";
+      var k = document.getElementById("wmKindFilter"); if (k) k.value = "";
+      wmLoadNotes("", "");
+    });
+    on("wmKindFilter", "change", function () { wmDoSearch(); });
+    on("wmSearch", "keydown", function (ev) { if (ev && ev.key === "Enter") { ev.preventDefault(); wmDoSearch(); } });
+    on("wmOutCopy", "click", function () { wmCopyOut(); });
+    on("wmOutClose", "click", function () { asst.wmOut = ""; asst.wmOutTitle = ""; asstRenderWorkMem(); });
+    on("wmForm", "keydown", function (ev) { if (ev && ev.key === "Escape") wmCloseForm(); });
+  }
+  function asstRenderWorkMem() {
+    var box = document.getElementById("asstWorkMem");
+    if (!box) return;
+    box.hidden = !asst.barExpanded;
+    if (!box._built) { wmBuildPanel(box); box._built = true; }
+    var stats = asst.memoryStats || {};
+    var sParts = [];
+    var nCount = Number(stats.notes || 0);
+    if (!nCount && !stats.notes && asst.notes) nCount = asst.notes.length;
+    sParts.push("笔记 " + nCount);
+    if (Number(stats.pinned || 0) > 0) sParts.push("置顶 " + stats.pinned);
+    if (Number(stats.questions || 0) > 0) sParts.push("待确认 " + stats.questions);
+    if (Number(stats.tasks || 0) > 0) sParts.push("任务 " + stats.tasks);
+    if (Number(stats.unreported || 0) > 0) sParts.push("待补报 " + stats.unreported);
+    if (asst.wmQuery) sParts.push("筛选「" + asst.wmQuery + "」" + (asst.wmKind ? " / " + asst.wmKind : ""));
+    var statsEl = document.getElementById("wmStats");
+    if (statsEl) statsEl.textContent = sParts.join(" · ");
+    var toastEl = document.getElementById("wmToast");
+    if (toastEl) toastEl.textContent = asst.wmToast || "";
+    var form = document.getElementById("wmForm");
+    if (form) form.hidden = !asst.wmFormOpen;
+    var out = document.getElementById("wmOut");
+    if (out) {
+      out.hidden = !asst.wmOut;
+      var ot = document.getElementById("wmOutTitle"); if (ot) ot.textContent = asst.wmOutTitle || "";
+      var ox = document.getElementById("wmOutText"); if (ox) ox.textContent = asst.wmOut || "";
+    }
+    var list = document.getElementById("wmNoteList");
+    var countEl = document.getElementById("wmListCount");
+    var titleEl = document.getElementById("wmListTitle");
+    if (titleEl) titleEl.textContent = (asst.wmQuery || asst.wmKind) ? "工作笔记（筛选结果）" : "工作笔记";
+    if (countEl) countEl.textContent = "（" + (asst.notes || []).length + " 条）";
+    if (list) {
+      list.innerHTML = "";
+      var notes = asst.notes || [];
+      if (!notes.length) {
+        var tip = document.createElement("div");
+        tip.className = "asst-empty-tip";
+        tip.textContent = (asst.wmQuery || asst.wmKind)
+          ? "没有匹配的工作笔记，换个关键词或清空筛选试试。"
+          : "还没有工作笔记。点「＋ 记一条」，或直接对桌宠说「记住：周五前交周报」。密码/密钥/银行卡不会保存。";
+        list.appendChild(tip);
+      } else {
+        notes.forEach(function (n) {
+          var card = document.createElement("div");
+          card.className = "wm-note" + (n.pinned ? " pinned" : "");
+          card.setAttribute("data-note-id", n.id || "");
+          var hd = document.createElement("div");
+          hd.className = "wm-note-head";
+          var pinBtn = document.createElement("button");
+          pinBtn.type = "button";
+          pinBtn.className = "wm-pin" + (n.pinned ? " on" : "");
+          pinBtn.textContent = n.pinned ? "已置顶" : "置顶";
+          pinBtn.title = n.pinned ? "点一下取消置顶" : "置顶这条笔记";
+          pinBtn.onclick = function () { wmTogglePin(n); };
+          var kc = document.createElement("span");
+          kc.className = "wm-kind-chip";
+          kc.textContent = n.kind_label || n.kind || "事实";
+          var tt = document.createElement("span");
+          tt.className = "wm-note-title";
+          tt.textContent = n.title || "未命名";
+          tt.title = tt.textContent;
+          hd.appendChild(pinBtn); hd.appendChild(kc); hd.appendChild(tt);
+          card.appendChild(hd);
+          var meta = document.createElement("div");
+          meta.className = "wm-note-meta";
+          meta.textContent = [n.day_full || n.day_word || "", n.source_label || "", "重要性 " + (n.importance || 3) + "/5",
+            "v" + (n.version || 1), n.expired ? "已过期" : ""].filter(Boolean).join(" · ");
+          card.appendChild(meta);
+          var body = document.createElement("div");
+          body.className = "wm-note-body";
+          var full = String(n.content || "");
+          body.textContent = full.length > 320 ? full.slice(0, 320) + "…" : full;
+          body.title = full;
+          card.appendChild(body);
+          if (n.tags && n.tags.length) {
+            var tg = document.createElement("div");
+            tg.className = "wm-note-tags";
+            n.tags.forEach(function (t) {
+              var sp = document.createElement("span");
+              sp.className = "wm-tag";
+              sp.textContent = "#" + t;
+              tg.appendChild(sp);
+            });
+            card.appendChild(tg);
+          }
+          var acts = document.createElement("div");
+          acts.className = "wm-note-actions";
+          var ed = document.createElement("button");
+          ed.type = "button"; ed.className = "wm-edit wm-btn"; ed.textContent = "编辑";
+          ed.onclick = function () { wmOpenForm(n); };
+          var dl = document.createElement("button");
+          dl.type = "button"; dl.className = "wm-del wm-btn wm-danger"; dl.textContent = "删除";
+          dl.onclick = function () { wmDeleteNote(n); };
+          acts.appendChild(ed); acts.appendChild(dl);
+          card.appendChild(acts);
+          list.appendChild(card);
+        });
+      }
+    }
+    var hits = document.getElementById("wmTaskHits");
+    if (hits) {
+      var th = asst.wmTaskHits || [];
+      hits.innerHTML = "";
+      hits.hidden = !th.length;
+      if (th.length) {
+        var hTitle = document.createElement("div");
+        hTitle.className = "wm-sub";
+        hTitle.textContent = "匹配的任务记忆（" + th.length + " 条）";
+        hits.appendChild(hTitle);
+        th.forEach(function (t) {
+          var row = document.createElement("div");
+          row.className = "wm-task-hit";
+          var tx = document.createElement("span");
+          tx.className = "wm-task-hit-text";
+          var fbits = [];
+          if (t.resume_count) fbits.push("中断续跑" + t.resume_count + "次");
+          else if (t.recovered) fbits.push("中断后找回");
+          if (t.flags && t.flags.length) fbits = fbits.concat(t.flags);
+          else fbits.push(t.reported ? "已汇报" : "没汇报");
+          tx.textContent = [t.day_full || t.day_word || "", t.nickname || "", t.title || "", t.status_label || ""].filter(Boolean).join(" · ") +
+            " · " + fbits.filter(Boolean).join(" · ");
+          var fu = document.createElement("button");
+          fu.type = "button"; fu.className = "asst-mem-followup"; fu.textContent = "继续追问";
+          fu.onclick = function () { asstMemoryFollowup(t); };
+          row.appendChild(tx); row.appendChild(fu);
+          hits.appendChild(row);
+        });
+      }
+    }
   }
 
   function asstModelTag(d) {
@@ -1886,6 +2366,7 @@ function linkify(text) {
     asstRenderArtifacts();
     asstRenderSummary();
     asstRenderFolds();
+    try { asstRenderWorkMem(); } catch (e) {}
     var bar = document.getElementById("assistantBar");
     if (!bar) return;
     var ids = Object.keys(asst.approvals);
@@ -2004,6 +2485,8 @@ function linkify(text) {
     if (d && Array.isArray(d.bubbles)) asstMergeBubbleStatus(d.bubbles);
     if (d && Array.isArray(d.tasks)) asst.tasks = d.tasks;
     if (d && Array.isArray(d.workspace_memory)) asst.memory = d.workspace_memory;
+    if (d && Array.isArray(d.workspace_notes) && !asst.notesLoaded) asst.notes = d.workspace_notes;
+    if (d && d.memory_stats) asst.memoryStats = d.memory_stats;
     if (d && d.work_status) asst.workStatus = d.work_status;
     asstLoadRecentArtifacts();   // 每次连上/重连都刷新一次，补齐断线期间的新产物
     asstRender();
@@ -2088,6 +2571,8 @@ function linkify(text) {
         if (d && Array.isArray(d.bubbles)) asstMergeBubbleStatus(d.bubbles);
         if (d && Array.isArray(d.tasks)) asst.tasks = d.tasks;
         if (d && Array.isArray(d.workspace_memory)) asst.memory = d.workspace_memory;
+        if (d && Array.isArray(d.workspace_notes) && !asst.notesLoaded) asst.notes = d.workspace_notes;
+        if (d && d.memory_stats) asst.memoryStats = d.memory_stats;
         if (d && d.work_status) asst.workStatus = d.work_status;
         asstRender();
       }).catch(function () {});

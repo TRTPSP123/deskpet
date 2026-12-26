@@ -51,17 +51,17 @@
     {
       "name": "存储位置：旧目录有数据且未选迁移时提示而不是静默丢弃",
       "ok": true,
-      "detail": "{\"ok\": false, \"need_migration\": true, \"migration\": {\"needed\": true, \"items\": [{\"kind\": \"hub_db\", \"from\": \"D:\\\\Personal\\\\Temp\\\\dp-k694-core-2fmfztoe\\\\old\\\\hub.sqlite3\", \"to\": \"D:\\\\Personal\\\\Temp\\\\dp-k694-core-2fmfztoe\\\\F_drive_new\\\\hub-data\\\\hub.sqlite3\", \"size\": 8192, \"label\": \"Hub 账本数据库（任务/审批/工作区记忆）\"}, {\"kind\": \"workspace\", \"from\": \"D:\\\\Personal\\\\Temp\\\\dp-k694-core-2fmfztoe\\\\old\\\\hub-workspaces\\\\deskpet\", \"to\": \"D:\\\\Personal\\\\Temp\\\\dp-k694-core-2fmfztoe\\\\F_drive_new\\\\hub-workspaces\\\\deskpet\", \"label\": \"总管工作目录\"}]}, \"error\": \"新的目标位置里还没有旧数据，而旧账本/工作区里有内容。请选择“迁移/复制旧数据”或确认不迁移。\", \"effective\": {\"hub_config\": \"D:\\\\Personal\\\\Temp\\\\dp-k694-core-2fmfztoe\\\\old\\\\mcp.json\", \"hub_db\": \"D:\\\\Personal\\\\Temp\\\\dp-k694-core-2fmfztoe\\\\old\\\\hub.sqlite3\", \"workspace\": \"D:\\\\Personal\\\\Temp\\\\dp-k694-core-2fmfztoe\\\\old\\\\hub-workspaces\\\\deskpet\", \"hub_script\": \"E:\\\\2026-11-16-19-34-31\\\\deskpet-server\\\\scripts\\\\workbench_hub_mcp.py\", \"workspace_root\": \"D:\\\\Personal\\\\Temp\\\\dp-k694-core-2fmfztoe\\\\old\\\\hub-workspaces\""
+      "detail": "{\"ok\": false, \"need_migration\": true, \"migration\": {\"needed\": true, \"items\": [{\"kind\": \"hub_db\", \"from\": \"D:\\\\Personal\\\\Temp\\\\dp-k694-core-ny9lycp1\\\\old\\\\hub.sqlite3\", \"to\": \"D:\\\\Personal\\\\Temp\\\\dp-k694-core-ny9lycp1\\\\F_drive_new\\\\hub-data\\\\hub.sqlite3\", \"size\": 8192, \"label\": \"Hub 账本数据库（任务/审批/工作区记忆）\"}, {\"kind\": \"workspace\", \"from\": \"D:\\\\Personal\\\\Temp\\\\dp-k694-core-ny9lycp1\\\\old\\\\hub-workspaces\\\\deskpet\", \"to\": \"D:\\\\Personal\\\\Temp\\\\dp-k694-core-ny9lycp1\\\\F_drive_new\\\\hub-workspaces\\\\deskpet\", \"label\": \"总管工作目录\"}]}, \"error\": \"新的目标位置里还没有旧数据，而旧账本/工作区里有内容。请选择“迁移/复制旧数据”或确认不迁移。\", \"effective\": {\"hub_config\": \"D:\\\\Personal\\\\Temp\\\\dp-k694-core-ny9lycp1\\\\old\\\\mcp.json\", \"hub_db\": \"D:\\\\Personal\\\\Temp\\\\dp-k694-core-ny9lycp1\\\\old\\\\hub.sqlite3\", \"workspace\": \"D:\\\\Personal\\\\Temp\\\\dp-k694-core-ny9lycp1\\\\old\\\\hub-workspaces\\\\deskpet\", \"hub_script\": \"E:\\\\2026-11-16-19-34-31\\\\deskpet-server\\\\scripts\\\\workbench_hub_mcp.py\", \"workspace_root\": \"D:\\\\Personal\\\\Temp\\\\dp-k694-core-ny9lycp1\\\\old\\\\hub-workspaces\""
     },
     {
       "name": "存储位置：迁移后写入新目录且旧文件保留",
       "ok": true,
-      "detail": "{\"ok\": true, \"changed\": true, \"migrated\": {\"needed\": true, \"items\": [{\"kind\": \"hub_db\", \"from\": \"D:\\\\Personal\\\\Temp\\\\dp-k694-core-2fmfztoe\\\\old\\\\hub.sqlite3\", \"to\": \"D:\\\\Personal\\\\Temp\\\\dp-k694-core-2fmfztoe\\\\F_drive_new\\\\hub-data\\\\hub.sqlite3\", \"size\": 8192, \"label\": \"Hub 账本数据库（任务/审批/工作区记忆）\"}, {\"kind\": \"workspace\", \"from\": \"D:\\\\Personal\\\\Temp\\\\dp-k694-core-2fmfztoe\\\\old\\\\hub-workspaces\\\\deskpet\", \"to\": \"D:\\\\Personal\\\\Temp\\\\dp-k694-core-2fmfztoe\\\\F_drive_new\\\\hub-workspaces\\\\deskpet\", \"label\": \"总管工作目录\"}]}, \"kept_old\": false, \"details\": {\"config_ok\": true, \"config_detail\": \"D:\\\\Personal\\\\Temp\\\\dp-k694-core-2fmfztoe\\\\F_drive_new\\\\hub-data\\\\workbench-hub.mcp.json\", \"db_ok\": true, \"db_detail\": \"D:\\\\Personal\\\\Temp\\\\dp-k694-core-2fmfztoe\\\\F_drive_new\\\\hub-data\\\\hub.sqlite3\", \"mcp_env\": {\"db\": \"D:\\\\Personal\\\\Temp\\\\dp-k694-core-2fmfztoe\\\\F_drive_new\\\\hub-data\\\\hub.sqlite3\", \"workspace\": \"D:\\\\Personal\\\\Temp\\\\dp-k694-core-2fmfztoe\\\\F_drive_new\\\\hub-workspaces\"}}, \"effective\": {\"hub_config\": \"D:\\"
+      "detail": "{\"ok\": true, \"changed\": true, \"migrated\": {\"needed\": true, \"items\": [{\"kind\": \"hub_db\", \"from\": \"D:\\\\Personal\\\\Temp\\\\dp-k694-core-ny9lycp1\\\\old\\\\hub.sqlite3\", \"to\": \"D:\\\\Personal\\\\Temp\\\\dp-k694-core-ny9lycp1\\\\F_drive_new\\\\hub-data\\\\hub.sqlite3\", \"size\": 8192, \"label\": \"Hub 账本数据库（任务/审批/工作区记忆）\"}, {\"kind\": \"workspace\", \"from\": \"D:\\\\Personal\\\\Temp\\\\dp-k694-core-ny9lycp1\\\\old\\\\hub-workspaces\\\\deskpet\", \"to\": \"D:\\\\Personal\\\\Temp\\\\dp-k694-core-ny9lycp1\\\\F_drive_new\\\\hub-workspaces\\\\deskpet\", \"label\": \"总管工作目录\"}]}, \"kept_old\": false, \"details\": {\"config_ok\": true, \"config_detail\": \"D:\\\\Personal\\\\Temp\\\\dp-k694-core-ny9lycp1\\\\F_drive_new\\\\hub-data\\\\workbench-hub.mcp.json\", \"db_ok\": true, \"db_detail\": \"D:\\\\Personal\\\\Temp\\\\dp-k694-core-ny9lycp1\\\\F_drive_new\\\\hub-data\\\\hub.sqlite3\", \"mcp_env\": {\"db\": \"D:\\\\Personal\\\\Temp\\\\dp-k694-core-ny9lycp1\\\\F_drive_new\\\\hub-data\\\\hub.sqlite3\", \"workspace\": \"D:\\\\Personal\\\\Temp\\\\dp-k694-core-ny9lycp1\\\\F_drive_new\\\\hub-workspaces\"}}, \"effective\": {\"hub_config\": \"D:\\"
     },
     {
       "name": "存储位置：生效路径立即切到新目录",
       "ok": true,
-      "detail": "{\"hub_config\": \"D:\\\\Personal\\\\Temp\\\\dp-k694-core-2fmfztoe\\\\F_drive_new\\\\hub-data\\\\workbench-hub.mcp.json\", \"hub_db\": \"D:\\\\Personal\\\\Temp\\\\dp-k694-core-2fmfztoe\\\\F_drive_new\\\\hub-data\\\\hub.sqlite3\", \"workspace\": \"D:\\\\Personal\\\\Temp\\\\dp-k694-core-2fmfztoe\\\\F_drive_new\\\\hub-workspaces\\\\deskpet\", \"hub_script\": \"E:\\\\2026-11-16-19-34-31\\\\deskpet-server\\\\scripts\\\\workbench_hub_mcp.py\", \"workspace_root\": \"D:\\\\Personal\\\\Temp\\\\dp-k694-core-2fmfztoe\\\\F_drive_new\\\\hub-workspaces\"}"
+      "detail": "{\"hub_config\": \"D:\\\\Personal\\\\Temp\\\\dp-k694-core-ny9lycp1\\\\F_drive_new\\\\hub-data\\\\workbench-hub.mcp.json\", \"hub_db\": \"D:\\\\Personal\\\\Temp\\\\dp-k694-core-ny9lycp1\\\\F_drive_new\\\\hub-data\\\\hub.sqlite3\", \"workspace\": \"D:\\\\Personal\\\\Temp\\\\dp-k694-core-ny9lycp1\\\\F_drive_new\\\\hub-workspaces\\\\deskpet\", \"hub_script\": \"E:\\\\2026-11-16-19-34-31\\\\deskpet-server\\\\scripts\\\\workbench_hub_mcp.py\", \"workspace_root\": \"D:\\\\Personal\\\\Temp\\\\dp-k694-core-ny9lycp1\\\\F_drive_new\\\\hub-workspaces\"}"
     },
     {
       "name": "存储位置：MCP 配置自动重建 WORKBENCH_HUB_DB/WORKSPACE",
@@ -71,22 +71,22 @@
     {
       "name": "存储位置：进程环境同步新路径",
       "ok": true,
-      "detail": "D:\\Personal\\Temp\\dp-k694-core-2fmfztoe\\F_drive_new\\hub-data\\hub.sqlite3"
+      "detail": "D:\\Personal\\Temp\\dp-k694-core-ny9lycp1\\F_drive_new\\hub-data\\hub.sqlite3"
     },
     {
       "name": "存储位置：相对路径校验拒绝",
       "ok": true,
-      "detail": "{\"ok\": false, \"error\": \"hub_config 必须是完整绝对路径（例如 D:\\\\DeskPetData\\\\... 或 F:\\\\...）：relative\\\\x.json\", \"errors\": [\"hub_config 必须是完整绝对路径（例如 D:\\\\DeskPetData\\\\... 或 F:\\\\...）：relative\\\\x.json\"], \"effective\": {\"hub_config\": \"D:\\\\Personal\\\\Temp\\\\dp-k694-core-2fmfztoe\\\\F_drive_new\\\\hub-data\\\\workbench-hub.mcp.json\", \"hub_db\": \"D:\\\\Personal\\\\Temp\\\\dp-k694-core-2fmfztoe\\\\F_drive_new\\\\hub-data\\\\hub.sqlite3\", \"workspace\": \"D:\\\\Personal\\\\Temp\\\\dp-k694-core-2fmfztoe\\\\F_drive_new\\\\hub-workspaces\\\\deskpet\", \"hub_script\": \"E:\\\\2026-11-16-19-34-31\\\\deskpet-server\\\\scripts\\\\workbench_hub_mcp.py\", \"workspace_root\": \"D:\\\\Personal\\\\Temp\\\\dp-k694-core-2fmfztoe\\\\F_drive_new\\\\hub-workspaces\"}}"
+      "detail": "{\"ok\": false, \"error\": \"hub_config 必须是完整绝对路径（例如 D:\\\\DeskPetData\\\\... 或 F:\\\\...）：relative\\\\x.json\", \"errors\": [\"hub_config 必须是完整绝对路径（例如 D:\\\\DeskPetData\\\\... 或 F:\\\\...）：relative\\\\x.json\"], \"effective\": {\"hub_config\": \"D:\\\\Personal\\\\Temp\\\\dp-k694-core-ny9lycp1\\\\F_drive_new\\\\hub-data\\\\workbench-hub.mcp.json\", \"hub_db\": \"D:\\\\Personal\\\\Temp\\\\dp-k694-core-ny9lycp1\\\\F_drive_new\\\\hub-data\\\\hub.sqlite3\", \"workspace\": \"D:\\\\Personal\\\\Temp\\\\dp-k694-core-ny9lycp1\\\\F_drive_new\\\\hub-workspaces\\\\deskpet\", \"hub_script\": \"E:\\\\2026-11-16-19-34-31\\\\deskpet-server\\\\scripts\\\\workbench_hub_mcp.py\", \"workspace_root\": \"D:\\\\Personal\\\\Temp\\\\dp-k694-core-ny9lycp1\\\\F_drive_new\\\\hub-workspaces\"}}"
     },
     {
       "name": "存储位置：不迁移直接切换保留旧数据",
       "ok": true,
-      "detail": "{\"ok\": true, \"changed\": true, \"migrated\": null, \"kept_old\": true, \"details\": {\"config_ok\": true, \"config_detail\": \"D:\\\\Personal\\\\Temp\\\\dp-k694-core-2fmfztoe\\\\keep\\\\mcp.json\", \"db_ok\": true, \"db_detail\": \"D:\\\\Personal\\\\Temp\\\\dp-k694-core-2fmfztoe\\\\keep\\\\hub.sqlite3\", \"mcp_env\": {\"db\": \"D:\\\\Personal\\\\Temp\\\\dp-k694-core-2fmfztoe\\\\keep\\\\hub.sqlite3\", \"workspace\": \"D:\\\\Personal\\\\Temp\\\\dp-k694-core-2fmfztoe\\\\keep\\\\ws\"}}, \"effective\": {\"hub_config\": \"D:\\\\Personal\\\\Temp\\\\dp-k694-core-2fmfztoe\\\\keep\\\\mcp.json\", \"hub_db\": \"D:\\\\Personal\\\\Temp\\\\dp-k694-core-2fmfztoe\\\\keep\\\\hub.sqlite3\", \"workspace\": \"D:\\\\Personal\\\\Temp\\\\dp-k694-core-2fmfztoe\\\\keep\\\\ws\\\\deskpet\", \"hub_script\": \"E:\\\\2026-11-16-19-34-31\\\\deskpet-server\\\\scripts\\\\workbench_hub_mcp.py\", \"workspace_root\": \"D:\\\\Personal\\\\Temp\\\\dp-k694-core-2fmfztoe\\\\keep\\\\ws\"}, \"raw\": {\"hub_config\": \"D:\\\\Personal\\\\Temp\\\\dp-k694-core-2fmfztoe\\\\keep\\\\mcp.json\", \"hub_db\": \"D:\\\\Personal\\\\Temp\\\\dp-k694-core-2fmfztoe\\\\keep\\\\hub.sqlite3\", \"workspace\": \"D:\\\\Pers"
+      "detail": "{\"ok\": true, \"changed\": true, \"migrated\": null, \"kept_old\": true, \"details\": {\"config_ok\": true, \"config_detail\": \"D:\\\\Personal\\\\Temp\\\\dp-k694-core-ny9lycp1\\\\keep\\\\mcp.json\", \"db_ok\": true, \"db_detail\": \"D:\\\\Personal\\\\Temp\\\\dp-k694-core-ny9lycp1\\\\keep\\\\hub.sqlite3\", \"mcp_env\": {\"db\": \"D:\\\\Personal\\\\Temp\\\\dp-k694-core-ny9lycp1\\\\keep\\\\hub.sqlite3\", \"workspace\": \"D:\\\\Personal\\\\Temp\\\\dp-k694-core-ny9lycp1\\\\keep\\\\ws\"}}, \"effective\": {\"hub_config\": \"D:\\\\Personal\\\\Temp\\\\dp-k694-core-ny9lycp1\\\\keep\\\\mcp.json\", \"hub_db\": \"D:\\\\Personal\\\\Temp\\\\dp-k694-core-ny9lycp1\\\\keep\\\\hub.sqlite3\", \"workspace\": \"D:\\\\Personal\\\\Temp\\\\dp-k694-core-ny9lycp1\\\\keep\\\\ws\\\\deskpet\", \"hub_script\": \"E:\\\\2026-11-16-19-34-31\\\\deskpet-server\\\\scripts\\\\workbench_hub_mcp.py\", \"workspace_root\": \"D:\\\\Personal\\\\Temp\\\\dp-k694-core-ny9lycp1\\\\keep\\\\ws\"}, \"raw\": {\"hub_config\": \"D:\\\\Personal\\\\Temp\\\\dp-k694-core-ny9lycp1\\\\keep\\\\mcp.json\", \"hub_db\": \"D:\\\\Personal\\\\Temp\\\\dp-k694-core-ny9lycp1\\\\keep\\\\hub.sqlite3\", \"workspace\": \"D:\\\\Pers"
     },
     {
       "name": "向导：未检测到豆包时明确提示并给安装指引",
       "ok": true,
-      "detail": "{\"lead\": \"doubao\", \"detected\": false, \"state\": \"not_detected\", \"state_label\": \"未检测到\", \"cli_ok\": false, \"runtime_ok\": false, \"hub_ok\": false, \"cli_path\": \"\", \"runtime_path\": \"\", \"hub_config\": \"\", \"hub_config_path\": \"D:\\\\Personal\\\\Temp\\\\dp-k694-core-2fmfztoe\\\\no_cfg.json\", \"missing\": [\"豆包 CLI 运行时未检测到\", \"Hub 配置/脚本尚未生成\"], \"install_guide\": \"未检测到豆包 CLI（小豆）。安装步骤：\\n1) 先装 Node.js（https://nodejs.org/ 下载 LTS 版）；\\n2) 打开 PowerShell 执行：npm install -g @bytedance/doubao-cli（安装时会自动下载豆包运行时）；\\n3) 登录：doubao login --qr=full（用豆包/飞书 App 扫码）；\\n4) 回到这里点「刷新状态」或重新打开 AI 工作台设置即可自动填好接入指令。\"}"
+      "detail": "{\"lead\": \"doubao\", \"detected\": false, \"state\": \"not_detected\", \"state_label\": \"未检测到\", \"cli_ok\": false, \"runtime_ok\": false, \"hub_ok\": false, \"cli_path\": \"\", \"runtime_path\": \"\", \"hub_config\": \"\", \"hub_config_path\": \"D:\\\\Personal\\\\Temp\\\\dp-k694-core-ny9lycp1\\\\no_cfg.json\", \"missing\": [\"豆包 CLI 运行时未检测到\", \"Hub 配置/脚本尚未生成\"], \"install_guide\": \"未检测到豆包 CLI（小豆）。安装步骤：\\n1) 先装 Node.js（https://nodejs.org/ 下载 LTS 版）；\\n2) 打开 PowerShell 执行：npm install -g @bytedance/doubao-cli（安装时会自动下载豆包运行时）；\\n3) 登录：doubao login --qr=full（用豆包/飞书 App 扫码）；\\n4) 回到这里点「刷新状态」或重新打开 AI 工作台设置即可自动填好接入指令。\"}"
     },
     {
       "name": "向导：未检测到时接入指令不写开发机绝对路径",
@@ -96,7 +96,7 @@
     {
       "name": "向导：检测到豆包后提示已自动填好并用真实路径",
       "ok": true,
-      "detail": "{\"lead\": \"doubao\", \"detected\": true, \"state\": \"detected\", \"state_label\": \"已检测到本机 CLI/运行时\", \"cli_ok\": true, \"runtime_ok\": true, \"hub_ok\": true, \"cli_path\": \"E:\\\\2026-11-16-19-34-31\\\\.venv-build\\\\Scripts\\\\python.exe\", \"runtime_path\": \"\", \"hub_config\": \"D:\\\\Personal\\\\Temp\\\\dp-k694-core-2fmfztoe\\\\fake_cfg.json\", \"hub_config_path\": \"D:\\\\Personal\\\\Temp\\\\dp-k694-core-2fmfztoe\\\\fake_cfg.json\", \"missing\": [], \"install_guide\": \"\"}"
+      "detail": "{\"lead\": \"doubao\", \"detected\": true, \"state\": \"detected\", \"state_label\": \"已检测到本机 CLI/运行时\", \"cli_ok\": true, \"runtime_ok\": true, \"hub_ok\": true, \"cli_path\": \"E:\\\\2026-11-16-19-34-31\\\\.venv-build\\\\Scripts\\\\python.exe\", \"runtime_path\": \"\", \"hub_config\": \"D:\\\\Personal\\\\Temp\\\\dp-k694-core-ny9lycp1\\\\fake_cfg.json\", \"hub_config_path\": \"D:\\\\Personal\\\\Temp\\\\dp-k694-core-ny9lycp1\\\\fake_cfg.json\", \"missing\": [], \"install_guide\": \"\"}"
     },
     {
       "name": "向导：status 带探测字段且只列小布/小豆",
@@ -126,17 +126,17 @@
     {
       "name": "书库：首次扫描入库并识别格式",
       "ok": true,
-      "detail": "{\"ok\": true, \"roots\": [\"D:\\\\Personal\\\\Temp\\\\dp-k694-core-2fmfztoe\\\\books\"], \"scanned\": 4, \"added\": 4, \"updated\": 0, \"removed\": 0, \"errors\": [], \"budget_limited\": false, \"indexed\": 4}"
+      "detail": "{\"ok\": true, \"roots\": [\"D:\\\\Personal\\\\Temp\\\\dp-k694-core-ny9lycp1\\\\books\"], \"scanned\": 4, \"added\": 4, \"updated\": 0, \"removed\": 0, \"errors\": [], \"budget_limited\": false, \"indexed\": 4}"
     },
     {
       "name": "书库：书名检索命中并列出多版本/格式",
       "ok": true,
-      "detail": "[{\"id\": 2, \"path\": \"D:\\\\Personal\\\\Temp\\\\dp-k694-core-2fmfztoe\\\\books\\\\精排\\\\三体 - 刘慈欣.epub\", \"root\": \"D:\\\\Personal\\\\Temp\\\\dp-k694-core-2fmfztoe\\\\books\", \"rel_dir\": \"精排\", \"filename\": \"三体 - 刘慈欣.epub\", \"title\": \"三体\", \"author\": \"刘慈欣\", \"ext\": \"epub\", \"size\": 8, \"mtime\": 1798225810.8566184, \"collection\": \"精排\", \"norm_title\": \"三体\", \"norm_author\": \"刘慈欣\", \"score\": 1000, \"match_how\": \"书名完全匹配\"}, {\"id\": 3, \"path\": \"D:\\\\Personal\\\\Temp\\\\dp-k694-core-2fmfztoe\\\\books\\\\精排\\\\三体 - 刘慈欣.pdf\", \"root\": \"D:\\\\Personal\\\\Temp\\\\dp-k694-core-2fmfztoe\\\\books\", \"rel_dir\": \"精排\", \"filename\": \"三体 - 刘慈欣.pdf\", \"title\": \"三体\", \"author\": \"刘慈欣\", \"ext\": \"pdf\", \"size\": 7, \"mtime\": 1798225810.8566184, \"collection\": \"精排\", \"norm_title\": \"三体\", \"norm_author\": \"刘慈欣\", \"score\": 1000, \"match_how\": \"书名完全匹配\"}]"
+      "detail": "[{\"id\": 2, \"path\": \"D:\\\\Personal\\\\Temp\\\\dp-k694-core-ny9lycp1\\\\books\\\\精排\\\\三体 - 刘慈欣.epub\", \"root\": \"D:\\\\Personal\\\\Temp\\\\dp-k694-core-ny9lycp1\\\\books\", \"rel_dir\": \"精排\", \"filename\": \"三体 - 刘慈欣.epub\", \"title\": \"三体\", \"author\": \"刘慈欣\", \"ext\": \"epub\", \"size\": 8, \"mtime\": 1798252868.0096397, \"collection\": \"精排\", \"norm_title\": \"三体\", \"norm_author\": \"刘慈欣\", \"score\": 1000, \"match_how\": \"书名完全匹配\"}, {\"id\": 3, \"path\": \"D:\\\\Personal\\\\Temp\\\\dp-k694-core-ny9lycp1\\\\books\\\\精排\\\\三体 - 刘慈欣.pdf\", \"root\": \"D:\\\\Personal\\\\Temp\\\\dp-k694-core-ny9lycp1\\\\books\", \"rel_dir\": \"精排\", \"filename\": \"三体 - 刘慈欣.pdf\", \"title\": \"三体\", \"author\": \"刘慈欣\", \"ext\": \"pdf\", \"size\": 7, \"mtime\": 1798252868.0096397, \"collection\": \"精排\", \"norm_title\": \"三体\", \"norm_author\": \"刘慈欣\", \"score\": 1000, \"match_how\": \"书名完全匹配\"}]"
     },
     {
       "name": "书库：同名多版本/格式分别列出",
       "ok": true,
-      "detail": "[{\"title\": \"三体\", \"items\": [{\"id\": 2, \"path\": \"D:\\\\Personal\\\\Temp\\\\dp-k694-core-2fmfztoe\\\\books\\\\精排\\\\三体 - 刘慈欣.epub\", \"root\": \"D:\\\\Personal\\\\Temp\\\\dp-k694-core-2fmfztoe\\\\books\", \"rel_dir\": \"精排\", \"filename\": \"三体 - 刘慈欣.epub\", \"title\": \"三体\", \"author\": \"刘慈欣\", \"ext\": \"epub\", \"size\": 8, \"mtime\": 1798225810.8566184, \"collection\": \"精排\", \"norm_title\": \"三体\", \"norm_author\": \"刘慈欣\", \"score\": 1000, \"match_how\": \"书名完全匹配\"}, {\"id\": 3, \"path\": \"D:\\\\Personal\\\\Temp\\\\dp-k694-core-2fmfztoe\\\\books\\\\精排\\\\三体 - 刘慈欣.pdf\", \"root\": \"D:\\\\Personal\\\\Temp\\\\dp-k694-core-2fmfztoe\\\\books\", \"rel_dir\": \"精排\", \"filename\": \"三体 - 刘慈欣.pdf\", \"title\": \"三体\", \"author\": \"刘慈欣\", \"ext\": \"pdf\", \"size\": 7, \"mtime\": 1798225810.8566184, \"collection\": \"精排\", \"norm_title\": \"三体\", \"norm_author\": \"刘慈欣\", \"score\": 1000, \"match_how\": \"书名完全匹配\"}]}]"
+      "detail": "[{\"title\": \"三体\", \"items\": [{\"id\": 2, \"path\": \"D:\\\\Personal\\\\Temp\\\\dp-k694-core-ny9lycp1\\\\books\\\\精排\\\\三体 - 刘慈欣.epub\", \"root\": \"D:\\\\Personal\\\\Temp\\\\dp-k694-core-ny9lycp1\\\\books\", \"rel_dir\": \"精排\", \"filename\": \"三体 - 刘慈欣.epub\", \"title\": \"三体\", \"author\": \"刘慈欣\", \"ext\": \"epub\", \"size\": 8, \"mtime\": 1798252868.0096397, \"collection\": \"精排\", \"norm_title\": \"三体\", \"norm_author\": \"刘慈欣\", \"score\": 1000, \"match_how\": \"书名完全匹配\"}, {\"id\": 3, \"path\": \"D:\\\\Personal\\\\Temp\\\\dp-k694-core-ny9lycp1\\\\books\\\\精排\\\\三体 - 刘慈欣.pdf\", \"root\": \"D:\\\\Personal\\\\Temp\\\\dp-k694-core-ny9lycp1\\\\books\", \"rel_dir\": \"精排\", \"filename\": \"三体 - 刘慈欣.pdf\", \"title\": \"三体\", \"author\": \"刘慈欣\", \"ext\": \"pdf\", \"size\": 7, \"mtime\": 1798252868.0096397, \"collection\": \"精排\", \"norm_title\": \"三体\", \"norm_author\": \"刘慈欣\", \"score\": 1000, \"match_how\": \"书名完全匹配\"}]}]"
     },
     {
       "name": "书库：作者检索命中",
@@ -156,12 +156,12 @@
     {
       "name": "书库：未找到如实说明扫描范围不编造",
       "ok": true,
-      "detail": "在已扫描的 4 本书里没找到《不存在的书XYZ》。扫描范围：D:\\Personal\\Temp\\dp-k694-core-2fmfztoe\\books。没编造，可能还没扫到或书库里确实没有。"
+      "detail": "在已扫描的 4 本书里没找到《不存在的书XYZ》。扫描范围：D:\\Personal\\Temp\\dp-k694-core-ny9lycp1\\books。没编造，可能还没扫到或书库里确实没有。"
     },
     {
       "name": "书库：按主题推荐命中书库真实书目",
       "ok": true,
-      "detail": "[{\"id\": 2, \"path\": \"D:\\\\Personal\\\\Temp\\\\dp-k694-core-2fmfztoe\\\\books\\\\精排\\\\三体 - 刘慈欣.epub\", \"root\": \"D:\\\\Personal\\\\Temp\\\\dp-k694-core-2fmfztoe\\\\books\", \"rel_dir\": \"精排\", \"filename\": \"三体 - 刘慈欣.epub\", \"title\": \"三体\", \"author\": \"刘慈欣\", \"ext\": \"epub\", \"size\": 8, \"mtime\": 1798225810.8566184, \"collection\": \"精排\", \"norm_title\": \"三体\", \"norm_author\": \"刘慈欣\", \"score\": 1000, \"match_how\": \"书名完全匹配\"}]"
+      "detail": "[{\"id\": 2, \"path\": \"D:\\\\Personal\\\\Temp\\\\dp-k694-core-ny9lycp1\\\\books\\\\精排\\\\三体 - 刘慈欣.epub\", \"root\": \"D:\\\\Personal\\\\Temp\\\\dp-k694-core-ny9lycp1\\\\books\", \"rel_dir\": \"精排\", \"filename\": \"三体 - 刘慈欣.epub\", \"title\": \"三体\", \"author\": \"刘慈欣\", \"ext\": \"epub\", \"size\": 8, \"mtime\": 1798252868.0096397, \"collection\": \"精排\", \"norm_title\": \"三体\", \"norm_author\": \"刘慈欣\", \"score\": 1000, \"match_how\": \"书名完全匹配\"}]"
     },
     {
       "name": "书库：无主题也能从已索引真实书目轮换推荐",
@@ -171,32 +171,32 @@
     {
       "name": "书库：根目录不可用降级报错不崩",
       "ok": true,
-      "detail": "{\"ok\": false, \"error\": \"目录不存在或不可用：D:\\\\Personal\\\\Temp\\\\dp-k694-core-2fmfztoe\\\\no_such_dir_xyz\"}"
+      "detail": "{\"ok\": false, \"error\": \"目录不存在或不可用：D:\\\\Personal\\\\Temp\\\\dp-k694-core-ny9lycp1\\\\no_such_dir_xyz\"}"
     },
     {
       "name": "书库：增量扫描只加新文件",
       "ok": true,
-      "detail": "{\"ok\": true, \"roots\": [\"D:\\\\Personal\\\\Temp\\\\dp-k694-core-2fmfztoe\\\\books\"], \"scanned\": 5, \"added\": 1, \"updated\": 0, \"removed\": 0, \"errors\": [], \"budget_limited\": false, \"indexed\": 5}"
+      "detail": "{\"ok\": true, \"roots\": [\"D:\\\\Personal\\\\Temp\\\\dp-k694-core-ny9lycp1\\\\books\"], \"scanned\": 5, \"added\": 1, \"updated\": 0, \"removed\": 0, \"errors\": [], \"budget_limited\": false, \"indexed\": 5}"
     },
     {
       "name": "书库：修改文件按 mtime/size 更新不重复入库",
       "ok": true,
-      "detail": "{\"ok\": true, \"roots\": [\"D:\\\\Personal\\\\Temp\\\\dp-k694-core-2fmfztoe\\\\books\"], \"scanned\": 5, \"added\": 0, \"updated\": 1, \"removed\": 0, \"errors\": [], \"budget_limited\": false, \"indexed\": 5}"
+      "detail": "{\"ok\": true, \"roots\": [\"D:\\\\Personal\\\\Temp\\\\dp-k694-core-ny9lycp1\\\\books\"], \"scanned\": 5, \"added\": 0, \"updated\": 1, \"removed\": 0, \"errors\": [], \"budget_limited\": false, \"indexed\": 5}"
     },
     {
       "name": "指令：电脑/书库有没有《X》走书库检索",
       "ok": true,
-      "detail": "{\"reply\": \"1. 《三体》 · 刘慈欣 [EPUB] 8 B\\n   路径：D:\\\\Personal\\\\Temp\\\\dp-k694-core-2fmfztoe\\\\books\\\\精排\\\\三体 - 刘慈欣.epub\\n2. 《三体》 · 刘慈欣 [PDF] 7 B\\n   路径：D:\\\\Personal\\\\Temp\\\\dp-k694-core-2fmfztoe\\\\books\\\\精排\\\\三体 - 刘慈欣.pdf\\n3. 《三体Ⅱ·黑暗森林》 [MOBI] 4 B\\n   路径：D:\\\\Personal\\\\Temp\\\\dp-k694-core-2fmfztoe\\\\books\\\\合集\\\\《三体Ⅱ·黑暗森林》 刘慈欣.mobi\\n同名多版本：《三体》有 2 个版本/格式（EPUB、PDF），要全部列出来就说「有哪些版本」。\", \"action\": \"library_search\", \"source\": \"deskpet_butler\", \"data\": {\"ok\": true, \"query\": \"三体\", \"author\": \"\", \"matches\": [{\"id\": 2, \"path\": \"D:\\\\Personal\\\\Temp\\\\dp-k694-core-2fmfztoe\\\\books\\\\精排\\\\三体 - 刘慈欣.epub\", \"root\": \"D:\\\\Personal\\\\Temp\\\\dp-k694-core-2fmfztoe\\\\books\", \"rel_dir\": \"精排\", \"filename\": \"三体 - 刘慈欣.epub\", \"title\": \"三体\", \"author\": \"刘慈欣\", \"ext\": \"epub\", \"size\": 8, \"mtime\": 1798225810.8566184, \"collection\": \"精排\", \"norm_title\": \"三体\", \"norm_author\": \"刘慈欣\", \"score\": 1000, \"match_how\": \"书名完全匹配\"}, {\"id\": 3, \"path\": \"D:\\\\Personal\\\\Temp\\\\dp-k694-core-2fmfztoe\\\\books\\\\精排\\\\三体 - 刘慈欣.pdf\", \"root\": \"D:\\\\Personal\\\\Temp\\\\dp-k694-core-2"
+      "detail": "{\"reply\": \"1. 《三体》 · 刘慈欣 [EPUB] 8 B\\n   路径：D:\\\\Personal\\\\Temp\\\\dp-k694-core-ny9lycp1\\\\books\\\\精排\\\\三体 - 刘慈欣.epub\\n2. 《三体》 · 刘慈欣 [PDF] 7 B\\n   路径：D:\\\\Personal\\\\Temp\\\\dp-k694-core-ny9lycp1\\\\books\\\\精排\\\\三体 - 刘慈欣.pdf\\n3. 《三体Ⅱ·黑暗森林》 [MOBI] 4 B\\n   路径：D:\\\\Personal\\\\Temp\\\\dp-k694-core-ny9lycp1\\\\books\\\\合集\\\\《三体Ⅱ·黑暗森林》 刘慈欣.mobi\\n同名多版本：《三体》有 2 个版本/格式（EPUB、PDF），要全部列出来就说「有哪些版本」。\", \"action\": \"library_search\", \"source\": \"deskpet_butler\", \"data\": {\"ok\": true, \"query\": \"三体\", \"author\": \"\", \"matches\": [{\"id\": 2, \"path\": \"D:\\\\Personal\\\\Temp\\\\dp-k694-core-ny9lycp1\\\\books\\\\精排\\\\三体 - 刘慈欣.epub\", \"root\": \"D:\\\\Personal\\\\Temp\\\\dp-k694-core-ny9lycp1\\\\books\", \"rel_dir\": \"精排\", \"filename\": \"三体 - 刘慈欣.epub\", \"title\": \"三体\", \"author\": \"刘慈欣\", \"ext\": \"epub\", \"size\": 8, \"mtime\": 1798252868.0096397, \"collection\": \"精排\", \"norm_title\": \"三体\", \"norm_author\": \"刘慈欣\", \"score\": 1000, \"match_how\": \"书名完全匹配\"}, {\"id\": 3, \"path\": \"D:\\\\Personal\\\\Temp\\\\dp-k694-core-ny9lycp1\\\\books\\\\精排\\\\三体 - 刘慈欣.pdf\", \"root\": \"D:\\\\Personal\\\\Temp\\\\dp-k694-core-n"
     },
     {
       "name": "指令：推荐书",
       "ok": true,
-      "detail": "{\"reply\": \"从你书库里挑了 3 本（搜索命中，已索引 4 本）：\\n1. 《三体》 · 刘慈欣 [EPUB] — D:\\\\Personal\\\\Temp\\\\dp-k694-core-2fmfztoe\\\\books\\\\精排\\\\三体 - 刘慈欣.epub\\n2. 《三体》 · 刘慈欣 [PDF] — D:\\\\Personal\\\\Temp\\\\dp-k694-core-2fmfztoe\\\\books\\\\精排\\\\三体 - 刘慈欣.pdf\\n3. 《三体Ⅱ·黑暗森林》 [MOBI] — D:\\\\Personal\\\\Temp\\\\dp-k694-core-2fmfztoe\\\\books\\\\合集\\\\《三体Ⅱ·黑暗森林》 刘慈欣.mobi\\n想看哪本就说「打开《书名》」，我直接用默认阅读器给你打开。\", \"action\": \"library_recommend\", \"source\": \"deskpet_butler\", \"data\": {\"ok\": true, \"topic\": \"三体\", \"based_on\": \"搜索命中\", \"books\": [{\"id\": 2, \"path\": \"D:\\\\Personal\\\\Temp\\\\dp-k694-core-2fmfztoe\\\\books\\\\精排\\\\三体 - 刘慈欣.epub\", \"root\": \"D:\\\\Personal\\\\Temp\\\\dp-k694-core-2fmfztoe\\\\books\", \"rel_dir\": \"精排\", \"filename\": \"三体 - 刘慈欣.epub\", \"title\": \"三体\", \"author\": \"刘慈欣\", \"ext\": \"epub\", \"size\": 8, \"mtime\": 1798225810.8566184, \"collection\": \"精排\", \"norm_title\": \"三体\", \"norm_author\": \"刘慈欣\", \"score\": 1000, \"match_how\": \"书名完全匹配\"}, {\"id\": 3, \"path\": \"D:\\\\Personal\\\\Temp\\\\dp-k694-core-2fmfztoe\\\\books\\\\精排\\\\三体 - 刘慈欣.pdf\", \"root\": \"D:\\\\Personal\\\\Temp\\\\dp-k694-core-2fmfztoe\\\\b"
+      "detail": "{\"reply\": \"从你书库里挑了 3 本（搜索命中，已索引 4 本）：\\n1. 《三体》 · 刘慈欣 [EPUB] — D:\\\\Personal\\\\Temp\\\\dp-k694-core-ny9lycp1\\\\books\\\\精排\\\\三体 - 刘慈欣.epub\\n2. 《三体》 · 刘慈欣 [PDF] — D:\\\\Personal\\\\Temp\\\\dp-k694-core-ny9lycp1\\\\books\\\\精排\\\\三体 - 刘慈欣.pdf\\n3. 《三体Ⅱ·黑暗森林》 [MOBI] — D:\\\\Personal\\\\Temp\\\\dp-k694-core-ny9lycp1\\\\books\\\\合集\\\\《三体Ⅱ·黑暗森林》 刘慈欣.mobi\\n想看哪本就说「打开《书名》」，我直接用默认阅读器给你打开。\", \"action\": \"library_recommend\", \"source\": \"deskpet_butler\", \"data\": {\"ok\": true, \"topic\": \"三体\", \"based_on\": \"搜索命中\", \"books\": [{\"id\": 2, \"path\": \"D:\\\\Personal\\\\Temp\\\\dp-k694-core-ny9lycp1\\\\books\\\\精排\\\\三体 - 刘慈欣.epub\", \"root\": \"D:\\\\Personal\\\\Temp\\\\dp-k694-core-ny9lycp1\\\\books\", \"rel_dir\": \"精排\", \"filename\": \"三体 - 刘慈欣.epub\", \"title\": \"三体\", \"author\": \"刘慈欣\", \"ext\": \"epub\", \"size\": 8, \"mtime\": 1798252868.0096397, \"collection\": \"精排\", \"norm_title\": \"三体\", \"norm_author\": \"刘慈欣\", \"score\": 1000, \"match_how\": \"书名完全匹配\"}, {\"id\": 3, \"path\": \"D:\\\\Personal\\\\Temp\\\\dp-k694-core-ny9lycp1\\\\books\\\\精排\\\\三体 - 刘慈欣.pdf\", \"root\": \"D:\\\\Personal\\\\Temp\\\\dp-k694-core-ny9lycp1\\\\b"
     },
     {
       "name": "指令：打开书调用默认阅读器",
       "ok": true,
-      "detail": "{\"reply\": \"找到了：D:\\\\Personal\\\\Temp\\\\dp-k694-core-2fmfztoe\\\\books\\\\精排\\\\三体 - 刘慈欣.epub\\n已用系统默认阅读器打开《三体》（epub）。\", \"action\": \"library_open\", \"source\": \"deskpet_butler\", \"data\": {\"ok\": true, \"path\": \"D:\\\\Personal\\\\Temp\\\\dp-k694-core-2fmfztoe\\\\books\\\\精排\\\\三体 - 刘慈欣.epub\", \"note\": \"已用系统默认阅读器打开《三体》（epub）。\"}}"
+      "detail": "{\"reply\": \"找到了：D:\\\\Personal\\\\Temp\\\\dp-k694-core-ny9lycp1\\\\books\\\\精排\\\\三体 - 刘慈欣.epub\\n已用系统默认阅读器打开《三体》（epub）。\", \"action\": \"library_open\", \"source\": \"deskpet_butler\", \"data\": {\"ok\": true, \"path\": \"D:\\\\Personal\\\\Temp\\\\dp-k694-core-ny9lycp1\\\\books\\\\精排\\\\三体 - 刘慈欣.epub\", \"note\": \"已用系统默认阅读器打开《三体》（epub）。\"}}"
     },
     {
       "name": "自主探索：手动跑通闭环并说明为什么选这个",
@@ -211,7 +211,7 @@
     {
       "name": "自主探索：结果记入手帐/档案并可观测",
       "ok": true,
-      "detail": "{\"id\": \"exj_ex_4aa0bd7a2\", \"session_id\": \"sess_explore_test\", \"day\": \"2026-12-26\", \"kind\": \"explore\", \"title\": \"探索：AI 陪伴产品如何主动不打扰\", \"body\": \"问题：你点名让我查「AI 陪伴产品如何主动不打扰」，公开资料里有什么有价值的信息？\\n为什么挑这个：你手动让我查「AI 陪伴产品如何主动不打扰」，我按你说的主题去查并留来源。\\n怎么查的：mock 联网检索；查询词：AI 陪伴产品如何主动不打扰（联网）\\n查到了：\\n1. AI 陪伴产品设计研究：主动提醒需要控制频率，避免打扰用户，强调可解释与可关闭。\\n2. 桌宠主动交互节奏实践：把用户反馈写进记忆，能减少打扰并提升陪伴感。\\n结论：这轮资料主要围绕：陪伴、主动、打扰（反复出现：陪伴、主动、打扰、用户）。参考来源标题：AI 陪伴产品设计研究；桌宠主动交互节奏实践；仅基于检索摘要/论文摘要归纳，未逐篇精读原文，细节以来源链接为准。\\n能做什么：先看第一条来源是否对题；要更细的方向可以再给我一个子主题，我接着查。\\n还拿不准：公开摘要还不足以回答「你点名让我查「AI 陪伴产品如何主动不打扰」，公开资料里有什么有价值的信息？」的全部细节；需要的话我可以再针对某一条来源追问。\\n来源：\\n- AI 陪伴产品设计研究 https://example.org/a\\n- 桌宠主动交互节奏实践 https://example.org/b\", \"source_type\": \"self_explore\", \"source_id\": \"ex_4aa0bd7a26b94b4e\", \"evidence\": \"你点名让我查 · 2 条来源\", \"origin\": \"manual\", \"created_at\": 1798261200000}"
+      "detail": "{\"id\": \"exj_ex_58dca4b9c\", \"session_id\": \"sess_explore_test\", \"day\": \"2026-12-26\", \"kind\": \"explore\", \"title\": \"探索：AI 陪伴产品如何主动不打扰\", \"body\": \"问题：你点名让我查「AI 陪伴产品如何主动不打扰」，公开资料里有什么有价值的信息？\\n为什么挑这个：你手动让我查「AI 陪伴产品如何主动不打扰」，我按你说的主题去查并留来源。\\n怎么查的：mock 联网检索；查询词：AI 陪伴产品如何主动不打扰（联网）\\n查到了：\\n1. AI 陪伴产品设计研究：主动提醒需要控制频率，避免打扰用户，强调可解释与可关闭。\\n2. 桌宠主动交互节奏实践：把用户反馈写进记忆，能减少打扰并提升陪伴感。\\n结论：这轮资料主要围绕：陪伴、主动、打扰（反复出现：陪伴、主动、打扰、用户）。参考来源标题：AI 陪伴产品设计研究；桌宠主动交互节奏实践；仅基于检索摘要/论文摘要归纳，未逐篇精读原文，细节以来源链接为准。\\n能做什么：先看第一条来源是否对题；要更细的方向可以再给我一个子主题，我接着查。\\n还拿不准：公开摘要还不足以回答「你点名让我查「AI 陪伴产品如何主动不打扰」，公开资料里有什么有价值的信息？」的全部细节；需要的话我可以再针对某一条来源追问。\\n来源：\\n- AI 陪伴产品设计研究 https://example.org/a\\n- 桌宠主动交互节奏实践 https://example.org/b\", \"source_type\": \"self_explore\", \"source_id\": \"ex_58dca4b9c4b6464e\", \"evidence\": \"你点名让我查 · 2 条来源\", \"origin\": \"manual\", \"created_at\": 1798261200000}"
     },
     {
       "name": "自主探索：入口可观测今日记录/上次时间/频次/边界",
@@ -231,12 +231,12 @@
     {
       "name": "自主探索：用户反馈写入并影响记忆",
       "ok": true,
-      "detail": "{\"ok\": true, \"run_id\": \"ex_4aa0bd7a26b94b4e\", \"feedback\": \"not_helpful\", \"feedback_label\": \"没用\", \"relieved\": 0, \"note\": \"记下了。觉得有用以后同类会多探；觉得没用/不感兴趣以后同类会降权并冷却。\"}"
+      "detail": "{\"ok\": true, \"run_id\": \"ex_58dca4b9c4b6464e\", \"feedback\": \"not_helpful\", \"feedback_label\": \"没用\", \"relieved\": 0, \"note\": \"记下了。觉得有用以后同类会多探；觉得没用/不感兴趣以后同类会降权并冷却。\"}"
     },
     {
       "name": "自主探索：有用反馈标记缓解/解决",
       "ok": true,
-      "detail": "{\"ok\": true, \"run_id\": \"ex_4aa0bd7a26b94b4e\", \"feedback\": \"helpful\", \"feedback_label\": \"有用\", \"relieved\": 1, \"note\": \"记下了。觉得有用以后同类会多探；觉得没用/不感兴趣以后同类会降权并冷却。\"}"
+      "detail": "{\"ok\": true, \"run_id\": \"ex_58dca4b9c4b6464e\", \"feedback\": \"helpful\", \"feedback_label\": \"有用\", \"relieved\": 1, \"note\": \"记下了。觉得有用以后同类会多探；觉得没用/不感兴趣以后同类会降权并冷却。\"}"
     },
     {
       "name": "自主探索：免打扰时段自动跳过",
@@ -256,12 +256,12 @@
     {
       "name": "自主探索：聊天里问今天探索了什么能说清依据",
       "ok": true,
-      "detail": "{\"reply\": \"【手动 · 你点名让我查 · AI 陪伴产品如何主动不打扰】\\n为什么探：你手动让我查「AI 陪伴产品如何主动不打扰」，我按你说的主题去查并留来源。\\n怎么查的：mock 联网检索；查询词：AI 陪伴产品如何主动不打扰（真实联网）\\n查到什么：\\n1. AI 陪伴产品设计研究：主动提醒需要控制频率，避免打扰用户，强调可解释与可关闭。\\n2. 桌宠主动交互节奏实践：把用户反馈写进记忆，能减少打扰并提升陪伴感。\\n结论：这轮资料主要围绕：陪伴、主动、打扰（反复出现：陪伴、主动、打扰、用户）。参考来源标题：AI 陪伴产品设计研究；桌宠主动交互节奏实践；仅基于检索摘要/论文摘要归纳，未逐篇精读原文，细节以来源链接为准。\\n建议：先看第一条来源是否对题；要更细的方向可以再给我一个子主题，我接着查。\\n还拿不准：公开摘要还不足以回答「你点名让我查「AI 陪伴产品如何主动不打扰」，公开资料里有什么有价值的信息？」的全部细节；需要的话我可以再针对某一条来源追问。\\n来源：AI 陪伴产品设计研究 https://example.org/a；桌宠主动交互节奏实践 https://example.org/b\", \"action\": \"self_explore_brief\", \"source\": \"deskpet_butler\", \"data\": {\"ok\": true, \"today\": true, \"day\": \"2026-12-26\", \"runs\": [{\"id\": \"ex_4aa0bd7a26b94b4e\", \"session_id\": \"sess_explore_test\", \"day\": \"2026-12-26\", \"created_at\": 1798261200000, \"origin\": \"manual\", \"trigger_type\": \"manual\", \"need_label\": \"你点名让我查\", \"topic\": \"AI 陪伴产品如何主动不打扰\", \"topic_norm\": \"ai陪伴产品如何主动不打扰\", \"question\": \"你点名让我查「AI 陪伴产品如何主动不打扰」，公开资料里有什么有价值的信息？\", \"why\": \"你手动让我查「AI 陪伴产品如何主动不打扰」，我按你说的主题去查并留来源。\", \"method\": \"mock"
+      "detail": "{\"reply\": \"【手动 · 你点名让我查 · AI 陪伴产品如何主动不打扰】\\n为什么探：你手动让我查「AI 陪伴产品如何主动不打扰」，我按你说的主题去查并留来源。\\n怎么查的：mock 联网检索；查询词：AI 陪伴产品如何主动不打扰（真实联网）\\n查到什么：\\n1. AI 陪伴产品设计研究：主动提醒需要控制频率，避免打扰用户，强调可解释与可关闭。\\n2. 桌宠主动交互节奏实践：把用户反馈写进记忆，能减少打扰并提升陪伴感。\\n结论：这轮资料主要围绕：陪伴、主动、打扰（反复出现：陪伴、主动、打扰、用户）。参考来源标题：AI 陪伴产品设计研究；桌宠主动交互节奏实践；仅基于检索摘要/论文摘要归纳，未逐篇精读原文，细节以来源链接为准。\\n建议：先看第一条来源是否对题；要更细的方向可以再给我一个子主题，我接着查。\\n还拿不准：公开摘要还不足以回答「你点名让我查「AI 陪伴产品如何主动不打扰」，公开资料里有什么有价值的信息？」的全部细节；需要的话我可以再针对某一条来源追问。\\n来源：AI 陪伴产品设计研究 https://example.org/a；桌宠主动交互节奏实践 https://example.org/b\", \"action\": \"self_explore_brief\", \"source\": \"deskpet_butler\", \"data\": {\"ok\": true, \"today\": true, \"day\": \"2026-12-26\", \"runs\": [{\"id\": \"ex_58dca4b9c4b6464e\", \"session_id\": \"sess_explore_test\", \"day\": \"2026-12-26\", \"created_at\": 1798261200000, \"origin\": \"manual\", \"trigger_type\": \"manual\", \"need_label\": \"你点名让我查\", \"topic\": \"AI 陪伴产品如何主动不打扰\", \"topic_norm\": \"ai陪伴产品如何主动不打扰\", \"question\": \"你点名让我查「AI 陪伴产品如何主动不打扰」，公开资料里有什么有价值的信息？\", \"why\": \"你手动让我查「AI 陪伴产品如何主动不打扰」，我按你说的主题去查并留来源。\", \"method\": \"mock"
     },
     {
       "name": "媒体：多盘发现补上 C 盘以外客户端",
       "ok": true,
-      "detail": "D:\\Personal\\Temp\\dp-k694-core-2fmfztoe\\FakeApps\\TencentVideo\\qqlive.exe"
+      "detail": "D:\\Personal\\Temp\\dp-k694-core-ny9lycp1\\FakeApps\\TencentVideo\\qqlive.exe"
     },
     {
       "name": "媒体：客户端未安装时明确回退网页并告知",
@@ -271,12 +271,12 @@
     {
       "name": "媒体：已装客户端时仅走客户端搜索+点播放，不开浏览器",
       "ok": true,
-      "detail": "{\"ok\": true, \"kind\": \"video\", \"service\": \"tencentvideo\", \"service_name\": \"腾讯视频\", \"query\": \"庆余年\", \"url\": \"https://v.qq.com/x/search/?q=%E5%BA%86%E4%BD%99%E5%B9%B4\", \"launched_app\": \"腾讯视频\", \"mode\": \"client\", \"client\": true, \"web\": false, \"app_key\": \"tencentvideo\", \"exe\": \"D:\\\\Personal\\\\Temp\\\\dp-k694-core-2fmfztoe\\\\FakeApps\\\\TencentVideo\\\\qqlive.exe\", \"client_action\": \"launched\", \"auto_play\": true, \"results\": [\"庆余年 第1集\"], \"result_count\": 1, \"picked\": {}, \"played\": true, \"playback_verified\": true, \"verify_evidence\": [\"暂停按钮\"], \"status\": \"playing\", \"paywall\": \"\", \"login_required\": false, \"ad\": false, \"uia_method\": \"\", \"ui\": {\"ok\": true, \"status\": \"playing\", \"played\": true, \"index\": 0, \"title\": \"庆余年 第1集\", \"results\": [\"庆余年 第1集\"], \"signals\": {\"evidence\": [\"paused_button\"]}}, \"note\": \"已在腾讯视频客户端里搜索「庆余年」并开始播放：庆余年 第1集（确认：暂停按钮）。\"}"
+      "detail": "{\"ok\": true, \"kind\": \"video\", \"service\": \"tencentvideo\", \"service_name\": \"腾讯视频\", \"query\": \"庆余年\", \"url\": \"https://v.qq.com/x/search/?q=%E5%BA%86%E4%BD%99%E5%B9%B4\", \"launched_app\": \"腾讯视频\", \"mode\": \"client\", \"client\": true, \"web\": false, \"app_key\": \"tencentvideo\", \"exe\": \"D:\\\\Personal\\\\Temp\\\\dp-k694-core-ny9lycp1\\\\FakeApps\\\\TencentVideo\\\\qqlive.exe\", \"client_action\": \"launched\", \"auto_play\": true, \"results\": [\"庆余年 第1集\"], \"result_count\": 1, \"picked\": {}, \"played\": true, \"playback_verified\": true, \"verify_evidence\": [\"暂停按钮\"], \"status\": \"playing\", \"paywall\": \"\", \"login_required\": false, \"ad\": false, \"uia_method\": \"\", \"ui\": {\"ok\": true, \"status\": \"playing\", \"played\": true, \"index\": 0, \"title\": \"庆余年 第1集\", \"results\": [\"庆余年 第1集\"], \"signals\": {\"evidence\": [\"paused_button\"]}}, \"note\": \"已在腾讯视频客户端里搜索「庆余年」并开始播放：庆余年 第1集（确认：暂停按钮）。\"}"
     },
     {
       "name": "媒体：记录最近搜索上下文供追问",
       "ok": true,
-      "detail": "{\"kind\": \"video\", \"service\": \"tencentvideo\", \"service_name\": \"腾讯视频\", \"query\": \"庆余年\", \"auto_play\": true, \"index\": 0, \"ts\": 1798225810983, \"mode\": \"client\", \"web\": false, \"client\": true, \"app_key\": \"tencentvideo\", \"app_name\": \"腾讯视频\", \"exe\": \"D:\\\\Personal\\\\Temp\\\\dp-k694-core-2fmfztoe\\\\FakeApps\\\\TencentVideo\\\\qqlive.exe\", \"proc_names\": [\"qqlive.exe\"], \"results\": [\"庆余年 第1集\"], \"picked\": \"\", \"play_button\": \"\", \"played\": true, \"playback_verified\": true, \"playback_evidence\": [\"暂停按钮\"], \"status\": \"playing\", \"window_title\": \"庆余年 第1集\", \"url\": \"https://v.qq.com/x/search/?q=%E5%BA%86%E4%BD%99%E5%B9%B4\", \"action\": \"launched\", \"uia_method\": \"\", \"engine\": \"uia\", \"fallback\": false, \"paywall\": \"\", \"login_required\": false}"
+      "detail": "{\"kind\": \"video\", \"service\": \"tencentvideo\", \"service_name\": \"腾讯视频\", \"query\": \"庆余年\", \"auto_play\": true, \"index\": 0, \"ts\": 1798252868123, \"mode\": \"client\", \"web\": false, \"client\": true, \"app_key\": \"tencentvideo\", \"app_name\": \"腾讯视频\", \"exe\": \"D:\\\\Personal\\\\Temp\\\\dp-k694-core-ny9lycp1\\\\FakeApps\\\\TencentVideo\\\\qqlive.exe\", \"proc_names\": [\"qqlive.exe\"], \"results\": [\"庆余年 第1集\"], \"picked\": \"\", \"play_button\": \"\", \"played\": true, \"playback_verified\": true, \"playback_evidence\": [\"暂停按钮\"], \"status\": \"playing\", \"window_title\": \"庆余年 第1集\", \"url\": \"https://v.qq.com/x/search/?q=%E5%BA%86%E4%BD%99%E5%B9%B4\", \"action\": \"launched\", \"uia_method\": \"\", \"engine\": \"uia\", \"fallback\": false, \"paywall\": \"\", \"login_required\": false}"
     },
     {
       "name": "媒体：追问第二个能接着同一客户端上下文",

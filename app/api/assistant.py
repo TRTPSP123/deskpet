@@ -14,7 +14,7 @@ from fastapi import APIRouter, File, HTTPException, Request, UploadFile
 from fastapi.responses import FileResponse, StreamingResponse
 from pydantic import BaseModel
 
-from ..assistant import hub_bridge, hub_executor, lead, nicknames, setup_wizard, storage
+from ..assistant import hub_bridge, hub_executor, lead, nicknames, setup_wizard, storage, work_memory
 from ..core.safe import log_exc as _log_exc
 
 router = APIRouter()
@@ -127,6 +127,48 @@ class DeleteTaskIn(BaseModel):
     task_id: str = ""
 
 
+class NoteIn(BaseModel):
+    kind: str = "fact"
+    title: str = ""
+    content: str = ""
+    tags: list[str] = []
+    importance: int = 3
+    pinned: bool = False
+    ttl_days: int = 0
+    task_id: str = ""
+    thread_id: str = ""
+    session_id: str = ""
+    source: str = "manual"
+
+
+class NotePatchIn(BaseModel):
+    note_id: str = ""
+    title: str | None = None
+    content: str | None = None
+    kind: str | None = None
+    tags: list[str] | None = None
+    importance: int | None = None
+    pinned: bool | None = None
+    expires_at: int | None = None
+
+
+class NoteIdIn(BaseModel):
+    note_id: str = ""
+
+
+class NotePinIn(BaseModel):
+    note_id: str = ""
+    pinned: bool = True
+
+
+def _wm_http(fn, *args, **kwargs):
+    """K697：把 work_memory 的领域错误转成结构化 HTTP 错误。"""
+    try:
+        return fn(*args, **kwargs)
+    except work_memory.WorkMemoryError as exc:
+        raise HTTPException(status_code=exc.status, detail={"code": exc.code, "message": str(exc)}) from exc
+
+
 @router.get("/api/assistant/storage")
 def assistant_storage_get() -> dict:
     """K694：存储位置状态（可改、默认值、当前实际生效路径）。"""
@@ -168,8 +210,78 @@ def assistant_workspace_memory(limit: int = 20) -> dict:
     except Exception as exc:  # noqa: BLE001
         _log_exc("assistant.api.pending_reports", exc)
         pending_reports = []
-    return {"ok": True, "memory": rows, "pending_reports": pending_reports,
-            "executor": hub_executor.state()}
+    try:
+        notes = hub_bridge.workspace_notes_rows(limit=min(limit, 50))
+    except Exception as exc:  # noqa: BLE001
+        _log_exc("assistant.api.memory_notes", exc)
+        notes = []
+    return {"ok": True, "memory": rows, "notes": notes, "stats": work_memory.stats(),
+            "pending_reports": pending_reports, "executor": hub_executor.state(),
+            "today": hub_bridge._today_key()}
+
+
+@router.get("/api/assistant/memory/notes")
+def assistant_notes_list(query: str = "", kind: str = "", limit: int = 20) -> dict:
+    """K697：工作笔记列表/检索（按 query 多信号排序；默认只看有效 active）。"""
+    return _wm_http(work_memory.list_notes, query=query, kind=kind, limit=limit)
+
+
+@router.post("/api/assistant/memory/notes")
+def assistant_note_create(req: NoteIn) -> dict:
+    """K697：新增/修订工作笔记（同类型同标题自动去重或建新版本）。"""
+    return _wm_http(work_memory.remember, req.model_dump())
+
+
+@router.post("/api/assistant/memory/notes/update")
+def assistant_note_update(req: NotePatchIn) -> dict:
+    patch = req.model_dump(exclude_unset=True)
+    note_id = str(patch.pop("note_id", "") or "")
+    return _wm_http(work_memory.update, note_id, patch)
+
+
+@router.post("/api/assistant/memory/notes/delete")
+def assistant_note_delete(req: NoteIdIn) -> dict:
+    return _wm_http(work_memory.forget, req.note_id)
+
+
+@router.post("/api/assistant/memory/notes/pin")
+def assistant_note_pin(req: NotePinIn) -> dict:
+    return _wm_http(work_memory.pin, req.note_id, req.pinned)
+
+
+@router.get("/api/assistant/memory/brief")
+def assistant_memory_brief(day: str = "") -> dict:
+    """K697：某天的工作简报/交接班（只读生成，可复制）。"""
+    return _wm_http(work_memory.brief, day)
+
+
+@router.get("/api/assistant/memory/review")
+def assistant_memory_review(days: int = 7) -> dict:
+    """K697：近 N 天工作回顾/周报素材。"""
+    return _wm_http(work_memory.review, days)
+
+
+@router.get("/api/assistant/memory/search")
+def assistant_memory_search(q: str = "", limit: int = 10) -> dict:
+    """K697：工作笔记 + 任务记忆统一检索。"""
+    return work_memory.search(q, limit)
+
+
+@router.get("/api/assistant/memory/health")
+def assistant_memory_health() -> dict:
+    """K697：只读记忆体检（过期/重复/产物丢失/未汇报等）。"""
+    return work_memory.health()
+
+
+@router.get("/api/assistant/memory/export")
+def assistant_memory_export(include_tasks: bool = True) -> dict:
+    """K697：导出工作记忆 Markdown（只返回文本，不自动写盘/外发）。"""
+    return work_memory.export_markdown(include_tasks=include_tasks)
+
+
+@router.get("/api/assistant/memory/audit")
+def assistant_memory_audit(limit: int = 20) -> dict:
+    return _wm_http(work_memory.audit, limit)
 
 
 @router.post("/api/assistant/tasks/delete")
@@ -255,10 +367,19 @@ def assistant_status(session_id: str = "", quiet: bool = False) -> dict:
         _log_exc("assistant.api.tasks", exc)
         st["tasks"] = []
     try:
-        st["workspace_memory"] = hub_bridge.workspace_memory_rows(12)
+        st["workspace_memory"] = hub_bridge.workspace_memory_rows(30)
     except Exception as exc:  # noqa: BLE001
         _log_exc("assistant.api.workspace_memory", exc)
         st["workspace_memory"] = []
+    try:
+        st["workspace_notes"] = hub_bridge.workspace_notes_rows(limit=30)
+    except Exception as exc:  # noqa: BLE001
+        _log_exc("assistant.api.workspace_notes", exc)
+        st["workspace_notes"] = []
+    try:
+        st["memory_stats"] = work_memory.stats()
+    except Exception:
+        st["memory_stats"] = {}
     try:
         st["executor"] = hub_executor.state()
     except Exception:

@@ -1,7 +1,7 @@
 {
  "suite": "k684_butler_next",
  "tag": "final",
- "generated_at": 1798225264369,
+ "generated_at": 1798253015604,
  "total": 206,
  "passed": 206,
  "failed": 0,
@@ -9,7 +9,7 @@
   {
    "name": "A1 隔离库生效",
    "ok": true,
-   "detail": "D:\\Personal\\Temp\\dp-k684-5qt__8u9\\appdata\\data\\deskpet.db"
+   "detail": "D:\\Personal\\Temp\\dp-k684-87jb7ytg\\appdata\\data\\deskpet.db"
   },
   {
    "name": "A2 新表已建",
@@ -124,7 +124,7 @@
   {
    "name": "B20 重复文件识别（同大小不同内容不误判）",
    "ok": true,
-   "detail": "[{\"size\": 2048, \"size_mb\": 0.0, \"hash\": \"3a34c8dc4aec1554c04e0d0e61179d08362b329029db4632f5f086c37be74caa\", \"files\": [\"D:\\\\Personal\\\\Temp\\\\dp-k684-5qt__8u9\\\\dupscan\\\\a.txt\", \"D:\\\\Personal\\\\Temp\\\\dp-k684-5qt__8u9\\\\dupscan\\\\sub\\\\a_copy.txt\"]}]"
+   "detail": "[{\"size\": 2048, \"size_mb\": 0.0, \"hash\": \"3a34c8dc4aec1554c04e0d0e61179d08362b329029db4632f5f086c37be74caa\", \"files\": [\"D:\\\\Personal\\\\Temp\\\\dp-k684-87jb7ytg\\\\dupscan\\\\a.txt\", \"D:\\\\Personal\\\\Temp\\\\dp-k684-87jb7ytg\\\\dupscan\\\\sub\\\\a_copy.txt\"]}]"
   },
   {
    "name": "B21 重复文件阈值生效（含 10B 小文件组）",
@@ -169,7 +169,7 @@
   {
    "name": "B28 真实本机只读体检可运行",
    "ok": true,
-   "detail": "【电脑体检】Windows 10 · DESKTOP-KTUAU1C\nCPU：12 核 · 当前使用率 0.0%\n内存：已用 12.8 GB / 15.9 GB（80.6%）\n磁盘：\n- C: 总 126.4 GB，已用 107.2 GB（84.8%），剩余 19.2 GB\n- D: 总 338.8 GB，已用 196"
+   "detail": "【电脑体检】Windows 10 · DESKTOP-KTUAU1C\nCPU：12 核 · 当前使用率 0.0%\n内存：已用 14.3 GB / 15.9 GB（89.5%）\n磁盘：\n- C: 总 126.4 GB，已用 107.3 GB（84.9%），剩余 19.1 GB\n- D: 总 338.8 GB，已用 196"
   },
   {
    "name": "B29 真实磁盘文本可读",
@@ -324,7 +324,7 @@
   {
    "name": "C31 重复提醒去重",
    "ok": true,
-   "detail": "{\"ok\": true, \"duplicate\": true, \"reminder\": {\"id\": 1, \"text\": \"开会\", \"remind_at\": 1798246800000, \"recur\": \"\", \"enabled\": true, \"created_at\": 1798225261281, \"fired_at\": 0, \"session_id\": \"\", \"last_error\": \"\", \"when\": \"今天 09:00\", \"at_local\": \"2026-12-26 09:00\"}, \"when\": \"明天 09:00\", \"reply\": \"这条我早就记在小本本上啦，不用再记一遍：明天 09:00 开会。\"}"
+   "detail": "{\"ok\": true, \"duplicate\": true, \"reminder\": {\"id\": 1, \"text\": \"开会\", \"remind_at\": 1798246800000, \"recur\": \"\", \"enabled\": true, \"created_at\": 1798253011464, \"fired_at\": 0, \"session_id\": \"\", \"last_error\": \"\", \"when\": \"今天 09:00\", \"at_local\": \"2026-12-26 09:00\"}, \"when\": \"明天 09:00\", \"reply\": \"这条我早就记在小本本上啦，不用再记一遍：明天 09:00 开会。\"}"
   },
   {
    "name": "C32 列表按时间排序",
@@ -429,7 +429,7 @@
   {
    "name": "D2 导入 ICS 计数",
    "ok": true,
-   "detail": "{\"ok\": true, \"path\": \"D:\\\\Personal\\\\Temp\\\\dp-k684-5qt__8u9\\\\calendar.ics\", \"parsed\": 5, \"imported\": 4, \"skipped\": 1, \"errors\": [\"DTSTART 时间格式不认识：not-a-date\"], \"error_count\": 1}"
+   "detail": "{\"ok\": true, \"path\": \"D:\\\\Personal\\\\Temp\\\\dp-k684-87jb7ytg\\\\calendar.ics\", \"parsed\": 5, \"imported\": 4, \"skipped\": 1, \"errors\": [\"DTSTART 时间格式不认识：not-a-date\"], \"error_count\": 1}"
   },
   {
    "name": "D3 导入后按天查事件",
@@ -439,17 +439,17 @@
   {
    "name": "D4 事件字段/转义/默认1小时结束",
    "ok": true,
-   "detail": "{\"id\": 1, \"uid\": \"evt-1\", \"summary\": \"周会, 讨论 K684\", \"start_ms\": 1798246800000, \"end_ms\": 1798250400000, \"location\": \"会议室 A\", \"description\": \"第一行\\n第二行\", \"source\": \"D:\\\\Personal\\\\Temp\\\\dp-k684-5qt__8u9\\\\calendar.ics\", \"imported_at\": 1798225262571, \"start_local\": \"2026-12-26 09:00\", \"end_local\": \"2026-12-26 10:00\"}"
+   "detail": "{\"id\": 1, \"uid\": \"evt-1\", \"summary\": \"周会, 讨论 K684\", \"start_ms\": 1798246800000, \"end_ms\": 1798250400000, \"location\": \"会议室 A\", \"description\": \"第一行\\n第二行\", \"source\": \"D:\\\\Personal\\\\Temp\\\\dp-k684-87jb7ytg\\\\calendar.ics\", \"imported_at\": 1798253013041, \"start_local\": \"2026-12-26 09:00\", \"end_local\": \"2026-12-26 10:00\"}"
   },
   {
    "name": "D5 无 UID 自动生成且默认+1h",
    "ok": true,
-   "detail": "{\"id\": 3, \"uid\": \"ics_05f791895c6c872a\", \"summary\": \"无 UID 的事件\", \"start_ms\": 1798264800000, \"end_ms\": 1798268400000, \"location\": \"\", \"description\": \"\", \"source\": \"D:\\\\Personal\\\\Temp\\\\dp-k684-5qt__8u9\\\\calendar.ics\", \"imported_at\": 1798225262571, \"start_local\": \"2026-12-26 14:00\", \"end_local\": \"2026-12-26 15:00\"}"
+   "detail": "{\"id\": 3, \"uid\": \"ics_05f791895c6c872a\", \"summary\": \"无 UID 的事件\", \"start_ms\": 1798264800000, \"end_ms\": 1798268400000, \"location\": \"\", \"description\": \"\", \"source\": \"D:\\\\Personal\\\\Temp\\\\dp-k684-87jb7ytg\\\\calendar.ics\", \"imported_at\": 1798253013041, \"start_local\": \"2026-12-26 14:00\", \"end_local\": \"2026-12-26 15:00\"}"
   },
   {
    "name": "D6 全天事件跨天",
    "ok": true,
-   "detail": "[{\"id\": 2, \"uid\": \"evt-2\", \"summary\": \"全天团建\", \"start_ms\": 1798300800000, \"end_ms\": 1798387200000, \"location\": \"\", \"description\": \"\", \"source\": \"D:\\\\Personal\\\\Temp\\\\dp-k684-5qt__8u9\\\\calendar.ics\", \"imported_at\": 1798225262571, \"start_local\": \"2026-12-27 00:00\", \"end_local\": \"2026-12-28 00:00\"}]"
+   "detail": "[{\"id\": 2, \"uid\": \"evt-2\", \"summary\": \"全天团建\", \"start_ms\": 1798300800000, \"end_ms\": 1798387200000, \"location\": \"\", \"description\": \"\", \"source\": \"D:\\\\Personal\\\\Temp\\\\dp-k684-87jb7ytg\\\\calendar.ics\", \"imported_at\": 1798253013041, \"start_local\": \"2026-12-27 00:00\", \"end_local\": \"2026-12-28 00:00\"}]"
   },
   {
    "name": "D7 折叠属性与 UTC 事件导入",
@@ -459,12 +459,12 @@
   {
    "name": "D8 重复导入去重",
    "ok": true,
-   "detail": "{\"ok\": true, \"path\": \"D:\\\\Personal\\\\Temp\\\\dp-k684-5qt__8u9\\\\calendar.ics\", \"parsed\": 5, \"imported\": 0, \"skipped\": 5, \"errors\": [\"DTSTART 时间格式不认识：not-a-date\"], \"error_count\": 1}"
+   "detail": "{\"ok\": true, \"path\": \"D:\\\\Personal\\\\Temp\\\\dp-k684-87jb7ytg\\\\calendar.ics\", \"parsed\": 5, \"imported\": 0, \"skipped\": 5, \"errors\": [\"DTSTART 时间格式不认识：not-a-date\"], \"error_count\": 1}"
   },
   {
    "name": "D9 导出 ICS 可回读",
    "ok": true,
-   "detail": "{\"exp\": {\"ok\": true, \"path\": \"D:\\\\Personal\\\\Temp\\\\dp-k684-5qt__8u9\\\\导出日历.ics\", \"count\": 4}, \"re\": 4, \"errs\": []}"
+   "detail": "{\"exp\": {\"ok\": true, \"path\": \"D:\\\\Personal\\\\Temp\\\\dp-k684-87jb7ytg\\\\导出日历.ics\", \"count\": 4}, \"re\": 4, \"errs\": []}"
   },
   {
    "name": "D10 导入/导出空路径报错",
@@ -524,12 +524,12 @@
   {
    "name": "E1 截图保存与扩展名",
    "ok": true,
-   "detail": "{\"ok\": true, \"path\": \"D:\\\\Personal\\\\Temp\\\\dp-k684-5qt__8u9\\\\shots\\\\screenshot_20261225_100000.png\", \"width\": 120, \"height\": 80, \"size\": 261}"
+   "detail": "{\"ok\": true, \"path\": \"D:\\\\Personal\\\\Temp\\\\dp-k684-87jb7ytg\\\\shots\\\\screenshot_20261225_100000.png\", \"width\": 120, \"height\": 80, \"size\": 261}"
   },
   {
    "name": "E2 同秒截图不覆盖",
    "ok": true,
-   "detail": "[\"D:\\\\Personal\\\\Temp\\\\dp-k684-5qt__8u9\\\\shots\\\\screenshot_20261225_100000.png\", \"D:\\\\Personal\\\\Temp\\\\dp-k684-5qt__8u9\\\\shots\\\\screenshot_20261225_100000_1.png\"]"
+   "detail": "[\"D:\\\\Personal\\\\Temp\\\\dp-k684-87jb7ytg\\\\shots\\\\screenshot_20261225_100000.png\", \"D:\\\\Personal\\\\Temp\\\\dp-k684-87jb7ytg\\\\shots\\\\screenshot_20261225_100000_1.png\"]"
   },
   {
    "name": "E3 截图失败返回原因",
@@ -539,32 +539,32 @@
   {
    "name": "E4 OCR 图片不存在报错",
    "ok": true,
-   "detail": "{\"ok\": false, \"error\": \"图片不存在：D:\\\\Personal\\\\Temp\\\\dp-k684-5qt__8u9\\\\not_exist.png\", \"text\": \"\"}"
+   "detail": "{\"ok\": false, \"error\": \"图片不存在：D:\\\\Personal\\\\Temp\\\\dp-k684-87jb7ytg\\\\not_exist.png\", \"text\": \"\"}"
   },
   {
    "name": "E5 OCR 正常返回文本",
    "ok": true,
-   "detail": "{\"ok\": true, \"text\": \"第一行\\n第二行\", \"path\": \"D:\\\\Personal\\\\Temp\\\\dp-k684-5qt__8u9\\\\shots\\\\screenshot_20261225_100000.png\", \"engine\": \"injected\"}"
+   "detail": "{\"ok\": true, \"text\": \"第一行\\n第二行\", \"path\": \"D:\\\\Personal\\\\Temp\\\\dp-k684-87jb7ytg\\\\shots\\\\screenshot_20261225_100000.png\", \"engine\": \"injected\"}"
   },
   {
    "name": "E6 OCR runner 兼容 (code, text)",
    "ok": true,
-   "detail": "{\"ok\": true, \"text\": \"tuple 文本\", \"path\": \"D:\\\\Personal\\\\Temp\\\\dp-k684-5qt__8u9\\\\shots\\\\screenshot_20261225_100000.png\", \"engine\": \"injected\"}"
+   "detail": "{\"ok\": true, \"text\": \"tuple 文本\", \"path\": \"D:\\\\Personal\\\\Temp\\\\dp-k684-87jb7ytg\\\\shots\\\\screenshot_20261225_100000.png\", \"engine\": \"injected\"}"
   },
   {
    "name": "E7 OCR 失败返回错误",
    "ok": true,
-   "detail": "{\"ok\": false, \"error\": \"引擎坏了\", \"text\": \"\", \"path\": \"D:\\\\Personal\\\\Temp\\\\dp-k684-5qt__8u9\\\\shots\\\\screenshot_20261225_100000.png\"}"
+   "detail": "{\"ok\": false, \"error\": \"引擎坏了\", \"text\": \"\", \"path\": \"D:\\\\Personal\\\\Temp\\\\dp-k684-87jb7ytg\\\\shots\\\\screenshot_20261225_100000.png\"}"
   },
   {
    "name": "E8 OCR 异常安全捕获",
    "ok": true,
-   "detail": "{\"ok\": false, \"error\": \"ocr boom\", \"text\": \"\", \"path\": \"D:\\\\Personal\\\\Temp\\\\dp-k684-5qt__8u9\\\\shots\\\\screenshot_20261225_100000.png\"}"
+   "detail": "{\"ok\": false, \"error\": \"ocr boom\", \"text\": \"\", \"path\": \"D:\\\\Personal\\\\Temp\\\\dp-k684-87jb7ytg\\\\shots\\\\screenshot_20261225_100000.png\"}"
   },
   {
    "name": "E9 真实 Windows OCR 通道可调用",
    "ok": true,
-   "detail": "{\"ok\": true, \"text\": \"DeskPet 2026 测 试\", \"path\": \"D:\\\\Personal\\\\Temp\\\\dp-k684-5qt__8u9\\\\ocr_real.png\", \"engine\": \"windows_ocr\"}"
+   "detail": "{\"ok\": true, \"text\": \"DeskPet 2026 测 试\", \"path\": \"D:\\\\Personal\\\\Temp\\\\dp-k684-87jb7ytg\\\\ocr_real.png\", \"engine\": \"windows_ocr\"}"
   },
   {
    "name": "E10 剪贴板读取封装",
@@ -604,7 +604,7 @@
   {
    "name": "E21 识屏返回文字",
    "ok": true,
-   "detail": "{\"reply\": \"屏幕上认出来的文字（截图 D:\\\\Personal\\\\Temp\\\\dp-k684-5qt__8u9\\\\shots\\\\fake.png）：\\n会议纪要：周五前提交周报\", \"action\": \"screen_ocr\", \"source\": \"deskpet_butler\", \"data\": {\"screenshot\": {\"ok\": true, \"path\": \"D:\\\\Personal\\\\Temp\\\\dp-k684-5qt__8u9\\\\shots\\\\fake.png\", \"width\": 1920, \"height\": 1080}, \"ocr\": {\"ok\": true, \"text\": \"会议纪要：周五前提交周报\", \"path\": \"D:\\\\Personal\\\\Temp\\\\dp-k684-5qt__8u9\\\\shots\\\\fake.png\", \"engine\": \"fake\"}}}"
+   "detail": "{\"reply\": \"屏幕上认出来的文字（截图 D:\\\\Personal\\\\Temp\\\\dp-k684-87jb7ytg\\\\shots\\\\fake.png）：\\n会议纪要：周五前提交周报\", \"action\": \"screen_ocr\", \"source\": \"deskpet_butler\", \"data\": {\"screenshot\": {\"ok\": true, \"path\": \"D:\\\\Personal\\\\Temp\\\\dp-k684-87jb7ytg\\\\shots\\\\fake.png\", \"width\": 1920, \"height\": 1080}, \"ocr\": {\"ok\": true, \"text\": \"会议纪要：周五前提交周报\", \"path\": \"D:\\\\Personal\\\\Temp\\\\dp-k684-87jb7ytg\\\\shots\\\\fake.png\", \"engine\": \"fake\"}}}"
   },
   {
    "name": "E22 看屏幕指令",
@@ -614,22 +614,22 @@
   {
    "name": "E23 总结屏幕走 summary",
    "ok": true,
-   "detail": "{\"reply\": \"已截屏（D:\\\\Personal\\\\Temp\\\\dp-k684-5qt__8u9\\\\shots\\\\fake.png）并认出屏幕文字，总结结果：\\n【summary】会议纪要：周五前提交周报\", \"action\": \"screen_interpret\", \"source\": \"deskpet_butler\", \"data\": {\"screenshot\": {\"ok\": true, \"path\": \"D:\\\\Personal\\\\Temp\\\\dp-k684-5qt__8u9\\\\shots\\\\fake.png\", \"width\": 1920, \"height\": 1080}, \"ocr\": {\"ok\": true, \"text\": \"会议纪要：周五前提交周报\", \"path\": \"D:\\\\Personal\\\\Temp\\\\dp-k684-5qt__8u9\\\\shots\\\\fake.png\", \"engine\": \"fake\"}, \"interpret\": {\"ok\": true, \"text\": \"【summary】会议纪要：周五前提交周报\", \"llm\": true, \"mode\": \"summary\"}}}"
+   "detail": "{\"reply\": \"已截屏（D:\\\\Personal\\\\Temp\\\\dp-k684-87jb7ytg\\\\shots\\\\fake.png）并认出屏幕文字，总结结果：\\n【summary】会议纪要：周五前提交周报\", \"action\": \"screen_interpret\", \"source\": \"deskpet_butler\", \"data\": {\"screenshot\": {\"ok\": true, \"path\": \"D:\\\\Personal\\\\Temp\\\\dp-k684-87jb7ytg\\\\shots\\\\fake.png\", \"width\": 1920, \"height\": 1080}, \"ocr\": {\"ok\": true, \"text\": \"会议纪要：周五前提交周报\", \"path\": \"D:\\\\Personal\\\\Temp\\\\dp-k684-87jb7ytg\\\\shots\\\\fake.png\", \"engine\": \"fake\"}, \"interpret\": {\"ok\": true, \"text\": \"【summary】会议纪要：周五前提交周报\", \"llm\": true, \"mode\": \"summary\"}}}"
   },
   {
    "name": "E24 翻译屏幕走 translate",
    "ok": true,
-   "detail": "{\"reply\": \"已截屏（D:\\\\Personal\\\\Temp\\\\dp-k684-5qt__8u9\\\\shots\\\\fake.png）并认出屏幕文字，翻译结果：\\n【translate】会议纪要：周五前提交周报\", \"action\": \"screen_interpret\", \"source\": \"deskpet_butler\", \"data\": {\"screenshot\": {\"ok\": true, \"path\": \"D:\\\\Personal\\\\Temp\\\\dp-k684-5qt__8u9\\\\shots\\\\fake.png\", \"width\": 1920, \"height\": 1080}, \"ocr\": {\"ok\": true, \"text\": \"会议纪要：周五前提交周报\", \"path\": \"D:\\\\Personal\\\\Temp\\\\dp-k684-5qt__8u9\\\\shots\\\\fake.png\", \"engine\": \"fake\"}, \"interpret\": {\"ok\": true, \"text\": \"【translate】会议纪要：周五前提交周报\", \"llm\": true, \"mode\": \"translate\"}}}"
+   "detail": "{\"reply\": \"已截屏（D:\\\\Personal\\\\Temp\\\\dp-k684-87jb7ytg\\\\shots\\\\fake.png）并认出屏幕文字，翻译结果：\\n【translate】会议纪要：周五前提交周报\", \"action\": \"screen_interpret\", \"source\": \"deskpet_butler\", \"data\": {\"screenshot\": {\"ok\": true, \"path\": \"D:\\\\Personal\\\\Temp\\\\dp-k684-87jb7ytg\\\\shots\\\\fake.png\", \"width\": 1920, \"height\": 1080}, \"ocr\": {\"ok\": true, \"text\": \"会议纪要：周五前提交周报\", \"path\": \"D:\\\\Personal\\\\Temp\\\\dp-k684-87jb7ytg\\\\shots\\\\fake.png\", \"engine\": \"fake\"}, \"interpret\": {\"ok\": true, \"text\": \"【translate】会议纪要：周五前提交周报\", \"llm\": true, \"mode\": \"translate\"}}}"
   },
   {
    "name": "E25 解释当前窗口走 explain",
    "ok": true,
-   "detail": "{\"reply\": \"已截屏（D:\\\\Personal\\\\Temp\\\\dp-k684-5qt__8u9\\\\shots\\\\fake.png）并认出屏幕文字，解释结果：\\n【explain】会议纪要：周五前提交周报\", \"action\": \"screen_interpret\", \"source\": \"deskpet_butler\", \"data\": {\"screenshot\": {\"ok\": true, \"path\": \"D:\\\\Personal\\\\Temp\\\\dp-k684-5qt__8u9\\\\shots\\\\fake.png\", \"width\": 1920, \"height\": 1080}, \"ocr\": {\"ok\": true, \"text\": \"会议纪要：周五前提交周报\", \"path\": \"D:\\\\Personal\\\\Temp\\\\dp-k684-5qt__8u9\\\\shots\\\\fake.png\", \"engine\": \"fake\"}, \"interpret\": {\"ok\": true, \"text\": \"【explain】会议纪要：周五前提交周报\", \"llm\": true, \"mode\": \"explain\"}}}"
+   "detail": "{\"reply\": \"已截屏（D:\\\\Personal\\\\Temp\\\\dp-k684-87jb7ytg\\\\shots\\\\fake.png）并认出屏幕文字，解释结果：\\n【explain】会议纪要：周五前提交周报\", \"action\": \"screen_interpret\", \"source\": \"deskpet_butler\", \"data\": {\"screenshot\": {\"ok\": true, \"path\": \"D:\\\\Personal\\\\Temp\\\\dp-k684-87jb7ytg\\\\shots\\\\fake.png\", \"width\": 1920, \"height\": 1080}, \"ocr\": {\"ok\": true, \"text\": \"会议纪要：周五前提交周报\", \"path\": \"D:\\\\Personal\\\\Temp\\\\dp-k684-87jb7ytg\\\\shots\\\\fake.png\", \"engine\": \"fake\"}, \"interpret\": {\"ok\": true, \"text\": \"【explain】会议纪要：周五前提交周报\", \"llm\": true, \"mode\": \"explain\"}}}"
   },
   {
    "name": "E26 OCR 失败保留截图路径",
    "ok": true,
-   "detail": "{\"reply\": \"截屏存到了 D:\\\\Personal\\\\Temp\\\\dp-k684-5qt__8u9\\\\shots\\\\fake.png，但认字没成：no_engine\", \"action\": \"screen_ocr\", \"source\": \"deskpet_butler\", \"data\": {\"screenshot\": {\"ok\": true, \"path\": \"D:\\\\Personal\\\\Temp\\\\dp-k684-5qt__8u9\\\\shots\\\\fake.png\", \"width\": 1920, \"height\": 1080}, \"ocr\": {\"ok\": false, \"error\": \"no_engine\", \"text\": \"\"}}}"
+   "detail": "{\"reply\": \"截屏存到了 D:\\\\Personal\\\\Temp\\\\dp-k684-87jb7ytg\\\\shots\\\\fake.png，但认字没成：no_engine\", \"action\": \"screen_ocr\", \"source\": \"deskpet_butler\", \"data\": {\"screenshot\": {\"ok\": true, \"path\": \"D:\\\\Personal\\\\Temp\\\\dp-k684-87jb7ytg\\\\shots\\\\fake.png\", \"width\": 1920, \"height\": 1080}, \"ocr\": {\"ok\": false, \"error\": \"no_engine\", \"text\": \"\"}}}"
   },
   {
    "name": "E27 截屏失败友好提示",
@@ -639,7 +639,7 @@
   {
    "name": "E28 屏幕上没文字时如实说",
    "ok": true,
-   "detail": "{\"reply\": \"截屏存到了 D:\\\\Personal\\\\Temp\\\\dp-k684-5qt__8u9\\\\shots\\\\fake.png，不过屏幕上没认出文字。\", \"action\": \"screen_ocr\", \"source\": \"deskpet_butler\", \"data\": {\"screenshot\": {\"ok\": true, \"path\": \"D:\\\\Personal\\\\Temp\\\\dp-k684-5qt__8u9\\\\shots\\\\fake.png\", \"width\": 1920, \"height\": 1080}, \"ocr\": {\"ok\": true, \"text\": \"  \", \"path\": \"D:\\\\Personal\\\\Temp\\\\dp-k684-5qt__8u9\\\\shots\\\\fake.png\"}}}"
+   "detail": "{\"reply\": \"截屏存到了 D:\\\\Personal\\\\Temp\\\\dp-k684-87jb7ytg\\\\shots\\\\fake.png，不过屏幕上没认出文字。\", \"action\": \"screen_ocr\", \"source\": \"deskpet_butler\", \"data\": {\"screenshot\": {\"ok\": true, \"path\": \"D:\\\\Personal\\\\Temp\\\\dp-k684-87jb7ytg\\\\shots\\\\fake.png\", \"width\": 1920, \"height\": 1080}, \"ocr\": {\"ok\": true, \"text\": \"  \", \"path\": \"D:\\\\Personal\\\\Temp\\\\dp-k684-87jb7ytg\\\\shots\\\\fake.png\"}}}"
   },
   {
    "name": "E29 读剪贴板",
@@ -754,17 +754,17 @@
   {
    "name": "F6 大文件命令",
    "ok": true,
-   "detail": "{\"reply\": \"找到 1 个大文件（≥1 MB），最大 1 个：\\n- 1.2 MB  D:\\\\Personal\\\\Temp\\\\dp-k684-5qt__8u9\\\\syscmd\\\\huge_1mb.bin\\n只是列出来，没有删除；要清理请自己确认，或让我用文件整理处理。\", \"action\": \"system_large_files\", \"source\": \"deskpet_butler\", \"data\": {\"text\": \"找到 1 个大文件（≥1 MB），最大 1 个：\\n- 1.2 MB  D:\\\\Personal\\\\Temp\\\\dp-k684-5qt__8u9\\\\syscmd\\\\huge_1mb.bin\\n只是列出来，没有删除；要清理请自己确认，或让我用文件整理处理。\", \"root\": \"D:\\\\Personal\\\\Temp\\\\dp-k684-5qt__8u9\\\\syscmd\", \"min_size_mb\": 1.0}}"
+   "detail": "{\"reply\": \"找到 1 个大文件（≥1 MB），最大 1 个：\\n- 1.2 MB  D:\\\\Personal\\\\Temp\\\\dp-k684-87jb7ytg\\\\syscmd\\\\huge_1mb.bin\\n只是列出来，没有删除；要清理请自己确认，或让我用文件整理处理。\", \"action\": \"system_large_files\", \"source\": \"deskpet_butler\", \"data\": {\"text\": \"找到 1 个大文件（≥1 MB），最大 1 个：\\n- 1.2 MB  D:\\\\Personal\\\\Temp\\\\dp-k684-87jb7ytg\\\\syscmd\\\\huge_1mb.bin\\n只是列出来，没有删除；要清理请自己确认，或让我用文件整理处理。\", \"root\": \"D:\\\\Personal\\\\Temp\\\\dp-k684-87jb7ytg\\\\syscmd\", \"min_size_mb\": 1.0}}"
   },
   {
    "name": "F7 重复文件命令",
    "ok": true,
-   "detail": "{\"reply\": \"发现 1 组重复文件，共多占 1.1 MB（先列 1 组）：\\n1. 1.1 MB × 2 份：\\n   - D:\\\\Personal\\\\Temp\\\\dp-k684-5qt__8u9\\\\dupcmd\\\\dup_a.bin\\n   - D:\\\\Personal\\\\Temp\\\\dp-k684-5qt__8u9\\\\dupcmd\\\\sub\\\\dup_b.bin\\n只是列出来，没有删除；要保留哪份、删哪份请自己决定。\", \"action\": \"system_duplicates\", \"source\": \"deskpet_butler\", \"data\": {\"text\": \"发现 1 组重复文件，共多占 1.1 MB（先列 1 组）：\\n1. 1.1 MB × 2 份：\\n   - D:\\\\Personal\\\\Temp\\\\dp-k684-5qt__8u9\\\\dupcmd\\\\dup_a.bin\\n   - D:\\\\Personal\\\\Temp\\\\dp-k684-5qt__8u9\\\\dupcmd\\\\sub\\\\dup_b.bin\\n只是列出来，没有删除；要保留哪份、删哪份请自己决定。\", \"root\": \"D:\\\\Personal\\\\Temp\\\\dp-k684-5qt__8u9\\\\dupcmd\", \"min_size_mb\": 1.0}}"
+   "detail": "{\"reply\": \"发现 1 组重复文件，共多占 1.1 MB（先列 1 组）：\\n1. 1.1 MB × 2 份：\\n   - D:\\\\Personal\\\\Temp\\\\dp-k684-87jb7ytg\\\\dupcmd\\\\dup_a.bin\\n   - D:\\\\Personal\\\\Temp\\\\dp-k684-87jb7ytg\\\\dupcmd\\\\sub\\\\dup_b.bin\\n只是列出来，没有删除；要保留哪份、删哪份请自己决定。\", \"action\": \"system_duplicates\", \"source\": \"deskpet_butler\", \"data\": {\"text\": \"发现 1 组重复文件，共多占 1.1 MB（先列 1 组）：\\n1. 1.1 MB × 2 份：\\n   - D:\\\\Personal\\\\Temp\\\\dp-k684-87jb7ytg\\\\dupcmd\\\\dup_a.bin\\n   - D:\\\\Personal\\\\Temp\\\\dp-k684-87jb7ytg\\\\dupcmd\\\\sub\\\\dup_b.bin\\n只是列出来，没有删除；要保留哪份、删哪份请自己决定。\", \"root\": \"D:\\\\Personal\\\\Temp\\\\dp-k684-87jb7ytg\\\\dupcmd\", \"min_size_mb\": 1.0}}"
   },
   {
    "name": "F8 大文件阈值参数传递",
    "ok": true,
-   "detail": "{\"reply\": \"大文件stub\", \"action\": \"system_large_files\", \"source\": \"deskpet_butler\", \"data\": {\"text\": \"大文件stub\", \"root\": \"D:\\\\Personal\\\\Temp\\\\dp-k684-5qt__8u9\\\\syscmd\", \"min_size_mb\": 50.0}}"
+   "detail": "{\"reply\": \"大文件stub\", \"action\": \"system_large_files\", \"source\": \"deskpet_butler\", \"data\": {\"text\": \"大文件stub\", \"root\": \"D:\\\\Personal\\\\Temp\\\\dp-k684-87jb7ytg\\\\syscmd\", \"min_size_mb\": 50.0}}"
   },
   {
    "name": "F9 非指令不被系统命令抢",
@@ -774,47 +774,47 @@
   {
    "name": "F10 创建提醒",
    "ok": true,
-   "detail": "{\"reply\": \"好，明天 09:00 我记着叫你开会。\", \"action\": \"reminder_add\", \"source\": \"deskpet_butler\", \"data\": {\"ok\": true, \"duplicate\": false, \"reminder\": {\"id\": 10, \"text\": \"开会\", \"remind_at\": 1798246800000, \"recur\": \"\", \"enabled\": true, \"created_at\": 1798225264125, \"fired_at\": 0, \"session_id\": \"\", \"last_error\": \"\", \"when\": \"今天 09:00\", \"at_local\": \"2026-12-26 09:00\"}, \"when\": \"明天 09:00\", \"default_time\": false, \"reply\": \"好，明天 09:00 我记着叫你开会。\"}}"
+   "detail": "{\"reply\": \"好，明天 09:00 我记着叫你开会。\", \"action\": \"reminder_add\", \"source\": \"deskpet_butler\", \"data\": {\"ok\": true, \"duplicate\": false, \"reminder\": {\"id\": 10, \"text\": \"开会\", \"remind_at\": 1798246800000, \"recur\": \"\", \"enabled\": true, \"created_at\": 1798253015252, \"fired_at\": 0, \"session_id\": \"\", \"last_error\": \"\", \"when\": \"今天 09:00\", \"at_local\": \"2026-12-26 09:00\"}, \"when\": \"明天 09:00\", \"default_time\": false, \"reply\": \"好，明天 09:00 我记着叫你开会。\"}}"
   },
   {
    "name": "F11 创建每天提醒",
    "ok": true,
-   "detail": "{\"reply\": \"收到，每天 08:00 准时来喊你吃药。\", \"action\": \"reminder_add\", \"source\": \"deskpet_butler\", \"data\": {\"ok\": true, \"duplicate\": false, \"reminder\": {\"id\": 11, \"text\": \"吃药\", \"remind_at\": 1798243200000, \"recur\": \"daily\", \"enabled\": true, \"created_at\": 1798225264126, \"fired_at\": 0, \"session_id\": \"\", \"last_error\": \"\", \"when\": \"每天 08:00\", \"at_local\": \"2026-12-26 08:00\"}, \"when\": \"每天 08:00\", \"default_time\": false, \"reply\": \"收到，每天 08:00 准时来喊你吃药。\"}}"
+   "detail": "{\"reply\": \"收到，每天 08:00 准时来喊你吃药。\", \"action\": \"reminder_add\", \"source\": \"deskpet_butler\", \"data\": {\"ok\": true, \"duplicate\": false, \"reminder\": {\"id\": 11, \"text\": \"吃药\", \"remind_at\": 1798243200000, \"recur\": \"daily\", \"enabled\": true, \"created_at\": 1798253015253, \"fired_at\": 0, \"session_id\": \"\", \"last_error\": \"\", \"when\": \"每天 08:00\", \"at_local\": \"2026-12-26 08:00\"}, \"when\": \"每天 08:00\", \"default_time\": false, \"reply\": \"收到，每天 08:00 准时来喊你吃药。\"}}"
   },
   {
    "name": "F12 重复提醒提示已有",
    "ok": true,
-   "detail": "{\"reply\": \"这条我早就记在小本本上啦，不用再记一遍：明天 09:00 开会。\", \"action\": \"reminder_add\", \"source\": \"deskpet_butler\", \"data\": {\"ok\": true, \"duplicate\": true, \"reminder\": {\"id\": 10, \"text\": \"开会\", \"remind_at\": 1798246800000, \"recur\": \"\", \"enabled\": true, \"created_at\": 1798225264125, \"fired_at\": 0, \"session_id\": \"\", \"last_error\": \"\", \"when\": \"今天 09:00\", \"at_local\": \"2026-12-26 09:00\"}, \"when\": \"明天 09:00\", \"reply\": \"这条我早就记在小本本上啦，不用再记一遍：明天 09:00 开会。\"}}"
+   "detail": "{\"reply\": \"这条我早就记在小本本上啦，不用再记一遍：明天 09:00 开会。\", \"action\": \"reminder_add\", \"source\": \"deskpet_butler\", \"data\": {\"ok\": true, \"duplicate\": true, \"reminder\": {\"id\": 10, \"text\": \"开会\", \"remind_at\": 1798246800000, \"recur\": \"\", \"enabled\": true, \"created_at\": 1798253015252, \"fired_at\": 0, \"session_id\": \"\", \"last_error\": \"\", \"when\": \"今天 09:00\", \"at_local\": \"2026-12-26 09:00\"}, \"when\": \"明天 09:00\", \"reply\": \"这条我早就记在小本本上啦，不用再记一遍：明天 09:00 开会。\"}}"
   },
   {
    "name": "F13 今天稍后提醒",
    "ok": true,
-   "detail": "{\"reply\": \"好嘞，今天 11:00 我叫你喝水，忘不了。\", \"action\": \"reminder_add\", \"source\": \"deskpet_butler\", \"data\": {\"ok\": true, \"duplicate\": false, \"reminder\": {\"id\": 12, \"text\": \"喝水\", \"remind_at\": 1798167600000, \"recur\": \"\", \"enabled\": true, \"created_at\": 1798225264127, \"fired_at\": 0, \"session_id\": \"\", \"last_error\": \"\", \"when\": \"12月25日 周五 11:00\", \"at_local\": \"2026-12-25 11:00\"}, \"when\": \"今天 11:00\", \"default_time\": false, \"reply\": \"好嘞，今天 11:00 我叫你喝水，忘不了。\"}}"
+   "detail": "{\"reply\": \"好嘞，今天 11:00 我叫你喝水，忘不了。\", \"action\": \"reminder_add\", \"source\": \"deskpet_butler\", \"data\": {\"ok\": true, \"duplicate\": false, \"reminder\": {\"id\": 12, \"text\": \"喝水\", \"remind_at\": 1798167600000, \"recur\": \"\", \"enabled\": true, \"created_at\": 1798253015254, \"fired_at\": 0, \"session_id\": \"\", \"last_error\": \"\", \"when\": \"12月25日 周五 11:00\", \"at_local\": \"2026-12-25 11:00\"}, \"when\": \"今天 11:00\", \"default_time\": false, \"reply\": \"好嘞，今天 11:00 我叫你喝水，忘不了。\"}}"
   },
   {
    "name": "F14 今天提醒列表",
    "ok": true,
-   "detail": "{\"reply\": \"2026-12-25 这天我记着这些：\\n我手头记着 1 条提醒，你看看：\\n- #12  12月25日 周五 11:00  喝水\\n想撤掉哪条，跟我说「取消提醒 编号」或者「取消提醒 关键词」就行。\", \"action\": \"reminder_list\", \"source\": \"deskpet_butler\", \"data\": {\"day\": \"2026-12-25\", \"reminders\": [{\"id\": 12, \"text\": \"喝水\", \"remind_at\": 1798167600000, \"recur\": \"\", \"enabled\": true, \"created_at\": 1798225264127, \"fired_at\": 0, \"session_id\": \"\", \"last_error\": \"\", \"when\": \"12月25日 周五 11:00\", \"at_local\": \"2026-12-25 11:00\"}]}}"
+   "detail": "{\"reply\": \"2026-12-25 这天我记着这些：\\n我手头记着 1 条提醒，你看看：\\n- #12  12月25日 周五 11:00  喝水\\n想撤掉哪条，跟我说「取消提醒 编号」或者「取消提醒 关键词」就行。\", \"action\": \"reminder_list\", \"source\": \"deskpet_butler\", \"data\": {\"day\": \"2026-12-25\", \"reminders\": [{\"id\": 12, \"text\": \"喝水\", \"remind_at\": 1798167600000, \"recur\": \"\", \"enabled\": true, \"created_at\": 1798253015254, \"fired_at\": 0, \"session_id\": \"\", \"last_error\": \"\", \"when\": \"12月25日 周五 11:00\", \"at_local\": \"2026-12-25 11:00\"}]}}"
   },
   {
    "name": "F15 明天提醒列表",
    "ok": true,
-   "detail": "{\"reply\": \"2026-12-26 这天我记着这些：\\n我手头记着 2 条提醒，你看看：\\n- #11  每天 08:00  吃药（每天这个点）\\n- #10  今天 09:00  开会\\n想撤掉哪条，跟我说「取消提醒 编号」或者「取消提醒 关键词」就行。\", \"action\": \"reminder_list\", \"source\": \"deskpet_butler\", \"data\": {\"day\": \"2026-12-26\", \"reminders\": [{\"id\": 11, \"text\": \"吃药\", \"remind_at\": 1798243200000, \"recur\": \"daily\", \"enabled\": true, \"created_at\": 1798225264126, \"fired_at\": 0, \"session_id\": \"\", \"last_error\": \"\", \"when\": \"每天 08:00\", \"at_local\": \"2026-12-26 08:00\"}, {\"id\": 10, \"text\": \"开会\", \"remind_at\": 1798246800000, \"recur\": \"\", \"enabled\": true, \"created_at\": 1798225264125, \"fired_at\": 0, \"session_id\": \"\", \"last_error\": \"\", \"when\": \"今天 09:00\", \"at_local\": \"2026-12-26 09:00\"}]}}"
+   "detail": "{\"reply\": \"2026-12-26 这天我记着这些：\\n我手头记着 2 条提醒，你看看：\\n- #11  每天 08:00  吃药（每天这个点）\\n- #10  今天 09:00  开会\\n想撤掉哪条，跟我说「取消提醒 编号」或者「取消提醒 关键词」就行。\", \"action\": \"reminder_list\", \"source\": \"deskpet_butler\", \"data\": {\"day\": \"2026-12-26\", \"reminders\": [{\"id\": 11, \"text\": \"吃药\", \"remind_at\": 1798243200000, \"recur\": \"daily\", \"enabled\": true, \"created_at\": 1798253015253, \"fired_at\": 0, \"session_id\": \"\", \"last_error\": \"\", \"when\": \"每天 08:00\", \"at_local\": \"2026-12-26 08:00\"}, {\"id\": 10, \"text\": \"开会\", \"remind_at\": 1798246800000, \"recur\": \"\", \"enabled\": true, \"created_at\": 1798253015252, \"fired_at\": 0, \"session_id\": \"\", \"last_error\": \"\", \"when\": \"今天 09:00\", \"at_local\": \"2026-12-26 09:00\"}]}}"
   },
   {
    "name": "F16 全部提醒列表",
    "ok": true,
-   "detail": "{\"reply\": \"我手头记着 3 条提醒，你看看：\\n- #12  12月25日 周五 11:00  喝水\\n- #11  每天 08:00  吃药（每天这个点）\\n- #10  今天 09:00  开会\\n想撤掉哪条，跟我说「取消提醒 编号」或者「取消提醒 关键词」就行。\", \"action\": \"reminder_list\", \"source\": \"deskpet_butler\", \"data\": {\"reminders\": [{\"id\": 12, \"text\": \"喝水\", \"remind_at\": 1798167600000, \"recur\": \"\", \"enabled\": true, \"created_at\": 1798225264127, \"fired_at\": 0, \"session_id\": \"\", \"last_error\": \"\", \"when\": \"12月25日 周五 11:00\", \"at_local\": \"2026-12-25 11:00\"}, {\"id\": 11, \"text\": \"吃药\", \"remind_at\": 1798243200000, \"recur\": \"daily\", \"enabled\": true, \"created_at\": 1798225264126, \"fired_at\": 0, \"session_id\": \"\", \"last_error\": \"\", \"when\": \"每天 08:00\", \"at_local\": \"2026-12-26 08:00\"}, {\"id\": 10, \"text\": \"开会\", \"remind_at\": 1798246800000, \"recur\": \"\", \"enabled\": true, \"created_at\": 1798225264125, \"fired_at\": 0, \"session_id\": \"\", \"last_error\": \"\", \"when\": \"今天 09:00\", \"at_local\": \"2026-12-26 09:00\"}]}}"
+   "detail": "{\"reply\": \"我手头记着 3 条提醒，你看看：\\n- #12  12月25日 周五 11:00  喝水\\n- #11  每天 08:00  吃药（每天这个点）\\n- #10  今天 09:00  开会\\n想撤掉哪条，跟我说「取消提醒 编号」或者「取消提醒 关键词」就行。\", \"action\": \"reminder_list\", \"source\": \"deskpet_butler\", \"data\": {\"reminders\": [{\"id\": 12, \"text\": \"喝水\", \"remind_at\": 1798167600000, \"recur\": \"\", \"enabled\": true, \"created_at\": 1798253015254, \"fired_at\": 0, \"session_id\": \"\", \"last_error\": \"\", \"when\": \"12月25日 周五 11:00\", \"at_local\": \"2026-12-25 11:00\"}, {\"id\": 11, \"text\": \"吃药\", \"remind_at\": 1798243200000, \"recur\": \"daily\", \"enabled\": true, \"created_at\": 1798253015253, \"fired_at\": 0, \"session_id\": \"\", \"last_error\": \"\", \"when\": \"每天 08:00\", \"at_local\": \"2026-12-26 08:00\"}, {\"id\": 10, \"text\": \"开会\", \"remind_at\": 1798246800000, \"recur\": \"\", \"enabled\": true, \"created_at\": 1798253015252, \"fired_at\": 0, \"session_id\": \"\", \"last_error\": \"\", \"when\": \"今天 09:00\", \"at_local\": \"2026-12-26 09:00\"}]}}"
   },
   {
    "name": "F17 取消提醒命令",
    "ok": true,
-   "detail": "{\"reply\": \"好，这条我给你撤掉了：12月25日 周五 11:00 喝水。\", \"action\": \"reminder_cancel\", \"source\": \"deskpet_butler\", \"data\": {\"ok\": true, \"deleted\": {\"id\": 12, \"text\": \"喝水\", \"remind_at\": 1798167600000, \"recur\": \"\", \"enabled\": true, \"created_at\": 1798225264127, \"fired_at\": 0, \"session_id\": \"\", \"last_error\": \"\", \"when\": \"12月25日 周五 11:00\", \"at_local\": \"2026-12-25 11:00\"}}}"
+   "detail": "{\"reply\": \"好，这条我给你撤掉了：12月25日 周五 11:00 喝水。\", \"action\": \"reminder_cancel\", \"source\": \"deskpet_butler\", \"data\": {\"ok\": true, \"deleted\": {\"id\": 12, \"text\": \"喝水\", \"remind_at\": 1798167600000, \"recur\": \"\", \"enabled\": true, \"created_at\": 1798253015254, \"fired_at\": 0, \"session_id\": \"\", \"last_error\": \"\", \"when\": \"12月25日 周五 11:00\", \"at_local\": \"2026-12-25 11:00\"}}}"
   },
   {
    "name": "F18 不带参数取消会列出待提醒",
    "ok": true,
-   "detail": "{\"reply\": \"要撤哪一条？现在手头记着这些：\\n我手头记着 2 条提醒，你看看：\\n- #11  每天 08:00  吃药（每天这个点）\\n- #10  今天 09:00  开会\\n想撤掉哪条，跟我说「取消提醒 编号」或者「取消提醒 关键词」就行。\", \"action\": \"reminder_cancel_prompt\", \"source\": \"deskpet_butler\", \"data\": {\"reminders\": [{\"id\": 11, \"text\": \"吃药\", \"remind_at\": 1798243200000, \"recur\": \"daily\", \"enabled\": true, \"created_at\": 1798225264126, \"fired_at\": 0, \"session_id\": \"\", \"last_error\": \"\", \"when\": \"每天 08:00\", \"at_local\": \"2026-12-26 08:00\"}, {\"id\": 10, \"text\": \"开会\", \"remind_at\": 1798246800000, \"recur\": \"\", \"enabled\": true, \"created_at\": 1798225264125, \"fired_at\": 0, \"session_id\": \"\", \"last_error\": \"\", \"when\": \"今天 09:00\", \"at_local\": \"2026-12-26 09:00\"}]}}"
+   "detail": "{\"reply\": \"要撤哪一条？现在手头记着这些：\\n我手头记着 2 条提醒，你看看：\\n- #11  每天 08:00  吃药（每天这个点）\\n- #10  今天 09:00  开会\\n想撤掉哪条，跟我说「取消提醒 编号」或者「取消提醒 关键词」就行。\", \"action\": \"reminder_cancel_prompt\", \"source\": \"deskpet_butler\", \"data\": {\"reminders\": [{\"id\": 11, \"text\": \"吃药\", \"remind_at\": 1798243200000, \"recur\": \"daily\", \"enabled\": true, \"created_at\": 1798253015253, \"fired_at\": 0, \"session_id\": \"\", \"last_error\": \"\", \"when\": \"每天 08:00\", \"at_local\": \"2026-12-26 08:00\"}, {\"id\": 10, \"text\": \"开会\", \"remind_at\": 1798246800000, \"recur\": \"\", \"enabled\": true, \"created_at\": 1798253015252, \"fired_at\": 0, \"session_id\": \"\", \"last_error\": \"\", \"when\": \"今天 09:00\", \"at_local\": \"2026-12-26 09:00\"}]}}"
   },
   {
    "name": "F19 取消不存在提醒",
@@ -834,27 +834,27 @@
   {
    "name": "F22 只写日期提醒默认09:00",
    "ok": true,
-   "detail": "{\"reply\": \"你没说几点，我就先按这个点记了——好嘞，后天 09:00 我叫你开会，忘不了。\", \"action\": \"reminder_add\", \"source\": \"deskpet_butler\", \"data\": {\"ok\": true, \"duplicate\": false, \"reminder\": {\"id\": 13, \"text\": \"开会\", \"remind_at\": 1798333200000, \"recur\": \"\", \"enabled\": true, \"created_at\": 1798225264130, \"fired_at\": 0, \"session_id\": \"\", \"last_error\": \"\", \"when\": \"明天 09:00\", \"at_local\": \"2026-12-27 09:00\"}, \"when\": \"后天 09:00\", \"default_time\": true, \"reply\": \"你没说几点，我就先按这个点记了——好嘞，后天 09:00 我叫你开会，忘不了。\"}}"
+   "detail": "{\"reply\": \"你没说几点，我就先按这个点记了——好嘞，后天 09:00 我叫你开会，忘不了。\", \"action\": \"reminder_add\", \"source\": \"deskpet_butler\", \"data\": {\"ok\": true, \"duplicate\": false, \"reminder\": {\"id\": 13, \"text\": \"开会\", \"remind_at\": 1798333200000, \"recur\": \"\", \"enabled\": true, \"created_at\": 1798253015257, \"fired_at\": 0, \"session_id\": \"\", \"last_error\": \"\", \"when\": \"明天 09:00\", \"at_local\": \"2026-12-27 09:00\"}, \"when\": \"后天 09:00\", \"default_time\": true, \"reply\": \"你没说几点，我就先按这个点记了——好嘞，后天 09:00 我叫你开会，忘不了。\"}}"
   },
   {
    "name": "F23 每周提醒命令",
    "ok": true,
-   "detail": "{\"reply\": \"行，记下了——每周一 09:00 我喊你开例会。\", \"action\": \"reminder_add\", \"source\": \"deskpet_butler\", \"data\": {\"ok\": true, \"duplicate\": false, \"reminder\": {\"id\": 14, \"text\": \"开例会\", \"remind_at\": 1798419600000, \"recur\": \"weekly:0\", \"enabled\": true, \"created_at\": 1798225264130, \"fired_at\": 0, \"session_id\": \"\", \"last_error\": \"\", \"when\": \"每周一 09:00\", \"at_local\": \"2026-12-28 09:00\"}, \"when\": \"每周一 09:00\", \"default_time\": false, \"reply\": \"行，记下了——每周一 09:00 我喊你开例会。\"}}"
+   "detail": "{\"reply\": \"行，记下了——每周一 09:00 我喊你开例会。\", \"action\": \"reminder_add\", \"source\": \"deskpet_butler\", \"data\": {\"ok\": true, \"duplicate\": false, \"reminder\": {\"id\": 14, \"text\": \"开例会\", \"remind_at\": 1798419600000, \"recur\": \"weekly:0\", \"enabled\": true, \"created_at\": 1798253015257, \"fired_at\": 0, \"session_id\": \"\", \"last_error\": \"\", \"when\": \"每周一 09:00\", \"at_local\": \"2026-12-28 09:00\"}, \"when\": \"每周一 09:00\", \"default_time\": false, \"reply\": \"行，记下了——每周一 09:00 我喊你开例会。\"}}"
   },
   {
    "name": "F24 闹钟命令",
    "ok": true,
-   "detail": "{\"reply\": \"好嘞，明天 07:00 准时叫你起床。\", \"action\": \"reminder_add\", \"source\": \"deskpet_butler\", \"data\": {\"ok\": true, \"duplicate\": false, \"reminder\": {\"id\": 15, \"text\": \"到点了\", \"remind_at\": 1798239600000, \"recur\": \"\", \"enabled\": true, \"created_at\": 1798225264131, \"fired_at\": 0, \"session_id\": \"\", \"last_error\": \"\", \"when\": \"今天 07:00\", \"at_local\": \"2026-12-26 07:00\"}, \"when\": \"明天 07:00\", \"default_time\": false, \"reply\": \"好嘞，明天 07:00 准时叫你起床。\"}}"
+   "detail": "{\"reply\": \"好嘞，明天 07:00 准时叫你起床。\", \"action\": \"reminder_add\", \"source\": \"deskpet_butler\", \"data\": {\"ok\": true, \"duplicate\": false, \"reminder\": {\"id\": 15, \"text\": \"到点了\", \"remind_at\": 1798239600000, \"recur\": \"\", \"enabled\": true, \"created_at\": 1798253015258, \"fired_at\": 0, \"session_id\": \"\", \"last_error\": \"\", \"when\": \"今天 07:00\", \"at_local\": \"2026-12-26 07:00\"}, \"when\": \"明天 07:00\", \"default_time\": false, \"reply\": \"好嘞，明天 07:00 准时叫你起床。\"}}"
   },
   {
    "name": "F25 导入日历命令（已存在去重）",
    "ok": true,
-   "detail": "{\"reply\": \"已导入日历：认出 5 条日程，新增 0 条，跳过已存在 5 条；有 1 条格式不对跳过了。\", \"action\": \"calendar_import\", \"source\": \"deskpet_butler\", \"data\": {\"ok\": true, \"path\": \"D:\\\\Personal\\\\Temp\\\\dp-k684-5qt__8u9\\\\calendar.ics\", \"parsed\": 5, \"imported\": 0, \"skipped\": 5, \"errors\": [\"DTSTART 时间格式不认识：not-a-date\"], \"error_count\": 1}}"
+   "detail": "{\"reply\": \"已导入日历：认出 5 条日程，新增 0 条，跳过已存在 5 条；有 1 条格式不对跳过了。\", \"action\": \"calendar_import\", \"source\": \"deskpet_butler\", \"data\": {\"ok\": true, \"path\": \"D:\\\\Personal\\\\Temp\\\\dp-k684-87jb7ytg\\\\calendar.ics\", \"parsed\": 5, \"imported\": 0, \"skipped\": 5, \"errors\": [\"DTSTART 时间格式不认识：not-a-date\"], \"error_count\": 1}}"
   },
   {
    "name": "F26 导入日历命令新增",
    "ok": true,
-   "detail": "{\"reply\": \"已导入日历：认出 5 条日程，新增 4 条，跳过已存在 1 条；有 1 条格式不对跳过了。\", \"action\": \"calendar_import\", \"source\": \"deskpet_butler\", \"data\": {\"ok\": true, \"path\": \"D:\\\\Personal\\\\Temp\\\\dp-k684-5qt__8u9\\\\calendar.ics\", \"parsed\": 5, \"imported\": 4, \"skipped\": 1, \"errors\": [\"DTSTART 时间格式不认识：not-a-date\"], \"error_count\": 1}}"
+   "detail": "{\"reply\": \"已导入日历：认出 5 条日程，新增 4 条，跳过已存在 1 条；有 1 条格式不对跳过了。\", \"action\": \"calendar_import\", \"source\": \"deskpet_butler\", \"data\": {\"ok\": true, \"path\": \"D:\\\\Personal\\\\Temp\\\\dp-k684-87jb7ytg\\\\calendar.ics\", \"parsed\": 5, \"imported\": 4, \"skipped\": 1, \"errors\": [\"DTSTART 时间格式不认识：not-a-date\"], \"error_count\": 1}}"
   },
   {
    "name": "F27 导入不存在日历报错",
@@ -864,7 +864,7 @@
   {
    "name": "F28 明天有什么安排=日历+提醒",
    "ok": true,
-   "detail": "{\"reply\": \"12月26日 周六，我帮你记着这些：\\n- 09:00-10:00 周会, 讨论 K684 @会议室 A\\n- 14:00-15:00 无 UID 的事件\\n- 07:00 到点叫你起来\\n- 08:00 我到点喊你吃药（每天这个点）\\n- 09:00 我到点喊你开会\", \"action\": \"calendar_agenda\", \"source\": \"deskpet_butler\", \"data\": {\"day\": \"2026-12-26\", \"events\": [{\"id\": 5, \"uid\": \"evt-1\", \"summary\": \"周会, 讨论 K684\", \"start_ms\": 1798246800000, \"end_ms\": 1798250400000, \"location\": \"会议室 A\", \"description\": \"第一行\\n第二行\", \"source\": \"D:\\\\Personal\\\\Temp\\\\dp-k684-5qt__8u9\\\\calendar.ics\", \"imported_at\": 1798225264133, \"start_local\": \"2026-12-26 09:00\", \"end_local\": \"2026-12-26 10:00\"}, {\"id\": 7, \"uid\": \"ics_05f791895c6c872a\", \"summary\": \"无 UID 的事件\", \"start_ms\": 1798264800000, \"end_ms\": 1798268400000, \"location\": \"\", \"description\": \"\", \"source\": \"D:\\\\Personal\\\\Temp\\\\dp-k684-5qt__8u9\\\\calendar.ics\", \"imported_at\": 1798225264133, \"start_local\": \"2026-12-26 14:00\", \"end_local\": \"2026-12-26 15:00\"}], \"reminders\": [{\"id\": 15, \"text\": \"到点了\", \"remind_at\": 1798239600000, \"recur\": \"\", \"enabled\": true, \"created_at\": 1798225264131, \"fired_at\": 0, \"session_id\": \"\", \"last_error\": \"\", \"when\": \"今天 07:00\", \"at_local\": \"2026-12-26 07:00\"}, {\"id\": 11, \"text\": \"吃药\", \"remind_at\": 1798243200000, \"recur\": \"daily\", \"enabled\": true, \"cre"
+   "detail": "{\"reply\": \"12月26日 周六，我帮你记着这些：\\n- 09:00-10:00 周会, 讨论 K684 @会议室 A\\n- 14:00-15:00 无 UID 的事件\\n- 07:00 到点叫你起来\\n- 08:00 我到点喊你吃药（每天这个点）\\n- 09:00 我到点喊你开会\", \"action\": \"calendar_agenda\", \"source\": \"deskpet_butler\", \"data\": {\"day\": \"2026-12-26\", \"events\": [{\"id\": 5, \"uid\": \"evt-1\", \"summary\": \"周会, 讨论 K684\", \"start_ms\": 1798246800000, \"end_ms\": 1798250400000, \"location\": \"会议室 A\", \"description\": \"第一行\\n第二行\", \"source\": \"D:\\\\Personal\\\\Temp\\\\dp-k684-87jb7ytg\\\\calendar.ics\", \"imported_at\": 1798253015260, \"start_local\": \"2026-12-26 09:00\", \"end_local\": \"2026-12-26 10:00\"}, {\"id\": 7, \"uid\": \"ics_05f791895c6c872a\", \"summary\": \"无 UID 的事件\", \"start_ms\": 1798264800000, \"end_ms\": 1798268400000, \"location\": \"\", \"description\": \"\", \"source\": \"D:\\\\Personal\\\\Temp\\\\dp-k684-87jb7ytg\\\\calendar.ics\", \"imported_at\": 1798253015260, \"start_local\": \"2026-12-26 14:00\", \"end_local\": \"2026-12-26 15:00\"}], \"reminders\": [{\"id\": 15, \"text\": \"到点了\", \"remind_at\": 1798239600000, \"recur\": \"\", \"enabled\": true, \"created_at\": 1798253015258, \"fired_at\": 0, \"session_id\": \"\", \"last_error\": \"\", \"when\": \"今天 07:00\", \"at_local\": \"2026-12-26 07:00\"}, {\"id\": 11, \"text\": \"吃药\", \"remind_at\": 1798243200000, \"recur\": \"daily\", \"enabled\": true, \"cre"
   },
   {
    "name": "F29 明天日历",
@@ -884,17 +884,17 @@
   {
    "name": "F32 导出日历命令",
    "ok": true,
-   "detail": "{\"reply\": \"已导出日历：4 条日程写到 D:\\\\Personal\\\\Temp\\\\dp-k684-5qt__8u9\\\\exp_cmd.ics。\", \"action\": \"calendar_export\", \"source\": \"deskpet_butler\", \"data\": {\"ok\": true, \"path\": \"D:\\\\Personal\\\\Temp\\\\dp-k684-5qt__8u9\\\\exp_cmd.ics\", \"count\": 4}}"
+   "detail": "{\"reply\": \"已导出日历：4 条日程写到 D:\\\\Personal\\\\Temp\\\\dp-k684-87jb7ytg\\\\exp_cmd.ics。\", \"action\": \"calendar_export\", \"source\": \"deskpet_butler\", \"data\": {\"ok\": true, \"path\": \"D:\\\\Personal\\\\Temp\\\\dp-k684-87jb7ytg\\\\exp_cmd.ics\", \"count\": 4}}"
   },
   {
    "name": "F33 提醒优先于体检/清理类关键词",
    "ok": true,
-   "detail": "{\"reply\": \"好，明天 09:00 我记着叫你清理空间。\", \"action\": \"reminder_add\", \"source\": \"deskpet_butler\", \"data\": {\"ok\": true, \"duplicate\": false, \"reminder\": {\"id\": 16, \"text\": \"清理空间\", \"remind_at\": 1798246800000, \"recur\": \"\", \"enabled\": true, \"created_at\": 1798225264141, \"fired_at\": 0, \"session_id\": \"\", \"last_error\": \"\", \"when\": \"今天 09:00\", \"at_local\": \"2026-12-26 09:00\"}, \"when\": \"明天 09:00\", \"default_time\": false, \"reply\": \"好，明天 09:00 我记着叫你清理空间。\"}}"
+   "detail": "{\"reply\": \"好，明天 09:00 我记着叫你清理空间。\", \"action\": \"reminder_add\", \"source\": \"deskpet_butler\", \"data\": {\"ok\": true, \"duplicate\": false, \"reminder\": {\"id\": 16, \"text\": \"清理空间\", \"remind_at\": 1798246800000, \"recur\": \"\", \"enabled\": true, \"created_at\": 1798253015268, \"fired_at\": 0, \"session_id\": \"\", \"last_error\": \"\", \"when\": \"今天 09:00\", \"at_local\": \"2026-12-26 09:00\"}, \"when\": \"明天 09:00\", \"default_time\": false, \"reply\": \"好，明天 09:00 我记着叫你清理空间。\"}}"
   },
   {
    "name": "F34 提醒优先于剪贴板写入",
    "ok": true,
-   "detail": "{\"reply\": \"行，明天 09:00 我会来喊你一声：把测试文字复制到剪贴板。\", \"action\": \"reminder_add\", \"source\": \"deskpet_butler\", \"data\": {\"ok\": true, \"duplicate\": false, \"reminder\": {\"id\": 17, \"text\": \"把测试文字复制到剪贴板\", \"remind_at\": 1798246800000, \"recur\": \"\", \"enabled\": true, \"created_at\": 1798225264141, \"fired_at\": 0, \"session_id\": \"\", \"last_error\": \"\", \"when\": \"今天 09:00\", \"at_local\": \"2026-12-26 09:00\"}, \"when\": \"明天 09:00\", \"default_time\": false, \"reply\": \"行，明天 09:00 我会来喊你一声：把测试文字复制到剪贴板。\"}}"
+   "detail": "{\"reply\": \"行，明天 09:00 我会来喊你一声：把测试文字复制到剪贴板。\", \"action\": \"reminder_add\", \"source\": \"deskpet_butler\", \"data\": {\"ok\": true, \"duplicate\": false, \"reminder\": {\"id\": 17, \"text\": \"把测试文字复制到剪贴板\", \"remind_at\": 1798246800000, \"recur\": \"\", \"enabled\": true, \"created_at\": 1798253015269, \"fired_at\": 0, \"session_id\": \"\", \"last_error\": \"\", \"when\": \"今天 09:00\", \"at_local\": \"2026-12-26 09:00\"}, \"when\": \"明天 09:00\", \"default_time\": false, \"reply\": \"行，明天 09:00 我会来喊你一声：把测试文字复制到剪贴板。\"}}"
   },
   {
    "name": "F35 导入/导出日历缺路径给提示",
@@ -909,7 +909,7 @@
   {
    "name": "G2 磁盘 API",
    "ok": true,
-   "detail": "{\"ok\": true, \"text\": \"磁盘空间：\\n- C: 已用 107.2 GB / 126.4 GB（84.8%），剩余 19.2 GB\\n- D: 已用 196.1 GB / 338.8 GB（57.9%），剩余 142.7 GB\\n- E: 已用 424.3 GB / 931.0 GB（45.6%），剩余 506.7 GB\\n- F: 已用 235.9 GB / 932.0 GB（25.3%），剩余 696.1 GB\\n- G: 已用 3.0 TB / 3.6 TB（83.0%），剩余 632.8 GB\", \"disks\": [{\"root\": \"C:\", \"total\": 135708471296, \"used\": 115054313472, \"free\": 20654157824, \"percent\": 84.8}, {\"root\": \"D:\", \"total\": 363789832192, \"used\": 210556325888, \"free\": 153233506304, \"percent\": 57.9}, {\"root\": \"E:\", \"total\": 999654682624, \"used\": 455637401600, \"free\": 544017281024, \"percent\": 45.6}, {\"root\": \"F:\", \"total\": 1000741007360, \"used\": 253267333120, \"free\": 747473674240, \"percent\": 25.3}, {\"root\": \"G:\", \"total\": 4000650883072, \"used\": 3321140293632, \"free\": 679510589440, \"percent\": 83.0}]}"
+   "detail": "{\"ok\": true, \"text\": \"磁盘空间：\\n- C: 已用 107.3 GB / 126.4 GB（84.9%），剩余 19.1 GB\\n- D: 已用 196.9 GB / 338.8 GB（58.1%），剩余 141.9 GB\\n- E: 已用 424.9 GB / 931.0 GB（45.6%），剩余 506.1 GB\\n- F: 已用 237.5 GB / 932.0 GB（25.5%），剩余 694.5 GB\\n- G: 已用 3.0 TB / 3.6 TB（83.0%），剩余 632.8 GB\", \"disks\": [{\"root\": \"C:\", \"total\": 135708471296, \"used\": 115251982336, \"free\": 20456488960, \"percent\": 84.9}, {\"root\": \"D:\", \"total\": 363789832192, \"used\": 211431079936, \"free\": 152358752256, \"percent\": 58.1}, {\"root\": \"E:\", \"total\": 999654682624, \"used\": 456247386112, \"free\": 543407296512, \"percent\": 45.6}, {\"root\": \"F:\", \"total\": 1000741007360, \"used\": 254976237568, \"free\": 745764769792, \"percent\": 25.5}, {\"root\": \"G:\", \"total\": 4000650883072, \"used\": 3321140293632, \"free\": 679510589440, \"percent\": 83.0}]}"
   },
   {
    "name": "G3 启动项 API",
@@ -924,37 +924,37 @@
   {
    "name": "G5 大文件 API",
    "ok": true,
-   "detail": "{\"ok\": true, \"roots\": [\"D:\\\\Personal\\\\Temp\\\\dp-k684-5qt__8u9\\\\syscmd\"], \"items\": [{\"path\": \"D:\\\\Personal\\\\Temp\\\\dp-k684-5qt__8u9\\\\syscmd\\\\huge_1mb.bin\", \"size\": 1258291, \"size_mb\": 1.2}], \"total_found\": 1, \"scanned\": 2, \"min_size_mb\": 1.0, \"limit_hit\": false}"
+   "detail": "{\"ok\": true, \"roots\": [\"D:\\\\Personal\\\\Temp\\\\dp-k684-87jb7ytg\\\\syscmd\"], \"items\": [{\"path\": \"D:\\\\Personal\\\\Temp\\\\dp-k684-87jb7ytg\\\\syscmd\\\\huge_1mb.bin\", \"size\": 1258291, \"size_mb\": 1.2}], \"total_found\": 1, \"scanned\": 2, \"min_size_mb\": 1.0, \"limit_hit\": false}"
   },
   {
    "name": "G6 重复文件 API",
    "ok": true,
-   "detail": "{\"ok\": true, \"roots\": [\"D:\\\\Personal\\\\Temp\\\\dp-k684-5qt__8u9\\\\dupcmd\"], \"groups\": [{\"size\": 1153433, \"size_mb\": 1.1, \"hash\": \"1fd53c2a1a439c12664da92aeef3aa58b09a3d5cabf96dfdf0851fd5c1c217fd\", \"files\": [\"D:\\\\Personal\\\\Temp\\\\dp-k684-5qt__8u9\\\\dupcmd\\\\dup_a.bin\", \"D:\\\\Personal\\\\Temp\\\\dp-k684-5qt__8u9\\\\dupcmd\\\\sub\\\\dup_b.bin\"]}], \"total_groups\": 1, \"duplicate_files\": 2, \"wasted_bytes\": 1153433, \"scanned\": 2, \"hashed\": 4, \"limit_hit\": false}"
+   "detail": "{\"ok\": true, \"roots\": [\"D:\\\\Personal\\\\Temp\\\\dp-k684-87jb7ytg\\\\dupcmd\"], \"groups\": [{\"size\": 1153433, \"size_mb\": 1.1, \"hash\": \"1fd53c2a1a439c12664da92aeef3aa58b09a3d5cabf96dfdf0851fd5c1c217fd\", \"files\": [\"D:\\\\Personal\\\\Temp\\\\dp-k684-87jb7ytg\\\\dupcmd\\\\dup_a.bin\", \"D:\\\\Personal\\\\Temp\\\\dp-k684-87jb7ytg\\\\dupcmd\\\\sub\\\\dup_b.bin\"]}], \"total_groups\": 1, \"duplicate_files\": 2, \"wasted_bytes\": 1153433, \"scanned\": 2, \"hashed\": 4, \"limit_hit\": false}"
   },
   {
    "name": "G7 新增提醒 API",
    "ok": true,
-   "detail": "{\"ok\": true, \"duplicate\": false, \"reminder\": {\"id\": 18, \"text\": \"API测试\", \"remind_at\": 1798333200000, \"recur\": \"\", \"enabled\": true, \"created_at\": 1798225264268, \"fired_at\": 0, \"session_id\": \"api-s\", \"last_error\": \"\", \"when\": \"明天 09:00\", \"at_local\": \"2026-12-27 09:00\"}, \"when\": \"明天 09:00\", \"default_time\": false, \"reply\": \"行，记下了——明天 09:00 我喊你API测试。\"}"
+   "detail": "{\"ok\": true, \"duplicate\": false, \"reminder\": {\"id\": 18, \"text\": \"API测试\", \"remind_at\": 1798333200000, \"recur\": \"\", \"enabled\": true, \"created_at\": 1798253015463, \"fired_at\": 0, \"session_id\": \"api-s\", \"last_error\": \"\", \"when\": \"明天 09:00\", \"at_local\": \"2026-12-27 09:00\"}, \"when\": \"明天 09:00\", \"default_time\": false, \"reply\": \"行，记下了——明天 09:00 我喊你API测试。\"}"
   },
   {
    "name": "G8 提醒列表 API",
    "ok": true,
-   "detail": "{\"ok\": true, \"items\": [{\"id\": 15, \"text\": \"到点了\", \"remind_at\": 1798239600000, \"recur\": \"\", \"enabled\": true, \"created_at\": 1798225264131, \"fired_at\": 0, \"session_id\": \"\", \"last_error\": \"\", \"when\": \"今天 07:00\", \"at_local\": \"2026-12-26 07:00\"}, {\"id\": 11, \"text\": \"吃药\", \"remind_at\": 1798243200000, \"recur\": \"daily\", \"enabled\": true, \"created_at\": 1798225264126, \"fired_at\": 0, \"session_id\": \"\", \"last_error\": \"\", \"when\": \"每天 08:00\", \"at_local\": \"2026-12-26 08:00\"}, {\"id\": 10, \"text\": \"开会\", \"remind_at\": 1798246800000, \"recur\": \"\", \"enabled\": true, \"created_at\": 1798225264125, \"fired_at\": 0, \"session_id\": \"\", \"last_error\": \"\", \"when\": \"今天 09:00\", \"at_local\": \"2026-12-26 09:00\"}, {\"id\": 16, \"text\": \"清理空间\", \"remind_at\": 1798246800000, \"recur\": \"\", \"enabled\": true, \"created_at\": 1798225264141, \"fired_at\": 0, \"session_id\": \"\", \"last_error\": \"\", \"when\": \"今天 09:00\", \"at_local\": \"2026-12-26 09:00\"}, {\"id\": 17, \"text\": \"把测试文字复制到剪贴板\", \"remind_at\": 1798246800000, \"recur\": \"\", \"enabled\": true, \"created_at\": 1798225264141, \"fired_at\": 0, \"session_id\": \"\", \"last_error\": \"\", \"when\": \"今天 09:00\", \"at_local\": \"2026-12-26 09:00\"}, {\"id\": 13, \"text\": \"开会\", \"remind_at\": 1798333200000, \"recur\": \"\", \"enabled\": tru"
+   "detail": "{\"ok\": true, \"items\": [{\"id\": 15, \"text\": \"到点了\", \"remind_at\": 1798239600000, \"recur\": \"\", \"enabled\": true, \"created_at\": 1798253015258, \"fired_at\": 0, \"session_id\": \"\", \"last_error\": \"\", \"when\": \"今天 07:00\", \"at_local\": \"2026-12-26 07:00\"}, {\"id\": 11, \"text\": \"吃药\", \"remind_at\": 1798243200000, \"recur\": \"daily\", \"enabled\": true, \"created_at\": 1798253015253, \"fired_at\": 0, \"session_id\": \"\", \"last_error\": \"\", \"when\": \"每天 08:00\", \"at_local\": \"2026-12-26 08:00\"}, {\"id\": 10, \"text\": \"开会\", \"remind_at\": 1798246800000, \"recur\": \"\", \"enabled\": true, \"created_at\": 1798253015252, \"fired_at\": 0, \"session_id\": \"\", \"last_error\": \"\", \"when\": \"今天 09:00\", \"at_local\": \"2026-12-26 09:00\"}, {\"id\": 16, \"text\": \"清理空间\", \"remind_at\": 1798246800000, \"recur\": \"\", \"enabled\": true, \"created_at\": 1798253015268, \"fired_at\": 0, \"session_id\": \"\", \"last_error\": \"\", \"when\": \"今天 09:00\", \"at_local\": \"2026-12-26 09:00\"}, {\"id\": 17, \"text\": \"把测试文字复制到剪贴板\", \"remind_at\": 1798246800000, \"recur\": \"\", \"enabled\": true, \"created_at\": 1798253015269, \"fired_at\": 0, \"session_id\": \"\", \"last_error\": \"\", \"when\": \"今天 09:00\", \"at_local\": \"2026-12-26 09:00\"}, {\"id\": 13, \"text\": \"开会\", \"remind_at\": 1798333200000, \"recur\": \"\", \"enabled\": tru"
   },
   {
    "name": "G9 取消提醒 API",
    "ok": true,
-   "detail": "{\"ok\": true, \"deleted\": {\"id\": 18, \"text\": \"API测试\", \"remind_at\": 1798333200000, \"recur\": \"\", \"enabled\": true, \"created_at\": 1798225264268, \"fired_at\": 0, \"session_id\": \"api-s\", \"last_error\": \"\", \"when\": \"明天 09:00\", \"at_local\": \"2026-12-27 09:00\"}}"
+   "detail": "{\"ok\": true, \"deleted\": {\"id\": 18, \"text\": \"API测试\", \"remind_at\": 1798333200000, \"recur\": \"\", \"enabled\": true, \"created_at\": 1798253015463, \"fired_at\": 0, \"session_id\": \"api-s\", \"last_error\": \"\", \"when\": \"明天 09:00\", \"at_local\": \"2026-12-27 09:00\"}}"
   },
   {
    "name": "G10 DELETE 提醒 API",
    "ok": true,
-   "detail": "{\"ok\": true, \"deleted\": {\"id\": 19, \"text\": \"DELETE测试\", \"remind_at\": 1798333200000, \"recur\": \"\", \"enabled\": true, \"created_at\": 1798225264294, \"fired_at\": 0, \"session_id\": \"\", \"last_error\": \"\", \"when\": \"明天 09:00\", \"at_local\": \"2026-12-27 09:00\"}}"
+   "detail": "{\"ok\": true, \"deleted\": {\"id\": 19, \"text\": \"DELETE测试\", \"remind_at\": 1798333200000, \"recur\": \"\", \"enabled\": true, \"created_at\": 1798253015491, \"fired_at\": 0, \"session_id\": \"\", \"last_error\": \"\", \"when\": \"明天 09:00\", \"at_local\": \"2026-12-27 09:00\"}}"
   },
   {
    "name": "G11 日历事件 API",
    "ok": true,
-   "detail": "{\"ok\": true, \"day\": \"2026-12-26\", \"events\": [{\"id\": 5, \"uid\": \"evt-1\", \"summary\": \"周会, 讨论 K684\", \"start_ms\": 1798246800000, \"end_ms\": 1798250400000, \"location\": \"会议室 A\", \"description\": \"第一行\\n第二行\", \"source\": \"D:\\\\Personal\\\\Temp\\\\dp-k684-5qt__8u9\\\\calendar.ics\", \"imported_at\": 1798225264133, \"start_local\": \"2026-12-26 09:00\", \"end_local\": \"2026-12-26 10:00\"}, {\"id\": 7, \"uid\": \"ics_05f791895c6c872a\", \"summary\": \"无 UID 的事件\", \"start_ms\": 1798264800000, \"end_ms\": 1798268400000, \"location\": \"\", \"description\": \"\", \"source\": \"D:\\\\Personal\\\\Temp\\\\dp-k684-5qt__8u9\\\\calendar.ics\", \"imported_at\": 1798225264133, \"start_local\": \"2026-12-26 14:00\", \"end_local\": \"2026-12-26 15:00\"}]}"
+   "detail": "{\"ok\": true, \"day\": \"2026-12-26\", \"events\": [{\"id\": 5, \"uid\": \"evt-1\", \"summary\": \"周会, 讨论 K684\", \"start_ms\": 1798246800000, \"end_ms\": 1798250400000, \"location\": \"会议室 A\", \"description\": \"第一行\\n第二行\", \"source\": \"D:\\\\Personal\\\\Temp\\\\dp-k684-87jb7ytg\\\\calendar.ics\", \"imported_at\": 1798253015260, \"start_local\": \"2026-12-26 09:00\", \"end_local\": \"2026-12-26 10:00\"}, {\"id\": 7, \"uid\": \"ics_05f791895c6c872a\", \"summary\": \"无 UID 的事件\", \"start_ms\": 1798264800000, \"end_ms\": 1798268400000, \"location\": \"\", \"description\": \"\", \"source\": \"D:\\\\Personal\\\\Temp\\\\dp-k684-87jb7ytg\\\\calendar.ics\", \"imported_at\": 1798253015260, \"start_local\": \"2026-12-26 14:00\", \"end_local\": \"2026-12-26 15:00\"}]}"
   },
   {
    "name": "G12 单日议程 API",
@@ -964,12 +964,12 @@
   {
    "name": "G13 日历导入 API",
    "ok": true,
-   "detail": "{\"ok\": true, \"path\": \"D:\\\\Personal\\\\Temp\\\\dp-k684-5qt__8u9\\\\calendar.ics\", \"parsed\": 5, \"imported\": 0, \"skipped\": 5, \"errors\": [\"DTSTART 时间格式不认识：not-a-date\"], \"error_count\": 1}"
+   "detail": "{\"ok\": true, \"path\": \"D:\\\\Personal\\\\Temp\\\\dp-k684-87jb7ytg\\\\calendar.ics\", \"parsed\": 5, \"imported\": 0, \"skipped\": 5, \"errors\": [\"DTSTART 时间格式不认识：not-a-date\"], \"error_count\": 1}"
   },
   {
    "name": "G14 日历导出 API",
    "ok": true,
-   "detail": "{\"ok\": true, \"path\": \"D:\\\\Personal\\\\Temp\\\\dp-k684-5qt__8u9\\\\exp_api.ics\", \"count\": 4}"
+   "detail": "{\"ok\": true, \"path\": \"D:\\\\Personal\\\\Temp\\\\dp-k684-87jb7ytg\\\\exp_api.ics\", \"count\": 4}"
   },
   {
    "name": "G15 剪贴板 API 读写",
@@ -979,17 +979,17 @@
   {
    "name": "G16 截图 API",
    "ok": true,
-   "detail": "{\"ok\": true, \"path\": \"D:\\\\Personal\\\\Temp\\\\dp-k684-5qt__8u9\\\\shots\\\\fake.png\", \"width\": 1920, \"height\": 1080}"
+   "detail": "{\"ok\": true, \"path\": \"D:\\\\Personal\\\\Temp\\\\dp-k684-87jb7ytg\\\\shots\\\\fake.png\", \"width\": 1920, \"height\": 1080}"
   },
   {
    "name": "G17 OCR 指定图片 API",
    "ok": true,
-   "detail": "{\"ok\": true, \"text\": \"会议纪要：周五前提交周报\", \"path\": \"D:\\\\Personal\\\\Temp\\\\dp-k684-5qt__8u9\\\\shots\\\\fake.png\", \"engine\": \"fake\"}"
+   "detail": "{\"ok\": true, \"text\": \"会议纪要：周五前提交周报\", \"path\": \"D:\\\\Personal\\\\Temp\\\\dp-k684-87jb7ytg\\\\shots\\\\fake.png\", \"engine\": \"fake\"}"
   },
   {
    "name": "G18 OCR 截当前屏 API",
    "ok": true,
-   "detail": "{\"ok\": true, \"screenshot\": {\"ok\": true, \"path\": \"D:\\\\Personal\\\\Temp\\\\dp-k684-5qt__8u9\\\\shots\\\\fake.png\", \"width\": 1920, \"height\": 1080}, \"ocr\": {\"ok\": true, \"text\": \"会议纪要：周五前提交周报\", \"path\": \"D:\\\\Personal\\\\Temp\\\\dp-k684-5qt__8u9\\\\shots\\\\fake.png\", \"engine\": \"fake\"}, \"text\": \"会议纪要：周五前提交周报\", \"error\": \"\"}"
+   "detail": "{\"ok\": true, \"screenshot\": {\"ok\": true, \"path\": \"D:\\\\Personal\\\\Temp\\\\dp-k684-87jb7ytg\\\\shots\\\\fake.png\", \"width\": 1920, \"height\": 1080}, \"ocr\": {\"ok\": true, \"text\": \"会议纪要：周五前提交周报\", \"path\": \"D:\\\\Personal\\\\Temp\\\\dp-k684-87jb7ytg\\\\shots\\\\fake.png\", \"engine\": \"fake\"}, \"text\": \"会议纪要：周五前提交周报\", \"error\": \"\"}"
   },
   {
    "name": "G19 文字解读 API",

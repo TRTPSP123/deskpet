@@ -1633,3 +1633,75 @@ body { max-width: none; width: 100%; margin: 0; height: 100dvh; }
 .psp-explore-run .psp-jhead { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; }
 .psp-explore-run .psp-jbody { font-size: 12px; line-height: 1.55; margin-top: 4px; word-break: break-word; }
 .psp-explore-run .psp-jbody a { color: #6d28d9; text-decoration: underline; margin-right: 6px; }
+
+/* K697 工作记忆 2.0：结构化任务记忆卡 + 工作笔记面板 */
+.asst-mem-card { display: flex; flex-direction: column; gap: 3px; padding: 7px 8px; background: #fff; border: 1px solid #efeaf8; border-radius: 8px; color: #2d2640; line-height: 1.45; }
+.asst-mem-row.asst-mem-card { margin-top: 4px; }
+.asst-fold-list > .asst-mem-card:first-child { margin-top: 0; }
+.asst-mem-card-head { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; font-size: 11px; }
+.asst-mem-who { font-weight: 600; color: #5b3fa8; }
+.asst-mem-day { color: #8a7fa6; }
+.asst-mem-status { margin-left: auto; padding: 1px 6px; border-radius: 999px; background: #f1ecfb; color: #5b3fa8; font-size: 10px; white-space: nowrap; }
+.asst-mem-status.st-failed { background: #fdecec; color: #b42318; }
+.asst-mem-title { font-size: 12px; font-weight: 600; color: #2d2640; word-break: break-word; }
+.asst-mem-meta { font-size: 11px; color: #6d5a8f; }
+.asst-mem-reply { font-size: 11px; color: #4b4560; background: #faf8ff; border-radius: 6px; padding: 3px 6px; word-break: break-word; }
+.asst-mem-actions { display: flex; justify-content: flex-end; }
+.asst-mem-followup { border: 1px solid #d8ccf5; background: #f6f1ff; color: #5b3fa8; border-radius: 6px; padding: 2px 8px; font-size: 11px; cursor: pointer; }
+.asst-mem-followup:hover { background: #ede5ff; }
+
+.asst-workmem { margin-top: 10px; padding-top: 8px; border-top: 1px dashed #ddd2f2; max-height: 48vh; overflow-y: auto; display: flex; flex-direction: column; gap: 6px; }
+.asst-workmem[hidden] { display: none; }
+.wm-head { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; font-size: 12px; }
+.wm-title { color: #5b3fa8; }
+.wm-stats { color: #6d5a8f; font-size: 11px; }
+.wm-toast { margin-left: auto; color: #1f7a4d; font-size: 11px; }
+.wm-toolbar, .wm-search-row, .wm-form-row { display: flex; align-items: center; gap: 5px; flex-wrap: wrap; }
+.wm-btn { border: 1px solid #d8ccf5; background: #fff; color: #5b3fa8; border-radius: 7px; padding: 3px 8px; font-size: 11px; cursor: pointer; line-height: 1.5; }
+.wm-btn:hover { background: #f6f2ff; }
+.wm-btn:disabled { opacity: 0.55; cursor: default; }
+.wm-btn.wm-primary { background: #6d4bd1; border-color: #6d4bd1; color: #fff; }
+.wm-btn.wm-primary:hover { background: #5b3fb8; }
+.wm-btn.wm-danger { color: #b42318; border-color: #f3c7c2; }
+.wm-btn.wm-danger:hover { background: #fdecec; }
+.wm-input { border: 1px solid #ddd2f2; border-radius: 7px; padding: 4px 7px; font-size: 12px; color: #2d2640; background: #fff; font-family: inherit; min-width: 0; }
+.wm-input:focus { outline: none; border-color: #9b7fe0; box-shadow: 0 0 0 2px rgba(109, 75, 209, 0.12); }
+.wm-kind-sel { flex: 0 0 auto; }
+.wm-imp-sel { flex: 0 0 auto; }
+.wm-grow { flex: 1 1 120px; }
+.wm-search-row .wm-input:first-child { flex: 1 1 150px; }
+.wm-form { border: 1px solid #e2d8f7; background: #fbf9ff; border-radius: 9px; padding: 8px; display: flex; flex-direction: column; gap: 6px; }
+.wm-form[hidden] { display: none; }
+.wm-form-title { font-size: 12px; font-weight: 600; color: #5b3fa8; }
+.wm-textarea { width: 100%; resize: vertical; min-height: 58px; box-sizing: border-box; line-height: 1.5; }
+.wm-check { display: inline-flex; align-items: center; gap: 3px; font-size: 11px; color: #5b3fa8; cursor: pointer; }
+.wm-err { color: #b42318; font-size: 11px; min-height: 0; }
+.wm-sub { font-size: 11px; font-weight: 600; color: #5b3fa8; margin-top: 2px; }
+.wm-muted { color: #8a7fa6; font-weight: 400; }
+.wm-note-list { display: flex; flex-direction: column; gap: 6px; }
+.wm-note { border: 1px solid #efeaf8; border-radius: 9px; background: #fff; padding: 7px 8px; display: flex; flex-direction: column; gap: 4px; }
+.wm-note.pinned { border-color: #cbb8f5; background: #fcfaff; box-shadow: inset 3px 0 0 #8b6ee0; }
+.wm-note-head { display: flex; align-items: center; gap: 6px; }
+.wm-pin { border: 1px solid #d8ccf5; background: #fff; color: #7c6aa8; border-radius: 999px; padding: 1px 7px; font-size: 10px; cursor: pointer; flex: 0 0 auto; }
+.wm-pin.on { background: #6d4bd1; border-color: #6d4bd1; color: #fff; }
+.wm-kind-chip { background: #f1ecfb; color: #5b3fa8; border-radius: 5px; padding: 1px 5px; font-size: 10px; flex: 0 0 auto; }
+.wm-note-title { font-size: 12px; font-weight: 600; color: #2d2640; word-break: break-word; overflow: hidden; text-overflow: ellipsis; }
+.wm-note-meta { font-size: 10px; color: #8a7fa6; }
+.wm-note-body { font-size: 12px; color: #3b3352; line-height: 1.55; white-space: pre-wrap; word-break: break-word; }
+.wm-note-tags { display: flex; gap: 4px; flex-wrap: wrap; }
+.wm-tag { font-size: 10px; color: #6d5a8f; background: #f6f3fc; border-radius: 5px; padding: 1px 5px; }
+.wm-note-actions { display: flex; gap: 5px; justify-content: flex-end; }
+.wm-task-hits { display: flex; flex-direction: column; gap: 5px; border-top: 1px dashed #e6ddf5; padding-top: 6px; }
+.wm-task-hits[hidden] { display: none; }
+.wm-task-hit { display: flex; align-items: center; gap: 6px; justify-content: space-between; border: 1px solid #efeaf8; border-radius: 8px; background: #fcfbff; padding: 5px 7px; font-size: 11px; color: #4b4560; }
+.wm-task-hit-text { flex: 1 1 auto; word-break: break-word; line-height: 1.45; }
+.wm-out { border: 1px solid #d8ccf5; border-radius: 9px; background: #fbfaff; padding: 7px 8px; display: flex; flex-direction: column; gap: 5px; }
+.wm-out[hidden] { display: none; }
+.wm-out-head { display: flex; align-items: center; justify-content: space-between; gap: 6px; font-size: 12px; color: #5b3fa8; }
+.wm-out-btns { display: flex; gap: 4px; flex: 0 0 auto; }
+.wm-out-text { margin: 0; white-space: pre-wrap; word-break: break-word; font-family: inherit; font-size: 12px; line-height: 1.6; color: #2d2640; max-height: 30vh; overflow-y: auto; }
+@media (max-width: 430px) {
+  .asst-workmem { max-height: 52vh; }
+  .wm-toolbar .wm-btn { flex: 1 1 auto; }
+  .wm-search-row .wm-input:first-child { flex: 1 1 100%; }
+}

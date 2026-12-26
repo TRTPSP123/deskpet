@@ -28,6 +28,18 @@
 
 ## 未发布
 
+### K697 工作记忆 2.0 与工作助理 20 轮增强（2026-12-26；功能新增 / 体验完善 / Bug修复 / 文档；未打包）
+
+- **四层工作记忆**：L1 任务原始记录不动；新增 L2 工作笔记表 `workspace_notes` + 审计表 `workspace_note_audit`（`scripts/workbench_hub_mcp.py`），支持偏好/事实/决定/约束/待确认/经验六类、标签、重要度 1–5、置顶、TTL（0–3650 天）、版本与 `superseded` 旧版链；L3 检索/简报/周回顾/体检/导出；L4 只注入置顶+高重要+近期少量（`hub_bridge.board_prompt_text`、`task_memory.ledger_block`）。不接向量库/云依赖。
+- **写入门控与可遗忘**：只收 `user/manual/task` 三种来源；拒绝密码/密钥/银行卡/`sk-` 等敏感内容与来源指令注入；用户可编辑（保留旧版）、置顶、删除（真删+审计不留正文）；删除任务时联动清理任务摘录笔记、手动笔记解绑保留（`delete_task_thread`）。
+- **新服务与 API**：新建 `app/assistant/work_memory.py`；`app/api/assistant.py` 新增 notes 列表/新增/更新/删除/置顶、brief、review、search、health、export、audit 共 11 个端点；`/api/assistant/memory` 与 `/status` 扩展 `workspace_notes`、`memory_stats`；统一 404/422 错误码。
+- **工作助理能力**：今日工作简报（任务计数/完成/进行中/未汇报/待确认问题/关键记忆/产物）、近 7 天工作回顾（按员工/状态统计+期间笔记）、只读记忆体检（过期/重复/超长/笔记过多/未汇报/中断未找回/产物丢失，健康分 0–100）、Markdown 导出（不自动外发）。
+- **自然语言入口**：`butler_commands._handle_workspace_memory` 支持「记住/记一下：…」「今天工作简报」「这周工作回顾/周报素材」「忘掉工作记忆里第 N 条 / 关于 X 的那条」（歧义列候选不硬删）「工作记忆里有什么」「查工作记忆 X」；不依赖 AI 管家开关，不误触发天气/带钥匙；`lead.py` 增加总管工作记忆工具纪律，Hub MCP 新增 `search_workspace_memory` / `remember_workspace_note` / `update_workspace_note` / `forget_workspace_note` / `get_workspace_brief` / `workspace_review` 六个工具。
+- **补报口径与幂等修复**：`task_report` 区分续跑完成/失联找回（没有重跑）/迟到完成，失败中断不谎称续跑成功；`report_pending` 加 `_REPORT_LOCK` 与 `messages.context_tag=hub_report:<task_id>` 落库去重（崩溃后只补 `reported_at` 不重播）；`date_word` 支持未来「N天后」；修复 `_day_tasks` 引用不存在的 `is_probe_task` 导致 Hub 独立进程报错、`hub_bridge.workspace_memory_rows` 缺 `thread_id`、`update_note` 传旧版 id 失效、`deliver_text` 查重列名误写 `message_id` 等 bug。
+- **前端工作记忆 2.0**：工作区记忆改结构化任务卡（员工/日期/状态/中断续跑/找回/未汇报/已汇报标记、产物数、起止时间、结果摘要、「继续追问」按钮回填输入框）；新增 `#asstWorkMem` 面板（`web/app.js`/`web/app.css`/`web/index.html`）：统计行、今日简报、近7天回顾、记忆体检、导出、＋记一条、搜索框与类型筛选、笔记卡（置顶/编辑/删除/标签/版本）、统一检索同时列笔记与任务命中、输出区复制/收起、敏感报错与空态；所有用户内容用 `textContent` 构建。
+- **验收**：新增 `scripts/test_k697_work_memory.py` 77/77、`scripts/test_k697_frontend_pw.py` 18/18；旧回归 K694 core 61/61、hub 30/30、frontend PW 16/16、P9 任务 26/26、P9B 5/5、K683 120/120、K684 206/206 全过。证据 `eval/autonomy/k697_backend_results.json`、`k697_frontend_pw.json`、`k697_frontend_top.png`、`k697_frontend.png`；报告 `eval/autonomy/K697-工作记忆2.0与工作助理-20轮-20261226.md`；调研策划 `docs/K697-工作记忆2.0与工作助理-调研与20轮策划.md`。
+- **边界**：未打包 `web.pak`/安装包、未重装 `D:\DeskPet`、未推送 GitHub（按偏好攒批）；测试全部临时目录 + 临时 Hub DB，未触碰生产数据；总管大模型实际调用 MCP 工具依赖外部 CLI，本轮以 MCP 全链路单测 + 提示词纪律验证；不做跨设备同步/向量检索。
+
 ### K695（2026-12-25）宣传视频第七期《明信片 + 集邮册》与第八期《手机扫码就能聊》交付（体验完善 / 验证 / 文档；未打包）
 
 - **第七期《明信片 + 集邮册》**（功能系列 03，`POSTCARD · 03`）：按 12-16 逐项脚本 7 句口播做成 1080×1920 / 30fps 竖屏，正片 34.233s / 1027 帧（4,885,998 B）、15s 短版 15.700s / 471 帧（2,492,098 B）、封面 1080×1440（51,101 B）。真机素材用临时隔离 APPDATA + 临时 SQLite + 进程内 uvicorn，seed 8 张明信片/8 枚票（图片从本机 postcards 素材只读复制），Playwright 采信箱、正面、背面手写、邮票高清层、集邮册、文字背面等 7 张截图。

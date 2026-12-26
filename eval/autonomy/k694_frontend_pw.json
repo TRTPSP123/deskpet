@@ -22,7 +22,7 @@
     {
       "name": "K694-PW4 展开已完成任务可见日期/员工/未汇报标记",
       "ok": true,
-      "detail": "写周报\n小豆 · 昨天 · 未汇报/待补报 · 03:09→02:09\n删除"
+      "detail": "写周报\n小豆 · 昨天 · 未汇报/待补报 · 10:44→09:44\n删除"
     },
     {
       "name": "K694-PW5 产物区只显示进行中任务的文件，已完成任务文件不展示",
@@ -52,32 +52,32 @@
     {
       "name": "K694-PW10 存储位置区列出 MCP 配置/账本/工作目录/脚本且可编辑",
       "ok": true,
-      "detail": "{\"rows\": 4, \"fields\": true, \"text\": \"存储位置（可改到 D 盘 / F 盘）\\n默认路径可以保留，也可以把账本数据库、总管工作目录、MCP 配置改到任意可写目录；保存后会校验目录并重建 Hub MCP 配置，总管新会话立即使用新路径。\\nHub MCP 配置文件\\n总管接入用的 MCP 配置文件，例如 D:\\\\DeskPetData\\\\workbench-hub.mcp.json\\n选择…\\n打开目录\\n当前实际生效：D:\\\\Personal\\\\Temp\\\\dp-k694-pw-yt7sm3eg\"}"
+      "detail": "{\"rows\": 4, \"fields\": true, \"text\": \"存储位置（可改到 D 盘 / F 盘）\\n默认路径可以保留，也可以把账本数据库、总管工作目录、MCP 配置改到任意可写目录；保存后会校验目录并重建 Hub MCP 配置，总管新会话立即使用新路径。\\nHub MCP 配置文件\\n总管接入用的 MCP 配置文件，例如 D:\\\\DeskPetData\\\\workbench-hub.mcp.json\\n选择…\\n打开目录\\n当前实际生效：D:\\\\Personal\\\\Temp\\\\dp-k694-pw-oatciuwi\"}"
     },
     {
       "name": "K694-PW11 新目录为空且旧目录有数据时提示迁移选项，不静默丢数据",
       "ok": true,
-      "detail": "存储位置（可改到 D 盘 / F 盘）\n默认路径可以保留，也可以把账本数据库、总管工作目录、MCP 配置改到任意可写目录；保存后会校验目录并重建 Hub MCP 配置，总管新会话立即使用新路径。\nHub MCP 配置文件\n总管接入用的 MCP 配置文件，例如 D:\\DeskPetData\\workbench-hub.mcp.json\n选择…\n打开目录\n当前实际生效：D:\\Personal\\Temp\\dp-k694-pw-yt7sm3eg\\old-hub\\workbench-hub.mcp.json　默认：E:\\20"
+      "detail": "存储位置（可改到 D 盘 / F 盘）\n默认路径可以保留，也可以把账本数据库、总管工作目录、MCP 配置改到任意可写目录；保存后会校验目录并重建 Hub MCP 配置，总管新会话立即使用新路径。\nHub MCP 配置文件\n总管接入用的 MCP 配置文件，例如 D:\\DeskPetData\\workbench-hub.mcp.json\n选择…\n打开目录\n当前实际生效：D:\\Personal\\Temp\\dp-k694-pw-oatciuwi\\old-hub\\workbench-hub.mcp.json　默认：E:\\20"
     },
     {
       "name": "K694-PW12 点迁移后旧工作区数据复制到新目录并保存生效",
       "ok": true,
-      "detail": "{\"copied\": true, \"ws_exists\": true, \"input\": \"D:\\\\Personal\\\\Temp\\\\dp-k694-pw-yt7sm3eg\\\\D_drive_like\\\\DeskPetData\\\\hub-workspaces\\\\deskpet\", \"notice\": \"存储位置（可改到 D 盘 / F 盘）\\n默认路径可以保留，也可以把账本数据库、总管工作目录、MCP 配置改到任意可写目录；保存后会校验目录并重建 Hub MCP 配置，总管新会话立即使用新路径。\\nHub MCP 配置文件\\n总管接入用的 MCP 配置文件，例如 D:\\\\DeskPetData\\\\workbench-hub.mcp.json\\n选择…\\n打开目录\\n当前实际生效：D:\\\\Personal\\\\Temp\\\\dp-k694-pw-yt7sm3eg\"}"
+      "detail": "{\"copied\": true, \"ws_exists\": true, \"input\": \"D:\\\\Personal\\\\Temp\\\\dp-k694-pw-oatciuwi\\\\D_drive_like\\\\DeskPetData\\\\hub-workspaces\\\\deskpet\", \"notice\": \"存储位置（可改到 D 盘 / F 盘）\\n默认路径可以保留，也可以把账本数据库、总管工作目录、MCP 配置改到任意可写目录；保存后会校验目录并重建 Hub MCP 配置，总管新会话立即使用新路径。\\nHub MCP 配置文件\\n总管接入用的 MCP 配置文件，例如 D:\\\\DeskPetData\\\\workbench-hub.mcp.json\\n选择…\\n打开目录\\n当前实际生效：D:\\\\Personal\\\\Temp\\\\dp-k694-pw-oatciuwi\"}"
     },
     {
       "name": "K694-PW13 保存后 MCP 配置重建为新的 DB/工作区路径",
       "ok": true,
-      "detail": "{\"cfg\": \"D:\\\\Personal\\\\Temp\\\\dp-k694-pw-yt7sm3eg\\\\old-hub\\\\workbench-hub.mcp.json\", \"want_ws_root\": \"D:\\\\Personal\\\\Temp\\\\dp-k694-pw-yt7sm3eg\\\\D_drive_like\\\\DeskPetData\\\\hub-workspaces\", \"want_db\": \"D:\\\\Personal\\\\Temp\\\\dp-k694-pw-yt7sm3eg\\\\old-hub\\\\hub.sqlite3\", \"env_ws\": \"D:\\\\Personal\\\\Temp\\\\dp-k694-pw-yt7sm3eg\\\\D_drive_like\\\\DeskPetData\\\\hub-workspaces\", \"env_db\": \"D:\\\\Personal\\\\Temp\\\\dp-k694-pw-yt7sm3eg\\\\old-hub\\\\hub.sqlite3\"}"
+      "detail": "{\"cfg\": \"D:\\\\Personal\\\\Temp\\\\dp-k694-pw-oatciuwi\\\\old-hub\\\\workbench-hub.mcp.json\", \"want_ws_root\": \"D:\\\\Personal\\\\Temp\\\\dp-k694-pw-oatciuwi\\\\D_drive_like\\\\DeskPetData\\\\hub-workspaces\", \"want_db\": \"D:\\\\Personal\\\\Temp\\\\dp-k694-pw-oatciuwi\\\\old-hub\\\\hub.sqlite3\", \"env_ws\": \"D:\\\\Personal\\\\Temp\\\\dp-k694-pw-oatciuwi\\\\D_drive_like\\\\DeskPetData\\\\hub-workspaces\", \"env_db\": \"D:\\\\Personal\\\\Temp\\\\dp-k694-pw-oatciuwi\\\\old-hub\\\\hub.sqlite3\"}"
     },
     {
       "name": "K694-PW14 自主探索区展示今日记录/选题原因/依据/来源/上次时间",
       "ok": true,
-      "detail": "今天探了什么\n自动1/1\n每次最多 2 次搜索，带来源；只发通用查询词，不上传本机私密数据。\n让它自己探一条\n查指定主题\n自动 · 挂心的问题\n长篇任务中断后如何恢复\n问题：子任务跨轮次中断后怎样避免丢结果？\n为什么挑这个：昨天有任务卡在 running，它想找更稳的做法。\n查到（真实联网）：OpenAlex 返回了关于 agent memory 的论文。\n结论：先落盘再汇报，并用心跳对账。\n建议：把恢复流程写进工作区记忆。\n来源：Paper A\n还拿不准：消费级热点覆盖仍弱\n有用\n想深入\n没用\n不感兴趣\n上次探索：2026-12-26 02:39；自动间隔 180 分钟，免打扰 23:00-07:00"
+      "detail": "今天探了什么\n自动1/1\n每次最多 2 次搜索，带来源；只发通用查询词，不上传本机私密数据。\n让它自己探一条\n查指定主题\n自动 · 挂心的问题\n长篇任务中断后如何恢复\n问题：子任务跨轮次中断后怎样避免丢结果？\n为什么挑这个：昨天有任务卡在 running，它想找更稳的做法。\n查到（真实联网）：OpenAlex 返回了关于 agent memory 的论文。\n结论：先落盘再汇报，并用心跳对账。\n建议：把恢复流程写进工作区记忆。\n来源：Paper A\n还拿不准：消费级热点覆盖仍弱\n有用\n想深入\n没用\n不感兴趣\n上次探索：2026-12-26 10:14；自动间隔 180 分钟，免打扰 23:00-07:00"
     },
     {
       "name": "K694-PW15 点探索反馈发出 feedback=helpful 请求",
       "ok": true,
-      "detail": "[{\"run_id\": \"ex1\", \"feedback\": \"helpful\", \"session_id\": \"9a975efc9799409dac47ac9d57b63f01\"}]"
+      "detail": "[{\"run_id\": \"ex1\", \"feedback\": \"helpful\", \"session_id\": \"305abf7866194cba9036f14b4e14b40a\"}]"
     },
     {
       "name": "K694-PW16 前端全程无页面 JS 报错",
@@ -86,8 +86,8 @@
     }
   ],
   "info": {
-    "url": "http://127.0.0.1:61985/",
-    "port": 61985,
+    "url": "http://127.0.0.1:54810/",
+    "port": 54810,
     "deleted_bodies": [
       {
         "thread_id": "th_done",
@@ -98,7 +98,7 @@
       {
         "run_id": "ex1",
         "feedback": "helpful",
-        "session_id": "9a975efc9799409dac47ac9d57b63f01"
+        "session_id": "305abf7866194cba9036f14b4e14b40a"
       }
     ],
     "page_errors": [],
