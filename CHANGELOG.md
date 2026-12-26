@@ -38,7 +38,8 @@
 - **补报口径与幂等修复**：`task_report` 区分续跑完成/失联找回（没有重跑）/迟到完成，失败中断不谎称续跑成功；`report_pending` 加 `_REPORT_LOCK` 与 `messages.context_tag=hub_report:<task_id>` 落库去重（崩溃后只补 `reported_at` 不重播）；`date_word` 支持未来「N天后」；修复 `_day_tasks` 引用不存在的 `is_probe_task` 导致 Hub 独立进程报错、`hub_bridge.workspace_memory_rows` 缺 `thread_id`、`update_note` 传旧版 id 失效、`deliver_text` 查重列名误写 `message_id` 等 bug。
 - **前端工作记忆 2.0**：工作区记忆改结构化任务卡（员工/日期/状态/中断续跑/找回/未汇报/已汇报标记、产物数、起止时间、结果摘要、「继续追问」按钮回填输入框）；新增 `#asstWorkMem` 面板（`web/app.js`/`web/app.css`/`web/index.html`）：统计行、今日简报、近7天回顾、记忆体检、导出、＋记一条、搜索框与类型筛选、笔记卡（置顶/编辑/删除/标签/版本）、统一检索同时列笔记与任务命中、输出区复制/收起、敏感报错与空态；所有用户内容用 `textContent` 构建。
 - **验收**：新增 `scripts/test_k697_work_memory.py` 77/77、`scripts/test_k697_frontend_pw.py` 18/18；旧回归 K694 core 61/61、hub 30/30、frontend PW 16/16、P9 任务 26/26、P9B 5/5、K683 120/120、K684 206/206 全过。证据 `eval/autonomy/k697_backend_results.json`、`k697_frontend_pw.json`、`k697_frontend_top.png`、`k697_frontend.png`；报告 `eval/autonomy/K697-工作记忆2.0与工作助理-20轮-20261226.md`；调研策划 `docs/K697-工作记忆2.0与工作助理-调研与20轮策划.md`。
-- **边界**：未打包 `web.pak`/安装包、未重装 `D:\DeskPet`、未推送 GitHub（按偏好攒批）；测试全部临时目录 + 临时 Hub DB，未触碰生产数据；总管大模型实际调用 MCP 工具依赖外部 CLI，本轮以 MCP 全链路单测 + 提示词纪律验证；不做跨设备同步/向量检索。
+- **提交**：commit `b760c19` 已推送 `origin/main`（`6b7fb0b..b760c19`）。
+- **边界**：未打包 `web.pak`/安装包、未重装 `D:\DeskPet`（按偏好攒批）；测试全部临时目录 + 临时 Hub DB，未触碰生产数据；总管大模型实际调用 MCP 工具依赖外部 CLI，本轮以 MCP 全链路单测 + 提示词纪律验证；不做跨设备同步/向量检索。
 
 ### K695（2026-12-25）宣传视频第七期《明信片 + 集邮册》与第八期《手机扫码就能聊》交付（体验完善 / 验证 / 文档；未打包）
 
